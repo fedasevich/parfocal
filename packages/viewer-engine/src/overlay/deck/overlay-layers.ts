@@ -9,6 +9,7 @@ import {
   TextLayer,
 } from "@deck.gl/layers";
 import type { OverlayLayer } from "../../engine/types.ts";
+import { unpickableLayerProps } from "../../viv/deck-settings.ts";
 import {
   buildCullGrid,
   type CellRect,
@@ -150,8 +151,6 @@ interface CacheEntry {
   readonly generation: number;
   readonly parts: VectorParts | PinParts | RasterParts | LabelParts;
 }
-
-const unpickable = { pickable: false } as const;
 
 const dashes = new PathStyleExtension({ dash: true, dashMode: "path" });
 
@@ -385,7 +384,7 @@ function lodLayers(
         opacity,
         visible,
         textureParameters: { minFilter: "linear", magFilter: "linear", mipmapFilter: "none" },
-        ...unpickable,
+        ...unpickableLayerProps,
       }),
     );
   }
@@ -402,7 +401,7 @@ function lodLayers(
         stroked: false,
         filled: true,
         ...(style.lineColor === null ? {} : { getFillColor: style.lineColor }),
-        ...unpickable,
+        ...unpickableLayerProps,
       }),
     );
   }
@@ -444,7 +443,7 @@ function rankedVectorLayers(
 ): RankedLayer[] {
   const { style, visible, opacity } = overlay;
   const { casing, lineColor, dash } = style;
-  const base = { visible, ...unpickable };
+  const base = { visible, ...unpickableLayerProps };
   const shapeBase = detailed ? base : { ...base, visible: false };
   const layers: Layer[] = [];
   const id = (part: string) => `overlay:${overlay.id}:${prefix}${part}${suffix}`;
@@ -551,7 +550,7 @@ function rasterLayers(overlay: RasterOverlay, parts: RasterParts, suffix: string
       opacity: overlay.opacity,
       visible: overlay.visible,
       textureParameters: { minFilter: filter, magFilter: filter, mipmapFilter: "none" },
-      ...unpickable,
+      ...unpickableLayerProps,
     }),
   ];
 }
@@ -574,7 +573,7 @@ function pinLayers(overlay: PinOverlay, parts: PinParts, suffix: string): Layer[
         sizeUnits: "pixels",
         opacity: overlay.opacity,
         visible: overlay.visible,
-        ...unpickable,
+        ...unpickableLayerProps,
       }),
     );
   }
@@ -624,7 +623,7 @@ function labelLayers(overlay: LabelOverlay, parts: LabelParts, suffix: string): 
       billboard: true,
       opacity: overlay.opacity,
       visible: overlay.visible,
-      ...unpickable,
+      ...unpickableLayerProps,
     }),
   ];
 }

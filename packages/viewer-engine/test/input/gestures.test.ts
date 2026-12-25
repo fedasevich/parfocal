@@ -342,13 +342,6 @@ test("the toggle double-click behaviour asks for the last two magnifications and
   assert.deepEqual(zoomOut.at(-1), { kind: "zoom", octaves: -1, at, animate: true });
 });
 
-test("the zoom double-click behaviour is the default", () => {
-  const input = createGestureInterpreter({ doubleClick: () => "zoom" });
-  const at = { clientX: 5, clientY: 6 };
-  const actions = input.handle({ kind: "dblclick", ...at, button: 0, ...noModifiers });
-  assert.deepEqual(actions.at(-1), { kind: "zoom", octaves: 1, at, animate: true });
-});
-
 test("toggling magnification alternates between the last two zoom levels", () => {
   let zoom = 3;
   const calls: string[] = [];

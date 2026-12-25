@@ -1,6 +1,5 @@
-export const DETECTOR_SCORE_FLOOR = 0.8;
-
-export const FOREGROUND_FLOOR = 0.5;
+const DETECTOR_SCORE_FLOOR = 0.8;
+const FOREGROUND_FLOOR = 0.5;
 
 export type NucleusEvidence = {
   detectorScore?: number | null | undefined;

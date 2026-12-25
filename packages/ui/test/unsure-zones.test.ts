@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { cellsToCheckGroups } from "../src/lib/cells-to-check.ts";
 import {
   DEFAULT_UNSURE_ZONE_SETTINGS,
   type Extent,
@@ -188,25 +187,6 @@ test("the thresholds come from the lab settings", () => {
   assert.equal(unsureZonesFor(cells, EXTENT, looser).zones.length, 1);
   const stricter = { ...looser, unsure_zone_min_unsure_percent: 40 };
   assert.equal(unsureZonesFor(cells, EXTENT, stricter).zones.length, 0);
-});
-
-test("zones feed the cells to check, zone by zone", () => {
-  const cells = seededGrid([
-    { column: 1, row: 1, nuclei: 6, unsure: 4 },
-    { column: 7, row: 7, nuclei: 8, unsure: 6 },
-  ]);
-  const { zones } = unsureZonesFor(cells, EXTENT);
-  const groups = cellsToCheckGroups(
-    cells.map((cell) => ({ id: cell.id, tumorProbability: cell.unsure ? 0.5 : 0.9 })),
-    zones,
-  );
-  assert.deepEqual(
-    groups.map((group) => [group.zoneId, group.cells.length]),
-    [
-      ["zone-1", 8],
-      ["zone-2", 6],
-    ],
-  );
 });
 
 type MockNucleus = [string, number, number, number];

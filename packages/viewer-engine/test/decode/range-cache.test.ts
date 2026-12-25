@@ -397,7 +397,7 @@ describe("the shared range cache", () => {
   });
 
   it("stops an opening group at the end of a file of known size", async () => {
-    const file = fileOf(40);
+    const file = fileOf(100);
     const server = fakeServer(file);
     const cache = createRangeCache({
       blockSize,
@@ -405,11 +405,11 @@ describe("the shared range cache", () => {
       fetch: server.fetch,
     });
     await cache.get(url, "bytes=0-3");
-    const tail = await cache.get(url, "bytes=36-39");
-    assert.deepEqual([...tail.bytes], [...file.slice(36, 40)]);
+    const tail = await cache.get(url, "bytes=70-75");
+    assert.deepEqual([...tail.bytes], [...file.slice(70, 76)]);
     assert.deepEqual(
       server.seen.map((entry) => entry.range),
-      ["bytes=0-63"],
+      ["bytes=0-63", "bytes=64-111"],
     );
   });
 });

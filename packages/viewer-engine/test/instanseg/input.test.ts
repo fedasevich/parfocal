@@ -89,6 +89,10 @@ describe("InstanSeg input", () => {
     assert.deepEqual([input.paddedHeight, input.paddedWidth], [32, 32]);
     const same = instansegInput({ data: rgba, width: 64, height: 48, channels: 4 }, 0.5);
     assert.deepEqual([same.height, same.width], [48, 64]);
+    const rgb = rgba.filter((_, index) => index % 4 !== 3);
+    const opaque = { data: rgb, width: 64, height: 48, channels: 3 };
+    assert.deepEqual(input.pixels, instansegInput(opaque, 0.25).pixels);
+    assert.deepEqual(same.pixels, instansegInput(opaque, 0.5).pixels);
   });
 
   it("mirrors a strip narrower than its padding instead of reading the next row or channel", () => {

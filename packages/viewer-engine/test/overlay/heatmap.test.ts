@@ -3,7 +3,6 @@ import { test } from "node:test";
 import {
   colorizeHeatmap,
   colormapColor,
-  colormapCssGradient,
   createHeatmapOverlay,
   defaultHeatmapLook,
   defaultHeatmapOpacity,
@@ -66,14 +65,6 @@ test("a colormap value outside 0 to 1 or not a number takes the end colours", ()
   assert.deepEqual(colormapColor("viridis", -4), colormapColor("viridis", 0));
   assert.deepEqual(colormapColor("viridis", 9), colormapColor("viridis", 1));
   assert.deepEqual(colormapColor("viridis", Number.NaN), colormapColor("viridis", 0));
-});
-
-test("a colormap gradient lists its stops from 0 to 100 percent", () => {
-  const gradient = colormapCssGradient("viridis", 3);
-  assert.equal(
-    gradient,
-    "linear-gradient(90deg, rgb(68 1 84) 0%, rgb(33 145 140) 50%, rgb(253 231 37) 100%)",
-  );
 });
 
 test("cells under the threshold are transparent and the rest are opaque in their colour", () => {

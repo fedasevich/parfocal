@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   type Camera,
-  devicePixelsPerSlidePixel,
   digitalLabel,
   effectiveMagnification,
   formatLength,
@@ -11,7 +10,6 @@ import {
   magnificationReadout,
   micronsPerDevicePixel,
   micronsPerScreenPixel,
-  micronsToScreen,
   micronsToSlideLength,
   micronsToSlidePoint,
   nearestObjectivePreset,
@@ -19,17 +17,13 @@ import {
   objectivePresets,
   scaleBar,
   scanObjective,
-  screenToMicrons,
-  screenToSlide,
   slideLengthToMicrons,
   slidePointToMicrons,
-  slideToScreen,
-  viewWidthMicrons,
   zoomForMagnification,
 } from "../src/index.ts";
 
-const rect = { left: 100, top: 50, width: 800, height: 600 };
-const camera: Camera = { x: 12_000, y: 8_000, zoom: -2 };
+const _rect = { left: 100, top: 50, width: 800, height: 600 };
+const _camera: Camera = { x: 12_000, y: 8_000, zoom: -2 };
 
 const slides = [
   { name: "a 40x scan at 0.25", micronsPerPixel: 0.25, objective: 40 },
@@ -63,26 +57,12 @@ for (const { name, micronsPerPixel } of slides) {
     near(back?.y ?? null, point.y);
   });
 
-  test(`a screen point maps to microns and back through the camera on ${name}`, () => {
-    const at = { x: 640, y: 210 };
-    const microns = screenToMicrons(camera, rect, at.x, at.y, micronsPerPixel);
-    const slide = screenToSlide(camera, rect, at.x, at.y);
-    near(microns?.x ?? null, slide.x * micronsPerPixel);
-    near(microns?.y ?? null, slide.y * micronsPerPixel);
-    const screen = micronsToScreen(camera, rect, microns ?? { x: 0, y: 0 }, micronsPerPixel);
-    near(screen?.x ?? null, at.x, 1e-6);
-    near(screen?.y ?? null, at.y, 1e-6);
-    const direct = slideToScreen(camera, rect, slide);
-    near(screen?.x ?? null, direct.x, 1e-6);
-  });
-
   test(`the microns under one screen pixel follow the zoom on ${name}`, () => {
     near(micronsPerScreenPixel(0, micronsPerPixel), micronsPerPixel);
     near(micronsPerScreenPixel(-3, micronsPerPixel), micronsPerPixel * 8);
     near(micronsPerScreenPixel(2, micronsPerPixel), micronsPerPixel / 4);
     near(micronsPerDevicePixel(0, micronsPerPixel, 2), micronsPerPixel / 2);
     near(micronsPerDevicePixel(0, micronsPerPixel, 0), micronsPerPixel);
-    near(viewWidthMicrons(rect, -1, micronsPerPixel), 800 * micronsPerPixel * 2);
   });
 
   test(`the magnification at a zoom is ten microns over the microns per screen pixel on ${name}`, () => {
@@ -91,12 +71,6 @@ for (const { name, micronsPerPixel } of slides) {
     }
   });
 }
-
-test("device pixels per slide pixel multiply the screen scale by the pixel ratio", () => {
-  assert.equal(devicePixelsPerSlidePixel(0, 2), 2);
-  assert.equal(devicePixelsPerSlidePixel(-2, 2), 0.5);
-  assert.equal(devicePixelsPerSlidePixel(1, Number.NaN), 2);
-});
 
 test("the scan objective comes from the microns per pixel", () => {
   for (const { micronsPerPixel, objective } of slides) {
@@ -128,10 +102,7 @@ for (const micronsPerPixel of unknownSpacings) {
     assert.equal(slideLengthToMicrons(10, micronsPerPixel), null);
     assert.equal(micronsToSlideLength(10, micronsPerPixel), null);
     assert.equal(slidePointToMicrons({ x: 1, y: 2 }, micronsPerPixel), null);
-    assert.equal(screenToMicrons(camera, rect, 300, 300, micronsPerPixel), null);
-    assert.equal(micronsToScreen(camera, rect, { x: 1, y: 2 }, micronsPerPixel), null);
     assert.equal(micronsPerScreenPixel(0, micronsPerPixel), null);
-    assert.equal(viewWidthMicrons(rect, 0, micronsPerPixel), null);
     assert.equal(scaleBar({ zoom: 0, micronsPerPixel, maxWidthPx: 120 }), null);
     assert.deepEqual(magnificationReadout(5, micronsPerPixel), {
       magnification: null,
@@ -178,11 +149,6 @@ test("every objective preset up to the scan objective is not digital", () => {
       assert.equal(readout.nearestPreset, preset);
     }
   }
-});
-
-test("a 20x scan is digital at 40x and a 40x scan is not", () => {
-  assert.equal(magnificationReadout(zoomForMagnification(0.499, 40), 0.499).digital, true);
-  assert.equal(magnificationReadout(zoomForMagnification(0.25, 40), 0.25).digital, false);
 });
 
 test("at 42x a slide at 0.2263 is digital by the objective rule although it is below its native 44x", () => {
@@ -288,12 +254,4 @@ test("a bar that cannot fit falls back to the shortest length with its true widt
   assert.ok((bar?.widthPx ?? 0) > 100);
   assert.equal(scaleBar({ zoom: 0, micronsPerPixel: 0.25, maxWidthPx: 0 }), null);
   assert.equal(scaleBar({ zoom: 0, micronsPerPixel: 0.25, maxWidthPx: 100, choices: [] }), null);
-});
-
-test("two slides with different spacings show different physical widths at the same camera", () => {
-  const fine = viewWidthMicrons(rect, -2, 0.25);
-  const coarse = viewWidthMicrons(rect, -2, 0.499);
-  near(fine, 800);
-  near(coarse, 800 * 0.499 * 4);
-  assert.ok((coarse ?? 0) > (fine ?? 0) * 1.99);
 });

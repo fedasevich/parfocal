@@ -1,4 +1,3 @@
-import type { CheckZone } from "./cells-to-check.ts";
 import { BAND_CUTOFFS, CLOSE_GAP } from "./confidence-words.ts";
 
 export type Point = readonly [number, number];
@@ -35,7 +34,10 @@ export const MODELS_DISAGREE = "Models disagree";
 
 export const POSSIBLY_NOT_CELLS = "Possibly not cells";
 
-export type UnsureZone = CheckZone & {
+export type UnsureZone = {
+  id: string;
+  cellIds: readonly string[];
+  unsureCellIds: readonly string[];
   name: string;
   outline: Point[];
 };

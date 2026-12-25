@@ -30,12 +30,19 @@ describe("pooling a nucleus from the embedding", () => {
 
   it("averages the channels under the outline and over a two-cell ring around it", () => {
     const planes = rampPlanes(2, 8);
+    planes.data.forEach((value, index) => {
+      const row = Math.floor((index % 64) / 8);
+      const column = index % 8;
+      const ring = Math.abs(row - 3) + Math.abs(column - 3);
+      planes.data[index] = value + ring * 1000;
+    });
     const feature = poolNucleusFeature(planes, square(24, 24, 32, 32), 64);
     assert.equal(feature.length, pooledFeatureDims(2));
     assert.equal(feature[0], 27);
     assert.equal(feature[1], 127);
-    assert.ok(Math.abs((feature[2] ?? 0) - 27) < 1e-4);
-    assert.ok(Math.abs((feature[3] ?? 0) - 127) < 1e-4);
+    const ringMean = (4 * 1000 + 8 * 2000) / 12;
+    assert.ok(Math.abs((feature[2] ?? 0) - ringMean - 27) < 1e-3);
+    assert.ok(Math.abs((feature[3] ?? 0) - ringMean - 127) < 1e-3);
   });
 
   it("falls back to the centre cell for an outline smaller than every sample", () => {

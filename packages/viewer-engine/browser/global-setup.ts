@@ -38,7 +38,6 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
           jpeg2000: fileURLToPath(new URL("./page/jpeg2000.html", import.meta.url)),
           channels: fileURLToPath(new URL("./page/channels.html", import.meta.url)),
           "overlay-indices": fileURLToPath(new URL("./page/overlay-indices.html", import.meta.url)),
-          "overlay-worker": fileURLToPath(new URL("./page/overlay-worker.html", import.meta.url)),
           "overlay-holes": fileURLToPath(new URL("./page/overlay-holes.html", import.meta.url)),
           "overlay-draw-style": fileURLToPath(
             new URL("./page/overlay-draw-style.html", import.meta.url),

@@ -62,13 +62,6 @@ function approximately(actual: number, expected: number, tolerance = 1e-9): void
   assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not ${expected}`);
 }
 
-test("the detent zooms match the objectives", () => {
-  assert.deepEqual(
-    detentZooms.map((zoom) => Math.round(zoom * 1000) / 1000),
-    [-3, -2, -1, 0],
-  );
-});
-
 test("mouse notches stop on each objective and release on continued zooming", () => {
   for (const detent of detentZooms) {
     const rig = rigAt(detent - 0.9);

@@ -68,6 +68,10 @@ test("stopping the observer removes its listener", () => {
 });
 
 test("without matchMedia the observer does nothing", () => {
-  const stop = observePixelRatio(() => {});
+  let changes = 0;
+  const stop = observePixelRatio(() => {
+    changes += 1;
+  });
   stop();
+  assert.equal(changes, 0);
 });

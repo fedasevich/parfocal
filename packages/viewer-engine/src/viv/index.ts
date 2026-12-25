@@ -147,16 +147,12 @@ export {
   vivViewState,
 } from "./viv-route.ts";
 export {
-  allErrorFilters,
   type DeviceLostInfoLike,
-  type GpuErrorFilter,
   type GpuErrorLike,
-  type ScopedResult,
   type UncapturedErrorEventLike,
   type WebGpuDeviceLike,
   WebGpuError,
   type WebGpuWatch,
   type WebGpuWatchOptions,
   watchWebGpuDevice,
-  withErrorScopes,
 } from "./webgpu-errors.ts";

@@ -2,17 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   type DeviceLostInfoLike,
-  type GpuErrorFilter,
   type UncapturedErrorEventLike,
   type WebGpuDeviceLike,
   type WebGpuError,
   watchWebGpuDevice,
-  withErrorScopes,
 } from "../../src/viv/webgpu-errors.ts";
 
-function fakeDevice(popped: ({ message: string } | null)[] = []) {
+function fakeDevice() {
   const listeners = new Set<(event: UncapturedErrorEventLike) => void>();
-  const calls: string[] = [];
   let resolveLost: (info: DeviceLostInfoLike) => void = () => {};
   const lost = new Promise<DeviceLostInfoLike>((resolve) => {
     resolveLost = resolve;
@@ -25,18 +22,10 @@ function fakeDevice(popped: ({ message: string } | null)[] = []) {
     removeEventListener: (_type, listener) => {
       listeners.delete(listener);
     },
-    pushErrorScope: (filter: GpuErrorFilter) => {
-      calls.push(`push ${filter}`);
-    },
-    popErrorScope: () => {
-      calls.push("pop");
-      return Promise.resolve(popped.shift() ?? null);
-    },
   };
   return {
     device,
     listeners,
-    calls,
     loseDevice: (info: DeviceLostInfoLike) => resolveLost(info),
     raise: (message: string) => {
       const state = { prevented: false };
@@ -105,48 +94,4 @@ test("a lost device is reported unless the loss was a deliberate destroy", async
   destroyed.loseDevice({ reason: "destroyed", message: "destroy()" });
   await settle();
   assert.deepEqual(ignored, []);
-});
-
-test("error scopes are pushed in order and popped in reverse, and errors name their filter", async () => {
-  const fake = fakeDevice([null, { message: "out of memory" }, { message: "invalid pipeline" }]);
-  const outcome = await withErrorScopes(fake.device, () => 42);
-  assert.equal(outcome.result, 42);
-  assert.deepEqual(fake.calls, [
-    "push validation",
-    "push out-of-memory",
-    "push internal",
-    "pop",
-    "pop",
-    "pop",
-  ]);
-  assert.deepEqual(
-    outcome.errors.map((error) => [error.source, error.filter, error.message]),
-    [
-      ["scope", "out-of-memory", "out of memory"],
-      ["scope", "validation", "invalid pipeline"],
-    ],
-  );
-});
-
-test("a scoped run that throws still pops every scope and rethrows", async () => {
-  const fake = fakeDevice();
-  await assert.rejects(
-    withErrorScopes(fake.device, () => {
-      throw new Error("draw failed");
-    }, ["validation"]),
-    /draw failed/,
-  );
-  assert.deepEqual(fake.calls, ["push validation", "pop"]);
-});
-
-test("an async scoped run waits for the work before popping", async () => {
-  const fake = fakeDevice();
-  const outcome = await withErrorScopes(fake.device, async () => {
-    await settle();
-    fake.calls.push("work");
-    return "done";
-  }, ["internal"]);
-  assert.equal(outcome.result, "done");
-  assert.deepEqual(fake.calls, ["push internal", "work", "pop"]);
-  assert.deepEqual(outcome.errors, []);
 });

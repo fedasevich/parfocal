@@ -36,12 +36,3 @@ export function colormapColor(
   const offset = colormapStep(value) * 3;
   return [table[offset] ?? 0, table[offset + 1] ?? 0, table[offset + 2] ?? 0];
 }
-
-export function colormapCssGradient(colormap: HeatmapColormap, stops = 9): string {
-  const parts: string[] = [];
-  for (let stop = 0; stop < stops; stop++) {
-    const [red, green, blue] = colormapColor(colormap, stop / (stops - 1));
-    parts.push(`rgb(${red} ${green} ${blue}) ${Math.round((stop / (stops - 1)) * 100)}%`);
-  }
-  return `linear-gradient(90deg, ${parts.join(", ")})`;
-}

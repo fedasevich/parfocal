@@ -26,5 +26,8 @@ test("the one animation has keyframes and is switched off for reduced motion", (
 
 test("the loader draws the shared mark and names the product on the page size", () => {
   assert.match(source, /<BrandMark /);
-  assert.match(source, /<Trans>Parfocal<\/Trans>/);
+  assert.match(
+    source,
+    /\{size === "page" \? \(\s*<span[^>]*>\s*<Trans>Parfocal<\/Trans>\s*<\/span>\s*\) : null\}/,
+  );
 });

@@ -35,26 +35,6 @@ export const agreementSafeColours: Readonly<Record<AgreementKind, Rgba>> = {
   "only-b": [204, 121, 167, 255],
 };
 
-export const comparisonLabels: Readonly<
-  Record<ComparisonKind, Readonly<Record<AgreementKind, string>>>
-> = {
-  "ai-vs-reviewed": {
-    both: "AI and reviewer agree",
-    "only-a": "AI only",
-    "only-b": "Reviewer only",
-  },
-  "model-vs-model": {
-    both: "Both models",
-    "only-a": "Model A only",
-    "only-b": "Model B only",
-  },
-  "reviewer-vs-reviewer": {
-    both: "Both reviewers",
-    "only-a": "First reviewer only",
-    "only-b": "Second reviewer only",
-  },
-};
-
 export const agreementDash = [6, 4] as const;
 
 export const agreementLineWidthPx = 2;
@@ -92,10 +72,6 @@ const baseStyle: VectorStyle = {
   lineColor: null,
   dash: null,
 };
-
-export function agreementCueOf(kind: AgreementKind): AgreementCue {
-  return agreementCues[kind];
-}
 
 type Ring = { ring: ArrayLike<number>; color: Rgba };
 

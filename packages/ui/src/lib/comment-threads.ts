@@ -13,15 +13,6 @@ export const countThreads = (threads: ThreadSummary[]): Record<ThreadFilter, num
   resolved: filterThreads(threads, "resolved").length,
 });
 
-export const filterOfThread = (
-  threads: ThreadSummary[],
-  id: string | undefined,
-): ThreadFilter | undefined => {
-  const found = threads.find((thread) => thread.id === id);
-  if (found === undefined) return undefined;
-  return found.resolved ? "resolved" : "open";
-};
-
 export const emptyThreadsLine = (filter: ThreadFilter, otherCount: number) => {
   if (filter === "resolved") return "No resolved threads yet.";
   return otherCount > 0

@@ -70,7 +70,9 @@ describe("the format ingest identified", () => {
     await assert.rejects(registry.open(request), NdpiFormatError);
   });
 
-  test("an unknown identified format falls back to the extension", () => {
+  test("an unknown identified format falls back to the extension", async () => {
+    const request = await open("made-up");
+    assert.equal(request.formatId, "hamamatsu-ndpi");
     assert.equal(identifiedSlideFormat("aperio-svs"), "aperio-svs");
     assert.equal(identifiedSlideFormat("made-up"), null);
     assert.equal(identifiedSlideFormat(undefined), null);

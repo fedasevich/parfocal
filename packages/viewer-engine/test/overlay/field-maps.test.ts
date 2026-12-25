@@ -32,7 +32,10 @@ for (const kind of fieldMapKinds) {
 }
 
 test("the density ramp matches the approved mock", () => {
-  assert.deepEqual(fieldMapStops.density, ["#7c3aed", "#f97316", "#facc15"]);
+  assert.deepEqual(
+    [0, 0.5, 1].map((value) => hex(fieldMapColor("density", value))),
+    ["#7c3aed", "#f97316", "#facc15"],
+  );
 });
 
 test("cells under the threshold are transparent and keep their colour", () => {

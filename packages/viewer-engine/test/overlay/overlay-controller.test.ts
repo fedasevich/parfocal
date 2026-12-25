@@ -352,8 +352,8 @@ test("updating a layer after the engine is disposed does nothing", () => {
   const { engine } = setup();
   const registration = engine.registerOverlay(annotations("a"));
   engine.dispose();
-  registration.update(annotations("a"));
-  registration.unregister();
+  assert.doesNotThrow(() => registration.update(annotations("b")));
+  assert.doesNotThrow(() => registration.unregister());
 });
 
 test("a layer cannot change its id through update", () => {

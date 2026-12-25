@@ -80,6 +80,8 @@ describe("prefetch jobs in the decode pool", () => {
     await settled();
     assert.equal(pool.dropPrefetch(new Set(["c"])), 1);
     assert.equal(pool.prefetchStats().queued, 1);
+    await workers.finish("a");
+    assert.deepEqual(workers.started(), ["a", "c"]);
   });
 
   it("serve the visible request that later asks for the same tile", async () => {
@@ -110,12 +112,17 @@ describe("prefetch jobs in the decode pool", () => {
     assert.equal(pool.prefetchStats().joined, 1);
   });
 
-  it("ignore a tile that is already queued, running or kept", () => {
+  it("ignore a tile that is already queued, running or kept", async () => {
     const workers = fakeWorkers();
     const pool = createDecodePool<string, object>({ run: workers.run, size: 2 });
-    void pool.request("seen", "seen", null);
-    assert.equal(pool.prefetch("seen", "seen", null), false);
-    assert.equal(pool.prefetch("new", "new", null), true);
-    assert.equal(pool.prefetch("new", "new", null), false);
+    void pool.request("running", "running", null);
+    assert.equal(pool.prefetch("running", "running", null), false);
+    assert.equal(pool.prefetch("kept", "kept", null), true);
+    assert.equal(pool.prefetch("queued", "queued", null), true);
+    await settled();
+    assert.deepEqual(workers.started(), ["running", "kept"]);
+    assert.equal(pool.prefetch("queued", "queued", null), false);
+    await workers.finish("kept");
+    assert.equal(pool.prefetch("kept", "kept", null), false);
   });
 });

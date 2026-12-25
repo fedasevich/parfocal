@@ -71,9 +71,13 @@ test("the confidence colour choice tints the current ring and other choices keep
   drawing.setChoices({ confidence: "color", cutoff: 0 });
   drawing.setCurrent("B");
   assert.ok(layers.has("live:current"));
-  const tinted = JSON.stringify(layers.get("live:current"));
+  const ringColour = () => {
+    const overlay = layers.get("live:current") as VectorOverlay;
+    return [...(overlay.shapes.polygons?.colors.subarray(0, 4) ?? [])];
+  };
+  assert.deepEqual(ringColour(), confidenceTints.doubtful);
   drawing.setChoices({ confidence: "number", cutoff: 0 });
-  assert.notEqual(JSON.stringify(layers.get("live:current")), tinted);
+  assert.deepEqual(ringColour(), [255, 255, 255, 255]);
   assert.deepEqual(confidenceTints.doubtful, [248, 113, 113, 255]);
   drawing.setCurrent(null);
   assert.ok(!layers.has("live:current"));

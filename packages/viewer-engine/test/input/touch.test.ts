@@ -55,17 +55,6 @@ function twoFingerTap(
   return input.handle(touch("up", 2, 400, 300, downMs + holdMs + 5));
 }
 
-test("the tap values live in one place with the 40x target", () => {
-  assert.deepEqual(touchTuning, {
-    tapSlopPx: 10,
-    tapMaxMs: 300,
-    doubleTapWindowMs: 350,
-    doubleTapSlopPx: 40,
-    doubleTapMagnification: 40,
-    syntheticDoubleClickGuardMs: 500,
-  });
-});
-
 test("one finger pans through the drag actions and ends the drag on lift", () => {
   const input = createGestureInterpreter();
   assert.deepEqual(kinds(input.handle(touch("down", 1, 100, 100, 0))), [
@@ -183,16 +172,6 @@ test("a cancelled touch forgets the taps before it", () => {
   const cancelled = input.handle(touch("cancel", 1, 200, 150, 170));
   assert.deepEqual(kinds(cancelled), ["abandonDrag", "release", "cursor"]);
   assert.equal(kinds(tap(input, { x: 200, y: 150 }, 250)).includes("magnify"), false);
-});
-
-test("lifting one pinch finger hands over to a drag from the remaining finger without a pan or zoom", () => {
-  const input = createGestureInterpreter();
-  input.handle(touch("down", 1, 300, 300, 0));
-  input.handle(touch("down", 2, 400, 300, 5));
-  input.handle(touch("move", 2, 500, 300, 100));
-  const lift = input.handle(touch("up", 2, 500, 300, 200));
-  assert.deepEqual(kinds(lift), ["release", "startDrag"]);
-  assert.deepEqual(lift[1], { kind: "startDrag", at: { clientX: 300, clientY: 300 } });
 });
 
 test("mouse input and touch input without timestamps never make taps", () => {

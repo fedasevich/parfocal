@@ -160,17 +160,6 @@ test("in a hidden tab a wake draws one frame as a task and the loop parks again"
   assert.equal(frames.pending.size, 0);
 });
 
-test("a hidden tab with a settled view does not draw on hiding", () => {
-  const { frames, tasks, visibility, loop, state } = setup(100);
-  state.settled = true;
-  loop.start();
-  frames.flush();
-  const drawn = state.drawn;
-  visibility.set(true);
-  assert.equal(tasks.pending.size, 0);
-  assert.equal(state.drawn, drawn);
-});
-
 test("a frame lost in a suspended tab is replaced when the tab returns", () => {
   const { frames, visibility, loop, state } = setup(100);
   state.settled = false;

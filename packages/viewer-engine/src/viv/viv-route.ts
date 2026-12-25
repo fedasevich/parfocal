@@ -28,6 +28,7 @@ import { deviceInfoOf, nucleiWarmupLayers, warmupPaysOff } from "../overlay/deck
 import type { DecodeReport } from "../pixel-source/types.ts";
 import { absoluteUrl } from "../pixel-source/url.ts";
 import { observeCanvasSize, observePixelRatio } from "./canvas-observers.ts";
+import { deckDeviceProps, unpickableLayerProps } from "./deck-settings.ts";
 import { createDeckSleep, type DeckSleep } from "./deck-sleep.ts";
 import { disposeDeck } from "./dispose-deck.ts";
 import { drawCurrentView, layersNeedUpdate } from "./draw-once.ts";
@@ -81,7 +82,7 @@ const idleFramesRequired = 2;
 
 const fadeStepMs = 8;
 
-const unpickable: object = { pickable: false };
+const unpickable: object = unpickableLayerProps;
 
 interface TilingLayer {
   readonly state?: {
@@ -251,8 +252,11 @@ export function createVivRoute(
       layers: [],
       useDevicePixels: options.useDevicePixels ?? true,
       deviceProps: {
-        type: "webgl",
-        webgl: { antialias: false, preserveDrawingBuffer: options.preserveDrawingBuffer ?? false },
+        ...deckDeviceProps,
+        webgl: {
+          ...deckDeviceProps.webgl,
+          preserveDrawingBuffer: options.preserveDrawingBuffer ?? false,
+        },
       },
       onError: (error) => {
         if (!gpuUsable() || deviceIsLost(created)) return;

@@ -1,12 +1,4 @@
-import {
-  type Camera,
-  type ScreenRect,
-  type SlidePoint,
-  screenScale,
-  screenToSlide,
-  slideToScreen,
-  type Viewport,
-} from "./camera.ts";
+import { type SlidePoint, screenScale } from "./camera.ts";
 import {
   magnificationAtZoom,
   nearestObjectivePreset,
@@ -83,26 +75,6 @@ export function micronsToSlidePoint(
   return spacing === null ? null : { x: microns.x / spacing, y: microns.y / spacing };
 }
 
-export function screenToMicrons(
-  camera: Camera,
-  rect: ScreenRect,
-  clientX: number,
-  clientY: number,
-  micronsPerPixel: MicronsPerPixel,
-): SlidePoint | null {
-  return slidePointToMicrons(screenToSlide(camera, rect, clientX, clientY), micronsPerPixel);
-}
-
-export function micronsToScreen(
-  camera: Camera,
-  rect: ScreenRect,
-  microns: SlidePoint,
-  micronsPerPixel: MicronsPerPixel,
-): SlidePoint | null {
-  const point = micronsToSlidePoint(microns, micronsPerPixel);
-  return point === null ? null : slideToScreen(camera, rect, point);
-}
-
 export function micronsPerScreenPixel(
   zoom: number,
   micronsPerPixel: MicronsPerPixel,
@@ -119,20 +91,6 @@ export function micronsPerDevicePixel(
   const perScreenPixel = micronsPerScreenPixel(zoom, micronsPerPixel);
   const ratio = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1;
   return perScreenPixel === null ? null : perScreenPixel / ratio;
-}
-
-export function devicePixelsPerSlidePixel(zoom: number, devicePixelRatio: number): number {
-  const ratio = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1;
-  return screenScale({ x: 0, y: 0, zoom }) * ratio;
-}
-
-export function viewWidthMicrons(
-  viewport: Viewport,
-  zoom: number,
-  micronsPerPixel: MicronsPerPixel,
-): number | null {
-  const perPixel = micronsPerScreenPixel(zoom, micronsPerPixel);
-  return perPixel === null ? null : viewport.width * perPixel;
 }
 
 export function effectiveMagnification(

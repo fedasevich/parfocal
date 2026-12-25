@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { createMotionPredictor, motionPredictorTuning } from "../src/index.ts";
+import { createMotionPredictor } from "../src/index.ts";
 
 const viewport = { width: 1000, height: 600 };
 
@@ -20,14 +20,6 @@ function line(count: number, vx: number, vy: number, step = 16) {
 }
 
 describe("the motion predictor", () => {
-  it("keeps the tuned constants of the spec", () => {
-    assert.equal(motionPredictorTuning.windowMs, 160);
-    assert.equal(motionPredictorTuning.halfLifeMs, 55);
-    assert.equal(motionPredictorTuning.minStraightness, 0.7);
-    assert.equal(motionPredictorTuning.leadMs, 300);
-    assert.equal(motionPredictorTuning.maxViewports, 1.25);
-  });
-
   it("predicts the point 300 ms ahead on a steady straight pan", () => {
     const prediction = run(line(20, 1, 0)).predict(viewport);
     assert.ok(prediction);
@@ -63,19 +55,20 @@ describe("the motion predictor", () => {
     }
     const vector = predictor.vector();
     assert.ok(vector);
-    assert.ok(vector.vx > 1.25);
-    assert.ok(vector.vx < 2);
+    const older = 0.5 ** (80 / 55);
+    assert.ok(Math.abs(vector.vx - (2 + 0.5 * older) / (1 + older)) < 1e-9);
   });
 
   it("predicts nothing for a zig-zag path", () => {
     const points = Array.from(
       { length: 12 },
-      (_, index) => [index * 2, index % 2 === 0 ? 0 : 200] as const,
+      (_, index) => [index * 40, index % 2 === 0 ? 0 : 60] as const,
     );
     const predictor = run(points);
     const vector = predictor.vector();
     assert.ok(vector);
-    assert.ok(vector.straightness < 0.7);
+    assert.ok(vector.speed > 1);
+    assert.ok(vector.straightness > 0.5 && vector.straightness < 0.7);
     assert.equal(predictor.predict(viewport), null);
   });
 

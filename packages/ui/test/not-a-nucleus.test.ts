@@ -1,15 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  DETECTOR_SCORE_FLOOR,
-  FOREGROUND_FLOOR,
-  mayNotBeNucleus,
-} from "../src/lib/not-a-nucleus.ts";
-
-test("the cut-offs are 0.8 for the detector score and 0.5 for the foreground share", () => {
-  assert.equal(DETECTOR_SCORE_FLOOR, 0.8);
-  assert.equal(FOREGROUND_FLOOR, 0.5);
-});
+import { mayNotBeNucleus } from "../src/lib/not-a-nucleus.ts";
 
 test("a detector score under 0.8 flags the nucleus", () => {
   assert.equal(mayNotBeNucleus({ detectorScore: 0.79, foreground: 0.9 }), true);

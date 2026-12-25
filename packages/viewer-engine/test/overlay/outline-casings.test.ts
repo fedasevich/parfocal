@@ -138,10 +138,13 @@ test("solid and dashed outlines both start mid first edge so no edge is drawn tw
     propsOf(built.find((entry) => (entry as { id: string }).id === "overlay:a:outlines"));
   const first = outlineOf(builder.build([overlay]));
   assert.equal(outlineOf(builder.build([overlay])).data, first.data);
-  const solid = layer(build("human-annotations"), "outlines");
-  const solidPath = (solid.data as { attributes: { getPath: { value: Float32Array } } }).attributes
-    .getPath.value;
-  assert.deepEqual([...solidPath], [5, 0, 10, 0, 10, 10, 0, 10, 0, 0, 5, 0]);
+  const pathOf = (props: Record<string, unknown>) => [
+    ...(props.data as { attributes: { getPath: { value: Float32Array } } }).attributes.getPath
+      .value,
+  ];
+  const midEdge = [5, 0, 10, 0, 10, 10, 0, 10, 0, 0, 5, 0];
+  assert.deepEqual(pathOf(first), midEdge);
+  assert.deepEqual(pathOf(layer(build("human-annotations"), "outlines")), midEdge);
 });
 
 test("an outline follows the outer ring and every hole as separate closed loops", () => {

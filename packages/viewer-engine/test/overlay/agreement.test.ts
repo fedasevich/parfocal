@@ -1,14 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  type AgreementKind,
-  agreementColours,
-  agreementCueOf,
-  agreementKinds,
-  agreementOverlays,
-  comparisonKinds,
-  comparisonLabels,
-} from "../../src/index.ts";
+import { type AgreementKind, agreementKinds, agreementOverlays } from "../../src/index.ts";
 
 const square = (x: number) => [x, 0, x + 10, 0, x + 10, 10, x, 10];
 
@@ -18,13 +10,6 @@ const objects = [
   { id: "C", ring: square(40), agreement: "only-b" as const },
   { id: "D", ring: square(60), agreement: "only-b" as const },
 ];
-
-test("every agreement kind has its own non-colour cue", () => {
-  const cues = agreementKinds.map(agreementCueOf);
-  assert.equal(new Set(cues).size, agreementKinds.length);
-  assert.equal(agreementCueOf("only-a"), "dashed");
-  assert.equal(agreementCueOf("only-b"), "double");
-});
 
 test("the three kinds draw with different line styles even when the colours are the same", () => {
   const grey = [128, 128, 128, 255] as const;
@@ -66,12 +51,15 @@ test("counts and cues follow the objects", () => {
   assert.equal(drawn.cues.D, "double");
 });
 
-test("colours differ between kinds and every comparison labels every kind", () => {
-  const colours = agreementKinds.map((kind) => agreementColours[kind].join(","));
+test("colours differ between kinds", () => {
+  const colours = agreementKinds.map((agreement) => {
+    const { overlays } = agreementOverlays({
+      id: "x",
+      objects: [{ id: "A", ring: square(0), agreement }],
+    });
+    const colour = overlays[0]?.shapes.polygons?.colors.subarray(0, 4);
+    assert.ok(colour);
+    return colour.join(",");
+  });
   assert.equal(new Set(colours).size, 3);
-  for (const comparison of comparisonKinds) {
-    for (const kind of agreementKinds) {
-      assert.ok(comparisonLabels[comparison][kind].length > 0);
-    }
-  }
 });

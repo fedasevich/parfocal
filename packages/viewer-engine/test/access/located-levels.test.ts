@@ -93,6 +93,14 @@ describe("parseLevelTable with directory offsets", () => {
       siblings: [],
     });
     assert.equal(table.header, null);
+    const index = slideIndexFromLevelTable(table, "generic-tiff");
+    assert.deepEqual(
+      index.levels?.map((level) => [level.page, level.ifdOffset]),
+      [
+        [0, 4096],
+        [1, 9000],
+      ],
+    );
   });
 
   it("carries the header facts, directory sizes and value ranges into the slide index", () => {

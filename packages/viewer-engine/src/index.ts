@@ -1,5 +1,3 @@
-export const packageName = "@parfocal/viewer-engine";
-
 export {
   CrossOriginSlideBytesError,
   createSlideAccess,
@@ -141,7 +139,6 @@ export type {
   ScaleBarInput,
 } from "./camera/units.ts";
 export {
-  devicePixelsPerSlidePixel,
   digitalLabel,
   digitalTolerance,
   effectiveMagnification,
@@ -151,17 +148,14 @@ export {
   magnificationReadout,
   micronsPerDevicePixel,
   micronsPerScreenPixel,
-  micronsToScreen,
   micronsToSlideLength,
   micronsToSlidePoint,
   niceScaleBarMicrons,
   scaleBar,
   scanObjective,
   scanObjectiveRatioLimit,
-  screenToMicrons,
   slideLengthToMicrons,
   slidePointToMicrons,
-  viewWidthMicrons,
 } from "./camera/units.ts";
 export type {
   BoundViewHistory,
@@ -501,14 +495,12 @@ export {
   type AgreementOptions,
   type AgreementOverlays,
   agreementColours,
-  agreementCueOf,
   agreementCues,
   agreementKinds,
   agreementOverlays,
   agreementSafeColours,
   type ComparisonKind,
   comparisonKinds,
-  comparisonLabels,
 } from "./overlay/agreement.ts";
 export {
   createPathBatch,
@@ -525,7 +517,6 @@ export {
 } from "./overlay/batches.ts";
 export {
   colormapColor,
-  colormapCssGradient,
   colormapSteps,
   heatmapColormaps,
   isHeatmapColormap,
@@ -716,10 +707,6 @@ export {
 } from "./overlay/pin-icons.ts";
 export type { SwipeHalf, SwipeLine, SwipeSide } from "./overlay/swipe.ts";
 export { swipedHost } from "./overlay/swipe.ts";
-export {
-  createPolygonBatchInWorker,
-  type TriangulationWorker,
-} from "./overlay/triangulation-worker.ts";
 export type {
   DetailSize,
   HeatmapColormap,

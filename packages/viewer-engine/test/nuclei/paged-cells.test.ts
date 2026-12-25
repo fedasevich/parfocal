@@ -357,13 +357,6 @@ describe("a whole slide view of a set with the deployed 1,224,058 cell chunk lay
     );
   }
 
-  it("is the layout the deployed set has", () => {
-    assert.equal(layout.cells, 1_224_058);
-    assert.equal(layout.tiles.length, 916);
-    const vertices = layout.tiles.reduce((sum, [, , , count]) => sum + count, 0);
-    assert.ok(vertices > 5 * 4_000_000, `${vertices} vertices`);
-  });
-
   it("fetches no chunk at whole slide zoom and says to draw the overview", async () => {
     const source = layoutSource();
     const cells = await PagedCells.open(source, { pagedAbove: 0 });

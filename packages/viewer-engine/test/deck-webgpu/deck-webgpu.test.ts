@@ -12,7 +12,6 @@ import {
 } from "../../src/deck-webgpu/buffer-limit.ts";
 import { isLoopPathData, webGpuPathType } from "../../src/deck-webgpu/loop-data.ts";
 import { rgbToRgba } from "../../src/deck-webgpu/rgba.ts";
-import { availableRendererRoutes } from "../../src/index.ts";
 import { pixelRendererRoutes } from "../../src/viv/index.ts";
 
 function polygonLayer(id: string, vertices: number) {
@@ -134,13 +133,6 @@ describe("WebGPU availability", () => {
 });
 
 describe("the pixel route registry", () => {
-  it("registers Viv first and the deck.gl WebGPU route behind a loader", () => {
-    assert.deepEqual(availableRendererRoutes(pixelRendererRoutes()).slice(0, 2), [
-      "viv",
-      "deck-webgpu",
-    ]);
-  });
-
   it("refuses to load the deck.gl WebGPU route where WebGPU is missing", async () => {
     const load = pixelRendererRoutes()["deck-webgpu"];
     assert.ok(load);

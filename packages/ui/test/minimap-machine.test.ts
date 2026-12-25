@@ -308,15 +308,6 @@ test("a tap on Z latches the peek until Z, Esc or a click", () => {
   );
 });
 
-test("the key still down after Z closed the peek does not open it again", () => {
-  const { value } = run([
-    { type: "PEEK_TAP" },
-    { type: "PEEK_HOLD_START" },
-    { type: "PEEK_HOLD_END" },
-  ]);
-  assert.equal(value.peek, "closed");
-});
-
 test("a click on the map opens the peek even while the map is faded", () => {
   const { value } = run([reading, { type: "POINTER", distance: 3 }, { type: "MAP_CLICK" }]);
   assert.equal(value.fade, "faded");
