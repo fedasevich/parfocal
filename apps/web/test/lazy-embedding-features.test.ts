@@ -125,6 +125,25 @@ describe("the lazy embedding features for the review viewer", () => {
   });
 });
 
+describe("a learner whose first load fails", () => {
+  it("loads again for the next cells", async () => {
+    let loads = 0;
+    const lazy = createLazyEmbeddingFeatures({
+      preset: "nuclei",
+      ringOf: () => undefined,
+      load: () => {
+        loads += 1;
+        return loads === 1
+          ? Promise.reject(new TypeError("Failed to fetch"))
+          : Promise.resolve({ services: {} as EmbeddingServices, close: () => undefined });
+      },
+    });
+    await assert.rejects(lazy.features([]), /Failed to fetch/);
+    assert.equal((await lazy.features([])).size, 0);
+    assert.equal(loads, 2);
+  });
+});
+
 describe("the outline of a review cell", () => {
   it("reads a polygon path as a ring", () => {
     const ring = ringOfShape({ x: 0, y: 0, path: "M1,2L3,4L5,6L1,2Z" });
