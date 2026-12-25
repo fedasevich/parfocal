@@ -1,6 +1,6 @@
 # Decisions waiting for the owner
 
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 
 This file holds only what is open. Everything you have answered is in [decisions-answered.md](decisions-answered.md), newest first.
 
@@ -17,6 +17,8 @@ Nothing waits for you today.
 - **Production for the first real user.** Say when, and the lead books the deploy session.
 
 ## Open questions
+
+- **The AI's answer in the decision card** (PILOT-116, the redesign without the bar). The app now shows the type on the left and "98% sure" on the right, and only low certainty is amber. [All designs side by side](results/pilot-116/compare.png) and [the real card](results/pilot-116/card.png). A: keep the built row (recommended). B: add the small scale of ticks beside the number. Your choice:
 
 - **AI runs page, three choices to confirm** (PILOT-059, the page that lists every AI run). Each is built with the recommended option, so an empty answer keeps it.
   1. A run whose GPU was never recorded, such as view embeddings today, shows a blank cost. A: keep it blank (recommended, honest). B: price it at the L4 rate and mark it as an estimate. Your choice:
