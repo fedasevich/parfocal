@@ -96,6 +96,8 @@ export const test = base.extend<{ accessible: undefined }>({
       scannedStates.add(scanKey);
       const scan = async () => {
         const results = await new AxeBuilder({ page })
+          .setLegacyMode()
+          .options({ resultTypes: ["violations"] })
           .withTags(wcagTags)
           .exclude("[data-base-ui-focus-guard]")
           .analyze();
