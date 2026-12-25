@@ -11,7 +11,7 @@ import {
   useGetReviewedLayer,
   useSaveReviewEdit,
 } from "@parfocal/api-client";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import { geometryOf, type Ring } from "../annotations/ai-edit.ts";
 import { okData } from "../screens/placeholder.tsx";
@@ -173,9 +173,14 @@ export function useReviewFixes(
     keep(objectId, null);
     clearer.mutate({ taskId, slideId, objectId });
   };
-  const settled = async (objectIds: readonly string[], request: Promise<unknown>) => {
+  const reshaper = useMutation({
+    scope: { id: `review-edit-${slideKey}` },
+    mutationFn: (send: () => Promise<unknown>) => send(),
+    onError: () => undefined,
+  });
+  const settled = async (objectIds: readonly string[], send: () => Promise<unknown>) => {
     try {
-      await request;
+      await reshaper.mutateAsync(send);
       return true;
     } catch {
       return false;
@@ -185,19 +190,17 @@ export function useReviewFixes(
     }
   };
   const split = (objectId: string, parts: readonly Ring[]) =>
-    settled(
-      [objectId],
+    settled([objectId], () =>
       splitReviewObject(taskId, slideId, objectId, {
         parts: parts.map((ring) => ({ geometry: geometryOf(ring) })),
       }),
     );
   const merge = (objects: readonly string[], outline: Ring) =>
-    settled(
-      objects,
+    settled(objects, () =>
       mergeReviewObjects(taskId, slideId, { objects: [...objects], geometry: geometryOf(outline) }),
     );
   const unsplit = (objectId: string) =>
-    settled([objectId], clearReviewEdit(taskId, slideId, objectId));
+    settled([objectId], () => clearReviewEdit(taskId, slideId, objectId));
   return {
     fixOf: (objectId) => fixed.get(objectId),
     fixed,
