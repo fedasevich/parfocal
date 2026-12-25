@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-25
 
+- Owner 2026-12-25 at about 00:57: Cloudflare says that the account has reached 93% of its daily request limit for Workers (100,000 a day on Workers Free, reset at 00:00 UTC). The edge Worker runs for every request, also for each built file, because run_worker_first is true (ADR 0156, security headers in the edge Worker, which counted on the paid plan). The requests of one visit are measured next. Nothing on this Mac was calling the live app at that time.
 - Released and deployed v0.133.8 with part 7 of PILOT-115 (reread the viewer's code) and PILOT-120 (a link with an unknown value opens the page). The full check and 102 browser tests passed. Checked on app.parfocal.eu: home, 5 pages and a slide with wrong address values open without an error or a failed request, the slide is ready in about 1.4 s, and the wrong value leaves the address bar. Only reads, cost 0.
 - TEST-065 (the tests fail only when the app is wrong): the list of tests that needed a second try in the last ci runs is in docs/results/2026-12-25-tests-that-fail-by-chance.md.
 - PILOT-115 (reread the viewer's code): part 8 has 9 of 63 files read with findings 62 to 67 fixed, part 9 has 22 of 52 files read with findings 100 to 107 fixed. Both are merged, and two agents read the rest.
