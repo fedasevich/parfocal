@@ -3982,6 +3982,10 @@ msgid "AI cells inside the areas you draw"
 msgstr ""
 
 #: src/screens/kpi/corrections-card.tsx
+msgid "AI corrections could not load"
+msgstr ""
+
+#: src/screens/kpi/corrections-card.tsx
 msgid "AI corrections per hundred nuclei"
 msgstr ""
 
@@ -7856,6 +7860,10 @@ msgstr ""
 msgid "Earcut triangulation"
 msgstr ""
 
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "Earlier scores could not load"
+msgstr ""
+
 #: src/screens/admin/templates.tsx
 #: src/screens/project/slide-row-menu.tsx
 #: src/screens/project/slides-tab.tsx
@@ -8667,6 +8675,10 @@ msgstr ""
 
 #: src/screens/my-work/finished-section.tsx
 msgid "Finished tasks"
+msgstr ""
+
+#: src/screens/my-work/finished-section.tsx
+msgid "Finished tasks could not load"
 msgstr ""
 
 #: src/viewer/run-tiles-map.tsx
@@ -19164,6 +19176,10 @@ msgstr ""
 msgid "Task default"
 msgstr ""
 
+#: src/screens/project/task-details-drawer.tsx
+msgid "Task details could not load"
+msgstr ""
+
 #: src/study/participant-host.tsx
 msgid "Task done"
 msgstr ""
@@ -19835,6 +19851,10 @@ msgstr ""
 
 #: src/screens/admin/people-menu.tsx
 msgid "The link in their email stops working. You can invite them again later."
+msgstr ""
+
+#: src/screens/evaluation/share-links.tsx
+msgid "The links could not load"
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx

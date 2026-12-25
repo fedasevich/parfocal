@@ -14,6 +14,7 @@ import { useFinishedFold } from "../../devices/finished-fold.ts";
 import { destinations } from "../../shell/destinations.ts";
 import { useGoTo } from "../../shell/router-link.tsx";
 import { formatDue } from "../format.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { projectColour } from "../palette.ts";
 import { okData } from "../placeholder.tsx";
 import { TaskCard } from "./task-card.tsx";
@@ -57,7 +58,8 @@ export function FinishedSection() {
   const [open, setOpen] = useFinishedFold();
   const [all, setAll] = useState(false);
   const projects = okData(useListProjects().data) ?? [];
-  const first = okData(useListMyFinishedTasks({ limit: firstPage }).data);
+  const firstQuery = useListMyFinishedTasks({ limit: firstPage });
+  const first = okData(firstQuery.data);
   const cursor = first?.next_cursor ?? null;
   const rest = okData(
     useListMyFinishedTasks(
@@ -65,6 +67,11 @@ export function FinishedSection() {
       { query: { enabled: all && cursor !== null } },
     ).data,
   );
+  if (failedToLoad(firstQuery)) {
+    return (
+      <LoadFailed title={<Trans>Finished tasks could not load</Trans>} queries={[firstQuery]} />
+    );
+  }
   if (!first || first.total === 0) return null;
   const tasks = all && rest ? [...first.tasks, ...rest.tasks] : first.tasks;
   const hasMore = !all && cursor !== null;

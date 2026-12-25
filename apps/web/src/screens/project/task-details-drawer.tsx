@@ -21,6 +21,7 @@ import { useState } from "react";
 import { now } from "../../clock.ts";
 import { slideLink } from "../../shell/slide-link.ts";
 import { andJoin, formatClock, formatDayMonth, formatDue, relativeTime } from "../format.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { reviewerProgress, taskStatus } from "./model.ts";
 import { usePeople } from "./people.ts";
@@ -45,9 +46,13 @@ export function TaskDetailsDrawer({
 }) {
   const { t } = useLingui();
   const people = usePeople();
-  const states = okData(useGetReviewTaskStates(task.id).data);
-  const detail = okData(useGetReviewTask(task.id).data);
-  const activity = okData(useGetReviewTaskActivity(task.id).data);
+  const statesQuery = useGetReviewTaskStates(task.id);
+  const detailQuery = useGetReviewTask(task.id);
+  const activityQuery = useGetReviewTaskActivity(task.id);
+  const states = okData(statesQuery.data);
+  const detail = okData(detailQuery.data);
+  const activity = okData(activityQuery.data);
+  const needed = [statesQuery, detailQuery, activityQuery];
   const [older, setOlder] = useState<{ events: ActivityEvent[]; next: string | null } | null>(null);
   const [fetching, setFetching] = useState(false);
   const me = okData(useGetMe().data)?.user_id;
@@ -176,6 +181,9 @@ export function TaskDetailsDrawer({
         </>
       }
     >
+      {needed.some(failedToLoad) ? (
+        <LoadFailed title={<Trans>Task details could not load</Trans>} queries={needed} />
+      ) : null}
       <div className="grid gap-2">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-body-sm text-fg-dim">
           <span>{task.code}</span>

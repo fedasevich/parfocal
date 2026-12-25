@@ -3984,6 +3984,10 @@ msgid "AI cells inside the areas you draw"
 msgstr "AI cells inside the areas you draw"
 
 #: src/screens/kpi/corrections-card.tsx
+msgid "AI corrections could not load"
+msgstr "AI corrections could not load"
+
+#: src/screens/kpi/corrections-card.tsx
 msgid "AI corrections per hundred nuclei"
 msgstr "AI corrections per hundred nuclei"
 
@@ -7861,6 +7865,10 @@ msgstr "Each tool shows its hint once. Show one again to see it on the slide."
 msgid "Earcut triangulation"
 msgstr "Earcut triangulation"
 
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "Earlier scores could not load"
+msgstr "Earlier scores could not load"
+
 #: src/screens/admin/templates.tsx
 #: src/screens/project/slide-row-menu.tsx
 #: src/screens/project/slides-tab.tsx
@@ -8673,6 +8681,10 @@ msgstr "Finished"
 #: src/screens/my-work/finished-section.tsx
 msgid "Finished tasks"
 msgstr "Finished tasks"
+
+#: src/screens/my-work/finished-section.tsx
+msgid "Finished tasks could not load"
+msgstr "Finished tasks could not load"
 
 #: src/viewer/run-tiles-map.tsx
 msgid "Finished tiles"
@@ -19173,6 +19185,10 @@ msgstr "Task complete"
 msgid "Task default"
 msgstr "Task default"
 
+#: src/screens/project/task-details-drawer.tsx
+msgid "Task details could not load"
+msgstr "Task details could not load"
+
 #: src/study/participant-host.tsx
 msgid "Task done"
 msgstr "Task done"
@@ -19845,6 +19861,10 @@ msgstr "The link could not be changed. Try again."
 #: src/screens/admin/people-menu.tsx
 msgid "The link in their email stops working. You can invite them again later."
 msgstr "The logo shows next to Parfocal. The email domain decides who can find this workspace when they set up."
+
+#: src/screens/evaluation/share-links.tsx
+msgid "The links could not load"
+msgstr "The links could not load"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "The live numbers show in the HUD over the open slide."
