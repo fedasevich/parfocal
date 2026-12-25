@@ -24,6 +24,7 @@ from parfocal_api.reviewed_layer import KINDS
 from parfocal_api.tables import (
     DecisionStyle,
     DecisionValue,
+    TaskScope,
     annotations,
     opinions,
     project_classes,
@@ -42,6 +43,7 @@ from parfocal_common.result_store import ResultStore
 from parfocal_common.review_order import unpack
 
 UNCLASSIFIED = "unclassified"
+REGION_SCOPES = {TaskScope.ALL_REGIONS, TaskScope.INSIDE_ROIS}
 CELL_PIXELS = 16.0
 CELL_MICRONS = 4.0
 
@@ -337,17 +339,25 @@ async def ai_objects(
     ]
 
 
+OVERLAPPING = (
+    "a.kind = 'region' AND ST_Intersects(a.geometry, b.geometry) "
+    "AND ST_Area(ST_Intersection(a.geometry, b.geometry)) "
+    ">= 0.5 * ST_Area(ST_Union(a.geometry, b.geometry))"
+)
 SAME_ADDED = text(
-    "SELECT a.id AS first, b.id AS second FROM annotations a JOIN annotations b "
+    "SELECT a.id AS first, b.id AS second, "
+    "a.created_by_user_id AS first_by, b.created_by_user_id AS second_by, "
+    f"CASE WHEN {OVERLAPPING} THEN 1 - ST_Area(ST_Intersection(a.geometry, b.geometry)) "
+    "/ NULLIF(ST_Area(ST_Union(a.geometry, b.geometry)), 0) "
+    "ELSE ST_Distance(ST_Centroid(a.geometry), ST_Centroid(b.geometry)) END AS apart "
+    "FROM annotations a JOIN annotations b "
     "ON a.slide_id = b.slide_id AND a.kind = b.kind AND a.id < b.id "
     "AND a.created_by_user_id IS DISTINCT FROM b.created_by_user_id "
     "AND a.class_id IS NOT DISTINCT FROM b.class_id "
     "JOIN slides s ON s.id = a.slide_id "
     "WHERE a.task_id = :task_id AND b.task_id = :task_id "
     "AND a.deleted_at IS NULL AND b.deleted_at IS NULL "
-    "AND ((a.kind = 'region' AND ST_Intersects(a.geometry, b.geometry) "
-    "AND ST_Area(ST_Intersection(a.geometry, b.geometry)) "
-    ">= 0.5 * ST_Area(ST_Union(a.geometry, b.geometry))) "
+    f"AND (({OVERLAPPING}) "
     "OR (a.kind = 'cell' AND ST_DWithin(ST_Centroid(a.geometry), ST_Centroid(b.geometry), "
     "COALESCE(:microns / NULLIF(s.mpp_x, 0), :pixels))))"
 )
@@ -357,21 +367,24 @@ async def first_of_each_match(
     connection: AsyncConnection, task_id: uuid.UUID, in_order: list[uuid.UUID]
 ) -> set[uuid.UUID]:
     rank = {identifier: position for position, identifier in enumerate(in_order)}
-    parent = {identifier: identifier for identifier in in_order}
-
-    def root(identifier: uuid.UUID) -> uuid.UUID:
-        while parent[identifier] != identifier:
-            identifier = parent[identifier]
-        return identifier
-
-    for first, second in await connection.execute(
+    group = {identifier: [identifier] for identifier in in_order}
+    drawn_by: dict[uuid.UUID, uuid.UUID | None] = {}
+    matches: list[tuple[float, int, int]] = []
+    for row in await connection.execute(
         SAME_ADDED, {"task_id": task_id, "microns": CELL_MICRONS, "pixels": CELL_PIXELS}
     ):
-        if first not in parent or second not in parent:
+        if row.first in rank and row.second in rank:
+            drawn_by |= {row.first: row.first_by, row.second: row.second_by}
+            earlier, later = sorted((rank[row.first], rank[row.second]))
+            matches.append((round(row.apart or 0.0, 9), earlier, later))
+    for _, earlier, later in sorted(matches):
+        one, other = group[in_order[earlier]], group[in_order[later]]
+        if {drawn_by[item] for item in one} & {drawn_by[item] for item in other}:
             continue
-        earlier, later = sorted((root(first), root(second)), key=rank.__getitem__)
-        parent[later] = earlier
-    return {identifier for identifier in in_order if root(identifier) == identifier}
+        joined = [*one, *other]
+        for item in joined:
+            group[item] = joined
+    return {min(items, key=rank.__getitem__) for items in group.values()}
 
 
 async def added_objects(
@@ -394,7 +407,7 @@ async def added_objects(
     roots = await first_of_each_match(connection, task_id, [row.id for row in rows])
     kept = [row for row in rows if row.id in roots]
     region_ids: dict[tuple[uuid.UUID, str], list[uuid.UUID]] = {}
-    for row in rows:
+    for row in kept:
         if row.kind == "region":
             name = names.get(row.class_id, UNCLASSIFIED) if row.class_id else UNCLASSIFIED
             region_ids.setdefault((row.slide_id, name), []).append(row.id)
@@ -443,12 +456,16 @@ AREAS = text(
 
 async def region_areas(
     connection: AsyncConnection,
-    task_id: uuid.UUID,
+    task: Any,
     objects: list[engine.AiObject],
     added_regions: dict[tuple[uuid.UUID, str], list[uuid.UUID]],
     names: dict[uuid.UUID, str],
     rulings: Rulings,
 ) -> list[engine.Areas]:
+    task_id = task.id
+    scopes = {task.scope, *(part["kind"] for part in task.extra_scopes)}
+    if not scopes & REGION_SCOPES:
+        return []
     sets = {
         row.slide_id: row.result_set_id
         for row in await connection.execute(
@@ -624,7 +641,7 @@ async def evaluate(connection: AsyncConnection, task: Any, store: ResultStore | 
     pairs = engine.pairwise_kappa(objects, slides=slide_ids)
     weighted = engine.pairwise_weighted_kappa(objects, slides=slide_ids)
     with_ai, between = engine.cell_agreement(objects)
-    areas = await region_areas(connection, task_id, objects, added_regions, names, rulings)
+    areas = await region_areas(connection, task, objects, added_regions, names, rulings)
     sample = await connection.scalar(
         select(projects.c.sample).where(projects.c.id == task.project_id)
     )
