@@ -1,0 +1,265 @@
+import json
+import threading
+import time
+import uuid
+from dataclasses import replace
+from typing import Any
+
+import pytest
+from db_support import ApiAs
+from submit_support import submitted
+from test_evaluation_paper import FIXTURE, inputs_of
+from test_reviewed_layer import Review, review
+from workspace_support import owner
+
+from parfocal_api.evaluation_paper import Builder, ObjectsTable, Table
+from parfocal_common.report_blocks import WorstObjects
+
+db = pytest.mark.db
+
+QUARTER = {"type": "Polygon", "coordinates": [[[0, 0], [25, 0], [25, 50], [0, 50], [0, 0]]]}
+SMALL = {"type": "Polygon", "coordinates": [[[0, 0], [50, 0], [50, 50], [0, 50], [0, 0]]]}
+
+
+def decide(api: ApiAs, r: Review, who: str, object_id: str, body: dict[str, Any]) -> None:
+    saved = api(r.people[who]).put(f"{r.base}/decisions/{object_id}", json=body)
+    assert saved.status_code == 200, saved.text
+
+
+def submit(api: ApiAs, r: Review, *people: str) -> None:
+    for who in people:
+        done = submitted(api(r.people[who]), r.base)
+        assert done.status_code == 200, done.text
+
+
+def evaluation(api: ApiAs, r: Review, task: uuid.UUID | None = None) -> dict[str, Any]:
+    found = api(r.people["owner"]).get(f"/api/review-tasks/{task or r.task}/evaluation")
+    assert found.status_code == 200, found.text
+    return dict(found.json())
+
+
+def settle(api: ApiAs, r: Review, object_id: str, answer: str) -> None:
+    done = api(r.people["owner"]).put(
+        f"/api/review-tasks/{r.task}/disagreements/{r.slide}/{object_id}", json={"answer": answer}
+    )
+    assert done.status_code == 200, done.text
+
+
+def test_the_worst_objects_put_each_answer_under_the_reviewer_who_gave_it() -> None:
+    inputs = inputs_of(FIXTURE)
+    first, second = inputs.report.reviewer_ids[:2]
+    given = inputs.report.worst[0]
+    late = given.answers[0].model_copy(update={"user_id": second, "raw": "disagree"})
+    report = inputs.report.model_copy(
+        update={
+            "reviewer_ids": [first, second],
+            "worst": [given.model_copy(update={"answers": [late]})],
+        }
+    )
+    block = next(item for item in inputs.blocks if isinstance(item, WorstObjects))
+    table = Builder(replace(inputs, report=report)).worst(block)[0]
+    assert isinstance(table, ObjectsTable)
+    assert table.rows[0][2] == ("", "disagree")
+
+
+def test_a_kept_type_counts_and_prints_as_disagree() -> None:
+    inputs = inputs_of(FIXTURE)
+    row = next(item for item in inputs.queue if item.decision is not None)
+    assert row.decision is not None
+    kept = row.model_copy(
+        update={"decision": row.decision.model_copy(update={"raw": "", "kept_type": "Immune"})}
+    )
+    section = Builder(replace(inputs, queue=[kept])).appendix("objects")
+    table = section.parts[0]
+    assert isinstance(table, Table)
+    assert table.rows[0][-1] == "Disagree"
+
+
+@db
+@pytest.mark.xfail(
+    strict=True,
+    reason="PILOT-126 part 1, not fixed yet: a stale queue decision still wins",
+)
+def test_a_settled_decision_ends_when_the_reviewers_come_to_agree(
+    api: ApiAs, database: str
+) -> None:
+    r = review(api, database)
+    decide(api, r, "first", "T1", {"value": "agree"})
+    decide(api, r, "second", "T1", {"value": "disagree", "reasons": ["not_class"]})
+    submit(api, r, "first", "second")
+    settle(api, r, "T1", "disagree")
+    assert evaluation(api, r)["overall"][0]["false_positives"] == 1
+    assert api(r.people["second"]).post(f"{r.base}/reopen").status_code == 200
+    decide(api, r, "second", "T1", {"value": "agree"})
+    submit(api, r, "second")
+    queue = api(r.people["owner"]).get(f"/api/review-tasks/{r.task}/disagreements").json()
+    assert queue == []
+    counts = evaluation(api, r)["overall"][0]
+    assert (counts["true_positives"], counts["false_positives"]) == (2, 0)
+
+
+@db
+@pytest.mark.xfail(
+    strict=True,
+    reason="PILOT-126 part 1, not fixed yet: a released reviewer still counts in the evaluation",
+)
+def test_a_reviewer_who_handed_the_slide_over_is_out_of_every_number(
+    api: ApiAs, database: str
+) -> None:
+    r = review(api, database, reviewers=("first", "second", "third"))
+    for who, value in (("first", "agree"), ("second", "agree")):
+        decide(api, r, who, "T1", {"value": value})
+    decide(api, r, "third", "T1", {"value": "disagree", "reasons": ["not_class"]})
+    saved = api(r.people["third"]).put(f"{r.base}/opinion", json={"answers": {"acceptable": 1}})
+    assert saved.status_code == 200, saved.text
+    submit(api, r, "first", "second")
+    owner(
+        database,
+        "UPDATE review_assignments SET released_at = now() "
+        f"WHERE task_id = '{r.task}' AND user_id = '{r.people['third'].user_id}'",
+    )
+    body = evaluation(api, r)
+    counts = body["overall"][0]
+    assert (counts["true_positives"], counts["undecided"]) == (2, 0)
+    assert body["decisions"]["counted"] == {"agree": 4, "disagree": 0, "unsure": 0}
+    assert len(body["kappa"]) == 1
+    assert body["reasons"] == []
+    assert "1" not in body["opinions"][0]["counts"]
+
+
+@db
+@pytest.mark.xfail(
+    strict=True, reason="PILOT-126 part 1, not fixed yet: Dice ignores the settled outline"
+)
+def test_dice_uses_the_settled_outline(api: ApiAs, database: str) -> None:
+    r = review(api, database)
+    for who, shape in (("first", SMALL), ("second", QUARTER)):
+        decide(api, r, who, "T1", {"value": "agree"})
+        decide(api, r, who, "T2", {"value": "disagree", "reasons": ["not_class"]})
+        edited = api(r.people[who]).put(f"{r.base}/edits/T1", json={"geometry": shape})
+        assert edited.status_code == 200, edited.text
+    submit(api, r, "first", "second")
+    assert evaluation(api, r)["dice"]["unclassified"]["value"] == pytest.approx(0.4)
+    settled = api(r.people["owner"]).put(
+        f"/api/review-tasks/{r.task}/disagreement-queue/{r.slide}/T1/outline",
+        json={"from_user_id": str(r.people["second"].user_id)},
+    )
+    assert settled.status_code == 200, settled.text
+    body = evaluation(api, r)
+    expected = 2 * 1250 / (10000 + 1250)
+    assert body["dice"]["unclassified"]["value"] == pytest.approx(expected)
+    assert body["overall_dice"]["value"] == pytest.approx(expected)
+
+
+@db
+@pytest.mark.xfail(
+    strict=True,
+    reason="PILOT-126 part 1, not fixed yet: regions outside the task scope count against Dice",
+)
+def test_regions_nobody_was_asked_about_have_no_dice(api: ApiAs, database: str) -> None:
+    r = review(api, database)
+    task = api(r.people["owner"]).post(
+        f"/api/projects/{r.project}/review-tasks",
+        json={
+            "name": "Cells only",
+            "slide_ids": [str(r.slide)],
+            "result_sets": [{"slide_id": str(r.slide), "result_set_id": str(r.result_set)}],
+            "reviewer_ids": [str(r.people["first"].user_id)],
+            "split": "everyone",
+            "scope": {"kind": "random-cells", "count": 5},
+            "decision": {"style": "agree"},
+        },
+    )
+    assert task.status_code == 201, task.text
+    cells = replace(r, task=uuid.UUID(task.json()["id"]))
+    decide(api, cells, "first", "C1", {"value": "agree"})
+    submit(api, cells, "first")
+    body = evaluation(api, cells)
+    assert body["cell_agreement_with_ai"]["value"] == 1.0
+    assert body["dice"] == {}
+    assert body["overall_dice"]["value"] is None
+
+
+@db
+@pytest.mark.parametrize(
+    ("scale", "missed"),
+    [
+        pytest.param(
+            "0.5",
+            2,
+            marks=pytest.mark.xfail(
+                strict=True, reason="PILOT-126 part 1, not fixed yet: the match ignores the scale"
+            ),
+        ),
+        ("0.25", 1),
+        ("NULL", 1),
+    ],
+)
+def test_added_cells_are_one_object_within_four_microns(
+    api: ApiAs, database: str, scale: str, missed: int
+) -> None:
+    r = review(api, database)
+    owner(database, f"UPDATE slides SET mpp_x = {scale}, mpp_y = {scale} WHERE id = '{r.slide}'")
+    for who, x in (("first", 500), ("second", 512)):
+        added = api(r.people[who]).post(
+            f"{r.base}/added",
+            json={
+                "kind": "cell",
+                "geometry": {"type": "Point", "coordinates": [x, 500]},
+                "class_id": str(r.tumor),
+            },
+        )
+        assert added.status_code == 201, added.text
+    counts = evaluation(api, r)["overall"][1]
+    assert counts["false_negatives"] == missed
+
+
+def held(database: str, statement: str, request: Any) -> Any:
+    slow = f"WITH changed AS ({statement} RETURNING 1) SELECT pg_sleep(2) FROM changed"
+    other = threading.Thread(target=owner, args=(database, slow))
+    other.start()
+    time.sleep(1)
+    answer = request()
+    other.join(timeout=20)
+    return answer
+
+
+@db
+@pytest.mark.xfail(
+    strict=True,
+    reason="PILOT-126 part 1, not fixed yet: no lock between a decision and a submit or sign-off",
+)
+def test_a_decision_waits_for_a_submit_or_sign_off_in_progress(api: ApiAs, database: str) -> None:
+    r = review(api, database)
+    client = api(r.people["first"])
+
+    def press() -> Any:
+        return client.put(f"{r.base}/decisions/T1", json={"value": "agree"})
+
+    mine = f"task_id = '{r.task}' AND user_id = '{r.people['first'].user_id}'"
+    late = held(database, f"UPDATE review_assignments SET submitted_at = now() WHERE {mine}", press)
+    assert (late.status_code, late.json()["code"]) == (409, "already-submitted")
+    owner(database, f"UPDATE review_assignments SET submitted_at = NULL WHERE {mine}")
+    signed = held(
+        database, f"UPDATE review_tasks SET signed_off_at = now() WHERE id = '{r.task}'", press
+    )
+    assert signed.status_code == 409, json.dumps(signed.json())
+    assert owner(database, f"SELECT count(*) FROM review_decisions WHERE {mine}")[0][0] == 0
+
+
+@db
+@pytest.mark.xfail(
+    strict=True,
+    reason="PILOT-126 part 1, not fixed yet: work after submit lengthens the review time",
+)
+def test_a_recount_does_not_lengthen_the_review_time(api: ApiAs, database: str) -> None:
+    r = review(api, database)
+    decide(api, r, "first", "T1", {"value": "agree"})
+    submit(api, r, "first", "second")
+    for table, change in (
+        ("review_assignments", "submitted_at = now() - interval '59 minutes'"),
+        ("review_decisions", "created_at = now() - interval '60 minutes'"),
+    ):
+        owner(database, f"UPDATE {table} SET {change} WHERE task_id = '{r.task}'")
+    report = api(r.people["owner"]).get(f"/api/review-tasks/{r.task}/evaluation-report").json()
+    assert report["slide_rows"][0]["review_ms"] == pytest.approx(60_000, abs=2_000)

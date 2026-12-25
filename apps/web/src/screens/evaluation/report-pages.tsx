@@ -352,7 +352,9 @@ function BlockBody({
             rows={rows.map((row) => ({
               object: row.object,
               what: row.what,
-              answers: row.answers.map((answer) => answer.raw),
+              answers: report.reviewer_ids.map(
+                (id) => row.answers.find((answer) => answer.user_id === id)?.raw ?? null,
+              ),
             }))}
             renderObject={(object) => (
               <ObjectLink report={report} slideId={slideOf(queue, object)} object={object}>

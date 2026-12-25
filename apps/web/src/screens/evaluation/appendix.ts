@@ -16,5 +16,7 @@ export function reviewerCells(
   });
 }
 
-export const decisionCell = (row: Pick<QueueRow, "ai" | "decision">, style: ReviewStyle) =>
-  row.decision ? appendixWord(style, row.decision.raw, row) : null;
+export function decisionCell(row: Pick<QueueRow, "ai" | "decision">, style: ReviewStyle) {
+  if (!row.decision) return null;
+  return row.decision.kept_type ? "Disagree" : appendixWord(style, row.decision.raw, row);
+}

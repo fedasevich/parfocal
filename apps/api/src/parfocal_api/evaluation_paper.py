@@ -32,7 +32,7 @@ from parfocal_common.report_layout import ReportPage, report_pages
 if TYPE_CHECKING:
     from parfocal_api.disagreement_queue import QueueRow
     from parfocal_api.evaluation import ClassMetrics, Evaluation, IntervalOut
-    from parfocal_api.evaluation_report import EvaluationReport
+    from parfocal_api.evaluation_report import EvaluationReport, EvaluationReportWorst
     from parfocal_api.evaluation_versions import EvaluationChange
     from parfocal_api.first_read_changes import FirstReadChange
 
@@ -801,14 +801,13 @@ class Builder:
             self.name_of(user_id) or f"Reviewer {chr(65 + index)}"
             for index, user_id in enumerate(self.report.reviewer_ids)
         )
+
+        def answers(row: EvaluationReportWorst) -> tuple[str, ...]:
+            given = {answer.user_id: str(answer.raw) for answer in row.answers}
+            return tuple(given.get(user_id, "") for user_id in self.report.reviewer_ids)
+
         return (
-            ObjectsTable(
-                people,
-                tuple(
-                    (row.object, row.what, tuple(str(answer.raw) for answer in row.answers))
-                    for row in rows
-                ),
-            ),
+            ObjectsTable(people, tuple((row.object, row.what, answers(row)) for row in rows)),
             Note(
                 f"{len(rows)} of {self.report.objects} objects. "
                 "Every object is in the CSV with its full ID."
@@ -969,7 +968,9 @@ class Builder:
                 styled_word(style, given[user_id], row.ai.class_name) if user_id in given else ""
                 for user_id in ids
             )
-            if row.decision:
+            if row.decision and row.decision.kept_type:
+                decided = ANSWER_WORDS["disagree"]
+            elif row.decision:
                 decided = styled_word(style, row.decision.raw, row.ai.class_name)
             else:
                 decided = "Left open" if str(row.state) == "left-open" else "Open"

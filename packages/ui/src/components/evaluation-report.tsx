@@ -360,7 +360,7 @@ type ReportObjectsTableProps = React.ComponentProps<"table"> & {
   rows: {
     object: string;
     what: string;
-    answers: ("agree" | "disagree" | "unsure")[];
+    answers: ("agree" | "disagree" | "unsure" | null)[];
     thumb?: string;
   }[];
   renderObject?: ((object: string) => React.ReactNode) | undefined;
@@ -421,7 +421,7 @@ function ReportObjectsTable({
               <td
                 key={`answer-${index}`}
                 className="font-semibold"
-                style={{ color: answerColour[answer] }}
+                style={answer ? { color: answerColour[answer] } : undefined}
               >
                 {answer === "unsure" ? t`unsure` : answer}
               </td>
