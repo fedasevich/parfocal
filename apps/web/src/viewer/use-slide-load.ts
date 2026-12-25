@@ -13,7 +13,7 @@ import { type SlideLoad, shapeSlideLoad } from "./slide-load.ts";
 export type SlideLoadState =
   | { readonly state: "loading" }
   | { readonly state: "failed" }
-  | { readonly state: "ready"; readonly load: SlideLoad };
+  | { readonly state: "ready"; readonly load: SlideLoad; readonly folderKnown: boolean };
 
 export function useSlideLoad(
   projectId: string,
@@ -42,6 +42,7 @@ export function useSlideLoad(
   }
   return {
     state: "ready",
+    folderKnown: folderId === undefined || !folderQuery.isPending,
     load: shapeSlideLoad({
       project,
       slideId,

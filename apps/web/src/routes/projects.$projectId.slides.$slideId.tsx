@@ -10,6 +10,7 @@ import { openSlideEarly } from "../viewer/load-engine.ts";
 import { NarrowScreenGate } from "../viewer/narrow-screen-gate.tsx";
 import { slideRedirect } from "../viewer/old-slide-address.ts";
 import { SlideAddressCheck } from "../viewer/slide-address-check.tsx";
+import { SlideStepsContext, useSlideSteps } from "../viewer/slide-steps.ts";
 import type { StageStart } from "../viewer/stage-start.tsx";
 import { TaskSlideCheck } from "../viewer/task-slide-check.tsx";
 import { layoutOfOldAddress } from "../viewer/viewer-layout.ts";
@@ -47,6 +48,18 @@ function SlideView() {
   const navigate = Route.useNavigate();
   const onSearch = (change: Partial<SlideSearch>) =>
     void navigate({ search: (previous) => ({ ...previous, ...change }), replace: true });
+  const openSlide = (next: string) =>
+    void navigate({
+      to: slidePath,
+      params: { projectId, slideId: next },
+      search: {
+        task: search.task,
+        mode: search.mode,
+        tab: search.tab,
+        layout: search.layout === "focus" ? "focus" : undefined,
+      },
+    });
+  const steps = useSlideSteps(slideId, openSlide, search.scene === undefined);
   if (search.scene !== undefined) {
     return (
       <FullViewer
@@ -93,46 +106,37 @@ function SlideView() {
             }),
           });
       }}
-      onOpenSlide={(next) =>
-        void navigate({
-          to: slidePath,
-          params: { projectId, slideId: next },
-          search: {
-            task: search.task,
-            mode: search.mode,
-            tab: search.tab,
-            layout: search.layout === "focus" ? "focus" : undefined,
-          },
-        })
-      }
+      onOpenSlide={openSlide}
       onMode={(mode, object) => onSearch({ mode, object: object ?? search.object })}
       onModeCorrect={(mode) => onSearch({ mode })}
       onTab={(tab) => onSearch({ tab })}
     />
   );
   return (
-    <SlideAddressCheck projectId={projectId} slideId={slideId} search={search}>
-      <TaskSlideCheck
-        projectId={projectId}
-        taskId={search.task}
-        slideId={slideId}
-        comparedSlideId={search.layout === "compare" ? search.with : undefined}
-      >
-        {search.task === undefined ? (
-          viewer
-        ) : (
-          <NarrowScreenGate>
-            {search.mode !== "guided" ? (
-              viewer
-            ) : (
-              <GuidedGate taskId={search.task} slideId={slideId}>
-                {() => viewer}
-              </GuidedGate>
-            )}
-          </NarrowScreenGate>
-        )}
-      </TaskSlideCheck>
-    </SlideAddressCheck>
+    <SlideStepsContext value={steps}>
+      <SlideAddressCheck projectId={projectId} slideId={slideId} search={search}>
+        <TaskSlideCheck
+          projectId={projectId}
+          taskId={search.task}
+          slideId={slideId}
+          comparedSlideId={search.layout === "compare" ? search.with : undefined}
+        >
+          {search.task === undefined ? (
+            viewer
+          ) : (
+            <NarrowScreenGate>
+              {search.mode !== "guided" ? (
+                viewer
+              ) : (
+                <GuidedGate taskId={search.task} slideId={slideId}>
+                  {() => viewer}
+                </GuidedGate>
+              )}
+            </NarrowScreenGate>
+          )}
+        </TaskSlideCheck>
+      </SlideAddressCheck>
+    </SlideStepsContext>
   );
 }
 

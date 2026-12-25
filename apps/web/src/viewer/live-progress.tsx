@@ -5,8 +5,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components
 import { ProgressRing } from "@parfocal/ui/components/progress-meter";
 import { ReviewProgressPopover } from "@parfocal/ui/components/review-popovers";
 import { ViewedRing } from "@parfocal/ui/components/viewed-ring";
-import { useBindings } from "../keys/personal-keys.ts";
-import { useHotkeys } from "../keys/use-hotkeys.ts";
 import { formatDue } from "../screens/format.ts";
 import { okData } from "../screens/placeholder.tsx";
 import type { LiveReview } from "./live-review.ts";
@@ -19,22 +17,9 @@ import {
 } from "./live-slides.ts";
 import type { SlideLoad } from "./slide-load.ts";
 
-const stepKeys = ["prevslide", "nextslide"];
-
-export function useSlideStepKeys(
-  list: LiveSlideList,
-  slideId: string,
-  onOpenSlide: (slideId: string) => void,
-) {
-  const bindings = useBindings(["viewer"], stepKeys);
-  useHotkeys(bindings, ({ action }) => {
-    const target = stepLiveSlide(list, slideId, action === "nextslide" ? 1 : -1);
-    if (target !== undefined) onOpenSlide(target);
-  });
-}
-
 type LiveProgressProps = {
   list: LiveSlideList;
+  placeKnown: boolean;
   slideId: string;
   slideLabel: string;
   load: SlideLoad | null;
@@ -49,6 +34,7 @@ type LiveProgressProps = {
 
 export function LiveProgress({
   list,
+  placeKnown,
   slideId,
   slideLabel,
   load,
@@ -65,13 +51,20 @@ export function LiveProgress({
   const position = list.position;
   const timeLeft = timeLeftText(position, list.total);
   const inTask = task !== undefined && load?.task != null && position > 0;
+  const showsTimeLeft = review !== undefined || inTask;
   const heading = (
     <span className="grid leading-tight text-left max-[960px]:sr-only">
-      <b className="font-semibold">
+      <b className={placeKnown ? "font-semibold" : "invisible font-semibold"}>
         {position > 0 ? t`Slide ${position} of ${list.total}` : t`Slide`}
       </b>
-      <small className="text-caption text-fg-dim">
-        {review !== undefined || inTask
+      <small
+        className={
+          placeKnown || !showsTimeLeft
+            ? "text-caption text-fg-dim"
+            : "invisible text-caption text-fg-dim"
+        }
+      >
+        {showsTimeLeft
           ? timeLeft === null
             ? t`Last slide`
             : t`${timeLeft} left`
@@ -93,8 +86,8 @@ export function LiveProgress({
       </>
     );
   }
-  const previous = stepLiveSlide(list, slideId, -1);
-  const next = stepLiveSlide(list, slideId, 1);
+  const previous = placeKnown ? stepLiveSlide(list, slideId, -1) : undefined;
+  const next = placeKnown ? stepLiveSlide(list, slideId, 1) : undefined;
   return (
     <>
       {ring}
@@ -121,6 +114,7 @@ export function LiveProgress({
             added={review?.added}
             seenPercent={percent ?? undefined}
             onWholeSlide={onPeek}
+            placeKnown={placeKnown}
             position={position}
             slideTotal={list.total}
             submittedCount={submittedIn(list.slides, task.id, me)}

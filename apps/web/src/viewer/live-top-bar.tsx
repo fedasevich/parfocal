@@ -23,13 +23,14 @@ import { slideThumbUrl } from "../screens/slide-thumb-url.ts";
 import { AccountMenu } from "../shell/account-menu.tsx";
 import { personOf } from "../shell/global-shell.tsx";
 import { usePinnedStrip } from "../shell/pinned-strip.ts";
-import { LiveProgress, useSlideStepKeys } from "./live-progress.tsx";
+import { LiveProgress } from "./live-progress.tsx";
 import { type LiveReview, liveReview } from "./live-review.ts";
 import {
   type LiveSlideList,
   type LiveSlideRow,
   type LiveSlideScope,
   liveSlideList,
+  stepLiveSlide,
   withNeighbours,
 } from "./live-slides.ts";
 import { LiveSlidesPopover } from "./live-slides-popover.tsx";
@@ -37,6 +38,7 @@ import { resultSetOnScreen } from "./result-set-state.ts";
 import type { ReturnKind } from "./return-page.ts";
 import { SlideExportMenu } from "./slide-export-menu.tsx";
 import type { SlideLoad } from "./slide-load.ts";
+import { useSlidePlace } from "./slide-steps.ts";
 import { StartTaskWithSlide } from "./start-task-with-slide.tsx";
 import { useReturnPage } from "./use-return-page.ts";
 import type { ModeChoice } from "./viewer-mode.ts";
@@ -145,6 +147,7 @@ type LiveTopBarProps = {
   projectId: string;
   slideId: string;
   load: SlideLoad | null;
+  scopeKnown: boolean;
   task: ReviewTaskDetail | undefined;
   choice: ModeChoice;
   choices: readonly ModeChoice[];
@@ -175,17 +178,73 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia?.(reducedMotionQuery).matches ?? false;
 }
 
-function ReviewTopBar({ taskId, ...props }: LiveTopBarProps & { taskId: string }) {
+type PlacedTopBarProps = LiveTopBarProps & {
+  list: LiveSlideList;
+  placeKnown: boolean;
+  projectSlides: readonly LiveSlideRow[];
+  position: number | undefined;
+  total: number | undefined;
+};
+
+function ReviewTopBar({ taskId, ...props }: PlacedTopBarProps & { taskId: string }) {
   const session = useReviewSession(taskId, props.slideId);
   const review = liveReview(session);
   return <TopBar {...props} review={review} opinionReady={session.opinion !== undefined} />;
 }
 
+const awaited = (query: { isPending: boolean; fetchStatus: string }) =>
+  query.isPending && query.fetchStatus !== "paused";
+
 export function LiveTopBar(props: LiveTopBarProps) {
-  return props.task?.kind === "review" ? (
-    <ReviewTopBar {...props} taskId={props.task.id} />
+  const { projectId, slideId, task, load, scopeKnown } = props;
+  const mySlidesQuery = useListMySlides({ project_id: projectId, limit: slidePage });
+  const mySlides = okData(mySlidesQuery.data)?.slides ?? [];
+  const placed = okData(useListProjectSlides(projectId).data) ?? [];
+  const folderBySlide = new Map(placed.map((slide) => [slide.id, slide.folder]));
+  const projectSlides: LiveSlideRow[] = mySlides.map((slide) => ({
+    ...slide,
+    folder: folderBySlide.get(slide.id) ?? null,
+  }));
+  const neighboursQuery = useGetSlideNeighbours(
+    slideId,
+    task === undefined
+      ? { from: "all-slides", project_id: projectId }
+      : { from: "task", task_id: task.id },
+    { query: { enabled: scopeKnown } },
+  );
+  const neighbours = okData(neighboursQuery.data);
+  const list = withNeighbours(
+    liveSlideList({
+      slideId,
+      slides: projectSlides,
+      taskSlideIds: task?.slides.map((slide) => slide.slide_id),
+      folderSlideIds: load?.folder?.slideIds,
+    }),
+    neighbours,
+  );
+  const ownOrderKnown = list.scope === "task" || !awaited(mySlidesQuery);
+  const placeKnown =
+    scopeKnown &&
+    (list.scope === "folder"
+      ? ownOrderKnown
+      : neighbours !== undefined || (ownOrderKnown && !awaited(neighboursQuery)));
+  useSlidePlace(
+    slideId,
+    placeKnown,
+    stepLiveSlide(list, slideId, -1),
+    stepLiveSlide(list, slideId, 1),
+  );
+  const place = {
+    list,
+    placeKnown,
+    projectSlides,
+    position: neighbours?.position,
+    total: neighbours?.total,
+  };
+  return task?.kind === "review" ? (
+    <ReviewTopBar {...props} {...place} taskId={task.id} />
   ) : (
-    <TopBar {...props} review={undefined} opinionReady={false} />
+    <TopBar {...props} {...place} review={undefined} opinionReady={false} />
   );
 }
 
@@ -212,9 +271,14 @@ function TopBar({
   storage,
   resultSetId,
   shownSetIds,
+  list,
+  placeKnown,
+  projectSlides,
+  position,
+  total,
   review,
   opinionReady,
-}: LiveTopBarProps & { review: LiveReview | undefined; opinionReady: boolean }) {
+}: PlacedTopBarProps & { review: LiveReview | undefined; opinionReady: boolean }) {
   const { t } = useLingui();
   const navigate = useNavigate();
   const choiceLabels: Record<ModeChoice, string> = {
@@ -224,31 +288,6 @@ function TopBar({
     annotate: t`Annotate`,
   };
   const me = okData(useGetMe().data);
-  const mySlides =
-    okData(useListMySlides({ project_id: projectId, limit: slidePage }).data)?.slides ?? [];
-  const placed = okData(useListProjectSlides(projectId).data) ?? [];
-  const folderBySlide = new Map(placed.map((slide) => [slide.id, slide.folder]));
-  const projectSlides: LiveSlideRow[] = mySlides.map((slide) => ({
-    ...slide,
-    folder: folderBySlide.get(slide.id) ?? null,
-  }));
-  const neighbours = okData(
-    useGetSlideNeighbours(
-      slideId,
-      task === undefined
-        ? { from: "all-slides", project_id: projectId }
-        : { from: "task", task_id: task.id },
-    ).data,
-  );
-  const list = withNeighbours(
-    liveSlideList({
-      slideId,
-      slides: projectSlides,
-      taskSlideIds: task?.slides.map((slide) => slide.slide_id),
-      folderSlideIds: load?.folder?.slideIds,
-    }),
-    neighbours,
-  );
   const reviewTask = task?.kind === "review";
   const showsExport =
     task === undefined ? choice === "annotate" : !reviewTask || choice === "annotate";
@@ -268,7 +307,6 @@ function TopBar({
     home: t`Home`,
   };
   const backLabel = backLabels[back.kind];
-  useSlideStepKeys(list, slideId, onOpenSlide);
   const openCount = review?.split.open;
   const [halo, setHalo] = useState(false);
   const seenOpen = useRef<{ slideId: string; open: number | undefined; played: boolean }>({
@@ -354,8 +392,8 @@ function TopBar({
             <GuidedSlideChip
               slideId={slideId}
               label={slideLabel}
-              position={neighbours?.position}
-              total={neighbours?.total}
+              position={position}
+              total={total}
             />
           ) : (
             <SlidePicker list={list} slideId={slideId} label={slideLabel}>
@@ -381,6 +419,7 @@ function TopBar({
         >
           <LiveProgress
             list={list}
+            placeKnown={placeKnown}
             slideId={slideId}
             slideLabel={slideLabel}
             load={load}
