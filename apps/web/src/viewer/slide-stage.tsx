@@ -1207,6 +1207,8 @@ function OpenedSlide({
                   comments={inspector.comments}
                   about={inspector.about}
                   onSlot={placeSlot}
+                  panelOnly={inspector.panelOnly ?? false}
+                  onPopOut={inspector.onPopOut}
                 />
               )}
               <DeveloperDrawerSlot />

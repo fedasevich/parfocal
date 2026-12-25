@@ -43,7 +43,10 @@ export const setAddMissed = (code: string, on: boolean) => {
 
 const sentDisplayKey = "parfocal.fake.sent-task-display";
 
-type SentDisplay = Pick<TaskDisplaySettings, "defaults" | "locks">;
+type SentDisplay = {
+  defaults: TaskDisplaySettings["defaults"] | undefined;
+  locks: TaskDisplaySettings["locks"] | undefined;
+};
 
 let sentDisplayMemory: Record<string, SentDisplay> = {};
 
@@ -52,7 +55,7 @@ const sentDisplays = (): Record<string, SentDisplay> => {
   return stored ? (JSON.parse(stored) as Record<string, SentDisplay>) : sentDisplayMemory;
 };
 
-export const setSentDisplay = (code: string, display: SentDisplay) => {
+export const setSentDisplay = (code: string, display: TaskDisplaySettings) => {
   sentDisplayMemory = {
     ...sentDisplays(),
     [code]: { defaults: display.defaults, locks: display.locks },

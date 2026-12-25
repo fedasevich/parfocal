@@ -24,7 +24,7 @@ export function popoutPath(kind: PopoutKind, here: Location = window.location): 
     query.set("slide", decodeURIComponent(match[2]));
   }
   const current = new URLSearchParams(here.search);
-  for (const key of ["task", "scene", "tab", "object"]) {
+  for (const key of ["task", "scene", "tab", "object", "mode"]) {
     const value = current.get(key);
     if (value) query.set(key, value);
   }

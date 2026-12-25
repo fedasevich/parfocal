@@ -1,11 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { MapViewport, SmartMinimap } from "@parfocal/ui/components/smart-minimap";
 import type { MapRect } from "@parfocal/ui/lib/minimap-box";
+import { lazy, Suspense } from "react";
 import { overviewSize } from "../screens/review/slide-geometry.ts";
 import { slideThumbUrl } from "../screens/slide-thumb-url.ts";
-import { FullViewer, type ViewerSearch } from "../screens/viewer/full-viewer.tsx";
-import type { ViewerTab } from "../screens/viewer/viewer-scenes.ts";
+import type { ViewerMode } from "../viewer/viewer-mode.ts";
 import { type SlideExtent, usePopoutState } from "./popout-channel.ts";
+
+const EngineViewer = lazy(() =>
+  import("../viewer/engine-viewer.tsx").then((module) => ({ default: module.EngineViewer })),
+);
 
 function overviewImageOf(slideId: string, extent: SlideExtent | null) {
   const [width, height] = extent ?? [overviewSize.width, overviewSize.height];
@@ -22,8 +26,7 @@ type PopoutSearch = {
   project?: string | undefined;
   slide?: string | undefined;
   task?: string | undefined;
-  scene?: ViewerSearch["scene"];
-  tab?: ViewerTab | undefined;
+  mode?: ViewerMode | undefined;
   object?: string | undefined;
 };
 
@@ -32,7 +35,7 @@ export function PopoutScreen({
   onSearch,
 }: {
   search: PopoutSearch;
-  onSearch: (change: Partial<ViewerSearch>) => void;
+  onSearch: (change: Partial<PopoutSearch>) => void;
 }) {
   const { t } = useLingui();
   const { viewport, magnification, extent, moveTo } = usePopoutState();
@@ -45,18 +48,19 @@ export function PopoutScreen({
       );
     }
     return (
-      <FullViewer
-        projectId={search.project}
-        slideId={search.slide}
-        search={{
-          task: search.task,
-          scene: search.scene,
-          tab: search.tab,
-          object: search.object,
-        }}
-        onSearch={onSearch}
-        panelOnly
-      />
+      <Suspense fallback={null}>
+        <EngineViewer
+          key={search.slide}
+          projectId={search.project}
+          slideId={search.slide}
+          task={search.task}
+          mode={search.mode}
+          object={search.object}
+          onOpenSlide={(slide) => onSearch({ slide, object: undefined })}
+          onMode={(mode) => onSearch({ mode })}
+          panelOnly
+        />
+      </Suspense>
     );
   }
   return (

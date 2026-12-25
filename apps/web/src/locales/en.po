@@ -13801,6 +13801,10 @@ msgstr "Open the folder"
 msgid "Open the new task form with this slide and its result set filled in"
 msgstr "Open the new task form with this slide and its result set filled in"
 
+#: src/viewer/stage-inspector.tsx
+msgid "Open the panel in a second window"
+msgstr "Open the panel in a second window"
+
 #: src/study/study-screen.tsx
 msgid "Open the participant page"
 msgstr "Open the participant page"

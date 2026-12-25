@@ -29,7 +29,7 @@ Not built:
 
 ADR 0398 (every viewer screen draws the slide through one engine stage) already says that the object table and other parts are not in the live viewer until a task brings them over.
 
-Update of 2026-12-25 by PILOT-127 (every review choice and promised block works in the live viewer): the settings blocks, the display choices, the object table and the learner are built. The new task wizard also never sent its display defaults and locks to the API, so no choice made there reached a reviewer, and now it does. The reasons for the count chip and for staging are in the amendment of [ADR 0398](../adr/0398-every-viewer-screen-draws-the-slide-through-one-engine-stage.md) (every viewer screen draws the slide through one engine stage). The side panel in a second window is still missing.
+Update of 2026-12-25 by PILOT-127 (every review choice and promised block works in the live viewer): the settings blocks, the display choices, the object table and the learner are built. The new task wizard also never sent its display defaults and locks to the API, so no choice made there reached a reviewer, and now it does. The reasons for the count chip and for staging are in the amendment of [ADR 0398](../adr/0398-every-viewer-screen-draws-the-slide-through-one-engine-stage.md) (every viewer screen draws the slide through one engine stage). The side panel opens in a second window that runs the live viewer with only its panel showing.
 
 ## What is left
 
