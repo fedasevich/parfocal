@@ -1,4 +1,5 @@
 import type { ClassPaint } from "./class-paint.ts";
+import { type HiddenIndexes, noneHidden } from "./stage-geometry.ts";
 
 type PickChunk = {
   readonly number: ArrayLike<number>;
@@ -51,10 +52,12 @@ export function cellAt(
   paints: readonly (ClassPaint | undefined)[],
   at: { readonly x: number; readonly y: number },
   reach: number,
+  hidden: HiddenIndexes = noneHidden,
 ): PickedCell | null {
   let best = null as PickedCell | null;
   let bestDistance = Number.POSITIVE_INFINITY;
   cells.forEachLive((chunk, local, classIndex) => {
+    if (hidden.has(classIndex)) return;
     const from = (chunk.offsets[local] ?? 0) * 2;
     const to = (chunk.offsets[local + 1] ?? 0) * 2;
     if (to - from < 6) return;
@@ -106,11 +109,12 @@ export function regionAt(
   }[],
   paints: readonly (ClassPaint | undefined)[],
   at: { readonly x: number; readonly y: number },
+  hidden: HiddenIndexes = noneHidden,
 ): PickedRegion | null {
   let best = null as PickedRegion | null;
   let bestArea = Number.POSITIVE_INFINITY;
   for (const region of regions) {
-    if (region.outline.length < 6) continue;
+    if (region.outline.length < 6 || hidden.has(region.class_index ?? -1)) continue;
     if (!inside(Float32Array.from(region.outline), at.x, at.y)) continue;
     const area = ringArea(region.outline);
     if (area >= bestArea) continue;

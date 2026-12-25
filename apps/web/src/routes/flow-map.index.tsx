@@ -77,7 +77,6 @@ function FlowMapPage() {
           const target = ids
             ? targetFor(box.screen, ids, {
                 scene: box.scene,
-                submitted: box.submitted ?? false,
                 as: box.who,
               })
             : null;

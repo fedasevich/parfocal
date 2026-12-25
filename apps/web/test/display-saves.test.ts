@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { ReviewObject } from "@parfocal/api-client";
 import { shownSetsOf, withShownSet } from "../src/screens/review/display-model.ts";
 import { createLatestQueue, saveThenChoose } from "../src/screens/review/display-saves.ts";
-import { orderObjects, zoomedCamera } from "../src/screens/review/guided-drive.ts";
 
 const deferred = <T>() => {
   let resolve!: (value: T) => void;
@@ -103,57 +101,6 @@ test("a failed press recovers and does not block the next one", async () => {
   );
   assert.deepEqual(events, ["recovered", "applied"]);
   assert.equal(queue.idle(), true);
-});
-
-const object = (name: string, kind: "region" | "cell", score: number, size: number | null) =>
-  ({
-    object: name,
-    kind,
-    number: 1,
-    class_name: "Tumor",
-    score,
-    size_mm: size,
-    other_class: null,
-  }) satisfies ReviewObject;
-
-const mixed = [
-  object("C1", "cell", 0.9, null),
-  object("T1", "region", 0.8, 2),
-  object("T2", "region", 0.4, 5),
-  object("C2", "cell", 0.2, null),
-  object("T3", "region", 0.6, 3),
-];
-
-const names = (items: ReviewObject[]) => items.map((item) => item.object);
-
-test("order ai keeps the server order", () => {
-  assert.deepEqual(names(orderObjects(mixed, "ai", "s")), names(mixed));
-});
-
-test("order size puts the largest first and keeps regions before cells", () => {
-  assert.deepEqual(names(orderObjects(mixed, "size", "s")), ["T2", "T3", "T1", "C1", "C2"]);
-});
-
-test("order least sure puts the lowest score first", () => {
-  assert.deepEqual(names(orderObjects(mixed, "leastsure", "s")), ["T2", "T3", "T1", "C2", "C1"]);
-});
-
-test("order random is the same for one seed and differs between seeds", () => {
-  const a = names(orderObjects(mixed, "random", "task-1"));
-  assert.deepEqual(a, names(orderObjects(mixed, "random", "task-1")));
-  assert.deepEqual([...a].sort(), ["C1", "C2", "T1", "T2", "T3"]);
-  const seeds = ["a", "b", "c", "d", "e", "f"].map((seed) =>
-    names(orderObjects(mixed, "random", seed)).join(),
-  );
-  assert.ok(new Set(seeds).size > 1);
-});
-
-test("zoom scales the home camera and fit leaves it alone", () => {
-  const home = { x: 10, y: 20, scale: 2 };
-  assert.deepEqual(zoomedCamera(home, "fit"), home);
-  assert.ok(zoomedCamera(home, "tight").scale > 2);
-  assert.ok(zoomedCamera(home, "context").scale < 2);
-  assert.deepEqual(zoomedCamera(home, "unknown"), home);
 });
 
 test("the other sets choice reads back and changes one set at a time", () => {

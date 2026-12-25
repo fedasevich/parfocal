@@ -29,7 +29,7 @@ export function AboutTask({ taskId, description }: { taskId: string; description
         setOpen(next);
       }}
     >
-      <p className="m-0 text-body-sm leading-[1.45] whitespace-pre-line text-fg-dim">
+      <p className="m-0 text-body-sm leading-[1.45] whitespace-pre-line text-fg-dim [@media(max-height:760px)]:max-h-15 [@media(max-height:760px)]:overflow-y-auto">
         {description}
       </p>
     </FoldingZone>

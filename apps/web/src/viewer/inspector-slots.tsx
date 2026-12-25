@@ -6,6 +6,7 @@ export const inspectorSections = [
   "foot",
   "display",
   "sets",
+  "classes",
   "ai",
   "under-slide",
 ] as const;

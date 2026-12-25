@@ -133,19 +133,6 @@ export function storedType(
   })?.id;
 }
 
-export function chosenType(
-  style: ReviewStyle,
-  cell: ReviewObject,
-  classes: ProjectClass[],
-  answer: { raw: string; reasons: string[] } | undefined,
-): TypeId | undefined {
-  if (answer === undefined) return undefined;
-  return typeOptions.find((option) => {
-    const choice = typeChoice(style, option, cell, classes);
-    return choice.raw === answer.raw && choice.reasons.join() === answer.reasons.join();
-  })?.id;
-}
-
 export function retypedTo(
   typeId: string,
   cells: readonly ReviewObject[],

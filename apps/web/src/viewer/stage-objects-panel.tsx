@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type { ReviewObject } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { UnsureZoneList } from "@parfocal/ui/components/findings-panel";
+import { Keycap } from "@parfocal/ui/components/keycap";
 import { Skeleton } from "@parfocal/ui/components/skeleton";
 import { useState } from "react";
 import { OutlineShape } from "../annotations/outline-shape.tsx";
@@ -9,11 +10,11 @@ import { thumbPathOfRing } from "../annotations/outline-thumb.ts";
 import { cellCropUrl } from "../screens/cell-crop-url.ts";
 import { usePeople } from "../screens/people.ts";
 import type { ReviewConfidence } from "../screens/review/ai-wording.ts";
-import { useSetName } from "../screens/review/cells-on-slide.tsx";
 import { cardText } from "../screens/review/decision-style.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { type Answer, countAnswers, reasonLabelsOf } from "../screens/review/review-state.ts";
 import { useCropPicture } from "../screens/review/use-crop-picture.ts";
+import { useSetName } from "../screens/review/use-set-name.ts";
 import {
   AiSays,
   type ListFilter,
@@ -22,7 +23,7 @@ import {
 } from "../screens/review/viewer-frame.tsx";
 import { MeasurementFoot, ObjectFoot } from "../screens/viewer/objects-panel.tsx";
 import { DockCard } from "./inspector-slots.tsx";
-import type { SampledPlaces } from "./sampled-places.ts";
+import type { SampledPlaces, ZoneRest } from "./sampled-places.ts";
 import type { StageRuler } from "./stage-measurements.tsx";
 import { answerOfDecision } from "./stage-object-notes.tsx";
 import { useReviewConfidence } from "./use-score-hidden.ts";
@@ -91,8 +92,28 @@ function CellCrop({ slideId, cell }: { slideId: string; cell: ReviewObject }) {
   );
 }
 
+function ZoneRestButton({ count, onRest }: ZoneRest) {
+  const { t } = useLingui();
+  return (
+    <Button
+      size="sm"
+      className="w-fit"
+      disabled={onRest === undefined}
+      title={
+        onRest === undefined
+          ? t`Every cell of this zone has an answer`
+          : t`Agrees with the AI on the ${count} open cells of this zone`
+      }
+      onClick={onRest}
+    >
+      <Trans>Rest look right</Trans> <Keycap keys="⇧K" action="drest" size="sm" />
+    </Button>
+  );
+}
+
 export function StageObjectsPanel({
   places,
+  zoneRest,
   session,
   current,
   onPick,
@@ -106,6 +127,7 @@ export function StageObjectsPanel({
   readOnly = false,
 }: {
   places?: SampledPlaces | undefined;
+  zoneRest?: ZoneRest | undefined;
   session: ReviewSession;
   current: string | null;
   onPick: (object: string | null) => void;
@@ -186,6 +208,7 @@ export function StageObjectsPanel({
         <UnsureZoneList
           zones={places.zones}
           open={places.open}
+          foot={zoneRest === undefined ? null : <ZoneRestButton {...zoneRest} />}
           onOpen={(id) => {
             places.onOpen(id);
             const first = places.zones.find((zone) => zone.id === id)?.firstOpen;

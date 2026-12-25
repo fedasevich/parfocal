@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { minimapBox } from "@parfocal/ui/lib/minimap-box";
-import { pathPoints, placeMinimap } from "../src/screens/viewer-tools/minimap-placement.ts";
+import { placeMinimap } from "../src/screens/viewer-tools/minimap-placement.ts";
 import { pickSlide, swapSlides } from "../src/screens/viewer-tools/pane-slides.ts";
 import { tissueShareOnScreen } from "../src/screens/viewer-tools/tissue-share.ts";
 import { cropCentre } from "../src/screens/viewer-tools/tool-geometry.ts";
-import { insideMap, toOverview, viewportOf } from "../src/screens/viewer-tools/tool-maths.ts";
+import { toOverview, viewportOf } from "../src/screens/viewer-tools/tool-maths.ts";
 
 const canvas = { width: 1048, height: 856 };
 const box = { width: 208, height: 301 };
@@ -45,14 +45,6 @@ test("the 10x and 40x stills map their centre onto the crop centre of the overvi
   assert.ok(view[2] > 100 && view[2] < 120);
 });
 
-test("path points read the mock's M and L path", () => {
-  assert.deepEqual(pathPoints("M1,2L3,4L5,6"), [
-    [1, 2],
-    [3, 4],
-    [5, 6],
-  ]);
-});
-
 test("the tissue on screen is the share of the tissue bounds the viewport covers", () => {
   assert.equal(tissueShareOnScreen([-100, -100, 2000, 2500]), 1);
   assert.equal(tissueShareOnScreen([0, 0, 700, 1924]), 0.5);
@@ -71,12 +63,4 @@ test("picking a slide not on screen replaces only that side", () => {
   assert.deepEqual(pickSlide(shown, "right", "a3"), { left: "a1", right: "a3" });
   assert.deepEqual(pickSlide(shown, "left", "a1"), shown);
   assert.deepEqual(swapSlides(shown), { left: "a2", right: "a1" });
-});
-
-test("a view box that leaves the map is kept inside it", () => {
-  const map: [number, number, number, number] = [0, 0, 1400, 1924];
-  assert.deepEqual(insideMap([200, 300, 400, 300], map), [200, 300, 400, 300]);
-  assert.deepEqual(insideMap([1180, 1153, 525, 403], map), [1180, 1153, 220, 403]);
-  assert.deepEqual(insideMap([-100, -50, 400, 300], map), [0, 0, 300, 250]);
-  assert.deepEqual(insideMap([1500, 2500, 500, 400], [0, 0, 1000, 2000]), [960, 1920, 40, 80]);
 });

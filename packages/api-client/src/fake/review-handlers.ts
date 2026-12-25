@@ -604,7 +604,7 @@ export const toOpinion = (
     }).filter(([, value]) => value !== null),
   ),
   version: String(opinionVersions.get(`${taskId}/${slideId}`) ?? 0),
-  draft: true,
+  draft: !isSlideSubmitted(taskId, slideId, fakeView().viewer),
   read: "single",
   updated_at: "2026-10-15T10:52:00+02:00",
 });

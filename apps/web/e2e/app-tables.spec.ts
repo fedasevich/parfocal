@@ -19,34 +19,6 @@ const violationsOf = async (page: Page) => {
   }));
 };
 
-async function viewerLink(page: Page, name: string) {
-  await page.goto("/prototype");
-  const link = page.getByRole("list", { name: "Screens" }).getByRole("link", { name, exact: true });
-  const href = await link.getAttribute("href");
-  if (href === null) throw new Error(`no link named ${name}`);
-  return href;
-}
-
-test("an object table row takes focus by Tab and opens with Enter", async ({ page }) => {
-  await page.goto(await viewerLink(page, "Visualize · Object table and stats"));
-  const panel = page.getByRole("region", { name: "Objects on A1" });
-  const rows = panel.locator("tbody tr");
-  await expect(rows.first()).toBeVisible({ timeout: 25_000 });
-  const find = panel.getByRole("searchbox", { name: "Find an ID" });
-  await find.fill("T2");
-  const row = rows.first();
-  await expect(row).toContainText("T2");
-  await find.focus();
-  let reached = false;
-  for (let step = 0; step < 6 && !reached; step++) {
-    await page.keyboard.press("Tab");
-    reached = await row.evaluate((element) => element === document.activeElement);
-  }
-  expect(reached).toBe(true);
-  await page.keyboard.press("Enter");
-  await expect(row).toHaveAttribute("data-state", "selected");
-});
-
 const screens: { name: string; path: string; ready: (page: Page) => Promise<void> }[] = [
   {
     name: "project slides",

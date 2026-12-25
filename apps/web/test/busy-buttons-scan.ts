@@ -71,8 +71,6 @@ const skippedHandlers: [string, RegExp, string][] = [
   ["apps/web/src/viewer/stage-shape-edit.tsx", /./, atOnce],
   ["apps/web/src/viewer/stage-outline-tools.tsx", /./, atOnce],
   ["apps/web/src/screens/settings/shortcuts-section.tsx", /./, atOnce],
-  ["apps/web/src/screens/viewer/full-viewer.tsx", /pick\(undefined\)/, "it only moves the view"],
-  ["apps/web/src/screens/viewer/object-table.tsx", /onCsv/, "the CSV is built in the browser"],
   ["apps/web/src/annotations/layers-panel.tsx", /./, annotationEdits],
   [
     "apps/web/src/screens/ai-runs/ai-run-drawer.tsx",

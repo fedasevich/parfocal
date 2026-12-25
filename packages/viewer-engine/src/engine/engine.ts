@@ -557,6 +557,12 @@ export function createViewerEngine<Slide extends EngineSlide>(
       assertAlive();
       fitIfPossible();
     },
+    getFitZoom: () => {
+      const viewport = slide && mounted ? measure(mounted.container) : null;
+      return slide && viewport && viewport.width > 0 && viewport.height > 0
+        ? fitCamera(slide, viewport, currentBounds(), slide.tissue).zoom
+        : null;
+    },
     flyToFit,
     getMotion: () => controller.motion(),
     getCameraBounds: () => currentBounds(),

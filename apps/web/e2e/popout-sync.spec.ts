@@ -1,14 +1,8 @@
 import { expect, type Locator, type Page, test } from "./a11y.ts";
+import { openLiveObjects } from "./live-viewer.ts";
 
 const minimap = (page: Page) => page.locator('[data-slot="smart-minimap"]');
 const viewportOf = (page: Page) => minimap(page).locator('[data-slot="map-viewport"]');
-
-async function openScene(page: Page, name: string) {
-  await page.goto("/prototype");
-  const link = page.getByRole("list", { name: "Screens" }).getByRole("link", { name, exact: true });
-  await page.goto((await link.getAttribute("href")) ?? "");
-  await expect(page.getByTestId("full-viewer")).toBeVisible();
-}
 
 async function settledBox(target: Locator) {
   let previous = await target.boundingBox();
@@ -46,7 +40,7 @@ async function drag(page: Page, target: Locator) {
 
 test("the second window follows the main camera and moves it back", async ({ context }) => {
   const main = await context.newPage();
-  await openScene(main, "Full viewer, one object · An open region, T5");
+  await openLiveObjects(main, "&x=0.5&y=0.5&z=3");
   const [, project = "", slide = ""] =
     /\/projects\/([^/]+)\/slides\/([^/?]+)/.exec(new URL(main.url()).pathname) ?? [];
   const second = await context.newPage();

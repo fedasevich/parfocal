@@ -193,7 +193,6 @@ test("old compare and focus addresses turn into a layout of the one viewer", () 
     layout: "compare",
     with: "s2",
   });
-  assert.equal(routeSearches.slideSearch.read({ scene: "picking" }).scene, undefined);
 });
 
 test("scenes run only with dev tools and the fake API both on", () => {

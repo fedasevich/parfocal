@@ -38,7 +38,7 @@ import {
   type LiveGuard,
   useSavedAnnotations,
 } from "../annotations/use-saved-annotations.ts";
-import { provideDebug } from "../debug-handle.ts";
+import { debugCameraOf, provideDebug } from "../debug-handle.ts";
 import { legendDeviceOf } from "../devices/device-legend.ts";
 import { DeviceLegend } from "../devices/device-legend.tsx";
 import { engineWheelMode, navigationEvent, readNavigation } from "../devices/navigation.ts";
@@ -560,6 +560,7 @@ function OpenedSlide({
       };
       const unprovide = provideDebug({
         getRoute: () => viewport.shownRoute(),
+        ...debugCameraOf(viewport.engine),
         jumpTo: async ({ x, y, magnification }) => {
           const micronsPerPixel = viewport.engine.getSlide()?.micronsPerPixel ?? null;
           if (micronsPerPixel === null) throw new Error("The slide has no pixel size");

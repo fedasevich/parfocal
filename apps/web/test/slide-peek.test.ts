@@ -2,9 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { keyRegistry } from "../src/keys/catalogue.ts";
 import { idleKeys, step, tapMs } from "../src/keys/registry.ts";
-import { cameraFromSearch } from "../src/screens/review/camera-search.ts";
-import { overviewSize } from "../src/screens/review/slide-geometry.ts";
-import { peekGoScale, peekKeyStep, peekSpot } from "../src/screens/viewer-tools/peek-model.ts";
+import { peekKeyStep } from "../src/screens/viewer-tools/peek-model.ts";
 
 type Peek = "closed" | "held" | "latched";
 
@@ -92,18 +90,4 @@ test("the peek is a hold action on Z in the viewer key registry", () => {
     bindings.map((binding) => [binding.action, binding.keys, binding.hold]),
     [["peek", ["Z"], true]],
   );
-});
-
-test("a click on the whole slide goes to that place on the whole view", () => {
-  const point: [number, number] = [700, 481];
-  const spot = peekSpot(point);
-  assert.equal(spot.object, null);
-  assert.deepEqual(cameraFromSearch("overview", spot), {
-    x: 700,
-    y: 481,
-    scale: peekGoScale,
-  });
-  assert.equal(spot.x, 0.5);
-  assert.equal(spot.y, 0.25);
-  assert.ok(point[0] < overviewSize.width && point[1] < overviewSize.height);
 });

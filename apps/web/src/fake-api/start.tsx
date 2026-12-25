@@ -32,7 +32,7 @@ import { fakeJobsSceneFor } from "./jobs-scene-rules.ts";
 import { fakeQueueSceneFor } from "./queue-scene-rules.ts";
 import { fakeTeamSceneFor } from "./team-scene-rules.ts";
 import { fakeViewFor } from "./view-rules.ts";
-import { fakeViewerSceneFor } from "./viewer-scene-rules.ts";
+import { fakeViewerIssueFor, fakeViewerSceneFor } from "./viewer-scene-rules.ts";
 
 type AppRouter = ReturnType<typeof createAppRouter>;
 
@@ -42,12 +42,20 @@ function applyFakeState(pathname: string, search: Record<string, unknown>): bool
   const jobsChanged = setFakeJobsScene(fakeJobsSceneFor(pathname, search));
   const modelChanged = setFakeConnectModelScene(fakeConnectModelSceneFor(pathname, search));
   const viewerChanged = setFakeViewerScene(fakeViewerSceneFor(pathname, search));
+  const issue = fakeViewerIssueFor(pathname, search);
+  const issueChanged = issue === undefined ? false : setFakeViewerIssue(issue);
   const queue = fakeQueueSceneFor(pathname, search);
   const queueChanged = queue === null ? false : setFakeQueueScene(queue);
   const suspended = search["suspended"];
   setFakeSuspendedWorkspace(typeof suspended === "string" ? suspended : null);
   return (
-    viewChanged || sceneChanged || jobsChanged || modelChanged || viewerChanged || queueChanged
+    viewChanged ||
+    sceneChanged ||
+    jobsChanged ||
+    modelChanged ||
+    viewerChanged ||
+    issueChanged ||
+    queueChanged
   );
 }
 

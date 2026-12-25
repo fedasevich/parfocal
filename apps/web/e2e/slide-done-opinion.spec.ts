@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { openLiveReview } from "./live-review.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const rt14 = "00000000-0000-4000-8007-000000000014";
@@ -55,4 +56,23 @@ test("answers in the Submit dialog carry between guided review and the review vi
 
   await dialog(page).getByRole("radio", { name: "5" }).click();
   await expect(dialog(page).getByRole("radio", { name: "5" })).toBeChecked();
+});
+
+test("the Submit dialog lists what is still not sure and goes to it", async ({ page }) => {
+  await openLiveReview(page);
+  const panel = page.getByTestId("stage-review-objects");
+  const cells = panel.getByRole("button", { name: /^Cells/ });
+  await expect(panel).toHaveAttribute("data-current", /.+/);
+  const unsure = (await panel.getAttribute("data-current")) ?? "";
+  await page.keyboard.press("u");
+  await expect(cells).toHaveAccessibleName(/Cells 1 of 3/);
+  await page.keyboard.press("k");
+  await expect(cells).toHaveAccessibleName(/Cells 2 of 3/);
+  await page.keyboard.press("k");
+  await page.getByTestId("guided-ready-submit").click();
+  const list = dialog(page).locator('[data-slot="unsure-list"]');
+  await expect(list).toContainText(`${unsure} is not sure`);
+  await list.getByRole("button", { name: `Go to ${unsure}` }).click();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(panel).toHaveAttribute("data-current", unsure);
 });

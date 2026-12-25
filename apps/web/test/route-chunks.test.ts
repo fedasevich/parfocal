@@ -42,7 +42,6 @@ async function buildProd(): Promise<{ built: Built; cleanup: () => Promise<void>
 const splitChunks = [
   "viewer-engine-",
   "projects._projectId.slides._slideId-",
-  "guided-review-",
   "admin-",
   "tasks._taskId.evaluation-",
   "my-work-",

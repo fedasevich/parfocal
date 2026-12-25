@@ -146,10 +146,12 @@ function ZoneButton({ zone, onOpen }: { zone: FindingsZone; onOpen: () => void }
 function UnsureZoneList({
   zones,
   open = null,
+  foot = null,
   onOpen,
 }: {
   zones: readonly FindingsZone[];
   open?: string | null;
+  foot?: React.ReactNode;
   onOpen: (id: string) => void;
 }) {
   const { t } = useLingui();
@@ -163,8 +165,14 @@ function UnsureZoneList({
     >
       <ul aria-label={t`Zones where the AI is unsure`} className="m-0 grid list-none gap-1.5 p-0">
         {ordered.map((zone) => (
-          <li key={zone.id} data-zone={zone.id} data-open={zone.id === open || undefined}>
+          <li
+            key={zone.id}
+            data-zone={zone.id}
+            data-open={zone.id === open || undefined}
+            className="grid gap-1.5"
+          >
             <ZoneButton zone={zone} onOpen={() => onOpen(zone.id)} />
+            {zone.id === open ? foot : null}
           </li>
         ))}
       </ul>

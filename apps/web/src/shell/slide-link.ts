@@ -1,4 +1,4 @@
-import type { ViewerTab } from "../screens/viewer/viewer-scenes.ts";
+import type { ViewerTab } from "../screens/viewer/viewer-tabs.ts";
 import type { ViewerLayout } from "../viewer/viewer-layout.ts";
 import type { ViewerMode } from "../viewer/viewer-mode.ts";
 

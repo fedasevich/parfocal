@@ -13,11 +13,33 @@ export function summaryDetail(summary: CellSummary): DetailSize {
   return { count: summary.count, size: medianDiagonal(summary.diagonal) };
 }
 
-export function densityCellsOf(summary: CellSummary): DensityCells {
-  const { count, x, y, score, diagonal } = summary;
-  return { count, x, y, score, diagonal, colours: scoreColours() };
+export type HiddenRows = ReadonlySet<number>;
+
+const noneHidden: HiddenRows = new Set();
+
+export function densityCellsOf(
+  summary: CellSummary,
+  hidden: HiddenRows = noneHidden,
+): DensityCells {
+  const { count, x, y, score, diagonal, classIndex } = summary;
+  const colours = scoreColours();
+  if (hidden.size === 0) return { count, x, y, score, diagonal, colours };
+  const kept = new Uint32Array(count);
+  let shown = 0;
+  for (let row = 0; row < count; row++) {
+    if (!hidden.has(classIndex[row] ?? -1)) kept[shown++] = row;
+  }
+  const rows = kept.subarray(0, shown);
+  return {
+    count: shown,
+    x: Float32Array.from(rows, (row) => x[row] ?? 0),
+    y: Float32Array.from(rows, (row) => y[row] ?? 0),
+    score: Uint8Array.from(rows, (row) => score[row] ?? 0),
+    diagonal: Uint16Array.from(rows, (row) => diagonal[row] ?? 0),
+    colours,
+  };
 }
 
-export function summaryDensity(summary: CellSummary): RasterData | null {
-  return densityOfCells(densityCellsOf(summary));
+export function summaryDensity(summary: CellSummary, hidden?: HiddenRows): RasterData | null {
+  return densityOfCells(densityCellsOf(summary, hidden));
 }

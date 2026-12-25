@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { ringOfShape } from "../src/screens/review/cell-ring.ts";
 import type { EmbeddingServices } from "../src/screens/viewer/embedding-features.ts";
 import { createLazyEmbeddingFeatures } from "../src/screens/viewer/lazy-embedding-features.ts";
 import {
@@ -141,32 +140,5 @@ describe("a learner whose first load fails", () => {
     await assert.rejects(lazy.features([]), /Failed to fetch/);
     assert.equal((await lazy.features([])).size, 0);
     assert.equal(loads, 2);
-  });
-});
-
-describe("the outline of a review cell", () => {
-  it("reads a polygon path as a ring", () => {
-    const ring = ringOfShape({ x: 0, y: 0, path: "M1,2L3,4L5,6L1,2Z" });
-    assert.deepEqual([...(ring ?? [])], [1, 2, 3, 4, 5, 6, 1, 2]);
-  });
-
-  it("turns a circle path into a ring around its centre", () => {
-    const ring = ringOfShape({
-      x: 50,
-      y: 40,
-      path: "M45.0,40.0A5.0,5.0 0 1,0 55.0,40.0A5.0,5.0 0 1,0 45.0,40.0Z",
-    });
-    assert.ok(ring !== undefined && ring.length >= 6);
-    let x = 0;
-    let y = 0;
-    for (let at = 0; at < (ring?.length ?? 0); at += 2) {
-      x += (ring?.[at] ?? 0) / ((ring?.length ?? 2) / 2);
-      y += (ring?.[at + 1] ?? 0) / ((ring?.length ?? 2) / 2);
-    }
-    assert.ok(Math.abs(x - 50) < 0.01 && Math.abs(y - 40) < 0.01);
-  });
-
-  it("has no ring for an unknown cell", () => {
-    assert.equal(ringOfShape(undefined), undefined);
   });
 });

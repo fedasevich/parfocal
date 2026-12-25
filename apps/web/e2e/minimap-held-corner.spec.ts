@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { openLiveObjects } from "./live-viewer.ts";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -54,10 +55,17 @@ async function panAndKeepCorner(page: Page, from: [number, number], by: [number,
 }
 
 const scenes: [string, [number, number], [number, number]][] = [
-  ["Smart minimap · Reading at 10x", [500, 400], [-260, -200]],
-  ["Smart minimap · Checking cells at 40x", [500, 400], [-200, -150]],
   ["Annotate workspace · Auto region", [600, 450], [-200, -120]],
 ];
+
+test("the minimap keeps its corner while a review pans", async ({ page }) => {
+  await openLiveObjects(page, "&x=0.5&y=0.5&z=3");
+  await expect(minimap(page)).toBeVisible();
+  await settledBox(page);
+  await page.keyboard.press("h");
+  await panAndKeepCorner(page, [500, 400], [-200, -150]);
+  await expect(minimap(page)).toBeVisible();
+});
 
 for (const [name, from, by] of scenes) {
   test(`the minimap keeps its corner while the view pans, ${name}`, async ({ page }) => {

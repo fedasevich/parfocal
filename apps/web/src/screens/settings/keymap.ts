@@ -247,6 +247,13 @@ const keymap: [string, KeyContext, Scope, Row[]][] = [
     [
       ["panel", "Show or hide the panel", ["I"], "new"],
       ["preset", "Display preset 1 to 4", ["⇧1 … ⇧4"], "new", { range: true }],
+      [
+        "classn",
+        "Show or hide class n on the slide",
+        ["⇧W then 1 … 9"],
+        "new",
+        { sequence: true, note: "in the order of the class switches in the Display tab" },
+      ],
       ["overlays", "Show or hide overlays", ["A"], "qp"],
       ["fill", "Fill outlines", ["F"], "qp"],
       ["tumormap", "Tumor map", ["⇧H"], "new"],

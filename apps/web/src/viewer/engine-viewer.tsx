@@ -25,9 +25,12 @@ import { AboutTask } from "../screens/review/about-task.tsx";
 import { useInspectorLayout } from "../screens/review/inspector-layout.ts";
 import { NextSlideCard } from "../screens/review/next-slide-card.tsx";
 import { useReviewSession } from "../screens/review/review-data.ts";
-import type { ViewerTab } from "../screens/viewer/viewer-scenes.ts";
+import { recallSlideCamera, rememberSlideCamera } from "../screens/review/slide-switch.ts";
+import type { ViewerTab } from "../screens/viewer/viewer-tabs.ts";
 import { usePeekKey } from "../screens/viewer-tools/slide-peek.tsx";
+import { ConnectionBanner } from "../shell/connection-banner.tsx";
 import { usePageTitleDetail } from "../shell/page-title.ts";
+import { isRecordedWindow } from "../study/recorded-window.ts";
 import { useChromeSampling, useTaskRun } from "../telemetry/use-task-timing.ts";
 import { ReviewCommentObjects, SlideReferences } from "./comment-reach.tsx";
 import { CompareHost, useStageCompare } from "./compare-host.tsx";
@@ -67,7 +70,8 @@ import { StageOpenStateProvider } from "./stage-open-state.tsx";
 import { LiveSubmitDialog, type SlideSubmit, useSlideSubmit } from "./stage-opinion.tsx";
 import { StageResultCells } from "./stage-result-cells.tsx";
 import { StageReviewObjects } from "./stage-review-objects.tsx";
-import { type StageStart, StageStartCamera } from "./stage-start.tsx";
+import { KeepPlace, type StageStart, StageStartCamera, usePersonTouched } from "./stage-start.tsx";
+import { SubmittedNotice } from "./stage-submitted.tsx";
 import { useStageTabCounts } from "./stage-tab-counts.ts";
 import { type ArmTool, StageToolLink } from "./stage-tool-link.tsx";
 import type { ThreadFocusRequest } from "./thread-focus.tsx";
@@ -117,13 +121,15 @@ function ReviewSubmitDialog({
   taskId,
   slideId,
   submit,
+  onGoTo,
 }: {
   taskId: string;
   slideId: string;
   submit: SlideSubmit;
+  onGoTo: (object: string) => void;
 }) {
   const session = useReviewSession(taskId, slideId);
-  return <LiveSubmitDialog session={session} submit={submit} />;
+  return <LiveSubmitDialog session={session} submit={submit} onGoTo={onGoTo} />;
 }
 
 const fakeOutlines = readBuildConfig().fakeApi !== "off";
@@ -311,6 +317,7 @@ function GuardedViewer({
     query: { enabled: reviewTask !== null },
   });
   const opinionForm = okData(opinionQuery.data);
+  const handedIn = opinionForm?.draft === false;
   const aidedQuestions =
     opinionForm === undefined
       ? undefined
@@ -383,7 +390,8 @@ function GuardedViewer({
     setJumpRequest(null);
     setCurrentObject(object ?? null);
   }
-  useRememberResume(
+  const touched = usePersonTouched(slideId);
+  const rememberPlace = useRememberResume(
     reviewTask === null || reviewers !== null
       ? null
       : {
@@ -409,6 +417,8 @@ function GuardedViewer({
       <ReadOnlyNotice reviewers={reviewers} />
     ) : signedOff !== null ? (
       <SignedOffNotice at={signedOff.at} researcher={researcher} onAsk={askResearcher} />
+    ) : reviewTask !== null && handedIn && panel.submit ? (
+      <SubmittedNotice taskId={reviewTask} slideId={slideId} onReopened={submitSlide.dismiss} />
     ) : access.kind === "read-only" &&
       accessLine !== undefined &&
       !withdrawn &&
@@ -421,7 +431,30 @@ function GuardedViewer({
   );
   const extras = (session: StageSession) => (
     <>
-      {start === undefined ? null : <StageStartCamera engine={session.engine} start={start} />}
+      <StageStartCamera
+        engine={session.engine}
+        slideId={slideId}
+        start={start}
+        object={object}
+        touched={touched}
+        remembered={
+          me === undefined || guided || cells || stageLayoutOf(layout) === "compare"
+            ? undefined
+            : () => recallSlideCamera(me, slideId)
+        }
+      />
+      {panelOnly || isRecordedWindow() ? null : (
+        <KeepPlace
+          touched={touched}
+          engine={session.engine}
+          slideId={slideId}
+          object={reviewTask === null ? undefined : currentObject}
+          onPlace={(place) => {
+            rememberPlace(slideId, place);
+            rememberSlideCamera(me, slideId, place);
+          }}
+        />
+      )}
       <HomeEngine engine={session.engine} onEngine={onHomeEngine} />
       <StageMinimap
         engine={session.engine}
@@ -662,7 +695,7 @@ function GuardedViewer({
           onMode={(next) => onMode(next, currentObject)}
           onOpenSlide={onOpenSlide}
           onSubmit={panel.submit ? submitSlide.request : undefined}
-          submitState={submitSlide}
+          submitState={{ ...submitSlide, submitted: submitSlide.submitted || handedIn }}
           onResultSets={() => {
             setLayout({ hidden: false });
             onTab("display");
@@ -684,6 +717,7 @@ function GuardedViewer({
           }
         />
       )}
+      <ConnectionBanner />
       <div className="relative min-h-0 flex-1">
         {focus ? (
           <div
@@ -743,7 +777,12 @@ function GuardedViewer({
         />
       </div>
       {reviewTask !== null && panel.submit ? (
-        <ReviewSubmitDialog taskId={reviewTask} slideId={slideId} submit={submitSlide} />
+        <ReviewSubmitDialog
+          taskId={reviewTask}
+          slideId={slideId}
+          submit={submitSlide}
+          onGoTo={(id) => setJumpRequest((before) => ({ id, count: (before?.count ?? 0) + 1 }))}
+        />
       ) : null}
       {reviewTask !== null && submitSlide.submitted ? (
         <NextSlideCard

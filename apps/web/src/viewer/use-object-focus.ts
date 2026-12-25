@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ShapeId } from "../annotations/shapes.ts";
 import type { SavedAnnotations } from "../annotations/use-saved-annotations.ts";
 import { areaFocusOf, cellNumberOf, drawnFocusOf } from "./focus-object.ts";
+import { opensAtPlace } from "./kept-place.ts";
 import type { SlideAreaEntry } from "./slide-areas.ts";
 import { outlineArea } from "./stage-geometry.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
@@ -29,7 +30,7 @@ export function useObjectFocus(
       setTool("select");
       setPick([found.shape]);
     }
-    void engine.flyToArea(found.area);
+    if (!opensAtPlace(engine, object)) void engine.flyToArea(found.area);
   }, [object, engine, loaded, codes, document, areas, setTool]);
   const pickFromLayers = useCallback(
     (ids: readonly ShapeId[], bounds: readonly number[] | null) => {

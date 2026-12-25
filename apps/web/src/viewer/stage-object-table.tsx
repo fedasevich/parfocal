@@ -5,8 +5,12 @@ import { downloadCsv } from "../lab/pan-sweep.ts";
 import { okData } from "../screens/placeholder.tsx";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { ObjectTablePanel } from "../screens/viewer/object-table.tsx";
-import { tableColumns, tableCsv, tableRows } from "../screens/viewer/object-table-rows.ts";
-import { addedSize } from "../screens/viewer/viewer-model-types.ts";
+import {
+  addedSize,
+  tableColumns,
+  tableCsv,
+  tableRows,
+} from "../screens/viewer/object-table-rows.ts";
 import { DockCard } from "./inspector-slots.tsx";
 import { sessionAnswer } from "./stage-objects-panel.tsx";
 

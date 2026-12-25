@@ -301,6 +301,8 @@ export const toResultSetDetail = (setId: string): ResultSetDetail | undefined =>
   const listed = toSlideResultSets(slide.id).find((candidate) => candidate.id === setId);
   if (listed === undefined) return undefined;
   const names = fakeSetClassNames[set.key] ?? ["Tumor"];
+  const found = listed.cell_count + listed.region_count;
+  const share = Math.floor(found / names.length);
   return {
     ...listed,
     classes: names.map((name, position) => ({
@@ -308,7 +310,7 @@ export const toResultSetDetail = (setId: string): ResultSetDetail | undefined =>
       source_name: name.toLowerCase(),
       name,
       class_id: null,
-      object_count: 0,
+      object_count: position === 0 ? found - share * (names.length - 1) : share,
     })),
   };
 };

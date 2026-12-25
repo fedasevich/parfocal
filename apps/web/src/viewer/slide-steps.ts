@@ -72,11 +72,7 @@ export const SlideStepsContext = createContext<SlideSteps | null>(null);
 
 const stepKeys = ["prevslide", "nextslide"];
 
-export function useSlideSteps(
-  slideId: string,
-  open: (slideId: string) => void,
-  enabled: boolean,
-): SlideSteps {
+export function useSlideSteps(slideId: string, open: (slideId: string) => void): SlideSteps {
   const router = useRouter();
   const [latest] = useState(() => ({ open }));
   const [steps] = useState(() =>
@@ -90,7 +86,7 @@ export function useSlideSteps(
     latest.open = open;
   }, [latest, open]);
   useLayoutEffect(() => steps.arrive(slideId), [steps, slideId]);
-  const bindings = useBindings(["viewer"], stepKeys, enabled);
+  const bindings = useBindings(["viewer"], stepKeys);
   useHotkeys(bindings, ({ action }) => steps.press(action === "nextslide" ? 1 : -1));
   return steps;
 }

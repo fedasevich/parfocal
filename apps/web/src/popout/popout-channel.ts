@@ -129,60 +129,6 @@ function viewMessage(
     : { type: "view", viewport, magnification, extent };
 }
 
-export function useSelectionSync({
-  tab,
-  object,
-  ask,
-  onRemote,
-}: {
-  tab: string | undefined;
-  object: string | undefined;
-  ask: boolean;
-  onRemote: (change: { tab?: string | undefined; object?: string | undefined }) => void;
-}): void {
-  const channel = useRef<BroadcastChannel | null>(null);
-  const latest = useRef({ tab, object });
-  latest.current = { tab, object };
-  const remote = useRef(onRemote);
-  remote.current = onRemote;
-
-  useEffect(() => {
-    const opened = openPopoutChannel();
-    channel.current = opened;
-    const announce = () =>
-      opened.postMessage({
-        type: "select",
-        tab: latest.current.tab ?? null,
-        object: latest.current.object ?? null,
-      } satisfies PopoutMessage);
-    opened.onmessage = (event: MessageEvent<PopoutMessage>) => {
-      if (event.data.type === "hello" && !ask) announce();
-      if (event.data.type !== "select") return;
-      const { tab: nextTab, object: nextObject } = event.data;
-      if (
-        nextTab === (latest.current.tab ?? null) &&
-        nextObject === (latest.current.object ?? null)
-      ) {
-        return;
-      }
-      remote.current({ tab: nextTab ?? undefined, object: nextObject ?? undefined });
-    };
-    if (ask) opened.postMessage({ type: "hello" } satisfies PopoutMessage);
-    return () => {
-      opened.close();
-      channel.current = null;
-    };
-  }, [ask]);
-
-  useEffect(() => {
-    channel.current?.postMessage({
-      type: "select",
-      tab: tab ?? null,
-      object: object ?? null,
-    } satisfies PopoutMessage);
-  }, [tab, object]);
-}
-
 export type PopoutState = {
   viewport: MapViewport | null;
   magnification: number;

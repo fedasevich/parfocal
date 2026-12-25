@@ -1,6 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
 import { ApiError, type ReviewObject } from "@parfocal/api-client";
-import { Button } from "@parfocal/ui/components/button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { geometryOf, inRing, type Ring } from "../annotations/ai-edit.ts";
 import { loadClipper } from "../annotations/brush.ts";
@@ -21,6 +20,7 @@ import {
 } from "../screens/review/decision-style.ts";
 import {
   disagreeOptions,
+  notACellDraft,
   reasonDraft,
   toggleReasonLabel,
 } from "../screens/review/disagree-reasons.ts";
@@ -56,6 +56,7 @@ import {
 } from "./calm-camera.ts";
 import { reviewObjectOf } from "./focus-object.ts";
 import { DockCard } from "./inspector-slots.tsx";
+import { flyAtOpening } from "./kept-place.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
 import {
   copyOutline,
@@ -73,7 +74,12 @@ import { studyMarks, useSampledPlaces } from "./sampled-places.ts";
 import { StageAiReading } from "./stage-ai-reading.tsx";
 import { StageCellTypeBar } from "./stage-cell-type-bar.tsx";
 import { StageCellsGrid } from "./stage-cells-grid.tsx";
-import { StageCoachAnswerTip, StageCoachOnSlide, StageCoachStepTip } from "./stage-coach.tsx";
+import {
+  StageCoachAgain,
+  StageCoachAnswerTip,
+  StageCoachOnSlide,
+  StageCoachStepTip,
+} from "./stage-coach.tsx";
 import { StageFocusCard } from "./stage-focus.tsx";
 import {
   cellsInTissueOrder,
@@ -103,9 +109,11 @@ import {
   StageShapeFateBar,
 } from "./stage-shape-edit.tsx";
 import { StageSlideMarks, sampleOf, useSampleCollapsed } from "./stage-slide-marks.tsx";
+import { useHandedInLock } from "./stage-submitted.tsx";
 import { StageTypePicker } from "./stage-type-picker.tsx";
 import { StageUnderSlide } from "./stage-under-slide.tsx";
 import { ShowTypeBarButton, useTypeBarHidden } from "./type-bar-hidden.tsx";
+import { useZoneRest } from "./use-agree-rest.ts";
 import { useDecisionUndo } from "./use-decision-undo.ts";
 import { type MissedDrawing, useMissedMode } from "./use-missed-mode.ts";
 import { onControl, useObjectClicks } from "./use-object-clicks.ts";
@@ -130,8 +138,8 @@ export function StageReviewObjects({
   onNote,
   onCurrent,
   drawing,
-  answersOff,
-  readOnly = false,
+  answersOff: answersOffHere,
+  readOnly: lookOnly = false,
   recordedOpinionReason,
   onOpenSubmit,
   submitBusy = false,
@@ -179,6 +187,7 @@ export function StageReviewObjects({
     [guided, stored.objects, settings.order, taskId, slideId],
   );
   const session = { ...stored, objects };
+  const { answersOff, readOnly } = useHandedInLock(stored, answersOffHere, lookOnly);
   const [pending, setPending] = useState<ReadonlyMap<string, Count>>(new Map());
   const saves = useDecisionSaves(session, session.style, (object) =>
     setPending((before) => {
@@ -307,8 +316,8 @@ export function StageReviewObjects({
       outlineArea(objects.find((item) => item.object === wanted)?.outline, reviewMinSide),
       settings.zoom,
     );
-    if (area !== null) void engine.flyToArea(area, guidedZoomLimit);
-  }, [wanted, objects, engine, settings.zoom]);
+    flyAtOpening(engine, object, area);
+  }, [wanted, object, objects, engine, settings.zoom]);
   const stepGoal = useRef<CalmCamera | null>(null);
   const stepTo = (id: string) => {
     const cell = outlineCentre(objects.find((item) => item.object === id)?.outline);
@@ -368,8 +377,8 @@ export function StageReviewObjects({
       outlineArea(objects.find((item) => item.object === current)?.outline, reviewMinSide),
       settings.zoom,
     );
-    if (area !== null) void engine.flyToArea(area, guidedZoomLimit);
-  }, [ready, objects, engine, current, opensOnOpinion, settings.zoom]);
+    flyAtOpening(engine, object, area);
+  }, [ready, object, objects, engine, current, opensOnOpinion, settings.zoom]);
   useEffect(() => {
     if (ready) reported.current?.(current);
   }, [ready, current]);
@@ -633,7 +642,7 @@ export function StageReviewObjects({
     };
   }, [shapeEntry, stage, current, currentRing, engine]);
   const clickPicks = ready && !busy && !done && focus === null && stage !== null;
-  useReviewCellHover(session, fixes.fixed, fixes.fates, ready && !busy);
+  useReviewCellHover(session, fixes.fixed, fixes.fates, ready && !busy, engine);
   const isCell = (id: string) => objects.find((item) => item.object === id)?.kind === "cell";
   const { click, lastCell } = useUnselect({
     enabled: clickPicks && !guided,
@@ -680,7 +689,7 @@ export function StageReviewObjects({
         return;
       }
     }
-    if (guided) advance(cell.object);
+    if (guided && settings.auto) advance(cell.object);
   };
   const stepToOpenCell = (answered: ReviewObject) => {
     if (guided || !gridOpen || answersOff !== undefined || answered.kind !== "cell") return;
@@ -717,11 +726,14 @@ export function StageReviewObjects({
   const index = current === null ? -1 : order.indexOf(current);
   const stepKeysLive = guided && ready && focus === null;
   const stepping = stepKeysLive && !done && !busy;
-  const leaveFor = (target: string | null | undefined) => {
-    if (target === null || target === undefined) return;
+  const closeFix = () => {
     setMerging([]);
     setShaping(null);
     setFixing(null);
+  };
+  const leaveFor = (target: string | null | undefined) => {
+    if (target === null || target === undefined) return;
+    closeFix();
     pick(target);
   };
   const backToObjects = () => leaveFor(current ?? order[0]);
@@ -734,9 +746,7 @@ export function StageReviewObjects({
       else leaveFor(object);
     }
     setDone(false);
-    setMerging([]);
-    setShaping(null);
-    setFixing(null);
+    closeFix();
   };
   const handedIn = submitted || session.opinion?.draft === false;
   const offerUndo = useDecisionUndo({
@@ -748,6 +758,8 @@ export function StageReviewObjects({
     settle: settleOutline,
     onUndone: showUndone,
   });
+  const zoneAnswers = !guided && focus === null && ready && answersOff === undefined && !readOnly;
+  const zoneRest = useZoneRest(session, saves, offerUndo, places, zoneAnswers, !gridOpen);
   const tellDecided = (order: number | null, item: ReviewObject, word: string) => {
     const code = shownCode(item);
     offerUndo(order, t`${code}: ${word}`);
@@ -755,25 +767,16 @@ export function StageReviewObjects({
   const markNotNucleus = (object: string) => {
     const item = objects.find((candidate) => candidate.object === object);
     if (item === undefined || answersOff !== undefined || session.decisions.has(object)) return;
-    const options = disagreeOptions(item.kind, item.class_name, session.classes);
-    const notCell = options.filter((option) => option.code === "not_a_cell");
-    const chosen = reasonDraft(
-      notCell.map((option) => option.label),
-      options,
-    );
     const raw = rawFor(session.style, "disagree", item);
-    const order = saves.save(object, raw, "disagree", chosen);
+    const order = saves.save(object, raw, "disagree", notACellDraft(item, session.classes));
     hold(object, "disagree");
     tellDecided(order, item, t`not a nucleus, counts as disagree`);
   };
-  const everyObjectDecided = order.length > 0 && order.every((id) => decided.has(id));
   const stepNext = () => {
     if (done) return backToObjects();
     const target = order[index + 1] ?? nextOpenObject(order, decided, current);
-    if (target === null && everyObjectDecided && answersOff === undefined) {
-      setMerging([]);
-      setShaping(null);
-      setFixing(null);
+    if (target === null && allDecided && answersOff === undefined) {
+      closeFix();
       setDone(true);
       return;
     }
@@ -901,9 +904,7 @@ export function StageReviewObjects({
       keys={answersOf(session.style, session.classes, currentItem).map((item) => item.key)}
     />
   ) : answersOff === undefined ? (
-    <Button variant="ghost" size="sm" className="w-fit px-0" onClick={coach.reopen}>
-      {t`How guided review works`}
-    </Button>
+    <StageCoachAgain onOpen={coach.reopen} />
   ) : null;
   return (
     <>
@@ -911,10 +912,9 @@ export function StageReviewObjects({
         engine={engine}
         module={module}
         objects={objects}
-        classes={session.classes}
+        session={session}
         current={current}
         collapsed={collapsed}
-        decisions={session.decisions}
         settings={settings}
         fixed={fixes.fixed}
         fates={fixes.fates}
@@ -973,8 +973,10 @@ export function StageReviewObjects({
           }
           sample={sample}
           collapsed={collapsed}
+          current={current}
+          guided={guided}
           ids={settings.ids}
-          added={session.added}
+          session={session}
           onWholeSlide={guided ? null : wholeSlide}
         />
       ) : null}
@@ -1173,6 +1175,7 @@ export function StageReviewObjects({
           {!guided && ready ? (
             <StageObjectsPanel
               places={places.zones.length === 0 ? undefined : places}
+              zoneRest={zoneRest}
               answersOff={answersOff}
               readOnly={readOnly}
               session={session}

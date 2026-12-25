@@ -38,7 +38,6 @@ export type MapBox = {
   screen: MapScreen;
   scene?: string;
   who: PersonaKey;
-  submitted?: boolean;
 };
 
 export const personaRoles: Record<PersonaKey, string> = {
@@ -215,7 +214,6 @@ export const boxes: MapBox[] = [
     screen: "guided",
     scene: "region",
     who: "LM",
-    submitted: true,
   },
   {
     id: "adjudicate",

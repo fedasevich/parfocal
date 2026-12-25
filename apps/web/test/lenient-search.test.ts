@@ -89,9 +89,7 @@ test("only pages that forward an old address still see a value they refuse", asy
     const { value } = await validator["~standard"].validate(raw);
     return { ...raw, ...value } as Record<string, unknown>;
   };
-  const { slideSearch, teamSearch, liveSearch } = routeSearches;
-  assert.equal((await seen(slideSearch, { scene: "picking" })).scene, "picking");
-  assert.equal((await seen(slideSearch, { scene: "zz" })).scene, undefined);
+  const { teamSearch, liveSearch } = routeSearches;
   assert.equal((await seen(teamSearch, { tab: "done" })).tab, "done");
   assert.equal((await seen(teamSearch, { tab: "zz" })).tab, undefined);
   assert.equal((await seen(liveSearch, { scene: "streaming" })).scene, "streaming");

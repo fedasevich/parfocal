@@ -139,6 +139,7 @@ export interface ViewerEngine {
   readonly getCamera: () => Camera;
   readonly setCamera: (camera: Camera) => void;
   readonly fitToSlide: () => void;
+  readonly getFitZoom: () => number | null;
   readonly flyToFit: () => Promise<FlightEnd>;
   readonly getMotion: () => CameraMotion;
   readonly getCameraBounds: () => CameraBounds;

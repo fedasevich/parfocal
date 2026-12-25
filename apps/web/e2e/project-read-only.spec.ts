@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./a11y.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
+const a3 = "00000000-0000-4000-8005-000000000003";
 const p03 = "00000000-0000-4000-8003-000000000003";
 
 const settingsOf = async (page: Page, project: string, who: string, more = "") => {
@@ -76,7 +77,7 @@ for (const [who, offered] of [
   ["DH", 1],
   ["SM", 0],
 ] as const) {
-  test(`home and the slide menu offer Run a model ${offered} times to ${who}`, async ({ page }) => {
+  test(`home and an open slide offer Run a model ${offered} times to ${who}`, async ({ page }) => {
     await page.goto(`/?as=${who}`);
     await expect(page.getByText("Start something", { exact: true })).toBeVisible({
       timeout: 20_000,
@@ -84,16 +85,12 @@ for (const [who, offered] of [
     await expect(page.locator("main").getByRole("button", { name: /^Run a model/ })).toHaveCount(
       offered,
     );
-    await page.goto("/prototype");
-    const full = await page
-      .getByRole("list", { name: "Screens" })
-      .getByRole("link", { name: "Full viewer · Objects tab", exact: true })
-      .getAttribute("href");
-    await page.goto(`${full}&as=${who}`);
-    const bar = page.locator('[data-slot="review-top-bar"]');
-    await bar.getByRole("button", { name: "More", exact: true }).click();
-    await expect(page.getByRole("menu")).toBeVisible();
-    await expect(page.getByRole("menuitem", { name: "Run a model" })).toHaveCount(offered);
+    await page.goto(`/projects/${p07}/slides/${a3}?tab=objects&as=${who}`);
+    await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
+      timeout: 40_000,
+    });
+    await expect(page.getByText("Nothing measured yet.").first()).toBeVisible();
+    await expect(page.getByTestId("start-run")).toHaveCount(offered);
   });
 }
 

@@ -1,11 +1,4 @@
 import type { ReviewObject } from "@parfocal/api-client";
-import type { Camera } from "./slide-still.tsx";
-
-const zoomFactors: Record<string, number> = { fit: 1, tight: 1.6, context: 0.6 };
-
-export function zoomedCamera(home: Camera, zoom: string): Camera {
-  return { ...home, scale: home.scale * (zoomFactors[zoom] ?? 1) };
-}
 
 function hashOf(text: string) {
   let hash = 2166136261;

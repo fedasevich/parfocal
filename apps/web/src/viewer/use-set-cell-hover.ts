@@ -3,6 +3,7 @@ import { type FoundCell, type SetHoverLook, setHoverCell } from "./cell-hover-da
 import { type CellFinder, type HoverHit, useCellFinder } from "./cell-hover-store.ts";
 import type { ClassPaint } from "./class-paint.ts";
 import { cellAt, pickSlopScreenPixels } from "./result-cell-pick.ts";
+import type { HiddenIndexes } from "./stage-geometry.ts";
 import { type CellChunk, calibratedShares, type PagedCells } from "./viewer-engine.ts";
 
 const scoreByte = 255;
@@ -12,6 +13,7 @@ export function useSetCellHover(
   paged: PagedCells | null,
   paints: readonly ClassPaint[],
   look: SetHoverLook,
+  hiddenIndexes: HiddenIndexes,
 ) {
   const last = useRef<(HoverHit & { readonly number: number }) | null>(null);
   const { hidden, confidence } = look;
@@ -68,7 +70,7 @@ export function useSetCellHover(
       first: false,
       at: (at, perPixel) => {
         const reach = pickSlopScreenPixels * perPixel;
-        const picked = cellAt(setId, near(at, reach), paints, at, reach);
+        const picked = cellAt(setId, near(at, reach), paints, at, reach, hiddenIndexes);
         const found = picked === null ? null : details(picked.number);
         if (picked === null || found === null) return null;
         const cell = setHoverCell(found, paints, { hidden, confidence });
@@ -85,7 +87,7 @@ export function useSetCellHover(
           : { ...kept, cell: setHoverCell(found, paints, { hidden, confidence }) };
       },
     };
-  }, [setId, paged, paints, hidden, confidence, largest]);
+  }, [setId, paged, paints, hidden, confidence, largest, hiddenIndexes]);
   useCellFinder(finder);
 }
 

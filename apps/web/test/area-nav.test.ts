@@ -12,7 +12,6 @@ import {
   areaRoleText,
   areaRows,
   markVisited,
-  sameSpot,
   stepArea,
   visitMagnification,
 } from "../src/screens/viewer/area-nav.ts";
@@ -132,12 +131,6 @@ test("an area counts as visited only when seen at 10x or more", () => {
     rows.map((row) => row.visited),
     [true, false],
   );
-});
-
-test("a spot is the same only with the same area and camera", () => {
-  assert.ok(sameSpot({ object: "T1" }, { object: "T1" }));
-  assert.ok(!sameSpot({ object: "T1" }, { object: "T2" }));
-  assert.ok(!sameSpot({ object: "T1", x: 0.5, y: 0.5, z: 2 }, { object: "T1" }));
 });
 
 function press(keys: { key: string; code: string }[]): string[] {

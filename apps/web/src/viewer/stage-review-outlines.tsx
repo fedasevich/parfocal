@@ -1,17 +1,30 @@
 import type { ReviewObject } from "@parfocal/api-client";
 import type { DisplaySettings } from "@parfocal/ui/components/display-panel";
+import { ClassVisibility } from "@parfocal/ui/components/visualize";
 import type { ShownAlpha } from "@parfocal/viewer-engine";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { currentType, type Retype, retypesKey, retypesOf } from "../screens/review/current-type.ts";
+import { reviewedSetKey, shownSetsOf } from "../screens/review/display-model.ts";
 import { drawChoicesOf } from "../screens/review/display-tab.tsx";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { useDisplayDefaults } from "../shell/display-defaults.ts";
+import { paintFor } from "./class-paint.ts";
+import {
+  isClassHidden,
+  useClassSwitches,
+  useHiddenClasses,
+  useNamedClasses,
+  useTellHiddenObjects,
+} from "./hidden-classes.ts";
+import { DockCard } from "./inspector-slots.tsx";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { ringOfFix } from "./ring-of-fix.ts";
 import { placedObjects } from "./stage-geometry.ts";
 import type { ReviewFate, ReviewFix } from "./stage-review-fixes.ts";
 import { sampleOf, useCellsBigEnough } from "./stage-slide-marks.tsx";
 import type { ViewerEngine } from "./viewer-engine.ts";
+
+const noIds: readonly string[] = [];
 
 const overlayId = "review-objects";
 
@@ -82,14 +95,48 @@ function reviewedObjects(
   });
 }
 
+function ReviewClassSwitches({
+  engine,
+  objects,
+  projectClasses,
+}: {
+  engine: ViewerEngine;
+  objects: readonly ReviewObject[];
+  projectClasses: Parameters<typeof placedObjects>[1];
+}) {
+  const { classPalette } = useDisplayDefaults();
+  const counts = useMemo(() => {
+    const found = new Map<string, number>();
+    for (const item of objects) found.set(item.class_name, (found.get(item.class_name) ?? 0) + 1);
+    return [...found].sort(([a], [b]) => a.localeCompare(b));
+  }, [objects]);
+  useNamedClasses(
+    engine,
+    "review",
+    counts.map(([name]) => name),
+  );
+  const switches = useClassSwitches(
+    engine,
+    counts.map(([name, count]) => ({
+      name,
+      count,
+      color: paintFor(name, projectClasses ?? [], null, classPalette).hex,
+    })),
+  );
+  return switches.rows.length === 0 ? null : (
+    <DockCard section="classes">
+      <ClassVisibility {...switches} />
+    </DockCard>
+  );
+}
+
 export function ObjectOutlines({
   engine,
   module,
   objects,
-  classes,
+  session,
   current,
   collapsed,
-  decisions,
   settings,
   fixed,
   fates,
@@ -97,14 +144,16 @@ export function ObjectOutlines({
   engine: ViewerEngine;
   module: ViewerModule;
   objects: readonly ReviewObject[];
-  classes: ReviewSession["classes"];
+  session: ReviewSession;
   current: string | null;
   collapsed: boolean;
-  decisions: ReviewSession["decisions"];
   settings: DisplaySettings;
   fixed: ReadonlyMap<string, ReviewFix>;
   fates: ReadonlyMap<string, ReviewFate>;
 }) {
+  const { classes, decisions } = session;
+  const own = shownSetsOf(session.myDisplay?.settings)[reviewedSetKey] ?? true;
+  const hidden = useHiddenClasses(engine);
   const defaults = useDisplayDefaults();
   const classKey = JSON.stringify(classes.map((item) => [item.id, item.name, item.color]));
   const projectClasses = useMemo(
@@ -120,47 +169,82 @@ export function ObjectOutlines({
     settings.colorBy === "decision"
       ? JSON.stringify([...decisions].map(([id, decision]) => [id, decision.value]))
       : "";
-  const shownObjects = useMemo(
-    () => (collapsed ? objects.filter((item) => item.kind !== "cell") : objects),
-    [collapsed, objects],
+  const uncollapsed = useCallback(
+    (items: readonly ReviewObject[]) =>
+      collapsed ? items.filter((item) => item.kind !== "cell") : items,
+    [collapsed],
   );
+  const shownObjects = useMemo(() => uncollapsed(objects), [uncollapsed, objects]);
   const retypes = retypesKey(decisions);
-  const typedObjects = useMemo(() => {
+  const typed = useMemo(() => {
     const retyped = retypesOf(retypes);
-    return shownObjects.map((item) =>
+    return objects.map((item) =>
       fixed.has(item.object) || !retyped.has(item.object)
         ? item
         : { ...item, class_name: currentType(item, projectClasses, retyped.get(item.object)) },
     );
-  }, [shownObjects, fixed, projectClasses, retypes]);
+  }, [objects, fixed, projectClasses, retypes]);
+  const typedObjects = useMemo(() => uncollapsed(typed), [uncollapsed, typed]);
+  const seen = useCallback(
+    (item: ReviewObject) => item.object === current || !isClassHidden(hidden, item.class_name),
+    [hidden, current],
+  );
   const placed = useMemo(
     () =>
       withDecisions(
-        placedObjects(typedObjects, projectClasses, defaults.classPalette),
-        decisionKey,
-      ),
-    [typedObjects, projectClasses, decisionKey, defaults.classPalette],
-  );
-  const reviewed = useMemo(
-    () =>
-      withDecisions(
         placedObjects(
-          reviewedObjects(shownObjects, fixed, fates, projectClasses, retypesOf(retypes)),
+          hidden.size === 0 ? typedObjects : typedObjects.filter(seen),
           projectClasses,
           defaults.classPalette,
         ),
         decisionKey,
       ),
-    [shownObjects, fixed, fates, projectClasses, retypes, decisionKey, defaults.classPalette],
+    [typedObjects, hidden, seen, projectClasses, decisionKey, defaults.classPalette],
+  );
+  const reviewed = useMemo(
+    () =>
+      withDecisions(
+        placedObjects(
+          !own
+            ? []
+            : reviewedObjects(
+                shownObjects,
+                fixed,
+                fates,
+                projectClasses,
+                retypesOf(retypes),
+              ).filter(seen),
+          projectClasses,
+          defaults.classPalette,
+        ),
+        decisionKey,
+      ),
+    [
+      own,
+      seen,
+      shownObjects,
+      fixed,
+      fates,
+      projectClasses,
+      retypes,
+      decisionKey,
+      defaults.classPalette,
+    ],
   );
   const kept = useMemo(
-    () => placed.filter((item) => !fixed.has(item.id) && !fates.has(item.id)),
-    [placed, fixed, fates],
+    () => placed.filter((item) => !own || (!fixed.has(item.id) && !fates.has(item.id))),
+    [own, placed, fixed, fates],
   );
   const dimmed = useMemo(
-    () => placed.filter((item) => fixed.has(item.id) || fates.has(item.id)),
-    [placed, fixed, fates],
+    () => placed.filter((item) => own && (fixed.has(item.id) || fates.has(item.id))),
+    [own, placed, fixed, fates],
   );
+  const drawnIds = new Set([...kept, ...reviewed].map((item) => item.id));
+  const hiddenIds =
+    hidden.size === 0
+      ? noIds
+      : typedObjects.map((item) => item.object).filter((id) => !drawnIds.has(id));
+  useTellHiddenObjects(engine, hiddenIds);
   const sample = useMemo(() => sampleOf(objects), [objects]);
   const outlinesFit = useCellsBigEnough(engine, sample);
   const choices = useMemo(() => {
@@ -192,26 +276,30 @@ export function ObjectOutlines({
     currentReviewed ? current : null,
   );
   return (
-    <div
-      hidden
-      data-testid="review-object-outlines"
-      data-objects={placed.length}
-      data-dimmed={dimmed.map((item) => item.id).join(" ")}
-      data-reviewed={reviewed.map((item) => item.id).join(" ")}
-      data-colours={JSON.stringify(
-        Object.fromEntries(
-          [...kept, ...reviewed].flatMap((item) =>
-            item.kind === "cell" && "classColour" in item ? [[item.id, item.classColour]] : [],
+    <>
+      <ReviewClassSwitches engine={engine} objects={typed} projectClasses={projectClasses} />
+      <div
+        hidden
+        data-testid="review-object-outlines"
+        data-objects={placed.length}
+        data-hidden={hiddenIds.join(" ")}
+        data-dimmed={dimmed.map((item) => item.id).join(" ")}
+        data-reviewed={reviewed.map((item) => item.id).join(" ")}
+        data-colours={JSON.stringify(
+          Object.fromEntries(
+            [...kept, ...reviewed].flatMap((item) =>
+              item.kind === "cell" && "classColour" in item ? [[item.id, item.classColour]] : [],
+            ),
           ),
-        ),
-      )}
-      data-draw={choices.draw}
-      data-setting-draw={settings.draw}
-      data-width={choices.width}
-      data-opacity={choices.opacity}
-      data-shown={JSON.stringify([...keptShown, ...reviewedShown])}
-      data-color-by={choices.colorBy}
-      data-cutoff={choices.cutoff}
-    />
+        )}
+        data-draw={choices.draw}
+        data-setting-draw={settings.draw}
+        data-width={choices.width}
+        data-opacity={choices.opacity}
+        data-shown={JSON.stringify([...keptShown, ...reviewedShown])}
+        data-color-by={choices.colorBy}
+        data-cutoff={choices.cutoff}
+      />
+    </>
   );
 }

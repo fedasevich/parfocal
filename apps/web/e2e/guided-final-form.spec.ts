@@ -97,64 +97,22 @@ test("a dot on the ready card jumps to any object", async ({ page }) => {
   await expect(objects(page)).toHaveAttribute("data-current", "T1");
 });
 
-const review = (page: Page) => page.getByRole("tabpanel");
-const done = (page: Page) => page.getByTestId("guided-ready-card");
-
-async function openScene(page: Page, moveOn: boolean) {
-  await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=region`);
-  await expect(page.getByText("Do you agree that T5 is tumor?")).toBeVisible();
-  if (moveOn) return;
-  await page.getByRole("tab", { name: "Display" }).click();
-  await review(page)
-    .getByRole("switch", { name: /Move on by itself/ })
+test("with move on by itself off, the last answer stays and J opens the ready card", async ({
+  page,
+}) => {
+  await openStage(page);
+  await agreeUntilReady(page);
+  await back(page)
+    .getByRole("button", { name: /^Back to / })
     .click();
-  await page.getByRole("tab", { name: "Review" }).click();
-}
-
-async function decideAll(page: Page, moveOn: boolean) {
-  for (let step = 0; step < 80; step += 1) {
-    if (await done(page).isVisible()) return;
-    await page.keyboard.press("k");
-    if (moveOn) continue;
-    const shown = await done(page)
-      .waitFor({ timeout: 300 })
-      .then(() => true)
-      .catch(() => false);
-    if (shown) return;
-    await page.keyboard.press("j");
-  }
-}
-
-for (const moveOn of [true, false]) {
-  test(`the guided scene opens the ready card at once and returns to it with move on ${moveOn ? "on" : "off"}`, async ({
-    page,
-  }) => {
-    await openScene(page, moveOn);
-    await decideAll(page, moveOn);
-    await expect(done(page)).toBeVisible();
-    await done(page).getByTestId("guided-ready-submit").click();
-    await expect(submitDialog(page)).toBeVisible();
-    await rating(submitDialog(page)).click();
-    await expect(rating(submitDialog(page))).toBeChecked();
-    await page.keyboard.press("Escape");
-    await expect(submitDialog(page)).toHaveCount(0);
-
-    const backButton = page
-      .getByTestId("guided-form-back")
-      .getByRole("button", { name: /^Back to / });
-    const last = ((await backButton.innerText()).match(/Back to (\S+)/) ?? [])[1] ?? "";
-    await backButton.click();
-    await expect(done(page)).toHaveCount(0);
-    await expect(page.getByRole("button", { name: `Back to ${last}` })).toBeVisible();
-
-    await page.keyboard.press("u");
-    await expect(done(page)).toBeVisible();
-    await done(page).getByTestId("guided-ready-submit").click();
-    await expect(rating(submitDialog(page))).toBeChecked();
-    await page.keyboard.press("Escape");
-    await expect(submitDialog(page)).toHaveCount(0);
-
-    await page.keyboard.press("Shift+j");
-    await expect(done(page)).toHaveCount(0);
-  });
-}
+  await page.getByRole("tab", { name: "Display" }).click();
+  await page.getByRole("switch", { name: /Move on by itself/ }).click();
+  await page.getByRole("tab", { name: /^Review/ }).click();
+  const last = (await objects(page).getAttribute("data-current")) ?? "";
+  await page.keyboard.press("u");
+  await expect(page.locator('[data-slot="undo-toast-host"]')).toContainText(/not sure/i);
+  await expect(objects(page)).toHaveAttribute("data-current", last);
+  await expect(readyCard(page)).toHaveCount(0);
+  await page.keyboard.press("j");
+  await expect(readyCard(page)).toBeVisible();
+});

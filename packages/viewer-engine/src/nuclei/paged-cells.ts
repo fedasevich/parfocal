@@ -20,7 +20,12 @@ import {
 import { ChunkCache, DEFAULT_VERTEX_BUDGET } from "./chunk-cache.ts";
 import { type DensityWorker, densityInWorker } from "./density-worker.ts";
 import { decodePfc } from "./pfc.ts";
-import { densityCellsOf, summaryDensity, summaryDetail } from "./summary-density.ts";
+import {
+  densityCellsOf,
+  type HiddenRows,
+  summaryDensity,
+  summaryDetail,
+} from "./summary-density.ts";
 
 export const PAGED_ABOVE = 200_000;
 export const VIEW_PAD = 0.25;
@@ -130,6 +135,7 @@ export class PagedCells {
   private generation = 0;
   private densityRaster: RasterData | null | undefined;
   private densityWork: Promise<RasterData | null> | undefined;
+  private filtered: { readonly key: string; raster?: RasterData | null } | undefined;
   private detailSize: DetailSize | undefined;
 
   readonly summary: CellSummary;
@@ -164,7 +170,8 @@ export class PagedCells {
     this.pending.clear();
   }
 
-  density(): RasterData | null {
+  density(hidden: HiddenRows = new Set()): RasterData | null {
+    if (hidden.size > 0) return this.densityWithout(hidden);
     if (this.densityRaster === undefined) void this.densityReady().catch(() => undefined);
     return this.densityRaster ?? null;
   }
@@ -174,15 +181,37 @@ export class PagedCells {
     return this.densityWork;
   }
 
-  private async densityFromWorker(signal: AbortSignal): Promise<RasterData | null> {
+  private densityWithout(hidden: HiddenRows): RasterData | null {
+    const key = [...hidden].sort((a, b) => a - b).join();
+    if (this.filtered?.key !== key) {
+      const before = this.filtered?.raster ?? this.densityRaster;
+      const entry = { key, ...(before === undefined ? {} : { raster: before }) };
+      this.filtered = entry;
+      const { signal } = this.aborter;
+      this.densityFromWorker(signal, hidden).then(
+        (raster) => {
+          if (signal.aborted || this.filtered !== entry) return;
+          this.filtered.raster = raster;
+          this.options.onChange?.();
+        },
+        () => undefined,
+      );
+    }
+    return this.filtered?.raster ?? null;
+  }
+
+  private async densityFromWorker(
+    signal: AbortSignal,
+    hidden?: HiddenRows,
+  ): Promise<RasterData | null> {
     try {
-      return await densityInWorker(densityCellsOf(this.summary), {
+      return await densityInWorker(densityCellsOf(this.summary, hidden), {
         signal,
         ...(this.options.spawnDensity && { spawn: this.options.spawnDensity }),
       });
     } catch (error) {
       if (signal.aborted) throw error;
-      return summaryDensity(this.summary);
+      return summaryDensity(this.summary, hidden);
     }
   }
 

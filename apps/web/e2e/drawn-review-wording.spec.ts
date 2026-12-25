@@ -147,27 +147,6 @@ test("an AI review keeps its AI wording in the wizard form, outline settle and s
 
 const a1 = "00000000-0000-4000-8005-000000000001";
 
-for (const { source, sees, hidden } of [
-  {
-    source: "&source=drawn",
-    sees: "Do the drawn outlines miss any tumor on this slide?",
-    hidden: "Does the AI miss any tumor on this slide?",
-  },
-  {
-    source: "",
-    sees: "Does the AI miss any tumor on this slide?",
-    hidden: "Do the drawn outlines miss any tumor on this slide?",
-  },
-]) {
-  test(`a custom opinion form reads ${source ? "as drawn" : "as AI"} on the reviewer's screen`, async ({
-    page,
-  }) => {
-    await page.goto(`${rt14}/guided?slide=${a1}&scene=required&form=custom${source}`);
-    await expect(page.getByRole("radiogroup", { name: sees })).toBeVisible();
-    await expect(page.getByText(hidden)).toHaveCount(0);
-  });
-}
-
 const rt17 = "00000000-0000-4000-8007-000000000017";
 
 test("the first read of a drawn review hides the drawn outlines, not the AI", async ({ page }) => {
@@ -178,15 +157,6 @@ test("the first read of a drawn review hides the drawn outlines, not the AI", as
     "The drawn outlines are hidden until you record your first read.",
   );
   await expect(panel).not.toContainText(/\bAI\b/);
-});
-
-test("the display tab of a drawn review orders by drawing, not by the AI", async ({ page }) => {
-  await page.goto(`${rt14}/guided?slide=${a1}&scene=display&source=drawn`);
-  const panel = page.getByRole("tabpanel");
-  await expect(panel.getByRole("button", { name: /What the layers show/ })).toBeVisible();
-  await panel.getByRole("button", { name: /How the review moves/ }).click();
-  await expect(panel.getByText("Drawing order · fit · moves on by itself")).toBeVisible();
-  await expect(panel.getByText(/AI order/)).toHaveCount(0);
 });
 
 const p07 = "00000000-0000-4000-8003-000000000007";
@@ -208,6 +178,8 @@ test("the live viewer's Display tab reads as drawn from the task's drawn flag", 
   const panel = page.getByTestId("stage-display");
   await expect(panel.getByText("What the layers show")).toBeVisible();
   await expect(panel.getByText("What the AI shows")).toHaveCount(0);
+  await panel.getByRole("button", { name: /How the review moves/ }).click();
+  await expect(panel).toContainText("Drawing order");
   await expect(panel).not.toContainText("AI order");
 });
 
@@ -221,13 +193,32 @@ test("the live viewer names who drew the outlines and shows no scores", async ({
   await expect(objects.getByText("0.00")).toHaveCount(0);
 });
 
-test("the live guided coach says a person drew the outline", async ({ page }) => {
+test("the live guided coach and card say a person drew the outline", async ({ page }) => {
   test.setTimeout(90_000);
   await liveReady(page, `${liveSlide}&mode=guided&source=drawn`);
   await expect(page.getByTestId("stage-coach")).toContainText(
     "A person drew this. It is outlined in white.",
   );
   await expect(page.getByText("The AI found this.")).toHaveCount(0);
+  await page.getByRole("button", { name: "Got it, start" }).click();
+  const card = page.getByTestId("stage-review-objects");
+  await expect(card.getByText(/A person drew T5⁺ (by hand|with Smart select)/)).toBeVisible();
+  await expect(
+    card.getByRole("button", { name: "Add a region the outlines missed" }),
+  ).toBeVisible();
+  const saved = page.waitForRequest(
+    (request) =>
+      request.method() === "PUT" &&
+      request.url().includes("/decisions/T5") &&
+      (request.postDataJSON() as { value: string }).value === "disagree",
+  );
+  await card
+    .getByRole("group", { name: "Your answer on T5" })
+    .getByRole("button", { name: /Disagree/ })
+    .click();
+  await saved;
+  await expect(card.getByText("You disagree with the drawn outline T5⁺")).toBeVisible();
+  await expect(card.getByText(/\bAI\b/)).toHaveCount(0);
 });
 
 test("the live viewer of an AI review still reads as AI", async ({ page }) => {
@@ -238,10 +229,25 @@ test("the live viewer of an AI review still reads as AI", async ({ page }) => {
   await expect(objects.getByText("Result set", { exact: true })).toBeVisible();
 });
 
-test("the guided card of a drawn outline names it as drawn", async ({ page }) => {
-  await page.goto(`${rt14}/guided?slide=${a1}&scene=region&source=drawn`);
-  await expect(
-    page.getByRole("button", { name: "Add a region the outlines missed" }),
-  ).toBeVisible();
-  await expect(page.getByText("Add a region the AI missed")).toHaveCount(0);
+test("the opinion form asks about the drawn outlines or about the AI", async ({ page }) => {
+  test.setTimeout(90_000);
+  const slide = `/projects/${p07}/slides/00000000-0000-4000-8005-000000000008?task=00000000-0000-4000-8007-000000000014&mode=guided&answers=none&form=custom`;
+  const asked = {
+    drawn: "Do the drawn outlines miss any tumor on this slide?",
+    ai: "Does the AI miss any tumor on this slide?",
+  };
+  for (const [query, sees, hidden] of [
+    ["&source=drawn", asked.drawn, asked.ai],
+    ["", asked.ai, asked.drawn],
+  ] as const) {
+    await liveReady(page, `${slide}${query}`);
+    const start = page.getByRole("button", { name: "Got it, start" });
+    if (await start.isVisible()) await start.click();
+    await expect(page.getByTestId("stage-review-objects")).toHaveAttribute("data-ready", "true");
+    for (let step = 0; step < 3; step += 1) await page.keyboard.press("k");
+    await page.getByTestId("guided-ready-submit").click();
+    const dialog = page.getByTestId("submit-dialog");
+    await expect(dialog.getByRole("radiogroup", { name: sees })).toBeVisible();
+    await expect(dialog.getByText(hidden)).toHaveCount(0);
+  }
 });

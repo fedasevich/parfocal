@@ -115,7 +115,7 @@ function SlidePicker({
         data-testid="slide-picker"
         aria-haspopup="dialog"
         title={scopeTitles[list.scope]}
-        className="inline-flex h-8 min-w-32 shrink cursor-pointer items-center gap-2.5 rounded-ctl border border-line-strong bg-btn-bg pr-2.5 pl-1.5 text-fg outline-none hover:border-fg-faint focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent aria-expanded:border-fg-faint"
+        className="inline-flex h-8 min-w-38 shrink cursor-pointer items-center gap-2.5 rounded-ctl border border-line-strong bg-btn-bg pr-2.5 pl-1.5 text-fg outline-none hover:border-fg-faint focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent aria-expanded:border-fg-faint"
       >
         <span
           aria-hidden="true"

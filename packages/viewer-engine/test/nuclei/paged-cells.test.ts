@@ -376,6 +376,22 @@ describe("a whole slide view of a set with the deployed 1,224,058 cell chunk lay
     assert.equal(cells.stats().residentChunks, 0);
   });
 
+  it("draws the overview without a hidden class and fetches nothing for it", async () => {
+    const source = layoutSource();
+    let changed = () => {};
+    const cells = await PagedCells.open(source, { pagedAbove: 0, onChange: () => changed() });
+    const every = new Set(cells.summary.classIndex);
+    const whole = await cells.densityReady();
+    const redrawn = new Promise<void>((resolve) => {
+      changed = resolve;
+    });
+    assert.equal(cells.density(every), whole);
+    await redrawn;
+    assert.equal(cells.density(every), null);
+    assert.equal(cells.density(), whole);
+    assert.deepEqual(source.requested, []);
+  });
+
   it("draws the overview as one density raster with weight over every tile that has cells", async () => {
     const cells = await PagedCells.open(layoutSource(), { pagedAbove: 0 });
     const raster = await cells.densityReady();

@@ -6,7 +6,6 @@ import {
   savedReasonLabels,
   toggleReasonLabel,
 } from "../src/screens/review/disagree-reasons.ts";
-import { revertedReasons } from "../src/screens/review/note-model.ts";
 
 const classes = [
   { id: "c1", name: "Tumor", color: "#f87171" },
@@ -102,13 +101,4 @@ test("saved codes come back as the chip labels the card shows", () => {
     "code:wrong_class",
   ]);
   assert.deepEqual(savedReasonLabels(["need_ihc"], null, options, fallback), ["code:need_ihc"]);
-});
-
-test("a reverted reason set only goes back while the screen still shows the failed one", () => {
-  const shown = { value: "disagree" as const, raw: "disagree", reasons: ["Artefact"], note: null };
-  const answers = new Map([["C2", shown]]);
-  const back = revertedReasons("C2", ["Artefact"], ["Not a cell"])(answers);
-  assert.deepEqual(back.get("C2")?.reasons, ["Not a cell"]);
-  const later = revertedReasons("C2", ["Not a cell"], [])(answers);
-  assert.equal(later, answers);
 });

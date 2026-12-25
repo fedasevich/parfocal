@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ReviewObject } from "@parfocal/api-client";
 import {
-  chosenType,
   storedType,
   typeAnswers,
   typeChoice,
@@ -63,12 +62,6 @@ test("Not a cell disagrees with its reason in every style", () => {
     assert.equal(choice.value, "disagree");
     assert.deepEqual(choice.reasons, ["Not a cell"]);
   }
-});
-
-test("the pressed button follows the saved answer", () => {
-  const choice = typeChoice(blind, option("Stroma"), cell, classes);
-  assert.equal(chosenType(blind, cell, classes, choice), "Stroma");
-  assert.equal(chosenType(blind, cell, classes, undefined), undefined);
 });
 
 test("a stored decision reads back as the type that made it", () => {

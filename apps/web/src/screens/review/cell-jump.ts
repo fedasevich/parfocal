@@ -1,6 +1,5 @@
 export type Point = { x: number; y: number };
 export type Direction = "left" | "right" | "up" | "down";
-export type CellSpot = Point & { object: string; decided: boolean };
 export type BarBox = { left: number; top: number; width: number; height: number };
 
 const unit: Record<Direction, Point> = {
@@ -9,31 +8,6 @@ const unit: Record<Direction, Point> = {
   up: { x: 0, y: -1 },
   down: { x: 0, y: 1 },
 };
-
-const coneCos = Math.cos(Math.PI / 4);
-
-export function jumpTarget(
-  cells: CellSpot[],
-  from: string,
-  direction: Direction,
-): string | undefined {
-  const origin = cells.find((cell) => cell.object === from);
-  if (origin === undefined) return undefined;
-  const way = unit[direction];
-  const candidates = cells.flatMap((cell) => {
-    if (cell.object === from) return [];
-    const dx = cell.x - origin.x;
-    const dy = cell.y - origin.y;
-    const distance = Math.hypot(dx, dy);
-    if (distance === 0) return [];
-    const along = (dx * way.x + dy * way.y) / distance;
-    return along >= coneCos ? [{ cell, distance }] : [];
-  });
-  const open = candidates.filter((item) => !item.cell.decided);
-  const pool = open.length > 0 ? open : candidates;
-  pool.sort((a, b) => a.distance - b.distance);
-  return pool[0]?.cell.object;
-}
 
 export function stripStep(
   order: readonly string[],
@@ -52,15 +26,6 @@ export function stripStep(
   if (wanted <= last) return order[wanted];
   const lastRowStart = last - (last % columns);
   return order[stride > 1 && index < lastRowStart ? last : index];
-}
-
-export function nearestOpen(cells: CellSpot[], from: string): string | undefined {
-  const origin = cells.find((cell) => cell.object === from);
-  if (origin === undefined) return undefined;
-  const distance = (cell: Point) => Math.hypot(cell.x - origin.x, cell.y - origin.y);
-  return cells
-    .filter((cell) => cell.object !== from && !cell.decided)
-    .sort((a, b) => distance(a) - distance(b))[0]?.object;
 }
 
 export function placeBar(
@@ -124,21 +89,4 @@ export function panned<T extends Point & { scale: number }>(camera: T, direction
   const way = unit[direction];
   const distance = panStep / camera.scale;
   return { ...camera, x: camera.x + way.x * distance, y: camera.y + way.y * distance };
-}
-
-export function previousOpen(
-  order: string[],
-  current: string | undefined,
-  isOpen: (object: string) => boolean,
-): string | undefined {
-  const start = current === undefined ? order.length : order.indexOf(current);
-  const before = order.slice(0, Math.max(start, 0)).reverse();
-  const after = order.slice(start + 1).reverse();
-  return [...before, ...after].find(isOpen);
-}
-
-export function touchesCircle(box: BarBox, centre: Point, radius: number): boolean {
-  const nearestX = Math.min(Math.max(centre.x, box.left), box.left + box.width);
-  const nearestY = Math.min(Math.max(centre.y, box.top), box.top + box.height);
-  return Math.hypot(centre.x - nearestX, centre.y - nearestY) < radius;
 }

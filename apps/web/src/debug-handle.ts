@@ -90,3 +90,16 @@ export function provideDebug(
     }
   };
 }
+
+type CameraSource = {
+  readonly getCamera: () => { x: number; y: number; zoom: number };
+  readonly setCamera: (camera: { x: number; y: number; zoom: number }) => void;
+};
+
+export const debugCameraOf = (engine: CameraSource) => ({
+  getCamera: (): DebugCamera => {
+    const { x, y, zoom } = engine.getCamera();
+    return { x, y, scale: 2 ** zoom };
+  },
+  setCamera: ({ x, y, scale }: DebugCamera) => engine.setCamera({ x, y, zoom: Math.log2(scale) }),
+});

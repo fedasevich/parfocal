@@ -156,7 +156,8 @@ Several agents stage into the one index of the shared working tree, so a commit 
 
 ## The slide still in prototype screens
 
-Until the viewer tasks put Viv in the review screens, `apps/web/src/screens/review/slide-still.tsx` draws the mock's `overview.jpg` (1400 by 1924) or `hpf-40x.jpg` (1600 by 1000) in an SVG whose viewBox follows a camera of centre and scale, with drag and wheel zoom. `slide-geometry.ts` holds the region outlines in overview pixels and the 50 sampled cells' centres and outlines in 40x pixels, read from the frozen mock's `regions[i].d` and `cells` arrays. The cells panel crops come from the same 40x image at 1.4 times. Object ID tags and the minimap are HTML placed from the camera, so they keep their size at any zoom. Source: PROTO-007 (guided review over fake data).
+`apps/web/src/screens/review/slide-still.tsx` draws the mock's `overview.jpg` (1400 by 1924) or `hpf-40x.jpg` (1600 by 1000) in an SVG whose viewBox follows a camera of centre and scale. TEST-066 (the old review screens go) removed the review screens that lived on it, so today it serves only the parts still drawn over a picture, such as the first read and the fake annotate task. Every review runs in the live viewer.
+
 
 ## Committing from a clean worktree
 
@@ -172,11 +173,13 @@ When the mock moves to a result scene from a button, such as Test connection goi
 
 ## One route can carry several mock screens
 
-The full viewer route `/projects/$projectId/slides/$slideId` holds the mock's `case`, `layers` and `findings` screens (the mock's name for the slide view). Its `scene` key is `z.enum([...mockScenes.case, ...mockScenes.layers])`, which works only because the two lists share no key, and `apps/web/test/full-viewer.test.ts` fails if they ever do. The `findings` scenes would clash (`findings/open` against `case/open`), so they are the `object` key instead (T5, T2, T6⁺). `apps/web/test/issue-states.test.ts` checks that every built screen's issue link keeps its scene in the `scene` search key, so a screen that adds itself to `built-screens.ts` must answer `issueTarget` with that key, even when it shares a route with another screen. A search key with a Zod `.default()` is written into every URL by the router, so keys that a prototype link never sets, such as the camera's `x`, `y` and `z`, are optional without a default. Source: PROTO-018 (full viewer with Objects, Display and Visualize).
+The slide route `/projects/$projectId/slides/$slideId` once held the mock's `viewer`, `layers` and `navigator` scenes. Since TEST-066 (the old review screens go) it draws only the live viewer, and `apps/web/src/viewer/old-scenes.ts` maps each old `scene` to a mode, tab, layout, object or issue. `/tasks/$taskId/guided`, `/cells` and `/submitted` forward the same way, so old links and the prototype index keep working. A new state of the live viewer gets no `scene`. Use `issue=` when the fake API has to answer differently.
 
-## Drawing a Visualize view on the slide still
 
-`SlideStill` in `apps/web/src/screens/review/slide-still.tsx` draws in the mock's overview pixels, so a view adds its layers through `underlay`, which renders inside the SVG after the image and before the outlines, with the camera and size so it can turn a screen position into slide coordinates (the swipe's split line). `regionStyle` restyles or hides each outline (`stroke: "none"`), and `tags` places the ID tags with their score in HTML at whole slide, so they keep their size. The mock's added region T6⁺ is the sixth outline, `T6`, in `slide-geometry.ts`, and `shapeKey` and `objectOfShape` map between the two names. `apps/web/src/screens/viewer/layer-views.tsx` builds one drawing per view. Source: PROTO-018.
+## Drawing a Visualize view
+
+The drawings on the slide still went with TEST-066 (the old review screens go). A new way to show results is an overlay of the live viewer's engine stage, see ADR 0398 (every viewer screen draws the slide through one engine stage).
+
 
 ## A scene link without a scene keeps the fake server state
 

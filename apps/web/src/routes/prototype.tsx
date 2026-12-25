@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useGetMyHome, useListMySlides } from "@parfocal/api-client";
+import { useGetMyHome } from "@parfocal/api-client";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { annotateTaskPrototypeLinks } from "../screens/annotate-task/prototype-scenes.ts";
@@ -42,7 +42,6 @@ function PrototypeIndex() {
   const body = okData(home.data);
   const resume = body?.resume ?? null;
   const project = body?.projects[0];
-  const slides = okData(useListMySlides().data)?.slides ?? [];
   const jobLinks = useJobsPrototypeLinks(project?.id);
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-4 p-8">
@@ -166,16 +165,13 @@ function PrototypeIndex() {
                 </Trans>
               </Link>
             </Entry>
-            {viewerPrototypeLinks(
-              resume.project.id,
-              resume.task_id,
-              resume.slide_id,
-              slides.find((slide) => slide.label === "tumor_052")?.id,
-            ).map(({ key, label, note, link }) => (
-              <Entry key={key} note={note}>
-                <Link {...link}>{label}</Link>
-              </Entry>
-            ))}
+            {viewerPrototypeLinks(resume.project.id, resume.task_id, resume.slide_id).map(
+              ({ key, label, note, link }) => (
+                <Entry key={key} note={note}>
+                  <Link {...link}>{label}</Link>
+                </Entry>
+              ),
+            )}
             {toolPrototypeLinks(resume.project.id, resume.task_id, resume.slide_id).map(
               ({ key, label, note, link }) => (
                 <Entry key={key} note={note}>
@@ -190,15 +186,13 @@ function PrototypeIndex() {
                 </Entry>
               ),
             )}
-            {reviewPrototypeLinks(
-              resume.task_id,
-              resume.slide_id,
-              slides.find((slide) => slide.label === "tumor_052")?.id,
-            ).map(({ key, label, note, link }) => (
-              <Entry key={key} note={note}>
-                <Link {...link}>{label}</Link>
-              </Entry>
-            ))}
+            {reviewPrototypeLinks(resume.project.id, resume.task_id, resume.slide_id).map(
+              ({ key, label, note, link }) => (
+                <Entry key={key} note={note}>
+                  <Link {...link}>{label}</Link>
+                </Entry>
+              ),
+            )}
             {disagreementPrototypeLinks(resume.task_id).map(({ key, label, note, link }) => (
               <Entry key={key} note={note}>
                 <Link {...link}>{label}</Link>

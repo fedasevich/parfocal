@@ -303,7 +303,7 @@ test("cells: a typed cell and the rest agreed at once can both be undone", async
   await expect.poll(async () => (await sent(page)).at(-1)).toBe("POST batch-clear");
 });
 
-test("on a submitted slide neither the notice nor the keys undo", async ({ page }) => {
+test("on a submitted slide no key answers or undoes until it is reopened", async ({ page }) => {
   await page.addInitScript(() => {
     const real = window.fetch.bind(window);
     window.fetch = async (input, init) => {
@@ -322,10 +322,11 @@ test("on a submitted slide neither the notice nor the keys undo", async ({ page 
   await gateWrites(page);
   await open(page, "review");
   await select(page, "T5");
+  await expect(page.getByTestId("submitted-notice")).toBeVisible();
   await page.keyboard.press("x");
-  await expect(row(page, "T5")).toContainText("disagree");
   await page.keyboard.press("ControlOrMeta+z");
   await page.keyboard.press("u");
-  await expect.poll(() => sent(page)).toEqual(["PUT T5", "PUT T5"]);
+  await expect(row(page, "T5")).toContainText("open");
   await expect(toast(page)).toHaveCount(0);
+  expect(await sent(page)).toEqual([]);
 });
