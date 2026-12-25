@@ -2,6 +2,51 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.135.0 (2026-12-25)
+
+### Features
+
+- PILOT-116: Show the AI's answer as a quiet row without a bar
+
+### Fixes
+
+- PILOT-114: Say that the app could not load when the sign-in check fails
+- PILOT-114: Show load failures in project dialogs, palette, setup and account menu
+- PILOT-114: Say that the review could not load in guided review, cells and comments
+- PILOT-121: Store a shape once when the answer to its first save is lost
+- PILOT-122: Keep the viewer and its open notes behind the narrow screen notice
+- PILOT-075: Offer only what the person may do and keep participants from adding members
+- PILOT-075: Hide Upload from reviewers and test each role as itself
+- TEST-065: Show the true task status and menu, and fix the causes of 14 retries
+- TEST-065: Keep the page after a short loss of connection instead of reloading it
+- TEST-065: Count no task as assigned before its states have arrived
+- PILOT-123: Give the object lists one tab stop
+- PILOT-115: Keep the compare bar inside the stage and off the turn controls
+
+### Performance
+
+- PILOT-075: Load the bell after the first page and keep the role table out of it
+
+### Docs
+
+- PILOT-114: Log and tick the clear load errors
+- PILOT-106: Close the walk of every setting
+- OPS-044: Log v0.134.0 and tick the request limit
+- PILOT-121: Note how a repeated save finds its shape
+- PILOT-075: Log and tick three tasks
+- PILOT-116: Add the pictures and the question for the owner
+- PILOT-116: Log the built design
+- TEST-065: Log the causes and add the tab stops as a task
+- PILOT-116: Log the published baselines
+
+### Tests
+
+- PILOT-114: Fail the disagreement queue alone
+- PILOT-114: Count the rows after the page has loaded
+- TEST-065: Fix the causes of the replay, pan and search retries
+- TEST-065: Refuse patterns that fail by chance and steady three engine and list checks
+- PILOT-116: Approve the AI call and cell hover card baselines
+
 ## v0.134.0 (2026-12-25)
 
 ### Features
