@@ -3,12 +3,14 @@ export const undoWindowMs = 4000;
 export type ToastOffer = {
   message: string;
   undo?: () => void;
+  freeRight?: number;
 };
 
 export type ShownToast = {
   id: number;
   message: string;
   canUndo: boolean;
+  freeRight?: number;
 };
 
 type Scheduler = {
@@ -60,7 +62,12 @@ export function createUndoToaster(options: UndoToasterOptions = {}): UndoToaster
     const id = nextId++;
     const timer = scheduler.setTimeout(() => dismiss(id), windowMs);
     active = {
-      shown: { id, message: offer.message, canUndo: offer.undo !== undefined },
+      shown: {
+        id,
+        message: offer.message,
+        canUndo: offer.undo !== undefined,
+        ...(offer.freeRight === undefined ? {} : { freeRight: offer.freeRight }),
+      },
       undo: offer.undo,
       timer,
     };

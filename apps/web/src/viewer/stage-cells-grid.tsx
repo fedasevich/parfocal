@@ -21,7 +21,7 @@ import { showUndoToast } from "../shell/undo-toasts.tsx";
 import { cellsInTissueOrder } from "./stage-geometry.ts";
 import { holdCellArrows } from "./viewer-keys.ts";
 
-type Saves = Pick<ReturnType<typeof useDecisionSaves>, "saveAll" | "clearAll">;
+type Saves = Pick<ReturnType<typeof useDecisionSaves>, "saveAll" | "history">;
 
 const stripActions = ["dnear", "drest"];
 const directions = new Set<string>(["left", "right", "up", "down"]);
@@ -35,6 +35,7 @@ export function StageCellsGrid({
   lastCell,
   fixed,
   readOnly = false,
+  onMarked,
   onPick,
   onStep,
   onClose,
@@ -47,6 +48,7 @@ export function StageCellsGrid({
   lastCell: string | null;
   fixed: ReadonlyMap<string, TypeFix>;
   readOnly?: boolean;
+  onMarked: (order: number | null, message: string) => void;
   onPick: (object: string) => void;
   onStep: (object: string) => void;
   onClose: () => void;
@@ -76,15 +78,9 @@ export function StageCellsGrid({
     if (items.length === 0) return;
     const count = items.length;
     saves.saveAll(items, "agree").then(
-      () =>
-        showUndoToast({
-          message: t`${count} cells marked agree`,
-          undo: () => {
-            saves
-              .clearAll(items.map((item) => item.objectId))
-              .catch(() => showUndoToast({ message: t`The undo was not saved. Try again.` }));
-          },
-        }),
+      (order) => {
+        if (order === saves.history.last()) onMarked(order, t`${count} cells marked agree`);
+      },
       () =>
         showUndoToast({ message: t`${count} cells were not saved. Nothing changed, try again.` }),
     );

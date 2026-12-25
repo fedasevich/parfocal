@@ -499,6 +499,7 @@ function GuardedViewer({
               onOpenSubmit={panel.submit ? submitSlide.request : undefined}
               submitBusy={submitSlide.sending && !submitSlide.dialogOpen}
               submitted={submitSlide.submitted}
+              sending={submitSlide.sending}
               engine={session.engine}
               module={session.module}
               stage={session.stage}

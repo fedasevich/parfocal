@@ -11,7 +11,14 @@ import { slideAt } from "../annotations/stage-pointer.ts";
 import { isTyping } from "../keys/registry.ts";
 import { useAnswerKeys } from "../screens/review/answer-keys.ts";
 import { rawFor } from "../screens/review/decision-mapping.ts";
-import { answerCount, answersOf, type Count } from "../screens/review/decision-style.ts";
+import {
+  answerCount,
+  answersOf,
+  type Count,
+  countWord,
+  rawLabel,
+  shownCode,
+} from "../screens/review/decision-style.ts";
 import {
   disagreeOptions,
   reasonDraft,
@@ -96,6 +103,7 @@ import {
 import { StageSlideMarks, sampleOf, useSampleCollapsed } from "./stage-slide-marks.tsx";
 import { StageTypePicker } from "./stage-type-picker.tsx";
 import { ShowTypeBarButton, useTypeBarHidden } from "./type-bar-hidden.tsx";
+import { useDecisionUndo } from "./use-decision-undo.ts";
 import { type MissedDrawing, useMissedMode } from "./use-missed-mode.ts";
 import { useReviewCellHover } from "./use-review-cell-hover.ts";
 import { useScoreHidden } from "./use-score-hidden.ts";
@@ -128,6 +136,7 @@ export function StageReviewObjects({
   onOpenSubmit,
   submitBusy = false,
   submitted = false,
+  sending = false,
 }: {
   engine: ViewerEngine;
   module: ViewerModule;
@@ -150,6 +159,7 @@ export function StageReviewObjects({
   onOpenSubmit?: (() => void) | undefined;
   submitBusy?: boolean;
   submitted?: boolean;
+  sending?: boolean;
 }) {
   const { t } = useLingui();
   const session = useReviewSession(taskId, slideId);
@@ -182,16 +192,22 @@ export function StageReviewObjects({
   }, [savedKey]);
   const tellNotTakenBack = (objectId: string) =>
     showUndoToast({ message: t`The change to ${objectId} could not be taken back.` });
-  const fixes = useReviewFixes(taskId, slideId, session.ready, (objectId, error, what) => {
-    if (what === "restore") return tellNotTakenBack(objectId);
-    const detail =
-      error instanceof ApiError ? (error.problem?.detail ?? error.problem?.title) : null;
-    showUndoToast({
-      message: detail
-        ? t`The outline of ${objectId} was not saved. ${detail}`
-        : t`The outline of ${objectId} was not saved.`,
-    });
-  });
+  const fixes = useReviewFixes(
+    taskId,
+    slideId,
+    session.ready,
+    (objectId, error, what) => {
+      if (what === "restore") return tellNotTakenBack(objectId);
+      const detail =
+        error instanceof ApiError ? (error.problem?.detail ?? error.problem?.title) : null;
+      showUndoToast({
+        message: detail
+          ? t`The outline of ${objectId} was not saved. ${detail}`
+          : t`The outline of ${objectId} was not saved.`,
+      });
+    },
+    saves.history.seal,
+  );
   const unsplit = (objectId: string) =>
     void fixes.unsplit(objectId).then((saved) => {
       if (!saved) tellNotTakenBack(objectId);
@@ -369,8 +385,13 @@ export function StageReviewObjects({
       stored !== undefined &&
       answerFromDecision(stored, session.style, item, session.classes).raw === raw;
     if (!again) {
-      saves.save(item.object, raw, value);
+      const order = saves.save(item.object, raw, value);
       hold(item.object, value);
+      const word =
+        session.style.kind === "agree" || raw === "unsure"
+          ? countWord[value].toLowerCase()
+          : rawLabel(session.style, raw, session.classes);
+      tellDecided(order, item, word);
     }
     if (canFix && session.style.kind !== "blind" && value === "disagree") {
       openReasons(item);
@@ -661,8 +682,9 @@ export function StageReviewObjects({
     const option = typeOptions.find((item) => item.id === id);
     if (option === undefined) {
       if (id === "unsure") {
-        saves.save(cell.object, rawFor(session.style, "unsure", cell), "unsure");
+        const order = saves.save(cell.object, rawFor(session.style, "unsure", cell), "unsure");
         hold(cell.object, "unsure");
+        tellDecided(order, cell, countWord.unsure.toLowerCase());
       }
     } else {
       const choice = typeChoice(session.style, option, cell, session.classes);
@@ -672,8 +694,10 @@ export function StageReviewObjects({
         stored?.answer === choice.raw &&
         stored.reasons.includes("not_a_cell");
       if (!kept) {
-        saves.save(cell.object, choice.raw, choice.value, choice.draft);
+        const order = saves.save(cell.object, choice.raw, choice.value, choice.draft);
         hold(cell.object, choice.value);
+        const named = option.id !== "keep" && option.id !== "notcell";
+        tellDecided(order, cell, named ? option.label : countWord[choice.value].toLowerCase());
       }
       if (canFix && option.id === "notcell") {
         openReasons(cell);
@@ -725,6 +749,33 @@ export function StageReviewObjects({
     pick(target);
   };
   const backToObjects = () => leaveFor(current ?? order[0]);
+  const showUndone = (undone: readonly string[]) => {
+    setPending((before) => new Map([...before].filter(([id]) => !undone.includes(id))));
+    const [object] = undone;
+    if (undone.length !== 1 || object === undefined) return;
+    if (object !== current) {
+      if (!guided && isCell(object)) stepTo(object);
+      else leaveFor(object);
+    }
+    setDone(false);
+    setMerging([]);
+    setShaping(null);
+    setFixing(null);
+  };
+  const handedIn = submitted || session.opinion?.draft === false;
+  const offerUndo = useDecisionUndo({
+    stage,
+    saves,
+    allowed: ready && answersOff === undefined && !readOnly && !handedIn && !sending,
+    finished: handedIn,
+    keysHeld: shapeTool !== null,
+    settle: settleOutline,
+    onUndone: showUndone,
+  });
+  const tellDecided = (order: number | null, item: ReviewObject, word: string) => {
+    const code = shownCode(item);
+    offerUndo(order, t`${code}: ${word}`);
+  };
   const everyObjectDecided = order.length > 0 && order.every((id) => decided.has(id));
   const stepNext = () => {
     if (done) return backToObjects();
@@ -937,6 +988,7 @@ export function StageReviewObjects({
           lastCell={lastCell}
           fixed={fixes.fixed}
           readOnly={readOnly}
+          onMarked={offerUndo}
           onPick={pickInStrip}
           onStep={stepTo}
           onClose={() => setGridOpen(false)}

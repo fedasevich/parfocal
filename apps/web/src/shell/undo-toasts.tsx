@@ -3,8 +3,12 @@ import { createUndoToaster, type ToastOffer } from "@parfocal/ui/lib/undo-toaste
 
 const undoToaster = createUndoToaster();
 
-export function showUndoToast(offer: ToastOffer): void {
-  undoToaster.show(offer);
+export function showUndoToast(offer: ToastOffer): number {
+  return undoToaster.show(offer);
+}
+
+export function dismissUndoToast(id: number): void {
+  undoToaster.dismiss(id);
 }
 
 export function UndoToasts() {
