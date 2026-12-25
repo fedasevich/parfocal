@@ -1,8 +1,15 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./telemetry-capture.ts";
 
-for (const typed of ["C1394", "A1 C1394", "A1/C1394", "s26-04812 a1 c1394"]) {
-  test(`typing ${typed} into the search box lands on the cell in the viewer`, async ({ page }) => {
+for (const [form, typed] of [
+  ["the cell", "C1394"],
+  ["the slide and the cell", "A1 C1394"],
+  ["the slide, a slash and the cell", "A1/C1394"],
+  ["the case, the slide and the cell", "s26-04812 a1 c1394"],
+] as const) {
+  test(`typing ${form} as ${typed} into the search box lands on the cell in the viewer`, async ({
+    page,
+  }) => {
     await page.goto("/search");
     await page.getByRole("textbox", { name: "Search everything" }).fill(typed);
     await page
