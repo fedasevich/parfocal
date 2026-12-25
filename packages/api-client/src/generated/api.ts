@@ -51375,7 +51375,7 @@ export function useListAnnotationLayers<
 }
 
 export type getResultSetTyperResponse200 = {
-  data: ResultSetTyper;
+  data: ResultSetTyper | null;
   status: 200;
 };
 

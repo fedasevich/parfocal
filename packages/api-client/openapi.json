@@ -31155,7 +31155,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResultSetTyper"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultSetTyper"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Getresultsettyper"
                 }
               }
             }

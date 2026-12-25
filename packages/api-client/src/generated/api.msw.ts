@@ -8480,49 +8480,50 @@ export const getListAnnotationLayersResponseMock = (
   ...overrideResponse,
 });
 
-export const getGetResultSetTyperResponseMock = (
-  overrideResponse: Partial<Extract<ResultSetTyper, object>> = {},
-): ResultSetTyper => ({
-  result_set_id: faker.string.uuid(),
-  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  calibrated: faker.datatype.boolean(),
-  checked_on_held_out: faker.datatype.boolean(),
-  band_accuracy: {
-    confident: faker.helpers.arrayElement([
-      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
-      null,
-    ]),
-    likely: faker.helpers.arrayElement([
-      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
-      null,
-    ]),
-    unsure: faker.helpers.arrayElement([
-      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
-      null,
-    ]),
-    doubtful: faker.helpers.arrayElement([
-      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
-      null,
-    ]),
-  },
-  test_set_accuracy: faker.helpers.arrayElement([
-    faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+export const getGetResultSetTyperResponseMock = (): ResultSetTyper | null =>
+  faker.helpers.arrayElement([
+    {
+      result_set_id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      calibrated: faker.datatype.boolean(),
+      checked_on_held_out: faker.datatype.boolean(),
+      band_accuracy: {
+        confident: faker.helpers.arrayElement([
+          faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+          null,
+        ]),
+        likely: faker.helpers.arrayElement([
+          faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+          null,
+        ]),
+        unsure: faker.helpers.arrayElement([
+          faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+          null,
+        ]),
+        doubtful: faker.helpers.arrayElement([
+          faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+          null,
+        ]),
+      },
+      test_set_accuracy: faker.helpers.arrayElement([
+        faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+        null,
+      ]),
+      test_set_confident_share: faker.helpers.arrayElement([
+        faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+        null,
+      ]),
+      test_set_unsure_share: faker.helpers.arrayElement([
+        faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+        null,
+      ]),
+      validated_sites: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+    },
     null,
-  ]),
-  test_set_confident_share: faker.helpers.arrayElement([
-    faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
-    null,
-  ]),
-  test_set_unsure_share: faker.helpers.arrayElement([
-    faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
-    null,
-  ]),
-  validated_sites: Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-  ...overrideResponse,
-});
+  ]);
 
 export const getGetDisagreementQueueResponseMock = (
   overrideResponse: Partial<Extract<DisagreementQueue, object>> = {},
@@ -26918,9 +26919,10 @@ export const getListAnnotationLayersMockHandler = (
 export const getGetResultSetTyperMockHandler = (
   overrideResponse?:
     | ResultSetTyper
+    | null
     | ((
         info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<ResultSetTyper> | ResultSetTyper),
+      ) => Promise<ResultSetTyper | null> | ResultSetTyper | null),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
