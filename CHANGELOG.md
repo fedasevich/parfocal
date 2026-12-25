@@ -2,6 +2,67 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.134.0 (2026-12-25)
+
+### Features
+
+- OPS-044: Show the Worker requests of a day against the free limit
+
+### Fixes
+
+- PILOT-115: Keep my new shape when a colleague's change arrives and take a split area
+- PILOT-115: Keep comment pins from losing quick drags, typed text and the keyboard
+- PILOT-115: Load annotations again after a failure and save quick group edits
+- PILOT-115: Leave Enter, Space and the arrow keys to the control in focus
+- PILOT-115: Build text labels on the newest document
+- PILOT-115: Publish a result outline that moved without a new point
+- PILOT-115: Accept and discard proposals on the newest document
+- PILOT-115: Let Smart select start again after it failed
+- PILOT-115: Say whether an export from the review menu was saved
+- PILOT-115: Keep the comment window on the slide and measure its shape once
+- PILOT-115: Read the control in focus without a browser global
+- PILOT-120: Let pages see the old address values they forward
+- PILOT-115: Take a refused change off the undo list at once
+- PILOT-115: Let Space move the slide after a click on a control
+- PILOT-115: Keep the slide on the custom WebGPU route while tiles fade, fail or the view grows
+- PILOT-115: Swap tiles on the deck.gl WebGPU route without showing the page
+- PILOT-115: Go back to Viv when the custom WebGPU device is lost for good
+- PILOT-115: Keep my undo steps when a colleague changes the layer
+- PILOT-115: Send a split or a merge after the outline that is still being saved
+- PILOT-115: Say when a slide opens and when the slide I left was not submitted
+- PILOT-106: Lead from the project settings to the right place in Admin
+- PILOT-114: Move the load error into the kit and show it on Home and project pages
+- PILOT-114: Show a load error on task, upload, model run and job screens
+- PILOT-114: Show a load error on admin, sign-off, dataset and disagreement pages
+- PILOT-114: Offer Try again on settings, search, bell, jobs, study and report failures
+- PILOT-114: Offer Try again on failed side panels and catalog the new texts
+- PILOT-114: Tidy the load error in dialogs and lists
+- PILOT-114: Keep the dialog out of the first page bundle
+- PILOT-106: Test the Admin links as an admin and format the files
+
+### Performance
+
+- PILOT-115: Accept many proposals with one copy of the list
+- PILOT-115: Drag, nudge and copy many shapes with one copy of the list
+- PILOT-118: Line up two slides in a worker that a new pair cancels
+
+### Docs
+
+- TEST-064: Log the two ci runs
+- OPS-044: Log v0.133.9 and its live check
+- PILOT-115: Record part 10, the rest of the drawing tools
+- PILOT-115: Log part 10
+- PILOT-118: Log and tick the alignment in a worker
+- PILOT-119: Log the browser measurement and tick
+- PILOT-115: Log part 11
+- PILOT-115: Add tasks for a shape stored twice and a lost note
+
+### Tests
+
+- PILOT-115: Cover the faults of the drawing tools, second part
+- TEST-065: Read a task menu only once it is open
+- TEST-065: Measure a later step of the set opacity
+
 ## v0.133.9 (2026-12-25)
 
 ### Fixes
