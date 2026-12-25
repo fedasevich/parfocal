@@ -70482,6 +70482,11 @@
           "latest": {
             "type": "boolean",
             "title": "Latest"
+          },
+          "newest_rules": {
+            "type": "integer",
+            "title": "Newest Rules",
+            "default": 4
           }
         },
         "type": "object",

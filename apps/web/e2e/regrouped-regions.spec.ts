@@ -17,7 +17,9 @@ const regroup = (page: Page, made: { merged_with: string[]; parts: number }) =>
           const user_id = row.answers[0]?.user_id ?? "";
           return {
             ...row,
-            outlines: change.parts ? [] : row.outlines?.filter((item) => item.user_id === user_id),
+            outlines: (row.outlines ?? []).filter(
+              (item) => !change.parts && item.user_id === user_id,
+            ),
             regrouped: [{ user_id, ...change }],
           };
         });

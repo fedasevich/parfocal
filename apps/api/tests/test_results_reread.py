@@ -394,6 +394,8 @@ def test_a_signed_evaluation_keeps_its_numbers_when_the_rules_change(
     assert (before["rules"], before["overall"][1]["false_negatives"]) == (1, 2)
     stored = api(r.people["owner"]).get(f"{task}/evaluation-versions/1").json()
     assert evaluation(api, r) == stored == before
+    [entry] = api(r.people["owner"]).get(f"{task}/evaluation-versions").json()
+    assert entry["newest_rules"] == COUNTING_RULES > stored["rules"]
     again = api(r.people["owner"]).post(
         f"{task}/reopen", json={"reason": "Count by the newer rules"}
     )

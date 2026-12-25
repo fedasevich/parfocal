@@ -3212,6 +3212,7 @@ export interface EvaluationVersionEntry {
   checksum: string | null;
   signed: boolean;
   latest: boolean;
+  newest_rules?: number;
 }
 
 export interface EvaluationVersionStarted {

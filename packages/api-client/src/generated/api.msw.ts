@@ -15403,6 +15403,7 @@ export const getListEvaluationVersionsResponseMock = (): EvaluationVersionEntry[
     ]),
     signed: faker.datatype.boolean(),
     latest: faker.datatype.boolean(),
+    newest_rules: faker.number.int(),
   }));
 
 export const getListEvaluationChangesResponseMock = (

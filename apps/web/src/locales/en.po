@@ -20932,6 +20932,10 @@ msgstr "These questions show the drawn type. With the outlines hidden the first 
 msgid "These settings are saved in this browser and apply to every slide you open. To watch them change a slide, open one and pick Developer mode in the search palette, or press Ctrl+Shift+D. The drawer then stays over the panel until you close it."
 msgstr "These settings are saved in this browser and apply to every slide you open. To watch them change a slide, open one and pick Developer mode in the search palette, or press Ctrl+Shift+D. The drawer then stays over the panel until you close it."
 
+#: src/screens/evaluation/older-rules-note.tsx
+msgid "These signed numbers follow counting rules {rules}, and the rules are now {newest}. To count them again, <0>start Evaluation v{next}</0> and sign it. Version {version} stays as it is."
+msgstr "These signed numbers follow counting rules {rules}, and the rules are now {newest}. To count them again, <0>start Evaluation v{next}</0> and sign it. Version {version} stays as it is."
+
 #: src/screens/admin/join-settings.tsx
 msgid "They ask, and someone with admin rights answers in Join requests on People."
 msgstr "They ask, and someone with admin rights answers in Join requests on People."
