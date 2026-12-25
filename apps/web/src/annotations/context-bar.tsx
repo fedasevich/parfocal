@@ -147,7 +147,7 @@ export function ContextBarView({
   if (proposals !== null) {
     return (
       <ContextBar
-        className={stacked ? "flex-nowrap" : oneRow}
+        className={stacked ? undefined : oneRow}
         label={model.label === "Auto region" ? model.label : t`Proposals`}
         data-testid="context-bar"
         data-mode="proposals"
@@ -163,24 +163,26 @@ export function ContextBarView({
           <ClassSwatch color="var(--c-prop)" className="size-2 shadow-[0_0_0_1.5px_#fff]" />
           <Trans>{proposals.count} found</Trans>
         </span>
-        <Button
-          size="sm"
-          className="shrink-0"
-          data-testid="proposal-discard"
-          onClick={proposals.onDiscard}
-        >
-          <Trans>Discard</Trans> <Keycap size="sm" keys="Esc" />
-        </Button>
-        <Button
-          size="sm"
-          variant="primary"
-          className="min-w-0"
-          data-testid="proposal-accept"
-          onClick={proposals.onAccept}
-        >
-          <span className="max-w-40 truncate">{acceptLabel(proposals.activeName)}</span>{" "}
-          <Keycap size="sm" keys="↵" />
-        </Button>
+        <span className="ml-auto inline-flex shrink-0 items-center gap-2.5">
+          <Button
+            size="sm"
+            className="shrink-0"
+            data-testid="proposal-discard"
+            onClick={proposals.onDiscard}
+          >
+            <Trans>Discard</Trans> <Keycap size="sm" keys="Esc" />
+          </Button>
+          <Button
+            size="sm"
+            variant="primary"
+            className="min-w-0"
+            data-testid="proposal-accept"
+            onClick={proposals.onAccept}
+          >
+            <span className="max-w-40 truncate">{acceptLabel(proposals.activeName)}</span>{" "}
+            <Keycap size="sm" keys="↵" />
+          </Button>
+        </span>
       </ContextBar>
     );
   }

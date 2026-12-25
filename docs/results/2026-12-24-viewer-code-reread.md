@@ -232,7 +232,7 @@ With the fixes of part 4 in place the run again gave 127 passed, 2 skipped and 3
 
 With the fixes of part 5 in place the run gave the same 127 passed, 2 skipped and 3 failed, with the same three names and pixel counts.
 
-Whether they also fail on Linux CI is `TODO`.
+On Linux CI the golden job passed in the last two runs that were not cancelled, 51742169906 on `f99516d9` and 51733283964 on `eb547245`, so the three differences belong to this Mac.
 
 ## Checked and found sound
 
@@ -1040,6 +1040,7 @@ Done on 2026-12-25 on top of `54b7f0c1`. Browser tests ran against the dev serve
 | 224 | medium | `aiseg/smart-session.ts`, second half of claim 2 | A restart of the smart select model that fails says nothing. Let two starts fail and press Start the model. | An empty status line | "Not loaded" with Start the model again | Fixed. `e2e/smart-restart-fails.spec.ts` fails without it. |
 | 225 | small | `aiseg/smart-services.ts`, rest of claim 11 | After a failed model is replaced, its patch reader worker stays alive while another tool still holds it. The model worker itself was already stopped. | Closed 0 times | Closed once, when the new model is made | Fixed. `test/failed-services-stop.test.ts` fails without it. |
 | 226 | medium | `viewer/live-top-bar.tsx` and `viewer/use-slide-load.ts`, rest of claim 8 | In a project with more than 200 slides, a slide past the first 200 has no name and no submitted state in the slide list and is not counted. | "Slide 2" and no state | Its name, Submitted, and 1 submitted | Fixed. The viewer reads every page, in `viewer/project-slide-rows.ts`. `e2e/many-slides-project.spec.ts` fails without it. |
+| 227 | medium | `annotations/context-bar.tsx` | With Best chosen in Smart select, the bar with Discard and Accept is wider than the stage, and the side panel lies on Accept, so only the Enter key accepts. Outline a cell at 1280 by 720 and choose Best. | The bar is 1,046 px wide on a stage of 888 px, and Accept starts at 1,021 px where the stage ends at 940 | The bar takes a second row and Accept can be pressed | Fixed. `e2e/proposals-bar-fits.spec.ts` at 1024 and 1280 px. The same steps at 1280 px failed without it. |
 
 For finding 222 every control of the stage was checked at 25 points each, at 1024, 1280 and 1440 px wide and 720 and 900 px high, with the tools at the side and at the bottom, with Pan and with the ruler. No control lies on another. Marks on the slide itself were left out.
 
