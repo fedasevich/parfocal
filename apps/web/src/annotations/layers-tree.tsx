@@ -69,6 +69,7 @@ import {
 import { OutlineShape } from "./outline-shape.tsx";
 import { thumbPathOf } from "./outline-thumb.ts";
 import type { Extent, GroupId, Shape, ShapeId } from "./shapes.ts";
+import { useTreeKeys } from "./tree-keys.ts";
 
 const dragThresholdPx = 4;
 const edgeScrollPx = 24;
@@ -192,8 +193,11 @@ function LayerColour({
   );
 }
 
+const asCell = { role: "gridcell" };
+
 const Row = memo(function Row({
   row,
+  index,
   top,
   selected,
   picked,
@@ -208,6 +212,7 @@ const Row = memo(function Row({
   readOnly,
 }: {
   row: TreeRow;
+  index: number;
   outline: string | null;
   comments: number;
   measure: string | null;
@@ -249,6 +254,13 @@ const Row = memo(function Row({
   };
   return (
     <li
+      {...{
+        role: "row",
+        "aria-level": row.depth + 1,
+        "aria-rowindex": index + 1,
+        "aria-selected": selected || picked,
+        "aria-expanded": group ? row.expanded : undefined,
+      }}
       data-testid="layers-row"
       data-key={row.key}
       data-kind={row.kind}
@@ -294,20 +306,29 @@ const Row = memo(function Row({
       )}
       style={{ top, height: treeRowPx, paddingLeft: row.depth * 14 + 4 }}
     >
-      {group ? (
-        <button
-          type="button"
-          aria-expanded={row.expanded}
-          aria-label={row.expanded ? t`Collapse ${name}` : t`Expand ${name}`}
-          onClick={(event) => actions.toggleOpen(row, event.altKey)}
-          className="grid size-4 cursor-pointer place-items-center border-0 bg-transparent p-0 text-fg-faint"
-        >
-          <Icon name="caret" className={cn("transition-transform", row.expanded && "rotate-90")} />
-        </button>
-      ) : (
-        <span />
-      )}
-      <span data-testid="layers-row-mark" className="grid size-5 shrink-0 place-items-center">
+      <span {...asCell} className="contents">
+        {group ? (
+          <button
+            type="button"
+            aria-expanded={row.expanded}
+            aria-label={row.expanded ? t`Collapse ${name}` : t`Expand ${name}`}
+            onClick={(event) => actions.toggleOpen(row, event.altKey)}
+            className="grid size-4 cursor-pointer place-items-center border-0 bg-transparent p-0 text-fg-faint"
+          >
+            <Icon
+              name="caret"
+              className={cn("transition-transform", row.expanded && "rotate-90")}
+            />
+          </button>
+        ) : (
+          <span />
+        )}
+      </span>
+      <span
+        {...asCell}
+        data-testid="layers-row-mark"
+        className="grid size-5 shrink-0 place-items-center"
+      >
         {saved ? (
           <LayerColour
             name={name}
@@ -321,55 +342,57 @@ const Row = memo(function Row({
           <ClassSwatch color={row.colour} />
         )}
       </span>
-      {renaming ? (
-        <Input
-          aria-label={t`Name of ${name}`}
-          value={draft}
-          maxLength={itemNameLimit}
-          ref={chooseAll}
-          onChange={(event) => setDraft(event.target.value)}
-          onBlur={() => actions.finishRename(row, draft)}
-          onPointerDown={(event) => event.stopPropagation()}
-          onKeyDown={(event) => {
-            event.stopPropagation();
-            if (event.key === "Enter") endRename(draft);
-            if (event.key === "Escape") endRename(null);
-          }}
-          className="h-6 px-1 text-fg md:text-body-sm"
-        />
-      ) : (
-        <div className={cn("grid min-w-0", wideName && "col-span-2")}>
-          <button
-            type="button"
-            ref={nameButton}
-            data-testid="layers-row-name"
-            aria-pressed={selected || picked}
-            title={group ? t`Select the group and show it` : t`Select and show it`}
-            onClick={(event) => actions.click(row, event)}
-            onDoubleClick={() => (readOnly ? undefined : actions.startRename(row))}
-            className="flex min-h-6 min-w-0 cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-left text-inherit"
-          >
-            {row.kind === "shape" ? <ObjectIdTag>{row.label}</ObjectIdTag> : null}
-            {row.kind === "shape" && row.name === null ? null : (
-              <span className="truncate">{name}</span>
-            )}
-          </button>
-          {group ? null : (
-            <span
-              data-testid="layers-row-measure"
-              title={measure ?? undefined}
-              className={cn(
-                "font-mono text-caption text-fg-faint",
-                wideName ? "whitespace-nowrap" : "truncate",
-              )}
+      <div {...asCell} className="contents">
+        {renaming ? (
+          <Input
+            aria-label={t`Name of ${name}`}
+            value={draft}
+            maxLength={itemNameLimit}
+            ref={chooseAll}
+            onChange={(event) => setDraft(event.target.value)}
+            onBlur={() => actions.finishRename(row, draft)}
+            onPointerDown={(event) => event.stopPropagation()}
+            onKeyDown={(event) => {
+              event.stopPropagation();
+              if (event.key === "Enter") endRename(draft);
+              if (event.key === "Escape") endRename(null);
+            }}
+            className="h-6 px-1 text-fg md:text-body-sm"
+          />
+        ) : (
+          <div className={cn("grid min-w-0", wideName && "col-span-2")}>
+            <button
+              type="button"
+              ref={nameButton}
+              data-testid="layers-row-name"
+              aria-pressed={selected || picked}
+              title={group ? t`Select the group and show it` : t`Select and show it`}
+              onClick={(event) => actions.click(row, event)}
+              onDoubleClick={() => (readOnly ? undefined : actions.startRename(row))}
+              className="flex min-h-6 min-w-0 cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-left text-inherit"
             >
-              {measure ?? ""}
-            </span>
-          )}
-        </div>
-      )}
+              {row.kind === "shape" ? <ObjectIdTag>{row.label}</ObjectIdTag> : null}
+              {row.kind === "shape" && row.name === null ? null : (
+                <span className="truncate">{name}</span>
+              )}
+            </button>
+            {group ? null : (
+              <span
+                data-testid="layers-row-measure"
+                title={measure ?? undefined}
+                className={cn(
+                  "font-mono text-caption text-fg-faint",
+                  wideName ? "whitespace-nowrap" : "truncate",
+                )}
+              >
+                {measure ?? ""}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
       {wideName ? null : (
-        <span className="flex min-w-0 items-center justify-end gap-1">
+        <span {...asCell} className="flex min-w-0 items-center justify-end gap-1">
           {comments > 0 ? (
             <Button
               variant="ghost"
@@ -388,66 +411,72 @@ const Row = memo(function Row({
           {group ? <span className="font-mono text-caption text-fg-faint">{row.count}</span> : null}
         </span>
       )}
-      <IconButton
-        icon={off ? "eye-off" : "eye"}
-        label={off ? t`Show ${name}` : t`Hide ${name}`}
-        size="xs"
-        aria-pressed={!off}
-        disabled={readOnly}
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={() => actions.hide(row)}
-      />
-      <IconButton
-        icon={row.locked ? "lock" : "unlock"}
-        label={row.locked ? t`Unlock ${name}` : t`Lock ${name}`}
-        size="xs"
-        aria-pressed={row.locked}
-        disabled={readOnly}
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={() => actions.lock(row)}
-      />
-      {group ? (
-        <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
-          <DropdownMenuTrigger
-            render={
-              <IconButton
-                icon="more"
-                label={t`More actions for ${name}`}
-                size="xs"
-                title={t`More`}
-                onPointerDown={(event) => event.stopPropagation()}
-              />
-            }
-          />
-          <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuItem onClick={() => actions.comment(row)}>
-              <Trans>Comment on this layer</Trans>
-            </DropdownMenuItem>
-            {saved ? (
-              <>
-                <DropdownMenuItem onClick={() => actions.startRename(row)}>
-                  <Trans>Rename</Trans>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => actions.aim(row)}>
-                  {aimed ? (
-                    <Trans>Stop sending new shapes here</Trans>
-                  ) : (
-                    <Trans>New shapes go here</Trans>
-                  )}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => actions.ungroup(row)}>
-                  <Trans>Ungroup</Trans>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => actions.remove(row)}>
-                  <Trans>Delete group</Trans>
-                </DropdownMenuItem>
-              </>
-            ) : null}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ) : (
-        <span />
-      )}
+      <span {...asCell} className="contents">
+        <IconButton
+          icon={off ? "eye-off" : "eye"}
+          label={off ? t`Show ${name}` : t`Hide ${name}`}
+          size="xs"
+          aria-pressed={!off}
+          disabled={readOnly}
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={() => actions.hide(row)}
+        />
+      </span>
+      <span {...asCell} className="contents">
+        <IconButton
+          icon={row.locked ? "lock" : "unlock"}
+          label={row.locked ? t`Unlock ${name}` : t`Lock ${name}`}
+          size="xs"
+          aria-pressed={row.locked}
+          disabled={readOnly}
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={() => actions.lock(row)}
+        />
+      </span>
+      <span {...asCell} className="contents">
+        {group ? (
+          <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+            <DropdownMenuTrigger
+              render={
+                <IconButton
+                  icon="more"
+                  label={t`More actions for ${name}`}
+                  size="xs"
+                  title={t`More`}
+                  onPointerDown={(event) => event.stopPropagation()}
+                />
+              }
+            />
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem onClick={() => actions.comment(row)}>
+                <Trans>Comment on this layer</Trans>
+              </DropdownMenuItem>
+              {saved ? (
+                <>
+                  <DropdownMenuItem onClick={() => actions.startRename(row)}>
+                    <Trans>Rename</Trans>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => actions.aim(row)}>
+                    {aimed ? (
+                      <Trans>Stop sending new shapes here</Trans>
+                    ) : (
+                      <Trans>New shapes go here</Trans>
+                    )}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => actions.ungroup(row)}>
+                    <Trans>Ungroup</Trans>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => actions.remove(row)}>
+                    <Trans>Delete group</Trans>
+                  </DropdownMenuItem>
+                </>
+              ) : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : (
+          <span />
+        )}
+      </span>
     </li>
   );
 });
@@ -549,6 +578,11 @@ export function LayersTree({
     getItemKey: (index) => rows[index]?.key ?? index,
     overscan: 8,
     scrollMargin: outer === null ? 0 : margin,
+  });
+  const keys = useTreeKeys({
+    list,
+    rows,
+    show: (index) => virtualizer.scrollToIndex(index, { align: "auto" }),
   });
 
   const only = selected.length === 1 ? selected[0] : undefined;
@@ -837,6 +871,9 @@ export function LayersTree({
         style={outer === null ? { height: Math.min(rows.length * treeRowPx, treeHeightPx) } : {}}
       >
         <ul
+          {...{ role: "treegrid", "aria-rowcount": rows.length }}
+          onKeyDown={keys.onKeyDown}
+          onFocus={keys.onFocus}
           ref={list}
           aria-label={t`Layers`}
           className="relative m-0 list-none p-0"
@@ -850,6 +887,7 @@ export function LayersTree({
               <Row
                 key={row.key}
                 row={row}
+                index={item.index}
                 top={item.start - shift}
                 selected={row.kind === "shape" && chosen.has(row.shapeId)}
                 picked={row.key === picked}
