@@ -114,7 +114,7 @@ export function TasksTab({
       const data = okData(states[index]?.data);
       const progress = reviewerProgress(data, me?.user_id);
       const counted = progress.filter((row) => row.counted);
-      const status = taskStatus(data, progress).label;
+      const status = states[index]?.isPending ? "" : taskStatus(data, progress).label;
       const mine = progress.find((row) => row.userId === me?.user_id);
       return [
         task.id,

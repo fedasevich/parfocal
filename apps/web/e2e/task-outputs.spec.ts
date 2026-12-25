@@ -142,11 +142,12 @@ test("the row menu of an annotate task offers its dataset before the task detail
 });
 
 test("a task row gives no status until the states of the task have arrived", async ({ page }) => {
-  await holdApi(page, `/api/review-tasks/${rt09}/states`);
+  await holdApi(page, "/states");
   await page.goto(`/projects/${p07}?tab=tasks`);
   const row = page.getByTestId("task-row").filter({ hasText: "RT-09" });
   await expect(row).toBeVisible();
   await expect(row).not.toContainText("Assigned");
+  await expect(page.getByTestId("tasks-toolbar")).not.toContainText(/Assigned\s*5/);
   await releaseApi(page);
   await expect(row).toContainText("Signed off");
 });
