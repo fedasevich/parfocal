@@ -9,10 +9,11 @@ type FolderSlide = { readonly id: string; readonly folder?: { readonly id: strin
 export function slidesToCompare<Slide extends FolderSlide>(
   all: readonly Slide[],
   slideId: string,
+  asked?: string,
 ): Slide[] {
   const folderId = all.find((slide) => slide.id === slideId)?.folder?.id;
   if (folderId === undefined) return [...all];
-  return all.filter((slide) => slide.folder?.id === folderId);
+  return all.filter((slide) => slide.folder?.id === folderId || slide.id === asked);
 }
 
 export function pickSlide(

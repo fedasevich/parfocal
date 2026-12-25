@@ -151,7 +151,7 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
       ? t`${stain} stain, outside any folder`
       : t`${stain} stain, folder ${folderName}`;
   };
-  const folderSlides = slidesToCompare(all, slideId).map((slide) =>
+  const folderSlides = slidesToCompare(all, slideId, input?.withSlideId).map((slide) =>
     toCompareSlide(slide, noteOf(slide)),
   );
   const [layout, setLayout] = useState<CompareLayout>("side");
