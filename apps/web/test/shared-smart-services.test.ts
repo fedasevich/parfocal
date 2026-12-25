@@ -51,8 +51,8 @@ describe("shared model services after a failed start", () => {
     await again.sam.encode("a", pixels());
     assert.equal(log.workers, 2);
 
+    assert.deepEqual(log.closed, [1]);
     first.close();
-    assert.deepEqual(log.closed, []);
     other.close();
     assert.deepEqual(log.closed, [1]);
 
