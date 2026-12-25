@@ -157,9 +157,6 @@ export const stillRisky: Record<string, RiskCounts> = {
   "stage-cells-grid.spec.ts": {
     readOnce: 7,
   },
-  "stage-wheel-pinch.spec.ts": {
-    waitThenCheck: 1,
-  },
   "still-engine-any-slide.spec.ts": {
     readOnce: 1,
   },

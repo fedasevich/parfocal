@@ -56,7 +56,8 @@ test("an owner changes the settings and sees no read-only line", async ({ page }
   const name = settings.getByRole("textbox", { name: "Project name" });
   await name.fill("Renamed by its owner");
   await name.press("Tab");
-  expect((await saved).ok()).toBe(true);
+  const answer = await saved;
+  expect(answer.ok()).toBe(true);
 });
 
 const palette = async (page: Page, path: string) => {

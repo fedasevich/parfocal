@@ -47,9 +47,12 @@ test("Edit task is one page with no stepper, and one save writes a change from f
   const patchSent = sent("PATCH", new RegExp(`${rt15}$`));
 
   await page.getByTestId("task-edit-save").click();
-  expect((await slidesSent).postDataJSON()).toHaveProperty("slide_ids.length", 1);
-  expect((await reviewerSent).postDataJSON()).toMatchObject({ user_id: expect.any(String) });
-  expect((await patchSent).postDataJSON()).toMatchObject({
+  const slidesSentBody: unknown = (await slidesSent).postDataJSON();
+  expect(slidesSentBody).toHaveProperty("slide_ids.length", 1);
+  const reviewerSentBody: unknown = (await reviewerSent).postDataJSON();
+  expect(reviewerSentBody).toMatchObject({ user_id: expect.any(String) });
+  const patchSentBody: unknown = (await patchSent).postDataJSON();
+  expect(patchSentBody).toMatchObject({
     name: "Renamed on one page",
     outline_overlap: expect.any(Number),
   });
