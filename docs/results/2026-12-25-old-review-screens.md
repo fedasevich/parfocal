@@ -51,6 +51,8 @@ Not built:
 - Low: the edge cues that name the previous and next area with the distance.
 - Low: an address with both an object and a place opens at the object.
 
+Update of 2026-12-25 by PILOT-129 (the live viewer keeps your place and lets you hide one class): the place, the class switches, the switch for your own review, the fade of the map, the edge cues and an address with an object and a place are built. In gzip bytes, before and after this work on the same base: first page 373,907 and 373,689, viewer engine 320,818 and 320,820, all code 3,928,472 and 3,932,620. Removing the unused exports saved nothing in the build, because the bundler already left them out.
+
 ## What is left
 
 The old screens are gone since commit `4a072d5c`: 48 files deleted, about 10,000 lines less. Before and after, in gzip bytes: first page 374,464 and 373,413, viewer engine 320,858 and 320,818, all code 4,006,465 and 3,921,739. `old-review-addresses.spec.ts` opens every old address.
@@ -59,7 +61,7 @@ The specs below then ran once on the built app without any change to them. The r
 
 1. Set the fate of each row that starts with `open`, and break the live viewer once per group.
 2. The last answer button is partly below the fold in guided review at 1280 by 720 with "About this task" open.
-3. Remove the exports that nothing uses any more, about 60 in `screens/review`, `screens/viewer` and `screens/viewer-tools`, with their unit tests. Read each first, because a helper that only the old screen used may be a behaviour the live viewer lacks: `useSelectionSync`, `openBlockers` and `unsureBlockers`, `MinimapAreas`, `mock-toast.tsx`.
+3. Done: the exports that only the old screens used are removed with their unit tests. `layerSideOf` and `swapSlides` stay for PILOT-130 (the live viewer draws the maps and the swipe line). Reading them found one lost behaviour: the Submit dialog no longer listed what is still not sure. It does again, with a button that goes there. `MinimapAreas` drew numbered areas on the map from fixed mock shapes, and the live map does not draw them.
 4. Done: the issue rows with no live state are listed below.
 
 ## Found in half A
@@ -244,7 +246,7 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `guided-review.spec.ts`: Undo takes a decision back inside 4 seconds and leaves the slide centre free | guided | proven by `decision-undo.spec.ts` and `undo-notice-place.spec.ts` |
 | `guided-start-object.spec.ts`: guided review opens on an undecided cell when the display settings arrive late | guided | kept, opens the live address |
 | `guided-start-object.spec.ts`: guided review opens on an undecided cell when the saved decisions arrive late | guided | kept, opens the live address |
-| `how-objects-draw.spec.ts`: a class can be hidden with its switch or its key and shows its count | viewer | open, the live viewer lacks it: class switches with counts and keys (medium) |
+| `how-objects-draw.spec.ts`: a class can be hidden with its switch or its key and shows its count | viewer | moved to `live-class-switches.spec.ts`: a class of a result is hidden with its switch or its keys without fetching again |
 | `how-objects-draw.spec.ts`: confidence shows as a number, a word, a colour or nothing | viewer | moved to `live-viewer-display.spec.ts` (the Confidence choice) |
 | `how-objects-draw.spec.ts`: draw as, width and colour change how the regions draw | viewer | moved to `live-viewer-display.spec.ts` (width, colour and cutoff), drawing as fill or dots is proven by `object-opacity.spec.ts` |
 | `how-objects-draw.spec.ts`: opacity fades the objects | viewer | proven by `object-opacity.spec.ts` (at 10% opacity), old test deleted |
@@ -288,7 +290,7 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `project-read-only.spec.ts`: home and the slide menu offer Run a model 1 times to DH | viewer | moved, the same test for DH opens the live viewer |
 | `result-object-comments.spec.ts`: the compare view keeps the comments of the live pane on that pane | viewer | moved, the same test opens compare by its address and checks two panes, red without the comment layer |
 | `result-sets-display.spec.ts`: a result set shows dashed behind the task set and hides again | viewer | moved to `live-viewer-display.spec.ts` (a result set that is switched on) |
-| `result-sets-display.spec.ts`: hiding Your review removes the added regions from the slide | viewer | open, the live viewer lacks it: a switch for your own review (low) |
+| `result-sets-display.spec.ts`: hiding Your review removes the added regions from the slide | viewer | moved to `live-class-switches.spec.ts`: Your review hides the areas you added and brings them back |
 | `review-popovers.spec.ts`: a slide reopened after a reload starts at its remembered view | viewer | moved, `review-popovers.spec.ts`: a slide comes back at the view it was left in. It was missing in the live viewer, it is built |
 | `review-popovers.spec.ts`: Q and E step through the slides of the folder | viewer | proven by `live-slides-popover.spec.ts` and `viewer-steps-live.spec.ts`, both red when the keys do nothing |
 | `review-popovers.spec.ts`: Side by side opens the chosen slide on the right and Compare slides opens its picker | viewer | gone, the live slides popover has one Compare button and no button per row. `viewer-frame-parts.spec.ts` proves that Compare slides opens the picker |
@@ -334,7 +336,7 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `viewer-minimap.spec.ts`: dragging the viewport rectangle moves the view and does not open the peek | viewer | proven by `minimap-drag-pan.spec.ts` (dragging the view box pans the main view), old test deleted |
 | `viewer-minimap.spec.ts`: the area map shows a dot for each cell of the area | viewer | open, the live viewer lacks it: not checked whether the live area map draws a dot for each cell |
 | `viewer-minimap.spec.ts`: the full viewer shows the reading map on a region and hides it on the whole slide | viewer | proven by `stage-minimap-texts.spec.ts` (hidden at the whole slide, shown once zoomed in), old test deleted |
-| `viewer-minimap.spec.ts`: the map fades once the pointer is within 40 px and clears again beyond | viewer | open, the live viewer lacks it: the fade near the pointer (low) |
+| `viewer-minimap.spec.ts`: the map fades once the pointer is within 40 px and clears again beyond | viewer | moved to `live-area-cues.spec.ts`: the map fades while the pointer is near it and clears again beyond |
 | `viewer-minimap.spec.ts`: the map moves to the compact area map when a cell is zoomed to 20x or more | viewer | moved to `live-viewer-navigation.spec.ts` (the small area map at high power) |
 | `viewer-model-warnings.spec.ts`: a task whose typer passes every rule shows no block | viewer | proven by `live-ai-record.spec.ts`: a model above its floor does not warn, red when it always warns |
 | `viewer-model-warnings.spec.ts`: a task whose typer scores under the accuracy floor shows the model warnings block | viewer | proven by `live-ai-record.spec.ts`: a model under its accuracy floor warns, red without the warnings |
@@ -345,7 +347,7 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `viewer-tools.spec.ts`: every viewer tool scene opens from the prototype index, part 3 | viewer | proven by `old-review-addresses.spec.ts` (every review link of the prototype index), old test deleted |
 | `viewer-tools.spec.ts`: every viewer tool scene opens from the prototype index, part 4 | viewer | proven by `old-review-addresses.spec.ts` (every review link of the prototype index), old test deleted |
 | `viewer-tools.spec.ts`: holding Z peeks at the whole slide until the key is released | viewer | moved to `live-viewer-navigation.spec.ts` (the whole slide shows while Z is held) |
-| `viewer-tools.spec.ts`: the edge cues point off screen and fly back to the previous area | viewer | open, the live viewer lacks it: the edge cues that name the area off screen (low) |
+| `viewer-tools.spec.ts`: the edge cues point off screen and fly back to the previous area | viewer | moved to `live-area-cues.spec.ts`: the cues at the edge name the previous and next area with the distance and fly there |
 | `viewer-tools.spec.ts`: the minimap leaves the corner the ruler is in, and travel shows the route | viewer | proven by `area-nav-live.spec.ts` (] starts a flight with a route line), old test deleted. Leaving the corner of the ruler has no live test |
 | `viewer-tools.spec.ts`: the minimap opens the whole-slide peek and Esc returns | viewer | moved to `live-viewer-navigation.spec.ts` (the whole slide shows while Z is held) |
 | `viewer-tools.spec.ts`: the progress ring opens the whole-slide peek | viewer | moved to `live-viewer-navigation.spec.ts` (the whole slide shows while Z is held), it found a progress window that stayed open, which is fixed |
