@@ -115,4 +115,4 @@ def test_the_adjudicator_picks_the_outline_of_the_third_reviewer(api: ApiAs, dat
     assert picked.json()["settled_outline"]["from_reviewer"] == letter
     other = next(mark for mark in "ABC" if mark != letter)
     refused = api(r.people["viewer"]).put(url, json={"reviewer": other})
-    assert refused.status_code == 404
+    assert refused.status_code == 400

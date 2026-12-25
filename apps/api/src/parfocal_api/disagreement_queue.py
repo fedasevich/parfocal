@@ -18,6 +18,7 @@ from parfocal_api.disagreements import (
     KeptTypeDraft,
     NoteDraft,
     NotRetypedError,
+    NotReviewerOutlineError,
     OutlineDraft,
     QueuedObject,
     QueueHiddenError,
@@ -923,7 +924,7 @@ async def settle_adjudication_outline(
     by_letter = {letters[drawn.user_id]: drawn.user_id for drawn in item.outlines}
     picked = None if draft.reviewer is None else by_letter.get(draft.reviewer)
     if draft.reviewer is not None and picked is None:
-        raise NotFoundError("That reviewer has no outline of this object")
+        raise NotReviewerOutlineError
     settled = (
         OutlineDraft(geometry=draft.geometry)
         if picked is None
