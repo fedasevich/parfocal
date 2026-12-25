@@ -7,25 +7,28 @@ const openTask = "00000000-0000-4000-8007-000000000013";
 
 type Fault = "500" | "offline" | "none";
 
-async function failRequests(page: Page, fault: Fault) {
-  await page.addInitScript((first) => {
-    const real = window.fetch.bind(window);
-    const state = window as unknown as { fault: string; held?: Promise<void> };
-    state.fault = first;
-    window.fetch = async (input, init) => {
-      const url = input instanceof Request ? input.url : String(input);
-      if (!url.includes("/api/") || /\/(me|session)(\?|$)/.test(url)) return real(input, init);
-      await state.held;
-      if (state.fault === "offline") throw new TypeError("Failed to fetch");
-      if (state.fault === "500") {
-        return new Response("{}", {
-          status: 500,
-          headers: { "content-type": "application/json" },
-        });
-      }
-      return real(input, init);
-    };
-  }, fault);
+async function failRequests(page: Page, fault: Fault, only = "/api/") {
+  await page.addInitScript(
+    ({ first, only }) => {
+      const real = window.fetch.bind(window);
+      const state = window as unknown as { fault: string; held?: Promise<void> };
+      state.fault = first;
+      window.fetch = async (input, init) => {
+        const url = input instanceof Request ? input.url : String(input);
+        if (!url.includes(only) || /\/(me|session)(\?|$)/.test(url)) return real(input, init);
+        await state.held;
+        if (state.fault === "offline") throw new TypeError("Failed to fetch");
+        if (state.fault === "500") {
+          return new Response("{}", {
+            status: 500,
+            headers: { "content-type": "application/json" },
+          });
+        }
+        return real(input, init);
+      };
+    },
+    { first: fault, only },
+  );
 }
 
 const setFault = (page: Page, fault: Fault) =>
@@ -159,4 +162,14 @@ test("a project that is not yours keeps its own message", async ({ page }) => {
   await expect(page.getByRole("main").getByRole("heading").first()).toBeVisible();
   await expect(page.getByRole("status", { name: /^Loading/ })).toHaveCount(0);
   await expect(errors(page)).toHaveCount(0);
+});
+
+test("a disagreement queue that alone fails says so and loads on Try again", async ({ page }) => {
+  await failRequests(page, "500", `/tasks/${task}/disagreements`);
+  await page.goto(`/tasks/${task}/disagreements`);
+  await expect(errors(page)).toContainText("The disagreements could not load", {
+    timeout: 20_000,
+  });
+  await setFault(page, "none");
+  await retryAll(page);
 });
