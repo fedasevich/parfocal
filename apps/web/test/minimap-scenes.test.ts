@@ -1,12 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { minimapBox } from "@parfocal/ui/lib/minimap-box";
-import { placeMinimap } from "../src/screens/viewer-tools/minimap-placement.ts";
+import { type HotSpot, placeMinimap } from "../src/screens/viewer-tools/minimap-placement.ts";
 import {
   annotateHome,
   annotateSpots,
-  focusHome,
-  focusSpots,
   mapBoxOf,
   type NavigatorMapScene,
   navigatorLookOf,
@@ -95,13 +93,6 @@ test("an open thread or the cells panel pushes the annotate map out of their cor
   assert.equal(panel.blocked.length, 4);
 });
 
-test("the focus view leaves the corner of the decision card", () => {
-  const spots = focusSpots(focusHome(size), size);
-  assert.ok(spots.hot.every((spot) => spot[2] === hotWeight.tumorEdge));
-  const corner = placeMinimap(size, mapBoxOf(spots), spots.hot, spots.blocked).corner;
-  assert.notEqual(corner, "bottom-right");
-});
-
 const viewerInput = {
   camera: { x: 800, y: 500, scale: 1 },
   size,
@@ -166,15 +157,16 @@ test("with the bottom dock the viewer blocks the bar at the top right and the do
 
 test("with the bottom dock the viewer map never lands on the bar at the top right", () => {
   const spots = viewerSpots({ ...viewerInput, docked: true });
-  const place = placeMinimap(size, { width: 208, height: 301 }, spots.hot, spots.blocked);
-  assert.notEqual(place.corner, "top-right");
+  const busyBelow: HotSpot[] = [
+    [size.width - 100, size.height - 100, hotWeight.pin],
+    [100, size.height - 100, hotWeight.pin],
+  ];
+  const place = placeMinimap(size, { width: 208, height: 301 }, busyBelow, spots.blocked);
+  assert.equal(place.corner, "top-left");
 });
 
-test("with the bottom dock the annotate and focus maps block the moved bar", () => {
+test("with the bottom dock the annotate map blocks the moved bar", () => {
   const camera = { x: 800, y: 500, scale: 1 };
-  for (const spots of [annotateSpots(camera, size, {}, true), focusSpots(camera, size, true)]) {
-    assert.ok(
-      spots.blocked.some((rect) => rect[1] === 12 && rect[0] + rect[2] === size.width - 12),
-    );
-  }
+  const spots = annotateSpots(camera, size, {}, true);
+  assert.ok(spots.blocked.some((rect) => rect[1] === 12 && rect[0] + rect[2] === size.width - 12));
 });

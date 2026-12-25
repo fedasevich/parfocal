@@ -87,12 +87,13 @@ test("a dead click is a click on no control with no reaction in the next 800 ms"
 });
 
 test("a click near the end of the log is not judged", () => {
-  const short: TraceEvent[] = [
+  const short = (interactive: boolean): TraceEvent[] => [
     { t: 0, k: "load", path: "/", reload: false, w: 1, h: 1, head: [] },
-    { t: 100, k: "click", x: 0, y: 0, target: "button", interactive: true },
-    { t: 300, k: "key", key: "a" },
+    { t: 1000, k: "click", x: 0, y: 0, target: "button", interactive },
+    { t: 1300, k: "key", key: "a" },
   ];
-  assert.deepEqual(deadClicks(short), []);
+  assert.deepEqual(deadClicks(short(false)), []);
+  assert.deepEqual(silentControlClicks(short(true)), []);
 });
 
 test("reloads are the loads that came from a reload", () => {

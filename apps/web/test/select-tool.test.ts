@@ -175,17 +175,19 @@ describe("select tool click", () => {
   });
 
   test("hidden and locked shapes are not selectable", () => {
-    const r = rig((doc) => {
-      const withGroup = addGroup(doc, "Locked");
-      const locked = updateGroup(withGroup.document, withGroup.group.id, { locked: true });
-      return addShape(locked.document, {
-        kind: "polygon",
-        points: square(100, 100, 200),
-        groupId: withGroup.group.id,
-      }).document;
-    });
-    r.replay(click(200, 200));
-    assert.deepEqual(r.ids(), []);
+    for (const state of [{ locked: true }, { hidden: true }]) {
+      const r = rig((doc) => {
+        const withGroup = addGroup(doc, "Kept away");
+        const kept = updateGroup(withGroup.document, withGroup.group.id, state);
+        return addShape(kept.document, {
+          kind: "polygon",
+          points: square(100, 100, 200),
+          groupId: withGroup.group.id,
+        }).document;
+      });
+      r.replay(click(200, 200));
+      assert.deepEqual(r.ids(), [], JSON.stringify(state));
+    }
   });
 });
 
@@ -786,14 +788,16 @@ describe("select tool with several shapes", () => {
   });
 
   test("select all skips hidden and locked shapes", () => {
-    const r = rig((doc) => {
-      const two = twoSquares(doc);
-      const group = addGroup(two, "hidden");
-      const grouped = updateShape(group.document, 2, { groupId: group.group.id }).document;
-      return updateGroup(grouped, group.group.id, { hidden: true }).document;
-    });
-    r.tool.selectAll();
-    assert.deepEqual(r.ids(), [1]);
+    for (const state of [{ locked: true }, { hidden: true }]) {
+      const r = rig((doc) => {
+        const two = twoSquares(doc);
+        const group = addGroup(two, "Kept away");
+        const grouped = updateShape(group.document, 2, { groupId: group.group.id }).document;
+        return updateGroup(grouped, group.group.id, state).document;
+      });
+      r.tool.selectAll();
+      assert.deepEqual(r.ids(), [1], JSON.stringify(state));
+    }
   });
 
   test("markers and text are picked within twelve screen pixels and move with the others", () => {
@@ -992,7 +996,7 @@ describe("select tool under a moving camera", () => {
     assert.ok(Math.abs(landed.y - vertex.y) < 1e-3, `y ${landed.y}`);
   });
 
-  test("undo after a reshape restores the vertex and keeps the selection", () => {
+  test("a reshape leaves the earlier document whole for undo and keeps the selection", () => {
     const r = cameraRig(twoSquares, { x: 200, y: 200, zoom: 1 });
     const pick = r.screenOf({ x: 150, y: 150 });
     r.replay(click(pick.x, pick.y));

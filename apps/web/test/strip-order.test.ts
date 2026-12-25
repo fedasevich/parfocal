@@ -5,6 +5,7 @@ import {
   type TissueSpot,
   tissueOrder,
   tourLength,
+  tourLimit,
 } from "../src/screens/review/strip-order.ts";
 
 const near: TissueSpot[] = [
@@ -43,6 +44,12 @@ test("the same sample gives the same order however it is served", () => {
 });
 
 test("a very large sample falls back to bands that snake across the slide", () => {
+  const spots: TissueSpot[] = Array.from({ length: tourLimit + 1 }, (_, index) => ({
+    object: `C${String(index).padStart(4, "0")}`,
+    x: (index * 7919) % 3000,
+    y: (index * 104729) % 2000,
+  }));
+  assert.deepEqual(tissueOrder(spots), bandOrder(spots));
   const rows: TissueSpot[] = [
     { object: "A", x: 10, y: 10 },
     { object: "B", x: 900, y: 20 },

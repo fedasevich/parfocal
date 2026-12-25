@@ -56,6 +56,13 @@ describe("the models the bar picker offers", () => {
     }
     assert.match(choices[0]?.cost ?? "", /^Slower/);
     assert.match(choices[1]?.cost ?? "", /^Quicker/);
+    assert.deepEqual(
+      choices.map((choice) => choice.title),
+      ["Best", "Good"],
+    );
+    assert.match(choices[0]?.description ?? "", /Parfocal server/);
+    assert.match(choices[1]?.description ?? "", /this computer/);
+    assert.doesNotMatch(choices.map((choice) => choice.description).join(" "), /hospital/);
     assert.equal(tierChoices(false)[1]?.makes[1], "Processor");
     assert.equal(tierChoices(true)[1]?.makes[1], "Graphics card");
   });

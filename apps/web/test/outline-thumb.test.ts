@@ -113,5 +113,8 @@ test("a long flat outline is sampled down before it is simplified", () => {
 
 test("the same flat outline gives the same path from the cache", () => {
   const flat = [0, 0, 10, 0, 10, 10, 0, 10];
-  assert.equal(thumbPathOfRing(flat), thumbPathOfRing(flat));
+  const first = thumbPathOfRing(flat);
+  flat[4] = 30;
+  assert.equal(thumbPathOfRing(flat), first);
+  assert.notEqual(thumbPathOfRing([...flat]), first);
 });

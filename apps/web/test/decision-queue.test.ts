@@ -231,6 +231,17 @@ describe("decision queue", () => {
     assert.equal(drained, null);
     calls[1]?.resolve();
     assert.equal(await waiting, true);
+
+    void queue.push(press("T3", "agree"));
+    await settle();
+    calls[2]?.reject();
+    await settle();
+    assert.equal(queue.status().failed, 1);
+    const retried = queue.whenDrained();
+    await settle();
+    assert.equal(calls[3]?.object, "T3");
+    calls[3]?.resolve();
+    assert.equal(await retried, true);
   });
 
   test("a batch save updates the cache at once and uses one batch call", async () => {

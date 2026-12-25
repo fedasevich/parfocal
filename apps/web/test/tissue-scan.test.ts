@@ -102,13 +102,15 @@ test("the path is serpentine, left to right on even rows and right to left on od
 });
 
 test("each step of the serpentine path starts within one field of the last", () => {
-  const tissue = tissueFrom(fixtureRows);
+  const tissue = tissueFrom(Array.from({ length: 6 }, () => "########"));
   const path = tissueScanPath(tissue, { width: 128, height: 128 });
+  assert.equal(path.length, 12);
   for (let at = 1; at < path.length; at += 1) {
     const before = path[at - 1];
     const here = path[at];
     assert.ok(before && here);
     assert.ok(Math.abs(here.row - before.row) <= 1);
+    assert.ok(Math.abs(here.column - before.column) <= 1);
   }
 });
 

@@ -112,10 +112,13 @@ test("the task's locks carry the task default as the locked value", () => {
 });
 
 test("the first three presets get Shift+2 to Shift+4 and the rest none", () => {
-  const view = taskDisplayView(mine(), "RT-14");
+  const [first] = mine().presets;
+  assert.ok(first);
+  const presets = ["a", "b", "c", "d"].map((name) => ({ ...first, name }));
+  const view = taskDisplayView(mine({ presets }), "RT-14");
   assert.deepEqual(
     view.presets.map((item) => item.key),
-    ["⇧2", "⇧3"],
+    ["⇧2", "⇧3", "⇧4", ""],
   );
 });
 

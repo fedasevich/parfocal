@@ -24,8 +24,6 @@ const prototypeUse = [
   /Signed off 15 Oct/,
 ];
 
-const STILL_TO_REPLACE = new Set<string>();
-
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
@@ -46,12 +44,5 @@ function offenders(): Set<string> {
 }
 
 test("no production screen gains prototype pictures, fake data or mock dates", () => {
-  const added = [...offenders()].filter((name) => !STILL_TO_REPLACE.has(name));
-  assert.deepEqual(added, []);
-});
-
-test("a screen that no longer uses the prototype leaves the list", () => {
-  const found = offenders();
-  const done = [...STILL_TO_REPLACE].filter((name) => !found.has(name));
-  assert.deepEqual(done, []);
+  assert.deepEqual([...offenders()], []);
 });

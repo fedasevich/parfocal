@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fakeViewerSceneFor } from "../src/fake-api/viewer-scene-rules.ts";
+import { issueTarget } from "../src/flow-map/issue-states.ts";
 import { mockScenes } from "../src/screens/scenes.ts";
 import { presetProblem } from "../src/screens/viewer/preset-name.ts";
 import {
@@ -45,8 +46,11 @@ test("every scene list on the slide route is apart from the others", () => {
 });
 
 test("annotate keeps its own route because its models scene would clash with Visualize", () => {
-  assert.ok((mockScenes.layers as readonly string[]).includes("models"));
-  assert.ok((mockScenes.annotate as readonly string[]).includes("models"));
+  const ids = { researchProject: "p07", task: "rt14", slide: "a1" };
+  const annotate = issueTarget("annotate", "models", ids);
+  const visualize = issueTarget("layers", "models", ids);
+  assert.equal(annotate?.to, "/projects/$projectId/slides/$slideId/annotate");
+  assert.equal(visualize?.to, "/projects/$projectId/slides/$slideId");
 });
 
 test("every Visualize scene opens the Display tab with its view", () => {
