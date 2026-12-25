@@ -2,7 +2,8 @@ import io
 import json
 import zipfile
 from itertools import pairwise
-from typing import Any
+from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 from db_support import ApiAs
@@ -12,7 +13,10 @@ from test_outline_disagreements import home_open, queue, rectangle
 from test_regrouped_regions import HALVES, answered, merge
 from test_reviewed_layer import Review
 from test_reviewed_layer import review as reviewed
+from test_training_examples import Called, captured
 from workspace_support import owner
+
+from parfocal_ingest.patch_export import labelled_of
 
 pytestmark = [pytest.mark.db, pytest.mark.usefixtures("storage")]
 
@@ -117,6 +121,14 @@ def test_the_parts_of_a_lone_reviewer_are_the_answer_everywhere(api: ApiAs, data
     again = dataset(api, r)
     assert {name: f["id"] for name, f in again.items()} == {n: f["id"] for n, f in first.items()}
     assert len({f["id"] for f in first.values()}) == 3
+    for feature in first.values():
+        feature["properties"]["parfocal"]["class_key"] = 1
+    cut, uncut = labelled_of(list(first.values()))
+    assert sorted(piece.geometry.area for piece in cut) == [2000, 2500, 5000]
+    assert not any(vars(uncut).values())
+    example = captured(database, cast(Called, SimpleNamespace(r=r)))[1]
+    assert example.geometry is not None
+    assert example.geometry["type"] == "MultiPolygon"
 
 
 def test_the_same_split_by_two_reviewers_is_no_question(api: ApiAs, database: str) -> None:
