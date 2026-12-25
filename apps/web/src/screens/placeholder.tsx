@@ -38,7 +38,13 @@ export function QueryState({ label, query, children }: QueryStateProps) {
   const { t } = useLingui();
 
   if (failedToLoad(query)) {
-    return <LoadFailed title={<Trans>Could not load {label}.</Trans>} queries={[query]} />;
+    return (
+      <LoadFailed
+        className="m-3"
+        title={<Trans>Could not load {label}.</Trans>}
+        queries={[query]}
+      />
+    );
   }
   if (query.isPending) return <SkeletonPanel label={t`Loading ${label}`} sections={4} />;
   return <section aria-label={label}>{children}</section>;

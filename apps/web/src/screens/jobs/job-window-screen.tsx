@@ -73,7 +73,14 @@ export function JobWindowScreen({ projectId, jobId, onClose }: JobWindowScreenPr
   const runs = okData(runsQuery.data);
   const needed = [myJobs.query, runsQuery];
   if (needed.some(failedToLoad)) {
-    return <LoadFailedModal title={t`The job could not load`} queries={needed} onClose={onClose} />;
+    return (
+      <LoadFailedModal
+        heading={t`Job`}
+        title={t`The job could not load`}
+        queries={needed}
+        onClose={onClose}
+      />
+    );
   }
   if (!job || !runs) return null;
   return <JobWindowBody job={job} runs={runs} projectId={projectId} onClose={onClose} />;

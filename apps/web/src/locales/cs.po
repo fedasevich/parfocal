@@ -6001,6 +6001,7 @@ msgstr ""
 #: src/screens/admin/connect-model.tsx
 #: src/screens/evaluation/share-links.tsx
 #: src/screens/jobs/job-window-screen.tsx
+#: src/screens/load-failed.tsx
 #: src/screens/project/deleted-slides-dialog.tsx
 #: src/screens/review/cells-on-slide.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -10198,6 +10199,7 @@ msgstr ""
 msgid "J"
 msgstr ""
 
+#: src/screens/jobs/job-window-screen.tsx
 #: src/shell/page-title-names.ts
 msgid "Job"
 msgstr ""

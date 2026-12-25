@@ -191,6 +191,7 @@ export function SettingsScreen(props: SettingsScreenProps) {
   if (failedToLoad(layersQuery)) {
     return (
       <LoadFailedModal
+        heading={t`Settings`}
         title={t`Settings could not load`}
         queries={[layersQuery]}
         onClose={props.onClose}
@@ -1123,7 +1124,12 @@ function LoadedSettings({
         : [];
   if (needed.some(failedToLoad)) {
     return (
-      <LoadFailedModal title={t`Settings could not load`} queries={needed} onClose={onClose} />
+      <LoadFailedModal
+        heading={t`Settings`}
+        title={t`Settings could not load`}
+        queries={needed}
+        onClose={onClose}
+      />
     );
   }
   return (

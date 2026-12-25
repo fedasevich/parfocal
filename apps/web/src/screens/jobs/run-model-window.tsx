@@ -79,7 +79,12 @@ export function RunModelWindow({
   const needed = [projectQuery, slidesQuery, modelsQuery, defaultsQuery, setsQuery];
   if (needed.some(failedToLoad)) {
     return (
-      <LoadFailedModal title={t`The model run could not load`} queries={needed} onClose={onClose} />
+      <LoadFailedModal
+        heading={t`Run a model`}
+        title={t`The model run could not load`}
+        queries={needed}
+        onClose={onClose}
+      />
     );
   }
   if (!project || !slides || !models || !defaults) return null;

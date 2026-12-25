@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import {
   LoadFailed as KitLoadFailed,
   type LoadFailedProps,
@@ -31,20 +32,26 @@ export function LoadFailed({
 }
 
 export function LoadFailedModal({
+  heading,
   title,
   queries,
   onClose,
 }: {
+  heading: string;
   title: string;
   queries: readonly Loaded[];
   onClose: () => void;
 }) {
+  const { t } = useLingui();
   return (
     <SmallModal
       open
       onOpenChange={(open) => (open ? undefined : onClose())}
-      width={480}
-      title={title}
+      width={520}
+      title={heading}
+      showCancel={false}
+      primaryLabel={t`Close`}
+      onPrimary={onClose}
     >
       <SmallModalZone>
         <LoadFailed title={title} queries={queries} />
