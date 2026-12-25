@@ -704,7 +704,11 @@ export function AnnotateTaskPanel({
   };
 
   const deleteSelected = deleteSelection;
-  const guidedObjectWaits = () => selectedAi?.check === "unchecked";
+  const guidedObjectWaits = () => {
+    if (selectedAi?.check !== "unchecked") return false;
+    const now = saves.state();
+    return !now.confirming.has(selectedAi.object) && !now.pending.has(selectedAi.object);
+  };
 
   const addRunNow = (resultSetId: string, reason?: string) =>
     void run(() => addRun(taskId, slideId, resultSetId, reason ?? editReasonParams()?.reason));
