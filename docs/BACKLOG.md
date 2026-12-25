@@ -5601,7 +5601,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Drop only the search values that a route does not know, keep the rest and open the page with its defaults. The wrong value also leaves the address bar. One shared helper for all routes in `apps/web/src/routes`, not a fix for each. A value that names something that does not exist, such as a slide ID, keeps its own message.
   Done when a test opens every route that has search values with one wrong value and sees the page, the slide address above opens the slide, correct links behave as before, and the typed links of `test/routes.test.ts` still pass.
   Depends on nothing. Size: S.
-- [ ] TEST-066 · The old review screens go, and their useful tests move to the live viewer
+- [x] TEST-066 · The old review screens go, and their useful tests move to the live viewer
   Owner 2026-12-25: yes to deleting them after the tests that have no twin have moved. The first guided review, the cells page and the scripted full viewer open only with `scene=` in the address. TEST-065 (the tests fail only when the app is wrong) counted 193 tests in 63 files that open them and about 8,000 lines of app code that serve only them. They hid that the viewer people use had no undo and recorded no review times.
   For each of these tests: name the test of the live viewer that already proves the same, or move it there, or say why the behaviour no longer exists. A behaviour the old screen has and the live viewer lacks is a finding: build it when it is small and was promised by a done task, otherwise give it its own task. Then delete the old screens, their scenes, routes and fake data, and keep every old address working as a redirect to the live viewer.
   The prototype index and the flow map keep their links, which open the live viewer. What the first page and all code weigh is measured before and after.
@@ -5646,7 +5646,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   The bar shows the place only once it is the final one, with the room for it kept, and E and Q wait for the same answer and are not lost. When the server's answer fails, the app's own order is used as today.
   Done when a browser test holds the server's answer back, sees no number that changes later, and E pressed meanwhile opens the right slide.
   Depends on nothing. Size: S.
-- [ ] PILOT-126 · The code behind the results is reread line by line for wrong numbers
+- [x] PILOT-126 · The code behind the results is reread line by line for wrong numbers
   Lead 2026-12-25, under the owner's order to go on reading and improving when tasks run out. PILOT-115 (the viewer's code is reread) found serious faults, and the code that computes and exports the results was never reread, although the thesis stands on it.
   Read all server code of decisions, submit, disagreements, sign-off, evaluation, the report, datasets, exports, review times and the KPI page, with the screens that show their numbers. Compute each number by hand on a small case, or with a second independent script, and compare: agreement and kappa, precision, recall and F1, areas, counts with skipped, withdrawn, blind and changed answers, intervals, rounding, times with a pause, and units.
   Look for a number that means something else than its label says, rows that are counted twice or dropped, a value that changes after sign-off, an export that differs from the screen, missing workspace limits, races at sign-off, and slow queries on a large project.
@@ -5660,14 +5660,14 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Done when a browser test in the live viewer turns each setting and choice and sees the change, each promised part has a test of its main path or an ADR line that says why it is gone, and the check of every setting on the deployed app has no row left that only the old screens pass.
   Depends on nothing. Size: L.
 
-- [ ] PILOT-128 · A region that a reviewer split stays split in every result
+- [x] PILOT-128 · A region that a reviewer split stays split in every result
   Found 2026-12-25 by PILOT-126 (the results code is reread), described in [ADR 0460](adr/0460-a-merge-or-split-not-everyone-made-is-a-disagreement.md) (a merge or split not everyone made is a disagreement). A split is saved and drawn, but the final layer, the dataset, the patches, the consensus files and Dice keep the region whole, so the reviewer's work is lost without a word.
   When every reviewer split a region the same way, or the only reviewer did, the parts are the answer. When they differ, the disagreement queue and the adjudicator pick whose parts win, or the AI's whole region. Every reader of the settled outline then takes the parts, each with an ID of its own that never changes.
   Counting rules go up by one if a number can change, and the second calculation learns the rule from the ADR, not from the code.
   Done when database tests follow a split from the review through the queue, adjudication, sign-off, final layer, dataset, patches, consensus file and Dice for one reviewer, two who agree and two who differ, a browser test settles a split in the queue, and the random second calculation covers splits and agrees.
   Depends on PILOT-126. Size: L.
 
-- [ ] PILOT-129 · The live viewer keeps your place and lets you hide one class
+- [x] PILOT-129 · The live viewer keeps your place and lets you hide one class
   Found 2026-12-25 by TEST-066 (the old review screens go), listed in [its result](results/2026-12-25-old-review-screens.md). Small parts that done tasks promised and the live viewer lacks.
   A reload and "Continue" on Home return to the place where you were, not where the page was opened (HOME-003, resume state). Each class has a switch with its count and a key that hides it (VIZ-002, how objects draw). Your own review can be hidden (VIZ-001, result sets in the Display panel). The minimap fades near the pointer (NAV-006, smart minimap state machine). The cues at the edge name the previous and next area with the distance. An address with both an object and a place opens at the place with the object selected. The slide name on a tablet is not cut to one letter.
   Done when each part has a browser test in the live viewer that was seen red with the part broken, and moving the view causes no extra React draws.
