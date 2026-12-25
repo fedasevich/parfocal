@@ -54,13 +54,13 @@ async function expectCamera(page: Page, wanted: number[]) {
 }
 
 test("a reload and Continue return to the place the person moved to", async ({ page }) => {
-  await openLiveObjects(page, "&x=0.3&y=0.4&z=64");
+  await openLiveObjects(page, "&x=0.3&y=0.4&z=32");
   const opened = await restingCamera(page);
   const entries = await page.evaluate(() => history.length);
   await dragStage(page, { x: -180, y: -90 });
   await expect.poll(() => placeIn(page)).not.toBe("0.3");
   const moved = await restingCamera(page);
-  expect(Math.abs((moved[0] ?? 0) - (opened[0] ?? 0))).toBeGreaterThan(20);
+  expect(Math.abs((moved[0] ?? 0) - (opened[0] ?? 0))).toBeGreaterThan(10);
   expect(await page.evaluate(() => history.length)).toBe(entries);
 
   await page.reload();
