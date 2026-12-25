@@ -1,5 +1,6 @@
 import type { ViewerEngine } from "../viewer/viewer-engine.ts";
 import { screenToSlide } from "../viewer/viewer-engine.ts";
+import { controlOwnsKey } from "./control-focus.ts";
 import type { Point } from "./polygon-draft.ts";
 
 export type ClientPoint = { readonly clientX: number; readonly clientY: number };
@@ -125,6 +126,7 @@ export function bindSpacePan(
   };
   const down = (event: KeyboardEvent) => {
     if (event.key !== " " || typing(event.target)) return;
+    if (!options.gesturing() && controlOwnsKey(event.target, " ")) return;
     event.preventDefault();
     if (event.repeat || held) return;
     held = true;

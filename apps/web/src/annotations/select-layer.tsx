@@ -5,6 +5,7 @@ import { useEscRegistry } from "../keys/esc-owner.tsx";
 import { isTyping } from "../keys/registry.ts";
 import type { ViewerEngine } from "../viewer/viewer-engine.ts";
 import { screenScale, slideToScreen } from "../viewer/viewer-engine.ts";
+import { controlOwnsKey } from "./control-focus.ts";
 import type { AnnotationDocument } from "./document.ts";
 import { type PinRegistry, pinPointsOf } from "./pin-registry.ts";
 import { pinBodyScreenPixels } from "./pins.ts";
@@ -267,7 +268,7 @@ export function SelectLayer({
         event.stopImmediatePropagation();
         return;
       }
-      if (command) return;
+      if (command || controlOwnsKey(event.target, event.key)) return;
       if (event.key === "Enter") {
         if (current.gesture !== "idle") return;
         const [only, ...rest] = current.ids;
