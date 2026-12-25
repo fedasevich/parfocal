@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-25
 
+- TEST-065 (the tests fail only when the app is wrong), step 3, unit suspicions of batches 4 to 10 checked: 28 real and fixed, 8 wrong, 10 left with reasons, 16 done earlier, 83 unused lines removed, no app fault.
 - TEST-064 (main ci green): the e2e job of the ci run of v0.135.3 failed because ghcr.io answered not found once for the pinned uv image, which exists with the same digest. Starting the local stack and pulling the test identity provider now get three tries (scripts/retry.sh). No test is repeated.
 - Owner 2026-12-25: "keep the new row, continue with everything". PILOT-116 (the AI's answer without the bar) keeps the built row, so the task is done. The scale of ticks stays a Storybook idea only.
 - Owner 2026-12-25 08:33: "Both yes, continue over new limits, just don't stop before anything". Read as yes to deleting the old review screens after moving their useful tests (new task TEST-066). For PILOT-116 (the AI's answer without the bar) the owner then asked to see the picture, so that question stays open until they have looked, and the new row stays live. Both plan limits read 0% at 08:33.

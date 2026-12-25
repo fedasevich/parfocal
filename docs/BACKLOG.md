@@ -5646,6 +5646,12 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   The bar shows the place only once it is the final one, with the room for it kept, and E and Q wait for the same answer and are not lost. When the server's answer fails, the app's own order is used as today.
   Done when a browser test holds the server's answer back, sees no number that changes later, and E pressed meanwhile opens the right slide.
   Depends on nothing. Size: S.
+- [ ] PILOT-126 · The code behind the results is reread line by line for wrong numbers
+  Lead 2026-12-25, under the owner's order to go on reading and improving when tasks run out. PILOT-115 (the viewer's code is reread) found serious faults, and the code that computes and exports the results was never reread, although the thesis stands on it.
+  Read all server code of decisions, submit, disagreements, sign-off, evaluation, the report, datasets, exports, review times and the KPI page, with the screens that show their numbers. Compute each number by hand on a small case, or with a second independent script, and compare: agreement and kappa, precision, recall and F1, areas, counts with skipped, withdrawn, blind and changed answers, intervals, rounding, times with a pause, and units.
+  Look for a number that means something else than its label says, rows that are counted twice or dropped, a value that changes after sign-off, an export that differs from the screen, missing workspace limits, races at sign-off, and slow queries on a large project.
+  Done when a result file names every file read, every number with its check, and every finding with how to repeat it, and each serious or medium finding is fixed with a test that fails without the fix. A fix that changes numbers already shown says which ones and by how much.
+  Depends on nothing. Size: L.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
