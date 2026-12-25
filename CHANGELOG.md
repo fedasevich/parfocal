@@ -2,6 +2,43 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.139.0 (2026-12-25)
+
+### Features
+
+- PILOT-130: Swipe the set under review and hide classes in annotate tasks
+
+### Fixes
+
+- TEST-065: Ask no answer for a region merged into another
+- TEST-065: Keep the place in compare over a reload and show what a result set holds
+- PILOT-127: Hide the average certainty of a zone when the confidence is hidden
+
+### Refactoring
+
+- PILOT-130: Move the sample outline layers out of the slide stage
+
+### Docs
+
+- PILOT-130: Log the release of v0.138.0 and its live checks
+- TEST-065: Log the first long paths
+- TEST-064: Close the main ci task after three green runs
+- PILOT-130: Add the frame times of the agreement views and the review swipe
+- PILOT-130: Log the second part of the maps
+- PILOT-130: Log the golden images on Linux
+- TEST-065: Log the stress runs and the compare faults
+- TEST-065: Ask whether an answer before a merge counts
+
+### Tests
+
+- TEST-065: Follow reopened regions and settled outlines on the real server
+- PILOT-130: Check the swipe of a blinded review and a drawn shape behind a class switch
+- PILOT-130: Draw the map and agreement goldens the way the app draws them
+- PILOT-130: Walk every map and both swipes with the real server and database
+- TEST-065: Repair the open browser rows and wait for values that were read once
+- TEST-065: Wait for the started page and keep frame budgets out of the shared run
+- TEST-065: Prove the repaired browser checks with real breaks and fix two chance failures
+
 ## v0.138.0 (2026-12-25)
 
 ### Features
