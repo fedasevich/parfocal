@@ -4,7 +4,7 @@ import math
 import os
 from collections import Counter
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from statistics import fmean
 from typing import Any
 
@@ -22,6 +22,7 @@ from random_tasks import (
 )
 from second_count import Counted, Tally, count, krippendorff, nominal, resampled, share, wilson
 from storage_support import ensure_bucket
+from workspace_support import owner
 
 from parfocal_api.review_order import result_store
 
@@ -391,3 +392,40 @@ def test_the_intervals_match_an_own_resampling(desk: Desk, database: str) -> Non
             assert within(own[name], interval), (one.seed, name, interval, own[name][::100])
     assert checked > 10
     assert holding == checked
+
+
+@db
+def test_a_rescore_of_some_slides_stands_beside_the_first_numbers_of_those_slides(
+    desk: Desk, database: str
+) -> None:
+    one = next(
+        made
+        for seed in range(1, 1200, 12)
+        if len((made := random_task(seed)).rows.slides) > 1
+        and {0, 1} <= {item.slide for item in made.rows.found if item.in_scope}
+        and all(slide.microns for slide in made.rows.slides)
+    )
+    store_tasks(database, desk.bench, [one], desk.store)
+    task = f"/api/review-tasks/{one.task}"
+    desk.send("owner", "POST", f"{task}/sign-off")
+    second = owner(
+        database,
+        "INSERT INTO result_sets (tenant_id, project_id, slide_id, name, source) "
+        "SELECT tenant_id, project_id, id, 'Second AI', 'import' FROM slides "
+        f"WHERE id = '{one.slides[0]}' RETURNING id",
+    )[0][0]
+    owner(database, f"UPDATE result_sets SET status = 'ready' WHERE id = '{second}'")
+    found = desk.send("owner", "POST", f"{task}/rescores", {"result_set_ids": [str(second)]})
+    first = replace(
+        one.rows,
+        slides=one.rows.slides[:1],
+        **{
+            name: [item for item in getattr(one.rows, name) if item.slide == 0]
+            for name in ("assignments", "found", "answers", "redraws", "rulings", "drawn")
+        },
+        opinions=[],
+        skipped=[],
+    )
+    mine = count(first).classes
+    app = {(c["kind"], c["class_name"]): tally_of(c) for c in found.json()["original"]}
+    assert app == mine

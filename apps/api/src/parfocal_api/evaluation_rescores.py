@@ -17,8 +17,11 @@ from parfocal_api.evaluation import (
     EvaluationHiddenError,
     IntervalOut,
     RateOut,
+    added_objects,
+    ai_objects,
     class_names,
     interval_out,
+    metrics,
     rate,
 )
 from parfocal_api.evaluation_versions import (
@@ -50,6 +53,7 @@ from parfocal_api.tables import (
     slides,
 )
 from parfocal_api.training_exports import Letters, ai_shapes, slide_objects
+from parfocal_common import evaluation as counting
 from parfocal_common import rescore as engine
 from parfocal_common.agreement import BOOTSTRAP_RESAMPLES, BOOTSTRAP_SEED
 
@@ -219,6 +223,23 @@ async def slide_sides(
     return sides
 
 
+async def classes_on(
+    connection: AsyncConnection,
+    results: Results,
+    task_id: uuid.UUID,
+    names: dict[uuid.UUID, str],
+    slide_ids: set[uuid.UUID],
+) -> list[ClassMetrics]:
+    wanted = {str(slide_id) for slide_id in slide_ids}
+    objects = await ai_objects(connection, task_id, names, results)
+    added, _ = await added_objects(connection, task_id, names)
+    table = counting.confusion(
+        [item for item in objects if item.slide in wanted],
+        [item for item in added if item.slide in wanted],
+    )
+    return [metrics(kind, name, counts) for (kind, name), counts in sorted(table.items())]
+
+
 @router.post(
     "",
     operation_id="rescoreAgainstFinalLayer",
@@ -255,6 +276,11 @@ async def rescore_against_final_layer(
     versions = await versions_of(connection, task_id)
     signed = last_signed(versions)
     original = [] if signed is None else stored_evaluation(signed).classes
+    slides = await connection.scalar(
+        select(func.count()).where(review_task_slides.c.task_id == task_id)
+    )
+    if len(by_slide) != slides:
+        original = await classes_on(connection, results, task_id, names, set(by_slide))
     number = 1 + (
         await connection.scalar(
             select(func.coalesce(func.max(evaluation_rescores.c.number), 0)).where(
