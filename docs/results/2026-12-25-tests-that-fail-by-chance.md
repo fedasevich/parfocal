@@ -89,7 +89,9 @@ Made real: 16 checks said that something is absent right after a page load, when
 
 ### Suspicions from a second reader
 
-Gemini read the unit tests in batches and listed tests that may prove nothing. I went through its first three batches (`about-task.test.ts` to `dataset-filters.test.ts`) and through some of the lines on copies and unused code in the later unit test batches, and proved each change. The rest is not done, among it every suspicion about browser tests.
+Gemini read the unit tests in batches and listed tests that may prove nothing. I went through its first three batches (`about-task.test.ts` to `dataset-filters.test.ts`) and through some of the lines on copies and unused code in the later unit test batches, and proved each change. The unit test lines of batches 4, 5, 6, 8, 9 and 10 were checked later the same day, 62 in all, and each has a mark in [the list](2026-12-25-test-suspicions.md). Batches 11 and later hold only browser tests, which are checked separately.
+
+Of the 62, 16 were already done in the first pass. Of the other 46, 28 were real and are fixed, 8 were wrong and 10 are left. No fault in the app turned up. More code that only tests used is gone, 83 lines: `ingestFailureView`, `oneClickTiers`, `serverDecoderBytes`, `focusSpots`, `focusHome` and the package entry `src/index.ts` with `src/dependencies.ts`.
 
 Code that only its own tests used is gone together with the tests: import and export of annotation files, grouping rules, promotion, provenance and ingest counts, and the functions `undoTarget`, `clearPrompt`, `needsClearConfirmation`, `filteredActivity`, `unreadIn`, `assignSlides`, `mappingText`, `guidedBindings`, `resolveBindings`, `remoteProgress` and `anchorSelector`. The proof is that no file the app loads imports them, and the type check passes without them. `layerRows` and `classKeyBindings` are also used by tests only. They stay, because other tests check live code through them.
 
@@ -154,8 +156,8 @@ Two more things came up in the last full runs and are open:
 |---|---|---|
 | Tests in `apps/e2e` | 23 | 29 |
 | Tests in `apps/web/e2e`, as written | 1,721 | 1,718 |
-| Tests in `apps/web/test`, as written | 2,664 | 2,608 |
+| Tests in `apps/web/test`, as written | 2,664 | 2,597 |
 | Time of `pnpm test:e2e` on this Mac | 6.5 min | 6.9 min |
 | Lines in `apps/web/e2e` | 51,573 | 51,503 |
-| Lines in `apps/web/test` | 88,024 | 87,113 |
-| Lines in `apps/web/src` that only tests used | | 1,133 fewer |
+| Lines in `apps/web/test` | 88,024 | 87,058 |
+| Lines in `apps/web/src` that only tests used | | 1,216 fewer |

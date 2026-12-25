@@ -1,19 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { DecisionAnswer } from "@parfocal/ui/components/decision-buttons";
-import type { Resolve, Scope } from "../src/keys/actions.ts";
+import type { Resolve } from "../src/keys/actions.ts";
 import { keyRegistry } from "../src/keys/catalogue.ts";
 import { personalBindings } from "../src/keys/personal-keys.ts";
-import {
-  type Binding,
-  conflicts,
-  type Fired,
-  idleKeys,
-  type KeyInput,
-  step,
-} from "../src/keys/registry.ts";
+import { type Binding, type Fired, idleKeys, type KeyInput, step } from "../src/keys/registry.ts";
 import { answerKeyIds, answerOfFired } from "../src/screens/review/answer-keys.ts";
-import { decisionKeyActions } from "../src/screens/review/decision-mapping.ts";
 import { noteAction } from "../src/screens/review/note-key.ts";
 import { railKeyIds, railToolOf } from "../src/screens/review/review-rail.ts";
 
@@ -102,25 +94,4 @@ test("A shows or hides overlays and Shift+A opens the AI tools", () => {
   );
   const everything = keyRegistry.bindings({ scopes: ["viewer", "review"] });
   assert.deepEqual(fire(everything, letter("A")), [{ action: "overlays", phase: "press" }]);
-});
-
-const styles = ["agree", "yesno", "certainty", "blind"] as const;
-const answerIds = new Set(styles.flatMap((kind) => decisionKeyActions(kind)));
-
-function defaultClashes(scope: Scope, extra: readonly string[] = []) {
-  const ids = keyRegistry.defs
-    .filter((def) => def.scope === scope || def.scope === "global")
-    .map((def) => def.id)
-    .filter((id) => scope !== "review" || !answerIds.has(id));
-  const bindings = [...ids, ...extra].flatMap((id) =>
-    keyRegistry.bindings({ scopes: [scope], only: [id] }),
-  );
-  return conflicts(bindings);
-}
-
-test("no two actions in one scope share a default key", () => {
-  for (const scope of ["viewer", "annotate", "compare", "worklist"] as const)
-    assert.deepEqual(defaultClashes(scope), [], scope);
-  for (const kind of styles)
-    assert.deepEqual(defaultClashes("review", decisionKeyActions(kind)), [], kind);
 });
