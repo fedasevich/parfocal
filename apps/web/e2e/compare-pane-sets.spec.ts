@@ -22,6 +22,7 @@ test("every result set name in a pane's menu shows whole inside the menu", async
   await page.getByTestId("pane-set-right").click();
   const menu = page.locator('[data-slot="select-content"]');
   await expect(menu.getByRole("option", { name: /PathoSAM/ })).toBeVisible();
+  await expect(menu.getByRole("option", { name: /PathoSAM/ })).toContainText(/\d cells$/);
   const clipped = await menu.evaluate((popup) => {
     const edge = popup.getBoundingClientRect().right;
     return [...popup.querySelectorAll<HTMLElement>('[data-slot="pane-set-option"] > span')]
@@ -94,4 +95,27 @@ test("the right pane brings in the left slide to compare one of its result sets"
   await expect(page).toHaveURL(new RegExp(`with=${a1}`));
   await expect(page).toHaveURL(new RegExp(`withSet=${pathoSam}`));
   await expect(page.locator('[data-pane="right"]')).toHaveAttribute("data-set", pathoSam);
+});
+
+test("a reload in compare keeps the magnification the whole slide was read at", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const zoom = async () =>
+    Number(
+      ((await page.getByTestId("slide-host").getAttribute("data-camera")) ?? "").split(",")[2],
+    );
+  await page.goto(`/projects/${p07}/slides/${a1}?x=0.4&y=0.4&z=4`);
+  await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
+    timeout: 30_000,
+  });
+  await expect.poll(zoom).not.toBeNaN();
+  const read = await zoom();
+  await page.getByTestId("rail-compare").click();
+  await drawn(page);
+  await expect(page).not.toHaveURL(/[?&]z=4(&|$)/);
+  expect(await zoom()).toBeCloseTo(read, 1);
+  await page.reload();
+  await drawn(page);
+  await expect.poll(zoom).toBeCloseTo(read, 1);
 });

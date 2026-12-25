@@ -60,7 +60,10 @@ test("two reviewers differ, the queue settles each region, and every file holds 
       await expect.poll(settled).toContain(`region${object.slice(1)} agree`);
     };
     await page.getByRole("button", { name: /^T1 / }).click();
-    await settle.getByRole("button", { name: "Use this outline" }).last().click();
+    await settle
+      .locator("span", { hasText: "E2E Adjudicator" })
+      .getByRole("button", { name: "Use this outline" })
+      .click();
     await expect(settle).toHaveAttribute("data-settled", "picked");
     await agreeOn("T1");
     await page.getByRole("button", { name: /^T2 / }).click();

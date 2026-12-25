@@ -1,5 +1,4 @@
 import { expect, type Page, test } from "./a11y.ts";
-import { pickDate } from "./pick-date.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const tasks = `/projects/${p07}?tab=tasks&as=DH`;

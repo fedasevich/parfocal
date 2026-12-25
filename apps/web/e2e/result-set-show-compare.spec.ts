@@ -63,6 +63,7 @@ test("Compare opens two panes with the chosen result set in one and the other se
 }) => {
   const dialog = await setup(page, "PathoSAM");
   await expect(dialog.getByRole("radio", { name: /^CAMELYON tumor model/ })).toBeChecked();
+  await expect(dialog.getByText(/^\d+ regions?(, [\d,]+ cells?)?$/)).toBeVisible();
   await dialog.getByRole("button", { name: /^Compare/ }).click();
   await expect(page).toHaveURL(new RegExp(`/slides/${a1}\\?.*layout=compare.*`));
   await expect(page).toHaveURL(new RegExp(`with=${a1}`));

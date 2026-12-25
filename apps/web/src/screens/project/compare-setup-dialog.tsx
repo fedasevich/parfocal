@@ -7,6 +7,7 @@ import { readySetsOf } from "../../viewer/pane-sets.ts";
 import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { resultSetName } from "../viewer/result-set-name.ts";
+import { ResultSetSize } from "../viewer/result-set-size.tsx";
 import {
   type CompareChoice,
   compareChoiceOf,
@@ -15,14 +16,6 @@ import {
 } from "./compare-setup.ts";
 
 export type SetupSlide = { readonly id: string; readonly title: string };
-
-function sizeOf(set: ResultSet, t: ReturnType<typeof useLingui>["t"]): string {
-  const regions = set.region_count;
-  const cells = set.cell_count.toLocaleString("en-GB");
-  if (set.region_count > 0 && set.cell_count > 0) return t`${regions} regions, ${cells} cells`;
-  if (set.cell_count > 0) return t`${cells} cells`;
-  return t`${regions} regions`;
-}
 
 function SetRows({
   slideId,
@@ -33,7 +26,6 @@ function SetRows({
   sets: readonly ResultSet[];
   skip?: string | undefined;
 }) {
-  const { t } = useLingui();
   return sets
     .filter((set) => set.id !== skip)
     .map((set) => (
@@ -41,7 +33,7 @@ function SetRows({
         key={set.id}
         value={compareChoiceValue({ kind: "slide", slideId, setId: set.id })}
         title={resultSetName(set.name, set.model_version)}
-        text={sizeOf(set, t)}
+        text={<ResultSetSize set={set} />}
       />
     ));
 }

@@ -80,6 +80,7 @@ import {
   StageCoachOnSlide,
   StageCoachStepTip,
 } from "./stage-coach.tsx";
+import { StageFateBar } from "./stage-fate-bar.tsx";
 import { StageFocusCard } from "./stage-focus.tsx";
 import {
   cellsInTissueOrder,
@@ -98,7 +99,7 @@ import { RecordedOpinion, StageGuidedReadyCard } from "./stage-opinion.tsx";
 import { StageOpinionBack } from "./stage-opinion-back.tsx";
 import { type OutlineWork, StageOutlineTools } from "./stage-outline-tools.tsx";
 import { StageRecordPart, StageReviewExtras } from "./stage-review-extras.tsx";
-import { type ReviewFate, type ReviewFix, useReviewFixes } from "./stage-review-fixes.ts";
+import { type ReviewFix, useReviewFixes } from "./stage-review-fixes.ts";
 import { ObjectOutlines } from "./stage-review-outlines.tsx";
 import {
   type MergeCandidate,
@@ -106,7 +107,6 @@ import {
   type ShapeTool,
   StageShapeEdit,
   StageShapeEditBar,
-  StageShapeFateBar,
 } from "./stage-shape-edit.tsx";
 import { StageSlideMarks, sampleOf, useSampleCollapsed } from "./stage-slide-marks.tsx";
 import { useHandedInLock } from "./stage-submitted.tsx";
@@ -445,12 +445,6 @@ export function StageReviewObjects({
     return fixedRing === null ? originalRing : ringOfOutline(fixedRing);
   }, [currentFix, originalRing]);
   const currentFate = current === null ? undefined : fixes.fates.get(current);
-  const mergedHere = stored.mergedAway
-    .filter((item) => item.merged_into === current)
-    .flatMap((item) => {
-      const fate = fixes.fates.get(item.object);
-      return fate?.kind === "merged" ? [{ object: item.object, fate }] : [];
-    });
   const canSplit = currentItem?.kind === "region";
   const canDraw =
     canFix &&
@@ -486,11 +480,6 @@ export function StageReviewObjects({
         undo: () => unsplit(parent),
       });
     });
-  };
-  const fateLine = (object: string, fate: ReviewFate) => {
-    if (fate.kind === "merged") return t`${object} is merged into ${fate.into}.`;
-    const parts = fate.parts.map((part) => part.object).join(", ");
-    return t`${object} is split into ${parts}.`;
   };
   const mergeCurrent = async () => {
     if (current === null) return;
@@ -1138,20 +1127,12 @@ export function StageReviewObjects({
               }}
             />
           ) : null}
-          {canFix && current !== null && currentFate !== undefined ? (
-            <StageShapeFateBar
+          {canFix && current !== null ? (
+            <StageFateBar
               object={current}
-              line={fateLine(current, currentFate)}
-              undoLabel={currentFate.kind === "split" ? t`Undo the split` : t`Undo the merge`}
-              onUndo={() => unsplit(currentFate.kind === "split" ? current : currentFate.into)}
-            />
-          ) : null}
-          {canFix && current !== null && currentFate === undefined && mergedHere[0] ? (
-            <StageShapeFateBar
-              object={current}
-              line={mergedHere.map((item) => fateLine(item.object, item.fate)).join(" ")}
-              undoLabel={t`Undo the merge`}
-              onUndo={() => unsplit(mergedHere[0]?.fate.into ?? current)}
+              fates={fixes.fates}
+              mergedAway={stored.mergedAway}
+              onUndo={unsplit}
             />
           ) : null}
           {orderWait ? (

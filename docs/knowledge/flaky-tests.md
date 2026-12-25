@@ -64,6 +64,14 @@ A message that goes away needs its wait to start before the action that causes i
 
 A test that passes can be wrong in the same way. The guided review pan test pressed H, which guided review does not have, and passed only because the zoom before it still ran. After an action check what it changed and by how much, never only that something changed.
 
+A loop over many pages must wait for the started page before it opens the next one. The fake API of a page that has just loaded can reload it once, when its service worker does not answer yet, and that reload cancels the next `page.goto` with `net::ERR_ABORTED`. Wait for the `fake-data-badge`, as `issue-states.spec.ts` does.
+
+Reading whether a control is visible and then its box takes two steps, and `boundingBox()` waits for ever when the control goes away in between. The whole slide button did that after a wheel. Read both in one `evaluateAll`, as `stage-wheel-pinch.spec.ts` does.
+
+A test that passes slowed can fail at full speed. The finger test of `outline-copy.spec.ts` read the outline points while the camera still flew to the object, so the tap missed. Slowed, the camera was at rest by then. Run both ways.
+
+A test that counts long frames belongs to `@budget`, which ci runs apart from the shared run.
+
 ## A test can pass and still prove nothing
 
 - A check that something is absent passes on an empty page. After a load, first wait for something that must be there. The guard in `spec-risks.test.ts` refuses the other order.

@@ -71,12 +71,20 @@ Two more paths came later on 2026-12-25. Both passed at normal speed and with th
 | `reopen-regions.spec.ts` | Redraw one region, split one, merge two, answer all, submit, reopen, redraw again, undo the split, submit again | The export holds the outlines of each round, the submit time is cleared by the reopen and set anew, and the four answers are kept |
 | `settled-outlines.spec.ts` | Two reviewers redraw, split and answer differently, the owner settles each region in the queue, signs and freezes a dataset | The dataset holds exactly the settled outlines and areas, `objects.csv` holds the counts and queue decisions, and Dice is the value worked out by hand, 0.909 |
 
-The two reviewers of the second path answer through the API, the owner uses the screen. Comparing two result sets on one slide and coming back to the same place has no long path yet: TODO. Drawing to a dataset was already covered by `export-drawn.spec.ts`.
+The two reviewers of the second path answer through the API, the owner uses the screen. Drawing to a dataset was already covered by `export-drawn.spec.ts`.
+
+A third path came last: `compare-results.spec.ts`. A researcher zooms in, opens compare, picks one of two uploaded result sets for each pane, reloads and closes compare. Each pane must hold its own set and the camera must stay at its place every time. It passed 2 of 2 at normal speed (20 and 15 seconds) and 2 of 2 slowed 4 times (29 and 25 seconds). `reopen-regions.spec.ts` answers no merged region any more and passed 2 of 2 slowed 4 times as well.
+
+The whole suite then ran once at normal speed: 29 of 30 tests passed in 5.3 minutes. The one that failed was `settled-outlines.spec.ts`. It pressed the last "Use this outline", and the order of two reviewers with the same number follows their random ids, so on a fresh server it can pick the wrong outline. It finds the outline by its author now and passed 2 of 2, and once slowed 4 times.
 
 What they found, all fixed:
 
 - After a disagreement was settled, the sign-off window still said "1 disagreement not resolved" and its button stayed off, for as long as the window was open. The window kept a reading of up to 30 seconds before.
 - The task list of a project said "GeoJSON null" for a result set without a version.
+- A reload in compare showed the slide at half the magnification. The address keeps the zoom against the size of the pane, and it was not written again when the pane became half as wide. It is now.
+- Compare on a folder with one slide left the right pane empty, without a menu of result sets. It shows the same slide now.
+- The menu of result sets in a pane, and the window that sets up a compare, never showed how many regions and cells a set has, because the line was always empty. They show it now, with the file name when a set has no version, so two uploads of one format can be told apart.
+- The reviewer was asked to answer a region that was merged into another one.
 - The single sign-on test failed on every Mac, because Chrome offers a passkey there and the test never answered.
 
 ## Tests that prove nothing
@@ -154,6 +162,23 @@ No test failed because of the slowdown. The six failures come back at normal spe
 - Four tests of `guided-card-parts.spec.ts` did not know the "AI says" part that PILOT-116 (the redesign without the bar) added to the card. Main has already repaired them.
 - Two tests of `decisions-both-modes.spec.ts` find a real layout fault on the old scripted full viewer. In a window of 1280 by 1100, open the Objects tab with `scene=objects`, choose T5 and press X. The foot of the panel then takes all the height (615 to 1100) and the object list is 0 pixels high, so no other object can be chosen. It is not fixed, because it depends on the question about the old screens.
 
+### The changed specs, slowed 4 times
+
+The 209 app specs changed since 2026-12-23 that still exist ran in nine parts at 4 times slower, one worker, on this Mac while another agent worked on it: 1,241 tests, 88.8 minutes, 5 tests failed.
+
+| Test | Cause | Fix |
+|---|---|---|
+| `app-tour.spec.ts`, chapter 9 | The mark that says which place is ringed was read once while the tour measured again | A waiting check. 5 of 5 slowed |
+| `issue-states.spec.ts`, every enabled button, parts 3 and 4 | The next page was opened before the fake API of the last one had started, and its one reload cancelled the load. A trace named the reload inside MSW, so it is not in the app people use | Wait for the badge that shows the fake API has started. 20 of 20 slowed |
+| `stage-wheel-pinch.spec.ts`, the cell parts | The whole slide button left between "is it visible" and "where is it", and the second question waits for ever | Both read in one step. 6 of 6 slowed |
+| `cell-hover-card.spec.ts`, the frame budget | A frame budget cannot hold on a processor slowed 4 times. It ran in the shared run of ci | Tagged `@budget`, so ci runs it apart. The 5,000 cells list of `layers-tree.spec.ts` got the same tag |
+
+### The riskiest specs, three times
+
+The 30 specs with the most cases in the list of the guard ran three times each at normal speed: 777 runs, 29.2 minutes. One test failed, all three times: the finger test of `outline-copy.spec.ts`. It tapped where an outline point was while the camera still flew. It passes slowed, because the camera is at rest by then. It waits for the camera now and passed 8 of 8.
+
+The guard no longer counts an awaited promise that was started before the action, such as `(await saved).status()`, because that value cannot change any more. With that and 25 single reads turned into waiting checks, the list went from 68 files with 73 single reads, 40 fixed waits and 1 held list to 46 files with 17 single reads, 40 fixed waits and 1 held list.
+
 Two more things came up in the last full runs and are open:
 
 - "logout ends the session" in `login.spec.ts` failed once with `net::ERR_ABORTED` on the logout address and passed in three more runs. Probable cause, from reading: a request of the page that is being left gets a 401, and the app then opened its sign-in page, which cancels the log out address. The app no longer does that once a page is leaving. It was not reproduced on the real stack.
@@ -161,12 +186,14 @@ Two more things came up in the last full runs and are open:
 
 ## Counts
 
+The "after" column was counted at the end of the task, as lines that start with `test(` or `it(`. For `apps/web/test` this way gives 11 more than the way the "before" number was counted, so the real drop there is slightly larger.
+
 | | Before | After |
 |---|---|---|
-| Tests in `apps/e2e` | 23 | 31 |
-| Tests in `apps/web/e2e`, as written | 1,721 | 1,718 |
-| Tests in `apps/web/test`, as written | 2,664 | 2,597 |
-| Time of `pnpm test:e2e` on this Mac | 6.5 min | 6.9 min with 29 tests, TODO with 31 |
-| Lines in `apps/web/e2e` | 51,573 | 51,503 |
-| Lines in `apps/web/test` | 88,024 | 87,058 |
+| Tests in `apps/e2e` | 23 | 32 |
+| Tests in `apps/web/e2e`, as written | 1,721 | 1,673 |
+| Tests in `apps/web/test`, as written | 2,664 | 2,549 |
+| Time of `pnpm test:e2e` on this Mac | 6.5 min | 5.3 min, 30 tests ran and one of them stopped early on its failure |
+| Lines in `apps/web/e2e` | 51,573 | 51,617 |
+| Lines in `apps/web/test` | 88,024 | 86,705 |
 | Lines in `apps/web/src` that only tests used | | 1,216 fewer |

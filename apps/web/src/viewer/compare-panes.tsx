@@ -178,7 +178,8 @@ export function useCompare(input: CompareInput | null): StageCompare | null {
   const fallbackRight = others.find((slide) => slide.ihc) ?? others[0];
   const spare = (taken: readonly (string | undefined)[]) =>
     others.find((slide) => !taken.includes(slide.id))?.id ?? others[0]?.id;
-  const rightId = input?.withSlideId ?? fallbackRight?.id;
+  const onlySlide = others.length === 0 ? folderSlides[0]?.id : undefined;
+  const rightId = input?.withSlideId ?? fallbackRight?.id ?? onlySlide;
   const bottomLeftId = bottoms.bottomLeft ?? spare([rightId]);
   const bottomRightId = bottoms.bottomRight ?? spare([rightId, bottomLeftId]);
   const ids: Record<PaneSide, string | undefined> = {
