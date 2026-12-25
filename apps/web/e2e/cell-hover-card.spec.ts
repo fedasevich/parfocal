@@ -188,6 +188,17 @@ test("no card while panning, and none after a zoom until the pointer moves", asy
   await expect(card(page)).toHaveAttribute("data-cell", "C1");
   await page.mouse.wheel(0, -120);
   await expect(card(page)).toHaveCount(0);
+  const appeared = await page.evaluate(async () => {
+    const until = performance.now() + 1_000;
+    while (performance.now() < until) {
+      if (document.querySelector('[data-slot="cell-hover-card"]') !== null) return true;
+      await new Promise((next) => requestAnimationFrame(next));
+    }
+    return false;
+  });
+  expect(appeared).toBe(false);
+  await hover(page, cells.C1);
+  await expect(card(page)).toHaveAttribute("data-cell", "C1");
 });
 
 test("no card while drawing", async ({ page }) => {

@@ -229,6 +229,9 @@ test("cells default to the tumor areas, cost less there and keep the whole slide
   await expect(dialog.getByRole("radio", { name: "Tumor areas" })).toBeChecked();
   await expect(dialog.getByTestId("area-tumor")).toContainText(/About \d+ min and \$\d+\.\d\d/);
   await expect(dialog.getByTestId("area-slide")).toContainText(/About \d+ min and \$\d+\.\d\d/);
+  const costOf = async (id: string) =>
+    Number(/\$(\d+\.\d\d)/.exec((await dialog.getByTestId(id).textContent()) ?? "")?.[1]);
+  expect(await costOf("area-tumor")).toBeLessThan(await costOf("area-slide"));
   await expect(dialog).toContainText("tissue inside the tumor areas");
   await dialog.getByRole("button", { name: /Run on 2 slides/ }).click();
   await expect(dialog).toBeHidden();
@@ -339,14 +342,6 @@ test("a cancelled run stays cancelled once the 4 second Undo window has passed",
   await expect(tray(page)).not.toContainText("CAMELYON tumor model v1.0");
 });
 
-test("the ring in the top bar opens the tray from home", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Jobs, 2 running" }).click();
-  await expect(tray(page)).toContainText("Upload into P07");
-  await expect(tray(page)).toContainText("Paused at 38%");
-  await expect(tray(page)).toContainText("HoVer-Net v2.1");
-});
-
 test("the upload's end runs a model on the slides without results", async ({ page }) => {
   await signInAs(page, "DH");
   const errors = watchErrors(page);
@@ -401,4 +396,12 @@ test("tissue types and scan quality appear under their outputs with their licenc
     { detector: { name: "kather-resnet18", version: "v1.0" } },
     { detector: { name: "grandqc-artefacts", version: "v1.0" } },
   ]);
+});
+
+test("the ring in the top bar opens the tray from home", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Jobs, 2 running" }).click();
+  await expect(tray(page)).toContainText("Upload into P07");
+  await expect(tray(page)).toContainText("Paused at 38%");
+  await expect(tray(page)).toContainText("HoVer-Net v2.1");
 });

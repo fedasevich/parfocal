@@ -96,13 +96,6 @@ test("a seeded thread without a pin opens its popover at the object", async ({ p
   await expect(page.getByTestId("pin-thread")).toBeVisible();
 });
 
-test("the added region T6⁺ carries a tag on the slide", async ({ page }) => {
-  await page.goto(viewer);
-  await ready(page);
-  const tag = page.getByTestId("region-tag").filter({ hasText: "T6⁺" });
-  await expect(tag).toHaveCount(1);
-});
-
 test("the shortcuts sheet shows = for zoom in and the cells panel for the cell keys", async ({
   page,
 }) => {

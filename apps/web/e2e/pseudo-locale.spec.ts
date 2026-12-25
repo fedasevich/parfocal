@@ -28,23 +28,26 @@ const screens = [
   {
     name: "settings",
     path: "/settings/display",
-    english: ["Slide brightness", "Density", "Magnification label"],
+    role: "dialog",
+    english: ["Preferences", "Notifications", "Privacy"],
   },
   {
     name: "admin",
     path: "/admin",
+    role: "main",
     english: ["at a glance", "Audit log", "Invite people"],
   },
   {
     name: "home",
     path: "/",
+    role: "main",
     english: [
       "Review the first slide",
       "Open the project",
       "Nothing here counts in a real evaluation",
     ],
   },
-];
+] as const;
 
 for (const screen of screens) {
   test(`the ${screen.name} screen shows no English in the en-XA pseudo locale`, async ({
@@ -52,16 +55,21 @@ for (const screen of screens) {
   }) => {
     await page.addInitScript((key) => localStorage.setItem(key, "1"), pseudoLocaleKey);
     await page.goto(screen.path);
-    const main = page.locator("main").first();
+    const main = page.getByRole(screen.role).first();
     await expect(main).toBeVisible({ timeout: 20_000 });
+    await expect.poll(async () => (await main.innerText()).trim().length).toBeGreaterThan(200);
     for (const phrase of screen.english) await expect(main).not.toContainText(phrase);
   });
 }
 
 test("the shell shows no English in the en-XA pseudo locale", async ({ page }) => {
   await page.addInitScript((key) => localStorage.setItem(key, "1"), pseudoLocaleKey);
-  await page.goto("/settings/display");
-  await expect(page.locator("main").first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("button", { name: /^Notifications/ })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Retry now" })).toHaveCount(0);
+  await page.goto("/");
+  const buttons = page.locator('[data-slot="top-bar"]').getByRole("button");
+  await expect(buttons.nth(3)).toBeVisible({ timeout: 20_000 });
+  await expect(
+    buttons.and(
+      page.getByRole("button", { name: /Notifications|Account menu|New project|Search/ }),
+    ),
+  ).toHaveCount(0);
 });

@@ -40,8 +40,19 @@ test("Edit task is one page with no stepper, and one save writes a change from f
   await expect(edit.getByRole("status")).toHaveText(
     "4 changes: name, slides, reviewers, outline overlap",
   );
+  const sent = (method: string, path: RegExp) =>
+    page.waitForRequest((r) => r.method() === method && path.test(r.url()));
+  const slidesSent = sent("POST", /\/slides$/);
+  const reviewerSent = sent("POST", /\/reviewers$/);
+  const patchSent = sent("PATCH", new RegExp(`${rt15}$`));
 
   await page.getByTestId("task-edit-save").click();
+  expect((await slidesSent).postDataJSON()).toHaveProperty("slide_ids.length", 1);
+  expect((await reviewerSent).postDataJSON()).toMatchObject({ user_id: expect.any(String) });
+  expect((await patchSent).postDataJSON()).toMatchObject({
+    name: "Renamed on one page",
+    outline_overlap: expect.any(Number),
+  });
   await expect(page).toHaveURL(/tab=tasks/);
   await expect(page.getByTestId("task-row").filter({ hasText: "RT-15" })).toContainText(
     "Renamed on one page",

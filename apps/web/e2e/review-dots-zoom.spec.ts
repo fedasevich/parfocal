@@ -48,6 +48,8 @@ test("a task drawing cells as dots shows their outlines once zoomed in and never
   await expect(outlines(page)).toHaveAttribute("data-draw", "dots");
   await expect(outlines(page)).toHaveAttribute("data-setting-draw", "dots");
   await expect.poll(() => hasDot(page)).toBe(true);
+  const current = (await shownOf(page)).filter((part) => part.part === "current");
+  expect(current.map((part) => part.dot)).toEqual([null]);
 
   await zoomUntil(page, "in", "outline");
   await expect(outlines(page)).toHaveAttribute("data-draw", "outline");

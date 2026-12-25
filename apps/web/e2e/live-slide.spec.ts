@@ -35,7 +35,9 @@ test("trying again opens the slide afresh on a single canvas", async ({ page }) 
   await page.goto(livePath);
   const stage = page.getByTestId("slide-stage");
   await expect(stage).toHaveAttribute("data-state", "failed");
+  const askedAgain = page.waitForRequest((request) => request.url().includes("missing-1"));
   await page.getByRole("button", { name: "Try again" }).click();
+  await askedAgain;
   await expect(stage).toHaveAttribute("data-state", "failed");
   await expect(stage.locator("canvas")).toHaveCount(1);
 });
@@ -47,6 +49,7 @@ test("the viewer engine loads with the slide route and not before", async ({ pag
   });
   await page.goto("/");
   const beforeSlide = scripts.filter((url) => url.includes("viewer-engine")).length;
+  expect(beforeSlide).toBe(0);
   await page.goto(livePath);
   await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "failed");
   expect(scripts.filter((url) => url.includes("viewer-engine")).length).toBeGreaterThan(

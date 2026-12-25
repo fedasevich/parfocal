@@ -29,7 +29,9 @@ test("J moves the selection through the virtual rows and keeps it in view", asyn
   expect(await lines(page).count()).toBeLessThan(80);
 });
 
-test("the last of ten thousand rows is reachable by scrolling", async ({ page }) => {
+test("K from the top reaches the last of ten thousand rows and draws only the rows in view", async ({
+  page,
+}) => {
   await openBulk(page);
   await page.keyboard.press("k");
   const chosen = table(page).locator("tbody tr[aria-selected='true']");

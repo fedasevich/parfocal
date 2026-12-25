@@ -52,6 +52,9 @@ test("every slide in the folder editor can be deleted from its row", async ({ pa
   await page.getByRole("menuitem", { name: "Edit slides" }).click();
   const editor = page.getByRole("dialog", { name: "Edit slides" });
   await expect(editor.getByTestId("slide-edit-row")).toHaveCount(3);
+  const bins = editor.getByRole("button", { name: /^Delete slide / });
+  const labels = await bins.evaluateAll((all) => all.map((bin) => bin.getAttribute("aria-label")));
+  expect(new Set(labels).size).toBe(3);
   await editor.getByRole("button", { name: "Delete slide A3" }).click();
   await expect(page.getByRole("dialog", { name: /^Delete slide A3/ })).toBeVisible();
 });

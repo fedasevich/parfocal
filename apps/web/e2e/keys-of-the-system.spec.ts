@@ -55,7 +55,7 @@ for (const system of systems) {
   });
 }
 
-test("the slide viewer on Windows names no Mac key and follows Alt and Shift", async ({ page }) => {
+test("the slide viewer on Windows names no Mac key and writes Shift in words", async ({ page }) => {
   await onSystem(page, "Win32");
   await page.goto(slide);
   await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {

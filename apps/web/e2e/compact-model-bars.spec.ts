@@ -168,7 +168,7 @@ test("both bars pick a model from the dropdown and show what each model is", asy
   await expect(outlineModel(page)).toHaveAttribute("data-tier", "good");
 });
 
-test("the model picked in the bar is saved for the person, and a saved Best still starts on Good", async ({
+test("the model picked in the bar is saved for the person, and a saved Best is back after a reload", async ({
   page,
 }) => {
   await openTool(page, "s");

@@ -7,6 +7,9 @@ test("the checklist hides for good through the personal settings", async ({ page
   await page.getByRole("button", { name: "Hide the checklist" }).click();
   await expect(checklist).toBeHidden();
   await expect(page.getByRole("heading", { name: /^Welcome to Parfocal/ })).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(checklist).toHaveCount(0);
 });
 
 test("an unfinished step opens the guided review of the sample", async ({ page }) => {

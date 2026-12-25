@@ -289,6 +289,9 @@ test("setup shows a loader and a disabled button while the sample slides are cre
 test("admin is Daniel's, with its own sections and the app's top bar", async ({ page }) => {
   await page.goto("/admin");
   await expect(badge(page)).toContainText("viewing as Daniel Hruška");
+  const top = page.locator('[data-slot="top-bar"]');
+  await expect(top.getByRole("button", { name: "Account menu" })).toBeVisible();
+  await expect(top.getByRole("button", { name: /Search projects, slides/ })).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Admin sections" });
   await expect(nav.getByRole("link")).toHaveCount(11);
   await nav.getByRole("link", { name: "People and roles" }).click();

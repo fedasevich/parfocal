@@ -77,7 +77,7 @@ test("a review task opens in Review with the short rail", async ({ page }) => {
   await expect(page.locator('button[data-tool="poly"]')).toHaveCount(0);
 });
 
-test("switching modes changes the rail and the drag but leaves the camera and the canvas alone", async ({
+test("switching modes changes the rail but leaves the camera and the canvas alone", async ({
   page,
 }) => {
   await openSlide(page, "?mode=annotate");

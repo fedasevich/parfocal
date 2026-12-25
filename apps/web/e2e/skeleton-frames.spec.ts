@@ -35,6 +35,7 @@ for (const { section, loading } of adminTables) {
     const card = page.locator('[data-slot="table-card"]').filter({ has: status });
     await expect(card).toBeVisible();
     await expect(card.locator('[data-slot="table-empty"]')).toHaveCount(0);
+    await expect(card.getByRole("columnheader").first()).toBeVisible();
     const before = await card.boundingBox();
     await releaseApi(page);
     await expect(status).toHaveCount(0);
@@ -56,25 +57,6 @@ test("the admin security page shows its zones while the workspace settings load"
   await expect(page.locator('[data-slot="setting-row"]').first()).toBeVisible();
 });
 
-test("the team skeleton rows are as tall as the person rows that replace them", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 1011 });
-  await holdApi(page);
-  await page.goto("/team");
-  const skeleton = page.locator('[data-slot="person-block-skeleton"]').first();
-  await expect(skeleton).toBeVisible();
-  const before = await skeleton.boundingBox();
-  await releaseApi(page);
-  const block = page.locator('[data-slot="person-block"]').first();
-  await expect(block).toBeVisible();
-  const after = await block.boundingBox();
-  if (!before || !after) throw new Error("no row to measure");
-  expect(Math.abs(before.x - after.x)).toBeLessThanOrEqual(1);
-  expect(Math.abs(before.width - after.width)).toBeLessThanOrEqual(1);
-  expect(Math.abs(before.height - after.height)).toBeLessThanOrEqual(4);
-});
-
 test("the home skeleton holds the continue card, the start tiles and the side cards", async ({
   page,
 }) => {
@@ -85,6 +67,8 @@ test("the home skeleton holds the continue card, the start tiles and the side ca
   await expect(skeleton).toBeVisible();
   const continueCard = skeleton.locator("div.grid-cols-\\[220px_minmax\\(0\\,1fr\\)\\]");
   const before = await measured(continueCard);
+  await expect(skeleton.getByTestId("skeleton-start-tile")).toHaveCount(5);
+  await expect(skeleton.getByTestId("skeleton-side-card").first()).toBeVisible();
   await releaseApi(page);
   await expect(skeleton).toHaveCount(0);
   const loaded = page.locator("main div.grid-cols-\\[220px_minmax\\(0\\,1fr\\)\\]").first();

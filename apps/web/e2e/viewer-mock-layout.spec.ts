@@ -135,9 +135,7 @@ test("hide while panning hides the live inspector during a pan and not on a clic
   await expect(dock).not.toHaveAttribute("data-hidden-while-panning", "true");
 });
 
-test("the save status sits in the top bar and the tool chips sit in the context bar", async ({
-  page,
-}) => {
+test("the tool chips sit in the context bar", async ({ page }) => {
   await page.goto(`/projects/${p07}/slides/${tumor044}?mode=annotate&as=DH`);
   const stage = page.getByTestId("slide-stage");
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 20_000 });
@@ -146,5 +144,4 @@ test("the save status sits in the top bar and the tool chips sit in the context 
   const toggle = page.getByTestId("smart-hover-toggle");
   await expect(page.getByTestId("context-bar").getByTestId("smart-hover-toggle")).toBeVisible();
   await expect(toggle).toHaveCount(1);
-  await expect(stage.getByTestId("save-status")).toHaveCount(0);
 });

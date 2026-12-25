@@ -209,7 +209,7 @@ test("a trackpad run records scrolling and pinching and leaves out a step with n
   expect(firstEvent(trace, 4).ctrlKey).toBe(true);
 });
 
-test("Skip, Cancel and Record again leave the recorder in a clean state", async ({ page }) => {
+test("Next step, Cancel and Record again leave the recorder in a clean state", async ({ page }) => {
   await startProfile(page, "Windows precision touchpad");
   await expect(status(page)).toHaveAttribute("data-step", "scroll-down-slow");
   await page.getByRole("button", { name: "Next step" }).click();
@@ -217,4 +217,15 @@ test("Skip, Cancel and Record again leave the recorder in a clean state", async 
   await expect(status(page)).toHaveAttribute("data-events", "0");
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("region", { name: "Mouse with a wheel" })).toBeVisible();
+
+  await startProfile(page, "Windows precision touchpad");
+  const again = page.getByRole("button", { name: "Record again" });
+  await expect(async () => {
+    if (await again.isVisible()) return;
+    await page.getByRole("button", { name: "Next step" }).click({ timeout: 500 });
+    await expect(again).toBeVisible({ timeout: 100 });
+  }).toPass({ intervals: [50] });
+  await again.click();
+  await expect(status(page)).toHaveAttribute("data-step", "scroll-down-slow");
+  await expect(status(page)).toHaveAttribute("data-events", "0");
 });

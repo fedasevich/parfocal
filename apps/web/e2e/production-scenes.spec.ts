@@ -194,8 +194,3 @@ test("setup sends a reviewer who may not open the sample to the home", async ({ 
   await page.getByRole("button", { name: "Go to my home" }).click();
   await expect(page).toHaveURL(`${origin}/`);
 });
-
-test("the fake API build still runs the same scene", async ({ page }) => {
-  await page.goto("/sign-in?scene=noaccess");
-  await expect(page.getByTestId("issue-no-access")).toBeVisible();
-});

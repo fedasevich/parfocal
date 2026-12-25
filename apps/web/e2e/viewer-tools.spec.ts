@@ -37,10 +37,12 @@ test("focus mode answers from the keys and the key in the pill brings the interf
   const put = page.waitForRequest(
     (request) => request.method() === "PUT" && request.url().includes("/decisions/T5"),
   );
-  await card.getByRole("button", { name: /agree/ }).first().click();
+  const agree = card.getByRole("button", { name: /agree/ }).first();
+  await page.keyboard.press((await agree.locator("kbd").first().innerText()).toLowerCase());
   await put;
   await expect(card.getByText(/Decided\. Press a key again to change it\./)).toBeVisible();
-  await page.getByRole("button", { name: "Show the interface" }).click();
+  await expect(page.getByRole("button", { name: "Show the interface" })).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+Backslash");
   await expect(page.getByTestId("focus-mode")).toHaveCount(0);
   await expect(page.getByTestId("stage-review-objects")).toBeVisible();
   expect(new URL(page.url()).searchParams.get("focus")).toBeNull();
