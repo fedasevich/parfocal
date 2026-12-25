@@ -43,7 +43,7 @@ test("the dataset page filters its counts, freezes a version and gives it back b
   const total = page.getByTestId("dataset-total");
   await expect(total).toHaveText("11 objects on 1 slide");
   await expect(page.getByTestId("dataset-split")).toHaveText(
-    "1 slide for training, 0 slides for validation",
+    "1 slide for training, 0 for validation, by folder",
   );
   await expect(page.getByTestId("dataset-left-out")).toContainText("4 not checked");
 
@@ -66,7 +66,7 @@ test("the dataset page filters its counts, freezes a version and gives it back b
   await expect(version).toContainText("6 objects on 1 slide");
   await expect(version).toContainText("SHA-256");
   await expect(page.getByTestId("dataset-version-1-split")).toHaveText(
-    "1 slide for training, 0 slides for validation",
+    "1 slide for training, 0 for validation, by folder",
   );
 
   const first = page.waitForEvent("download");

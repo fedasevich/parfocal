@@ -66,6 +66,7 @@ const splitOf = (slideId: string): "training" | "validation" => {
 const splitCounts = (entries: readonly SlideCounts[]): SplitCounts => ({
   training: entries.filter((entry) => entry.split === "training").length,
   validation: entries.filter((entry) => entry.split === "validation").length,
+  split_by: "folder",
   held_out_share: heldOutShare,
 });
 

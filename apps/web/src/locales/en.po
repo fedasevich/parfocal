@@ -369,7 +369,7 @@ msgstr "{0, plural, one {# session counted} other {# sessions counted}}"
 
 #. placeholder {0}: line.count
 #. placeholder {0}: split.training
-#. placeholder {0}: split.validation
+#. placeholder {0}: task.slides
 #: src/screens/dataset/dataset-screen.tsx
 #: src/screens/my-work/finished-section.tsx
 #: src/screens/project/task-details-drawer.tsx
@@ -2482,10 +2482,6 @@ msgstr "{seenPercent}% of the tissue seen at 10x or more"
 #: src/screens/settings/shortcuts-section.tsx
 msgid "{shortcutFileName} saved to Downloads, with {0}"
 msgstr "{shortcutFileName} saved to Downloads, with {0}"
-
-#: src/screens/dataset/dataset-screen.tsx
-msgid "{sides}, each folder on one side"
-msgstr "{sides}, each folder on one side"
 
 #: src/screens/project/folder-delete-dialog.tsx
 msgid "{slideCount} slides move directly into the project. No slides are deleted."

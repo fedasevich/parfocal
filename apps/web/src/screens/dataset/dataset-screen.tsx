@@ -1,4 +1,4 @@
-import { plural, t } from "@lingui/core/macro";
+import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   ApiError,
@@ -91,9 +91,8 @@ function objectsLine(objects: number, slides: number): string {
 
 function splitLine(split: SplitCounts): string {
   const training = plural(split.training, { one: "# slide", other: "# slides" });
-  const validation = plural(split.validation, { one: "# slide", other: "# slides" });
-  const sides = `${training} for training, ${validation} for validation`;
-  return split.split_by === "folder" ? t`${sides}, each folder on one side` : sides;
+  const way = split.split_by === "folder" ? ", by folder" : "";
+  return `${training} for training, ${split.validation} for validation${way}`;
 }
 
 function useOriginNames(): Record<DatasetOrigin, string> {

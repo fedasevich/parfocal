@@ -367,7 +367,7 @@ msgstr ""
 
 #. placeholder {0}: line.count
 #. placeholder {0}: split.training
-#. placeholder {0}: split.validation
+#. placeholder {0}: task.slides
 #: src/screens/dataset/dataset-screen.tsx
 #: src/screens/my-work/finished-section.tsx
 #: src/screens/project/task-details-drawer.tsx
@@ -2479,10 +2479,6 @@ msgstr ""
 #. placeholder {0}: changedCount ? t`your ${changedCount} changed key${changedCount > 1 ? "s" : ""}` : t`the default keys`
 #: src/screens/settings/shortcuts-section.tsx
 msgid "{shortcutFileName} saved to Downloads, with {0}"
-msgstr ""
-
-#: src/screens/dataset/dataset-screen.tsx
-msgid "{sides}, each folder on one side"
 msgstr ""
 
 #: src/screens/project/folder-delete-dialog.tsx
