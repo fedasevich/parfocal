@@ -331,6 +331,11 @@ msgstr ""
 msgid "{0, plural, one {# object} other {# objects}}"
 msgstr ""
 
+#. placeholder {0}: open.length
+#: src/viewer/stage-learner.tsx
+msgid "{0, plural, one {# open cell looks like one you corrected.} other {# open cells look like the ones you corrected.}}"
+msgstr ""
+
 #. placeholder {0}: others.length
 #: src/screens/settings/settings-screen.tsx
 msgid "{0, plural, one {# other device is signed in: {names}.} other {# other devices are signed in: {names}.}}"
@@ -5409,6 +5414,10 @@ msgstr ""
 msgid "Cells in your sample"
 msgstr ""
 
+#: src/viewer/stage-learner.tsx
+msgid "Cells like the ones you corrected are ready to look at."
+msgstr ""
+
 #: src/screens/project/settings-zones.tsx
 msgid "Cells match when their centres are at most this many µm apart"
 msgstr ""
@@ -7383,6 +7392,7 @@ msgstr ""
 #: ../../packages/ui/src/components/error-toast.tsx
 #: ../../packages/ui/src/components/viewer-notices.tsx
 #: src/screens/disagreements/optimistic-saves.tsx
+#: src/viewer/stage-learner.tsx
 msgid "Dismiss"
 msgstr ""
 
@@ -10619,6 +10629,11 @@ msgstr ""
 msgid "Learned"
 msgstr ""
 
+#. placeholder {0}: taught.corrections
+#: src/viewer/stage-learner.tsx
+msgid "Learned from the {0} cells you corrected on this slide."
+msgstr ""
+
 #: src/screens/viewer/use-viewer-panels.tsx
 msgid "Learned on this slide"
 msgstr ""
@@ -11178,6 +11193,10 @@ msgstr ""
 #: src/viewer/live-top-bar.tsx
 #: src/viewer/slide-notice-list.tsx
 msgid "Look"
+msgstr ""
+
+#: src/viewer/stage-learner.tsx
+msgid "Look at the first one"
 msgstr ""
 
 #: src/screens/viewer/viewer-notices.tsx
@@ -12141,6 +12160,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/systematic-scan.tsx
 msgid "Next field"
+msgstr ""
+
+#: src/viewer/stage-learner.tsx
+msgid "Next one"
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
@@ -16065,6 +16088,11 @@ msgstr ""
 msgid "Returns"
 msgstr ""
 
+#. placeholder {0}: shown.to
+#: src/viewer/stage-learner.tsx
+msgid "Retype to {0}"
+msgstr ""
+
 #. placeholder {0}: answer.retyped_to
 #: src/screens/disagreements/queue-screen.tsx
 msgid "retyped to {0}"
@@ -18031,6 +18059,10 @@ msgstr ""
 msgid "Signing…"
 msgstr ""
 
+#: src/viewer/stage-learner.tsx
+msgid "Similar cells"
+msgstr ""
+
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "simulated"
 msgstr ""
@@ -19565,6 +19597,12 @@ msgstr ""
 
 #: ../../packages/ui/src/components/evaluation-report.tsx
 msgid "The AI said"
+msgstr ""
+
+#. placeholder {0}: shown.from
+#. placeholder {1}: shown.to
+#: src/viewer/stage-learner.tsx
+msgid "The AI says {0}. After your corrections it looks like {1}."
 msgstr ""
 
 #. placeholder {0}: formatAreaMm(area.size)

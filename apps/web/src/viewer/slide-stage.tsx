@@ -707,7 +707,7 @@ function OpenedSlide({
   }, [setInspectorLayout]);
 
   return (
-    <StageProviders esc={escRegistry} decisions={decisionUndo}>
+    <StageProviders esc={escRegistry} decisions={decisionUndo} smart={sharedServices}>
       <StageDockProvider slots={slots} measurements={measurements}>
         <ContextExtrasHost>
           <TopStackProvider node={topStackNode}>

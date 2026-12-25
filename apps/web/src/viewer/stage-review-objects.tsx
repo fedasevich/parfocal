@@ -57,6 +57,7 @@ import {
 } from "./calm-camera.ts";
 import { reviewObjectOf } from "./focus-object.ts";
 import { DockCard } from "./inspector-slots.tsx";
+import { correctionsBeforeLearning, typeLabelsOf } from "./learner-offer.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
 import {
   copyOutline,
@@ -124,6 +125,10 @@ const StageAiRecord = lazy(() =>
 
 const StageObjectTable = lazy(() =>
   import("./stage-object-table.tsx").then((module) => ({ default: module.StageObjectTable })),
+);
+
+const StageLearner = lazy(() =>
+  import("./stage-learner.tsx").then((module) => ({ default: module.StageLearner })),
 );
 
 const onControl = (target: EventTarget | null) =>
@@ -927,6 +932,18 @@ export function StageReviewObjects({
     ready && !session.task?.drawn && !scoreHidden && showsClaim(session.style)
       ? (resultSetId ?? null)
       : null;
+  const taught = typeLabelsOf(session);
+  const learning =
+    recordOf !== null &&
+    !readOnly &&
+    answersOff === undefined &&
+    taught.corrections >= correctionsBeforeLearning;
+  const retypeSimilar = (id: string, typeId: string, next: string | null) => {
+    const cell = objects.find((item) => item.object === id);
+    if (cell === undefined) return;
+    decideType(cell, typeId);
+    if (next !== null) pick(next);
+  };
   const tableOffered = !guided && ready && focus === null && showsClaim(session.style);
   const answersBelow = guided && settings.buttons === "bottom" && focus === null && !readOnly;
   const coachPart = coachOn ? (
@@ -1205,6 +1222,18 @@ export function StageReviewObjects({
               <StageModelWarnings resultSetId={recordOf} objects={objects} />
             </Suspense>
           )}
+          {learning ? (
+            <Suspense fallback={null}>
+              <StageLearner
+                slideId={slideId}
+                taught={taught}
+                decided={decided}
+                current={current}
+                onPick={pick}
+                onRetype={retypeSimilar}
+              />
+            </Suspense>
+          ) : null}
           {tableOffered ? (
             <Button
               size="sm"
