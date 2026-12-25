@@ -25,7 +25,7 @@ export function loadSurveyPrompter(): Promise<SurveyPrompter> {
       sink,
       now: () => Date.now(),
       atPause: () => isPausePath(window.location.pathname) || surveyPauseHeld(),
-      held: () => readingHold.isHeld(Date.now(), defaultIdleLockMinutes),
+      held: () => !surveyPauseHeld() && readingHold.isHeld(Date.now(), defaultIdleLockMinutes),
     }),
   );
   return surveyPrompter;

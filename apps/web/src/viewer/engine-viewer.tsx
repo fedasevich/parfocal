@@ -26,6 +26,7 @@ import { useReviewSession } from "../screens/review/review-data.ts";
 import type { ViewerTab } from "../screens/viewer/viewer-scenes.ts";
 import { usePeekKey } from "../screens/viewer-tools/slide-peek.tsx";
 import { usePageTitleDetail } from "../shell/page-title.ts";
+import { useChromeSampling, useTaskRun } from "../telemetry/use-task-timing.ts";
 import { ReviewCommentObjects, SlideReferences } from "./comment-reach.tsx";
 import { CompareHost, useStageCompare } from "./compare-host.tsx";
 import type { CompareInput } from "./compare-panes.tsx";
@@ -329,10 +330,13 @@ function GuardedViewer({
     }
   }, [panelSettled, tab, shownTab, onRouteTab]);
   const openState = useMemo(() => ({ rail: panel.rail, onFailed: setOpenFailed }), [panel.rail]);
+  const timing = useTaskRun("review", reviewTask !== null && panel.submit ? slideId : "", "viewer");
+  useChromeSampling("viewer", focus ? "focus" : "chrome");
   const submitSlide = useSlideSubmit(
     reviewTask,
     slideId,
     aidedQuestions === undefined ? undefined : aidedQuestions > 0,
+    timing.finish,
   );
   const navigate = useNavigate();
   const recordedOpinionReason =

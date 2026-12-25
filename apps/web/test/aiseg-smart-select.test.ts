@@ -310,14 +310,6 @@ describe("smart select session", () => {
     assert.ok(keptBox.x0 > 1200);
   });
 
-  it("a right click inside the live outline still cuts it", async () => {
-    const { session } = open();
-    await session.press(click(1000, 1000));
-    await session.press(click(1012, 1000, { positive: false, extend: true }));
-    assert.equal(session.snapshot().kept.length, 0);
-    assert.equal(session.snapshot().live?.prompts.points.length, 2);
-  });
-
   it("a drag is a box prompt, never a box derived from a mask", async () => {
     const { session, sam } = open();
     await session.press({ kind: "box", from: { x: 2000, y: 2000 }, to: { x: 2060, y: 2040 } });

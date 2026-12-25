@@ -63,3 +63,10 @@ Slow the processor to see a chance failure every time. `PARFOCAL_E2E_SLOWDOWN=5`
 A message that goes away needs its wait to start before the action that causes it, as in `Promise.all([toast.waitFor(), action()])`. A wait that starts after three other checks finds it gone.
 
 A test that passes can be wrong in the same way. The guided review pan test pressed H, which guided review does not have, and passed only because the zoom before it still ran. After an action check what it changed and by how much, never only that something changed.
+
+## A test can pass and still prove nothing
+
+- A check that something is absent passes on an empty page. After a load, first wait for something that must be there. The guard in `spec-risks.test.ts` refuses the other order.
+- A test that opens a `scene=` address tests the old scripted screen, not the live viewer. Use `apps/web/e2e/live-review.ts` for the live one.
+- A test of a function that no screen imports protects nothing. Search for its importers in `apps/web/src` before you repair it.
+- To prove a test, break the behaviour it names and see it turn red ([result](../results/2026-12-25-tests-that-fail-by-chance.md)).

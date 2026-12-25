@@ -99,19 +99,6 @@ export function conflicts(bindings: readonly Binding[]): [string, string][] {
   return found;
 }
 
-export function resolveBindings(
-  defaults: readonly Binding[],
-  ...layers: Record<string, string[]>[]
-): Binding[] {
-  return defaults.map((binding) => {
-    const keys = layers.reduce<string[]>(
-      (current, layer) => layer[binding.action] ?? current,
-      binding.keys,
-    );
-    return { ...binding, keys };
-  });
-}
-
 function startHolding(state: KeyState, binding: Binding, key: string, at: number): Step {
   return {
     state: {

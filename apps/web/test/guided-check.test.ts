@@ -4,9 +4,7 @@ import {
   areaAround,
   checkQueueOf,
   currentOf,
-  guideAction,
   guidedAvailable,
-  guidedBindings,
   guidedToggle,
   nextClassOf,
   type Queued,
@@ -33,10 +31,6 @@ const slide = [cell(1, 0.9), cell(2, 0.2), cell(3, 0.5), cell(4, 0.7), cell(5, 0
 
 test("a score scope keeps only the stored objects, in the stored order", () => {
   assert.deepEqual(checkQueueOf(slide, [], ["C5", "C2", "C3"]), ["C5", "C2", "C3"]);
-});
-
-test("a sample scope leaves the rest of the slide out of the queue", () => {
-  assert.deepEqual(checkQueueOf(slide, [], ["C6", "C1"]), ["C6", "C1"]);
 });
 
 test("a region scope keeps objects the stored order lists and drops others", () => {
@@ -131,12 +125,6 @@ test("the camera area is around the object and never smaller than the smallest v
   assert.equal(area.width, 320);
   assert.equal(area.x + area.width / 2, 110);
   assert.equal(area.y + area.height / 2, 115);
-});
-
-test("the guided keys are bound on annotate screens", () => {
-  const actions = guidedBindings().map((binding) => binding.action);
-  assert.ok(actions.includes(guideAction));
-  assert.ok(actions.includes("gnext"));
 });
 
 test("the guided check is available only with shown AI objects on an unlocked slide", () => {

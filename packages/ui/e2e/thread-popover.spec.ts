@@ -22,6 +22,7 @@ test("the popover shows the title, the measurement and each message with its tim
 
 test("the popover leaves the measurement out when the thread has none", async ({ page }) => {
   await page.goto(story("components-thread-popover--without-measurement"));
+  await expect(popover(page)).toBeVisible();
   await expect(page.locator('[data-slot="thread-measurement"]')).toHaveCount(0);
 });
 

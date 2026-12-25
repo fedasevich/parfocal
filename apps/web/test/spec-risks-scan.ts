@@ -1,6 +1,13 @@
 import { parseSync } from "oxc-parser";
 
-export const risks = ["noCheck", "readOnce", "waitThenCheck", "heldAnswer", "sameFolder"] as const;
+export const risks = [
+  "noCheck",
+  "readOnce",
+  "waitThenCheck",
+  "absentTooSoon",
+  "heldAnswer",
+  "sameFolder",
+] as const;
 
 export type Risk = (typeof risks)[number];
 
@@ -11,6 +18,8 @@ export const adviceOf: Record<Risk, string> = {
   readOnce:
     "a value read once right after an action can still change, so use expect(locator) or expect.poll",
   waitThenCheck: "a fixed wait before a check depends on the machine, so wait for the state itself",
+  absentTooSoon:
+    "nothing is on a page that has only begun to load, so first check something that is there",
   heldAnswer:
     "a list of held answers can keep one for ever when the order changes, so hold behind one promise as hold-api.ts does",
   sameFolder:
@@ -178,6 +187,20 @@ const readsOnce = (statement: Tree): boolean => {
 const checksNext = (statement: Tree): boolean =>
   some(statement, (node) => isCall(node) && nameOf(node["callee"]) === "expect");
 
+const loads = new Set(["goto", "reload"]);
+
+const saysAbsent = (statement: Tree): boolean => {
+  const check = awaitedCall(statement);
+  if (check === null || rootOf(check) !== "expect") return false;
+  const [given] = listOf(check["arguments"]);
+  if (methodOf(check) === "toHaveCount") return given?.["value"] === 0;
+  if (methodOf(check) === "toBeHidden") return true;
+  return (
+    methodOf(check) === "toBeVisible" &&
+    some(check["callee"], (node) => nameOf(node["property"]) === "not")
+  );
+};
+
 const isTest = (node: Tree): boolean => {
   if (!isCall(node)) return false;
   const callee = node["callee"];
@@ -271,6 +294,8 @@ export function risksOf({ program, checking }: SpecFile): RiskCounts {
         const before = awaitedCall(statements[index - 1]);
         if (before === null) continue;
         if (methodOf(before) === "waitForTimeout" && checksNext(statement)) add("waitThenCheck");
+        if (rootOf(before) === "page" && loads.has(methodOf(before)) && saysAbsent(statement))
+          add("absentTooSoon");
         if (actions.has(methodOf(before)) && readsOnce(statement)) add("readOnce");
       }
     }

@@ -194,8 +194,9 @@ test("Help starts the tour, and stopping, going back and reloading keep the plac
   await card.getByRole("button", { name: "Stop" }).click();
   await expect(card).toBeHidden();
   await page.goto("/");
+  const reopened = await openHelp(page);
   await expect(offerOf(page)).toBeHidden();
-  await (await openHelp(page)).getByRole("button", { name: "Resume the tour" }).click();
+  await reopened.getByRole("button", { name: "Resume the tour" }).click();
   await walk(page, ownSteps, 4);
 });
 

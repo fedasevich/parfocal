@@ -12,7 +12,6 @@ import {
   initialDraft,
   issues,
   mappingOk,
-  mappingText,
   type Preset,
   pickedSlides,
   plural,
@@ -215,18 +214,6 @@ test("the estimate counts 55 objects per slide and 3 hours each", () => {
     "About 55 objects per slide and 3 hours for each reviewer. Every object keeps its ID, so each decision traces back to one region or cell.",
   );
   assert.equal(scopePhrase(draft), "Tumor regions and 50 random cells per slide");
-});
-
-test("the decision scene moves agree to 5 and leaves 3 and 4 not sure", () => {
-  const draft = sceneDraft(data, "decision");
-  assert.equal(
-    mappingText(draft.decision),
-    "5 counts as agree with the AI, 3 and 4 as not sure, and 1 and 2 as disagree.",
-  );
-  assert.equal(
-    mappingText({ kind: "certainty5", agreeFrom: 3, disagreeTo: 2 }),
-    "3 to 5 count as agree with the AI, and 1 and 2 as disagree. No answer counts as not sure.",
-  );
 });
 
 test("each issue scene blocks the step it lives on", () => {

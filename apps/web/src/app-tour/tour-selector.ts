@@ -6,5 +6,3 @@ const one = (name: string) => {
 };
 
 export const anchorSelectors = (anchor: string) => anchor.split("|").map(one);
-
-export const anchorSelector = (anchor: string) => anchorSelectors(anchor).join(",");

@@ -84,6 +84,7 @@ test("two filters with no match share one message", async ({ page }) => {
 
 test("My work lists say when no slide matches a search", async ({ page }) => {
   await page.goto("/my-work?tab=all");
+  await expect(page.getByRole("row").nth(1)).toBeVisible();
   await expect(page.getByTestId("all-slides-empty")).toHaveCount(0);
   await page
     .getByRole("searchbox", { name: "Find a slide, folder or ID" })

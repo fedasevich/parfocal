@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { getGetSignOffSummaryQueryKey, getGetTaskEvaluationQueryKey } from "@parfocal/api-client";
 import { Banner } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { hashKey, type QueryClient, type QueryKey, useQueryClient } from "@tanstack/react-query";
@@ -12,23 +13,35 @@ import {
 
 const queues = new WeakMap<QueryClient, Map<string, OptimisticQueue<never>>>();
 
-function queueFor<T>(queryClient: QueryClient, key: QueryKey): OptimisticQueue<T> {
+function queueFor<T>(
+  queryClient: QueryClient,
+  key: QueryKey,
+  dependents: readonly QueryKey[],
+): OptimisticQueue<T> {
   const byKey = queues.get(queryClient) ?? new Map<string, OptimisticQueue<never>>();
   queues.set(queryClient, byKey);
   const name = hashKey(key);
   const found = byKey.get(name);
   if (found !== undefined) return found as unknown as OptimisticQueue<T>;
-  const queue = createOptimisticQueue<T>(queryClient, key);
+  const queue = createOptimisticQueue<T>(queryClient, key, dependents);
   byKey.set(name, queue as unknown as OptimisticQueue<never>);
   return queue;
 }
 
-export function useOptimisticQueue<T>(key: QueryKey): {
+export const signOffReadsOf = (taskId: string): readonly QueryKey[] => [
+  getGetSignOffSummaryQueryKey(taskId),
+  getGetTaskEvaluationQueryKey(taskId),
+];
+
+export function useOptimisticQueue<T>(
+  key: QueryKey,
+  dependents: readonly QueryKey[],
+): {
   readonly queue: OptimisticQueue<T>;
   readonly status: OptimisticStatus;
 } {
   const queryClient = useQueryClient();
-  const queue = queueFor<T>(queryClient, key);
+  const queue = queueFor<T>(queryClient, key, dependents);
   const status = useSyncExternalStore(queue.subscribe, queue.status, () => idleSaves);
   const unsaved = status.waiting > 0;
   useEffect(() => {

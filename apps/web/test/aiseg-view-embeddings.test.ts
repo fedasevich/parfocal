@@ -14,7 +14,6 @@ import {
   type ViewEmbeddingPost,
   type ViewSam,
   viewEncoder,
-  viewGiveUpMs,
   viewOf,
   withSeenLevels,
   withViewEmbeddings,
@@ -92,17 +91,18 @@ describe("live ViT-L view embeddings", () => {
     assert.equal(posts, 2);
   });
 
-  it("waits for a slow server past the old six seconds and answers once it is warm", async () => {
+  it("waits for a slow server past the old six seconds and answers once it is warm", async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
     let release: (body: ArrayBuffer) => void = () => undefined;
     const views = createViewEmbeddings({
-      post: () =>
-        new Promise((resolve) => {
+      post: (_, __, signal) =>
+        new Promise((resolve, reject) => {
           release = resolve;
+          signal.addEventListener("abort", () => reject(new GpuCallCancelledError()));
         }),
-      giveUpMs: 1000,
     });
     const pending = views.embedding(slideId, view);
-    await tick(20);
+    t.mock.timers.tick(6_500);
     release(halves());
     assert.equal(first(await pending), 0.5);
   });
@@ -136,8 +136,19 @@ describe("live ViT-L view embeddings", () => {
     assert.equal(await answer(hanging, 10), "gave-up");
   });
 
-  it("gives Best a bounded wait of no more than two minutes", () => {
-    assert.ok(viewGiveUpMs > 0 && viewGiveUpMs <= 120_000);
+  it("gives Best a bounded wait of no more than two minutes", async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const views = createViewEmbeddings({
+      post: (_, __, signal) =>
+        new Promise((_resolve, reject) =>
+          signal.addEventListener("abort", () => reject(new GpuCallCancelledError())),
+        ),
+    });
+    const answers: ViewAnswer[] = [];
+    void views.embedding(slideId, view).then((answer) => answers.push(answer));
+    t.mock.timers.tick(120_000);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(answers, [{ fallback: "gave-up" }]);
   });
 
   it("stops every open call when Smart select closes", async () => {

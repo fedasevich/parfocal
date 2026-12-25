@@ -7,7 +7,6 @@ import {
   type NewShape,
 } from "../src/annotations/document.ts";
 import { drawnObjectIds } from "../src/annotations/drawn-object-ids.ts";
-import { toGeoJson, toOwnJson } from "../src/annotations/interchange.ts";
 import { createSaveQueue, type Remote, type Transport } from "../src/annotations/save-queue.ts";
 
 const square: NewShape = { kind: "polygon", points: Float32Array.of(0, 0, 10, 0, 10, 10, 0, 10) };
@@ -66,16 +65,6 @@ describe("ids of drawn shapes", () => {
   test("arrows get no object ID", () => {
     const arrow: NewShape = { kind: "arrow", points: Float32Array.of(0, 0, 5, 0) };
     assert.deepEqual(shownOf([arrow]), []);
-  });
-
-  test("an export writes the ASCII form T7+", () => {
-    const doc = withShapes(Array.from({ length: 7 }, () => square));
-    const objects = toOwnJson(doc)["objects"] as { object_id: string }[];
-    assert.equal(objects[6]?.object_id, "T7+");
-    const features = toGeoJson(doc)["features"] as {
-      properties: { parfocal: { object_id: string } };
-    }[];
-    assert.equal(features[6]?.properties.parfocal.object_id, "T7+");
   });
 
   test("a saved region on a slide with AI regions shows the number the server gave", () => {

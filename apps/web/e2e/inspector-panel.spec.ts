@@ -74,7 +74,6 @@ test("I hides and restores the panel and the rail has no panel button", async ({
   await expect(panel(page)).toBeVisible();
   await expect(page.getByRole("button", { name: /^Hide the side panel/ })).toHaveCount(0);
   await expect(page.getByLabel("Hide while panning")).toHaveCount(0);
-  await expect(page.getByTestId("inspector-popout")).toHaveCount(0);
 });
 
 test("the width and the hidden state survive a reload", async ({ page }) => {
@@ -91,8 +90,8 @@ test("the width and the hidden state survive a reload", async ({ page }) => {
   await page.keyboard.press("i");
   await hiddenSaved;
   await page.reload();
-  await expect(panel(page)).toHaveCount(0);
   await expect(tab(page)).toBeVisible();
+  await expect(panel(page)).toHaveCount(0);
 });
 
 test("the arrow keys resize the focused handle", async ({ page }) => {

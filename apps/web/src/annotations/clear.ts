@@ -7,8 +7,6 @@ import {
 } from "./document.ts";
 import type { GroupId, ShapeId } from "./shapes.ts";
 
-export const clearConfirmCount = 5000;
-
 export interface Deletion {
   readonly document: AnnotationDocument;
   readonly removed: number;
@@ -51,12 +49,4 @@ export function clearAll(doc: AnnotationDocument): Deletion {
     listShapes(doc).map((shape) => shape.id),
   );
   return { ...deletion, document: withoutEmptiedGroups(doc, deletion.document) };
-}
-
-export function needsClearConfirmation(count: number): boolean {
-  return count > clearConfirmCount;
-}
-
-export function clearPrompt(count: number): string {
-  return `Clear all ${count.toLocaleString("en-US")} shapes? Undo brings them back.`;
 }

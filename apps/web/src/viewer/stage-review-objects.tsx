@@ -37,6 +37,7 @@ import { useDecisionSaves } from "../screens/review/use-decision-saves.ts";
 import { personalPanelValues, useDisplayDefaults } from "../shell/display-defaults.ts";
 import { useLabDecisionCutoff } from "../shell/resolved-settings.ts";
 import { showUndoToast } from "../shell/undo-toasts.tsx";
+import { useCellTiming } from "../telemetry/use-task-timing.ts";
 import {
   type CalmCamera,
   type CalmStep,
@@ -380,6 +381,7 @@ export function StageReviewObjects({
     else setCurrent(item.object);
   };
   const currentItem = objects.find((item) => item.object === current);
+  useCellTiming(currentItem?.object, !readOnly && currentItem?.kind === "cell");
   const currentOutline = currentItem?.outline;
   const currentArea = useMemo(
     () => framedArea(outlineArea(currentOutline, reviewMinSide), settings.zoom),

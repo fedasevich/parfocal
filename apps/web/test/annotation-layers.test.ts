@@ -288,10 +288,26 @@ describe("group by", () => {
   });
 
   test("source tells hand-drawn shapes from model ones", () => {
-    const { doc } = drawn(2);
+    const { doc, ids } = drawn(3);
+    const last = ids.at(-1) ?? 0;
+    const shape = doc.shapes.get(last);
+    assert.ok(shape);
+    const provenance = {
+      kind: "model",
+      model: "HoVer-NeXt",
+      version: "1.2",
+      runId: 4,
+      piece: 9,
+      confidence: null,
+      edited: false,
+    } as const;
+    const mixed = { ...doc, shapes: new Map(doc.shapes).set(last, { ...shape, provenance }) };
     assert.deepEqual(
-      bucketsOf(doc, "source", context).map((bucket) => [bucket.name, bucket.ids.length]),
-      [["Drawn by hand", 2]],
+      bucketsOf(mixed, "source", context).map((bucket) => [bucket.name, bucket.ids.length]),
+      [
+        ["Drawn by hand", 2],
+        ["HoVer-NeXt 1.2", 1],
+      ],
     );
   });
 

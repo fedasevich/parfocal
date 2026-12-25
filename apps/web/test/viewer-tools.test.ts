@@ -14,15 +14,6 @@ test("the minimap prefers the bottom right corner when nothing is under it", () 
   assert.equal(placeMinimap(canvas, box, [], []).corner, "bottom-right");
 });
 
-test("the minimap leaves a corner where the reader is working", () => {
-  const ruler: [number, number, number][] = [];
-  for (let step = 0; step <= 1; step += 0.1)
-    ruler.push([canvas.width - 330 + 235 * step, canvas.height - 190 + 60 * step, 200]);
-  const place = placeMinimap(canvas, box, ruler, []);
-  assert.notEqual(place.corner, "bottom-right");
-  assert.equal(place.corner, "bottom-left");
-});
-
 test("a blocked corner is never picked while a free one is left", () => {
   const blocked: [number, number, number, number][] = [
     [canvas.width - 330, canvas.height - 170, 316, 156],

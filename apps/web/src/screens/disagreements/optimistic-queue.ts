@@ -30,6 +30,7 @@ const fold = <T>(base: T, writes: readonly OptimisticWrite<T>[]) =>
 export function createOptimisticQueue<T>(
   queryClient: QueryClient,
   key: QueryKey,
+  dependents: readonly QueryKey[] = [],
 ): OptimisticQueue<T> {
   const keyHash = hashKey(key);
   const waiting: Entry<T>[] = [];
@@ -95,7 +96,9 @@ export function createOptimisticQueue<T>(
     publish();
     base = null;
     confirmed = [];
-    void queryClient.invalidateQueries({ queryKey: key });
+    for (const queryKey of [key, ...dependents]) {
+      void queryClient.invalidateQueries({ queryKey });
+    }
   };
 
   const push = (write: OptimisticWrite<T>) =>

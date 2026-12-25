@@ -87,16 +87,6 @@ export const inFilter = (item: Pick<InboxItem, "kind">, filter: ActivityFilter):
   return kinds === null || kinds.includes(item.kind);
 };
 
-export const filteredActivity = <T extends Pick<InboxItem, "kind">>(
-  items: readonly T[],
-  filter: ActivityFilter,
-): T[] => items.filter((item) => inFilter(item, filter));
-
-export const unreadIn = (
-  items: readonly Pick<InboxItem, "kind" | "read">[],
-  filter: ActivityFilter,
-): number => items.filter((item) => inFilter(item, filter) && !item.read).length;
-
 export const newestFirst = <T extends Pick<InboxItem, "created_at">>(items: readonly T[]): T[] =>
   [...items].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
 

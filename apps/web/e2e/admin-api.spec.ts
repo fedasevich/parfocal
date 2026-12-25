@@ -2,8 +2,8 @@ import { expect, test } from "./a11y.ts";
 
 test("an admin creates a token, sees it once and revokes it", async ({ page }) => {
   await page.goto("/admin?section=api");
-  await expect(page.getByText("(mock)")).toHaveCount(0);
   await expect(page.getByRole("row", { name: /Add result sets to P07/ })).toBeVisible();
+  await expect(page.getByText("(mock)")).toHaveCount(0);
 
   await page.getByRole("button", { name: "New token" }).click();
   const dialog = page.getByRole("dialog");

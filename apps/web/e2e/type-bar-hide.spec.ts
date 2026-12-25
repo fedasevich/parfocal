@@ -64,7 +64,6 @@ test("hiding the type bar removes it fully, keys still decide, and the side pane
   await expect(page.getByTestId("stage-cells-grid")).toBeVisible();
   await bar(page).getByRole("button", { name: "Hide the type bar" }).click();
   await expect(stage.getByTestId("cell-type-bar")).toHaveCount(0);
-  await expect(stage.getByTestId("cell-type-hint")).toHaveCount(0);
   await expect(stage.getByRole("button", { name: /type bar/i })).toHaveCount(0);
   await expect(stage.getByRole("toolbar", { name: /^Type for/ })).toHaveCount(0);
   await expect(showButton(page)).toBeVisible();

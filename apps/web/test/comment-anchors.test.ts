@@ -4,7 +4,7 @@ import { anchorArea, anchorRowKey, anchorShapes } from "../src/annotations/ancho
 import { anchorWords } from "../src/annotations/anchor-words.ts";
 import { linkParts } from "../src/annotations/comment-link-parts.ts";
 import { regionTarget, targetOfShapes, targetThread } from "../src/annotations/comment-target.ts";
-import { addShape, createDocument } from "../src/annotations/document.ts";
+import { addGroup, addShape, createDocument, updateShape } from "../src/annotations/document.ts";
 
 const square = (x: number) => new Float32Array([x, 0, x + 100, 0, x + 100, 100, x, 100]);
 
@@ -95,6 +95,10 @@ describe("reaching an anchor", () => {
       height: 100,
     });
     assert.equal(anchorArea({ kind: "layer", layer: "g:99" }, place), null);
+    const grouped = addGroup(doc, "Tumour");
+    const held = updateShape(grouped.document, ids[1], { groupId: grouped.group.id }).document;
+    const layer = { kind: "layer", layer: `g:${grouped.group.id}` } as const;
+    assert.deepEqual(anchorShapes(layer, { ...place, doc: held }), [ids[1]]);
   });
 });
 

@@ -1,12 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import {
-  clearAll,
-  clearConfirmCount,
-  clearPrompt,
-  deleteShapes,
-  needsClearConfirmation,
-} from "../src/annotations/clear.ts";
+import { clearAll, deleteShapes } from "../src/annotations/clear.ts";
 import {
   addGroup,
   addShape,
@@ -97,12 +91,6 @@ describe("clearing", () => {
     assert.equal(cleared.shapes.size, 0);
     assert.equal(cleared.groups.has(held.group.id), false);
     assert.equal(cleared.groups.has(spare.group.id), true);
-  });
-
-  test("confirmation starts above the threshold", () => {
-    assert.equal(needsClearConfirmation(clearConfirmCount), false);
-    assert.equal(needsClearConfirmation(clearConfirmCount + 1), true);
-    assert.match(clearPrompt(5001), /5,001 shapes/);
   });
 });
 

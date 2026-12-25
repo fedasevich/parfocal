@@ -204,8 +204,8 @@ test("Submit opens the opinion dialog and Try again clears the error", async ({ 
   await confirmDialog.getByRole("button", { name: /Try again/ }).click();
   await expect(page.getByTestId("submit-dialog-error")).toHaveCount(0);
   await page.goto(hrefOf(links, "Full viewer · Objects tab"));
-  await expect(panel(page).getByRole("tab", { name: "Opinion" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Submit" })).toBeDisabled();
+  await expect(panel(page).getByRole("tab", { name: "Opinion" })).toHaveCount(0);
 });
 
 test("a submit the server refuses shows as failed, stays on the slide and Try again sends it", async ({

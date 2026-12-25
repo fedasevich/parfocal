@@ -63,7 +63,7 @@ test("after panning and zooming the linked pair the cursor stays level on both p
   state = moveView(state, "left", { x: 0, y: 0, zoom: 0, rotation: 0 });
   state = moveView(state, "right", { x: 50, y: 0, zoom: 0, rotation: 0 });
   state = relinkViews(state, "left");
-  state = moveView(state, "left", { x: 300, y: 200, zoom: 0, rotation: 0 });
+  state = moveView(state, "left", { x: 300, y: 200, zoom: 2, rotation: 0 });
   const point = { x: 320, y: 210 };
   const other = carryPoint(point, state.offsets.left, state.offsets.right);
   assert.ok(state.views.left && state.views.right);

@@ -27,6 +27,8 @@ Nothing waits for you today.
 
 - **Neon database size** (PILOT-091, the 500 errors when signing off). On 2026-12-18 the production database ran out of memory at its fixed 0.25 compute unit and answered 500 for about a minute. The fix caps the API at 32 database connections, which may make page loads wait a little under load. A: keep 0.25 and the cap (recommended, $0). B: let Neon autoscale from 0.25 to 1 compute unit, which stays on the free plan but spends its 100 compute hours a month up to four times faster when busy. Your choice: autoscale from 0.25 to 1 compute unit and still suspend after 5 idle minutes (owner, 2026-12-20, applied the same day).
 
+- **The old review screens** (TEST-065, the tests fail only when the app is wrong). The first guided review, the cells page and the scripted full viewer open only from the prototype index with `scene=` in the address. About 8,000 lines of app code and 193 tests serve only them, and they hid that review times were not recorded ([result](results/2026-12-25-tests-that-fail-by-chance.md)). A: move the tests that have no twin to the live viewer, then delete the old screens (recommended). B: keep them as design scenes and accept that their tests say nothing about the app. Your choice:
+
 ## The review column, what each task waits for
 
 Last checked 2026-12-23, against `python3 scripts/board.py brief` and a walk of the deployed app ([walk of v0.126.2](results/2026-12-23-walk-v0.126.2.md)).

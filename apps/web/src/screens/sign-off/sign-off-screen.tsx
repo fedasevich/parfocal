@@ -176,7 +176,7 @@ function SignOffModal({
   const { t } = useLingui();
 
   const besideTour = useBesideTour();
-  const summaryQuery = useGetSignOffSummary(taskId);
+  const summaryQuery = useGetSignOffSummary(taskId, { query: { staleTime: 0 } });
   const summary = okData(summaryQuery.data);
   const evaluation = okData(useGetTaskEvaluation(taskId).data);
   const adjudicated = useTaskAdjudications(taskId);

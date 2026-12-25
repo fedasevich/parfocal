@@ -1,7 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
-
-const rt14 = "00000000-0000-4000-8007-000000000014";
-const a1 = "00000000-0000-4000-8005-000000000001";
+import { openLiveReview, submitLiveReview } from "./live-review.ts";
 
 const survey = (page: Page) => page.getByRole("region", { name: "Quick survey" });
 
@@ -31,8 +29,7 @@ test("no survey covers the slide list or the viewer while someone works", async 
   await expect(page.getByRole("main").first()).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(survey(page)).toBeHidden();
-  await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=region`);
-  await expect(page.getByText("Do you agree that T5 is tumor?")).toBeVisible();
+  await openLiveReview(page);
   await page.waitForTimeout(1500);
   await expect(survey(page)).toBeHidden();
 });
@@ -40,20 +37,16 @@ test("no survey covers the slide list or the viewer while someone works", async 
 test("submitting a review task offers the survey when surveys are on", async ({ page }) => {
   test.slow();
   await turnSurveysOn(page);
-  await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=done`);
+  await openLiveReview(page);
   await expect(survey(page)).toBeHidden();
-  await page.getByTestId("guided-ready-submit").click();
-  await page.getByTestId("submit-dialog").getByTestId("dialog-submit").click();
-  await expect(page).toHaveURL(/\/submitted\?/);
+  await submitLiveReview(page);
   await expect(survey(page)).toBeVisible({ timeout: 10_000 });
 });
 
 test("submitting a review task offers no survey when surveys are off", async ({ page }) => {
   test.slow();
-  await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=done`);
-  await page.getByTestId("guided-ready-submit").click();
-  await page.getByTestId("submit-dialog").getByTestId("dialog-submit").click();
-  await expect(page).toHaveURL(/\/submitted\?/);
+  await openLiveReview(page);
+  await submitLiveReview(page);
   await page.waitForTimeout(2000);
   await expect(survey(page)).toBeHidden();
 });

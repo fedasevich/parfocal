@@ -1,6 +1,5 @@
 import type { AiOutline } from "@parfocal/api-client";
-import { keyRegistry } from "../keys/catalogue.ts";
-import type { Binding, Fired } from "../keys/registry.ts";
+import type { Fired } from "../keys/registry.ts";
 import type { CheckState } from "./check-state.ts";
 
 export const guideAction = "gguide";
@@ -9,10 +8,6 @@ export const deleteAction = "gdelete";
 export const classAction = "gclass";
 
 export const guidedActions = [nextAction, deleteAction, classAction];
-
-export function guidedBindings(): Binding[] {
-  return keyRegistry.bindings({ scopes: ["annotate"], only: [guideAction, ...guidedActions] });
-}
 
 export const guides = (fired: Fired) => fired.phase === "press" && fired.action === guideAction;
 

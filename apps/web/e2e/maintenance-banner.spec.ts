@@ -25,5 +25,6 @@ test("maintenance shows a banner on every shell page until it ends", async ({ pa
   await expect(banner).toBeVisible();
   expect(await switchMaintenance(page, "DELETE")).toBe(200);
   await page.reload();
+  await expect(page.getByRole("heading", { name: "My work", exact: true })).toBeVisible();
   await expect(page.getByTestId("maintenance-banner")).toHaveCount(0);
 });

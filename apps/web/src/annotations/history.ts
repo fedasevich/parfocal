@@ -18,13 +18,6 @@ export interface History {
   readonly nextId: EntryId;
 }
 
-export type Transient = {
-  readonly draft: number;
-  readonly prompts: number;
-};
-
-export type UndoTarget = "draft" | "prompt" | "edit" | "none";
-
 export type Applied = {
   readonly history: History;
   readonly document: AnnotationDocument;
@@ -43,12 +36,6 @@ export function canUndo(history: History): boolean {
 
 export function canRedo(history: History): boolean {
   return history.cursor < history.entries.length;
-}
-
-export function undoTarget(history: History, transient: Transient): UndoTarget {
-  if (transient.draft > 0) return "draft";
-  if (transient.prompts > 0) return "prompt";
-  return canUndo(history) ? "edit" : "none";
 }
 
 export function record(

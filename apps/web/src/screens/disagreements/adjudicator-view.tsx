@@ -56,7 +56,7 @@ import {
   sentNoteLine,
 } from "./adjudicator-card.ts";
 import { DisagreementStage } from "./disagreement-stage.tsx";
-import { NotSavedBanner, useOptimisticQueue } from "./optimistic-saves.tsx";
+import { NotSavedBanner, signOffReadsOf, useOptimisticQueue } from "./optimistic-saves.tsx";
 import { useOutlineDrawing } from "./outline-drawing.ts";
 import { OutlineSettle } from "./outline-settle.tsx";
 import { adjudicationCleared, adjudicationDecided, adjudicationSettled } from "./queue-patches.ts";
@@ -108,6 +108,7 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
   const toast = useScreenToast();
   const { queue: saves, status: saveStatus } = useOptimisticQueue<MyAdjudicationTask>(
     getGetMyAdjudicationQueryKey(taskId),
+    signOffReadsOf(taskId),
   );
   const settleSave = (target: AdjudicationObject, data: AdjudicatorOutlineDraft) => {
     const at = new Date().toISOString();

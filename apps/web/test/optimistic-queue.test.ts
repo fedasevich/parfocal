@@ -72,6 +72,22 @@ describe("the optimistic queue", () => {
     assert.deepEqual(queue.status(), { waiting: 0, failed: 0 });
   });
 
+  test("a saved write makes the reads that count it stale", async () => {
+    const client = new QueryClient();
+    const summary = ["/api/review-tasks/t/sign-off-summary"] as const;
+    client.setQueryData(key, { status: 200, data: { marks: [] } });
+    client.setQueryData(summary, { status: 200, data: { open: 1 } });
+    const queue = createOptimisticQueue<Data>(client, key, [summary]);
+    const saved = queue.push({
+      patch: (data) => data,
+      send: () => Promise.resolve({ status: 200 }),
+    });
+    assert.equal(client.getQueryState(summary)?.isInvalidated, false);
+    assert.equal(await saved, true);
+    await settle();
+    assert.equal(client.getQueryState(summary)?.isInvalidated, true);
+  });
+
   test("treats a problem answer as a refusal and discard forgets it", async () => {
     const { client, queue, calls, write } = setup();
     const pushed = queue.push(write("a"));

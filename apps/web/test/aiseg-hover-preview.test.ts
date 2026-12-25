@@ -166,22 +166,32 @@ describe("hover preview", () => {
     assert.equal(session.snapshot().live?.prompts.points.length, 1);
   });
 
-  it("clearing and pressing both take the outline away and drop an answer still pending", async () => {
-    const gate = gated();
-    const { session, hovers } = open(gate.sam);
-    await session.prewarm({ x: 1000, y: 1000 });
-    const pending = session.hover({ x: 1000, y: 1000 });
-    await Promise.resolve();
-    session.clearHover();
-    gate.release();
-    await pending;
-    assert.equal(lastHover(hovers), null);
-    assert.equal(
-      hovers.filter((ring) => ring !== null).length,
-      0,
-      "a cleared request must not show its late answer",
-    );
-  });
+  for (const leave of ["clearing", "pressing"] as const)
+    it(`${leave} drops an answer that is still pending`, async () => {
+      const gate = gated();
+      const { session, hovers } = open(gate.sam);
+      await session.prewarm({ x: 1000, y: 1000 });
+      const pending = session.hover({ x: 1000, y: 1000 });
+      await Promise.resolve();
+      const left =
+        leave === "clearing"
+          ? session.clearHover()
+          : session.press({
+              kind: "point",
+              at: { x: 1000, y: 1000 },
+              positive: true,
+              extend: false,
+            });
+      gate.release();
+      await pending;
+      await left;
+      assert.equal(lastHover(hovers), null);
+      assert.equal(
+        hovers.filter((ring) => ring !== null).length,
+        0,
+        "a dropped request must not show its late answer",
+      );
+    });
 
   it("stops after close", async () => {
     const sam = createFakeSam();

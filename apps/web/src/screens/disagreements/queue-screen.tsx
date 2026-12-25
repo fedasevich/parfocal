@@ -58,7 +58,7 @@ import { aiClaimOf, answersOf } from "../review/decision-style.ts";
 import { fromMentionTokens } from "../review/mention-picking.ts";
 import { ViewerLink } from "../viewer-links.tsx";
 import { DisagreementStage } from "./disagreement-stage.tsx";
-import { NotSavedBanner, useOptimisticQueue } from "./optimistic-saves.tsx";
+import { NotSavedBanner, signOffReadsOf, useOptimisticQueue } from "./optimistic-saves.tsx";
 import { useOutlineDrawing } from "./outline-drawing.ts";
 import { OutlineSettle } from "./outline-settle.tsx";
 import { queuedCleared, queuedSent, queuedSettled, queuedUpdate } from "./queue-patches.ts";
@@ -128,6 +128,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
   const [nudging, setNudging] = useState<{ userId: string; message: string } | null>(null);
   const { queue: saves, status: saveStatus } = useOptimisticQueue<DisagreementQueue>(
     getGetDisagreementQueueQueryKey(taskId),
+    signOffReadsOf(taskId),
   );
   const nudge = useNudgeReviewer();
   const by = me?.user_id ?? "";
