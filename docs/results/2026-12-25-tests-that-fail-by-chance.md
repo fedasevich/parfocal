@@ -87,6 +87,24 @@ Three lines that looked for names that no longer exist (`inspector-popout` twice
 
 Made real: 16 checks said that something is absent right after a page load, when nothing is on the page yet. Two were proved by breaking the app. With a maintenance banner that never leaves, and with a measurement shown in every thread, the old tests stayed green and the new ones fail. The guard refuses this pattern now, and its list of old cases is empty.
 
+### Suspicions from a second reader
+
+Gemini read the unit tests in batches and listed tests that may prove nothing. I went through its first three batches (`about-task.test.ts` to `dataset-filters.test.ts`) and proved each change. The later batches are not done.
+
+Code that only its own tests used is gone together with the tests: import and export of annotation files, grouping rules, promotion, provenance and ingest counts, and the functions `undoTarget`, `clearPrompt`, `needsClearConfirmation`, `filteredActivity`, `unreadIn` and `assignSlides`. The proof is that no file the app loads imports them, and the type check passes without them. `layerRows` and `classKeyBindings` are also used by tests only. They stay, because other tests check live code through them.
+
+| Test | What changed | Proof |
+|---|---|---|
+| Smart select, a right click inside the live outline still cuts it | Removed | With every right click made a positive point it stayed green, and "a right click or alt+click is a negative point that cuts the object" turned red |
+| Proposals, four tests repeated for ten tools | Each runs once, 36 repeats removed | `proposals.ts` reads neither the tool nor the source, so the ten runs were the same |
+| Hover preview, clearing and pressing | It never pressed. Now it does both | Red when a press keeps the pending outline |
+| Layers, source tells hand-drawn shapes from model ones | It had no model shape. Now it has one | Red when every shape counts as drawn by hand |
+| Best view, waits past the old six seconds | It waited 20 ms. Now it waits 6.5 s on a test clock | With a limit of 6 seconds the old test stayed green and the new one fails |
+| Best view, a bounded wait of two minutes | It read a constant. Now it runs the wait | Red with a limit of 15 minutes |
+| Live batch, stops after dispose | Now a change arrives after dispose | Red when the listeners stay |
+| Comments, a layer finds its members | It asked only for a missing layer | Red without the layer branch |
+| Linked cursor, after panning and zooming | It never zoomed | Red when the zoom of one pane is read wrong |
+
 ## A screen that only tests open
 
 The addresses `/tasks/.../guided`, `/cells` and `/submitted` with `scene=`, and the scripted full viewer, still draw the first version of the review screens. People get the live viewer instead. 193 tests in 63 files, 3,733 lines, open these old screens (counted by a script that reads the addresses, so a few can be missing). With every decision in the live viewer switched off, all 42 tests of `guided-review.spec.ts` stayed green.
