@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { InlineError } from "@parfocal/ui/components/banner";
 import { PageTitle } from "@parfocal/ui/components/page-header";
 import { SkeletonPanel } from "@parfocal/ui/components/skeleton";
 import type { ReactNode } from "react";
+import { failedToLoad, LoadFailed } from "./load-failed.tsx";
 
 type PlaceholderProps = {
   title: string;
@@ -30,22 +30,23 @@ export function Placeholder({ title, builtBy, route, children }: PlaceholderProp
 
 type QueryStateProps = {
   label: string;
-  isPending: boolean;
-  error: unknown;
+  query: Parameters<typeof failedToLoad>[0];
   children: ReactNode;
 };
 
-export function QueryState({ label, isPending, error, children }: QueryStateProps) {
+export function QueryState({ label, query, children }: QueryStateProps) {
   const { t } = useLingui();
 
-  if (isPending) return <SkeletonPanel label={t`Loading ${label}`} sections={4} />;
-  if (error) {
+  if (failedToLoad(query)) {
     return (
-      <InlineError>
-        <Trans>Could not load {label}.</Trans>
-      </InlineError>
+      <LoadFailed
+        className="m-3"
+        title={<Trans>Could not load {label}.</Trans>}
+        queries={[query]}
+      />
     );
   }
+  if (query.isPending) return <SkeletonPanel label={t`Loading ${label}`} sections={4} />;
   return <section aria-label={label}>{children}</section>;
 }
 

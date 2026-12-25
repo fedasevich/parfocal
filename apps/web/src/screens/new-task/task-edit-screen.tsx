@@ -60,10 +60,11 @@ const sectionClass = "grid scroll-mt-4 gap-(--density-flow-page-gap)";
 
 export function TaskEditScreen({ taskId }: { taskId: string }) {
   const { t } = useLingui();
-  const detail = okData(useGetReviewTask(taskId).data);
+  const detailQuery = useGetReviewTask(taskId);
+  const detail = okData(detailQuery.data);
   if (!detail) {
     return (
-      <FlowQueryState label={t`the task`} pending>
+      <FlowQueryState label={t`the task`} pending queries={[detailQuery]}>
         <SkeletonZone fields={2} />
       </FlowQueryState>
     );
@@ -73,11 +74,11 @@ export function TaskEditScreen({ taskId }: { taskId: string }) {
 
 function TaskEditLoaded({ task }: { task: ReviewTaskDetail }) {
   const { t } = useLingui();
-  const { data, pending } = useTaskData(task.project_id);
+  const { data, pending, queries } = useTaskData(task.project_id);
   const [round, setRound] = useState(0);
   if (!data) {
     return (
-      <FlowQueryState label={t`the task`} pending={pending}>
+      <FlowQueryState label={t`the task`} pending={pending} queries={queries}>
         <SkeletonZone fields={2} />
         <SkeletonZone fields={3} />
       </FlowQueryState>

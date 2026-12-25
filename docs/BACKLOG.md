@@ -5616,6 +5616,15 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Serve the built files without the Worker (ADR 0457, Cloudflare serves the built files without the Worker), then measure what is left: the API calls of a page and the tiles of a slide. Say in the cost report how many requests a day are used, and warn before 80%.
   Done when a visit to the home page and a slide on the live app shows the built files without a Worker run and with every header, a missing built file answers 404, and the daily use can be read with one command.
   Depends on nothing. Size: S.
+- [ ] PILOT-121 · A shape is stored once, also when the answer to its first save is lost
+  Found 2026-12-25 by reading, in the viewer code reread (PILOT-115, finding 210), and not yet run: when the server stores a new shape and its answer never arrives, the app sends the shape again and the server stores a second copy on top of the first.
+  The app gives each new shape its own ID when it is drawn and sends it with the save. The server answers a repeated ID with the shape it already has, in all three routes that create shapes. The fake API does the same.
+  Done when a test loses the answer to a create in each route and finds one shape afterwards, in the app and against the real API, another person cannot take or read a shape through its ID, and a save without an ID still works for an older open tab.
+  Depends on nothing. Size: S.
+- [ ] PILOT-122 · A note being written survives a narrower window
+  Found 2026-12-25 by reading (PILOT-115, reread the viewer's code), and not yet run: when the window gets narrower than 768 px, the viewer changes to its narrow page and a note that is being written may be lost.
+  Done when a browser test writes a note, makes the window narrow and wide again, and finds the text, or shows that it was never lost.
+  Depends on nothing. Size: S.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.

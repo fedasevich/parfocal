@@ -13,6 +13,7 @@ import {
   useListTenantMembers,
 } from "@parfocal/api-client";
 import { avatarColour } from "@parfocal/ui/lib/avatar-colours";
+import type { failedToLoad } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { toReviewStyle } from "../review/decision-style.ts";
 import {
@@ -99,6 +100,7 @@ export function useTaskData(projectId: string): {
   data: TaskData | undefined;
   pending: boolean;
   failed: boolean;
+  queries: Parameters<typeof failedToLoad>[0][];
 } {
   const queries = {
     project: useGetProject(projectId),
@@ -116,6 +118,7 @@ export function useTaskData(projectId: string): {
   const all = Object.values(queries);
   const pending = all.some((query) => query.isPending) || layers.isPending;
   const failed = all.some((query) => query.isError);
+  const needed = [...all, layers];
   const project = okData(queries.project.data);
   const defaults = okData(queries.defaults.data);
   const projectSlides = okData(queries.slides.data);
@@ -137,7 +140,7 @@ export function useTaskData(projectId: string): {
     !workload ||
     !scopeOptions
   ) {
-    return { data: undefined, pending, failed };
+    return { data: undefined, pending, failed, queries: needed };
   }
   const grouped = groupResultSets(resultSets);
   const groupedSetId = (id: string) => grouped.groupOf.get(id) ?? id;
@@ -249,5 +252,5 @@ export function useTaskData(projectId: string): {
       reminders: reminderOf(defaults.reminder_days),
     },
   };
-  return { data, pending, failed };
+  return { data, pending, failed, queries: needed };
 }

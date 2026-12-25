@@ -542,6 +542,7 @@ function OpenedSlide({
           ...labRouteOptions(),
         },
         deckWebGpu: { onError: alternateError, onTileError: () => {} },
+        customWebGpu: { onError: alternateError, onTileError: () => {} },
         input: {
           wheelMode: engineWheelMode(readNavigation().wheel),
           doubleClick: () => doubleClick.current,

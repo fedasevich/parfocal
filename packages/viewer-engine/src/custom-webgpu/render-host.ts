@@ -114,7 +114,9 @@ export function createRenderHost(scope: RenderScope): RenderHost {
       current.canvas.width = Math.max(1, request.width);
       current.canvas.height = Math.max(1, request.height);
     }
-    if (request.type === "atlas") current.renderer.setAtlas(request.tileSize, request.layers);
+    if (request.type === "atlas") {
+      current.renderer.setAtlas(request.tileSize, request.layers, request.keep);
+    }
     if (request.type === "tile") {
       current.renderer.uploadTile(request.layer, request.width, request.height, request.rgba);
     }

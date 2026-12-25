@@ -120,7 +120,7 @@ export function TaskTimingPanel() {
   const longestArea = Math.max(0.1, ...areas.map((entry) => entry.minutes));
   return (
     <section className="grid max-w-5xl gap-4" data-testid="kpi-dashboard">
-      <QueryState label={t`task timing`} isPending={timing.isPending} error={timing.error}>
+      <QueryState label={t`task timing`} query={timing}>
         <div className="grid gap-4">
           <TimingPanel
             title={<Trans>How long the work takes</Trans>}

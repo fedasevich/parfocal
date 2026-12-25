@@ -34,6 +34,7 @@ export interface RouteSwitchHarness {
   routes(): readonly RendererRouteId[];
   open(slide: RouteSwitchSlide): Promise<RouteSwitchReport>;
   switchTo(route: RendererRouteId): Promise<RouteSwitchReport>;
+  look(camera: Camera): void;
   dispose(): number;
 }
 
@@ -122,6 +123,9 @@ window.routeSwitchHarness = {
     shown = route;
     await engine.whenIdle(AbortSignal.timeout(idleTimeoutMs));
     return report(started);
+  },
+  look(camera) {
+    engine?.setCamera(camera);
   },
   dispose() {
     engine?.dispose();

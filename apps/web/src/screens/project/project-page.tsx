@@ -41,6 +41,7 @@ import {
 } from "../../viewer/start-task-with-slide.tsx";
 import { ownsOpenProject } from "../../viewer/viewer-access.ts";
 import { markTried } from "../home/getting-started.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { NewFolderDialog } from "./drawers.tsx";
 import { usePeople } from "./people.ts";
@@ -125,6 +126,14 @@ export function ProjectPage({
 
   if (project === undefined && isNotFound(projectQuery.error)) {
     return <ProjectNoAccess projectId={projectId} />;
+  }
+
+  if (failedToLoad(projectQuery)) {
+    return (
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col p-8">
+        <LoadFailed title={<Trans>The project could not load</Trans>} queries={[projectQuery]} />
+      </main>
+    );
   }
 
   if (project === undefined) {
@@ -355,7 +364,7 @@ export function ProjectPage({
             </TabsTrigger>
             <TabsTrigger value="tasks">
               <Trans>Review tasks</Trans>
-              <TabCount>{tasks.length}</TabCount>
+              {failedToLoad(tasksQuery) ? null : <TabCount>{tasks.length}</TabCount>}
             </TabsTrigger>
             <TabsTrigger value="settings">
               <Trans>Settings</Trans>
@@ -370,6 +379,8 @@ export function ProjectPage({
         >
           {view.tab === "slides" ? (
             <SlidesTab project={project} open={view.open} folder={view.folder} toast={toast.show} />
+          ) : view.tab === "tasks" && failedToLoad(tasksQuery) ? (
+            <LoadFailed title={<Trans>Review tasks could not load</Trans>} queries={[tasksQuery]} />
           ) : view.tab === "tasks" ? (
             <TasksTab
               project={project}

@@ -183,7 +183,7 @@ export function ConsoleParticipants() {
 
   return (
     <>
-      <QueryState label={t`participants`} isPending={listing.isPending} error={listing.error}>
+      <QueryState label={t`participants`} query={listing}>
         {rows.length === 0 ? (
           <p className="px-5 py-6 text-body-sm text-fg-dim" data-testid="study-participants-empty">
             <Trans>

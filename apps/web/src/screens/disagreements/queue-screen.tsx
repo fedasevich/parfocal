@@ -48,6 +48,7 @@ import { polygonToGeoJson } from "../../annotations/geojson.ts";
 import { destinations } from "../../shell/destinations.ts";
 import { useRouterLink } from "../../shell/router-link.tsx";
 import { useScoreHidden } from "../../viewer/use-score-hidden.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { personProp, usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useScreenToast } from "../project/screen-toast.tsx";
@@ -93,9 +94,11 @@ export function QueueScreen({ taskId }: { taskId: string }) {
   const { t } = useLingui();
   const scoreHidden = useScoreHidden();
 
-  const queue = okData(useGetDisagreementQueue(taskId).data);
+  const queueQuery = useGetDisagreementQueue(taskId);
+  const taskQuery = useGetReviewTask(taskId);
+  const queue = okData(queueQuery.data);
   const summary = okData(useGetSignOffSummary(taskId).data);
-  const task = okData(useGetReviewTask(taskId).data);
+  const task = okData(taskQuery.data);
   const project = okData(
     useGetProject(task?.project_id ?? "", { query: { enabled: Boolean(task) } }).data,
   );
@@ -288,6 +291,16 @@ export function QueueScreen({ taskId }: { taskId: string }) {
     );
   };
 
+  if ([queueQuery, taskQuery].some(failedToLoad)) {
+    return (
+      <main className="p-8">
+        <LoadFailed
+          title={<Trans>The disagreements could not load</Trans>}
+          queries={[queueQuery, taskQuery]}
+        />
+      </main>
+    );
+  }
   return (
     <main className="flex min-h-0 flex-1 flex-col gap-(--density-flow-gap) overflow-auto px-7 pt-5 pb-5">
       <NotSavedBanner failed={saveStatus.failed} onRetry={saves.retry} onDismiss={saves.discard} />

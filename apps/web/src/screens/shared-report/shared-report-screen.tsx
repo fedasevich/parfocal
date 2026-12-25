@@ -25,6 +25,7 @@ import {
   reasonRows,
   withInterval,
 } from "../evaluation/numbers.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 
 const longDay = (iso: string) =>
@@ -247,6 +248,14 @@ export function SharedReportScreen({ token }: { token: string }) {
   const query = useGetSharedReport(token, { query: { retry: false, refetchOnWindowFocus: false } });
   const shared = okData(query.data);
   if (shared) return <Report shared={shared} />;
+  const refused = query.error instanceof ApiError && refusals[query.error.status] !== undefined;
+  if (!refused && failedToLoad(query)) {
+    return (
+      <Shell>
+        <LoadFailed title={t(unknownRefusal.title)} queries={[query]} />
+      </Shell>
+    );
+  }
   if (!query.error) {
     return (
       <Shell>

@@ -14,6 +14,7 @@ import { Input } from "@parfocal/ui/components/input";
 import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { useState } from "react";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 
 const day = (iso: string) =>
@@ -118,7 +119,9 @@ export function ShareLinks({
         </InlineError>
       ) : null}
       <SmallModalZone title={t`Links to this report`}>
-        {links.length === 0 ? (
+        {failedToLoad(listed) ? (
+          <LoadFailed title={<Trans>The links could not load</Trans>} queries={[listed]} />
+        ) : links.length === 0 ? (
           <span className="text-body-sm text-fg-dim">
             <Trans>No links yet.</Trans>
           </span>

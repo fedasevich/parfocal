@@ -44,7 +44,7 @@ const timestampBytes = 16;
 const nanosecondsPerMs = 1e6;
 
 export interface Renderer {
-  readonly setAtlas: (tileSize: number, layers: number) => void;
+  readonly setAtlas: (tileSize: number, layers: number, keep: boolean) => void;
   readonly uploadTile: (layer: number, width: number, height: number, rgba: ArrayBuffer) => void;
   readonly setOverlay: (id: string, data: ArrayBuffer, counts: SetCounts) => boolean;
   readonly setRaster: (
@@ -444,13 +444,27 @@ export function createRenderer(
       ],
     });
 
-  const setAtlas = (tileSize: number, layers: number) => {
-    atlas?.texture.destroy();
+  const setAtlas: Renderer["setAtlas"] = (tileSize, layers, keep) => {
+    const previous = atlas?.texture;
     const texture = device.createTexture({
       size: { width: tileSize, height: tileSize, depthOrArrayLayers: layers },
       format: "rgba8unorm",
-      usage: textureUsage.textureBinding | textureUsage.copyDst,
+      usage: textureUsage.textureBinding | textureUsage.copyDst | textureUsage.copySrc,
     });
+    if (previous && keep) {
+      const encoder = device.createCommandEncoder();
+      encoder.copyTextureToTexture(
+        { texture: previous },
+        { texture },
+        {
+          width: tileSize,
+          height: tileSize,
+          depthOrArrayLayers: Math.min(layers, previous.depthOrArrayLayers),
+        },
+      );
+      device.queue.submit([encoder.finish()]);
+    }
+    previous?.destroy();
     const view = texture.createView({ dimension: "2d-array" });
     atlas = {
       texture,

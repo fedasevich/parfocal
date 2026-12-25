@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+  ApiError,
   type LabModelConnection,
   type LabModelTest,
   type Problem,
@@ -43,6 +44,7 @@ import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useFlowOwner, useKeptFlow } from "../../session/kept-flow.ts";
 import { useRouterLink } from "../../shell/router-link.tsx";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import type { ConnectModelScene } from "../onboarding/scenes.ts";
 import { projectColour } from "../palette.ts";
 import { okData } from "../placeholder.tsx";
@@ -336,6 +338,13 @@ function ConnectModelBody({
     { label: "AI models", href: adminHref("models") },
     { label: t`Connect a model` },
   ];
+  if (failedToLoad(query) && !(query.error instanceof ApiError && query.error.status === 404)) {
+    return (
+      <main className="p-8">
+        <LoadFailed title={<Trans>The model connection could not load</Trans>} queries={[query]} />
+      </main>
+    );
+  }
   if (data === undefined) {
     return (
       <FlowPage

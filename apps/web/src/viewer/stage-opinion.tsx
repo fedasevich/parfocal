@@ -21,13 +21,14 @@ import {
 } from "@parfocal/ui/components/slide-done-card";
 import { Zone } from "@parfocal/ui/components/zone";
 import { useQueryClient } from "@tanstack/react-query";
-import { type KeyboardEvent, useId, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import type { Count } from "../screens/review/decision-style.ts";
 import { opinionQuestions } from "../screens/review/guided-blockers.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { useOpenThreadsWarning } from "../screens/review/threads-tab.tsx";
 import { decisionQueueFor } from "../screens/review/use-decision-queue.ts";
 import { opinionQueueFor, useOpinionDraft } from "../screens/review/use-opinion-draft.ts";
+import { showUndoToast } from "../shell/undo-toasts.tsx";
 
 export type PendingDecisions = ReadonlyMap<string, Count>;
 
@@ -60,11 +61,19 @@ export function useSlideSubmit(
   slideId: string,
   hasQuestions: boolean | undefined,
 ): SlideSubmit {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const submitReview = useSubmitSlideReview();
+  const shownSlide = useRef<string | null>(slideId);
+  useEffect(() => {
+    shownSlide.current = slideId;
+    return () => {
+      shownSlide.current = null;
+    };
+  }, [slideId]);
   const [dialogSlide, setDialogSlide] = useState<string | null>(null);
   const [submittedSlide, setSubmittedSlide] = useState<string | null>(null);
-  const [sending, setSending] = useState(false);
+  const [sendingSlides, setSendingSlides] = useState<ReadonlySet<string>>(new Set());
   const [failedSlide, setFailedSlide] = useState<string | null>(null);
   if (submittedSlide !== null && submittedSlide !== slideId) setSubmittedSlide(null);
   if (dialogSlide !== null && dialogSlide !== slideId) setDialogSlide(null);
@@ -72,24 +81,33 @@ export function useSlideSubmit(
   const submitted = submittedSlide === slideId;
   const dialogOpen = dialogSlide === slideId;
   const failed = failedSlide === slideId;
+  const sending = sendingSlides.has(slideId);
+  const notSent = () => {
+    if (shownSlide.current === slideId) setFailedSlide(slideId);
+    else
+      showUndoToast({
+        message: t`The slide you left was not submitted. Nothing was lost. Open it and submit it again.`,
+      });
+  };
   const runSubmit = async () => {
     if (taskId === null || sending || submitted) return;
-    setSending(true);
+    setSendingSlides((now) => new Set(now).add(slideId));
     setFailedSlide(null);
     try {
       const decisionsSaved = await decisionQueueFor(queryClient, taskId, slideId).whenDrained();
       const opinionSaved = await opinionQueueFor(queryClient, taskId, slideId).flush();
       if (!decisionsSaved || !opinionSaved) {
-        setFailedSlide(slideId);
+        notSent();
         return;
       }
       await submitReview.mutateAsync({ taskId, slideId });
+      if (shownSlide.current !== slideId) return;
       setSubmittedSlide(slideId);
       setDialogSlide(null);
     } catch {
-      setFailedSlide(slideId);
+      notSent();
     } finally {
-      setSending(false);
+      setSendingSlides((now) => new Set([...now].filter((id) => id !== slideId)));
     }
   };
   const request = () => {

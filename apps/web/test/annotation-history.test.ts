@@ -12,10 +12,12 @@ import {
   promoteRunPiece,
   removeShape,
   updateGroup,
+  updateShape,
 } from "../src/annotations/document.ts";
 import {
   canRedo,
   canUndo,
+  carryServerChanges,
   createHistory,
   fold,
   type History,
@@ -233,5 +235,54 @@ describe("round trip property", () => {
       }
       assert.equal(redo(cursor), null);
     }
+  });
+});
+
+describe("undo after a colleague's change", () => {
+  const drawn = () => {
+    const theirs = addShape(createDocument(), { kind: "polygon", points: square(50, 0) });
+    const mine = add(createHistory(), theirs.document);
+    const moved = moveShape(mine.doc, 2, 10, 0).document;
+    return {
+      theirs: theirs.document,
+      doc: moved,
+      history: record(mine.history, mine.doc, moved, "Move").history,
+    };
+  };
+
+  test("my steps stay and undoing them keeps the colleague's new shape", () => {
+    const { doc, history } = drawn();
+    const live = addShape(doc, { kind: "polygon", points: square(90, 0) });
+    const kept = carryServerChanges(history, doc, live.document);
+    const back = undo(kept);
+    assert.equal(back?.label, "Move");
+    assert.equal(back?.document.shapes.get(2)?.points[0], 2);
+    assert.equal(back?.document.shapes.get(3), live.shape);
+    const first = undo(back?.history ?? kept);
+    assert.deepEqual([...(first?.document.shapes.keys() ?? [])], [1, 3]);
+    assert.equal(
+      addShape(first?.document ?? doc, { kind: "polygon", points: square(0, 0) }).shape.id,
+      4,
+    );
+    assert.equal(redo(first?.history ?? kept)?.document.shapes.size, 3);
+  });
+
+  test("a shape the colleague changed or deleted is not brought back by my undo", () => {
+    const { doc, history } = drawn();
+    const changed = updateShape(doc, 1, {
+      geometry: { points: square(70, 0), ringStarts: Uint32Array.of(0, 4) },
+    });
+    const edited = carryServerChanges(history, doc, changed.document);
+    assert.equal(undo(edited)?.document.shapes.get(1), changed.shape);
+
+    const gone = carryServerChanges(history, doc, removeShape(doc, 1));
+    assert.equal(undo(gone)?.document.shapes.has(1), false);
+  });
+
+  test("a step that has nothing left to undo is dropped", () => {
+    const { doc, history } = drawn();
+    const kept = carryServerChanges(history, doc, removeShape(doc, 2));
+    assert.equal(kept.entries.length, 0);
+    assert.equal(canUndo(kept), false);
   });
 });

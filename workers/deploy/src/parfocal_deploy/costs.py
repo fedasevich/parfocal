@@ -293,15 +293,13 @@ def latest_bucket_sizes(groups: Iterable[Mapping[str, Mapping[str, object]]]) ->
     return {bucket: size for bucket, (_, size) in latest.items()}
 
 
-def read_r2_live(environ: Mapping[str, str], now: datetime) -> dict[str, int]:
-    variables = {
-        "account": environ["R2_ACCOUNT_ID"],
-        "start": (now - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "end": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-    }
+def ask_analytics(
+    environ: Mapping[str, str], query: str, variables: Mapping[str, str]
+) -> Mapping[str, list[Mapping[str, Mapping[str, object]]]]:
+    asked = {"account": environ["R2_ACCOUNT_ID"], **variables}
     request = urllib.request.Request(
         GRAPHQL_URL,
-        data=json.dumps({"query": R2_QUERY, "variables": variables}).encode(),
+        data=json.dumps({"query": query, "variables": asked}).encode(),
         headers={
             "Authorization": f"Bearer {environ['CLOUDFLARE_API_TOKEN']}",
             "Content-Type": "application/json",
@@ -313,7 +311,19 @@ def read_r2_live(environ: Mapping[str, str], now: datetime) -> dict[str, int]:
     if body.get("errors"):
         raise RuntimeError(f"Cloudflare analytics refused the query: {body['errors']}")
     accounts = body["data"]["viewer"]["accounts"]
-    return latest_bucket_sizes(accounts[0]["r2StorageAdaptiveGroups"] if accounts else [])
+    return accounts[0] if accounts else {}
+
+
+def read_r2_live(environ: Mapping[str, str], now: datetime) -> dict[str, int]:
+    account = ask_analytics(
+        environ,
+        R2_QUERY,
+        {
+            "start": (now - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "end": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        },
+    )
+    return latest_bucket_sizes(account.get("r2StorageAdaptiveGroups", []))
 
 
 def main(argv: list[str] | None = None) -> int:

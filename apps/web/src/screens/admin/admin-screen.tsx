@@ -27,6 +27,7 @@ import { type AuditFilter, defaultAuditFilter } from "./audit-model.ts";
 import { ConnectModelScreen } from "./connect-model.tsx";
 import { OverviewSection } from "./overview.tsx";
 import { PeopleSection } from "./people.tsx";
+import { sectionGates } from "./section-gate.tsx";
 import { ModelsSection, ProjectsSection, SecuritySection } from "./sections.tsx";
 import { StorageSection } from "./storage.tsx";
 import { TemplateEditor } from "./template-editor.tsx";
@@ -192,6 +193,7 @@ export function AdminScreen({ section, scene, modal, request, change }: Props) {
     security: <SecuritySection notify={notify} />,
     settings: <WorkspaceSettingsSection notify={notify} workspaceName={workspaceName} />,
   };
+  const SectionGate = sectionGates[section];
   return (
     <AdminShell section={section}>
       <main className="flex min-h-full flex-col gap-(--space-zone) bg-surf-panel px-(--pad-modal) pb-(--pad-modal)">
@@ -204,7 +206,7 @@ export function AdminScreen({ section, scene, modal, request, change }: Props) {
           </div>
           {actions[section] ? <div className="flex flex-none gap-2">{actions[section]}</div> : null}
         </header>
-        {body[section]}
+        <SectionGate filter={auditFilter}>{body[section]}</SectionGate>
       </main>
       {notice}
     </AdminShell>

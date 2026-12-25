@@ -24,6 +24,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 import { useOpenJobsTray } from "../../shell/jobs-tray.tsx";
 import { slideHref as slideAddress } from "../../shell/slide-link.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { useLocalToast } from "../local-toast.tsx";
 import { okData } from "../placeholder.tsx";
 import { ProjectPage } from "../project/project-page.tsx";
@@ -61,8 +62,18 @@ const behindFormats: UploadScene[] = ["drop", "tray", "viewer", "api"];
 export function UploadPage(props: UploadPageProps) {
   const { t } = useLingui();
 
-  const project = okData(useGetProject(props.projectId).data);
-  const batch = okData(useGetUploadBatch(props.projectId).data);
+  const projectQuery = useGetProject(props.projectId);
+  const batchQuery = useGetUploadBatch(props.projectId);
+  const project = okData(projectQuery.data);
+  const batch = okData(batchQuery.data);
+  const needed = [projectQuery, batchQuery];
+  if (needed.some(failedToLoad)) {
+    return (
+      <main className="p-8">
+        <LoadFailed title={<Trans>The upload could not load</Trans>} queries={needed} />
+      </main>
+    );
+  }
   if (project === undefined || batch === undefined) {
     return (
       <main className="flex min-h-0 flex-1 flex-col">

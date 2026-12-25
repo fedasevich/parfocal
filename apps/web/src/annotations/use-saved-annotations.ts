@@ -29,6 +29,7 @@ import type { SavedCodes } from "./drawn-object-ids.ts";
 import {
   canRedo,
   canUndo,
+  carryServerChanges,
   createHistory,
   type EntryId,
   fold,
@@ -633,10 +634,11 @@ export function useSavedAnnotations(
 
   const takeServer = useCallback(
     (changes: readonly LiveChange[]) => {
-      const next = applyLiveChanges(current.current, remotes.current, changes);
-      if (next === current.current) return;
+      const before = current.current;
+      const next = applyLiveChanges(before, remotes.current, changes);
+      if (next === before) return;
+      setHistory(carryServerChanges(log.current, before, next));
       setDocument(next);
-      setHistory(createHistory());
     },
     [setDocument, setHistory],
   );

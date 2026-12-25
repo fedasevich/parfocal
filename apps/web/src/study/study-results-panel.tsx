@@ -308,7 +308,7 @@ export function StudyResultsPanel() {
           <Trans>Export CSV</Trans>
         </Button>
       </header>
-      <QueryState label={t`uploaded sessions`} isPending={listing.isPending} error={listing.error}>
+      <QueryState label={t`uploaded sessions`} query={listing}>
         <h3 className="font-semibold text-fg">
           <Trans>Per task</Trans>
         </h3>

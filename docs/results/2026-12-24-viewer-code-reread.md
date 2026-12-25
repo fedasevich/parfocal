@@ -139,6 +139,17 @@ The times in rows 5 and 6 come from Node on the same Mac, not from the browser. 
 | 182 | medium | `decode/range-cache.ts`, `passThrough` and `fetchSegment` | A server that ignores the range sends the whole slide, and an exact read takes all of it. Found by Carbon. | The whole file is read | The answer is closed before its first byte is read | Fixed, `test/decode/range-cache.test.ts` fails without it. |
 | 183 | medium | `sam/worker-client.ts` | A model worker that failed to start or broke is never ended, so its memory stays in use until each holder closes it. Found by Carbon. | The worker lives on | Ended at the failure | Fixed, `test/sam/worker-client.test.ts` fails without it. |
 | 184 | small | `presence/shared-cursor.ts` | A shared cursor at rest is not seen by a colleague who opens the slide later. Found through a test that failed by chance. | No cursor until the next move | Shown within 5 seconds | Fixed with a repeat, as the shared view has. |
+| 200 | small, developer mode only | `custom-webgpu/custom-webgpu-route.ts`, `placeTiles` | While sharper tiles fade in, the coarser one under them is gone, so the page shows through the slide. Zoom in one level on `CMU-1-Small-Region.svs` and read the pixel in the middle of each frame. | 12 of 89 frames see-through | 0 of 90 | Fixed. `test/custom-webgpu/route-tiles.test.ts` and `browser/alternate-tile-swap.spec.ts` fail without it. |
+| 201 | small, developer mode only | The same file | The tile fade ignores reduced motion, as finding 2 did on Viv. | 200 ms | 0 ms | Fixed, with a test in `route-tiles.test.ts`. |
+| 202 | small, developer mode only | The same file, `ensureAtlas` | A view that grows, such as when a side panel closes, throws every loaded tile away and reads them again. Widen the view from 500 to 1,180 px in 40 steps. | 34 of 41 frames without the slide | 0 of 41 | Fixed. The tiles are copied into the larger texture. `browser/custom-webgpu-resize.spec.ts` fails without it. |
+| 203 | small, developer mode only | The same file, `placeTiles` | A tile whose read failed leaves a hole and is never read again while the slide is open. | A hole, 4 reads after coming back | The coarser tile, 8 reads after coming back | Fixed, with a test in `route-tiles.test.ts`. |
+| 204 | small, developer mode only | `deck-webgpu/deck-webgpu-route.ts` | The deck.gl WebGPU route has the same see-through fade and ignores reduced motion. | 4 of 8 drawn frames see-through | 0 of 12 | Fixed. This route swaps a tile without a fade, unless a duration is given. `browser/alternate-tile-swap.spec.ts` fails without it. |
+| 205 | small, developer mode only | `viv/slide-viewport.ts` and `slide-stage.tsx` | When the graphics device of the custom route is lost for good, the slide stays frozen, while the deck.gl route goes back to Viv. | No fallback is wired | The same fallback as the deck.gl route | Fixed. Found by reading, checked by types only, because a second device hangs in SwiftShader inside the app. |
+| 206 | medium | `annotations/use-saved-annotations.ts`, `takeServer` | Any change by a colleague empties my undo and redo. Draw, let a colleague draw, press undo. | No step left | All my steps stay, and undoing them leaves the colleague's shapes alone | Fixed with `carryServerChanges` in `history.ts`. Three tests in `test/annotation-history.test.ts`. No decision record asked for the old behaviour. |
+| 207 | medium | `viewer/stage-review-fixes.ts` | A merge or split in a review task is sent while an outline is still being saved. If the outline of the region that stays arrives last, `save_review_edit` puts the single outline over the merged one. Hold the answer of the outline and press "Merge". | The merge is sent before the outline is answered | It is sent after | Fixed. All three now wait in the same line. The new test in `e2e/review-split-merge.spec.ts` fails without it. The overwritten outline was read in the server code, not run. |
+| 208 | small | `viewer/task-slide-check.tsx` | The page is empty while the task loads. Hold the task request. | An empty page | "Opening the slide" | Fixed. The new test in `e2e/viewer-task-truth.spec.ts` fails without it. |
+| 209 | medium | `viewer/stage-opinion.tsx`, `useSlideSubmit` | A submit that fails after the reader went to another slide says nothing, so the slide looks submitted. Hold the submit, move on and answer 503. | No message | A message says that the slide was not submitted | Fixed. The new test in the same file fails without it. |
+| 210 | medium | `annotations/save-queue.ts` with `annotations.py`, `add` | A create whose answer is lost is sent again, and the server has nothing to know it by, so the shape is stored twice. | Two shapes, by reading both sides | not changed | Proposed task: the app sends its own ID with each new shape and the server answers a repeat with the stored shape. It touches three routes, the client and the fake API. |
 
 ## Parts
 
@@ -154,7 +165,7 @@ The times in rows 5 and 6 come from Node on the same Mac, not from the browser. 
 | 8 | `apps/web/src/viewer`, third part | done, 63 files and 7,549 lines read, sixteen findings fixed (62 to 77) |
 | 9 | `apps/web/src/annotations`, first part | done, 52 files and 8,780 lines read, twenty-one findings fixed (100 to 120) |
 | 10 | `apps/web/src/annotations`, second part | done, 54 files and 8,396 lines read, twenty-two findings fixed (130 to 151) |
-| 11 | Alternate renderers: custom-webgpu and deck-webgpu | not started |
+| 11 | Alternate renderers: custom-webgpu and deck-webgpu | done, 20 files and 4,535 lines read, six findings fixed (200 to 205), then five suspicions of earlier parts followed (206 to 210) |
 
 ## Method
 
@@ -921,6 +932,55 @@ Read on 2026-12-25, 54 files. Line counts are those before the fixes. All 13 app
 | `use-saved-annotations.ts` | 643 |
 | `use-toast-once.ts` | 15 |
 | `working-frame.tsx` | 29 |
+
+## Part 11: the alternate renderers
+
+Read on 2026-12-25, 20 files. Both renderers can only be chosen in the developer settings, so none of their faults is more than small. The browser runs used `CMU-1-Small-Region.svs` in SwiftShader, a production build and one run for each number, with a load of 4 to 17 on the Mac. All 29 golden tests of `render/routes-cmu1.spec.ts` pass after the fixes.
+
+### Checked and found sound
+
+- After a lost device the custom route sends everything again, and the render worker drops what came in between, so no old tile or layer is drawn.
+- Setting the size of the canvas in the worker shows no empty frame. The resize test reads every frame.
+- A slide change releases the tile textures, the decode workers and the overlay textures of both routes.
+- A change of opacity, width or dash on the custom route changes a uniform only.
+
+### What came of the suspicions of earlier parts
+
+- Five were followed and are findings 206 to 210.
+- "Submitting" does not stay on the next slide. In the app test the button said "Submit" there on the old code too. The lost failure message was found on the way.
+- Splitting or merging a painted area drops its holes, and that is no fault. An AI region is stored as one outline, and a test in `test/annotation-split-merge.test.ts` asks for outer rings only.
+- A note that is being written is lost when the window gets narrower than 768 px. `NarrowScreenGate` takes the viewer away and the text of `StageObjectNotes` is kept in the component only. This comes from the code and was not run. Proposed task: keep the viewer mounted behind the notice, with its shortcuts off, or keep the text outside the component.
+
+### Suspected, not shown
+
+- An answer of the cell typer that comes during a drag was not followed.
+- The order of "next slide" before the neighbours are known, and comments written as `T4.C1`, were not followed.
+- On a screen that needs more than 1,024 tiles the custom route may leave tiles out. A view of 4K at a pixel ratio of 1 with tiles of 256 px would show it.
+
+### Files read in part 11
+
+| File | Lines |
+| --- | ---: |
+| `custom-webgpu/culled-sets.ts` | 140 |
+| `custom-webgpu/custom-webgpu-route.ts` | 969 |
+| `custom-webgpu/gpu-constants.ts` | 21 |
+| `custom-webgpu/index.ts` | 47 |
+| `custom-webgpu/label-glyphs.ts` | 217 |
+| `custom-webgpu/mipmaps.ts` | 40 |
+| `custom-webgpu/overlay-buffers.ts` | 85 |
+| `custom-webgpu/protocol.ts` | 164 |
+| `custom-webgpu/render-host.ts` | 214 |
+| `custom-webgpu/renderer.ts` | 798 |
+| `custom-webgpu/shaders.ts` | 422 |
+| `custom-webgpu/tile-selection.ts` | 109 |
+| `custom-webgpu/vector-instances.ts` | 270 |
+| `deck-webgpu/availability.ts` | 23 |
+| `deck-webgpu/buffer-limit.ts` | 60 |
+| `deck-webgpu/deck-webgpu-route.ts` | 662 |
+| `deck-webgpu/index.ts` | 29 |
+| `deck-webgpu/loop-data.ts` | 25 |
+| `deck-webgpu/rgba.ts` | 20 |
+| `deck-webgpu/wgsl-dash-extension.ts` | 220 |
 
 ## Second opinion on the fixes
 

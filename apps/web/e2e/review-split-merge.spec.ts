@@ -167,3 +167,34 @@ test("two quick presses on the merge button send one merge", async ({ page }) =>
   await expect(page.getByText(/could not be merged/)).toHaveCount(0);
   expect(sent).toBe(1);
 });
+
+test("a merge waits for the outline that is still being saved", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window);
+    const log: string[] = [];
+    let release = () => {};
+    const released = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    Object.assign(window, { editLog: log, releaseOutline: () => release() });
+    window.fetch = async (input, init) => {
+      const url = decodeURIComponent(input instanceof Request ? input.url : String(input));
+      const method = init?.method ?? (input instanceof Request ? input.method : "GET");
+      if (method === "POST" && url.endsWith("/merges")) log.push("merge sent");
+      if (method !== "PUT" || !url.endsWith("/edits/T4")) return original(input, init);
+      log.push("outline sent");
+      const response = await original(input, init);
+      await released;
+      log.push("outline answered");
+      return response;
+    };
+  });
+  const { panel, merge } = await readyToMerge(page);
+  await merge.click();
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => (window as unknown as { releaseOutline: () => void }).releaseOutline());
+  await expect(panel.getByTestId("shape-fate-bar")).toContainText("T4 is merged into T3.");
+  const log = await page.evaluate(() => (window as unknown as { editLog: string[] }).editLog);
+  expect(log).toEqual(["outline sent", "outline answered", "merge sent"]);
+});

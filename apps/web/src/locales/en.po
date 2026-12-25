@@ -3535,6 +3535,10 @@ msgstr "active {0}"
 msgid "Activity"
 msgstr "Activity"
 
+#: src/screens/home/activity-card.tsx
+msgid "Activity could not load"
+msgstr "Activity could not load"
+
 #: ../../packages/ui/src/components/icon.tsx
 msgid "Add"
 msgstr "Add"
@@ -3980,6 +3984,10 @@ msgid "AI cells inside the areas you draw"
 msgstr "AI cells inside the areas you draw"
 
 #: src/screens/kpi/corrections-card.tsx
+msgid "AI corrections could not load"
+msgstr "AI corrections could not load"
+
+#: src/screens/kpi/corrections-card.tsx
 msgid "AI corrections per hundred nuclei"
 msgstr "AI corrections per hundred nuclei"
 
@@ -3995,6 +4003,10 @@ msgstr "AI models"
 #: src/app-tour/tour-chapters.ts
 msgid "AI models and their use. Register a model, see who may run it and how often it ran."
 msgstr "AI models and their use. Register a model, see who may run it and how often it ran."
+
+#: src/screens/admin/section-gate.tsx
+msgid "AI models could not load"
+msgstr "AI models could not load"
 
 #: src/viewer/stage-review-objects.tsx
 msgid "AI objects"
@@ -4429,6 +4441,10 @@ msgstr "Aperio"
 #: src/screens/admin/admin-shell.tsx
 msgid "API and webhooks"
 msgstr "API and webhooks"
+
+#: src/screens/admin/section-gate.tsx
+msgid "API and webhooks could not load"
+msgstr "API and webhooks could not load"
 
 #: src/app-tour/tour-chapters.ts
 msgid "API and webhooks issue tokens for scripts and send events to other systems."
@@ -5987,6 +6003,7 @@ msgstr "close"
 #: src/screens/admin/connect-model.tsx
 #: src/screens/evaluation/share-links.tsx
 #: src/screens/jobs/job-window-screen.tsx
+#: src/screens/load-failed.tsx
 #: src/screens/project/deleted-slides-dialog.tsx
 #: src/screens/review/cells-on-slide.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -7849,6 +7866,10 @@ msgstr "Each tool shows its hint once. Show one again to see it on the slide."
 msgid "Earcut triangulation"
 msgstr "Earcut triangulation"
 
+#: src/screens/evaluation/rescore-panel.tsx
+msgid "Earlier scores could not load"
+msgstr "Earlier scores could not load"
+
 #: src/screens/admin/templates.tsx
 #: src/screens/project/slide-row-menu.tsx
 #: src/screens/project/slides-tab.tsx
@@ -8661,6 +8682,10 @@ msgstr "Finished"
 #: src/screens/my-work/finished-section.tsx
 msgid "Finished tasks"
 msgstr "Finished tasks"
+
+#: src/screens/my-work/finished-section.tsx
+msgid "Finished tasks could not load"
+msgstr "Finished tasks could not load"
 
 #: src/viewer/run-tiles-map.tsx
 msgid "Finished tiles"
@@ -10179,6 +10204,7 @@ msgstr "Its screen is not built yet"
 msgid "J"
 msgstr "J"
 
+#: src/screens/jobs/job-window-screen.tsx
 #: src/shell/page-title-names.ts
 msgid "Job"
 msgstr "Job"
@@ -10210,6 +10236,10 @@ msgstr "Jobs"
 #: src/app-tour/tour-chapters.ts
 msgid "Jobs and model runs"
 msgstr "Jobs and model runs"
+
+#: src/shell/shell-jobs.tsx
+msgid "Jobs could not load"
+msgstr "Jobs could not load"
 
 #: ../../packages/ui/src/components/jobs.tsx
 msgid "Jobs keep going when you close the tab. You get a notification when one finishes."
@@ -12937,7 +12967,7 @@ msgstr "Nothing in progress. Start something"
 msgid "Nothing is fetched until you start the upload."
 msgstr "Nothing is fetched until you start the upload."
 
-#: src/screens/load-failed.tsx
+#: ../../packages/ui/src/components/load-failed.tsx
 msgid "Nothing is lost. Try again, or come back in a moment."
 msgstr "Nothing is lost. Try again, or come back in a moment."
 
@@ -13098,6 +13128,7 @@ msgid "Notifications and comments"
 msgstr "Notifications and comments"
 
 #: src/screens/notifications/notifications-screen.tsx
+#: src/shell/bell.tsx
 msgid "Notifications could not load"
 msgstr "Notifications could not load"
 
@@ -13812,6 +13843,7 @@ msgid "Opening the recording"
 msgstr "Opening the recording"
 
 #: src/viewer/slide-address-check.tsx
+#: src/viewer/task-slide-check.tsx
 msgid "Opening the slide"
 msgstr "Opening the slide"
 
@@ -14441,6 +14473,10 @@ msgstr "People and roles"
 msgid "People and roles. Invite people, change a role, and see what each role may do."
 msgstr "People and roles. Invite people, change a role, and see what each role may do."
 
+#: src/screens/admin/section-gate.tsx
+msgid "People could not load"
+msgstr "People could not load"
+
 #: src/screens/admin/join-settings.tsx
 msgid "People from the domain"
 msgstr "People from the domain"
@@ -14982,6 +15018,10 @@ msgstr "Project renamed."
 msgid "Project settings"
 msgstr "Project settings"
 
+#: src/screens/project/settings-tab.tsx
+msgid "Project settings could not load"
+msgstr "Project settings could not load"
+
 #: src/screens/admin/admin-shell.tsx
 #: src/screens/admin/connect-model.tsx
 #: src/screens/admin/people.tsx
@@ -14994,6 +15034,10 @@ msgstr "Projects"
 #: src/app-tour/tour-chapters.ts
 msgid "Projects and their settings"
 msgstr "Projects and their settings"
+
+#: src/screens/admin/section-gate.tsx
+msgid "Projects could not load"
+msgstr "Projects could not load"
 
 #: src/app-tour/tour-chapters.ts
 msgid "Projects in admin lists every project, also private ones, and the deleted ones that can still be restored."
@@ -15625,6 +15669,10 @@ msgstr "Report templates"
 msgid "Report templates are the layouts reports and evaluations are printed on."
 msgstr "Report templates are the layouts reports and evaluations are printed on."
 
+#: src/screens/admin/section-gate.tsx
+msgid "Report templates could not load"
+msgstr "Report templates could not load"
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Request"
 msgstr "Request"
@@ -16028,6 +16076,11 @@ msgstr "Review progress"
 #: src/screens/project/project-page.tsx
 msgid "Review tasks"
 msgstr "Review tasks"
+
+#: src/screens/project/project-page.tsx
+#: src/screens/project/tasks-tab.tsx
+msgid "Review tasks could not load"
+msgstr "Review tasks could not load"
 
 #: src/app-tour/tour-chapters.ts
 msgid "Review tasks lists what was handed out, with progress per reviewer. A task opens its queue, its sign off and its dataset."
@@ -16922,6 +16975,10 @@ msgid "Search actions, slides, IDs like T2·C145 and settings"
 msgstr "Search actions, slides, IDs like T2·C145 and settings"
 
 #: src/screens/search/search-screen.tsx
+msgid "Search could not load"
+msgstr "Search could not load"
+
+#: src/screens/search/search-screen.tsx
 msgid "Search everything"
 msgstr "Search everything"
 
@@ -17002,6 +17059,10 @@ msgstr "Security contact restored."
 #: src/screens/admin/workspace-settings.tsx
 msgid "Security incidents are reported to {email}."
 msgstr "Security incidents are reported to {email}."
+
+#: src/screens/admin/section-gate.tsx
+msgid "Security settings could not load"
+msgstr "Security settings could not load"
 
 #: src/screens/admin/workspace-settings.tsx
 msgid "security@hospital.example"
@@ -17319,6 +17380,10 @@ msgstr "Settings can change later"
 #: src/screens/new-task/new-task-screen.tsx
 msgid "Settings can change until the first review starts."
 msgstr "Settings can change until the first review starts."
+
+#: src/screens/settings/settings-screen.tsx
+msgid "Settings could not load"
+msgstr "Settings could not load"
 
 #: src/app-tour/tour-chapters.ts
 msgid "Settings holds the classes, the people with their roles, the result sets and the danger zone for archiving or deleting the project."
@@ -18143,6 +18208,10 @@ msgstr "Slides and their AI results"
 msgid "Slides and their results"
 msgstr "Slides and their results"
 
+#: src/screens/project/slides-tab.tsx
+msgid "Slides could not load"
+msgstr "Slides could not load"
+
 #: src/screens/ai-runs/run-parts.tsx
 msgid "Slides done"
 msgstr "Slides done"
@@ -18781,6 +18850,10 @@ msgstr "Storage and sources"
 msgid "Storage and sources show how much room slides take and which sources are connected."
 msgstr "Storage and sources show how much room slides take and which sources are connected."
 
+#: src/screens/admin/section-gate.tsx
+msgid "Storage could not load"
+msgstr "Storage could not load"
+
 #: src/screens/admin/role-permissions.tsx
 msgid "Storage, sources, API and webhooks"
 msgstr "Storage, sources, API and webhooks"
@@ -19114,6 +19187,10 @@ msgstr "Task complete"
 #: src/screens/viewer/viewer-canvas-parts.tsx
 msgid "Task default"
 msgstr "Task default"
+
+#: src/screens/project/task-details-drawer.tsx
+msgid "Task details could not load"
+msgstr "Task details could not load"
 
 #: src/study/participant-host.tsx
 msgid "Task done"
@@ -19476,6 +19553,10 @@ msgstr "The annotations of this slide did not load. Trying again."
 msgid "The audit log could not be exported. Try again."
 msgstr "The audit log could not be exported. Try again."
 
+#: src/screens/admin/section-gate.tsx
+msgid "The audit log could not load"
+msgstr "The audit log could not load"
+
 #: src/app-tour/tour-chapters.ts
 msgid "The audit log records who did what, and it cannot be edited."
 msgstr "The audit log records who did what, and it cannot be edited."
@@ -19580,6 +19661,10 @@ msgstr "The dashed orange outline is theirs. Yours is deleted."
 msgid "The data files are made from the current decisions. Go back to version {0} to download them."
 msgstr "The data files are made from the current decisions. Go back to version {0} to download them."
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "The dataset could not load"
+msgstr "The dataset could not load"
+
 #: src/app-tour/tour-chapters.ts
 msgid "The dataset page holds the final layer and the frozen versions. A version never changes after it is frozen."
 msgstr "The dataset page holds the final layer and the frozen versions. A version never changes after it is frozen."
@@ -19609,6 +19694,10 @@ msgstr "The diagonal is agreement between the AI and the consensus."
 #: src/app-tour/tour-chapters.ts
 msgid "The disagreement queue lists every object where reviewers differ, one row each. Tick rows to act on several at once."
 msgstr "The disagreement queue lists every object where reviewers differ, one row each. Tick rows to act on several at once."
+
+#: src/screens/disagreements/queue-screen.tsx
+msgid "The disagreements could not load"
+msgstr "The disagreements could not load"
 
 #: src/screens/viewer/save-preset-modal.tsx
 msgid "The display settings you have now, on {slideLabel} in {taskCode}"
@@ -19735,6 +19824,10 @@ msgid "The import could not start."
 msgstr "The import could not start."
 
 #: src/screens/onboarding/invite-screen.tsx
+msgid "The invitation could not load"
+msgstr "The invitation could not load"
+
+#: src/screens/onboarding/invite-screen.tsx
 msgid "The invite"
 msgstr "The invite"
 
@@ -19752,6 +19845,10 @@ msgstr "The jobs button counts what runs in the background, such as uploads and 
 msgid "The invite to {email} could not be sent. Try again."
 msgstr "The invite to {email} could not be sent. Try again."
 
+#: src/screens/jobs/job-window-screen.tsx
+msgid "The job could not load"
+msgstr "The job could not load"
+
 #: src/app-tour/tour-chapters.ts
 msgid "The jobs button counts what runs in the background, such as uploads and model runs. Press it for each job and its progress."
 msgstr ""
@@ -19767,6 +19864,10 @@ msgstr "The link could not be changed. Try again."
 #: src/screens/admin/people-menu.tsx
 msgid "The link in their email stops working. You can invite them again later."
 msgstr "The logo shows next to Parfocal. The email domain decides who can find this workspace when they set up."
+
+#: src/screens/evaluation/share-links.tsx
+msgid "The links could not load"
+msgstr "The links could not load"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "The live numbers show in the HUD over the open slide."
@@ -19785,6 +19886,10 @@ msgid "The model behind Best, Good and Fast when someone asks for an outline, tu
 msgstr "The model behind Best, Good and Fast when someone asks for an outline, tumor regions or cell types."
 
 #: src/screens/admin/connect-model.tsx
+msgid "The model connection could not load"
+msgstr "The model connection could not load"
+
+#: src/screens/admin/connect-model.tsx
 msgid "The model contract"
 msgstr "The model contract"
 
@@ -19795,6 +19900,10 @@ msgstr "The model could not be added. Try again."
 #: src/screens/jobs/run-outputs-zone.tsx
 msgid "The model for cells gives no types"
 msgstr "The model for cells gives no types"
+
+#: src/screens/jobs/run-model-window.tsx
+msgid "The model run could not load"
+msgstr "The model run could not load"
 
 #: src/app-tour/tour-chapters.ts
 msgid "The moderator console prepares a round. Edit the tasks, the goal of each and start the next round."
@@ -19819,6 +19928,10 @@ msgstr "The name prints as the model on the report. A report that is already sig
 #: src/annotations/use-proposals.ts
 msgid "The network dropped while typing."
 msgstr "The network dropped while typing."
+
+#: src/screens/annotate-task/new-annotate-task.tsx
+msgid "The new annotate task could not load"
+msgstr "The new annotate task could not load"
 
 #: src/viewer/stage-shape-edit.tsx
 msgid "The new outline of {object} is not closed, so it cannot be saved. Finish it, or discard it and go on."
@@ -19881,6 +19994,10 @@ msgstr "The objects of this slide are still being put in review order. They appe
 msgid "The Objects tab lists what the AI found on this slide. Press an object to fly to it. Filters narrow the list by class and confidence."
 msgstr "The Objects tab lists what the AI found on this slide. Press an object to fly to it. Filters narrow the list by class and confidence."
 
+#: src/screens/disagreements/adjudicator-view.tsx
+msgid "The objects to decide could not load"
+msgstr "The objects to decide could not load"
+
 #: src/study/study-screen.tsx
 msgid "The older moderated runner. It opens each task in a second window and keeps its sessions in this browser only."
 msgstr "The older moderated runner. It opens each task in a second window and keeps its sessions in this browser only."
@@ -19908,6 +20025,10 @@ msgstr "The outline of {objectId} was not saved. {detail}"
 #: src/screens/admin/connect-model.tsx
 msgid "The outlines your server sends back show here, on the sample tile"
 msgstr "The outlines your server sends back show here, on the sample tile"
+
+#: src/screens/admin/section-gate.tsx
+msgid "The overview could not load"
+msgstr "The overview could not load"
 
 #: src/screens/project/project-no-access.tsx
 msgid "the owner"
@@ -19999,6 +20120,10 @@ msgstr "The preset Annotate by hand has no result set, so there is nothing to ch
 #: src/screens/viewer/save-preset-modal.tsx
 msgid "The preset was not saved. Try again."
 msgstr "The preset was not saved. Try again."
+
+#: src/screens/project/project-page.tsx
+msgid "The project could not load"
+msgstr "The project could not load"
 
 #. placeholder {0}: outcome.code
 #: src/study/prepare-participant.tsx
@@ -20281,6 +20406,10 @@ msgid "The shapes with their groups, notes and cell calls, which Parfocal can im
 msgstr "The shapes with their groups, notes and cell calls, which Parfocal can import again"
 
 #: src/screens/sign-off/sign-off-screen.tsx
+msgid "The sign-off could not load"
+msgstr "The sign-off could not load"
+
+#: src/screens/sign-off/sign-off-screen.tsx
 msgid "The sign-off of this task could not be opened. The evaluation report shows whether it is signed."
 msgstr "The sign-off of this task could not be opened. The evaluation report shows whether it is signed."
 
@@ -20312,6 +20441,10 @@ msgstr "The slide states no microns per pixel, so the typer used {microns} µm p
 #: src/viewer/stage-opinion.tsx
 msgid "The slide was not submitted. Nothing was lost."
 msgstr "The slide was not submitted. Nothing was lost."
+
+#: src/viewer/stage-opinion.tsx
+msgid "The slide you left was not submitted. Nothing was lost. Open it and submit it again."
+msgstr "The slide you left was not submitted. Nothing was lost. Open it and submit it again."
 
 #: src/viewer/compare-panes.tsx
 msgid "The slide you were reading"
@@ -20396,6 +20529,10 @@ msgstr "The task"
 #: src/screens/new-task/new-task-screen.tsx
 msgid "The task could not be created. Try again."
 msgstr "The task could not be created. Try again."
+
+#: src/shell/review-task-only.tsx
+msgid "The task could not load"
+msgstr "The task could not load"
 
 #: src/viewer/task-slide-check.tsx
 msgid "The task in this address does not exist, or it was deleted."
@@ -20523,6 +20660,11 @@ msgstr "The typer took longer than {0} s to answer."
 #: src/viewer/stage-cells-grid.tsx
 msgid "The undo was not saved. Try again."
 msgstr "The undo was not saved. Try again."
+
+#: src/screens/upload/live-page.tsx
+#: src/screens/upload/upload-page.tsx
+msgid "The upload could not load"
+msgstr "The upload could not load"
 
 #: src/screens/upload/live-wizard.tsx
 msgid "The upload does not fit in the project's storage. Remove some slides to go on."
@@ -21327,6 +21469,7 @@ msgstr "True positives"
 #: ../../packages/ui/src/components/comments-tab.tsx
 #: ../../packages/ui/src/components/error-toast.tsx
 #: ../../packages/ui/src/components/ingest-failure.tsx
+#: ../../packages/ui/src/components/load-failed.tsx
 #: ../../packages/ui/src/components/slide-done-card.tsx
 #: ../../packages/ui/src/components/viewer-notices.tsx
 #: src/feedback/feedback-dialog.tsx
@@ -21334,8 +21477,6 @@ msgstr "True positives"
 #: src/screens/disagreements/optimistic-saves.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/home/announcements.tsx
-#: src/screens/home/home-screen.tsx
-#: src/screens/load-failed.tsx
 #: src/screens/review/guided-gate.tsx
 #: src/screens/review/review-order-state.tsx
 #: src/screens/small-modals.tsx
@@ -22783,6 +22924,10 @@ msgstr "Workspace settings"
 #: src/screens/admin/role-permissions.tsx
 msgid "Workspace settings and session security"
 msgstr "Workspace settings and session security"
+
+#: src/screens/admin/section-gate.tsx
+msgid "Workspace settings could not load"
+msgstr "Workspace settings could not load"
 
 #: ../../packages/ui/src/components/comment-thread.tsx
 msgid "Write a comment first"

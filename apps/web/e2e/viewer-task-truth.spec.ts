@@ -16,8 +16,7 @@ async function ready(page: Page) {
   return stage;
 }
 
-test("a reviewed slide submits from the top bar", async ({ page }) => {
-  test.setTimeout(90_000);
+async function readyToSubmit(page: Page) {
   await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&mode=guided`);
   const panel = page.getByTestId("stage-review-objects");
   await expect(panel).toHaveAttribute("data-ready", "true", { timeout: 25_000 });
@@ -38,6 +37,74 @@ test("a reviewed slide submits from the top bar", async ({ page }) => {
       .not.toBe(at);
   }
   await expect(submit).toBeEnabled({ timeout: 15_000 });
+  return submit;
+}
+
+async function holdAnswers(page: Page, method: string, ending: string, status: number) {
+  await page.addInitScript(
+    (rule) => {
+      const original = window.fetch.bind(window);
+      let release = () => {};
+      const released = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const held = { count: 0, release: () => release() };
+      Object.assign(window, { heldAnswers: held });
+      window.fetch = async (input, init) => {
+        const url = input instanceof Request ? input.url : String(input);
+        const used = init?.method ?? (input instanceof Request ? input.method : "GET");
+        if (used !== rule.method || !new RegExp(rule.ending).test(url))
+          return original(input, init);
+        held.count += 1;
+        await released;
+        if (rule.status === 0) return original(input, init);
+        return new Response(JSON.stringify({ title: "Down", status: rule.status }), {
+          status: rule.status,
+          headers: { "content-type": "application/problem+json" },
+        });
+      };
+    },
+    { method, ending, status },
+  );
+  type Held = { heldAnswers: { count: number; release: () => void } };
+  return {
+    count: () => page.evaluate(() => (window as unknown as Held).heldAnswers.count),
+    release: () => page.evaluate(() => (window as unknown as Held).heldAnswers.release()),
+  };
+}
+
+test("a slow task answer shows that the slide is opening, not an empty page", async ({ page }) => {
+  const held = await holdAnswers(page, "GET", `/review-tasks/${rt14}$`, 0);
+  await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&mode=guided`);
+  await expect.poll(held.count).toBeGreaterThan(0);
+  await expect(page.getByText("Opening the slide")).toBeVisible();
+  await held.release();
+  await ready(page);
+});
+
+test("a submit that fails after the reader moved on says so and leaves the next slide free", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const held = await holdAnswers(page, "POST", `/slides/${a1}/submit`, 503);
+  const submit = await readyToSubmit(page);
+  await submit.click();
+  await page.getByTestId("submit-dialog").getByTestId("dialog-submit").click();
+  await expect.poll(held.count).toBe(1);
+  await page.evaluate((path) => {
+    window.history.pushState(null, "", path);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  }, `/projects/${p07}/slides/${tumor044}?task=${rt14}&mode=guided`);
+  await expect(page.getByTestId("submit-dialog")).toHaveCount(0);
+  await ready(page);
+  await expect(submit).toHaveText("Submit");
+  await held.release();
+  await expect(page.getByText("The slide you left was not submitted.")).toBeVisible();
+});
+
+test("a reviewed slide submits from the top bar", async ({ page }) => {
+  test.setTimeout(90_000);
+  const submit = await readyToSubmit(page);
   await submit.click();
   const confirmDialog = page.getByTestId("submit-dialog");
   await expect(confirmDialog).toBeVisible();

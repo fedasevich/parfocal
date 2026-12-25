@@ -1,4 +1,4 @@
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
   type InboxItem,
   useGetNotificationCounts,
@@ -18,6 +18,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { plainReferenceText } from "../annotations/reference-token-parse.ts";
 import { now } from "../clock.ts";
 import { relativeTime } from "../screens/format.ts";
+import { failedToLoad, LoadFailed } from "../screens/load-failed.tsx";
 import { okData } from "../screens/placeholder.tsx";
 import { defaultIdleLockMinutes } from "../session/lock-rules.ts";
 import { detailOf, inFilter, kindIcons, payloadText, titleOf } from "./activity.ts";
@@ -76,13 +77,14 @@ export const toNotification = (
 };
 
 function useGatedInbox() {
-  const page = okData(useListNotifications().data);
+  const query = useListNotifications();
+  const page = okData(query.data);
   const all = page?.notifications ?? [];
   const preferences = okData(useListNotificationPreferences().data) ?? [];
   const stat = readStatNotice();
   const shown = all.filter((item) => shownInBell(item, preferences, stat));
   const hiddenUnread = all.filter((item) => !item.read && !shown.includes(item)).length;
-  return { shown, hiddenUnread, stat, loaded: page !== undefined };
+  return { shown, hiddenUnread, stat, loaded: page !== undefined, query };
 }
 
 const heardIds: { current: Set<string> | null } = { current: null };
@@ -106,7 +108,7 @@ function useStatSound() {
 }
 
 function InboxPanel({ onClose }: { onClose: () => void }) {
-  const { shown: inbox, loaded } = useGatedInbox();
+  const { shown: inbox, loaded, query } = useGatedInbox();
   const markRead = useMarkNotificationsRead();
   const refresh = useInboxRefresh();
   const goTo = useGoTo();
@@ -122,6 +124,13 @@ function InboxPanel({ onClose }: { onClose: () => void }) {
     await markRead.mutateAsync({ data: { all: true } });
     await refresh();
   };
+  if (failedToLoad(query)) {
+    return (
+      <div className="p-3">
+        <LoadFailed title={<Trans>Notifications could not load</Trans>} queries={[query]} />
+      </div>
+    );
+  }
   return (
     <NotificationsPanel
       items={inbox.map((item) =>
