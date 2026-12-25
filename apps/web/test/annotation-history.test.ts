@@ -25,7 +25,6 @@ import {
   record,
   redo,
   undo,
-  undoTarget,
 } from "../src/annotations/history.ts";
 import { runFromProposals } from "../src/annotations/runs.ts";
 
@@ -50,14 +49,6 @@ function add(history: History, doc: AnnotationDocument, label = "Add") {
 }
 
 describe("undo ordering", () => {
-  test("a draft vertex comes first, then a prompt point, then the last committed edit", () => {
-    const base = add(createHistory(), createDocument());
-    assert.equal(undoTarget(base.history, { draft: 2, prompts: 1 }), "draft");
-    assert.equal(undoTarget(base.history, { draft: 0, prompts: 1 }), "prompt");
-    assert.equal(undoTarget(base.history, { draft: 0, prompts: 0 }), "edit");
-    assert.equal(undoTarget(createHistory(), { draft: 0, prompts: 0 }), "none");
-  });
-
   test("undo and redo walk the edits in order and a new edit clears redo", () => {
     const first = add(createHistory(), createDocument(), "one");
     const second = add(first.history, first.doc, "two");

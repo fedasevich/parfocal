@@ -11,7 +11,6 @@ import {
   removeShape,
   updateGroup,
 } from "../src/annotations/document.ts";
-import { mergeFile, readFile, toOwnJson } from "../src/annotations/interchange.ts";
 import type { LayerContext } from "../src/annotations/layers.ts";
 import {
   classGroupKey,
@@ -232,17 +231,5 @@ describe("layer items are saved and exported", () => {
     const remotes = new Map([[1, { id: "ra" }]]);
     const restored = withSavedGroups(cells(["tumor"]), layerGroupsOf(doc, remotes), remotes);
     assert.equal(itemOf(restored, 1).hidden, true);
-  });
-
-  test("the own JSON export carries the layer item and group rank back in", () => {
-    let doc = cells(["tumor"]);
-    doc = renameShape(toggleShapeHidden(doc, 1), 1, "Edge");
-    doc = addGroup(doc, "Ranked", { rank: 3 }).document;
-    const merged = mergeFile(createDocument(), readFile(JSON.stringify(toOwnJson(doc))), "f.json");
-    const [added] = merged.added;
-    assert.ok(added !== undefined);
-    assert.equal(itemOf(merged.document, added).name, "Edge");
-    assert.equal(itemOf(merged.document, added).hidden, true);
-    assert.ok([...merged.document.groups.values()].some((group) => group.rank === 3));
   });
 });

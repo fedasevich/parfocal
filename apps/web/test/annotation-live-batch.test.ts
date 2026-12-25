@@ -192,6 +192,8 @@ describe("holding a batch", () => {
     assert.equal(heard, 1);
     batch.dispose();
     assert.equal(clock.live().length, 0);
+    batch.offer([record("old", 1), record("b", 1)]);
+    assert.equal(heard, 1);
   });
 });
 
