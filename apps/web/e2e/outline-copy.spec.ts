@@ -28,6 +28,20 @@ async function openGuided(page: Page, object = "T5") {
   return panel;
 }
 
+async function cameraRests(page: Page) {
+  let last: string | null = null;
+  await expect
+    .poll(
+      async () => {
+        const before = last;
+        last = await page.getByTestId("slide-host").getAttribute("data-camera");
+        return last !== null && last === before;
+      },
+      { intervals: [250] },
+    )
+    .toBe(true);
+}
+
 async function boundaryIsOff(page: Page, panel: Locator) {
   const object = (await panel.getAttribute("data-current")) ?? "";
   const answers = page.getByRole("group", { name: `Your answer on ${object}` });
@@ -42,6 +56,7 @@ async function boundaryIsOff(page: Page, panel: Locator) {
     .click();
   await panel.getByRole("button", { name: "Boundary is off" }).click();
   await expect(editor(page)).toHaveAttribute("data-editing", object);
+  await cameraRests(page);
   return object;
 }
 

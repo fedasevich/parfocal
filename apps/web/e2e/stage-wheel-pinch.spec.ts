@@ -40,11 +40,11 @@ async function ready(page: Page) {
 }
 
 async function centreOf(page: Page, selector: string) {
-  const part = page.locator(`[data-testid="slide-stage"] ${selector}`).first();
-  if ((await part.count()) === 0 || !(await part.isVisible())) return null;
-  const box = await part.boundingBox();
-  if (box === null) return null;
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  return page.locator(`[data-testid="slide-stage"] ${selector}`).evaluateAll(([part]) => {
+    if (part === undefined || !part.checkVisibility()) return null;
+    const box = part.getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  });
 }
 
 async function pageScale(page: Page) {
