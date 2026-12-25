@@ -33,3 +33,4 @@ Option 2, which the owner built in the mock. It changes a choice the owner made 
 - ADJ-002 (disagreement queue), ADJ-003 (adjudicator view) and ADJ-004 (sign-off as a soft lock) follow the mock.
 - The researcher sees the reviewers' names in the queue, because the researcher is not blinded.
 - The evaluation's consensus of [ADR 0084](0084-evaluation-metrics.md) (evaluation metrics) takes the queue decision's mapped value, and an object left open on purpose is counted as undecided and named in the report.
+- Since PILOT-126 (the results code reread, 2026-12-25) the adjudicator sees every reviewer of the object, as Reviewer A, B, C and on. The letter comes from the number the reviewer got when first assigned to the task and never moves to another person who has answered.

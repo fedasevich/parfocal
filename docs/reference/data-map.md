@@ -15,7 +15,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `phi` | 30 |
 | `personal` | 109 |
 | `secret` | 17 |
-| `operational` | 923 |
+| `operational` | 924 |
 | `public` | 0 |
 
 ## adjudication_objects
@@ -964,6 +964,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `first_read_at` | operational |
 | `first_read` | phi |
 | `released_at` | operational |
+| `reviewer_number` | operational |
 | `nothing_to_mark` | operational |
 
 ## review_decisions

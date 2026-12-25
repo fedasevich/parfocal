@@ -105,7 +105,7 @@ test("objects sent to Anna reach her anonymously and her decisions resolve them"
   assert.ok(!JSON.stringify(mine).includes(people.LM.id));
   const [first] = mine.objects;
   assert.ok(first);
-  assert.equal(first.reviewer_a.reason, "Not tumor");
+  assert.equal(first.reviewers[0]?.reason, "Not tumor");
   await decideAdjudication(rt14, first.slide_id, first.object, {
     raw: "disagree",
     note: "Crush artefact, not tumor",

@@ -5,6 +5,7 @@ import pytest
 from db_support import ApiAs
 from order_support import run_orders
 from test_check_options import check_all, made
+from test_results_reread import held
 from test_review_order import Ordered, ordered, result_set
 from workspace_support import owner
 
@@ -204,3 +205,23 @@ def test_a_run_added_to_a_signed_off_slide_needs_the_owner_and_a_reason(
     assert [(item["text"], item["reason"]) for item in listed.json()["changes"]] == [
         ("Added a run", "A newer run exists")
     ]
+
+
+def test_a_shared_object_waits_for_a_sign_off_in_progress(api: ApiAs, database: str) -> None:
+    o = ordered(database, api)
+    task = two_slides(api, o)
+    slide = on_slide(o, task, 1)
+    signing = (
+        "UPDATE review_task_slides s SET signed_off_at = now() "
+        f"FROM (SELECT id FROM review_tasks WHERE id = '{task}' FOR NO KEY UPDATE) held "
+        f"WHERE s.task_id = held.id AND s.slide_id = '{slide.rsplit('/', 1)[-1]}'"
+    )
+
+    def draw() -> Any:
+        return post(
+            api, o, "first", f"{slide}/shared-layer/objects", kind="region", geometry=SQUARE
+        )
+
+    assert problem(held(database, signing, draw)) == (409, "slide-signed-off")
+    drawn = owner(database, f"SELECT count(*) FROM annotations WHERE task_id = '{task}'")
+    assert drawn[0][0] == 0

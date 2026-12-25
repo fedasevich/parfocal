@@ -22,6 +22,7 @@ from parfocal_api.ai_run_names import (
 )
 from parfocal_api.blinding import ai_hidden, sees_whole, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.csv_safe import cell_safe
 from parfocal_api.model_catalogue import BY_NAME
 from parfocal_api.model_runs import actions_for, may_control
 from parfocal_api.permissions import Grant, Permission, grant_of, require
@@ -29,7 +30,6 @@ from parfocal_api.principals import Principal, database_scope
 from parfocal_api.problems import NotFoundError
 from parfocal_api.project_access import readable_slide
 from parfocal_api.projects import require_open_project
-from parfocal_api.result_set_downloads import cell_safe
 from parfocal_api.slide_embeddings import VIEW_EMBEDDING_KIND
 from parfocal_api.tables import (
     ResultSource,
@@ -929,16 +929,16 @@ def csv_of(launches: list[AiLaunch]) -> str:
                 (
                     launch.id,
                     cell_safe(launch.name or ""),
-                    launch.project_name,
-                    launch.model_title,
-                    launch.model_version or "",
+                    cell_safe(launch.project_name),
+                    cell_safe(launch.model_title),
+                    cell_safe(launch.model_version or ""),
                     launch.source.value,
-                    slide.name or f"Slide {slide.position} of {len(launch.slides)}",
-                    slide.folder or "",
+                    cell_safe(slide.name or f"Slide {slide.position} of {len(launch.slides)}"),
+                    cell_safe(slide.folder or ""),
                     slide.status,
                     slide.error_code or "",
                     launch.started_at.isoformat(),
-                    "On upload" if launch.on_upload else launch.started_by_name or "",
+                    "On upload" if launch.on_upload else cell_safe(launch.started_by_name or ""),
                     slide.finished_at.isoformat() if slide.finished_at else "",
                     slide.gpu or "",
                     slide.gpu_seconds,

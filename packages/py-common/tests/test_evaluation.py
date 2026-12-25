@@ -307,3 +307,16 @@ def test_the_class_of_the_queue_decision_is_the_missed_class() -> None:
     table = confusion([item], [])
     assert table[("region", "Stroma")].false_negatives == 1
     assert table[("region", "Tumor")].false_positives == 1
+
+
+def test_fleiss_takes_objects_with_the_same_number_of_ratings_after_a_hand_over() -> None:
+    def judged(slide: str, **values: str) -> AiObject:
+        given = {name: ReviewDecision(value) for name, value in values.items()}
+        return AiObject(slide, "cell", 1, "Tumor", given)
+
+    objects = [
+        judged("one", ada="agree", ben="agree", cyd="agree"),
+        judged("two", ada="agree", ben="agree", dan="disagree"),
+        judged("three", ada="agree", ben="disagree"),
+    ]
+    assert decision_fleiss(objects) == pytest.approx(-0.2)

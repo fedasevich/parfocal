@@ -4,7 +4,7 @@ import { useSavedAutoTyping } from "../shell/smart-typing-setting.ts";
 import type { ViewerEngine } from "../viewer/viewer-engine.ts";
 import { screenScale, slideToScreen } from "../viewer/viewer-engine.ts";
 import { type ClassColour, cellTypeText } from "./cell-type.ts";
-import { ContextChip, ContextExtra, ContextToggle } from "./context-extras.tsx";
+import { ContextChip, ContextExtra, ContextSpare, ContextToggle } from "./context-extras.tsx";
 import type { AnnotationDocument } from "./document.ts";
 import { pickShape } from "./hit-test.ts";
 import { hitTolerancePx } from "./select-tool.ts";
@@ -118,7 +118,11 @@ export function SmartTypingBar({
       >
         {autoType ? t`Typing on` : t`Typing off`}
       </ContextToggle>
-      {autoType ? <ContextChip data-testid="smart-typer">{t`Cell typer`}</ContextChip> : null}
+      {autoType ? (
+        <ContextSpare turn="second">
+          <ContextChip data-testid="smart-typer">{t`Cell typer`}</ContextChip>
+        </ContextSpare>
+      ) : null}
       {typing.state === "idle" ? null : (
         <ContextChip
           data-testid="smart-typing"

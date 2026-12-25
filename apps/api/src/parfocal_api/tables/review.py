@@ -292,6 +292,13 @@ review_assignments = Table(
     Column("first_read", JSONB(none_as_null=True), nullable=True, info=PHI),
     Column("released_at", DateTime(timezone=True), nullable=True, info=OPERATIONAL),
     Column(
+        "reviewer_number",
+        SmallInteger,
+        nullable=False,
+        server_default=text("0"),
+        info=OPERATIONAL,
+    ),
+    Column(
         "nothing_to_mark", Boolean, nullable=False, server_default=text("false"), info=OPERATIONAL
     ),
     ForeignKeyConstraint(

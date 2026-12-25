@@ -63762,11 +63762,12 @@
             ],
             "title": "Size Mm"
           },
-          "reviewer_a": {
-            "$ref": "#/components/schemas/AnonymousAnswer"
-          },
-          "reviewer_b": {
-            "$ref": "#/components/schemas/AnonymousAnswer"
+          "reviewers": {
+            "items": {
+              "$ref": "#/components/schemas/AnonymousAnswer"
+            },
+            "type": "array",
+            "title": "Reviewers"
           },
           "decision": {
             "anyOf": [
@@ -63823,8 +63824,7 @@
           "kind",
           "ai",
           "size_mm",
-          "reviewer_a",
-          "reviewer_b",
+          "reviewers",
           "decision",
           "decision_note"
         ],
@@ -66134,6 +66134,9 @@
       },
       "AnonymousAnswer": {
         "properties": {
+          "reviewer": {
+            "$ref": "#/components/schemas/ReviewerLetter"
+          },
           "raw": {
             "type": "string",
             "title": "Raw"
@@ -66163,6 +66166,7 @@
         },
         "type": "object",
         "required": [
+          "reviewer",
           "raw",
           "reason",
           "note"
@@ -70058,6 +70062,11 @@
             "type": "array",
             "title": "Reviewer Ids"
           },
+          "blinded": {
+            "type": "boolean",
+            "title": "Blinded",
+            "default": true
+          },
           "adjudicators": {
             "type": "integer",
             "title": "Adjudicators"
@@ -71153,6 +71162,11 @@
           "added": {
             "type": "integer",
             "title": "Added",
+            "default": 0
+          },
+          "merged": {
+            "type": "integer",
+            "title": "Merged",
             "default": 0
           },
           "unsure": {
@@ -85268,10 +85282,7 @@
       },
       "ReviewerLetter": {
         "type": "string",
-        "enum": [
-          "A",
-          "B"
-        ]
+        "pattern": "^[A-Z]{1,2}$"
       },
       "ReviewerObjectAgreement": {
         "properties": {
@@ -90195,6 +90206,14 @@
         "maxLength": 60,
         "minLength": 1
       },
+      "SplitBy": {
+        "type": "string",
+        "enum": [
+          "slide",
+          "folder"
+        ],
+        "title": "SplitBy"
+      },
       "SplitCounts": {
         "properties": {
           "training": {
@@ -90209,6 +90228,10 @@
             "type": "number",
             "title": "Held Out Share",
             "default": 0.2
+          },
+          "split_by": {
+            "$ref": "#/components/schemas/SplitBy",
+            "default": "slide"
           }
         },
         "additionalProperties": false,

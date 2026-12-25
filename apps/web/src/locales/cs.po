@@ -87,7 +87,7 @@ msgstr ""
 msgid " and stay out: {0}"
 msgstr ""
 
-#. placeholder {0}: disagreeing.length === 2 ? "both reviewers" : disagreeing[0]
+#. placeholder {0}: disagreeing.length === 2 && look.reviewers === 2 ? "both reviewers" : disagreeing.join(", ")
 #. placeholder {1}: row.object
 #: src/screens/disagreements/queue-screen.tsx
 msgid " Disagree goes with {0}, and {1} leaves the training data."
@@ -144,11 +144,11 @@ msgid ", {out} without {short}"
 msgstr ""
 
 #: src/screens/disagreements/queue-screen.tsx
-msgid ", after both reviewers decided. Their decisions are about the old outline."
+msgid ", after the reviewer decided. The decision is about the old outline."
 msgstr ""
 
 #: src/screens/disagreements/queue-screen.tsx
-msgid ", after the reviewer decided. The decision is about the old outline."
+msgid ", after the reviewers decided. Their decisions are about the old outline."
 msgstr ""
 
 #: ../../packages/ui/src/components/analysis-cards.tsx
@@ -343,6 +343,12 @@ msgstr ""
 msgid "{0, plural, one {# reviewer} other {# reviewers}}"
 msgstr ""
 
+#. placeholder {0}: report.reviewer_ids.length
+#. placeholder {1}: report.adjudicators
+#: src/screens/evaluation/report-pages.tsx
+msgid "{0, plural, one {# reviewer} other {# reviewers}}, {1, plural, one {# adjudicator} other {# adjudicators}}"
+msgstr ""
+
 #. placeholder {0}: included.length
 #: src/study/study-results-panel.tsx
 msgid "{0, plural, one {# session counted} other {# sessions counted}}"
@@ -350,7 +356,7 @@ msgstr ""
 
 #. placeholder {0}: line.count
 #. placeholder {0}: split.training
-#. placeholder {0}: split.validation
+#. placeholder {0}: task.slides
 #: src/screens/dataset/dataset-screen.tsx
 #: src/screens/my-work/finished-section.tsx
 #: src/screens/project/task-details-drawer.tsx
@@ -4076,6 +4082,16 @@ msgstr ""
 msgid "All the tissue of each slide. {0}"
 msgstr ""
 
+#. placeholder {0}: counts.ai
+#: src/screens/disagreements/queue-screen.tsx
+msgid "All vs AI {0}"
+msgstr ""
+
+#. placeholder {0}: counts.ai
+#: src/screens/disagreements/queue-screen.tsx
+msgid "All vs drawer {0}"
+msgstr ""
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "Allowed with cells left unchecked"
@@ -4267,6 +4283,13 @@ msgstr ""
 msgid "Answered in"
 msgstr ""
 
+#. placeholder {0}: card.tally.agree
+#. placeholder {1}: card.tally.disagree
+#. placeholder {2}: card.tally.unsure
+#: src/screens/disagreements/adjudicator-view.tsx
+msgid "Answers of the reviewers: {0} agree, {1} disagree, {2} not sure"
+msgstr ""
+
 #: src/screens/project/slides-tab.tsx
 msgid "any"
 msgstr ""
@@ -4449,10 +4472,6 @@ msgstr ""
 msgid "Ask an adjudicator"
 msgstr ""
 
-#: src/screens/disagreements/queue-screen.tsx
-msgid "Ask both to look again"
-msgstr ""
-
 #: src/shell/issue-pages.tsx
 msgid "Ask for access"
 msgstr ""
@@ -4474,6 +4493,10 @@ msgstr ""
 
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Ask the reviewer to look again"
+msgstr ""
+
+#: src/screens/disagreements/queue-screen.tsx
+msgid "Ask them to look again"
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
@@ -4929,16 +4952,6 @@ msgstr ""
 
 #: src/screens/upload/viewer-flow.tsx
 msgid "Both result sets draw on A1, each in its own color"
-msgstr ""
-
-#. placeholder {0}: row.object
-#: src/screens/disagreements/queue-screen.tsx
-msgid "Both reviewers have {0} open again"
-msgstr ""
-
-#. placeholder {0}: row.object
-#: src/screens/disagreements/queue-screen.tsx
-msgid "Both reviewers have {0} open again with your note. It comes back here when they decide."
 msgstr ""
 
 #: src/study/study-results-panel.tsx
@@ -6793,7 +6806,7 @@ msgid "Decisions"
 msgstr ""
 
 #: src/screens/disagreements/queue-screen.tsx
-msgid "Decisions open here once both reviews are in."
+msgid "Decisions open here once every review is in."
 msgstr ""
 
 #: src/screens/disagreements/queue-screen.tsx
@@ -9441,7 +9454,7 @@ msgid "How many AI cells each slide checks. The sample is the same for every exp
 msgstr ""
 
 #: src/screens/kpi/corrections-card.tsx
-msgid "How many AI nuclei reviewers retyped or deleted for every hundred they checked, by month."
+msgid "How many AI nuclei reviewers changed or deleted for every hundred they checked, by month."
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx
@@ -19923,6 +19936,16 @@ msgstr ""
 
 #: src/screens/admin/decision-preset.tsx
 msgid "The reviewer picks the class without seeing the AI's, then Parfocal compares."
+msgstr ""
+
+#. placeholder {0}: row.object
+#: src/screens/disagreements/queue-screen.tsx
+msgid "The reviewers have {0} open again"
+msgstr ""
+
+#. placeholder {0}: row.object
+#: src/screens/disagreements/queue-screen.tsx
+msgid "The reviewers have {0} open again with your note. It comes back here when they decide."
 msgstr ""
 
 #: src/screens/disagreements/queue-screen.tsx

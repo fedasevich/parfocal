@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "./a11y.ts";
 import { switchToAnnotate } from "./annotate-switch.ts";
-import { outlineModel, pickOutlineModel } from "./outline-model.ts";
+import { barRows, outlineModel, pickOutlineModel } from "./outline-model.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 
@@ -41,6 +41,7 @@ for (const width of [1024, 1280]) {
     await pickOutlineModel(page, "Best");
     await expect(layer(page)).toHaveAttribute("data-points", "0");
     await expect(proposals(page)).toHaveAttribute("data-proposals", "1");
+    if (width >= 1280) expect(await barRows(page)).toBe(1);
     await page.getByTestId("proposal-accept").click();
     await expect(page.getByTestId("polygon-shape")).toHaveCount(1);
   });

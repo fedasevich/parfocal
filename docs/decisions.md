@@ -29,6 +29,8 @@ Nothing waits for you today.
 
 - **A reviewer who handed a slide over** (PILOT-126, the code behind the results is reread). [ADR 0142](adr/0142-reassign-releases-started-assignments.md) (reassign releases started assignments) lets the evaluation count the decisions of a reviewer whose slide was moved to someone else, but the disagreement queue leaves them out. An object can then stay undecided with nothing to settle. A: leave them out of the evaluation too (recommended, one set of readers everywhere, the rows are kept). B: count them in both places. An empty answer means A, which is built. Your choice:
 
+- **How a dataset is split into training and validation** (PILOT-126, the code behind the results is reread). The split went by slide, so two slides of one case could be on both sides. The app knows no patient, only folders. A: slides of one folder stay on one side (recommended, right when a folder is a case, but a project with all slides in one folder gets no validation slides or only those). B: by slide as before, with a warning on the page. C: a choice per dataset version between folder and slide, a task of size S. An empty answer means A, which is built. Your choice:
+
 ## The review column, what each task waits for
 
 Last checked 2026-12-23, against `python3 scripts/board.py brief` and a walk of the deployed app ([walk of v0.126.2](results/2026-12-23-walk-v0.126.2.md)).

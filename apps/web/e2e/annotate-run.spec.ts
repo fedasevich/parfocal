@@ -127,7 +127,7 @@ test("the cells of an added run are confirmed, deleted and undone and the counte
   await page.getByTestId("ai-notice").getByRole("button", { name: "Undo" }).click();
   await expect(panel.getByText("0 deleted")).toBeVisible();
   await expect(panel.getByText("1 confirmed")).toBeVisible();
-  expect(changes.length).toBeGreaterThanOrEqual(3);
+  await expect.poll(() => changes.length).toBeGreaterThanOrEqual(3);
   expect(changes.every((status) => status < 300)).toBe(true);
 });
 

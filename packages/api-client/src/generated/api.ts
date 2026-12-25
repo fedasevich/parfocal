@@ -372,18 +372,17 @@ export interface AiCall {
   score: number | null;
 }
 
+/**
+ * @pattern ^[A-Z]{1,2}$
+ */
+export type ReviewerLetter = string;
+
 export interface AnonymousAnswer {
+  reviewer: ReviewerLetter;
   raw: string;
   reason: string | null;
   note: string | null;
 }
-
-export type ReviewerLetter = (typeof ReviewerLetter)[keyof typeof ReviewerLetter];
-
-export const ReviewerLetter = {
-  A: "A",
-  B: "B",
-} as const;
 
 export interface AnonymousOutline {
   reviewer: ReviewerLetter;
@@ -404,8 +403,7 @@ export interface AdjudicationObject {
   kind: ObjectKind;
   ai: AiCall;
   size_mm: number | null;
-  reviewer_a: AnonymousAnswer;
-  reviewer_b: AnonymousAnswer;
+  reviewers: AnonymousAnswer[];
   decision: string | null;
   decision_note: string | null;
   outlines?: AnonymousOutline[];
@@ -1940,10 +1938,18 @@ export interface ManifestClass {
   colour: string;
 }
 
+export type SplitBy = (typeof SplitBy)[keyof typeof SplitBy];
+
+export const SplitBy = {
+  slide: "slide",
+  folder: "folder",
+} as const;
+
 export interface SplitCounts {
   training: number;
   validation: number;
   held_out_share?: number;
+  split_by?: SplitBy;
 }
 
 export interface FinalCounts {
@@ -1951,6 +1957,7 @@ export interface FinalCounts {
   edited?: number;
   rejected?: number;
   added?: number;
+  merged?: number;
   unsure?: number;
   open?: number;
 }
@@ -3165,6 +3172,7 @@ export interface EvaluationReport {
   slides: number;
   objects: number;
   reviewer_ids: string[];
+  blinded?: boolean;
   adjudicators: number;
   version: number;
   signed_at: string | null;

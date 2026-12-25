@@ -31,7 +31,7 @@ import { fingerPans } from "../devices/pen-touch.ts";
 import { useEscRegistry } from "../keys/esc-owner.tsx";
 import type { ViewerEngine } from "../viewer/viewer-engine.ts";
 import { screenToSlide, slideToScreen } from "../viewer/viewer-engine.ts";
-import { ContextChip, ContextExtra, ContextToggle } from "./context-extras.tsx";
+import { ContextChip, ContextExtra, ContextSpare, ContextToggle } from "./context-extras.tsx";
 import { type AnnotationDocument, openPieces, removeRun } from "./document.ts";
 import { useElapsedSeconds } from "./elapsed-seconds.ts";
 import { ModelTierChoice } from "./model-tier-choice.tsx";
@@ -773,7 +773,9 @@ export function SmartLayer({
             {hoverOn ? t`Hover on` : t`Hover off`}
           </ContextToggle>
           {live?.ring ? null : (
-            <ContextChip data-testid="smart-hint">{t`Shift adds, right click cuts`}</ContextChip>
+            <ContextSpare turn="last">
+              <ContextChip data-testid="smart-hint">{t`Shift adds, right click cuts`}</ContextChip>
+            </ContextSpare>
           )}
           {shownFallback !== null ? (
             <ContextChip

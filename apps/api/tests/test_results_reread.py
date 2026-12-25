@@ -12,6 +12,7 @@ from test_evaluation_paper import FIXTURE, inputs_of
 from test_reviewed_layer import Review, review
 from workspace_support import owner
 
+from parfocal_api.evaluation import COUNTING_RULES
 from parfocal_api.evaluation_paper import Builder, ObjectsTable, Table
 from parfocal_common.report_blocks import WorstObjects
 
@@ -398,7 +399,7 @@ def test_a_signed_evaluation_keeps_its_numbers_when_the_rules_change(
     )
     assert again.status_code == 200, again.text
     live = evaluation(api, r)
-    assert (live["rules"], live["overall"][1]["false_negatives"]) == (2, 1)
+    assert (live["rules"], live["overall"][1]["false_negatives"]) == (COUNTING_RULES, 1)
     assert api(r.people["owner"]).post(f"{task}/sign-off").status_code == 200
     first, second = (
         api(r.people["owner"]).get(f"{task}/evaluation-versions/{n}").json() for n in (1, 2)
@@ -422,3 +423,106 @@ def test_the_slide_numbers_follow_the_queue_and_count_cells(api: ApiAs, database
     body = api(r.people["owner"]).get(f"{r.base}/result-stats").json()["ai_vs_reviewed"]
     assert {"object": "T1", "agreement": "ai_only"} in body["objects"]
     assert body["cells_agree_percent"] == 50.0
+
+
+def add(api: ApiAs, r: Review, who: str, kind: str, geometry: dict[str, Any], named: bool) -> None:
+    body = {"kind": kind, "geometry": geometry, "class_id": str(r.tumor) if named else None}
+    added = api(r.people[who]).post(f"{r.base}/added", json=body)
+    assert added.status_code == 201, added.text
+
+
+@db
+def test_two_missed_cells_of_one_reviewer_stay_two(api: ApiAs, database: str) -> None:
+    r = review(api, database)
+    for who, x in (("first", 500), ("first", 510), ("second", 505)):
+        add(api, r, who, "cell", {"type": "Point", "coordinates": [x, 500]}, named=True)
+    assert evaluation(api, r)["overall"][1]["false_negatives"] == 2
+
+
+@db
+def test_dice_takes_a_region_added_twice_once(api: ApiAs, database: str) -> None:
+    r = review(api, database)
+    for who, right in (("first", 1100), ("second", 1120)):
+        for region in ("T1", "T2"):
+            decide(api, r, who, region, {"value": "agree"})
+        ring = [[1000, 0], [right, 0], [right, 100], [1000, 100], [1000, 0]]
+        add(api, r, who, "region", {"type": "Polygon", "coordinates": [ring]}, named=False)
+    body = evaluation(api, r)
+    assert body["overall"][0]["false_negatives"] == 1
+    expected = 2 * 10_000 / (10_000 + 20_000)
+    assert body["dice"]["unclassified"]["value"] == pytest.approx(expected)
+
+
+@db
+def test_dice_leaves_out_regions_nobody_has_settled(api: ApiAs, database: str) -> None:
+    r = review(api, database)
+    untouched = evaluation(api, r)
+    assert untouched["dice"] == {}
+    assert untouched["overall_dice"]["value"] is None
+    decide(api, r, "first", "T1", {"value": "agree"})
+    assert evaluation(api, r)["overall_dice"]["value"] == 1.0
+    decide(api, r, "first", "T2", {"value": "unsure"})
+    assert evaluation(api, r)["overall_dice"]["value"] == 1.0
+    decide(api, r, "first", "T2", {"value": "disagree", "reasons": ["not_class"]})
+    assert evaluation(api, r)["overall_dice"]["value"] < 1.0
+
+
+@db
+def test_the_review_time_leaves_out_a_reviewer_without_a_start_or_a_submit(
+    api: ApiAs, database: str
+) -> None:
+    r = review(api, database, reviewers=("first", "second", "third"))
+    decide(api, r, "first", "T1", {"value": "agree"})
+    decide(api, r, "third", "T1", {"value": "agree"})
+    submit(api, r, "first")
+    for table, who, change in (
+        ("review_assignments", "first", "submitted_at = now() - interval '59 minutes'"),
+        ("review_decisions", "first", "created_at = now() - interval '60 minutes'"),
+        ("review_decisions", "third", "created_at = now() - interval '5 days'"),
+        (
+            "review_assignments",
+            "second",
+            "submitted_at = now(), assigned_at = now() - interval '9 days'",
+        ),
+    ):
+        mine = f"task_id = '{r.task}' AND user_id = '{r.people[who].user_id}'"
+        owner(database, f"UPDATE {table} SET {change} WHERE {mine}")
+    report = api(r.people["owner"]).get(f"/api/review-tasks/{r.task}/evaluation-report").json()
+    assert report["slide_rows"][0]["review_ms"] == pytest.approx(60_000, abs=2_000)
+
+
+@db
+def test_a_reopened_task_is_the_next_draft_everywhere(api: ApiAs, database: str) -> None:
+    r = review(api, database)
+    submit(api, r, "first", "second")
+    task = f"/api/review-tasks/{r.task}"
+    head = api(r.people["owner"])
+    assert head.post(f"{task}/sign-off").status_code == 200
+    signed = head.get(f"{task}/evaluation-report").json()
+    assert (signed["version"], signed["signed_at"] is None) == (1, False)
+    again = head.post(f"{task}/reopen", json={"reason": "Look at the numbers again"})
+    assert again.status_code == 200, again.text
+    report = head.get(f"{task}/evaluation-report").json()
+    assert (report["version"], report["signed_at"]) == (2, None)
+    assert report["signed_by_user_id"] is None
+    found = head.get(f"{task}/evaluation/exports/decisions.csv")
+    assert found.headers["X-Parfocal-Evaluation-Version"] == "2"
+
+
+@db
+def test_the_report_counts_the_reviewers_who_read_and_says_blind_only_when_they_were(
+    api: ApiAs, database: str
+) -> None:
+    r = review(api, database, reviewers=("first", "second", "third"))
+    owner(database, f"UPDATE review_tasks SET blinded = false WHERE id = '{r.task}'")
+    owner(
+        database,
+        "UPDATE review_assignments SET released_at = now() "
+        f"WHERE task_id = '{r.task}' AND user_id = '{r.people['third'].user_id}'",
+    )
+    task = f"/api/review-tasks/{r.task}"
+    report = api(r.people["owner"]).get(f"{task}/evaluation-report").json()
+    assert (len(report["reviewer_ids"]), report["blinded"]) == (2, False)
+    page = api(r.people["owner"]).get(f"{task}/evaluation/exports/report.html").text
+    assert "2 reviewers" in page
+    assert "blind reviewers" not in page

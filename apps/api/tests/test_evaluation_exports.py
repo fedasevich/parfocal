@@ -180,7 +180,10 @@ def test_the_annotations_export_holds_the_consensus_layer(api: ApiAs, database: 
     assert document["format"] == "parfocal-evaluation-annotations"
     ((slide),) = document["slides"]
     assert len(slide["objects"]) == 2
-    assert {item["source_id"] for item in slide["objects"]} == {f["id"] for f in features}
+    assert {item["source_id"] for item in slide["objects"]} == {
+        f["properties"]["parfocal"]["id"] for f in features
+    }
+    assert {f["id"] for f in features} == {f["properties"]["parfocal"]["path"] for f in features}
 
 
 @pytest.mark.db

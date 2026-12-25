@@ -47,7 +47,7 @@ from parfocal_api.training_exports import (
     NothingSignedOffError,
     dataset,
 )
-from parfocal_api.validation_split import SplitCounts, SplitSide, counted
+from parfocal_api.validation_split import SplitBy, SplitCounts, SplitSide, counted
 from parfocal_common.jobs import JobStoppedError, Step, StepFailedError, StepRun, Workflow
 from parfocal_common.object_store import ObjectStore
 from parfocal_common.result_store import ObjectResultStore
@@ -670,6 +670,7 @@ class PatchWriter:
         task: ManifestTask,
         classes: list[ManifestClass],
         dataset_version: int | None = None,
+        split_by: SplitBy = SplitBy.FOLDER,
     ) -> PatchManifest:
         index = io.StringIO()
         writer = csv.writer(index, lineterminator="\n")
@@ -714,7 +715,9 @@ class PatchWriter:
             tiles=len(self.rows),
             dataset_version=dataset_version,
             annotations=COCO if self.coco else None,
-            split=counted(slide.split for slide in self.slides) if self.split_known() else None,
+            split=counted((slide.split for slide in self.slides), split_by)
+            if self.split_known()
+            else None,
         )
         self.archive.writestr(MANIFEST, manifest.model_dump_json(indent=2))
         self.archive.close()
@@ -881,7 +884,12 @@ async def export_patches(step: StepRun, resources: Resources) -> Mapping[str, An
                 await asyncio.to_thread(
                     writer.merge, entry.slide_id, geojson, facts, part, entry.split
                 )
-            manifest = writer.finish(made.task, made.classes, made.dataset_version)
+            manifest = writer.finish(
+                made.task,
+                made.classes,
+                made.dataset_version,
+                made.split.split_by if made.split else SplitBy.SLIDE,
+            )
         finally:
             shutil.rmtree(folder, ignore_errors=True)
         await store.put_object(

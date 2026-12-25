@@ -2,6 +2,89 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.137.1 (2026-12-25)
+
+### Fixes
+
+- PILOT-126: Show the adjudicator every answer under a letter that stays
+- PILOT-126: Make a shared object wait for a sign-off in progress
+- PILOT-126: Leave regions nobody has settled out of Dice
+- PILOT-126: Number two reviewers assigned at once differently
+- PILOT-126: Guard formula text in every server CSV file
+- PILOT-126: Hide other reviewers in the answer to a blind submit
+- PILOT-126: Give the shared report the letters of the task
+- PILOT-126: Keep slides of one folder on one side of a dataset
+- PILOT-126: Export merged, split and retyped objects as the reviewers left them
+- PILOT-126: Say on the Dataset page that the split goes by folder
+- PILOT-126: Name the missing outline instead of answering not found
+
+### Performance
+
+- PILOT-126: Read only the objects that may be queued
+
+### Refactoring
+
+- PILOT-126: Move the outline gap query into its own module
+
+### Docs
+
+- TEST-065: Record the suspicions of the last test batches
+- PILOT-126: Write down part 2 of the results reread
+- PILOT-126: Add the reviewer number to the data map
+- PILOT-126: Log the third reviewer and the faster queue
+- PILOT-126: Record the exports and datasets checked by hand
+
+### Tests
+
+- PILOT-126: Import the letter helper from its new place
+- TEST-064: Wait for the third save before counting the saves
+- PILOT-126: Compare the printed reports with the evaluation
+- PILOT-126: Type the report layout of the hand case
+
+## v0.137.0 (2026-12-25)
+
+### Features
+
+- PILOT-127: The order and answer buttons choices work in the live viewer
+- PILOT-127: Model warnings, track record and calibration show in the live viewer
+- PILOT-127: The object table and its CSV open under the live slide
+- PILOT-127: The learner offers to retype similar cells after ten corrections
+- PILOT-127: The side panel opens in a second window with the live viewer
+
+### Fixes
+
+- PILOT-126: Count a queue decision only while its object is in the queue
+- PILOT-126: Make decisions, submits and sign-offs wait for each other
+- PILOT-126: Count one set of readers, regions, outlines and times in every number
+- PILOT-115: Step through the objects with J in Review
+- PILOT-126: Keep Fleiss' kappa when a slide is handed to another reviewer
+- PILOT-126: Match added objects one to one and take each once for Dice
+- PILOT-126: Correct time, version and reviewers in the report header
+- PILOT-126: Compare a re-score with the first numbers of the same slides
+- TEST-064: Keep the proposals bar on one row beside the side panel
+
+### Performance
+
+- PILOT-126: Halve the evaluation time and read one slide for a queue decision
+
+### Refactoring
+
+- PILOT-126: Move the queue ruling rule into its own module
+- PILOT-127: Split the review extras, slide clicks and scan keys out of the big files
+- PILOT-126: Give the second count and the pair tables full types
+
+### Docs
+
+- PILOT-126: Number the record on counting rules
+- PILOT-115: Log the decision and undo on the deployed app
+- PILOT-127: Log the review choices and ask about staging
+- PILOT-126: Write down the second calculation and the speed of a large task
+- PILOT-126: Log the second calculation
+
+### Tests
+
+- PILOT-126: Compare the evaluation with a second count over random tasks
+
 ## v0.136.1 (2026-12-25)
 
 ### Fixes

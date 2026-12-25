@@ -757,7 +757,10 @@ export function ReportPage({
               },
               {
                 label: t`Reviewers`,
-                value: t`${plural(report.reviewer_ids.length, { one: "# blind reviewer", other: "# blind reviewers" })}, ${plural(report.adjudicators, { one: "# adjudicator", other: "# adjudicators" })}`,
+                value:
+                  report.blinded === false
+                    ? t`${plural(report.reviewer_ids.length, { one: "# reviewer", other: "# reviewers" })}, ${plural(report.adjudicators, { one: "# adjudicator", other: "# adjudicators" })}`
+                    : t`${plural(report.reviewer_ids.length, { one: "# blind reviewer", other: "# blind reviewers" })}, ${plural(report.adjudicators, { one: "# adjudicator", other: "# adjudicators" })}`,
               },
               { label: t`Template`, value: `${report.template.name} v${templateVersion}` },
             ]}

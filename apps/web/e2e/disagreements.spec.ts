@@ -249,7 +249,7 @@ test("a declined object shows the note and can go to someone else", async ({ pag
 test("an object redrawn after the decisions asks to look again", async ({ page }) => {
   await page.goto(`${base}/disagreements?stage=edited`);
   await page.getByRole("button", { name: /^T2 / }).click();
-  await expect(page.getByText("after both reviewers decided")).toBeVisible();
+  await expect(page.getByText("after the reviewers decided")).toBeVisible();
 });
 
 test("Adjust the outline draws the settled outline in the queue and stays there", async ({

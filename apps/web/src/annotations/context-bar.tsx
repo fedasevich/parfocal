@@ -9,7 +9,7 @@ import { keyText } from "@parfocal/ui/lib/key-text";
 import type { ScaleSource } from "@parfocal/viewer-engine";
 import { maxClassKeys } from "./classes.ts";
 import { acceptLabel, type ContextBarModel } from "./context-bar.ts";
-import { ContextExtrasSlot } from "./context-extras.tsx";
+import { ContextExtrasSlot, ContextSpare } from "./context-extras.tsx";
 
 const centred = "right-3 left-3 mx-auto w-fit max-w-[calc(100%-1.5rem)] translate-x-0";
 
@@ -90,7 +90,7 @@ function ProposalScale({
         return <Trans>nuclei · {microns} µm</Trans>;
     }
   })();
-  return (
+  const scale = (
     <span
       data-testid="proposal-scale"
       data-scale-source={shown}
@@ -99,6 +99,7 @@ function ProposalScale({
       {text}
     </span>
   );
+  return shown === "stated" ? <ContextSpare turn="first">{scale}</ContextSpare> : scale;
 }
 
 type ProposalActions = {

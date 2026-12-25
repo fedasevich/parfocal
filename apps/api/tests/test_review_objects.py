@@ -161,8 +161,8 @@ def test_the_adjudicator_sees_anonymous_answers_and_decides(api: ApiAs, database
     )
     assert [item["object"] for item in body["objects"]] == ["T1"]
     shown = body["objects"][0]
-    assert sorted([shown["reviewer_a"]["raw"], shown["reviewer_b"]["raw"]]) == ["agree", "disagree"]
-    assert "user_id" not in shown["reviewer_a"]
+    assert sorted(item["raw"] for item in shown["reviewers"]) == ["agree", "disagree"]
+    assert all("user_id" not in item for item in shown["reviewers"])
     assert shown["decision"] is None
     decided = api(r.people["third"]).post(
         f"{task}/adjudication/{r.slide}/T1", json={"raw": "disagree", "note": "Off"}

@@ -16,7 +16,7 @@ export function CorrectionsCard() {
   return (
     <TimingPanel
       title={t`AI corrections per hundred nuclei`}
-      lead={t`How many AI nuclei reviewers retyped or deleted for every hundred they checked, by month.`}
+      lead={t`How many AI nuclei reviewers changed or deleted for every hundred they checked, by month.`}
       testId="corrections-card"
     >
       {failedToLoad(query) ? (

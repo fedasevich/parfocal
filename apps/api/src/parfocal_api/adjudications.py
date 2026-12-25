@@ -1,6 +1,6 @@
-import string
 import uuid
 from datetime import datetime
+from string import ascii_uppercase
 from typing import Annotated, Any
 
 from fastapi import APIRouter, BackgroundTasks, Request, Response
@@ -182,9 +182,27 @@ async def reviewers_of(connection: AsyncConnection, task_id: uuid.UUID) -> list[
         select(review_assignments.c.user_id)
         .where(review_assignments.c.task_id == task_id)
         .group_by(review_assignments.c.user_id)
-        .order_by(func.min(review_assignments.c.assigned_at), review_assignments.c.user_id)
+        .order_by(func.min(review_assignments.c.reviewer_number), review_assignments.c.user_id)
     )
     return list(rows.scalars())
+
+
+def letter_at(index: int) -> str:
+    letters = ascii_uppercase
+    word = letters[index % 26]
+    while index >= 26:
+        index = index // 26 - 1
+        word = letters[index % 26] + word
+    return word
+
+
+async def letters_of(connection: AsyncConnection, task_id: uuid.UUID) -> dict[uuid.UUID, str]:
+    rows = await connection.execute(
+        select(review_assignments.c.user_id, review_assignments.c.reviewer_number)
+        .where(review_assignments.c.task_id == task_id)
+        .distinct()
+    )
+    return {row.user_id: letter_at(row.reviewer_number - 1) for row in rows}
 
 
 @task_router.get(
@@ -403,10 +421,7 @@ async def adjudicated(
     ]
     if not queue:
         return []
-    letters = {
-        person: string.ascii_uppercase[index % 26]
-        for index, person in enumerate(await reviewers_of(connection, task.id))
-    }
+    letters = await letters_of(connection, task.id)
     return [shown(item, sent, task, letters, user_id) for item, sent in queue]
 
 
@@ -438,7 +453,7 @@ def shown(
                 )
                 for given in item.reviewers()
             ),
-            key=lambda given: given.reviewer,
+            key=lambda given: (len(given.reviewer), given.reviewer),
         ),
         decision=AdjudicatorDecision(
             answer=decision.answer,
