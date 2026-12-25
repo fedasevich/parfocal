@@ -5586,7 +5586,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Check the shortcuts that Windows or its browsers keep for themselves. Locking the screen is Ctrl and ⌘ and Q, which becomes Ctrl+Windows+Q there and belongs to Windows, so it needs another key. Alt with an arrow is back and forward in the browser.
   Done when a browser spec opens the app as Windows, Linux and Mac and finds no Mac symbol on the first two in the top bar, account menu, command palette, viewer tools and Shortcuts settings, each shown shortcut works there as written, and longer names fit their keycaps.
   Depends on nothing. Size: M.
-- [ ] PILOT-118 · Aligning two slides no longer blocks the app
+- [x] PILOT-118 · Aligning two slides no longer blocks the app
   Found by PILOT-115 (the viewer's code reread) on 2026-12-24: the slide alignment in `packages/viewer-engine/src/viv` and `camera` runs on the main thread and blocks it for 54 to 284 ms per click, timed in Node. The place and the way to repeat it are in `docs/results/2026-12-24-viewer-code-reread.md`.
   Run it in a worker, keep the result the same to the pixel, cancel a run when a newer click replaces it, and show that it is working when it takes longer than 200 ms.
   Done when a test shows the same alignment as today for the existing cases, a browser measurement shows no main thread task over 50 ms during an alignment of two large slides, and a second click cancels the first run.
