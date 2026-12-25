@@ -2,6 +2,10 @@
 
 Every decision the owner has answered, newest first. Open ones are in [decisions.md](decisions.md).
 
+### The AI's answer keeps the new row (2026-12-25)
+
+PILOT-116 (the AI's answer without the bar): the owner saw the [comparison](results/pilot-116/compare.png) and answered "keep the new row". The type stands on the left and the certainty on the right, and only low certainty is amber. The scale of ticks is not built into the app.
+
 ### The old review screens go (2026-12-25)
 
 TEST-065 (the tests fail only when the app is wrong) found that 193 tests open the first guided review, the cells page and the scripted full viewer, which nobody uses. The owner answered "Both yes", which takes the recommendation: move the tests that have no twin to the live viewer, then delete the old screens. The work is TEST-066 (the old review screens go).

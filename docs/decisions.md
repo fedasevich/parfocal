@@ -18,8 +18,6 @@ Nothing waits for you today.
 
 ## Open questions
 
-- **The AI's answer in the decision card** (PILOT-116, the redesign without the bar). The app now shows the type on the left and "98% sure" on the right, and only low certainty is amber. [All designs side by side](results/pilot-116/compare.png) and [the real card](results/pilot-116/card.png). A: keep the built row (recommended). B: add the small scale of ticks beside the number. Your choice:
-
 - **AI runs page, three choices to confirm** (PILOT-059, the page that lists every AI run). Each is built with the recommended option, so an empty answer keeps it.
   1. A run whose GPU was never recorded, such as view embeddings today, shows a blank cost. A: keep it blank (recommended, honest). B: price it at the L4 rate and mark it as an estimate. Your choice:
   2. Tumor maps and view embeddings have no launch of their own, so the page groups them per project per day. A: per project per day (recommended). B: one row per slide. C: per project per hour. Your choice:
