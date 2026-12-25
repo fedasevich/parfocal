@@ -24,16 +24,14 @@ test("E and Q step to the next and previous slide of the task", async ({ page })
   await page.goto(taskSlide);
   await ready(page);
   const progress = page.getByTestId("slide-progress");
-  await expect(progress).toContainText(/Slide \d+ of \d+/);
-  const before = (await progress.textContent()) ?? "";
-  const here = page.url();
+  await expect(progress).toContainText("Slide 9 of 12");
   await page.keyboard.press("e");
-  await expect.poll(() => page.url()).not.toBe(here);
-  await expect(progress).not.toContainText(before.slice(0, 12));
-  const next = page.url();
+  await expect(page).not.toHaveURL(new RegExp(tumor044));
+  const next = new URL(page.url()).pathname;
   await ready(page);
+  await expect(progress).toContainText("Slide 9 of 12");
   await page.keyboard.press("q");
-  await expect.poll(() => page.url()).not.toBe(next);
+  await expect(page).not.toHaveURL(new RegExp(next));
 });
 
 test("the progress popover shows the task, the slide and the way to the neighbours", async ({
