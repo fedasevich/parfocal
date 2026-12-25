@@ -112,6 +112,28 @@ The times in rows 5 and 6 come from Node on the same Mac, not from the browser. 
 | 118 | medium | `annotations/comment-anchors.tsx` | The menu of a right click near the right or bottom edge is cut off, and Escape drops the selection with it. | It ends 211 px past the edge | It stays on the slide, Escape closes only the menu | Fixed, with a test in the same file. |
 | 119 | medium | `annotations/document.ts`, `clear.ts`, `classes.ts`, `use-saved-annotations.ts` | Deleting, giving a class to or loading many shapes copies the whole list for each shape. Node, median of 5, load 3 to 7. | 1,000 shapes: 14, 25 and 14 ms. 5,000 shapes: 399, 836 and 403 ms | 1,000: 0.2, 0.2 and 0.1 ms. 5,000: 0.7, 1.0 and 0.5 ms | Fixed with one copy for all. A test in `test/annotation-clear.test.ts` shows the same result as one by one. The load before also counts making the points. |
 | 120 | small | `annotations/pin-layer.tsx` | The layer names of the last slide stay until the layers panel of the next slide is open, so a comment on "Group 1" could show the name from the other slide. | Read from the code | Cleared with the slide | Fixed in one line, without a test. |
+| 130 | serious | `annotations/live-batch.ts` | My own new shape vanishes when a colleague's change is shown. The list was read before my shape was saved, so the plan takes mine for one that was deleted. | Mine is removed from the screen, the server still has it | It stays | Fixed: only a shape that was known when the list was asked for can count as deleted. `test/annotation-live-batch.test.ts` fails without it. |
+| 131 | medium | `annotations/live-batch.ts` | Two reads of the shared layer overlap and the older answer comes last. It replaces the newer one. | The newest shape of the colleague is missing | It is there | Fixed: an answer older than the last one taken is dropped. Test in the same file. |
+| 132 | medium | `annotations/live-apply.ts` | A colleague cuts or paints an area so that it has two parts. Here it is a plain outline, so taking the change throws and no change of the batch arrives. | An error | The area with 2 rings, with its ID, layer and lock | Fixed. `test/annotation-live-apply.test.ts` fails without it. |
+| 133 | serious | `annotations/use-saved-annotations.ts` | In a shared task a second layer edit made while the first one is being saved goes out with the old version. The API client throws on the refusal, so the reload for that case never ran and the same request was sent every 4 seconds. | The second layer is not saved within 12 s | Saved | Fixed: one write after the other, and a refusal now reloads the groups. Test in `e2e/annotation-tools-faults.spec.ts`. |
+| 134 | serious | `annotations/use-saved-annotations.ts` | One failed read of the annotations when a slide opens leaves the slide without them, and nothing says so. | `loading` without an end | Asked for again after 3 s, with a message | Fixed, with a test in the same file. |
+| 135 | medium | `annotations/use-saved-annotations.ts` | If only the read of the layers fails, the next layer edit writes a list without the saved layers and without a version. | Read from the code and the fake API | The layers are read again before anything is written | Fixed, without a test. |
+| 136 | serious | `annotations/use-saved-annotations.ts`, `use-live-guard.ts` | Undo pressed in the middle of a drag. The undo deletes the shape, the drag brings it back without its saved ID, and it is not saved any more. | 0 shapes in the test | 1 shape, also after a reload | Fixed: undo and redo wait while the pointer is pressed on the slide. Test in `e2e/annotation-tools-faults.spec.ts`. |
+| 137 | medium | `annotations/pin-layer.tsx` | A comment pin dragged with one quick flick does not move and opens its thread. | Moved by 0 px | Moved by 80 px | Fixed, with a test in the same file. Another pointer also no longer ends the drag. |
+| 138 | medium | `annotations/pin-layer.tsx` | Enter on a comment pin does nothing. | No thread | The thread opens | Fixed, with a test in the same file. |
+| 139 | medium | `annotations/pin-layer.tsx` | The server lets only the author or an owner move a pin. A refused move stays on my screen until the slide is opened again, without a word. | Stays at the new place | Goes back, with a message | Fixed, with a test in the same file. |
+| 140 | medium | `annotations/pin-layer.tsx` | A comment that is saved late closes the next one that is being written, with its text. | The text is gone | It stays | Fixed, with a test in the same file. |
+| 141 | small | `annotations/pin-layer.tsx` | "The thread did not save" stays for the next comment after a failed one. | Shown | Not shown | Fixed, with a test in the same file. |
+| 142 | medium | `annotations/target-composer.tsx` | The window for a new comment is cut off near the right or bottom edge. | It ends 240 px past the edge | It stays on the slide | Fixed, with a test in the same file. |
+| 143 | medium | `annotations/pin-layer.tsx` | Deleting several threads fails for one of them. The next try counts the ones already gone as failed, so the shapes can never be deleted. | Read from the code | A thread that is gone counts as deleted | Fixed, without a test. |
+| 144 | medium | `annotations/select-layer.tsx` | With a shape picked, the arrow keys in an open menu move the shape and Enter on a focused button opens the shape for editing. | The menu does not move, the button is not pressed | Both work, the shape stays | Fixed with `control-focus.ts`, with a test for each in the same file. The same holds for lists, sliders, tabs and dialogs. |
+| 145 | medium | `annotations/polygon-layer.tsx`, `stage-pointer.ts` | With a drawing tool on, Space does not press a button that the keyboard has in focus, and Enter closes the open outline instead. | No layer is added | Added, and the outline stays open | Fixed, with a test in the same file. Space still pans after a click on a button. |
+| 146 | medium | `annotations/select-tool.ts`, `proposals.ts`, `document.ts` | Dragging, nudging or copying many shapes and accepting many proposals copy the whole list for each shape. Node, median of 5, load 8. | 1,000: 60 and 58 ms. 5,000: 1,640 and 1,132 ms (one drag step, one accept) | 1,000: 1.9 and 3.2 ms. 5,000: 5.9 and 7.8 ms | Fixed with one copy for all. The existing unit tests of the document and the proposals pass unchanged. |
+| 147 | medium | `annotations/smart-layer.tsx` | After Smart select failed to start, each click waits in a queue without an end. | 1 queued | 0 queued, 1 point | Fixed: the next click starts it again. Test in `e2e/annotation-tools-faults.spec.ts`. |
+| 148 | small | `annotations/result-objects.ts` | A result outline that moved without a new point is not passed on, so the frame of a comment stays at the old place. | The old outline | The new one | Fixed. `test/result-objects-store.test.ts` fails without it. |
+| 149 | small | `annotations/text-layer.tsx`, `smart-layer.tsx`, `use-proposals.ts` | Text labels, Smart select and accepting proposals build on the document as last drawn, as finding 109 (an arrow deletes a newer change) did. | Read from the code | The newest document | Fixed, without a test of their own. |
+| 150 | small | `screens/review/slide-export-items.ts` | An export from the menu of the review screen that fails says nothing. | Read from the code | The same message as in the viewer | Fixed, without a test. |
+| 151 | small | `annotations/pin-thread.tsx` | While a thread is open, the measurements of all shapes are made again on each camera frame. Node, median of 5, load 8. | 4.3 ms a frame with 5,000 shapes | Once for each change of the document | Fixed. A click on the mark of an open thread also closes it now instead of opening it again. |
 
 ## Parts
 
@@ -126,7 +148,7 @@ The times in rows 5 and 6 come from Node on the same Mac, not from the browser. 
 | 7 | `apps/web/src/viewer`, second part | done, 49 files and 7,463 lines read, eleven findings fixed (51 to 61) |
 | 8 | `apps/web/src/viewer`, third part | done, 63 files and 7,549 lines read, sixteen findings fixed (62 to 77) |
 | 9 | `apps/web/src/annotations`, first part | done, 52 files and 8,780 lines read, twenty-one findings fixed (100 to 120) |
-| 10 | `apps/web/src/annotations`, second part | not started |
+| 10 | `apps/web/src/annotations`, second part | done, 54 files and 8,396 lines read, twenty-two findings fixed (130 to 151) |
 | 11 | Alternate renderers: custom-webgpu and deck-webgpu | not started |
 
 ## Method
@@ -810,3 +832,87 @@ Read on 2026-12-25 by two agents, 52 files and 8,780 lines, the first 22 files b
 | `layers-tree.ts` | 585 |
 | `layers-tree.tsx` | 800 |
 | `layers.ts` | 471 |
+
+## Part 10: the drawing tools, second part
+
+Read on 2026-12-25, 54 files. Line counts are those before the fixes. All 13 app tests in `e2e/annotation-tools-faults.spec.ts` failed on the code before the fixes and pass after them, in the production build with the fake API. The timings are of the functions alone in Node, with other work running on the Mac.
+
+### Checked and found sound
+
+- The save queue sends one change at a time, joins edits of the same shape, and keeps a shape that is edited or deleted while it is still being created.
+- The outline of a small picture is made once for each set of points.
+- The publishing of layer names, thread counts and references compares before it tells anyone, so a pan does not redraw the lists.
+- The index for finding a shape under the pointer is made once for each document.
+- The viewer is made new for each slide, so a chosen layer or an open thread does not reach the next slide.
+
+### Suspected, not shown
+
+- A create whose answer is lost on the network is sent again and could make the shape twice. A test against the real API that cuts the answer would show it.
+- The app draws each picked shape and each of up to 2,000 corner points again on each camera frame. A browser profile of "select all" with thousands of shapes would show the cost.
+- The search for the nearest two corner points of a picked shape compares all pairs, up to 2 million for 2,000 points, after each change. The same profile would show it.
+- Saving thousands of deleted shapes takes one request each, one after the other.
+- Taking a colleague's change clears my undo steps. This may be on purpose, because the steps hold whole documents.
+- An answer of the cell typer that comes during a drag is overwritten by the end of the drag.
+- A layer edit made in the few seconds before late layers arrive is lost, and a message says so.
+- The text field of a label near the right edge is cut off.
+- Splitting or merging a painted area drops its holes.
+- `provenance.ts` is used by its test only.
+
+### Files read in part 10
+
+| File | Lines |
+| --- | --- |
+| `live-apply.ts` | 49 |
+| `live-batch.ts` | 178 |
+| `live-changes-text.ts` | 21 |
+| `mark-spacing.ts` | 16 |
+| `marks.ts` | 66 |
+| `model-tier-choice.tsx` | 50 |
+| `outline-shape.tsx` | 33 |
+| `outline-thumb.ts` | 82 |
+| `pin-layer.tsx` | 692 |
+| `pin-references.ts` | 41 |
+| `pin-registry.ts` | 29 |
+| `pin-removal.ts` | 14 |
+| `pin-thread.tsx` | 156 |
+| `pins.ts` | 175 |
+| `polygon-draft.ts` | 55 |
+| `polygon-layer.tsx` | 300 |
+| `promotion.ts` | 108 |
+| `proposal-layer.tsx` | 55 |
+| `proposals.ts` | 105 |
+| `provenance.ts` | 87 |
+| `reference-picker.tsx` | 105 |
+| `reference-token-parse.ts` | 34 |
+| `reference-tokens.ts` | 45 |
+| `reshape.ts` | 240 |
+| `result-objects.ts` | 202 |
+| `runs.ts` | 83 |
+| `save-queue.ts` | 319 |
+| `save-transport.ts` | 171 |
+| `saved-groups.ts` | 133 |
+| `saved-shapes.ts` | 123 |
+| `select-layer.tsx` | 474 |
+| `select-tool.ts` | 827 |
+| `shape-index.ts` | 48 |
+| `shapes.ts` | 203 |
+| `shift-refresh.ts` | 14 |
+| `slide-export.ts` | 66 |
+| `smart-layer.tsx` | 796 |
+| `smart-status.ts` | 43 |
+| `smart-typing.tsx` | 201 |
+| `spatial-index.ts` | 121 |
+| `split-merge.ts` | 74 |
+| `stage-pointer.ts` | 176 |
+| `stage-size.ts` | 27 |
+| `target-composer.tsx` | 92 |
+| `task-export.ts` | 158 |
+| `text-layer.tsx` | 212 |
+| `thread-home.ts` | 108 |
+| `thread-popover.ts` | 92 |
+| `use-ai-bridge.ts` | 12 |
+| `use-live-guard.ts` | 71 |
+| `use-proposals.ts` | 127 |
+| `use-saved-annotations.ts` | 643 |
+| `use-toast-once.ts` | 15 |
+| `working-frame.tsx` | 29 |
