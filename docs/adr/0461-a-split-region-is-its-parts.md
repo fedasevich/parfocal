@@ -1,4 +1,4 @@
-# XXXX. A split region is its parts
+# 0461. A split region is its parts
 
 - Date: 2026-12-25
 - Status: Accepted

@@ -27,4 +27,4 @@
 
 - The final layer, Dice and the consensus files need no rule of their own. They follow the outline of the region that keeps the number.
 - A task that was signed before can show such a region as open in its queue. Its signed numbers do not move.
-- Splits are settled by [ADR XXXX](XXXX-a-split-region-is-its-parts.md) (a split region is its parts).
+- Splits are settled by [ADR 0461](0461-a-split-region-is-its-parts.md) (a split region is its parts).

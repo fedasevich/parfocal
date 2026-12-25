@@ -413,3 +413,4 @@ Status is one of `Proposed`, `Accepted`, `Rejected` or `Superseded by NNNN`.
 | [0458](0458-counting-rules-have-a-number.md) | Counting rules have a number and a signed evaluation never moves | Accepted | 2026-12-25 |
 | [0459](0459-dataset-sides-go-by-folder.md) | The sides of a dataset go by folder | Accepted | 2026-12-25 |
 | [0460](0460-a-merge-or-split-not-everyone-made-is-a-disagreement.md) | A merge or a split that not every reviewer made is a disagreement | Accepted | 2026-12-25 |
+| [0461](0461-a-split-region-is-its-parts.md) | A split region is its parts | Accepted | 2026-12-25 |

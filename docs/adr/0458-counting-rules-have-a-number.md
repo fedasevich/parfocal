@@ -23,7 +23,7 @@ The reread changed how several numbers of the evaluation are counted. The page o
 - Objects that reviewers added are matched one to one, best match first, and two objects of one reviewer never become one. Dice takes the first outline of each.
 - Since rules 3, Dice leaves out every AI region that is undecided or whose consensus is unsure, as precision and sensitivity do. A slide with none settled and nothing added has no Dice.
 - Since rules 4, a region that not every reviewer merged or split the same way is in the queue, so a decision on it counts. Dice moves only when such a region has a stored queue decision.
-- Since rules 5, the parts of a split are the outline of a region, each under its own class in Dice, and a region swallowed by a merge is not counted twice ([ADR XXXX](XXXX-a-split-region-is-its-parts.md), a split region is its parts).
+- Since rules 5, the parts of a split are the outline of a region, each under its own class in Dice, and a region swallowed by a merge is not counted twice ([ADR 0461](0461-a-split-region-is-its-parts.md), a split region is its parts).
 - Fleiss' kappa takes the objects with the most ratings, at least three, and the raters may differ between objects.
 - Every write that can change a number locks the task first and the assignment second, through `review_locks.py`.
 
