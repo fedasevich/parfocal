@@ -64,6 +64,15 @@ Six tests in `apps/e2e/tests` follow what a person does and read the database af
 | `connection-loss.spec.ts`, shapes | The server stores a shape, but its answer is lost, and another shape is drawn offline | Three shapes and three rows, none twice. With a new key on each send the test fails with a fourth row |
 | `connection-loss.spec.ts`, decisions | The same with three decisions | All three are stored once the connection is back |
 
+Two more paths came later on 2026-12-25. Both passed at normal speed and with the processor slowed 4 times (33 and 17 seconds, 56 and 28 seconds slowed).
+
+| File | Path | What is checked on the server |
+|---|---|---|
+| `reopen-regions.spec.ts` | Redraw one region, split one, merge two, answer all, submit, reopen, redraw again, undo the split, submit again | The export holds the outlines of each round, the submit time is cleared by the reopen and set anew, and the four answers are kept |
+| `settled-outlines.spec.ts` | Two reviewers redraw, split and answer differently, the owner settles each region in the queue, signs and freezes a dataset | The dataset holds exactly the settled outlines and areas, `objects.csv` holds the counts and queue decisions, and Dice is the value worked out by hand, 0.909 |
+
+The two reviewers of the second path answer through the API, the owner uses the screen. Comparing two result sets on one slide and coming back to the same place has no long path yet: TODO. Drawing to a dataset was already covered by `export-drawn.spec.ts`.
+
 What they found, all fixed:
 
 - After a disagreement was settled, the sign-off window still said "1 disagreement not resolved" and its button stayed off, for as long as the window was open. The window kept a reading of up to 30 seconds before.
@@ -154,10 +163,10 @@ Two more things came up in the last full runs and are open:
 
 | | Before | After |
 |---|---|---|
-| Tests in `apps/e2e` | 23 | 29 |
+| Tests in `apps/e2e` | 23 | 31 |
 | Tests in `apps/web/e2e`, as written | 1,721 | 1,718 |
 | Tests in `apps/web/test`, as written | 2,664 | 2,597 |
-| Time of `pnpm test:e2e` on this Mac | 6.5 min | 6.9 min |
+| Time of `pnpm test:e2e` on this Mac | 6.5 min | 6.9 min with 29 tests, TODO with 31 |
 | Lines in `apps/web/e2e` | 51,573 | 51,503 |
 | Lines in `apps/web/test` | 88,024 | 87,058 |
 | Lines in `apps/web/src` that only tests used | | 1,216 fewer |

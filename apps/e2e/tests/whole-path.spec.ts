@@ -1,6 +1,15 @@
-import type { BrowserContext, Page } from "@playwright/test";
+import type { BrowserContext } from "@playwright/test";
 import { expect, slowed, test } from "./harness.ts";
-import { bounds, joined, newReviewer, projectWithSlide, unzip, uploadCells } from "./path-steps.ts";
+import {
+  bounds,
+  decideAll,
+  joined,
+  newReviewer,
+  projectWithSlide,
+  submit,
+  unzip,
+  uploadCells,
+} from "./path-steps.ts";
 import {
   adjudicatorUsername,
   call,
@@ -36,13 +45,6 @@ function redrawOf(outline: number[]): { type: "Polygon"; coordinates: Ring[] } {
   return { type: "Polygon", coordinates: [square(x, y, Math.ceil(width + height) + 4)] };
 }
 
-interface Question {
-  key: string;
-  kind: string;
-  max?: number;
-  options?: string[];
-}
-
 interface Outline {
   reviewer: string;
   outline: number[];
@@ -59,38 +61,6 @@ interface Feature {
       source: string | null;
     };
   };
-}
-
-function fitting(question: Question): unknown {
-  if (question.kind === "scale") return question.max;
-  if (question.kind === "choice") return question.options?.[0];
-  if (question.kind === "yesno") return true;
-  return "Fine";
-}
-
-async function decideAll(page: Page, slide: string, objects: string[]): Promise<void> {
-  for (const object of objects) {
-    const decided = await call(page, "PUT", `${slide}/decisions/${object}`, { answer: "5" });
-    expect(decided.status, JSON.stringify(decided.json)).toBe(200);
-  }
-}
-
-async function submit(page: Page, slide: string): Promise<void> {
-  const first = await call(page, "POST", `${slide}/submit`);
-  if (first.status === 200) return;
-  expect(first.status, JSON.stringify(first.json)).toBe(409);
-  const left = Reflect.get(first.json ?? {}, "current") as { unanswered_questions: string[] };
-  const opinion = await call(page, "GET", `${slide}/opinion`);
-  const questions = Reflect.get(opinion.json ?? {}, "questions") as Question[];
-  const answers = Object.fromEntries(
-    questions
-      .filter((question) => left.unanswered_questions.includes(question.key))
-      .map((question) => [question.key, fitting(question)]),
-  );
-  const answered = await call(page, "PUT", `${slide}/opinion`, { answers });
-  expect(answered.status, JSON.stringify(answered.json)).toBe(200);
-  const submitted = await call(page, "POST", `${slide}/submit`);
-  expect(submitted.status, JSON.stringify(submitted.json)).toBe(200);
 }
 
 test("a slide goes from upload through detection, review, adjudication and sign-off into a frozen dataset", async ({

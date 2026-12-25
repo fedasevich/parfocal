@@ -29,10 +29,18 @@ export async function uploadStatus(page: Page, uploadId: string): Promise<Reply>
   return latest;
 }
 
-export async function uploadCells(page: Page, projectId: string, slideId: string): Promise<string> {
-  const bytes = readFileSync(CELLS);
+export const uploadCells = (page: Page, projectId: string, slideId: string) =>
+  uploadResult(page, projectId, slideId, "cells.geojson", readFileSync(CELLS));
+
+export async function uploadResult(
+  page: Page,
+  projectId: string,
+  slideId: string,
+  filename: string,
+  bytes: Buffer,
+): Promise<string> {
   const created = await call(page, "POST", "/api/uploads/s3/multipart", {
-    filename: "cells.geojson",
+    filename,
     type: "application/geo+json",
     metadata: { project_id: projectId, size: bytes.length, kind: "result", slide_id: slideId },
   });
@@ -192,4 +200,43 @@ export async function answerWith(page: Page, key: "3" | "4" | "5"): Promise<stri
   await page.keyboard.press(key);
   await expect(guided(page)).not.toHaveAttribute("data-current", object);
   return object;
+}
+
+interface Question {
+  key: string;
+  kind: string;
+  max?: number;
+  options?: string[];
+}
+
+function fitting(question: Question): unknown {
+  if (question.kind === "scale") return question.max;
+  if (question.kind === "choice") return question.options?.[0];
+  if (question.kind === "yesno") return true;
+  return "Fine";
+}
+
+export async function decideAll(page: Page, slide: string, objects: string[]): Promise<void> {
+  for (const object of objects) {
+    const decided = await call(page, "PUT", `${slide}/decisions/${object}`, { answer: "5" });
+    expect(decided.status, JSON.stringify(decided.json)).toBe(200);
+  }
+}
+
+export async function submit(page: Page, slide: string): Promise<void> {
+  const first = await call(page, "POST", `${slide}/submit`);
+  if (first.status === 200) return;
+  expect(first.status, JSON.stringify(first.json)).toBe(409);
+  const left = Reflect.get(first.json ?? {}, "current") as { unanswered_questions: string[] };
+  const opinion = await call(page, "GET", `${slide}/opinion`);
+  const questions = Reflect.get(opinion.json ?? {}, "questions") as Question[];
+  const answers = Object.fromEntries(
+    questions
+      .filter((question) => left.unanswered_questions.includes(question.key))
+      .map((question) => [question.key, fitting(question)]),
+  );
+  const answered = await call(page, "PUT", `${slide}/opinion`, { answers });
+  expect(answered.status, JSON.stringify(answered.json)).toBe(200);
+  const submitted = await call(page, "POST", `${slide}/submit`);
+  expect(submitted.status, JSON.stringify(submitted.json)).toBe(200);
 }
