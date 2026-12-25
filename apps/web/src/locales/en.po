@@ -13294,7 +13294,7 @@ msgstr "Object added to your first read."
 msgid "Object opacity"
 msgstr "Object opacity"
 
-#: src/viewer/stage-review-objects.tsx
+#: src/viewer/stage-review-extras.tsx
 msgid "Object table"
 msgstr "Object table"
 

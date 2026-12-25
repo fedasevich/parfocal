@@ -13289,7 +13289,7 @@ msgstr ""
 msgid "Object opacity"
 msgstr ""
 
-#: src/viewer/stage-review-objects.tsx
+#: src/viewer/stage-review-extras.tsx
 msgid "Object table"
 msgstr ""
 

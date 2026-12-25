@@ -5,7 +5,6 @@ import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { type ReactNode, useMemo } from "react";
-import { reviewConfidence } from "../screens/review/ai-wording.ts";
 import { cardText } from "../screens/review/decision-style.ts";
 import { disagreeOptions } from "../screens/review/disagree-reasons.ts";
 import { noteAction } from "../screens/review/note-key.ts";
@@ -14,7 +13,6 @@ import { ObjectEditHistory, useObjectEditHistory } from "../screens/review/objec
 import { nextObjectAction, previousObjectAction } from "../screens/review/object-keys.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { answerFromDecision } from "../screens/review/review-state.ts";
-import { useResolvedSettings } from "../shell/resolved-settings.ts";
 import { useReviewConfidence } from "./use-score-hidden.ts";
 
 export type GuidedFix = {

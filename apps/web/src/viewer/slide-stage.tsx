@@ -101,6 +101,7 @@ import { StageOpening } from "./stage-opening.tsx";
 import { StagePolygonLayer } from "./stage-polygon-layer.tsx";
 import { StageProviders } from "./stage-providers.tsx";
 import { StageDockTools, StageSideRail } from "./stage-rail.tsx";
+import { ScanKeys } from "./stage-scan-keys.tsx";
 import type { StageTabCounts } from "./stage-tab-counts.ts";
 import { StageTips } from "./stage-tips.tsx";
 import { stageToolOf } from "./stage-tools.ts";
@@ -108,7 +109,6 @@ import { ViewerKeys } from "./stage-viewer-keys.tsx";
 import { ThreadFocus } from "./thread-focus.tsx";
 import { firstGrant, type Grant, grantFor, type SlideStorageNote } from "./tile-grant.ts";
 import { FailedTilePlaceholders, SlideChecker, TileHintChip } from "./tile-loading.tsx";
-import type { ScanTissue } from "./tissue-scan.ts";
 import { idleDecisionUndo } from "./use-decision-undo.ts";
 import { useObjectFocus } from "./use-object-focus.ts";
 import { usePanelKey, usePanHide } from "./use-pan-hide.ts";
@@ -116,7 +116,6 @@ import { useProjectClassList } from "./use-project-class-list.ts";
 import { useSelectionClass } from "./use-selection-class.ts";
 import { useStageDevices } from "./use-stage-devices.ts";
 import { useStageWheel } from "./use-stage-wheel.ts";
-import { useTissueScan } from "./use-tissue-scan.ts";
 import { useUndoKeys } from "./use-undo-keys.ts";
 import { ViewedPeek } from "./viewed-peek.tsx";
 import type { ViewerEngine, VivRoute } from "./viewer-engine.ts";
@@ -147,28 +146,6 @@ export type ViewedLink = {
   onPercent: (percent: number | null) => void;
   host?: HTMLElement | null;
 };
-
-function ScanKeys({
-  session,
-  host,
-  tissue,
-}: {
-  session: Session;
-  host: HTMLDivElement;
-  tissue: ScanTissue | null;
-}) {
-  const { scan, arrived } = useTissueScan(session.engine, session.module, host, tissue, true);
-  return (
-    <div
-      hidden
-      data-testid="tissue-scan"
-      data-step={scan?.step ?? 0}
-      data-fields={scan?.path.length ?? ""}
-      data-arrived={arrived}
-      data-basis={tissue === null ? "slide" : "tissue"}
-    />
-  );
-}
 
 export function SlideStage({
   slideId,
@@ -1143,7 +1120,8 @@ function OpenedSlide({
                     ) : null}
                     {session && hostNode && systematicScan ? (
                       <ScanKeys
-                        session={session}
+                        engine={session.engine}
+                        module={session.module}
                         host={hostNode}
                         tissue={coverage?.tissue ?? null}
                       />

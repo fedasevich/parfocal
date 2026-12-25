@@ -1,10 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
 import { ApiError, type ReviewObject } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
-import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { geometryOf, inRing, type Ring } from "../annotations/ai-edit.ts";
 import { loadClipper } from "../annotations/brush.ts";
-import { clickSlopScreenPixels } from "../annotations/click-press.ts";
 import { crossingEdges } from "../annotations/reshape.ts";
 import { keeperOf, mergeRings } from "../annotations/split-merge.ts";
 import { slideAt } from "../annotations/stage-pointer.ts";
@@ -57,7 +56,6 @@ import {
 } from "./calm-camera.ts";
 import { reviewObjectOf } from "./focus-object.ts";
 import { DockCard } from "./inspector-slots.tsx";
-import { correctionsBeforeLearning, typeLabelsOf } from "./learner-offer.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
 import {
   copyOutline,
@@ -75,7 +73,6 @@ import { studyMarks, useSampledPlaces } from "./sampled-places.ts";
 import { StageAiReading } from "./stage-ai-reading.tsx";
 import { StageCellTypeBar } from "./stage-cell-type-bar.tsx";
 import { StageCellsGrid } from "./stage-cells-grid.tsx";
-import { clickPickReachScreenPixels, objectAtPoint } from "./stage-click-pick.ts";
 import { StageCoachAnswerTip, StageCoachOnSlide, StageCoachStepTip } from "./stage-coach.tsx";
 import { StageFocusCard } from "./stage-focus.tsx";
 import {
@@ -94,6 +91,7 @@ import { StageObjectsPanel } from "./stage-objects-panel.tsx";
 import { RecordedOpinion, StageGuidedReadyCard } from "./stage-opinion.tsx";
 import { StageOpinionBack } from "./stage-opinion-back.tsx";
 import { type OutlineWork, StageOutlineTools } from "./stage-outline-tools.tsx";
+import { StageRecordPart, StageReviewExtras } from "./stage-review-extras.tsx";
 import { type ReviewFate, type ReviewFix, useReviewFixes } from "./stage-review-fixes.ts";
 import { ObjectOutlines } from "./stage-review-outlines.tsx";
 import {
@@ -110,30 +108,11 @@ import { StageUnderSlide } from "./stage-under-slide.tsx";
 import { ShowTypeBarButton, useTypeBarHidden } from "./type-bar-hidden.tsx";
 import { useDecisionUndo } from "./use-decision-undo.ts";
 import { type MissedDrawing, useMissedMode } from "./use-missed-mode.ts";
+import { onControl, useObjectClicks } from "./use-object-clicks.ts";
 import { useReviewCellHover } from "./use-review-cell-hover.ts";
 import { useScoreHidden } from "./use-score-hidden.ts";
-import { type StageClick, useUnselect } from "./use-unselect.ts";
+import { useUnselect } from "./use-unselect.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
-
-const StageModelWarnings = lazy(() =>
-  import("./stage-ai-record.tsx").then((module) => ({ default: module.StageModelWarnings })),
-);
-
-const StageAiRecord = lazy(() =>
-  import("./stage-ai-record.tsx").then((module) => ({ default: module.StageAiRecord })),
-);
-
-const StageObjectTable = lazy(() =>
-  import("./stage-object-table.tsx").then((module) => ({ default: module.StageObjectTable })),
-);
-
-const StageLearner = lazy(() =>
-  import("./stage-learner.tsx").then((module) => ({ default: module.StageLearner })),
-);
-
-const onControl = (target: EventTarget | null) =>
-  target instanceof Element &&
-  target.closest("button, a, input, textarea, select, [role=dialog]") !== null;
 
 export function StageReviewObjects({
   engine,
@@ -260,7 +239,6 @@ export function StageReviewObjects({
   const [chosen, setCurrent] = useState<string | null>(wanted ?? null);
   const [gridOpen, setGridOpen] = useState(cellsGrid);
   const [done, setDone] = useState(false);
-  const [tableOpen, setTableOpen] = useState(false);
   const [seenRequest, setSeenRequest] = useState(doneRequest);
   if (doneRequest !== seenRequest) {
     setSeenRequest(doneRequest);
@@ -664,39 +642,7 @@ export function StageReviewObjects({
     onPick: (id) => (isCell(id) ? stepTo(id) : pick(id)),
     onClear: () => setCurrent(null),
   });
-  const clickAt = useEffectEvent((clicked: StageClick) => click(clicked));
-  useEffect(() => {
-    const area = stage?.closest<HTMLElement>('[data-testid="slide-stage"]') ?? null;
-    if (!clickPicks || stage === null || area === null) return;
-    let down: { x: number; y: number } | null = null;
-    const onDown = (event: PointerEvent) => {
-      down = event.button === 0 ? { x: event.clientX, y: event.clientY } : null;
-    };
-    const onUp = (event: PointerEvent) => {
-      const start = down;
-      down = null;
-      if (start === null || event.button !== 0) return;
-      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > clickSlopScreenPixels)
-        return;
-      if (area.dataset.tool !== "select") return;
-      if (stage.dataset.pointerClaims !== undefined) return;
-      if (!(event.target instanceof Element) || onControl(event.target)) return;
-      if (event.target.closest('[role="toolbar"], [data-testid="context-bar"]')) return;
-      const hit = objectAtPoint(
-        objects,
-        slideAt(engine, stage, event),
-        clickPickReachScreenPixels / 2 ** engine.getCamera().zoom,
-        (id) => fixes.fates.has(id) || fixes.fixed.get(id)?.deleted === true,
-      );
-      clickAt({ hit, onTissue: stage.contains(event.target), at: event.timeStamp });
-    };
-    area.addEventListener("pointerdown", onDown, true);
-    area.addEventListener("pointerup", onUp, true);
-    return () => {
-      area.removeEventListener("pointerdown", onDown, true);
-      area.removeEventListener("pointerup", onUp, true);
-    };
-  }, [clickPicks, stage, engine, objects, fixes.fates, fixes.fixed]);
+  useObjectClicks({ enabled: clickPicks, stage, engine, objects, fixes, onClick: click });
   const typedCell =
     currentItem?.kind === "cell" &&
     typesCells(session.style) &&
@@ -932,19 +878,12 @@ export function StageReviewObjects({
     ready && !session.task?.drawn && !scoreHidden && showsClaim(session.style)
       ? (resultSetId ?? null)
       : null;
-  const taught = typeLabelsOf(session);
-  const learning =
-    recordOf !== null &&
-    !readOnly &&
-    answersOff === undefined &&
-    taught.corrections >= correctionsBeforeLearning;
   const retypeSimilar = (id: string, typeId: string, next: string | null) => {
     const cell = objects.find((item) => item.object === id);
     if (cell === undefined) return;
     decideType(cell, typeId);
     if (next !== null) pick(next);
   };
-  const tableOffered = !guided && ready && focus === null && showsClaim(session.style);
   const answersBelow = guided && settings.buttons === "bottom" && focus === null && !readOnly;
   const coachPart = coachOn ? (
     <StageCoachAnswerTip
@@ -1082,17 +1021,6 @@ export function StageReviewObjects({
           onAnswer={(raw) => settleOutline(() => answer(currentItem, raw))}
         />
       ) : null}
-      {tableOffered && tableOpen ? (
-        <Suspense fallback={null}>
-          <StageObjectTable
-            session={session}
-            current={current}
-            cutoff={settings.cutoff}
-            showScore={!scoreHidden}
-            onPick={pick}
-          />
-        </Suspense>
-      ) : null}
       <DockCard section="objects" order={1}>
         <section
           aria-label={t`AI objects`}
@@ -1217,33 +1145,19 @@ export function StageReviewObjects({
               {answersOff}
             </p>
           ) : null}
-          {recordOf === null ? null : (
-            <Suspense fallback={null}>
-              <StageModelWarnings resultSetId={recordOf} objects={objects} />
-            </Suspense>
-          )}
-          {learning ? (
-            <Suspense fallback={null}>
-              <StageLearner
-                slideId={slideId}
-                taught={taught}
-                decided={decided}
-                current={current}
-                onPick={pick}
-                onRetype={retypeSimilar}
-              />
-            </Suspense>
-          ) : null}
-          {tableOffered ? (
-            <Button
-              size="sm"
-              className="w-fit"
-              variant={tableOpen ? "selected" : "secondary"}
-              aria-pressed={tableOpen}
-              onClick={() => setTableOpen((open) => !open)}
-            >
-              {t`Object table`}
-            </Button>
+          {ready && focus === null ? (
+            <StageReviewExtras
+              session={session}
+              recordOf={recordOf}
+              guided={guided}
+              teachable={!readOnly && answersOff === undefined}
+              decided={decided}
+              current={current}
+              cutoff={settings.cutoff}
+              showScore={!scoreHidden}
+              onPick={pick}
+              onRetype={retypeSimilar}
+            />
           ) : null}
           {!guided && ready ? (
             <StageObjectsPanel
@@ -1261,11 +1175,7 @@ export function StageReviewObjects({
               onRemoveRuler={(ruler) => measurements?.remove(ruler.shapeId)}
             />
           ) : null}
-          {recordOf === null ? null : (
-            <Suspense fallback={null}>
-              <StageAiRecord resultSetId={recordOf} />
-            </Suspense>
-          )}
+          <StageRecordPart recordOf={recordOf} />
           {recordedOpinionReason === undefined ? null : (
             <RecordedOpinion session={session} readOnly={recordedOpinionReason} />
           )}
