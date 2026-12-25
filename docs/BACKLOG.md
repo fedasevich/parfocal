@@ -8131,7 +8131,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec on the fake API with a slow model draws two regions one after the other with and without reduced motion and gets proposals for each, and the deployed Auto region does the same.
   Depends on PROTO-185. Size: S.
 
-- [ ] PROTO-201 · A sample review opened from its link with no mode makes its first cell current
+- [x] PROTO-201 · A sample review opened from its link with no mode makes its first cell current
   The second walkthrough opened the sample review RT-1 on CMU-1.tiff from its link in the Review tasks tab, which carries no mode. No cell was current, J did not step to one and Show the cells changed nothing in the panel, while with mode=guided the first cell is current at once. A review task opened without a mode should land in its task's default mode, so every link to a review behaves the same.
   Done when a browser spec opens the sample review from the Review tasks link, finds the first cell current and steps with J, and the deployed sample review does the same.
   Depends on ONB-012. Size: S.
