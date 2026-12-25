@@ -52,6 +52,7 @@ import {
   percent,
   plural,
 } from "../format.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { slidePosition } from "../my-work/review-progress.ts";
 import { projectColour } from "../palette.ts";
 import { usePeople } from "../people.ts";
@@ -547,17 +548,15 @@ function HomeSkeletonBody({ label }: { label: string }) {
 
 function HomeWithoutData({
   firstName,
-  error,
-  retry,
+  query,
 }: {
   firstName: string;
-  error: unknown;
-  retry: () => void;
+  query: ReturnType<typeof useGetMyHome>;
 }) {
   const { t } = useLingui();
 
   const goTo = useGoTo();
-  const kind = error instanceof ApiError ? error.kind : undefined;
+  const forbidden = query.error instanceof ApiError && query.error.kind === "forbidden";
   return (
     <main className="grid content-start gap-(--density-page-gap) px-8 pt-5.5 pb-4.5 pl-7">
       <PageHeader
@@ -568,9 +567,7 @@ function HomeWithoutData({
         }
         lead={formatLongDay(now())}
       />
-      {error === null ? (
-        <HomeSkeletonBody label={t`Loading your home`} />
-      ) : kind === "forbidden" ? (
+      {forbidden ? (
         <InlineState
           aria-label={t`No workspace yet`}
           role="region"
@@ -588,21 +585,15 @@ function HomeWithoutData({
             your email, or set up a workspace of your own.
           </Trans>
         </InlineState>
-      ) : (
-        <InlineState
+      ) : failedToLoad(query) ? (
+        <LoadFailed
           aria-label={t`Home did not load`}
-          role="alert"
-          icon="warn"
-          className="max-w-2xl"
           title={<Trans>Your home could not load</Trans>}
-          action={
-            <Button onClick={retry}>
-              <Trans>Try again</Trans>
-            </Button>
-          }
-        >
-          <Trans>Nothing is lost. Try again, or open My work from the sidebar.</Trans>
-        </InlineState>
+          detail={<Trans>Nothing is lost. Try again, or open My work from the sidebar.</Trans>}
+          queries={[query]}
+        />
+      ) : (
+        <HomeSkeletonBody label={t`Loading your home`} />
       )}
     </main>
   );
@@ -639,13 +630,7 @@ export function HomeScreen() {
   }
   const firstName = greetingName(me);
   if (home === undefined) {
-    return (
-      <HomeWithoutData
-        firstName={firstName}
-        error={homeQuery.error}
-        retry={() => void homeQuery.refetch()}
-      />
-    );
+    return <HomeWithoutData firstName={firstName} query={homeQuery} />;
   }
   const canPost =
     me.workspaces.find((workspace) => workspace.tenant_id === me.active_tenant_id)?.admin_rights ??

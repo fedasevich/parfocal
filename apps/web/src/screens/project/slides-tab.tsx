@@ -46,6 +46,7 @@ import { useCanRunModels, useCanStartTask } from "../../viewer/start-task-with-s
 import { ownsOpenProject } from "../../viewer/viewer-access.ts";
 import { dotJoin } from "../format.ts";
 import { failureText as runFailureText } from "../jobs/model.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { SlideThumb } from "../slide-thumb.tsx";
 import { compareTarget, folderSlidesOf } from "./compare-setup.ts";
@@ -122,7 +123,7 @@ export function useProjectSlides(projectId: string): ProjectSlide[] {
   return useProjectSlideRows(projectId).slides;
 }
 
-function useProjectSlideRows(projectId: string): { slides: ProjectSlide[]; loading: boolean } {
+function useProjectSlideRows(projectId: string) {
   const rowsQuery = useListMySlides({ project_id: projectId });
   const overviewQuery = useGetProjectOverview(projectId);
   const placedQuery = useListProjectSlides(projectId);
@@ -139,9 +140,11 @@ function useProjectSlideRows(projectId: string): { slides: ProjectSlide[]; loadi
       folder: placed.find((item) => item.id === row.id)?.folder ?? null,
     };
   });
+  const queries = [rowsQuery, overviewQuery, placedQuery];
   return {
     slides,
-    loading: rowsQuery.isPending || overviewQuery.isPending || placedQuery.isPending,
+    queries,
+    loading: queries.some((query) => query.isPending),
   };
 }
 
@@ -211,7 +214,7 @@ export function SlidesTab({
 }) {
   const { t } = useLingui();
 
-  const { slides, loading } = useProjectSlideRows(project.id);
+  const { slides, loading, queries: slideQueries } = useProjectSlideRows(project.id);
   const viewersOf = useProjectViewers(project.id);
   const overview = okData(useGetProjectOverview(project.id).data);
   const sets = okData(useListProjectResultSets(project.id).data) ?? [];
@@ -386,6 +389,9 @@ export function SlidesTab({
     }
     return !shut[groupKey(group)];
   };
+  if (slideQueries.some(failedToLoad)) {
+    return <LoadFailed title={<Trans>Slides could not load</Trans>} queries={slideQueries} />;
+  }
   return (
     <>
       <TableCard

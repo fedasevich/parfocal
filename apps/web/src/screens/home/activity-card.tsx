@@ -1,10 +1,11 @@
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { type InboxItem, useListNotifications } from "@parfocal/api-client";
 import { type ActivityEntry, ActivityFeed } from "@parfocal/ui/components/activity-feed";
 import { now } from "../../clock.ts";
 import { detailOf, inFilter, kindIcons, newestFirst, titleOf } from "../../shell/activity.ts";
 import { useGoTo } from "../../shell/router-link.tsx";
 import { relativeTime } from "../format.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { SideCard } from "./cards.tsx";
 
@@ -27,7 +28,15 @@ export const toActivityEntry = (item: InboxItem): ActivityEntry => ({
 export function ActivityCard() {
   const goTo = useGoTo();
   const { t } = useLingui();
-  const items = newestFirst(okData(useListNotifications().data)?.notifications ?? []);
+  const inbox = useListNotifications();
+  const items = newestFirst(okData(inbox.data)?.notifications ?? []);
+  if (failedToLoad(inbox)) {
+    return (
+      <SideCard title={t`Activity`}>
+        <LoadFailed title={<Trans>Activity could not load</Trans>} queries={[inbox]} />
+      </SideCard>
+    );
+  }
   return (
     <SideCard title={t`Activity`}>
       <ActivityFeed

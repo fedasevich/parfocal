@@ -50,6 +50,7 @@ import { now } from "../../clock.ts";
 import type { ProjectSearch } from "../../search/route-searches.ts";
 import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
 import { andJoin, formatDue, plural, relativeTime } from "../format.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { behindRows, nudgeMessage } from "../team/team-text.ts";
 import { DeleteTaskModal } from "./delete-task-modal.tsx";
@@ -197,6 +198,9 @@ export function TasksTab({
     filters.reviewer && !choices.reviewers.some((person) => person.id === filters.reviewer)
       ? [...choices.reviewers, { id: filters.reviewer, name: people.byId(filters.reviewer).name }]
       : choices.reviewers;
+  if (states.some(failedToLoad)) {
+    return <LoadFailed title={<Trans>Review tasks could not load</Trans>} queries={states} />;
+  }
   return (
     <>
       <TableCard
