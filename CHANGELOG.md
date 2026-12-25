@@ -2,6 +2,99 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.138.0 (2026-12-25)
+
+### Features
+
+- PILOT-128: Keep a split region split in every result
+- PILOT-128: Settle a split in the queue and the adjudication
+- PILOT-129: Keep the place on the slide while the person moves
+- PILOT-129: Hide one class or your own review on the slide
+- PILOT-129: Point to the areas off screen and fade the map near the pointer
+- PILOT-130: Draw density, confidence, agreement and the swipe line in the live viewer
+
+### Fixes
+
+- PILOT-126: Ask about a merge or a split that not every reviewer made
+- PILOT-126: Guard every CSV of the web app against spreadsheet formulas
+- PILOT-126: Answer an empty typer when a result has no cells
+- PILOT-126: Tell the owner of a signed task that newer counting rules exist
+- PILOT-126: Say which dataset versions and final layers were made by the older rules
+- PILOT-128: Count the parts of a split on the slide page too
+- TEST-066: Keep every answer button in view at 1280 by 720 and write the fates of half A
+- TEST-066: Draw the compared slide an address names when it sits in another folder
+- TEST-066: Unlock a slide at the place where it was locked
+- TEST-066: Give the live viewer its tablet bar and whole tool buttons again
+- TEST-066: Close the progress window when it opens the whole slide
+- TEST-066: Let the debug handle read and move the live viewer camera
+- TEST-066: Draw no empty picture while a compared slide has none
+- TEST-066: Bring back Rest look right, a slide's last view and tags that do not overlap
+- TEST-065: Let log out finish when a request of the old page answers 401
+- TEST-065: Give the layers tree one Tab stop and arrow keys inside
+- PILOT-130: Keep a locked hidden confidence out of every list, chart and file
+
+### Performance
+
+- PILOT-126: Read the cell files of an evaluation side by side
+- PILOT-128: Ask Home for splits only when a region was split or merged
+
+### Refactoring
+
+- TEST-066: Remove the old review screens and forward their addresses
+- TEST-066: Move the guided tips out of the objects panel
+- TEST-066: Keep the submitted lock in its own file
+- TEST-066: Keep the camera calls of the debug handle beside the handle
+- TEST-066: Remove the exports only the old review screens used
+- TEST-066: Move the zone answers out of the review objects file
+- TEST-066: Drop the texts of the removed review parts
+- PILOT-129: Drop imports nothing uses
+- PILOT-130: Move the map wiring out of the result cells file
+
+### Docs
+
+- PILOT-126: Number the merge and split decision
+- PILOT-128: Add the task that keeps split regions split in every result
+- PILOT-129: Add the parts the live viewer still lacks
+- TEST-064: Log the first green run
+- PILOT-128: Name the one place that decides which outlines count
+- PILOT-128: Number the split decision
+- PILOT-128: Log the split work
+- TEST-066: Lower the size budgets and drop the old screens from the lessons
+- TEST-066: Write the fate of the second half of the old review tests
+- TEST-066: Name the parked view in the storage policy
+- TEST-066: Write the fates of the table, rail, popover and settings tests
+- PILOT-129: Write the fate of the viewer gaps and tighten the byte limits
+- PILOT-129: Log the viewer work
+- TEST-065: Log the browser part of the weak tests
+- PILOT-130: Log the maps and the next steps
+- PILOT-130: Log the closed confidence paths
+
+### Tests
+
+- TEST-064: Give the seed room for the locks before each decision
+- TEST-064: Expect reviewer letters in the order reviewers were added
+- PILOT-126: Cover the empty typer in the fake API
+- PILOT-126: Poll the sent outline in the merge test
+- PILOT-126: Build the cell files of the read test before the result is ready
+- PILOT-128: Follow a split into the patches and training examples
+- PILOT-128: Keep the AI's own export whole in the hand case
+- TEST-066: Open every old review address and record the first run of the old specs
+- TEST-066: Move the guided and cell review tests to the live viewer
+- TEST-066: Shorten the list of risky browser tests after the move
+- TEST-066: Move the display, frame and focus checks to the live viewer
+- TEST-066: Move the table, rail, popover and settings tests to the live viewer
+- TEST-066: Prove the ID labels switch and the tags on real regions
+- TEST-066: Press Next slide in the progress popover and reopen slides where they were left
+- TEST-065: Repair browser tests that stay green on a broken app and drop copies
+- TEST-065: Wait for answers in the repaired specs and shorten the allowed list
+- TEST-065: Repair weak package tests and drop copies, constants and unused code
+- TEST-065: Repair reader, SAM and Viv tests and mark the package suspicions
+- TEST-065: Correct the last specs of the removed pages
+
+### Other
+
+- TEST-066: Park the unfinished removal of the old review screens
+
 ## v0.137.1 (2026-12-25)
 
 ### Fixes
