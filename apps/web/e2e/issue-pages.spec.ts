@@ -102,9 +102,9 @@ test("guided review shows the shared banner for a real lost connection and for t
   await expect(
     page.getByRole("tabpanel").getByRole("button", { name: /Agree/ }).first(),
   ).toBeDisabled();
-  await context.setOffline(false);
+  const toast = page.getByRole("status").filter({ hasText: "Connection is back." });
+  await Promise.all([toast.waitFor(), context.setOffline(false)]);
   await expect(banner).toHaveCount(0);
-  await expect(page.getByRole("status").filter({ hasText: "Connection is back." })).toBeVisible();
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=connlost`);
   await expect(banner).toContainText("Connection lost.");
   await banner.getByRole("button", { name: "Retry now" }).click();

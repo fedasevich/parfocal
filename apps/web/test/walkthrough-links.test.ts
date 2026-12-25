@@ -132,7 +132,7 @@ test("a chunk that fails to load without a connection never reloads the page", (
     reload: () => {
       reloads += 1;
     },
-    online: () => online,
+    dropped: () => !online,
   };
   assert.equal(reloadForStaleChunk(place), false);
   assert.equal(reloads, 0);

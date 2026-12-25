@@ -10,8 +10,9 @@ import {
 import { Banner } from "@parfocal/ui/components/banner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "@tanstack/react-router";
-import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
+import { type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { okData } from "../screens/placeholder.tsx";
+import { lazyPart } from "../shell/lazy-part.ts";
 import { BootLoader, SignInPrompt } from "./boot-loader.tsx";
 import {
   activityIntervalMs,
@@ -100,8 +101,8 @@ function useActivity(
   }, [active, idleMinutes]);
 }
 
-const LockScreen = lazy(() => import("./lock-screen.tsx"));
-const SecondFactorScreen = lazy(() => import("./second-factor-screen.tsx"));
+const LockScreen = lazyPart(() => import("./lock-screen.tsx"));
+const SecondFactorScreen = lazyPart(() => import("./second-factor-screen.tsx"));
 
 function SignInNeeded({ error }: { error: unknown }) {
   const tried = useRef(false);

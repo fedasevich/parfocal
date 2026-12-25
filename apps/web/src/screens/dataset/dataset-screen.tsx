@@ -31,13 +31,14 @@ import { PageLead, PageTitle } from "@parfocal/ui/components/page-header";
 import { CategoryTag, StatusTag } from "@parfocal/ui/components/tag";
 import { cn } from "@parfocal/ui/lib/utils";
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
-import { lazy, type ReactNode, Suspense, useState } from "react";
+import { type ReactNode, Suspense, useState } from "react";
 import {
   downloadDatasetVersion,
   downloadPatchExportFile,
   refusalText,
 } from "../../annotations/task-export.ts";
 import { destinations } from "../../shell/destinations.ts";
+import { lazyPart } from "../../shell/lazy-part.ts";
 import { usePageTitleDetail } from "../../shell/page-title.ts";
 import { useRouterLink } from "../../shell/router-link.tsx";
 import { okData } from "../placeholder.tsx";
@@ -58,7 +59,7 @@ import {
   totalOf,
 } from "./dataset-filters.ts";
 
-const PatchExportDialog = lazy(async () => ({
+const PatchExportDialog = lazyPart(async () => ({
   default: (await import("../../viewer/patch-export-dialog.tsx")).PatchExportDialog,
 }));
 

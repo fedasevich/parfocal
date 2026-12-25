@@ -21,8 +21,9 @@ import { SkeletonZone } from "@parfocal/ui/components/skeleton-layouts";
 import { CategoryTag } from "@parfocal/ui/components/tag";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { useNavigate } from "@tanstack/react-router";
-import { lazy, type ReactNode, Suspense, useState } from "react";
+import { type ReactNode, Suspense, useState } from "react";
 import { useOpenJobsTray } from "../../shell/jobs-tray.tsx";
+import { lazyPart } from "../../shell/lazy-part.ts";
 import { slideHref as slideAddress } from "../../shell/slide-link.ts";
 import { useLocalToast } from "../local-toast.tsx";
 import { okData } from "../placeholder.tsx";
@@ -43,7 +44,7 @@ import {
 } from "./state.ts";
 import { ViewerFlow } from "./viewer-flow.tsx";
 
-const FormatsDrawer = lazy(() => import("./formats-drawer.tsx"));
+const FormatsDrawer = lazyPart(() => import("./formats-drawer.tsx"));
 
 export type FormatsScene = "help" | "check";
 

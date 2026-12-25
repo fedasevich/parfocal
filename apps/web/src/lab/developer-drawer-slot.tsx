@@ -1,7 +1,8 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyPart } from "../shell/lazy-part.ts";
 import { useDeveloperDrawer } from "./developer-drawer-state.ts";
 
-const DeveloperViewerDrawer = lazy(
+const DeveloperViewerDrawer = lazyPart(
   () => import("../screens/developer/developer-viewer-drawer.tsx"),
 );
 

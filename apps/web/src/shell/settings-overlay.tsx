@@ -1,10 +1,11 @@
 import { useGetMyHome } from "@parfocal/api-client";
 import { useRouter, useSearch } from "@tanstack/react-router";
-import { lazy, Suspense, useState } from "react";
+import { Suspense, useState } from "react";
 import { okData } from "../screens/placeholder.tsx";
 import { type SettingsSection, settingsSectionKeys } from "../screens/settings/section-keys.ts";
+import { lazyPart } from "./lazy-part.ts";
 
-const SettingsScreen = lazy(async () => ({
+const SettingsScreen = lazyPart(async () => ({
   default: (await import("../screens/settings/settings-screen.tsx")).SettingsScreen,
 }));
 

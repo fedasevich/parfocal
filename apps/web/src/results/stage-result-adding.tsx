@@ -1,17 +1,18 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Icon } from "@parfocal/ui/components/icon";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useLocalToast } from "../screens/local-toast.tsx";
+import { lazyPart } from "../shell/lazy-part.ts";
 import { readDropped } from "../upload/drop.ts";
 import { DockCard } from "../viewer/inspector-slots.tsx";
 import type { ViewerEngine } from "../viewer/viewer-engine.ts";
 import type { DroppedFiles } from "./add-result-set.tsx";
 import type { StagePreview } from "./file-preview.ts";
 
-const AddResultSet = lazy(() =>
+const AddResultSet = lazyPart(() =>
   import("./add-result-set.tsx").then((module) => ({ default: module.AddResultSet })),
 );
-const PreviewLayer = lazy(() =>
+const PreviewLayer = lazyPart(() =>
   import("./preview-layer.tsx").then((module) => ({ default: module.PreviewLayer })),
 );
 

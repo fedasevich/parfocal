@@ -1,8 +1,9 @@
 import { useMatches } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyPart } from "../shell/lazy-part.ts";
 import { closeFeedback, feedbackRoute, useFeedbackOpen } from "./feedback-state.ts";
 
-const FeedbackFlow = lazy(() => import("./feedback-flow.tsx"));
+const FeedbackFlow = lazyPart(() => import("./feedback-flow.tsx"));
 
 export function FeedbackHost() {
   const route = useMatches({ select: feedbackRoute });
