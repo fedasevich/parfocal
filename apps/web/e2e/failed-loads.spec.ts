@@ -151,7 +151,8 @@ test("a background refresh that fails keeps what is shown", async ({ page }) => 
   await expect(rows.nth(1)).toBeVisible();
   await expect(page.getByRole("status", { name: /^Loading/ })).toHaveCount(0);
   await expect(page.locator("[data-slot^=skeleton]")).toHaveCount(0);
-  const shown = await rows.count();
+  const shown = 35;
+  await expect(rows).toHaveCount(shown);
   await setFault(page, "500");
   await page.clock.fastForward("10:00");
   await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")));
