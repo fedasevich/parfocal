@@ -7,10 +7,20 @@ import { useEffect, useRef, useState } from "react";
 import { useCommentPicking } from "./comment-picking.tsx";
 import { type CommentTarget, targetLabel } from "./comment-target.ts";
 import type { Point } from "./polygon-draft.ts";
+import type { StageRect } from "./stage-size.ts";
+
+const room = { width: 288, height: 190, gap: 12, edge: 8 };
+
+function placeFor(at: Point, rect: StageRect) {
+  const left = Math.max(room.edge, Math.min(at.x + room.gap, rect.width - room.width - room.edge));
+  const above = at.y + room.gap + room.height > rect.height && at.y > rect.height / 2;
+  return above ? { left, bottom: rect.height - at.y + room.gap } : { left, top: at.y + room.gap };
+}
 
 export function TargetComposer({
   target,
   at,
+  rect,
   offReason,
   failed,
   busy,
@@ -20,6 +30,7 @@ export function TargetComposer({
 }: {
   target: CommentTarget;
   at: Point;
+  rect: StageRect;
   offReason: string | undefined;
   failed: boolean;
   busy: boolean;
@@ -44,7 +55,7 @@ export function TargetComposer({
       data-target={target.kind}
       data-theme="dark"
       className="pointer-events-auto absolute z-10 grid w-72 gap-2 rounded-ctl border border-line bg-chrome p-3 text-fg shadow-pop"
-      style={{ left: at.x + 12, top: at.y + 12 }}
+      style={placeFor(at, rect)}
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
         event.preventDefault();

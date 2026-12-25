@@ -3,7 +3,7 @@ import {
   openPieces,
   type PromotionPatch,
   pieceKey,
-  promoteRunPiece,
+  promoteRunPieces,
 } from "./document.ts";
 import { type ModelRun, pieceConfidence, pieceRing } from "./runs.ts";
 import type { RunId, Shape } from "./shapes.ts";
@@ -79,18 +79,11 @@ export function acceptProposals(
   refs?: readonly ProposalRef[],
   options: AcceptOptions = {},
 ): Accepted {
-  let document = doc;
-  const shapes: Shape[] = [];
   const patch: PromotionPatch = {
     groupId: options.groupId ?? null,
     ...(options.classKey === undefined ? {} : { classKey: options.classKey }),
   };
-  for (const ref of chosen(doc, refs)) {
-    const promoted = promoteRunPiece(document, ref.runId, ref.piece, patch);
-    document = promoted.document;
-    shapes.push(promoted.shape);
-  }
-  return { document, shapes };
+  return promoteRunPieces(doc, chosen(doc, refs), patch);
 }
 
 export function discardProposals(

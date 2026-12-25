@@ -865,6 +865,7 @@ function OpenedSlide({
                         stage={hostNode}
                         active={tool === "text"}
                         document={annotations}
+                        latestDocument={saved.latest}
                         onApply={saved.apply}
                         control={textControl}
                       />
@@ -903,6 +904,7 @@ function OpenedSlide({
                         slideId={slideId}
                         active={tool === "smart"}
                         document={annotations}
+                        latestDocument={saved.latest}
                         activeClass={activeClass}
                         loader={sharedServices}
                         openRequest={session.open}

@@ -61,6 +61,7 @@ type SmartLayerProps = {
   slideId: string;
   active: boolean;
   document: AnnotationDocument;
+  latestDocument: () => AnnotationDocument;
   activeClass: string | null;
   loader: SmartServicesLoader;
   openRequest: SmartServicesContext["open"];
@@ -99,6 +100,8 @@ const idle: SmartSnapshot = {
   requests: 0,
 };
 
+const ignored = () => undefined;
+
 const positiveColour = "#1f9d55";
 const negativeColour = "#d92d20";
 const hoverColour = "#0891b2";
@@ -127,6 +130,7 @@ export function SmartLayer({
   slideId,
   active,
   document: doc,
+  latestDocument,
   activeClass,
   loader,
   openRequest,
@@ -146,14 +150,22 @@ export function SmartLayer({
   const hoverNow = useRef(hoverOn);
   hoverNow.current = hoverOn;
   const escRegistry = useEscRegistry();
-  const latest = useRef({ engine, doc, activeClass, onDocumentChange, loader, openRequest });
-  latest.current = { engine, doc, activeClass, onDocumentChange, loader, openRequest };
+  const latest = useRef({
+    engine,
+    latestDocument,
+    activeClass,
+    onDocumentChange,
+    loader,
+    openRequest,
+  });
+  latest.current = { engine, latestDocument, activeClass, onDocumentChange, loader, openRequest };
   const runId = useRef<number | null>(null);
   const services = useRef<Promise<SmartServices> | null>(null);
   const session = useRef<Promise<SmartSession> | null>(null);
   const built = useRef(false);
   const accepted = useRef(new Set<number>());
   const ready = useRef(false);
+  const broken = useRef(false);
   const earlyRef = useRef<readonly EarlyPress[]>([]);
   const [early, setEarly] = useState<readonly SmartPress[]>([]);
   const undone = useRef<readonly SmartPress[]>([]);
@@ -167,14 +179,13 @@ export function SmartLayer({
   const syncRun = useCallback((next: SmartSnapshot, classKey: string | null) => {
     const pieces = next.kept.length + (next.live?.ring ? 1 : 0);
     if (pieces === 0 && runId.current === null) return;
-    const current = latest.current;
-    if (runId.current === null) runId.current = nextRunId(current.doc);
+    const shownDocument = latest.current.latestDocument();
+    if (runId.current === null) runId.current = nextRunId(shownDocument);
     built.current = pieces > 0;
-    const changed = withSmartRun(current.doc, runId.current, classKey, next);
+    const changed = withSmartRun(shownDocument, runId.current, classKey, next);
     if (pieces === 0) runId.current = null;
-    if (changed === current.doc) return;
-    current.doc = changed;
-    current.onDocumentChange(changed);
+    if (changed === shownDocument) return;
+    latest.current.onDocumentChange(changed);
   }, []);
   const show = useCallback(
     (next: SmartSnapshot) => {
@@ -215,6 +226,7 @@ export function SmartLayer({
       );
       session.current = created;
       ready.current = false;
+      broken.current = false;
       void created.then(
         () => {
           if (session.current === created) ready.current = true;
@@ -222,6 +234,8 @@ export function SmartLayer({
         () => undefined,
       );
       created.catch((error: unknown) => {
+        if (session.current !== created) return;
+        broken.current = true;
         writeEarly([]);
         show({
           ...idle,
@@ -250,7 +264,7 @@ export function SmartLayer({
     );
     show(idle);
     const centre = screenToSlide(camera, rect, rect.width / 2, rect.height / 2);
-    void sessionPromise().then((value) => value.prewarm(centre));
+    void sessionPromise().then((value) => value.prewarm(centre), ignored);
   }, [camera, rect, sessionPromise, show, writeEarly]);
 
   useEffect(
@@ -259,8 +273,8 @@ export function SmartLayer({
       const loaded = services.current;
       session.current = null;
       services.current = null;
-      void pending?.then((value) => value.close());
-      void loaded?.then((value) => value.close());
+      void pending?.then((value) => value.close(), ignored);
+      void loaded?.then((value) => value.close(), ignored);
     },
     [],
   );
@@ -291,7 +305,8 @@ export function SmartLayer({
       if (!doc.runs.has(id)) accepted.current.delete(id);
       else if (openPieces(doc, id).length > 0) {
         accepted.current.delete(id);
-        latest.current.onDocumentChange(removeRun(doc, id));
+        const newest = latest.current.latestDocument();
+        if (newest.runs.has(id)) latest.current.onDocumentChange(removeRun(newest, id));
         return;
       }
     }
@@ -303,7 +318,7 @@ export function SmartLayer({
       pause: () => void session.current?.then((value) => value.pausePrewarm()),
       fire: () => {
         const centre = screenToSlide(camera, rect, rect.width / 2, rect.height / 2);
-        void sessionPromise().then((value) => value.prewarm(centre));
+        void sessionPromise().then((value) => value.prewarm(centre), ignored);
       },
     });
     trigger.touch();
@@ -323,9 +338,14 @@ export function SmartLayer({
     }
     let current: Press | null = null;
     const send = (action: (value: SmartSession) => Promise<void>) => {
-      void sessionPromise().then(action);
+      void sessionPromise().then(action, ignored);
     };
     const submit = (request: SmartPress) => {
+      if (broken.current) {
+        session.current = null;
+        services.current = null;
+        show(idle);
+      }
       const loading = sessionPromise();
       if (ready.current) {
         void loading.then((value) => value.press(request));
@@ -337,7 +357,7 @@ export function SmartLayer({
         if (!earlyRef.current.includes(item)) return;
         writeEarly(earlyRef.current.filter((each) => each !== item));
         return value.press(request);
-      });
+      }, ignored);
     };
     const pan = bindSpacePan(stage, {
       engine: () => latest.current.engine,
@@ -477,7 +497,7 @@ export function SmartLayer({
       pan.dispose();
       leaveRung?.();
     };
-  }, [active, stage, escRegistry, sessionPromise, writeEarly]);
+  }, [active, stage, escRegistry, sessionPromise, show, writeEarly]);
 
   useEffect(() => {
     if (!active) return;

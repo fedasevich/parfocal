@@ -1,7 +1,7 @@
 import type { DoubleClickInput, InputPoint, PointerInput } from "@parfocal/viewer-engine";
 import { minimumDragScreenPixels, type Point, snapToAngle } from "../measure/ruler-maths.ts";
 import { deleteShapes } from "./clear.ts";
-import { type AnnotationDocument, addShape, moveShape, updateShape } from "./document.ts";
+import { type AnnotationDocument, addShapes, moveShapes, updateShape } from "./document.ts";
 import {
   extentOfCorners,
   isSelectable,
@@ -412,24 +412,25 @@ export function createSelectTool(host: SelectHost): SelectTool {
   };
 
   const duplicateSelection = (current: Extract<Gesture, { kind: "shape" }>) => {
-    let next = current.base;
-    const copies: ShapeId[] = [];
-    for (const id of state.ids) {
-      const original = current.base.shapes.get(id);
-      if (!original) continue;
-      const added = addShape(next, {
-        kind: original.kind,
-        points: original.points.slice(),
-        ringStarts: original.ringStarts.slice(),
-        classKey: original.classKey,
-        groupId: original.groupId,
-        text: original.text,
-      });
-      next = added.document;
-      copies.push(added.shape.id);
-    }
-    current.work = next;
-    set({ ids: copies });
+    const added = addShapes(
+      current.base,
+      state.ids.flatMap((id) => {
+        const original = current.base.shapes.get(id);
+        if (!original) return [];
+        return [
+          {
+            kind: original.kind,
+            points: original.points.slice(),
+            ringStarts: original.ringStarts.slice(),
+            classKey: original.classKey,
+            groupId: original.groupId,
+            text: original.text,
+          },
+        ];
+      }),
+    );
+    current.work = added.document;
+    set({ ids: added.shapes.map((shape) => shape.id) });
   };
 
   const applyMove = (
@@ -438,15 +439,9 @@ export function createSelectTool(host: SelectHost): SelectTool {
     shift: boolean,
   ) => {
     const delta = slideDelta(current, at, shift);
-    let next = current.work;
-    const carried = new Set<ShapeId>();
-    for (const id of state.ids) {
-      if (current.work.shapes.has(id)) {
-        next = moveShape(next, id, delta.x, delta.y).document;
-        carried.add(id);
-      }
-    }
-    next = shiftPins(next, state.pinIds, current.pinPoints, delta.x, delta.y, carried);
+    const carried = new Set(state.ids.filter((id) => current.work.shapes.has(id)));
+    const moved = moveShapes(current.work, carried, delta.x, delta.y);
+    const next = shiftPins(moved, state.pinIds, current.pinPoints, delta.x, delta.y, carried);
     host.setDocument(next);
   };
 
@@ -693,14 +688,8 @@ export function createSelectTool(host: SelectHost): SelectTool {
       return true;
     }
     if (state.ids.length === 0 && state.pinIds.length === 0) return false;
-    let next = before;
-    const carried = new Set<ShapeId>();
-    for (const id of state.ids) {
-      if (next.shapes.has(id)) {
-        next = moveShape(next, id, dx, dy).document;
-        carried.add(id);
-      }
-    }
+    const carried = new Set(state.ids.filter((id) => before.shapes.has(id)));
+    let next = moveShapes(before, carried, dx, dy);
     if (host.pins) {
       next = shiftPins(next, state.pinIds, host.pins.points(), dx, dy, carried);
     }
@@ -778,7 +767,7 @@ export function createSelectTool(host: SelectHost): SelectTool {
           return up(input);
         case "cancel":
         case "lostcapture":
-          return abort();
+          return gesture?.pointerId === input.pointerId && abort();
         case "dblclick":
           return doubleClick(input);
       }

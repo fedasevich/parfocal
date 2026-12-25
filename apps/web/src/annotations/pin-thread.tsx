@@ -1,7 +1,7 @@
 import { type Thread, useGetMe } from "@parfocal/api-client";
 import { ThreadPopover } from "@parfocal/ui/components/thread-popover";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { now } from "../clock.ts";
 import { usePeople } from "../screens/people.ts";
 import { okData } from "../screens/placeholder.tsx";
@@ -52,6 +52,18 @@ export function PinThread({
     useQuery({ queryKey: threadKey(home, threadId), queryFn: () => readThread(home, threadId) })
       .data,
   );
+  const objectId = thread.anchor.object_id;
+  const measurement = useMemo(
+    () =>
+      threadMeasurement(
+        doc,
+        threadId,
+        micronsPerPixel,
+        codes,
+        objectId ? shapeOfObject({ doc, codes, areas: [] }, objectId) : null,
+      ),
+    [doc, threadId, micronsPerPixel, codes, objectId],
+  );
   const [reply, setReply] = useState("");
   const picking = useCommentPicking(reply, setReply, { meId: me?.user_id, members });
   const section = useRef<HTMLDivElement | null>(null);
@@ -67,7 +79,7 @@ export function PinThread({
       const target = event.target;
       if (!(target instanceof Element)) return;
       if (section.current?.contains(target)) return;
-      if (target.closest('[data-slot="comment-pin"]')) return;
+      if (target.closest('[data-slot="comment-pin"], [data-slot="comment-anchor"]')) return;
       onClose();
     };
     window.addEventListener("pointerdown", away, true);
@@ -127,15 +139,7 @@ export function PinThread({
         loading={detail === undefined}
         pendingLines={pendingMessageLines(thread.title, thread.message_count)}
         messages={threadMessages(detail?.messages ?? [], person, me?.user_id, now())}
-        measurement={threadMeasurement(
-          doc,
-          threadId,
-          micronsPerPixel,
-          codes,
-          thread.anchor.object_id
-            ? shapeOfObject({ doc, codes, areas: [] }, thread.anchor.object_id)
-            : null,
-        )}
+        measurement={measurement}
         reply={reply}
         onReplyChange={setReply}
         replyPicker={picking.picker}

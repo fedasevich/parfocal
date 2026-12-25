@@ -49,6 +49,7 @@ export function useProposals(
   const calls = useRef(0);
 
   const accept = useCallback(() => {
+    const document = latest();
     const { autoType, classOfType, typer = serverTyper, onAccepted } = now.current;
     const { typed, untyped, kept } = splitForTyping(pendingProposals(document), autoType);
     const first = acceptProposals(document, typed, { classKey: null });
@@ -112,11 +113,11 @@ export function useProposals(
       .finally(() => {
         if (call === calls.current) setTypingState({ state: "idle" });
       });
-  }, [apply, document, latest, headId, fold, slideId, t]);
+  }, [apply, latest, headId, fold, slideId, t]);
 
   const discard = useCallback(() => {
-    apply(discardProposals(document), "Discard proposals");
-  }, [apply, document]);
+    apply(discardProposals(latest()), "Discard proposals");
+  }, [apply, latest]);
 
   const typesOnAccept = useMemo(
     () => pending.length > 0 && splitForTyping(pending, typing.autoType).kept.length === 0,

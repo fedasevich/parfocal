@@ -48,6 +48,35 @@ test("adds, edits and removes shapes and keeps the remote versions in step", () 
   assert.equal(remotes.has(mine.shape.id), false);
 });
 
+test("takes a painted area that a colleague split in two parts", () => {
+  const remotes = new Map<ShapeId, Remote>();
+  const mine = addShape(createDocument(), {
+    kind: "polygon",
+    points: Float32Array.of(0, 0, 10, 0, 10, 10),
+  });
+  remotes.set(mine.shape.id, { id: "area", version: 1 });
+  const square = (x: number) => [
+    [x, 0],
+    [x + 5, 0],
+    [x + 5, 5],
+    [x, 5],
+    [x, 0],
+  ];
+  const next = applyLiveChanges(mine.document, remotes, [
+    {
+      kind: "edit",
+      annotationId: "area",
+      record: {
+        ...record("area", 2),
+        geometry: { type: "MultiPolygon", coordinates: [[square(0)], [square(20)]] },
+      },
+    },
+  ]);
+  const shape = next.shapes.get(mine.shape.id);
+  assert.equal(shape?.kind, "brush");
+  assert.equal(shape?.ringStarts.length, 3);
+});
+
 test("leaves the document alone for a change to a shape it does not hold", () => {
   const doc = createDocument();
   const same = applyLiveChanges(doc, new Map(), [

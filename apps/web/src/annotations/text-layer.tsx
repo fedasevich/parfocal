@@ -34,6 +34,7 @@ type TextLayerProps = {
   stage: HTMLElement;
   active: boolean;
   document: AnnotationDocument;
+  latestDocument: () => AnnotationDocument;
   onApply: (next: AnnotationDocument, label: string) => void;
   control: RefObject<TextControl | null>;
 };
@@ -43,6 +44,7 @@ export function TextLayer({
   stage,
   active,
   document: doc,
+  latestDocument,
   onApply,
   control,
 }: TextLayerProps) {
@@ -52,8 +54,8 @@ export function TextLayer({
   const [draft, setDraftState] = useState<TextDraft | null>(null);
   const draftRef = useRef<TextDraft | null>(null);
   const dropped = useRef<TextDraft | null>(null);
-  const latest = useRef({ doc, onApply, engine });
-  latest.current = { doc, onApply, engine };
+  const latest = useRef({ latestDocument, onApply, engine });
+  latest.current = { latestDocument, onApply, engine };
 
   const setDraft = useCallback((next: TextDraft | null) => {
     draftRef.current = next;
@@ -64,16 +66,17 @@ export function TextLayer({
     (words: TextDraft) => {
       dropped.current = null;
       setDraft(null);
+      const now = latest.current.latestDocument();
       if (words.id !== undefined) {
         const text = cleanText(words.text);
-        const current = latest.current.doc.shapes.get(words.id);
+        const current = now.shapes.get(words.id);
         if (current === undefined || text === "" || text === current.text) return;
-        const next = updateShape(latest.current.doc, words.id, { text }).document;
+        const next = updateShape(now, words.id, { text }).document;
         latest.current.onApply(next, "Edit text");
         return;
       }
-      const next = addText(latest.current.doc, words);
-      if (next !== latest.current.doc) latest.current.onApply(next, "Add text");
+      const next = addText(now, words);
+      if (next !== now) latest.current.onApply(next, "Add text");
     },
     [setDraft],
   );
@@ -100,7 +103,7 @@ export function TextLayer({
         return true;
       },
       edit: (id) => {
-        const shape = latest.current.doc.shapes.get(id);
+        const shape = latest.current.latestDocument().shapes.get(id);
         if (shape === undefined || shape.kind !== "text") return false;
         const open = draftRef.current;
         if (open !== null && cleanText(open.text) !== "") commit(open);

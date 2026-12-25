@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { type Thread, useListThreads, useListThreadsOnSlide } from "@parfocal/api-client";
+import { ApiError, type Thread, useListThreads, useListThreadsOnSlide } from "@parfocal/api-client";
 import { InlineError } from "@parfocal/ui/components/banner";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { sameObjectId } from "@parfocal/ui/lib/object-id";
@@ -11,6 +11,7 @@ import { markTried } from "../screens/home/getting-started.ts";
 import { usePeople } from "../screens/people.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { useMentionable } from "../screens/review/use-mentionable.ts";
+import { showUndoToast } from "../shell/undo-toasts.tsx";
 import type { SlideAreaEntry } from "../viewer/slide-areas.ts";
 import type { ViewerEngine } from "../viewer/viewer-engine.ts";
 import { screenToSlide, slideToScreen } from "../viewer/viewer-engine.ts";
@@ -177,6 +178,7 @@ export function PinLayer({
   const place: AnchorPlace = { doc, codes, areas, results };
   const currentItem = currentResult === null ? undefined : resultFor(results, areas, currentResult);
   const [draft, setDraft] = useState<CommentDraft | null>(null);
+  const [sentDraft, setSentDraft] = useState<CommentDraft | null>(null);
   const [box, setBox] = useState<Box | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -186,7 +188,6 @@ export function PinLayer({
     onDocumentChange,
     onCommit,
     draft,
-    drag,
     openId,
     place,
     selected,
@@ -204,7 +205,16 @@ export function PinLayer({
         geometry: { type: "Point", coordinates: [point.x, point.y] },
       }),
     onSuccess: (_, { thread }) => refreshList(homeOf(thread)),
+    onError: (_, { thread }) => {
+      const { doc: shown } = latest.current;
+      const placement = shown.pins.get(thread.id);
+      const byHand = handMoved.current.delete(thread.id);
+      if (placement === undefined || (placement.shapeId !== null && !byHand)) return;
+      latest.current.onDocumentChange(dropPin(shown, thread.id));
+      showUndoToast({ message: t`The pin could not be moved, so it is back in its old place.` });
+    },
   });
+  const handMoved = useRef(new Set<string>());
   const sentPoints = useRef(new Map<string, string>());
   const closeThread = useCallback(() => setOpenId(null), []);
   const create = useMutation({
@@ -215,7 +225,12 @@ export function PinLayer({
     mutationFn: ({ thread, body }: { thread: Thread; body: string }) =>
       replyInThread(homeOf(thread), thread.id, { body }),
   });
-  const dragStart = useRef<{ from: Point; grab: Point } | null>(null);
+  const dragStart = useRef<{ from: Point; grab: Point; pointerId: number } | null>(null);
+  const dragNow = useRef<Drag | null>(null);
+  const showDrag = (next: Drag | null) => {
+    dragNow.current = next;
+    setDrag(next);
+  };
 
   const openTarget = useCallback((target: CommentTarget, clicked?: Point) => {
     const { doc: shown, place: where } = latest.current;
@@ -340,6 +355,7 @@ export function PinLayer({
     const current = latest.current.draft;
     const data = current === null ? null : targetThread(current.target, text, members);
     if (current === null || data === null || startHome === null) return;
+    setSentDraft(current);
     const on = current.target;
     const existing =
       on.kind === "object" && on.shapes.length === 0
@@ -355,8 +371,8 @@ export function PinLayer({
             void queryClient.invalidateQueries({
               queryKey: threadKey(homeOf(existing), existing.id),
             });
-            setDraft(null);
-            setOpenId(existing.id);
+            setDraft((open) => (open === current ? null : open));
+            if (latest.current.draft === current) setOpenId(existing.id);
           },
         },
       );
@@ -377,15 +393,16 @@ export function PinLayer({
             );
           }
           refreshList(home);
-          setDraft(null);
+          setDraft((open) => (open === current ? null : open));
         },
       },
     );
   };
 
   const releaseDrag = (threadId: string) => {
-    const { drag: current, doc: before } = latest.current;
-    setDrag(null);
+    const { doc: before } = latest.current;
+    const current = dragNow.current;
+    showDrag(null);
     dragStart.current = null;
     if (current === null) return;
     if (!current.moved) {
@@ -394,6 +411,7 @@ export function PinLayer({
       return;
     }
     setOpenId(null);
+    handMoved.current.add(threadId);
     const after = movePin(before, threadId, current.point, toleranceNow());
     latest.current.onDocumentChange(after);
     latest.current.onCommit(before, after, "Move comment pin");
@@ -407,11 +425,15 @@ export function PinLayer({
     for (const threadId of removal.threadIds) {
       try {
         const thread = threads.find((item) => item.id === threadId);
-        if (thread === undefined) continue;
+        if (thread === undefined) {
+          gone.push(threadId);
+          continue;
+        }
         const response = await removeThread(homeOf(thread), threadId);
         if (response.status === 204) gone.push(threadId);
-      } catch {
-        break;
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.status !== 404) break;
+        gone.push(threadId);
       }
     }
     let next = latest.current.doc;
@@ -572,14 +594,15 @@ export function PinLayer({
               dragStart.current = {
                 from: { x: event.clientX, y: event.clientY },
                 grab: { x: point.x - grabbed.x, y: point.y - grabbed.y },
+                pointerId: event.pointerId,
               };
-              setDrag({ threadId: thread.id, point, moved: false });
+              showDrag({ threadId: thread.id, point, moved: false });
             }}
             onPointerMove={(event) => {
-              const { drag: current } = latest.current;
+              const current = dragNow.current;
               if (current === null || current.threadId !== thread.id) return;
               const start = dragStart.current;
-              if (start === null) return;
+              if (start === null || start.pointerId !== event.pointerId) return;
               const away = Math.hypot(event.clientX - start.from.x, event.clientY - start.from.y);
               if (!current.moved && away <= clickSlopScreenPixels) return;
               const pointer = screenToSlide(
@@ -588,14 +611,25 @@ export function PinLayer({
                 event.clientX,
                 event.clientY,
               );
-              setDrag({
+              showDrag({
                 threadId: thread.id,
                 moved: true,
                 point: { x: pointer.x + start.grab.x, y: pointer.y + start.grab.y },
               });
             }}
-            onPointerUp={() => releaseDrag(thread.id)}
-            onPointerCancel={() => setDrag(null)}
+            onPointerUp={(event) => {
+              if (dragStart.current?.pointerId === event.pointerId) releaseDrag(thread.id);
+            }}
+            onLostPointerCapture={(event) => {
+              if (dragStart.current?.pointerId !== event.pointerId) return;
+              dragStart.current = null;
+              showDrag(null);
+            }}
+            onClick={(event) => {
+              if (event.detail > 0) return;
+              setDraft(null);
+              setOpenId((already) => (already === thread.id ? null : thread.id));
+            }}
           >
             {author?.initials ?? "?"}
           </button>
@@ -671,9 +705,10 @@ export function PinLayer({
             key={`${draft.target.kind}:${draft.at.x},${draft.at.y}`}
             target={draft.target}
             at={draftAt}
+            rect={rect}
             offReason={startHome === null ? noPlaceReason : undefined}
-            failed={create.isError || answer.isError}
-            busy={create.isPending || answer.isPending}
+            failed={(create.isError || answer.isError) && sentDraft === draft}
+            busy={(create.isPending || answer.isPending) && sentDraft === draft}
             onSend={send}
             onCancel={() => setDraft(null)}
             onPinInstead={

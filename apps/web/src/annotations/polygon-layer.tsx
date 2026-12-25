@@ -5,6 +5,7 @@ import { isTyping } from "../keys/registry.ts";
 import type { ViewerEngine } from "../viewer/viewer-engine.ts";
 import { screenToSlide, slideToScreen } from "../viewer/viewer-engine.ts";
 import { type ClassColour, shapeColour, typeConfidence, typingOfShape } from "./cell-type.ts";
+import { controlOwnsKey } from "./control-focus.ts";
 import { type AnnotationDocument, isShapeHidden } from "./document.ts";
 import {
   clickDraft,
@@ -167,6 +168,7 @@ export function PolygonLayer({
     const cancel = (event: PointerEvent) => {
       if (pressed === null || event.pointerId !== pressed.id) return;
       pressed = null;
+      pan.release();
     };
     const lost = keepCapture(stage, (id) => pressed?.id === id, cancel);
     const leave = () => {
@@ -187,7 +189,8 @@ export function PolygonLayer({
     const key = (event: KeyboardEvent) => {
       shiftChanged(event);
       if (isTyping(event.target)) return;
-      if (event.key === "Enter") apply(closeDraft(latest.current.draft));
+      if (event.key === "Enter" && !controlOwnsKey(event.target, "Enter"))
+        apply(closeDraft(latest.current.draft));
       if (event.key === "Backspace" && latest.current.draft.length > 0) {
         event.preventDefault();
         const next = latest.current.draft.slice(0, -1);

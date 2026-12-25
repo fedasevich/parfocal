@@ -67,6 +67,7 @@ export interface NewShape {
 }
 
 export interface ShapePatch {
+  readonly kind?: ShapeKind;
   readonly geometry?: Geometry;
   readonly classKey?: string | null;
   readonly groupId?: GroupId | null;
@@ -228,9 +229,10 @@ function patchedShape(doc: AnnotationDocument, id: ShapeId, patch: ShapePatch): 
   if (patch.groupId !== undefined) requireGroup(doc, patch.groupId);
 
   const geometry = patch.geometry ?? current;
-  if (patch.geometry) validateGeometry(current.kind, patch.geometry);
+  const kind = patch.kind ?? current.kind;
+  if (patch.geometry) validateGeometry(kind, patch.geometry);
   const text = patch.text === undefined ? current.text : patch.text;
-  requireText(current.kind, text);
+  requireText(kind, text);
 
   const provenance: Provenance =
     patch.geometry && current.provenance.kind === "model"
@@ -239,6 +241,7 @@ function patchedShape(doc: AnnotationDocument, id: ShapeId, patch: ShapePatch): 
 
   return {
     ...current,
+    kind,
     points: geometry.points,
     ringStarts: geometry.ringStarts,
     bounds: patch.geometry ? boundsOf(geometry.points) : current.bounds,
@@ -471,22 +474,32 @@ export function openPieces(doc: AnnotationDocument, runId: RunId): number[] {
   return open;
 }
 
-export function promoteRunPiece(
+export function moveShapes(
   doc: AnnotationDocument,
+  ids: Iterable<ShapeId>,
+  dx: number,
+  dy: number,
+): AnnotationDocument {
+  const patches = new Map<ShapeId, ShapePatch>();
+  for (const id of ids) {
+    patches.set(id, { geometry: translateGeometry(requireShape(doc, id), dx, dy) });
+  }
+  return updateShapes(doc, patches);
+}
+
+function pieceShape(
+  doc: AnnotationDocument,
+  id: ShapeId,
   runId: RunId,
   piece: number,
-  patch: PromotionPatch = {},
-): ShapeChange {
+  patch: PromotionPatch,
+): Shape {
   const run = doc.runs.get(runId);
   if (!run) throw new UnknownEntryError("run", runId);
   if (!hasPiece(run, piece)) throw new UnknownEntryError("piece", piece);
-
-  const existing = promotedShape(doc, runId, piece);
-  if (existing) return { document: doc, shape: existing };
-
   requireGroup(doc, patch.groupId ?? null);
-  const shape = buildShape(
-    doc.nextShapeId,
+  return buildShape(
+    id,
     {
       kind: "polygon",
       points: pieceRing(run, piece).slice(),
@@ -504,10 +517,40 @@ export function promoteRunPiece(
       edited: false,
     },
   );
+}
+
+export function promoteRunPieces(
+  doc: AnnotationDocument,
+  refs: readonly { readonly runId: RunId; readonly piece: number }[],
+  patch: PromotionPatch = {},
+): { readonly document: AnnotationDocument; readonly shapes: readonly Shape[] } {
+  if (refs.length === 0) return { document: doc, shapes: [] };
   const promoted = new Map(doc.promoted);
-  promoted.set(pieceKey(runId, piece), shape.id);
+  const shapes = refs.map(({ runId, piece }, index) => {
+    const shape = pieceShape(doc, doc.nextShapeId + index, runId, piece, patch);
+    promoted.set(pieceKey(runId, piece), shape.id);
+    return shape;
+  });
   return {
-    document: { ...withShape(doc, shape), promoted, nextShapeId: shape.id + 1 },
-    shape,
+    document: {
+      ...withShapes(doc, shapes),
+      promoted,
+      nextShapeId: doc.nextShapeId + shapes.length,
+    },
+    shapes,
   };
+}
+
+export function promoteRunPiece(
+  doc: AnnotationDocument,
+  runId: RunId,
+  piece: number,
+  patch: PromotionPatch = {},
+): ShapeChange {
+  const existing = promotedShape(doc, runId, piece);
+  if (existing) return { document: doc, shape: existing };
+  const promoted = promoteRunPieces(doc, [{ runId, piece }], patch);
+  const [shape] = promoted.shapes;
+  if (shape === undefined) throw new UnknownEntryError("piece", piece);
+  return { document: promoted.document, shape };
 }
