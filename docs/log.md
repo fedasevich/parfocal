@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-25
 
+- PILOT-109 (settings that do nothing) done: no row of the walk is left without an effect. The removed settings are Signature block, Initials while sharing, Preset keys, the notice for a submitted slide and the Email choice for STAT tasks. PILOT-106 is ticked with these rows named as not checked on the deployed app: SpaceMouse rotation, coasting, passkeys, the track record block, and the effect of the project defaults on a new task.
 - PILOT-106 (every setting does what it says): the four rows that still failed in the result file were fixed before, checked in the code on 2026-12-25. Found on the way: Manage under Automatic imports opened the upload page, and Edit the form and Invite people the front page of Admin. They now open the API section, the study templates and the invite dialog, with a test.
 - PILOT-114 (clear errors for failed loads) done: every page, panel and dialog outside a few single lines says that it could not load and offers Try again, with one kit component. A 500 or a lost network on /me shows the same and keeps the address, and never leads to sign-in. The smaller dialogs, the command palette, setup, the watched folder and the account menu have no test of their own.
 - TEST-065: the Nudge test in team.spec.ts failed by chance because the helper menuHas counted the menu items before the menu was open. It also passed by luck where it expects no Nudge. It now waits for the menu.

@@ -51,7 +51,7 @@ Pass means the value saves, survives a reload, reaches a second browser when the
 | Confidence wording | all five | Hidden and Color drop the percentage from the sentence. Words and Frequency read as numbers because no model here is calibrated. Hidden left the score in the Review list and region tag, fixed (not deployed) | fail, fixed (not deployed) |
 | Default display preset | none | listed only "Task default" and nothing read it. It now lists your own presets and the review opens with the chosen one | fail, fixed (not deployed) |
 | Decision cutoff | locked | lock and "Set by your lab for everyone" | pass |
-| Outline model tier | Best, Good, Fast | Smart select starts on Good whichever of the three is saved (`startingTier` and `shownTier` in `one-click-tiers.ts`, `smart-select.spec.ts`) | fail |
+| Outline model tier | Best, Good, Fast | Smart select started on Good whichever of the three was saved. Outlines now start on the saved tier, and the default is Good because Best starts a paid GPU | fail, fixed |
 | Model warnings | off | the block leaves the task (`settings-blocks.spec.ts`, fake API) | pass |
 | Track record block | off | no fixture and no deployed slide has a track record to hide | not checked |
 | Calibration details block | off | the block leaves the task (`settings-blocks.spec.ts`, fake API) | pass |
@@ -109,12 +109,12 @@ Pass means the value saves, survives a reload, reaches a second browser when the
 | Hide the AI for a first read | on | the same reason | not checked |
 | Study template | another template | the same reason | not checked |
 | Regions overlap and cell distance | 0.55 and 4.5 | saved. Its effect needs a new result set imported into a real project | not checked |
-| Add a class | "Pilot check" | the toast says it is a class, no request is sent and it is gone after reload | fail |
-| Opinion form, Invite people | followed the link | a researcher without admin rights lands on "You do not have admin rights" | fail |
+| Add a class | "Pilot check" | the toast said it is a class, no request was sent and it was gone after reload. It is now saved on the server (`project-add-class.spec.ts`) | fail, fixed |
+| Edit the form, Invite people, Manage | followed the links | a researcher without admin rights landed on "You do not have admin rights". The links now show only to workspace admins and open the study templates, the invite dialog and the API section (`viewer-entry-points.spec.ts`) | fail, fixed |
 | Automatic imports, last arrival | read | raw text "today 2026-12-23T21:01:30.882205+00:00" | fail, fixed |
 | Delete project | not pressed | the walk deletes nothing | not checked |
 | Viewer and reviewer | Blind review pressed as viewer | the server refuses with 403, the message said "Try again" | fail, fixed (message) |
-| Viewer and reviewer | the tab opens | every control except delete and protocol looks editable | fail |
+| Viewer and reviewer | the tab opens | every control except delete and protocol looked editable. The page now says who can change the settings and offers no controls (`project-read-only.spec.ts`) | fail, fixed |
 
 ## Workspace settings and security under Admin
 
