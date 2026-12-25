@@ -147,7 +147,7 @@ No test failed because of the slowdown. The six failures come back at normal spe
 
 Two more things came up in the last full runs and are open:
 
-- "logout ends the session" in `login.spec.ts` failed once with `net::ERR_ABORTED` on the logout address and passed in three more runs. The cause is not known.
+- "logout ends the session" in `login.spec.ts` failed once with `net::ERR_ABORTED` on the logout address and passed in three more runs. Probable cause, from reading: a request of the page that is being left gets a 401, and the app then opened its sign-in page, which cancels the log out address. The app no longer does that once a page is leaving. It was not reproduced on the real stack.
 - The first page is 380,526 bytes against a limit of 380,000. The source from before this work measures 380,544, so it was over already.
 
 ## Counts

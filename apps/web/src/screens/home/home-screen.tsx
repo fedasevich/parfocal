@@ -481,7 +481,10 @@ function ComingUp({ tasks, projects }: { tasks: MyTask[]; projects: HomeProject[
 
 function SkeletonSideCard({ widths }: { widths: string[] }) {
   return (
-    <div className="grid gap-3 rounded-zone border border-surf-edge bg-surf-section p-4">
+    <div
+      data-testid="skeleton-side-card"
+      className="grid gap-3 rounded-zone border border-surf-edge bg-surf-section p-4"
+    >
       <SkeletonLine width="45%" className="text-body" />
       {widths.map((width) => (
         <SkeletonLine key={width} width={width} className="text-body-sm" />
@@ -513,6 +516,7 @@ function HomeSkeletonBody({ label }: { label: string }) {
           {[0, 1, 2, 3, 4].map((tile) => (
             <div
               key={tile}
+              data-testid="skeleton-start-tile"
               className="grid gap-1 rounded-zone border border-surf-edge bg-surf-section p-3.5"
             >
               <Skeleton className="size-4" />

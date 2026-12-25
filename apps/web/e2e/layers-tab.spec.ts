@@ -142,11 +142,36 @@ test("new shapes go to the layer you pick and the target is refused once it is l
   await expect(page.getByTestId("layers-target")).toContainText("hidden or locked");
 });
 
-test("a colour picked for a layer shows on its row", async ({ page }) => {
+test("the layers tree has one Tab stop and the arrows move inside it", async ({ page }) => {
   await twoGrouped(page);
-  await page.getByLabel("Colour of Group 1").fill("#00ff00");
-  await expect(rowOf(page, "Group 1").locator("i").first()).toHaveCSS(
-    "background-color",
-    "rgb(0, 255, 0)",
-  );
+  const tree = page.getByRole("treegrid", { name: "Layers" });
+  const names = tree.getByTestId("layers-row-name");
+  await expect(names).toHaveCount(await tree.getByRole("row").count());
+  expect(await names.count()).toBeGreaterThan(2);
+  const stops = tree.locator("button:not([tabindex='-1']), input:not([tabindex='-1'])");
+  await expect(stops).toHaveCount(1);
+
+  await stops.focus();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Home");
+  await expect(names.first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(names.nth(1)).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(names.last()).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(names.last()).not.toBeFocused();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowRight");
+  await expect(
+    tree
+      .getByRole("row")
+      .first()
+      .getByRole("button", { name: /^Hide / }),
+  ).toBeFocused();
+  await expect(stops).toHaveCount(1);
+  await page.keyboard.press("ArrowLeft");
+  await expect(names.first()).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(tree.locator(":focus")).toHaveCount(0);
 });

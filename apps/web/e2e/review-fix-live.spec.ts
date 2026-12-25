@@ -200,6 +200,7 @@ test("a task at the default certainty style opens the reasons and the fix button
 }) => {
   const panel = await openGuided(page, "", rt16);
   await disagreeOnCurrent(page, panel);
+  await expect(panel.getByRole("button", { name: "Boundary is off" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Edit shape" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Change the type" })).toBeVisible();
 });

@@ -27,8 +27,3 @@ test("the prototype index links to every screen", async ({ page }) => {
   await screens.getByRole("link", { name: "Shortcuts · key already used" }).click();
   await expect(page).toHaveURL(/\/settings\/shortcuts\?scene=conflict$/);
 });
-
-test("a settings deep link to an unknown section is not found", async ({ page }) => {
-  await page.goto("/settings/nowhere");
-  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
-});

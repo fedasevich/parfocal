@@ -288,6 +288,10 @@ test("the report and the task Slides link open the task slide in the same Review
   await page.getByTestId("task-row").first().getByTestId("task-row-menu").click();
   const slides = page.getByTestId("task-slides");
   await expect(slides).not.toHaveAttribute("href", /workspace=/);
+  await slides.click();
+  await expect(page).toHaveURL(/\/slides\/[^?]+\?.*task=/);
+  await expect(await ready(page)).toHaveAttribute("data-workspace", "look");
+  expect((await panelOf(page)).first).toBe("objects");
 });
 
 for (const [name, search, armed] of [

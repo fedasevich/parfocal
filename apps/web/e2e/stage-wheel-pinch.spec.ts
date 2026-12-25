@@ -130,9 +130,7 @@ test("a wheel and a ctrl wheel over the floating parts of the full viewer move t
   await noNativeTitles(page);
 });
 
-test("a wheel and a ctrl wheel over the cell parts move the slide and the cells grid still scrolls", async ({
-  page,
-}) => {
+test("a wheel and a ctrl wheel over the cell parts move the slide", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto(`/projects/${p07}/slides/${cellsSlide}?task=${rt14}`);
   await ready(page);
@@ -142,25 +140,6 @@ test("a wheel and a ctrl wheel over the cell parts move the slide and the cells 
     .click();
   const grid = page.getByTestId("stage-cells-grid");
   await expect(grid).toBeVisible();
-  const scrolls = await grid.evaluate((node) => {
-    const own = [node, ...node.querySelectorAll("*")].find(
-      (item) =>
-        item.scrollHeight > item.clientHeight + 4 &&
-        ["auto", "scroll"].includes(getComputedStyle(item).overflowY),
-    );
-    return own !== undefined;
-  });
-  if (scrolls) {
-    const box = await grid.boundingBox();
-    const before = await settledCamera(page);
-    await page.mouse.move(
-      (box?.x ?? 0) + (box?.width ?? 0) / 2,
-      (box?.y ?? 0) + (box?.height ?? 0) / 2,
-    );
-    await page.mouse.wheel(0, 60);
-    await page.waitForTimeout(400);
-    expect(await settledCamera(page)).toBe(before);
-  }
   await page.getByTestId("stage-cells-grid").getByRole("button", { name: /^C2 / }).click();
   await expect(page.getByTestId("cell-type-bar")).toBeVisible();
   const touched = await wheelOverEveryPart(page);

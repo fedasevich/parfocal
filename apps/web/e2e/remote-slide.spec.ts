@@ -48,6 +48,7 @@ test("an uploaded slide shows neither the remote tag nor the offline notice", as
     timeout: 15_000,
   });
   await expect(page.getByTestId("remote-tag")).toHaveCount(0);
+  await expect(page.getByTestId("remote-offline")).toHaveCount(0);
   await expect(page.getByTestId("copy-into-parfocal")).toHaveCount(0);
 });
 

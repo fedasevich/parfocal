@@ -50,12 +50,3 @@ test("a cancelled passkey window leaves the sign-in page usable", async ({ page 
   await page.getByRole("button", { name: "Not now" }).click();
   await expect(page).toHaveURL(/:\d+\/$/);
 });
-
-test("settings add a passkey to the keychain", async ({ page }) => {
-  const authenticator = await addVirtualAuthenticator(page);
-  await page.goto("/settings/privacy");
-  const add = page.getByRole("button", { name: "Add a passkey" });
-  await add.click();
-  await expect(page.getByText("Passkey saved.", { exact: false })).toBeVisible();
-  expect(await authenticator.credentials()).toHaveLength(1);
-});

@@ -236,7 +236,7 @@ test("a chosen folder is listed by folder and slide with each result under its s
   await expect(page.getByText("Folder S26-04812")).toHaveCount(0);
 });
 
-test("the check step shows an unplaced result and an empty file, and only Start upload is filled", async ({
+test("the check step shows an unplaced result, which can be left out and brought back", async ({
   page,
 }) => {
   await page.goto(`/projects/${p07}/upload`);

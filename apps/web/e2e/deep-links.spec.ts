@@ -92,6 +92,11 @@ test("a settings link with an unknown section shows not found instead of the app
 
 test("admin is its own page and keeps its section in the link", async ({ page }) => {
   await page.goto("/admin?section=storage");
+  const storage = page
+    .getByRole("navigation", { name: "Admin sections" })
+    .locator('a[aria-current="page"]');
+  await expect(storage).toHaveText(/Storage/);
   await page.reload();
+  await expect(storage).toHaveText(/Storage/);
   expect(searchOf(page).get("section")).toBe("storage");
 });

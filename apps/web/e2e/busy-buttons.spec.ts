@@ -37,10 +37,18 @@ test("Submit shows a spinner and blocks a second press until the answer comes", 
   const confirmDialog = page.getByTestId("submit-dialog");
   await expect(confirmDialog).toBeVisible();
   const confirm = confirmDialog.getByTestId("dialog-submit");
+  const submits: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() !== "GET" && /submi/.test(new URL(request.url()).pathname)) {
+      submits.push(request.url());
+    }
+  });
   await confirm.click();
   await expect(confirm).toHaveAttribute("aria-busy", "true");
   await expect(confirm.locator('[data-slot="button-spinner"]')).toBeVisible();
+  await confirm.click({ force: true });
   await expect(page.getByRole("dialog", { name: /submitted/ })).toBeVisible({ timeout: 15_000 });
+  expect(submits).toHaveLength(1);
 });
 
 test("a dialog Save and a Delete show a spinner while the request runs", async ({ page }) => {

@@ -50,6 +50,14 @@ test("an owner changes the settings and sees no read-only line", async ({ page }
   await expect(settings.getByRole("textbox", { name: "Project name" })).toBeVisible();
   await expect(settings.getByRole("link", { name: "Add a class" })).toBeVisible();
   await expect(page.getByTestId("new-folder")).toBeVisible();
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === "PATCH" && response.url().includes(p07),
+  );
+  const name = settings.getByRole("textbox", { name: "Project name" });
+  await name.fill("Renamed by its owner");
+  await name.press("Tab");
+  const answer = await saved;
+  expect(answer.ok()).toBe(true);
 });
 
 const palette = async (page: Page, path: string) => {

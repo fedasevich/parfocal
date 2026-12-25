@@ -60,9 +60,7 @@ test("home shows the week, what is coming up and the projects, and links onward"
   await expect(page).toHaveURL(/\/slides\/[0-9a-f-]+\?.*mode=guided/);
 });
 
-test("My work switches tabs and personas like the mock, and the preview follows the keys", async ({
-  page,
-}) => {
+test("My work switches tabs, and the preview follows the keys", async ({ page }) => {
   await page.goto("/my-work?tab=review");
   await expect(page.getByRole("button", { name: "Account menu" })).toContainText("LM");
   await expect(page.getByRole("tab", { name: /Assigned by me/ })).toHaveCount(0);

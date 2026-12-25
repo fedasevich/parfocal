@@ -220,5 +220,12 @@ test("comments that alone fail do not look like an empty list", async ({ page })
 test("the slide viewer says that it could not load and loads on Try again", async ({ page }) => {
   await failRequests(page, "500");
   await page.goto(`/projects/${project}/slides/00000000-0000-4000-8005-000000000001`);
-  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible({ timeout: 20_000 });
+  const retry = page.getByRole("button", { name: "Try again" });
+  await expect(retry).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/could not (be )?(load|open)/i).first()).toBeVisible();
+  await setFault(page, "none");
+  await retry.click();
+  await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
+    timeout: 20_000,
+  });
 });

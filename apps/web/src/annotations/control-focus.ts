@@ -21,6 +21,13 @@ globalThis.document?.addEventListener(
 );
 
 export function controlOwnsKey(target: EventTarget | null, key: string): boolean {
+  if (
+    key.startsWith("Arrow") &&
+    focusedByKeyboard === target &&
+    inside(target, "[role=treegrid]")
+  ) {
+    return true;
+  }
   if (key === "Enter") return inside(target, `${pressed}, ${dialogs}`);
   if (key === " ") return inside(target, pressed) && focusedByKeyboard === target;
   if (key === "ArrowUp" || key === "ArrowDown") {

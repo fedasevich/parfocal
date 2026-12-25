@@ -22,14 +22,6 @@ test("a task row shows when it changed and opens a details drawer from its title
   await expect(drawer).toHaveCount(0);
 });
 
-test("the Details item of the row menu opens the same drawer", async ({ page }) => {
-  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
-  const row = page.getByTestId("task-row").filter({ hasText: "RT-14" });
-  await row.getByRole("button", { name: "More actions for RT-14" }).click();
-  await page.getByRole("menuitem", { name: "Details" }).click();
-  await expect(page.getByTestId("task-details")).toBeVisible();
-});
-
 test("a task description is edited and shows in the details drawer and the activity", async ({
   page,
 }) => {

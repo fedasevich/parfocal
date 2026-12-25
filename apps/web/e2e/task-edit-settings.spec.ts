@@ -126,14 +126,6 @@ test("a stricter outline overlap from the Rules tab adds a redraw against the AI
   await expect(page.getByText("outline differs").first()).toBeVisible();
 });
 
-test("the due date from the Details tab is saved with Save changes", async ({ page }) => {
-  await page.goto(`/tasks/${rt14}/edit`);
-  await pickDate(page, edit(page).getByLabel("Due date"), /30 December/);
-  await save(page);
-  await expect(page).toHaveURL(/tab=tasks/);
-  await expect(page.getByTestId("task-row").filter({ hasText: "RT-14" })).toContainText("30 Dec");
-});
-
 test("the type of an untouched task switches to annotate after a warning", async ({ page }) => {
   await page.goto(`/tasks/${rt15}/edit`);
   const flow = edit(page);

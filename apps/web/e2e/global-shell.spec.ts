@@ -29,7 +29,7 @@ test("the sidebar has no Mentions entry", async ({ page }) => {
   await expect(side.getByRole("link", { name: /mentions/i })).toHaveCount(0);
 });
 
-test("search opens the palette, New project and Upload navigate", async ({ page }) => {
+test("search opens the palette and New project opens its window", async ({ page }) => {
   await page.goto("/");
   const top = page.locator('[data-slot="top-bar"]');
   await expect(top.getByRole("button", { name: "Account menu" })).toBeVisible({ timeout: 20_000 });

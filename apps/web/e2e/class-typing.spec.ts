@@ -114,14 +114,16 @@ test("a click picks an imported AI cell, outlines it and shows its ID, type and 
   await expect(page.getByTestId("picked-cell-score")).toHaveText(/^\d\.\d\d$/);
 });
 
-test("K and X carry one name each on the card and on the type bar", async ({ page }) => {
+test("K and X carry one name each on the type bar, and the panel keeps no older name", async ({
+  page,
+}) => {
   await page.goto(`/projects/${p07}/slides/${cellsSlide}?task=${rt14}&object=C2`);
   await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
     timeout: 30_000,
   });
   const bar = page.getByTestId("cell-type-bar");
-  await expect(bar.getByRole("button", { name: /Agree/ })).toBeVisible();
-  await expect(bar.getByRole("button", { name: /Disagree/ })).toBeVisible();
+  await expect(bar.getByRole("button", { name: /^K\s*Agree/ })).toBeVisible();
+  await expect(bar.getByRole("button", { name: /^X\s*Disagree/ })).toBeVisible();
   await expect(bar.getByRole("button", { name: /Keep|Not a cell/ })).toHaveCount(0);
   const panel = page.getByRole("complementary", { name: "Side panel" });
   await expect(panel.getByRole("button", { name: /Keep|Not a cell/ })).toHaveCount(0);

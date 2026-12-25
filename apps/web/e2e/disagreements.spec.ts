@@ -346,8 +346,11 @@ test("deciding a row moves on, and two rows go to Anna", async ({ page }) => {
   await page.goto(`${base}/disagreements?stage=open`);
   const decide = page.getByRole("complementary", { name: "Decide" });
   await page.getByRole("button", { name: /^T2 / }).click();
+  const inDecide = decide.locator('[data-slot="object-id-tag"]').first();
+  await expect(inDecide).toContainText("T2");
   await decide.getByRole("button", { name: /Disagree/ }).click();
   await expect(page.getByText("1 resolved")).toBeVisible();
+  await expect(inDecide).not.toContainText("T2");
   await page.getByRole("button", { name: "Send several" }).click();
   await page.getByRole("checkbox", { name: "Pick T5 on A1 to send to an adjudicator" }).click();
   await page
@@ -504,9 +507,7 @@ test("the adjudicator can go back to My work once everything is decided", async 
   await expect(page).toHaveURL(/\/my-work$/);
 });
 
-test("signing with single sign-on shows the signed version, and v2 needs a reason", async ({
-  page,
-}) => {
+test("a password signs when single sign-on fails, and v2 needs a reason", async ({ page }) => {
   await page.goto(`${base}/sign-off?scene=ssofail`);
   const modal = page.getByRole("dialog", { name: "Sign off RT-14" });
   await modal.getByRole("button", { name: "Try again" }).click();
@@ -753,19 +754,6 @@ for (const size of queueSizes) {
   }
 }
 
-test("the Decide panel keeps a long slide name inside itself", async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 700 });
-  await page.goto(`${base}/disagreements?stage=open`);
-  await page.getByRole("button", { name: /^T1 CMU-1-Small-Region/ }).click();
-  const panel = page.getByRole("complementary", { name: "Decide" });
-  const tag = panel.locator('[data-slot="object-id-tag"]').first();
-  await expect(tag).toContainText(longSlide);
-  const outer = await panel.boundingBox();
-  const box = await tag.boundingBox();
-  if (outer === null || box === null) throw new Error("nothing to measure");
-  expect(box.x + box.width).toBeLessThanOrEqual(outer.x + outer.width + 0.5);
-});
-
 test("the adjudicator opens her task from the queue row in one click and decides", async ({
   page,
 }) => {
@@ -788,4 +776,17 @@ test("a researcher who is not the adjudicator gets no link on the sent row", asy
   const decide = page.getByRole("complementary", { name: "Decide" });
   await expect(decide.getByText(/decides/)).toBeVisible();
   await expect(decide.getByRole("link", { name: /as the adjudicator/ })).toHaveCount(0);
+});
+
+test("the Decide panel keeps a long slide name inside itself", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 700 });
+  await page.goto(`${base}/disagreements?stage=open`);
+  await page.getByRole("button", { name: /^T1 CMU-1-Small-Region/ }).click();
+  const panel = page.getByRole("complementary", { name: "Decide" });
+  const tag = panel.locator('[data-slot="object-id-tag"]').first();
+  await expect(tag).toContainText(longSlide);
+  const outer = await panel.boundingBox();
+  const box = await tag.boundingBox();
+  if (outer === null || box === null) throw new Error("nothing to measure");
+  expect(box.x + box.width).toBeLessThanOrEqual(outer.x + outer.width + 0.5);
 });

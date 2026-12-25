@@ -111,6 +111,16 @@ test("Backspace removes the last point and then the box", async ({ page }) => {
   await page.keyboard.press("Backspace");
   await expect(layer(page)).toHaveAttribute("data-points", "0");
   await expect(proposals(page)).toHaveCount(0);
+
+  await page.mouse.move(centre.x - 30, centre.y - 20);
+  await page.mouse.down();
+  await page.mouse.move(centre.x + 30, centre.y + 20, { steps: 5 });
+  await page.mouse.up();
+  await expect(layer(page)).toHaveAttribute("data-box", "1");
+  await settled(page);
+  await page.keyboard.press("Backspace");
+  await expect(layer(page)).toHaveAttribute("data-box", "0");
+  await expect(proposals(page)).toHaveCount(0);
 });
 
 test("Enter accepts the proposal as a shape and the next click starts a new session", async ({

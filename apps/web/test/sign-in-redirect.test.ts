@@ -6,6 +6,7 @@ import {
   isSignedOut,
   leaveFor,
   loginUrl,
+  noteLeaving,
   passwordSignInAvailable,
   redirectPauseMs,
   signedOutRedirect,
@@ -163,4 +164,15 @@ test("other failures do not redirect", () => {
   const browser = fakeBrowser("/");
   signedOutRedirect(browser)(new ApiError("server", 503));
   assert.deepEqual(browser.visited, []);
+});
+
+test("a page that is already leaving, as on log out, is not sent to the sign-in page", () => {
+  const browser = fakeBrowser("/projects/p-1");
+  const go = signedOutRedirect(browser, () => 5_000);
+  noteLeaving(4_000);
+  go(unauthenticated);
+  assert.deepEqual(browser.visited, []);
+  noteLeaving(null);
+  go(unauthenticated);
+  assert.equal(browser.visited.length, 1);
 });

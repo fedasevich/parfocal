@@ -68,7 +68,12 @@ test("slides are removed and added, a slide with decisions is refused, and Save 
   await dialog.getByRole("checkbox").first().check();
   await dialog.getByRole("button", { name: /^Add 1 slide/ }).click();
   await expect(rows).toHaveCount(before);
+  const post = page.waitForRequest((r) => r.method() === "POST" && /\/slides$/.test(r.url()));
+  const gone = page.waitForRequest((r) => r.method() === "DELETE" && r.url().includes("/slides/"));
   await page.getByTestId("task-edit-save").click();
+  const postBody: unknown = (await post).postDataJSON();
+  expect(postBody).toHaveProperty("slide_ids.length", 1);
+  await gone;
   await expect(page).toHaveURL(/tab=tasks/);
 });
 
