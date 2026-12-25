@@ -19467,6 +19467,10 @@ msgstr "The AI's claim, then how sure the reviewer is, from 1 Certainly not to 5
 msgid "The annotate wizard is shorter. Pick the slides, the experts and the classes, and the AI objects each expert must check."
 msgstr "The annotate wizard is shorter. Pick the slides, the experts and the classes, and the AI objects each expert must check."
 
+#: src/annotations/use-saved-annotations.ts
+msgid "The annotations of this slide did not load. Trying again."
+msgstr "The annotations of this slide did not load. Trying again."
+
 #: src/screens/admin/audit.tsx
 msgid "The audit log could not be exported. Try again."
 msgstr "The audit log could not be exported. Try again."
@@ -19981,6 +19985,10 @@ msgstr "The PDF could not be made. Try again, or download the CSV files now."
 msgid "The phone answered"
 msgstr "The phone answered"
 
+#: src/annotations/pin-layer.tsx
+msgid "The pin could not be moved, so it is back in its old place."
+msgstr "The pin could not be moved, so it is back in its old place."
+
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/check-step.tsx
 msgid "The preset Annotate by hand has no result set, so there is nothing to check."
@@ -20179,6 +20187,10 @@ msgstr "The same tissue with no result set drawn"
 #: src/screens/onboarding/setup-screen.tsx
 msgid "The sample project stays in your workspace as Sample · sentinel nodes and can be deleted at any time."
 msgstr "The sample project stays in your workspace as Sample · sentinel nodes and can be deleted at any time."
+
+#: src/annotations/use-saved-annotations.ts
+msgid "The saved groups were loaded late. Your last group edit was not saved."
+msgstr "The saved groups were loaded late. Your last group edit was not saved."
 
 #: src/screens/admin/workspace-settings.tsx
 msgid "The score below which the viewer fades an outline for everyone in the lab. Reviewers see it in their settings but cannot change it."

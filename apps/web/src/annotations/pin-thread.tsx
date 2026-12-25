@@ -67,7 +67,7 @@ export function PinThread({
       const target = event.target;
       if (!(target instanceof Element)) return;
       if (section.current?.contains(target)) return;
-      if (target.closest('[data-slot="comment-pin"]')) return;
+      if (target.closest('[data-slot="comment-pin"], [data-slot="comment-anchor"]')) return;
       onClose();
     };
     window.addEventListener("pointerdown", away, true);
