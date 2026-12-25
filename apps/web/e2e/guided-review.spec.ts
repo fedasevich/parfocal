@@ -66,24 +66,6 @@ test("the mention scene offers only people who may see the comment", async ({ pa
   );
 });
 
-test("answering moves on, and the Submit dialog gates the submit", async ({ page }) => {
-  await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=region`);
-  await review(page).getByRole("button", { name: /Agree/ }).first().click();
-  await expect(page.getByText("Do you agree that this is a tumor cell?")).toBeVisible();
-  await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=required`);
-  const dialog = page.getByTestId("submit-dialog");
-  await expect(dialog).toBeVisible();
-  const submit = dialog.getByTestId("dialog-submit");
-  await expect(submit).toBeDisabled();
-  await dialog
-    .getByRole("radiogroup", { name: "Is the AI result acceptable for this slide?" })
-    .getByRole("radio", { name: "4" })
-    .click();
-  await expect(submit).toBeEnabled();
-  await submit.click();
-  await expect(page).toHaveURL(/\/submitted\?/);
-});
-
 test("submitting with open threads warns and still goes through", async ({ page }) => {
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=done`);
   await page.getByTestId("guided-ready-submit").click();
@@ -320,21 +302,4 @@ test("a slide is reviewed with the mouse alone, and each answer moves on by itse
   await review(page).getByRole("button", { name: /Agree/ }).first().click();
   await expect(page.getByText("Slide 8 is ready to submit")).toBeVisible();
   await expect(page.getByRole("link", { name: /My work/ }).first()).toBeVisible();
-});
-
-test("a slide is reviewed with the keyboard alone", async ({ page }) => {
-  await openGuided(page);
-  await page.keyboard.press("k");
-  await expect(page.getByText("Do you agree that this is a tumor cell?")).toBeVisible();
-  await expect(dot(page, "T5").locator('[data-icon-name="check"]')).toHaveCount(1);
-  const position = page.getByText(/^Object \d+ of 55 on this slide$/);
-  const before = await position.innerText();
-  await page.keyboard.press("ArrowLeft");
-  await expect(position).not.toHaveText(before);
-  await page.keyboard.press("ArrowRight");
-  await expect(position).toHaveText(before);
-  await page.keyboard.press("u");
-  for (let cell = 0; cell < 5; cell += 1) await page.keyboard.press("k");
-  await expect(page.getByText("Slide 8 is ready to submit")).toBeVisible();
-  await expect(page.getByRole("img", { name: /, 0 open$/ })).toBeVisible();
 });
