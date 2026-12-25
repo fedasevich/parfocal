@@ -5376,7 +5376,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: on a blinded task get_review_task_states in review_states.py returns every reviewer's id, state and submit time, and task_slides_of in review_tasks.py returns all reviewer ids and a decision count summed over reviewers, which the task row and Details drawer show. Decision content does not leak. Until a reviewer has submitted, as the sees_reviewer rule in blinding.py allows, return only their own row and count.
   Done when an API test on a blinded task as a reviewer sees only their own state and count before submitting and the others after.
   Depends on TASK-004. Size: S.
-- [ ] PILOT-075 · Project, task and home controls show only what the person may do
+- [x] PILOT-075 · Project, task and home controls show only what the person may do
   Found 2026-12-09 by Gemini 4 Carbon attacking the app from every direction, confirmed in the code by a Sonnet check: the task row and Details drawer offer Sign off and Resolve, and the task row menu offers Disagreements, to roles the API refuses. The project header offers Upload, file drop and New folder to viewers and reviewers. Home quick actions offer Upload, Run a model and New review task to everyone and fall back to the first project. A study participant can add workspace members to their project because set_project_member in projects.py lacks the study participant refusal, against their duties. Extends PILOT-049 (reviewers see only what they may do in the task menu and Details drawer) to these controls.
   Done when Playwright specs on the fake API as a viewer, a reviewer and a study participant see none of these controls, and an API test refuses a participant adding a member.
   Depends on PILOT-049. Size: S.
@@ -5616,12 +5616,12 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Serve the built files without the Worker (ADR 0457, Cloudflare serves the built files without the Worker), then measure what is left: the API calls of a page and the tiles of a slide. Say in the cost report how many requests a day are used, and warn before 80%.
   Done when a visit to the home page and a slide on the live app shows the built files without a Worker run and with every header, a missing built file answers 404, and the daily use can be read with one command.
   Depends on nothing. Size: S.
-- [ ] PILOT-121 · A shape is stored once, also when the answer to its first save is lost
+- [x] PILOT-121 · A shape is stored once, also when the answer to its first save is lost
   Found 2026-12-25 by reading, in the viewer code reread (PILOT-115, finding 210), and not yet run: when the server stores a new shape and its answer never arrives, the app sends the shape again and the server stores a second copy on top of the first.
   The app gives each new shape its own ID when it is drawn and sends it with the save. The server answers a repeated ID with the shape it already has, in all three routes that create shapes. The fake API does the same.
   Done when a test loses the answer to a create in each route and finds one shape afterwards, in the app and against the real API, another person cannot take or read a shape through its ID, and a save without an ID still works for an older open tab.
   Depends on nothing. Size: S.
-- [ ] PILOT-122 · A note being written survives a narrower window
+- [x] PILOT-122 · A note being written survives a narrower window
   Found 2026-12-25 by reading (PILOT-115, reread the viewer's code), and not yet run: when the window gets narrower than 768 px, the viewer changes to its narrow page and a note that is being written may be lost.
   Done when a browser test writes a note, makes the window narrow and wide again, and finds the text, or shows that it was never lost.
   Depends on nothing. Size: S.
