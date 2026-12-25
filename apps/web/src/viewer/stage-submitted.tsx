@@ -9,15 +9,20 @@ import { Button } from "@parfocal/ui/components/button";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 
-export function useHandedInLine(
+export function useHandedInLock(
   session: Pick<ReviewSession, "opinion" | "decisions">,
-): string | undefined {
+  answersOff: string | undefined,
+  readOnly: boolean,
+): { answersOff: string | undefined; readOnly: boolean } {
   const { t } = useLingui();
-  if (session.opinion?.draft !== false) return undefined;
   const askedAgain = [...session.decisions.values()].some(
     (decision) => (decision.reopened_at ?? null) !== null,
   );
-  return askedAgain ? undefined : t`You submitted this slide. Reopen your review to change it.`;
+  if (session.opinion?.draft !== false || askedAgain) return { answersOff, readOnly };
+  return {
+    answersOff: answersOff ?? t`You submitted this slide. Reopen your review to change it.`,
+    readOnly: true,
+  };
 }
 
 export function SubmittedNotice({

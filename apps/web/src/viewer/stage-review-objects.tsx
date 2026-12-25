@@ -107,7 +107,7 @@ import {
   StageShapeFateBar,
 } from "./stage-shape-edit.tsx";
 import { StageSlideMarks, sampleOf, useSampleCollapsed } from "./stage-slide-marks.tsx";
-import { useHandedInLine } from "./stage-submitted.tsx";
+import { useHandedInLock } from "./stage-submitted.tsx";
 import { StageTypePicker } from "./stage-type-picker.tsx";
 import { StageUnderSlide } from "./stage-under-slide.tsx";
 import { ShowTypeBarButton, useTypeBarHidden } from "./type-bar-hidden.tsx";
@@ -184,9 +184,7 @@ export function StageReviewObjects({
     [guided, stored.objects, settings.order, taskId, slideId],
   );
   const session = { ...stored, objects };
-  const handedInLine = useHandedInLine(stored);
-  const answersOff = answersOffHere ?? handedInLine;
-  const readOnly = lookOnly || handedInLine !== undefined;
+  const { answersOff, readOnly } = useHandedInLock(stored, answersOffHere, lookOnly);
   const [pending, setPending] = useState<ReadonlyMap<string, Count>>(new Map());
   const saves = useDecisionSaves(session, session.style, (object) =>
     setPending((before) => {
@@ -725,11 +723,14 @@ export function StageReviewObjects({
   const index = current === null ? -1 : order.indexOf(current);
   const stepKeysLive = guided && ready && focus === null;
   const stepping = stepKeysLive && !done && !busy;
-  const leaveFor = (target: string | null | undefined) => {
-    if (target === null || target === undefined) return;
+  const closeFix = () => {
     setMerging([]);
     setShaping(null);
     setFixing(null);
+  };
+  const leaveFor = (target: string | null | undefined) => {
+    if (target === null || target === undefined) return;
+    closeFix();
     pick(target);
   };
   const backToObjects = () => leaveFor(current ?? order[0]);
@@ -742,9 +743,7 @@ export function StageReviewObjects({
       else leaveFor(object);
     }
     setDone(false);
-    setMerging([]);
-    setShaping(null);
-    setFixing(null);
+    closeFix();
   };
   const handedIn = submitted || session.opinion?.draft === false;
   const offerUndo = useDecisionUndo({
@@ -779,9 +778,7 @@ export function StageReviewObjects({
     if (done) return backToObjects();
     const target = order[index + 1] ?? nextOpenObject(order, decided, current);
     if (target === null && everyObjectDecided && answersOff === undefined) {
-      setMerging([]);
-      setShaping(null);
-      setFixing(null);
+      closeFix();
       setDone(true);
       return;
     }
