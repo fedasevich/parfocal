@@ -65,7 +65,6 @@ import { useDeveloperMode } from "../shell/developer-mode.ts";
 import { readDeviceSettings } from "../shell/device-settings.ts";
 import { lazyPart } from "../shell/lazy-part.ts";
 import { useMagnificationLabel } from "../shell/magnification-label-setting.ts";
-import { useSavedOutlineMode } from "../shell/outline-mode-setting.ts";
 import { useSavedOutlineTier } from "../shell/outline-tier-setting.ts";
 import { useResolvedSettings } from "../shell/resolved-settings.ts";
 import { useToolsLayout } from "../shell/tools-layout.ts";
@@ -82,20 +81,19 @@ import { followLabPrefetch, labRouteOptions, labRouteSource } from "./lab-route.
 import { loadViewerEngine } from "./load-engine.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { NoClassesCard } from "./no-classes-card.tsx";
-import { ObjectDrawLayer } from "./object-draw-layer.tsx";
 import { describeOpenFailure, type OpenFailure } from "./open-failure.ts";
 import { OpenFailureAlert } from "./open-failure-alert.tsx";
-import { OutlineLayer } from "./outline-layer.tsx";
 import { useProposalEnter } from "./proposal-enter.ts";
 import { type EngineRouteId, pickRoutes, type RoutePicker } from "./route-picker.ts";
 import { RunStreamLayer } from "./run-stream-layer.tsx";
+import { SampleOutlineLayers } from "./sample-outline-layers.tsx";
 import type { SlideAreaEntry } from "./slide-areas.ts";
 import { readSlideBrightness, subscribeToSlideBrightness } from "./slide-brightness.ts";
 import { useSlideCoverage } from "./slide-coverage.ts";
 import { clippingRoutes } from "./slide-maps.ts";
 import { StageBrightMagnification } from "./stage-bright-magnification.tsx";
 import type { CompareToggle } from "./stage-compare.tsx";
-import { OutlineModeCard, StageDisplay } from "./stage-display.tsx";
+import { StageDisplay } from "./stage-display.tsx";
 import { StageInspector, type StageInspectorLink, type StageSession } from "./stage-inspector.tsx";
 import { StageMeasurementCard } from "./stage-measurement-card.tsx";
 import { StageDockProvider, useStageMeasurementsValue } from "./stage-measurements.tsx";
@@ -352,7 +350,6 @@ function OpenedSlide({
     [placeSlot],
   );
   const chosenDevice = useMemo(() => readDeviceSettings().device, []);
-  const [outlineMode, setOutlineMode] = useSavedOutlineMode();
   const sharedTaskId = annotateTask?.taskId ?? null;
   const snapshot = annotateTask?.classes ?? null;
   const liveGuard = useRef<LiveGuard>(idleGuard);
@@ -1075,23 +1072,12 @@ function OpenedSlide({
                       />
                     ) : null}
                     {session && outlines ? (
-                      <>
-                        <OutlineLayer
-                          engine={session.engine}
-                          module={session.module}
-                          mode={outlineMode}
-                          tissue={coverage?.tissue ?? null}
-                        />
-                        {taskId === undefined ? null : (
-                          <ObjectDrawLayer
-                            engine={session.engine}
-                            module={session.module}
-                            taskId={taskId}
-                            tissue={coverage?.tissue ?? null}
-                          />
-                        )}
-                        <OutlineModeCard mode={outlineMode} onMode={setOutlineMode} />
-                      </>
+                      <SampleOutlineLayers
+                        engine={session.engine}
+                        module={session.module}
+                        taskId={taskId}
+                        tissue={coverage?.tissue ?? null}
+                      />
                     ) : null}
                     {session ? (
                       <ViewerKeys
