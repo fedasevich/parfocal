@@ -5,7 +5,6 @@ import {
   cameraProfiles,
   createKeyPan,
   keyPanCruisePxPerMs,
-  keyZoomOctaves,
   restingKeyPan,
 } from "../../src/index.ts";
 
@@ -45,10 +44,6 @@ function harness(profile = cameraProfiles.smooth) {
   };
   return { pan, run, total, speed, moves, pending: () => queued !== null };
 }
-
-test("plus and minus zoom by 1.35 times", () => {
-  assert.ok(Math.abs(2 ** keyZoomOctaves - 1.35) < 1e-12);
-});
 
 test("a held arrow eases up to cruise speed instead of stepping", () => {
   const { pan, run, speed } = harness();

@@ -145,7 +145,9 @@ test("the magnification bar drops parts in order and never overlaps in a stage f
   for (const stageWidth of [760, 560, 460, 360, 300, 240]) {
     await page.setViewportSize({ width: Math.round(1440 - reference + stageWidth), height: 900 });
     await page.mouse.move(2, 2);
-    expect(Math.abs((await boxOf(objectStage(page))).width - stageWidth)).toBeLessThan(2);
+    await expect
+      .poll(async () => Math.abs((await boxOf(objectStage(page))).width - stageWidth))
+      .toBeLessThan(2);
     counts.push(await barFits(page, objectStage(page)));
   }
   expect(counts[counts.length - 1] ?? 0).toBeLessThan(counts[0] ?? 0);
@@ -161,7 +163,9 @@ for (const stageWidth of [484, 360]) {
     await slideReady(page, "T2");
     const reference = (await boxOf(objectStage(page))).width;
     await page.setViewportSize({ width: Math.round(1440 - reference + stageWidth), height: 900 });
-    expect(Math.abs((await boxOf(objectStage(page))).width - stageWidth)).toBeLessThan(2);
+    await expect
+      .poll(async () => Math.abs((await boxOf(objectStage(page))).width - stageWidth))
+      .toBeLessThan(2);
     const bar = page.getByTestId("magnification-bar");
     await bar.hover();
     await page.keyboard.press("Alt+6");

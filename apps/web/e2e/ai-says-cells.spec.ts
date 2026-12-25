@@ -3,9 +3,15 @@ import { expect, type Page, test } from "./a11y.ts";
 const p07 = "00000000-0000-4000-8003-000000000007";
 const a1 = "00000000-0000-4000-8005-000000000001";
 const rt14 = "00000000-0000-4000-8007-000000000014";
-const a2 = "00000000-0000-4000-8005-000000000002";
+const a8 = "00000000-0000-4000-8005-000000000008";
 
 test.use({ viewport: { width: 1440, height: 900 } });
+
+const sampledOn = (page: Page, slide: string) =>
+  page.evaluate(async (address) => {
+    const listed = (await (await fetch(address)).json()) as { objects: { kind: string }[] };
+    return listed.objects.filter((item) => item.kind === "cell").length;
+  }, `/api/review-tasks/${rt14}/slides/${slide}/objects`);
 
 async function cellsLine(page: Page, url: string) {
   await page.goto(url);
@@ -22,9 +28,8 @@ test("the AI says Cells line counts the slide's own sample and never a fixed num
   page,
 }) => {
   const first = await cellsLine(page, `/projects/${p07}/slides/${a1}?task=${rt14}&mode=review`);
-  const second = await cellsLine(page, `/projects/${p07}/slides/${a2}?task=${rt14}&mode=review`);
-  for (const line of [first, second]) {
-    expect(line).not.toContain("18,240");
-    expect(line).toMatch(/^\d+ in your sample$/);
-  }
+  expect(first).toBe(`${await sampledOn(page, a1)} in your sample`);
+  const second = await cellsLine(page, `/projects/${p07}/slides/${a8}?task=${rt14}&mode=review`);
+  expect(second).toBe(`${await sampledOn(page, a8)} in your sample`);
+  expect(second).not.toBe(first);
 });

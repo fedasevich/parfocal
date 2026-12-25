@@ -70,6 +70,7 @@ test("Cancel in the confirm keeps the mapping", async ({ page }) => {
   await expect(confirm).toBeHidden();
   await reopen(page, rt13);
   await expect(edit(page).getByText("4 and 5 count as agree")).toBeVisible();
+  await expect(edit(page).getByText("17 agree · 5 not sure · 6 disagree")).toBeVisible();
 });
 
 test("a signed-off task keeps its rules visible and locked with the reason", async ({ page }) => {

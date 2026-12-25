@@ -11,6 +11,9 @@ test("log out ends the session and a comment draft is still there after logging 
   page.on("request", (request) => {
     if (new URL(request.url()).pathname === "/api/auth/logout") logOuts.push(request.url());
   });
+  await page.addInitScript(() =>
+    window.localStorage.setItem("parfocal.passkey-offer-declined", "yes"),
+  );
   await page.goto(commentsTab);
   const composer = page
     .getByRole("region", { name: "Thread on T2" })
@@ -25,6 +28,10 @@ test("log out ends the session and a comment draft is still there after logging 
   await expect(page).toHaveURL(/\/sign-in$/);
   expect(logOuts).toHaveLength(1);
   await expect(page.getByRole("heading", { name: "Sign in to Parfocal" })).toBeVisible();
+  await page.getByLabel("Work email").fill("lenka@fnvltava.example");
+  await page.getByRole("textbox", { name: "Password" }).fill("correct-horse-staple");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).not.toHaveURL(/sign-in/);
 
   await page.goto(commentsTab);
   await expect(composer).toHaveValue("The margin looks closer than 1 mm", { timeout: 20_000 });

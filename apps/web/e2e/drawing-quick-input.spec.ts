@@ -97,7 +97,7 @@ test("Escape in the middle of a drag leaves an AI cell where it was", async ({ p
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 40, y + 20, { steps: 5 });
-  expect(await pointsOf(page)).not.toBe(before);
+  await expect.poll(() => pointsOf(page)).not.toBe(before);
   await page.keyboard.press("Escape");
   await page.mouse.move(x + 60, y + 20, { steps: 3 });
   await page.mouse.up();

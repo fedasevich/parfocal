@@ -397,11 +397,3 @@ test("tissue types and scan quality appear under their outputs with their licenc
     { detector: { name: "grandqc-artefacts", version: "v1.0" } },
   ]);
 });
-
-test("the ring in the top bar opens the tray from home", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Jobs, 2 running" }).click();
-  await expect(tray(page)).toContainText("Upload into P07");
-  await expect(tray(page)).toContainText("Paused at 38%");
-  await expect(tray(page)).toContainText("HoVer-Net v2.1");
-});

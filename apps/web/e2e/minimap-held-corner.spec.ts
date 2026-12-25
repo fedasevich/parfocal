@@ -50,7 +50,7 @@ async function panAndKeepCorner(page: Page, from: [number, number], by: [number,
     await expect(minimap(page)).toHaveAttribute("data-corner", before ?? "");
   }
   await page.mouse.up();
-  expect(await viewport.boundingBox()).not.toEqual(startBox);
+  await expect.poll(() => viewport.boundingBox()).not.toEqual(startBox);
   return before;
 }
 

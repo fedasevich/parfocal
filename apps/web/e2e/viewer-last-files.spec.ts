@@ -179,6 +179,9 @@ test("a later refresh that fails keeps the slide's name and results", async ({ p
   await ready(page);
   await page.waitForTimeout(1500);
   const title = await page.title();
+  const results = page.getByTestId("result-set-regions").first();
+  await expect(results).toHaveAttribute("data-regions", /^[1-9]/);
+  const drawn = (await results.getAttribute("data-regions")) ?? "";
   await setFault(page, true);
   await page.evaluate(() => {
     (window as unknown as { clock: { ahead: number } }).clock.ahead = 10 * 60_000;
@@ -194,6 +197,7 @@ test("a later refresh that fails keeps the slide's name and results", async ({ p
   }, title);
   expect((await faultOf(page)).hits).toBeGreaterThan(0);
   expect(kept).toBe(title);
+  await expect(results).toHaveAttribute("data-regions", drawn);
 });
 
 test("a click on a stage button does not leave its tip on the slide", async ({ page }) => {

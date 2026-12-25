@@ -30,12 +30,14 @@ test("the controls change the stored lab settings", async ({ page }) => {
   await page.getByRole("radio", { name: "Linear" }).click();
   await page.getByRole("switch", { name: "Prefetch ahead of motion" }).click();
   await page.getByRole("switch", { name: "Show the motion vector" }).click();
-  expect(await stored(page)).toMatchObject({
-    culling: "cpu",
-    interpolation: "linear",
-    prefetch: false,
-    motionVector: true,
-  });
+  await expect
+    .poll(() => stored(page))
+    .toMatchObject({
+      culling: "cpu",
+      interpolation: "linear",
+      prefetch: false,
+      motionVector: true,
+    });
   await page.goto("/developer?section=hud");
   await page.getByRole("switch", { name: "Show the HUD" }).click();
   await page.goto("/developer?section=models");
@@ -45,12 +47,14 @@ test("the controls change the stored lab settings", async ({ page }) => {
   await page.getByRole("option", { name: "500k" }).click();
   await page.getByRole("combobox", { name: "Mode" }).click();
   await page.getByRole("option", { name: "Dots" }).click();
-  expect(await stored(page)).toMatchObject({
-    hud: false,
-    pauseModels: false,
-    nuclei: "500k",
-    detailLevel: "dots",
-  });
+  await expect
+    .poll(() => stored(page))
+    .toMatchObject({
+      hud: false,
+      pauseModels: false,
+      nuclei: "500k",
+      detailLevel: "dots",
+    });
 });
 
 test("the developer page lists real projects and its buttons act", async ({ page }) => {
@@ -63,9 +67,9 @@ test("the developer page lists real projects and its buttons act", async ({ page
     .getByRole("radiogroup", { name: "Renderer" })
     .getByRole("radio", { name: "WebGPU" })
     .click();
-  expect(await stored(page)).toMatchObject({ renderer: "webgpu" });
+  await expect.poll(() => stored(page)).toMatchObject({ renderer: "webgpu" });
   await page.getByRole("button", { name: "Back to Viv" }).click();
-  expect(await stored(page)).toMatchObject({ renderer: "viv" });
+  await expect.poll(() => stored(page)).toMatchObject({ renderer: "viv" });
   await page
     .getByRole("navigation", { name: "Developer sections" })
     .getByRole("button", { name: "Benchmark" })

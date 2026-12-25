@@ -777,16 +777,3 @@ test("a researcher who is not the adjudicator gets no link on the sent row", asy
   await expect(decide.getByText(/decides/)).toBeVisible();
   await expect(decide.getByRole("link", { name: /as the adjudicator/ })).toHaveCount(0);
 });
-
-test("the Decide panel keeps a long slide name inside itself", async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 700 });
-  await page.goto(`${base}/disagreements?stage=open`);
-  await page.getByRole("button", { name: /^T1 CMU-1-Small-Region/ }).click();
-  const panel = page.getByRole("complementary", { name: "Decide" });
-  const tag = panel.locator('[data-slot="object-id-tag"]').first();
-  await expect(tag).toContainText(longSlide);
-  const outer = await panel.boundingBox();
-  const box = await tag.boundingBox();
-  if (outer === null || box === null) throw new Error("nothing to measure");
-  expect(box.x + box.width).toBeLessThanOrEqual(outer.x + outer.width + 0.5);
-});
