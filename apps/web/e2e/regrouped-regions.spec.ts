@@ -32,9 +32,12 @@ test("the queue says who merged a region and can keep the regions apart", async 
   await page.goto(queue);
   await expect(page.getByTestId("regrouped")).toContainText(/merged T5 with T6\./);
   await expect(page.getByTestId("regrouped")).toContainText("To keep the regions apart");
-  const sent = page.waitForRequest((request) => request.url().endsWith("/T5/outline"));
+  const sent: unknown[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/T5/outline")) sent.push(request.postDataJSON());
+  });
   await page.getByRole("button", { name: "Use the AI's outline" }).click();
-  expect((await sent).postDataJSON()).toEqual({ ai: true });
+  await expect.poll(() => sent).toEqual([{ ai: true }]);
   await expect(page.getByText(/Regions of .*T5 are kept apart/)).toBeVisible();
 });
 
