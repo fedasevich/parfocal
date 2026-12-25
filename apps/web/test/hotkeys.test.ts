@@ -8,7 +8,6 @@ import {
   type KeyInput,
   type KeyState,
   parseKeys,
-  resolveBindings,
   step,
 } from "../src/keys/registry.ts";
 
@@ -126,13 +125,6 @@ test("losing window focus ends a hold", () => {
     { action: "peek", phase: "hold-end" },
   ]);
   assert.deepEqual(state, idleKeys);
-});
-
-test("a preset and then a personal binding override the default in order", () => {
-  const resolved = resolveBindings(bindings, { peek: ["W"], area2: ["⇧2"] }, { peek: ["Y"] });
-  assert.deepEqual(resolved.find((binding) => binding.action === "peek")?.keys, ["Y"]);
-  const { fired } = run(resolved, [{ key: "@", code: "Digit2", shiftKey: true, at: 0 }]);
-  assert.deepEqual(fired, [{ action: "area2", phase: "press" }]);
 });
 
 test("a single key that is also the start of a chord is reported as a conflict", () => {

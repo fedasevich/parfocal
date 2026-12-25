@@ -706,12 +706,6 @@ export function estimateText(draft: Draft, data: TaskData) {
   return `About ${sum.objects} objects per slide and ${hoursText(sum.hours)} for each reviewer.${samples > 1 ? " The samples add up, and a cell picked twice counts once." : ""} Every object keeps its ID, so each decision traces back to one region or cell.`;
 }
 
-export function mappingText(decision: Draft["decision"]) {
-  const map = mapping(decision);
-  const middle = map.unsure.length ? `${numberList(map.unsure)} as not sure, and ` : "and ";
-  return `${numberList(map.agree)} count${map.agree.length === 1 ? "s" : ""} as agree with the AI, ${middle}${numberList(map.disagree)} as disagree.${map.unsure.length ? "" : " No answer counts as not sure."}`;
-}
-
 export const displayWords = {
   draw: { outline: "Outline", fill: "Fill", dots: "Dots" },
   conf: {

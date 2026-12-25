@@ -47,10 +47,6 @@ test("a good value survives next to a bad one", () => {
   assert.equal(routeSearches.projectSearch.read({ tab: "tasks" }).tab, "tasks");
 });
 
-test("the project tab falls back to slides for an unknown tab", () => {
-  assert.equal(routeSearches.projectSearch.read({ tab: "review-tasks" }).tab, "slides");
-});
-
 test("the router's standard validator path falls back too", () => {
   const result = routeSearches.projectSearch["~standard"].validate({ tab: "review-tasks" });
   assert.deepEqual(result, { value: { tab: "slides" } });

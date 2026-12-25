@@ -75,6 +75,7 @@ test("a key already used in the same place offers to swap or take it", () => {
   assert.deepEqual(keysOf(swapped.state, "truler"), ["M"]);
   assert.deepEqual(keysOf(swapped.state, "tmarker"), ["L"]);
   assert.equal(swapped.message, "Ruler is now M, count marker is L");
+  assert.equal(swapped.state.pending, null);
   const taken = take(asked.state);
   assert.deepEqual(keysOf(taken.state, "truler"), ["M"]);
   assert.deepEqual(keysOf(taken.state, "tmarker"), []);
@@ -104,6 +105,7 @@ test("a key the browser keeps is refused", () => {
   });
   assert.deepEqual(next.state.pending, { kind: "reserved", combo: "⌘W" });
   assert.deepEqual(keysOf(next.state, "tcomment"), ["C"]);
+  assert.deepEqual(next.state.custom, {});
 });
 
 test("sets change as sets", () => {

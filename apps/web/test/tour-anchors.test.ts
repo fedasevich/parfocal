@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { anchorSelector } from "../src/app-tour/tour-selector.ts";
+import { anchorSelectors } from "../src/app-tour/tour-selector.ts";
 
 const sourceFiles = (directory: string): string[] =>
   readdirSync(directory).flatMap((name) => {
@@ -51,10 +51,10 @@ test("every named anchor is a real data-tour or data-testid in the app", () => {
   }
 });
 
-test("anchors turn into one selector each", () => {
-  assert.equal(anchorSelector("bell"), '[data-tour="bell"]');
-  assert.equal(anchorSelector("#slide-stage|main"), '[data-testid="slide-stage"],main');
-  assert.equal(anchorSelector('[data-slot="stepper"]'), '[data-slot="stepper"]');
+test("anchors turn into the selectors the tour looks for", () => {
+  assert.deepEqual(anchorSelectors("bell"), ['[data-tour="bell"]']);
+  assert.deepEqual(anchorSelectors("#slide-stage|main"), ['[data-testid="slide-stage"]', "main"]);
+  assert.deepEqual(anchorSelectors('[data-slot="stepper"]'), ['[data-slot="stepper"]']);
 });
 
 const dashes = new RegExp(["\\u2013", "\\u2014"].join("|"));
