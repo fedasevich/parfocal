@@ -1021,8 +1021,9 @@ Claims that were wrong:
 - Claim 12 (an outline jumps after Space during a drag): read in the code, not tested. The outline keeps its distance to the pointer, and the pan moves the slide with the pointer. A press on an edge adds a point with or without Space.
 - Claim 14 (Try again in the comments shows no loading): a browser test passed on the old code, because a query without data goes back to loading when it is asked again.
 
-Not looked at yet:
+Still open:
 
-- Claims 9 and 10 (renders in compare, and an encode started by hover) need a measurement in a production build.
+- Claim 10 (an encode started by hover makes a click wait): `promptHeld` in `smart-session.ts` does start the encode without waiting for a free model. How long a click then waits was not measured, so nothing was changed.
+- Claim 9 (extra renders in compare): the first render of a new slide does read the compare state of the slide before it, and a layout effect corrects it before the browser paints. The cost of the second render was not measured, so nothing was changed.
 - The second half of claim 2 (no message when the model fails to load again after Start the model), the projects with more than 200 slides in claim 8, and the stopped workers in claim 11.
 - In a window 1280 pixels wide, the side panel covered the Accept button of the proposals bar after the model was changed to Best. Seen once in a test, not looked into.
