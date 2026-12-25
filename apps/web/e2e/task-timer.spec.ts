@@ -85,16 +85,18 @@ test("the viewer samples how much of the screen its chrome covers", async ({ pag
 test("nothing is recorded or sent after the person opts out", async ({ page }) => {
   await allowAnalytics(page);
   await openLiveReview(page);
+  const sent = () =>
+    page.evaluate(() => window.sessionStorage.getItem("parfocal.fake.timing-events"));
+  await expect.poll(sent, { timeout: 20_000 }).toContain("chrome_coverage_measured");
   await page.evaluate(() => {
     window.localStorage.setItem(
       "parfocal.device-settings",
       JSON.stringify({ analytics_policy: "off", analytics_opt_out: true }),
     );
     window.localStorage.removeItem("parfocal.event-log");
+    window.sessionStorage.removeItem("parfocal.fake.timing-events");
   });
   await submitLiveReview(page);
   expect(await logged(page)).toEqual([]);
-  expect(
-    await page.evaluate(() => window.sessionStorage.getItem("parfocal.fake.timing-events")),
-  ).toBeNull();
+  expect(await sent()).toBeNull();
 });
