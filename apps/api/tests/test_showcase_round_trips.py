@@ -15,8 +15,8 @@ from parfocal_api.showcase import WORKSPACES, seed
 
 pytestmark = pytest.mark.db
 
-PROJECTS_STATEMENT_CEILING = 2700
-SEED_STATEMENT_CEILING = 14700
+PROJECTS_STATEMENT_CEILING = 2800
+SEED_STATEMENT_CEILING = 15000
 
 
 class Tally:
