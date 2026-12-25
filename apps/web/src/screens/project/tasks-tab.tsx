@@ -54,6 +54,7 @@ import { andJoin, formatDue, plural, relativeTime } from "../format.ts";
 import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { behindRows, nudgeMessage } from "../team/team-text.ts";
+import { resultSetName } from "../viewer/result-set-name.ts";
 import { DeleteTaskModal } from "./delete-task-modal.tsx";
 import { reviewerProgress, taskStatus } from "./model.ts";
 import { usePeople } from "./people.ts";
@@ -467,7 +468,7 @@ function TaskRow({
   const firstSlide = detail?.slides[0]?.slide_id;
   const set = sets.find((candidate) => candidate.id === detail?.slides[0]?.result_set_id);
   const facts = [
-    set ? `${set.name.split(" ")[0]} ${set.model_version}` : null,
+    set ? resultSetName(set.name.split(" ")[0] ?? set.name, set.model_version) : null,
     `${plural(task.slide_count, "slide")}${task.split === "even" ? t`, split evenly` : ""}`,
     task.blinded ? "blind" : null,
   ].filter(Boolean);
