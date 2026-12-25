@@ -205,7 +205,7 @@ def test_the_dataset_and_its_masks_hold_the_hand_values(
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
 
 
-LAYOUT = {
+LAYOUT: dict[str, Any] = {
     "blocks": [
         {
             "kind": "headline-numbers",
