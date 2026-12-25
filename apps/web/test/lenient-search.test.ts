@@ -5,7 +5,11 @@ import type { z } from "zod";
 import * as routeSearches from "../src/search/route-searches.ts";
 import { overlaySearch } from "../src/shell/overlays.ts";
 
-type Lenient = { shape: Record<string, z.ZodType>; read: (input: never) => unknown };
+type Lenient = {
+  shape: Record<string, z.ZodType>;
+  passesOn: (key: string, value: unknown) => boolean;
+  read: (input: never) => unknown;
+};
 
 const searches: [string, Lenient][] = [
   ["overlaySearch", overlaySearch],
@@ -69,6 +73,7 @@ test("a refused value stays hidden when the router lays the result over the raw 
   for (const [name, search] of searches) {
     for (const key of Object.keys(search.shape)) {
       if ((search.shape[key] as z.ZodType).safeParse("zz-unknown").success) continue;
+      if (search.passesOn(key, "zz-unknown")) continue;
       const raw = { [key]: "zz-unknown" };
       const validator = search as unknown as {
         "~standard": { validate: (input: unknown) => Promise<{ value: object }> };
@@ -78,4 +83,26 @@ test("a refused value stays hidden when the router lays the result over the raw 
       assert.notEqual(merged[key], "zz-unknown", `${name}.${key}`);
     }
   }
+});
+
+test("only pages that forward an old address still see a value they refuse", async () => {
+  const seen = async (search: unknown, raw: Record<string, unknown>) => {
+    const validator = search as {
+      "~standard": { validate: (input: unknown) => Promise<{ value: object }> };
+    };
+    const { value } = await validator["~standard"].validate(raw);
+    return { ...raw, ...value } as Record<string, unknown>;
+  };
+  const { slideSearch, teamSearch, liveSearch } = routeSearches;
+  assert.equal((await seen(slideSearch, { scene: "picking" })).scene, "picking");
+  assert.equal((await seen(slideSearch, { scene: "zz" })).scene, undefined);
+  assert.equal((await seen(teamSearch, { tab: "done" })).tab, "done");
+  assert.equal((await seen(teamSearch, { tab: "zz" })).tab, undefined);
+  assert.equal((await seen(liveSearch, { scene: "streaming" })).scene, "streaming");
+  const forwarding = searches.filter(([, search]) => search.passesOn("zz", "zz"));
+  assert.deepEqual(forwarding.map(([name]) => name).toSorted(), [
+    "annotateSearch",
+    "annotateTaskSearch",
+    "liveSearch",
+  ]);
 });

@@ -1,6 +1,13 @@
 import { z } from "zod";
 
-export function lenientSearch<Shape extends z.ZodRawShape>(shape: Shape) {
+export type PassesOn = (key: string, value: unknown) => boolean;
+
+const passesNothing: PassesOn = () => false;
+
+export function lenientSearch<Shape extends z.ZodRawShape>(
+  shape: Shape,
+  passesOn: PassesOn = passesNothing,
+) {
   const schema = z.object(shape);
   const keys = Object.keys(shape);
   const sorted = (input: unknown): { kept: Record<string, unknown>; refused: string[] } => {
@@ -17,12 +24,16 @@ export function lenientSearch<Shape extends z.ZodRawShape>(shape: Shape) {
     const { kept, refused } = sorted(input);
     const value = schema.parse(kept);
     const hidden: Record<string, undefined> = {};
-    for (const key of refused) if (!(key in value)) hidden[key] = undefined;
+    const given = input as Record<string, unknown>;
+    for (const key of refused) {
+      if (!(key in value) && !passesOn(key, given[key])) hidden[key] = undefined;
+    }
     return { ...hidden, ...value };
   };
   const standard = schema["~standard"];
   return {
     shape,
+    passesOn,
     read: (input: unknown): z.output<typeof schema> => schema.parse(sorted(input).kept),
     "~standard": {
       ...standard,

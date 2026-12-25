@@ -26,7 +26,7 @@ export function layoutChromeOf(layout: StageLayout): LayoutChrome {
   return layoutChrome[layout];
 }
 
-const oldCompareScenes: ReadonlySet<unknown> = new Set(["picking", "picked"]);
+export const oldCompareScenes: ReadonlySet<unknown> = new Set(["picking", "picked"]);
 
 export function layoutOfOldAddress(given: {
   readonly scene?: unknown;
