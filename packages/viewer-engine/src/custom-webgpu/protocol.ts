@@ -94,7 +94,12 @@ export interface SetCounts {
 export type RenderRequest =
   | { readonly type: "init"; readonly canvas: OffscreenCanvas; readonly timing?: boolean }
   | { readonly type: "resize"; readonly width: number; readonly height: number }
-  | { readonly type: "atlas"; readonly tileSize: number; readonly layers: number }
+  | {
+      readonly type: "atlas";
+      readonly tileSize: number;
+      readonly layers: number;
+      readonly keep: boolean;
+    }
   | {
       readonly type: "tile";
       readonly layer: number;
