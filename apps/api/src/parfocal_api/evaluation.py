@@ -48,7 +48,7 @@ CELL_PIXELS = 16.0
 CELL_MICRONS = 4.0
 
 
-COUNTING_RULES = 3
+COUNTING_RULES = 4
 
 
 class IntervalOut(BaseModel):

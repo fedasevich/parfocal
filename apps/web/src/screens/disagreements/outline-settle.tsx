@@ -20,6 +20,7 @@ export function OutlineSettle({
   active,
   busy,
   onPick,
+  onOriginal,
   onDraw,
   onDone,
   drawn = false,
@@ -31,6 +32,7 @@ export function OutlineSettle({
   active: boolean;
   busy: boolean;
   onPick: (key: string) => void;
+  onOriginal?: (() => void) | undefined;
   onDraw: (how: "copy" | "scratch") => void;
   onDone: () => void;
   drawn?: boolean;
@@ -73,6 +75,17 @@ export function OutlineSettle({
           </Button>
         </span>
       ))}
+      {onOriginal ? (
+        <Button
+          size="xs"
+          variant="secondary"
+          className="justify-self-end"
+          disabled={busy || active}
+          onClick={onOriginal}
+        >
+          {drawn ? <Trans>Use the original outline</Trans> : <Trans>Use the AI's outline</Trans>}
+        </Button>
+      ) : null}
       {active ? (
         <span className="grid gap-1.5">
           <small className="text-caption text-fg-dim">

@@ -22,6 +22,7 @@ The reread changed how several numbers of the evaluation are counted. The page o
 - A queue decision and its settled outline count exactly while the queue shows the object. They are kept when the reviewers come to agree and count again when they disagree again.
 - Objects that reviewers added are matched one to one, best match first, and two objects of one reviewer never become one. Dice takes the first outline of each.
 - Since rules 3, Dice leaves out every AI region that is undecided or whose consensus is unsure, as precision and sensitivity do. A slide with none settled and nothing added has no Dice.
+- Since rules 4, a region that not every reviewer merged or split the same way is in the queue, so a decision on it counts. Dice moves only when such a region has a stored queue decision.
 - Fleiss' kappa takes the objects with the most ratings, at least three, and the raters may differ between objects.
 - Every write that can change a number locks the task first and the assignment second, through `review_locks.py`.
 

@@ -179,11 +179,11 @@ async def merges_of(connection: AsyncConnection, task_id: uuid.UUID, slide_id: u
 
 def absorbed(merges: Merges, drawn_by: Mapping[Key, uuid.UUID | None]) -> set[Key]:
     found: set[Key] = set()
-    for user_id, number in merges:
+    for user_id, number in sorted(merges, key=lambda merge: merge[1]):
         keeper = number
         while (user_id, keeper) in merges:
             keeper = merges[(user_id, keeper)]
-        if drawn_by.get(("region", keeper)) == user_id:
+        if ("region", keeper) not in found and drawn_by.get(("region", keeper)) == user_id:
             found.add(("region", number))
     return found
 

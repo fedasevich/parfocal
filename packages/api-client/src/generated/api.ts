@@ -389,6 +389,12 @@ export interface AnonymousOutline {
   outline: number[];
 }
 
+export interface AnonymousRegrouping {
+  reviewer: ReviewerLetter;
+  merged_with: string[];
+  parts: number;
+}
+
 export interface AnonymousSettledOutline {
   outline: number[];
   from_reviewer: ReviewerLetter | null;
@@ -407,6 +413,7 @@ export interface AdjudicationObject {
   decision: string | null;
   decision_note: string | null;
   outlines?: AnonymousOutline[];
+  regrouped?: AnonymousRegrouping[];
   settled_outline?: AnonymousSettledOutline | null;
   drawn?: boolean;
 }
@@ -414,6 +421,7 @@ export interface AdjudicationObject {
 export interface AdjudicatorOutlineDraft {
   reviewer?: ReviewerLetter | null;
   geometry?: Geometry | null;
+  ai?: boolean;
 }
 
 export interface AdminOverview {
@@ -2204,6 +2212,12 @@ export interface ReviewerOutline {
   outline: number[];
 }
 
+export interface Regrouping {
+  user_id: string;
+  merged_with: string[];
+  parts: number;
+}
+
 export interface SettledOutline {
   outline: number[];
   from_user_id: string | null;
@@ -2228,6 +2242,7 @@ export interface QueueRow {
   outline_differs?: boolean;
   outline_overlap?: number | null;
   outlines?: ReviewerOutline[];
+  regrouped?: Regrouping[];
   settled_outline?: SettledOutline | null;
   drawn?: boolean;
   drawn_by_user_id?: string | null;
@@ -5402,6 +5417,7 @@ export const Outcome = {
 export interface OutlineDraft {
   from_user_id?: string | null;
   geometry?: Geometry | null;
+  ai?: boolean;
 }
 
 /**
@@ -6193,6 +6209,7 @@ export interface QueuedObject {
   decisions: ReviewerAnswer[];
   outline_overlap?: number | null;
   outlines?: ReviewerOutline[];
+  regrouped?: Regrouping[];
   settled?: SettledOutline | null;
   decision?: QueueDecision | null;
   left_open?: boolean;

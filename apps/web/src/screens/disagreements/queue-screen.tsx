@@ -62,6 +62,7 @@ import { NotSavedBanner, signOffReadsOf, useOptimisticQueue } from "./optimistic
 import { useOutlineDrawing } from "./outline-drawing.ts";
 import { OutlineSettle } from "./outline-settle.tsx";
 import { queuedCleared, queuedSent, queuedSettled, queuedUpdate } from "./queue-patches.ts";
+import { RegroupedLines } from "./regrouped-lines.tsx";
 import { reviewerOutlines, settledStageOutline } from "./reviewer-outlines.ts";
 import { SendToAdjudicatorModal } from "./send-modal.tsx";
 import {
@@ -524,13 +525,23 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                       <Person {...personProp(person(entry.userId))} size={20} />
                     </span>
                   ))}
-                  <small className="text-caption text-fg-dim">
-                    {row.drawn ? (
-                      <Trans>Each reviewer's outline is drawn over the original one.</Trans>
-                    ) : (
-                      <Trans>Each reviewer's outline is drawn over the AI one.</Trans>
-                    )}
-                  </small>
+                  {outlines.length ? (
+                    <small className="text-caption text-fg-dim">
+                      {row.drawn ? (
+                        <Trans>Each reviewer's outline is drawn over the original one.</Trans>
+                      ) : (
+                        <Trans>Each reviewer's outline is drawn over the AI one.</Trans>
+                      )}
+                    </small>
+                  ) : null}
+                  <RegroupedLines
+                    object={row.object}
+                    drawn={row.drawn ?? false}
+                    made={(row.regrouped ?? []).map((made) => ({
+                      ...made,
+                      who: nameOf(made.user_id) ?? t`A reviewer`,
+                    }))}
+                  />
                 </Zone>
               ) : null}
               {outlineSettles ? (
@@ -548,6 +559,12 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                   active={drawing.drawingKey === row.key}
                   canCopy
                   busy={false}
+                  onOriginal={
+                    row.regrouped?.some((made) => made.merged_with.length)
+                      ? () =>
+                          settle(row, { ai: true }, t`Regions of ${rowLabel(row)} are kept apart`)
+                      : undefined
+                  }
                   onPick={(userId) =>
                     settle(
                       row,

@@ -2732,6 +2732,14 @@ msgstr "{what}: about {0} min, done around {1}"
 msgid "{what}: time and cost are not known yet"
 msgstr "{what}: time and cost are not known yet"
 
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "{who} merged {object} with {others}."
+msgstr "{who} merged {object} with {others}."
+
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "{who} split {object} into {parts} parts."
+msgstr "{who} split {object} into {parts} parts."
+
 #: src/screens/review/guided-review.tsx
 #: src/screens/viewer/viewer-notices.tsx
 msgid "{withdrawnBy} withdrew {withdrawnTask} on 16 Oct. Your 7 decided slides are kept and show in the report."
@@ -3279,6 +3287,10 @@ msgstr "A review task hands slides to the people who check the AI results."
 msgid "A review task made from this template starts with these. The researcher can change each one in the task, and the report keeps the template."
 msgstr "A review task made from this template starts with these. The researcher can change each one in the task, and the report keeps the template."
 
+#: src/screens/disagreements/queue-screen.tsx
+msgid "A reviewer"
+msgstr "A reviewer"
+
 #: src/screens/new-task/task-edit-type.tsx
 msgid "A reviewer already submitted a slide, so the type is fixed."
 msgstr "A reviewer already submitted a slide, so the type is fixed."
@@ -3362,6 +3374,10 @@ msgstr "A slide with the same name and size was uploaded before. Skip it, or kee
 #: src/screens/home/home-screen.tsx
 msgid "A slide, a folder or an ID like T2·C145"
 msgstr "A slide, a folder or an ID like T2·C145"
+
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "A split is not settled here. The training data and the consensus files keep {object} whole."
+msgstr "A split is not settled here. The training data and the consensus files keep {object} whole."
 
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
@@ -15518,6 +15534,13 @@ msgstr "Regions and cells"
 msgid "Regions match at an overlap (IoU) of at least"
 msgstr "Regions match at an overlap (IoU) of at least"
 
+#. placeholder {0}: current.object
+#. placeholder {0}: rowLabel(row)
+#: src/screens/disagreements/adjudicator-view.tsx
+#: src/screens/disagreements/queue-screen.tsx
+msgid "Regions of {0} are kept apart"
+msgstr "Regions of {0} are kept apart"
+
 #: src/screens/new-task/reviewers-step.tsx
 msgid "Regions of interest"
 msgstr "Regions of interest"
@@ -16233,6 +16256,7 @@ msgid "Reviewer"
 msgstr "Reviewer"
 
 #. placeholder {0}: line.letter
+#. placeholder {0}: made.reviewer
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "Reviewer {0}"
 msgstr "Reviewer {0}"
@@ -21477,6 +21501,14 @@ msgstr "To Fakultní nemocnice Vltava"
 msgid "To fix"
 msgstr "To fix"
 
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "To keep the regions apart, use the AI's outline."
+msgstr "To keep the regions apart, use the AI's outline."
+
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "To keep the regions apart, use the original outline."
+msgstr "To keep the regions apart, use the original outline."
+
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "to return"
 msgstr "to return"
@@ -22246,9 +22278,17 @@ msgstr "Use my password instead"
 msgid "Use report templates, edit the library"
 msgstr "Use report templates, edit the library"
 
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Use the AI's outline"
+msgstr "Use the AI's outline"
+
 #: src/results/add-result-set.tsx
 msgid "Use the full upload"
 msgstr "Use the full upload"
+
+#: src/screens/disagreements/outline-settle.tsx
+msgid "Use the original outline"
+msgstr "Use the original outline"
 
 #: src/study/study-screen.tsx
 msgid "Use the round 5 tasks"
