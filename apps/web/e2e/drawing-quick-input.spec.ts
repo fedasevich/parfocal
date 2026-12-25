@@ -117,8 +117,10 @@ test("Space and a drag over an AI cell move the view and not the cell", async ({
   await page.mouse.up();
   await page.keyboard.up(" ");
   expect(await pointsOf(page)).toBe(before);
-  const end = await cell.boundingBox();
-  expect((end?.x ?? 0) - (start?.x ?? 0)).toBeGreaterThan(30);
+  await expect
+    .poll(async () => ((await cell.boundingBox())?.x ?? 0) - (start?.x ?? 0))
+    .toBeGreaterThan(30);
+  expect(await pointsOf(page)).toBe(before);
 });
 
 async function fire(

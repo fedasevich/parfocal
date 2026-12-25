@@ -7,9 +7,22 @@ const dialogs = "[role=menu], [role=dialog], [role=alertdialog]";
 const inside = (target: EventTarget | null, selector: string) =>
   Boolean((target as Element | null)?.closest?.(selector));
 
+let focusedByKeyboard: EventTarget | null = null;
+
+const showsFocus = (target: EventTarget | null) =>
+  Boolean((target as Element | null)?.matches?.(":focus-visible"));
+
+globalThis.document?.addEventListener(
+  "focusin",
+  (event) => {
+    focusedByKeyboard = showsFocus(event.target) ? event.target : null;
+  },
+  true,
+);
+
 export function controlOwnsKey(target: EventTarget | null, key: string): boolean {
   if (key === "Enter") return inside(target, `${pressed}, ${dialogs}`);
-  if (key === " ") return inside(target, pressed) && (target as Element).matches(":focus-visible");
+  if (key === " ") return inside(target, pressed) && focusedByKeyboard === target;
   if (key.startsWith("Arrow")) return inside(target, steered);
   return inside(target, dialogs);
 }
