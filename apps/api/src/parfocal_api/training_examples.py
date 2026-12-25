@@ -4,10 +4,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import ColumnElement, and_, func, select
+from sqlalchemy import ColumnElement, and_, case, func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.tables import DecisionReason, DecisionValue, review_decisions, review_edits
+from parfocal_common.object_lineage import Retired
 
 LEARNED_VALUES = frozenset({DecisionValue.AGREE, DecisionValue.DISAGREE})
 
@@ -113,6 +114,26 @@ def examples_of(events: Sequence[CorrectionEvent]) -> list[TrainingExample]:
     return [example for event in events if (example := example_of(event)) is not None]
 
 
+def edited_outline() -> Any:
+    part = review_edits.alias("part")
+    parts = (
+        select(func.ST_Union(part.c.geometry))
+        .where(
+            part.c.task_id == review_edits.c.task_id,
+            part.c.slide_id == review_edits.c.slide_id,
+            part.c.user_id == review_edits.c.user_id,
+            part.c.kind == review_edits.c.kind,
+            part.c.number == review_edits.c.number,
+            part.c.split != "",
+            part.c.deleted.is_(False),
+            part.c.retired.is_(None),
+        )
+        .correlate(review_edits)
+        .scalar_subquery()
+    )
+    return case((review_edits.c.retired == Retired.SPLIT, parts), else_=review_edits.c.geometry)
+
+
 def decision_columns() -> list[Any]:
     return [
         review_decisions.c.tenant_id,
@@ -130,7 +151,7 @@ def decision_columns() -> list[Any]:
         review_decisions.c.ai_score,
         review_decisions.c.reopened_at,
         review_edits.c.class_id.label("edited_class_id"),
-        func.ST_AsGeoJSON(review_edits.c.geometry).label("edited_geojson"),
+        func.ST_AsGeoJSON(edited_outline()).label("edited_geojson"),
         review_edits.c.deleted.label("edit_deleted"),
     ]
 

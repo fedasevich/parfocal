@@ -95,12 +95,13 @@ export function queuedSettled(
 ): DisagreementQueue {
   return withRow(queue, target, (row) => {
     const picked = draft.from_user_id
-      ? row.outlines?.find((entry) => entry.user_id === draft.from_user_id)?.outline
+      ? row.outlines?.find((entry) => entry.user_id === draft.from_user_id)
       : undefined;
     return {
       ...row,
       settled_outline: {
-        outline: picked ?? ringOfGeometry(draft.geometry),
+        outline: picked?.outline ?? ringOfGeometry(draft.geometry),
+        parts: picked?.parts ?? [],
         from_user_id: draft.from_user_id ?? null,
         by_user_id: by,
         at: now,
@@ -143,13 +144,12 @@ export function adjudicationSettled(
 ): MyAdjudicationTask {
   return withObject(task, target, (object) => {
     const letter: ReviewerLetter | null = draft.reviewer ?? null;
-    const picked = letter
-      ? object.outlines?.find((entry) => entry.reviewer === letter)?.outline
-      : undefined;
+    const picked = letter ? object.outlines?.find((entry) => entry.reviewer === letter) : undefined;
     return {
       ...object,
       settled_outline: {
-        outline: picked ?? ringOfGeometry(draft.geometry),
+        outline: picked?.outline ?? ringOfGeometry(draft.geometry),
+        parts: picked?.parts ?? [],
         from_reviewer: letter,
         at: now,
       },

@@ -165,8 +165,8 @@ export function QueueScreen({ taskId }: { taskId: string }) {
     rows[0];
   const outlines = useMemo(() => (row ? reviewerOutlines(row) : []), [row]);
   const stageOutlines = useMemo(
-    () => settledStageOutline(outlines, row?.object ?? "", row?.settled_outline?.outline),
-    [outlines, row?.object, row?.settled_outline?.outline],
+    () => settledStageOutline(outlines, row?.object ?? "", row?.settled_outline),
+    [outlines, row?.object, row?.settled_outline],
   );
   const outlineSettles =
     row !== undefined && !["with-adjudicator", "adjudicated", "look-again"].includes(row.state);
@@ -560,9 +560,13 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                   canCopy
                   busy={false}
                   onOriginal={
-                    row.regrouped?.some((made) => made.merged_with.length)
+                    row.regrouped?.length
                       ? () =>
-                          settle(row, { ai: true }, t`Regions of ${rowLabel(row)} are kept apart`)
+                          settle(
+                            row,
+                            { ai: true },
+                            t`Original outline settled for ${rowLabel(row)}`,
+                          )
                       : undefined
                   }
                   onPick={(userId) =>

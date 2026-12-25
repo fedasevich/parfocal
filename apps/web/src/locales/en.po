@@ -3375,10 +3375,6 @@ msgstr "A slide with the same name and size was uploaded before. Skip it, or kee
 msgid "A slide, a folder or an ID like T2·C145"
 msgstr "A slide, a folder or an ID like T2·C145"
 
-#: src/screens/disagreements/regrouped-lines.tsx
-msgid "A split is not settled here. The training data and the consensus files keep {object} whole."
-msgstr "A split is not settled here. The training data and the consensus files keep {object} whole."
-
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
 msgid "A STAT task is given to me"
@@ -14052,6 +14048,13 @@ msgstr "Orientation"
 msgid "Origin"
 msgstr "Origin"
 
+#. placeholder {0}: current.object
+#. placeholder {0}: rowLabel(row)
+#: src/screens/disagreements/adjudicator-view.tsx
+#: src/screens/disagreements/queue-screen.tsx
+msgid "Original outline settled for {0}"
+msgstr "Original outline settled for {0}"
+
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/project/settings-tab.tsx
 msgid "Other"
@@ -15533,13 +15536,6 @@ msgstr "Regions and cells"
 #: src/screens/project/settings-zones.tsx
 msgid "Regions match at an overlap (IoU) of at least"
 msgstr "Regions match at an overlap (IoU) of at least"
-
-#. placeholder {0}: current.object
-#. placeholder {0}: rowLabel(row)
-#: src/screens/disagreements/adjudicator-view.tsx
-#: src/screens/disagreements/queue-screen.tsx
-msgid "Regions of {0} are kept apart"
-msgstr "Regions of {0} are kept apart"
 
 #: src/screens/new-task/reviewers-step.tsx
 msgid "Regions of interest"
@@ -21512,6 +21508,14 @@ msgstr "To Fakultní nemocnice Vltava"
 #: src/screens/upload/live-wizard.tsx
 msgid "To fix"
 msgstr "To fix"
+
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "To keep {object} whole, use the AI's outline."
+msgstr "To keep {object} whole, use the AI's outline."
+
+#: src/screens/disagreements/regrouped-lines.tsx
+msgid "To keep {object} whole, use the original outline."
+msgstr "To keep {object} whole, use the original outline."
 
 #: src/screens/disagreements/regrouped-lines.tsx
 msgid "To keep the regions apart, use the AI's outline."

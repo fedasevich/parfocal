@@ -66205,6 +66205,17 @@
             },
             "type": "array",
             "title": "Outline"
+          },
+          "parts": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Parts",
+            "default": []
           }
         },
         "type": "object",
@@ -66247,6 +66258,17 @@
             },
             "type": "array",
             "title": "Outline"
+          },
+          "parts": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Parts",
+            "default": []
           },
           "from_reviewer": {
             "anyOf": [
@@ -70486,7 +70508,7 @@
           "newest_rules": {
             "type": "integer",
             "title": "Newest Rules",
-            "default": 4
+            "default": 5
           }
         },
         "type": "object",
@@ -71218,6 +71240,11 @@
           "merged": {
             "type": "integer",
             "title": "Merged",
+            "default": 0
+          },
+          "split": {
+            "type": "integer",
+            "title": "Split",
             "default": 0
           },
           "unsure": {
@@ -85419,6 +85446,17 @@
             },
             "type": "array",
             "title": "Outline"
+          },
+          "parts": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Parts",
+            "default": []
           }
         },
         "type": "object",
@@ -87191,6 +87229,17 @@
             },
             "type": "array",
             "title": "Outline"
+          },
+          "parts": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Parts",
+            "default": []
           },
           "from_user_id": {
             "anyOf": [
