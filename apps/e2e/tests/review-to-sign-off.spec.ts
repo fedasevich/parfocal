@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
-import type { Page } from "@playwright/test";
 import { expect, test } from "./harness.ts";
-import { projectWithSlide, uploadCells } from "./path-steps.ts";
-import { call, idOf, sql } from "./support.ts";
+import { answerWith, cellReview, guided, projectWithSlide } from "./path-steps.ts";
+import { call, sql } from "./support.ts";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -10,34 +9,13 @@ const TASK = "Review to sign-off";
 
 const rows = (statement: string) => sql(statement).split("\n").filter(Boolean);
 
-const guided = (page: Page) => page.getByTestId("stage-review-objects");
-
-async function answerWith(page: Page, key: "3" | "4" | "5"): Promise<string> {
-  const object = (await guided(page).getAttribute("data-current")) ?? "";
-  await page.keyboard.press(key);
-  await expect(guided(page)).not.toHaveAttribute("data-current", object);
-  return object;
-}
-
 test("a reviewer opens a task from My work, decides, submits, and the signed version holds what was pressed", async ({
   page,
   researcher,
 }) => {
   test.setTimeout(300_000);
   const { projectId, slideId } = await projectWithSlide(page, "Review path");
-  const setId = await uploadCells(page, projectId, slideId);
-  const made = await call(page, "POST", `/api/projects/${projectId}/review-tasks`, {
-    name: TASK,
-    kind: "review",
-    slide_ids: [slideId],
-    result_sets: [{ slide_id: slideId, result_set_id: setId }],
-    reviewer_ids: [researcher.me],
-    split: "everyone",
-    scope: { kind: "random-cells", count: 4 },
-    blinded: false,
-  });
-  expect(made.status, JSON.stringify(made.json)).toBe(201);
-  const taskId = idOf(made);
+  const taskId = await cellReview(page, projectId, slideId, researcher.me, TASK);
 
   await page.goto("/my-work");
   const task = page.getByRole("list", { name: "Your tasks" }).getByRole("listitem");

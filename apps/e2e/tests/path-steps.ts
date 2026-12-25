@@ -162,3 +162,34 @@ export async function annotateTask(
   expect(made.status, JSON.stringify(made.json)).toBe(201);
   return idOf(made);
 }
+
+export async function cellReview(
+  page: Page,
+  projectId: string,
+  slideId: string,
+  reviewer: string,
+  name: string,
+): Promise<string> {
+  const setId = await uploadCells(page, projectId, slideId);
+  const made = await call(page, "POST", `/api/projects/${projectId}/review-tasks`, {
+    name,
+    kind: "review",
+    slide_ids: [slideId],
+    result_sets: [{ slide_id: slideId, result_set_id: setId }],
+    reviewer_ids: [reviewer],
+    split: "everyone",
+    scope: { kind: "random-cells", count: 4 },
+    blinded: false,
+  });
+  expect(made.status, JSON.stringify(made.json)).toBe(201);
+  return idOf(made);
+}
+
+export const guided = (page: Page) => page.getByTestId("stage-review-objects");
+
+export async function answerWith(page: Page, key: "3" | "4" | "5"): Promise<string> {
+  const object = (await guided(page).getAttribute("data-current")) ?? "";
+  await page.keyboard.press(key);
+  await expect(guided(page)).not.toHaveAttribute("data-current", object);
+  return object;
+}
