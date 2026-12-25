@@ -6,9 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.opinion_questions import asked_in
 from parfocal_api.opinions import opinion_of
 from parfocal_api.problems import ConflictError
-from parfocal_api.reviewed_layer import KINDS
+from parfocal_api.reviewed_layer import KINDS, absorbed_regions
 from parfocal_api.tables import review_decisions, review_edits, review_order
-from parfocal_common.object_ids import ObjectId
+from parfocal_common.object_ids import Letter, ObjectId
 from parfocal_common.review_order import unpack
 
 
@@ -62,6 +62,10 @@ async def open_objects(
                 review_edits.c.deleted.is_(True),
             )
         )
+    }
+    decided |= {
+        (KINDS[Letter.REGION], number)
+        for number in await absorbed_regions(connection, task_id, slide_id, reviewer)
     }
     return [
         ObjectId(letter, number).text(ascii=True)

@@ -84,7 +84,7 @@ test("a reviewer redraws, splits and merges regions, submits, reopens, changes t
   await expect(guided(page)).toContainText("Merged with T4");
 
   await openRegion(page, path, "T1");
-  for (const region of ["T1", "T2", "T3"]) expect(await answerWith(page, "5")).toBe(region);
+  for (const region of ["T1", "T2"]) expect(await answerWith(page, "5")).toBe(region);
   await page.keyboard.press("5");
   await page.getByTestId("guided-ready-card").getByTestId("guided-ready-submit").click();
   await page
@@ -126,5 +126,5 @@ test("a reviewer redraws, splits and merges regions, submits, reopens, changes t
   const decided = sql(
     `SELECT string_agg(kind || number || ' ' || value, ',' ORDER BY number) FROM review_decisions WHERE task_id = '${taskId}'`,
   );
-  expect(decided).toBe("region1 agree,region2 agree,region3 agree,region4 agree");
+  expect(decided).toBe("region1 agree,region2 agree,region3 agree");
 });

@@ -54,7 +54,7 @@ import {
   landingPower,
   stageCalmView,
 } from "./calm-camera.ts";
-import { reviewObjectOf } from "./focus-object.ts";
+import { onSlideAs, reviewObjectOf } from "./focus-object.ts";
 import { DockCard } from "./inspector-slots.tsx";
 import { flyAtOpening } from "./kept-place.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
@@ -244,7 +244,12 @@ export function StageReviewObjects({
   const order = objects.map((item) => item.object);
   const decided = new Set([...session.decisions.keys(), ...pending.keys()]);
   const allDecided = order.length > 0 && order.every((id) => decided.has(id));
-  const wanted = reviewObjectOf(object, objects);
+  const everyObject = useMemo(
+    () => [...objects, ...stored.mergedAway],
+    [objects, stored.mergedAway],
+  );
+  const asked = reviewObjectOf(object, everyObject);
+  const wanted = asked === undefined ? undefined : onSlideAs(asked, stored.mergedAway);
   const [chosen, setCurrent] = useState<string | null>(wanted ?? null);
   const [gridOpen, setGridOpen] = useState(cellsGrid);
   const [done, setDone] = useState(false);
@@ -255,7 +260,7 @@ export function StageReviewObjects({
   }
   const hasCells = objects.some((item) => item.kind === "cell");
   const current =
-    chosen ??
+    (chosen === null ? null : onSlideAs(chosen, stored.mergedAway)) ??
     (guided || focus !== null ? (nextOpenObject(order, decided, null) ?? order[0] ?? null) : null);
   const places = useSampledPlaces(session, current);
   const canFix = guided && focus === null && !readOnly && answersOff === undefined;
@@ -440,6 +445,12 @@ export function StageReviewObjects({
     return fixedRing === null ? originalRing : ringOfOutline(fixedRing);
   }, [currentFix, originalRing]);
   const currentFate = current === null ? undefined : fixes.fates.get(current);
+  const mergedHere = stored.mergedAway
+    .filter((item) => item.merged_into === current)
+    .flatMap((item) => {
+      const fate = fixes.fates.get(item.object);
+      return fate?.kind === "merged" ? [{ object: item.object, fate }] : [];
+    });
   const canSplit = currentItem?.kind === "region";
   const canDraw =
     canFix &&
@@ -911,7 +922,7 @@ export function StageReviewObjects({
       <ObjectOutlines
         engine={engine}
         module={module}
-        objects={objects}
+        objects={everyObject}
         session={session}
         current={current}
         collapsed={collapsed}
@@ -1135,13 +1146,21 @@ export function StageReviewObjects({
               onUndo={() => unsplit(currentFate.kind === "split" ? current : currentFate.into)}
             />
           ) : null}
+          {canFix && current !== null && currentFate === undefined && mergedHere[0] ? (
+            <StageShapeFateBar
+              object={current}
+              line={mergedHere.map((item) => fateLine(item.object, item.fate)).join(" ")}
+              undoLabel={t`Undo the merge`}
+              onUndo={() => unsplit(mergedHere[0]?.fate.into ?? current)}
+            />
+          ) : null}
           {orderWait ? (
             <ReviewOrderTabNotice order={orderWait} onRetry={session.retryOrder} />
           ) : null}
           {typedCell !== null && !readOnly && !busy && typeBarHidden ? (
             <ShowTypeBarButton onShow={() => setTypeBarHidden(false)} />
           ) : null}
-          <StageAiReading slideId={slideId} resultSetId={resultSetId} objects={objects} />
+          <StageAiReading slideId={slideId} resultSetId={resultSetId} objects={everyObject} />
           {readOnly && answersOff !== undefined ? (
             <p
               data-testid="read-only-note"

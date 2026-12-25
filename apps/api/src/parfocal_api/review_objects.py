@@ -21,7 +21,7 @@ from parfocal_api.principals import Principal
 from parfocal_api.result_membership import stored_cells
 from parfocal_api.review_order import Results, order_wait, temperature_of
 from parfocal_api.review_tasks import code_of
-from parfocal_api.reviewed_layer import review_slide, task_slide
+from parfocal_api.reviewed_layer import absorbed_regions, review_slide, task_slide
 from parfocal_api.tables import (
     AnnotationKind,
     DrawingTool,
@@ -78,6 +78,7 @@ class ReviewObject(BaseModel):
     drawn: bool = False
     drawn_by_user_id: uuid.UUID | None = None
     tool: DrawingTool | None = None
+    merged_into: str | None = None
 
 
 class AddedObject(BaseModel):
@@ -407,10 +408,12 @@ async def list_review_objects(
     claims = await ai_claims(connection, results, row.result_set_id, slide_id, keys)
     unscored = await confidence_hidden_on(connection, principal, row.project_id, slide_id)
     drawers = await drawers_of(connection, row.result_set_id)
+    absorbed = await absorbed_regions(connection, task_id, slide_id, user_of(principal))
     objects: list[ReviewObject] = []
     for letter, number in keys:
         claim = claims.get((letter, number), UNKNOWN)
         drawer = drawers.get(number) if letter is Letter.REGION else None
+        keeper = absorbed.get(number) if letter is Letter.REGION else None
         objects.append(
             ReviewObject(
                 object=ObjectId(letter, number).text(ascii=True),
@@ -425,6 +428,7 @@ async def list_review_objects(
                 drawn=drawer is not None,
                 drawn_by_user_id=None if drawer is None else drawer.user_id,
                 tool=None if drawer is None or drawer.tool is None else DrawingTool(drawer.tool),
+                merged_into=None if keeper is None else ObjectId(letter, keeper).text(ascii=True),
             )
         )
     return ReviewObjects(

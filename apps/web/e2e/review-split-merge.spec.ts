@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "./a11y.ts";
+import { expect, type Locator, type Page, test } from "./a11y.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const rt14 = "00000000-0000-4000-8007-000000000014";
@@ -93,6 +93,9 @@ test("a reviewer splits a region along a drawn line and undoing the split brings
   await expect(outlines).toHaveAttribute("data-reviewed", "");
   await expect(fate).toHaveCount(0);
 });
+
+const openNow = async (submit: Locator) =>
+  Number(/(\d+) objects are still open/.exec((await submit.getAttribute("title")) ?? "")?.[1]);
 
 async function readyToMerge(page: Page) {
   const panel = await openOn(page, "T4");
@@ -197,4 +200,45 @@ test("a merge waits for the outline that is still being saved", async ({ page })
   await expect(panel.getByTestId("shape-fate-bar")).toContainText("T4 is merged into T3.");
   const log = await page.evaluate(() => (window as unknown as { editLog: string[] }).editLog);
   expect(log).toEqual(["outline sent", "outline answered", "merge sent"]);
+});
+
+test("a region merged into another is not asked about until the merge is undone", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      const method = init?.method ?? (input instanceof Request ? input.method : "GET");
+      const response = await original(input, init);
+      if (method !== "GET" || !new URL(url, location.href).pathname.endsWith("/decisions")) {
+        return response;
+      }
+      const all = (await response.json()) as { object: string }[];
+      return Response.json(all.filter((decision) => decision.object !== "T4"));
+    };
+  });
+  const { panel, merge } = await readyToMerge(page);
+  const list = panel.getByRole("group", { name: "Objects" });
+  const submit = page.getByTestId("top-submit");
+  const before = await openNow(submit);
+  await expect(list.getByRole("button", { name: /^T4\b/ })).toHaveCount(1);
+
+  await merge.click();
+  await expect(panel).toHaveAttribute("data-current", "T3");
+  await expect(list.getByRole("button", { name: /^T4\b/ })).toHaveCount(0);
+  await expect(list.getByRole("button", { name: /^T3\b/ })).toHaveCount(1);
+  await expect.poll(() => openNow(submit)).toBe(before - 1);
+
+  await page.reload();
+  await expect(panel).toHaveAttribute("data-current", "T3", { timeout: 25_000 });
+  await expect(list.getByRole("button", { name: /^T4\b/ })).toHaveCount(0);
+
+  const fate = panel.getByTestId("shape-fate-bar");
+  await expect(fate).toContainText("T4 is merged into T3.");
+  await fate.getByRole("button", { name: "Undo the merge" }).click();
+  await expect(fate).toHaveCount(0);
+  await expect(list.getByRole("button", { name: /^T4\b/ })).toHaveCount(1);
+  await expect.poll(() => openNow(submit)).toBe(before);
 });

@@ -6776,6 +6776,7 @@ export interface ReviewObject {
   drawn?: boolean;
   drawn_by_user_id?: string | null;
   tool?: DrawingTool | null;
+  merged_into?: string | null;
 }
 
 export type ReviewObjectsOrder = (typeof ReviewObjectsOrder)[keyof typeof ReviewObjectsOrder];

@@ -163,6 +163,10 @@ const blankFormPage = (request: Request) => pageHas(request, "answers=none");
 
 export const drawnTools = ["hand", "smart-select"] as const;
 
+const mergedInto = (taskId: string, slideId: string, object: string) =>
+  reviewedLayerFor(taskId, slideId).edits.find((edit) => edit.object === object)?.merged_into ??
+  null;
+
 export const toReviewObjects = (taskId: string, slideId: string, drawn = false): ReviewObjects => ({
   task_id: taskId,
   slide_id: slideId,
@@ -186,6 +190,7 @@ export const toReviewObjects = (taskId: string, slideId: string, drawn = false):
     detector_score: item.detectorScore,
     foreground: item.foreground,
     outline: item.outline ?? null,
+    merged_into: mergedInto(taskId, slideId, item.object),
   })),
   added:
     taskId === rt17.id

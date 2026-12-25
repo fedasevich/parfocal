@@ -8308,6 +8308,10 @@ export const getListReviewObjectsResponseMock = (
         faker.helpers.arrayElement(Object.values(DrawingTool)),
         null,
       ]),
+      merged_into: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
     }),
   ),
   added: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({

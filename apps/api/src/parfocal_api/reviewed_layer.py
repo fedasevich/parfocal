@@ -32,6 +32,7 @@ from parfocal_api.blinding import (
     user_of,
 )
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.outlines_in_force import absorbed
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
@@ -306,6 +307,13 @@ def lineage(rows: dict[Key, Any]) -> dict[Key, Fate]:
         )
         for key, row in rows.items()
     }
+
+
+async def absorbed_regions(
+    connection: AsyncConnection, task_id: uuid.UUID, slide_id: uuid.UUID, user_id: uuid.UUID | None
+) -> dict[int, int]:
+    rows = await fates_of(connection, task_id, slide_id, user_id, Letter.REGION)
+    return absorbed(lineage(rows))
 
 
 async def require_known(
