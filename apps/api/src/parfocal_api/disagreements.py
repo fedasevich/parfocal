@@ -6,7 +6,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Response
 from pydantic import BaseModel, StringConstraints, model_validator
-from sqlalchemy import delete, exists, func, insert, select, text, tuple_, update
+from sqlalchemy import delete, exists, false, func, insert, or_, select, text, tuple_, update
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
@@ -488,6 +488,18 @@ async def open_disagreements(
     return by_task
 
 
+DECIDED_OBJECT = (
+    review_decisions.c.task_id,
+    review_decisions.c.slide_id,
+    review_decisions.c.kind,
+    review_decisions.c.number,
+)
+MAY_BE_QUEUED = or_(
+    func.min(review_decisions.c.value) != func.max(review_decisions.c.value),
+    func.min(review_decisions.c.value) != DecisionValue.AGREE,
+)
+
+
 async def queues_of(
     connection: AsyncConnection, task_ids: list[uuid.UUID], only_slide: uuid.UUID | None = None
 ) -> dict[uuid.UUID, list[QueuedObject]]:
@@ -499,10 +511,23 @@ async def queues_of(
     }
     if not complete:
         return queues
+    gaps = {
+        key: overlap
+        for key, overlap in (await outline_gaps(connection, task_ids)).items()
+        if key[:2] in complete
+    }
+    on_slides = tuple_(review_decisions.c.task_id, review_decisions.c.slide_id).in_(list(complete))
+    maybe = select(*DECIDED_OBJECT).where(on_slides).group_by(*DECIDED_OBJECT).having(MAY_BE_QUEUED)
     grouped: dict[TaskKey, list[Any]] = {}
     for row in await connection.execute(
         select(review_decisions)
-        .where(tuple_(review_decisions.c.task_id, review_decisions.c.slide_id).in_(list(complete)))
+        .where(
+            on_slides,
+            or_(
+                tuple_(*DECIDED_OBJECT).in_(maybe),
+                tuple_(*DECIDED_OBJECT).in_(list(gaps)) if gaps else false(),
+            ),
+        )
         .order_by(
             review_decisions.c.task_id,
             review_decisions.c.slide_id,
@@ -524,11 +549,6 @@ async def queues_of(
     }
     redrawn = await last_redrawn(connection, task_ids)
     sent = await sent_objects(connection, task_ids)
-    gaps = {
-        key: overlap
-        for key, overlap in (await outline_gaps(connection, task_ids)).items()
-        if key[:2] in complete
-    }
     drawn = await outlines_of(connection, task_ids, grouped.keys() | gaps.keys())
     by_hand = await drawn_task_slides(connection, task_ids)
     for key in sorted(grouped.keys() | gaps.keys()):
