@@ -12732,6 +12732,10 @@ msgstr ""
 msgid "Not a nucleus"
 msgstr ""
 
+#: src/viewer/stage-review-objects.tsx
+msgid "not a nucleus, counts as disagree"
+msgstr ""
+
 #: src/screens/my-work/all-slides-tab.tsx
 msgid "not assigned"
 msgstr ""
