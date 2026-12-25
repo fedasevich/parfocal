@@ -60,7 +60,7 @@ REPORT_MESSAGES: Mapping[str, str] = {
     "report.slide": "Slide",
     "report.objects": "Objects",
     "report.disagreements": "Disagreements",
-    "report.time": "Review time",
+    "report.time": "Start to submit",
     "report.not_recorded": "Not recorded",
     "report.reviewer": "Reviewer",
     "report.decision": "Decision",

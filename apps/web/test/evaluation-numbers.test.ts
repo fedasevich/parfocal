@@ -117,7 +117,7 @@ test("slide durations and methods lines state overall F1 and the slide bootstrap
   assert.ok(lines.some((line) => line.includes("Overall F1 is 0.90 (0.84 to 0.95) for regions.")));
   assert.equal(
     lines.at(-1),
-    "Proportions carry 95% Wilson intervals. Kappa, F1 and Dice carry 95% percentile bootstrap intervals over slides (2000 resamples, seed 42).",
+    "Proportions carry 95% Wilson intervals. Kappa, F1 and Dice carry 95% percentile bootstrap intervals over slides (2000 resamples, seed 42). The numbers follow counting rules 1.",
   );
 });
 

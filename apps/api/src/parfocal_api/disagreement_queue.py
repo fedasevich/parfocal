@@ -36,6 +36,7 @@ from parfocal_api.disagreements import (
 from parfocal_api.drawn_sources import Drawer, drawers_of, reviews_ai
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import BadRequestError, NotFoundError
+from parfocal_api.review_locks import hold_task
 from parfocal_api.review_objects import UNKNOWN, AiClaim, ai_claims, kind_of
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import readable_task, task_row
@@ -930,6 +931,7 @@ async def settle_adjudication_outline(
     results: Results,
 ) -> AdjudicationObject:
     user_id = me(principal)
+    await hold_task(connection, task_id)
     task = await task_row(connection, task_id)
     await still_member(connection, principal, task)
     item = await my_adjudicated(connection, task, slide_id, object_id, user_id)
@@ -962,6 +964,7 @@ async def clear_adjudication_outline(
     results: Results,
 ) -> AdjudicationObject:
     user_id = me(principal)
+    await hold_task(connection, task_id)
     task = await task_row(connection, task_id)
     await still_member(connection, principal, task)
     item = await my_adjudicated(connection, task, slide_id, object_id, user_id)

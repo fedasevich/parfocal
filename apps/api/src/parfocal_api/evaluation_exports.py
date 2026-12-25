@@ -46,6 +46,7 @@ from parfocal_api.report_template import (
     ReportObject,
     render_report,
 )
+from parfocal_api.review_locks import answers_in_force, drawn_in_force
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import readable_task
 from parfocal_api.reviewed_export import (
@@ -191,6 +192,29 @@ async def signed_row(connection: AsyncConnection, task: Any) -> Any | None:
     ).one_or_none()
 
 
+async def as_signed(connection: AsyncConnection, task: Any) -> Any | None:
+    stored = await signed_row(connection, task)
+    if stored is None or stored.evaluation is None:
+        return None
+    later = select(evaluation_versions.c.id).where(
+        evaluation_versions.c.task_id == task.id, evaluation_versions.c.number > stored.number
+    )
+    changed = select(evaluation_changes.c.id).where(
+        evaluation_changes.c.task_id == task.id, evaluation_changes.c.version == stored.number
+    )
+    moved_on = await connection.scalar(select(later.exists() | changed.exists()))
+    return None if moved_on else stored
+
+
+async def evaluation_shown(
+    connection: AsyncConnection, task: Any, store: ResultStore | None
+) -> Evaluation:
+    signed = await as_signed(connection, task)
+    if signed is not None:
+        return Evaluation.model_validate(signed.evaluation)
+    return await evaluate(connection, task, store)
+
+
 async def changes_since(
     connection: AsyncConnection, task_id: uuid.UUID, version: int
 ) -> tuple[ReportChange, ...]:
@@ -304,7 +328,7 @@ async def decision_rows(
     given = (
         await connection.execute(
             select(review_decisions)
-            .where(review_decisions.c.task_id == task.id)
+            .where(review_decisions.c.task_id == task.id, answers_in_force(review_decisions))
             .order_by(
                 review_decisions.c.slide_id,
                 review_decisions.c.kind,
@@ -358,6 +382,7 @@ async def object_rows(
                 annotations.c.task_id == task.id,
                 annotations.c.deleted_at.is_(None),
                 annotations.c.kind.in_(["region", "cell"]),
+                drawn_in_force(),
             )
             .order_by(annotations.c.created_at, annotations.c.id)
         )
@@ -550,7 +575,7 @@ async def task_report(
         return await annotate_report(connection, principal, task, results, locale)
     from parfocal_api.evaluation_paper_inputs import paper_inputs
 
-    evaluation = await evaluate(connection, task, results)
+    evaluation = await evaluation_shown(connection, task, results)
     version = await version_of(connection, task, evaluation)
     inputs = await paper_inputs(
         connection, principal, task, results, evaluation, version.checksum, zone
@@ -667,7 +692,7 @@ async def export_task_evaluation(
             connection, principal, task, results, locale, reader_zone
         )
         return attachment(kind, task_pdf(principal, task, report, version), version)
-    evaluation = await evaluate(connection, task, results)
+    evaluation = await evaluation_shown(connection, task, results)
     version = await version_of(connection, task, evaluation)
     content: str | bytes
     match kind:

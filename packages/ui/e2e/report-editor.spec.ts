@@ -269,7 +269,7 @@ const changes: Change[] = [
   {
     kind: "slide-table",
     act: async (page) => {
-      await page.getByRole("checkbox", { name: "Review time" }).click();
+      await page.getByRole("checkbox", { name: "Start to submit" }).click();
       await pick(page, "Order", "Longest review first");
     },
     expected: { columns: ["objects", "disagreements"], sort_by: "time" },

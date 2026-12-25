@@ -24,17 +24,17 @@ from parfocal_api.evaluation import (
     first_of_each_match,
     region_classes,
 )
-from parfocal_api.final_layers import Key, facts_of, upheld_by
+from parfocal_api.final_layers import Facts, Key, facts_of, upheld_by
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import BadRequestError
 from parfocal_api.project_access import project_grant, reads_whole
 from parfocal_api.projects import code_of
+from parfocal_api.review_locks import drawn_in_force
 from parfocal_api.review_objects import ai_claims
 from parfocal_api.review_order import Results
 from parfocal_api.reviewed_layer import review_slide
 from parfocal_api.tables import (
     annotations,
-    disagreement_decisions,
     folders,
     projects,
     result_objects,
@@ -271,25 +271,15 @@ async def layer_items(
 type Shapes = dict[Key, str]
 
 
-async def settled_shapes(connection: AsyncConnection, row: Any) -> Shapes:
+def settled_shapes(facts: Facts) -> Shapes:
     return {
-        (settled.kind, settled.number): settled.geojson
-        for settled in await connection.execute(
-            select(
-                disagreement_decisions.c.kind,
-                disagreement_decisions.c.number,
-                func.ST_AsGeoJSON(disagreement_decisions.c.outline).label("geojson"),
-            ).where(
-                disagreement_decisions.c.task_id == row.task_id,
-                disagreement_decisions.c.slide_id == row.slide_id,
-                disagreement_decisions.c.outline.is_not(None),
-            )
-        )
+        key: ruling.outline_geojson
+        for key, ruling in facts.adjudicated.items()
+        if ruling.outline_geojson is not None
     }
 
 
-async def agreed_redraws(connection: AsyncConnection, row: Any, agreed: set[Key]) -> Shapes:
-    facts = await facts_of(connection, row.task_id, row.slide_id)
+def agreed_redraws(facts: Facts, agreed: set[Key]) -> Shapes:
     return {
         key: drawn.geometry
         for key in agreed
@@ -307,24 +297,12 @@ def final_shape(
     return None, []
 
 
-async def kept_types(connection: AsyncConnection, row: Any) -> dict[Key, uuid.UUID]:
-    kept = func.coalesce(
-        disagreement_decisions.c.kept_class_id, disagreement_decisions.c.answer_class_id
-    )
+def kept_types(facts: Facts) -> dict[Key, uuid.UUID]:
     return {
-        (decided.kind, decided.number): decided.class_id
-        for decided in await connection.execute(
-            select(
-                disagreement_decisions.c.kind,
-                disagreement_decisions.c.number,
-                kept.label("class_id"),
-            ).where(
-                disagreement_decisions.c.task_id == row.task_id,
-                disagreement_decisions.c.slide_id == row.slide_id,
-                disagreement_decisions.c.value == engine.DISAGREE,
-                kept.is_not(None),
-            )
-        )
+        key: class_id
+        for key, ruling in facts.adjudicated.items()
+        if ruling.value == engine.DISAGREE
+        and (class_id := ruling.kept_class_id or ruling.answer_class_id) is not None
     }
 
 
@@ -346,10 +324,11 @@ async def consensus_items(
         for item_ in await ai_objects(connection, row.task_id, names)
         if item_.slide == str(row.slide_id) and engine.consensus(item_) is engine.Consensus.AGREE
     }
-    kept = await kept_types(connection, row)
+    facts = await facts_of(connection, row.task_id, row.slide_id)
+    kept = kept_types(facts)
     wanted = agreed | kept.keys()
-    settled = await settled_shapes(connection, row)
-    reshaped = await agreed_redraws(connection, row, agreed)
+    settled = settled_shapes(facts)
+    reshaped = agreed_redraws(facts, agreed)
     out: list[dict[str, Any]] = []
     for region in await ai_regions(connection, row.result_set_id):
         key = ("region", region.number)
@@ -407,6 +386,7 @@ async def consensus_items(
                 annotations.c.task_id == row.task_id,
                 annotations.c.deleted_at.is_(None),
                 annotations.c.kind.in_(["region", "cell"]),
+                drawn_in_force(),
             )
             .order_by(annotations.c.created_at, annotations.c.id)
         )

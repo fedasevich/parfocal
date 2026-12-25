@@ -29,6 +29,7 @@ from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
 from parfocal_api.project_access import LIVE_PROJECTS, role_in
 from parfocal_api.projects import code_of as project_code
+from parfocal_api.review_locks import hold_task
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import code_of as task_code
 from parfocal_api.review_tasks import readable_task, task_row
@@ -492,6 +493,7 @@ async def decide_as_adjudicator(
     results: Results,
 ) -> AdjudicatedObject:
     user_id = me(principal)
+    await hold_task(connection, task_id)
     task = await task_row(connection, task_id)
     await still_member(connection, principal, task)
     item = find(await queue_of(connection, task_id), slide_id, object_id)

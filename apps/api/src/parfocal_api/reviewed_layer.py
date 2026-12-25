@@ -37,6 +37,7 @@ from parfocal_api.principals import Principal
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from parfocal_api.project_access import require_slide_reading
 from parfocal_api.projects import ProjectArchivedError
+from parfocal_api.review_locks import assignment_held, hold_task
 from parfocal_api.tables import (
     AnnotationKind,
     ReviewEditChange,
@@ -44,7 +45,6 @@ from parfocal_api.tables import (
     projects,
     result_objects,
     result_sets,
-    review_assignments,
     review_edit_versions,
     review_edits,
     review_task_slides,
@@ -229,15 +229,14 @@ async def assigned_slide(
     slide_id: uuid.UUID,
     *,
     review: bool = True,
+    changing: bool = False,
 ) -> Any:
+    await hold_task(connection, task_id)
     row = await (review_slide if review else task_slide)(connection, principal, task_id, slide_id)
-    assigned = select(review_assignments).where(
-        review_assignments.c.task_id == task_id,
-        review_assignments.c.slide_id == slide_id,
-        review_assignments.c.user_id == user_of(principal),
-        review_assignments.c.released_at.is_(None),
+    assigned = await assignment_held(
+        connection, task_id, slide_id, user_of(principal), changing=changing
     )
-    if not await connection.scalar(select(assigned.exists())):
+    if assigned is None:
         raise NotAssignedError
     if row.signed_off_at is not None:
         raise TaskSignedOffError

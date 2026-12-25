@@ -46,6 +46,7 @@ type HeadlineNumbers = Pick<
   "overall" | "dice" | "cell_agreement_with_ai" | "mean_kappa"
 > & {
   mean_kappa_interval?: IntervalOut | null | undefined;
+  overall_dice?: Evaluation["overall_dice"];
 };
 
 export function headlineTiles(
@@ -55,7 +56,7 @@ export function headlineTiles(
   confidenceIntervals = true,
 ) {
   const region = evaluation.overall.find((row) => row.kind === "region") ?? evaluation.overall[0];
-  const dice = Object.values(evaluation.dice)[0];
+  const dice = evaluation.overall_dice ?? Object.values(evaluation.dice)[0];
   const cells = evaluation.cell_agreement_with_ai.value;
   const shown = (text: string | null) => (confidenceIntervals ? text : null);
   const tiles: Record<string, { value: string; label: string; interval: string | null }> = {
@@ -202,7 +203,7 @@ export function methodsLines(
   const resamples = evaluation.bootstrap_resamples ?? 2000;
   const seed = evaluation.bootstrap_seed ?? 42;
   lines.push(
-    `Proportions carry 95% Wilson intervals. Kappa, F1 and Dice carry 95% percentile bootstrap intervals over slides (${resamples} resamples, seed ${seed}).`,
+    `Proportions carry 95% Wilson intervals. Kappa, F1 and Dice carry 95% percentile bootstrap intervals over slides (${resamples} resamples, seed ${seed}). The numbers follow counting rules ${evaluation.rules ?? 1}.`,
   );
   return lines;
 }
@@ -233,7 +234,8 @@ const signed = (
 export function comparisonRows(left: Evaluation, right: Evaluation, decimals = 2): ComparisonRow[] {
   const region = (evaluation: Evaluation) =>
     evaluation.overall.find((row) => row.kind === "region") ?? evaluation.overall[0];
-  const dice = (evaluation: Evaluation) => Object.values(evaluation.dice)[0]?.value;
+  const dice = (evaluation: Evaluation) =>
+    (evaluation.overall_dice ?? Object.values(evaluation.dice)[0])?.value;
   const numeric: [string, number | null | undefined, number | null | undefined][] = [
     ["Sensitivity, regions", region(left)?.sensitivity.value, region(right)?.sensitivity.value],
     ["Precision, regions", region(left)?.precision.value, region(right)?.precision.value],
