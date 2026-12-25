@@ -271,8 +271,10 @@ test("the adjudicator's outlines carry letters only, in letter order", () => {
     kind: "region",
     ai: { class_name: "Tumor", score: 0.5 },
     size_mm: null,
-    reviewer_a: { raw: "agree", reason: null, note: null },
-    reviewer_b: { raw: "disagree", reason: null, note: null },
+    reviewers: [
+      { reviewer: "A", raw: "agree", reason: null, note: null },
+      { reviewer: "B", raw: "disagree", reason: null, note: null },
+    ],
     decision: null,
     decision_note: null,
     outlines: [

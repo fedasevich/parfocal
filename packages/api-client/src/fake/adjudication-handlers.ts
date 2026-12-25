@@ -260,7 +260,7 @@ const letters: [PersonKey, "A" | "B"][] = [
 
 const letterOf = (who: PersonKey | null) => letters.find(([key]) => key === who)?.[1] ?? null;
 
-const keyOfLetter = (letter: "A" | "B") => letters.find(([, at]) => at === letter)?.[0] ?? null;
+const keyOfLetter = (letter: string) => letters.find(([, at]) => at === letter)?.[0] ?? null;
 
 const letterOutlinesOf = (seed: QueueSeedRow): AnonymousOutline[] =>
   (outlinesOf(seed).outlines ?? []).flatMap((entry) => {
@@ -279,8 +279,7 @@ const toAdjudicationObject = (seed: QueueSeedRow): AdjudicationObject => {
     kind: seed.kind,
     ai: { class_name: seed.className, score: seed.score },
     size_mm: seed.sizeMm,
-    reviewer_a: answerOf(seed, reviewerA),
-    reviewer_b: answerOf(seed, reviewerB),
+    reviewers: letters.map(([who, reviewer]) => ({ reviewer, ...answerOf(seed, who) })),
     decision: live.adjudicated?.raw ?? null,
     decision_note: live.adjudicated?.note ?? null,
     outlines: letterOutlinesOf(seed).sort((a, b) => a.reviewer.localeCompare(b.reviewer)),

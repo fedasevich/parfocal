@@ -3,19 +3,28 @@ import type { ProjectClass } from "@parfocal/ui/lib/decision-answers";
 import type { ReviewConfidence } from "../review/ai-wording.ts";
 import type { ReviewStyle } from "../review/decision-mapping.ts";
 import { type AiClaim, cardText } from "../review/decision-style.ts";
-import { adjudicatorWhy, answerTone, countOf, styledText, styledWord, type Tone } from "./text.ts";
+import {
+  type Answer,
+  adjudicatorWhy,
+  answerTone,
+  countOf,
+  styledText,
+  styledWord,
+  type Tone,
+} from "./text.ts";
 
 export type Look = { style: ReviewStyle; classes: ProjectClass[] };
 
 export type ReviewerLine = {
-  letter: "A" | "B";
+  letter: string;
   text: string;
   tone: Tone;
   note: string | null;
 };
 
 export type AdjudicatorCard = {
-  why: string;
+  why: string | null;
+  tally: Record<Answer, number>;
   hiddenNote: string | null;
   drawnBy: string | null;
   headline: string;
@@ -40,36 +49,37 @@ export function adjudicatorCard(
   confidence: ReviewConfidence,
 ): AdjudicatorCard {
   const aiClass = object.ai.class_name;
-  const given = (
-    [
-      ["A", object.reviewer_a],
-      ["B", object.reviewer_b],
-    ] as const
-  ).map(([letter, answer]) => {
+  const given = object.reviewers.map((answer) => {
     const counted = countOf(look.style, answer.raw, aiClass);
     return {
       counted,
       reason: answer.reason,
       line: {
-        letter,
+        letter: answer.reviewer,
         text: styledText(look.style, answer, look.classes, aiClass),
         tone: answerTone[counted],
         note: answer.note,
       } satisfies ReviewerLine,
     };
   });
-  const [a, b] = given;
+  const [a, b, ...more] = given;
+  const tally = { agree: 0, disagree: 0, unsure: 0 };
+  for (const item of given) tally[item.counted] += 1;
   const text = cardText(
     look.style,
     reviewObjectOf(object),
     object.ai.score == null ? "hidden" : confidence,
   );
   return {
-    why: adjudicatorWhy(
-      { raw: a?.counted ?? "unsure", reason: a?.reason ?? null },
-      { raw: b?.counted ?? "unsure", reason: b?.reason ?? null },
-      object.drawn ? "drawn" : "ai",
-    ),
+    why:
+      a && b && more.length === 0
+        ? adjudicatorWhy(
+            { raw: a.counted, reason: a.reason },
+            { raw: b.counted, reason: b.reason },
+            object.drawn ? "drawn" : "ai",
+          )
+        : null,
+    tally,
     hiddenNote: text.hiddenNote,
     drawnBy: text.drawnBy,
     headline: text.question,

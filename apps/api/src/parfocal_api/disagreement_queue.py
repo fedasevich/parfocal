@@ -9,7 +9,7 @@ from pydantic import BaseModel, StringConstraints, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.adjudications import decide_as_adjudicator, me, reviewers_of, still_member
+from parfocal_api.adjudications import decide_as_adjudicator, letters_of, me, still_member
 from parfocal_api.annotations import Geometry, checked
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.decision_styles import ANSWERS
@@ -181,13 +181,14 @@ class QueuedObjectUpdate(BaseModel):
     note: Note | None = None
 
 
+type ReviewerLetter = Annotated[str, StringConstraints(pattern=r"^[A-Z]{1,2}$")]
+
+
 class AnonymousAnswer(BaseModel):
+    reviewer: ReviewerLetter
     raw: str
     reason: str | None
     note: str | None
-
-
-type ReviewerLetter = Literal["A", "B"]
 
 
 class AnonymousOutline(BaseModel):
@@ -209,8 +210,7 @@ class AdjudicationObject(BaseModel):
     kind: ObjectKind
     ai: AiCall
     size_mm: float | None
-    reviewer_a: AnonymousAnswer
-    reviewer_b: AnonymousAnswer
+    reviewers: list[AnonymousAnswer]
     decision: str | None
     decision_note: str | None
     outlines: list[AnonymousOutline] = []
@@ -673,52 +673,45 @@ async def update_queued_object(
     return await queued_row(connection, results, task, slide_id, object_id)
 
 
-POSITIONS: tuple[ReviewerLetter, ReviewerLetter] = ("A", "B")
-
-
-def positions_of(item: QueuedObject, letters: dict[uuid.UUID, str]) -> dict[uuid.UUID, Any]:
-    people = {answer.user_id for answer in item.reviewers()} | {
-        drawn.user_id for drawn in item.outlines
-    }
-    given = sorted(people, key=lambda person: (letters.get(person, "~"), str(person)))
-    return dict(zip(given, POSITIONS, strict=False))
+def in_letter_order(reviewer: str) -> tuple[int, str]:
+    return len(reviewer), reviewer
 
 
 def anonymous_outlines(
     item: QueuedObject, letters: dict[uuid.UUID, str]
 ) -> tuple[list[AnonymousOutline], AnonymousSettledOutline | None]:
-    placed = positions_of(item, letters)
     outlines = sorted(
         (
-            AnonymousOutline(reviewer=placed[drawn.user_id], outline=drawn.outline)
+            AnonymousOutline(reviewer=letters[drawn.user_id], outline=drawn.outline)
             for drawn in item.outlines
-            if drawn.user_id in placed
         ),
-        key=lambda drawn: drawn.reviewer,
+        key=lambda drawn: in_letter_order(drawn.reviewer),
     )
     settled = item.settled
     if settled is None:
         return outlines, None
     return outlines, AnonymousSettledOutline(
         outline=settled.outline,
-        from_reviewer=placed.get(settled.from_user_id) if settled.from_user_id else None,
+        from_reviewer=letters.get(settled.from_user_id) if settled.from_user_id else None,
         at=settled.at,
     )
 
 
-def anonymous(item: QueuedObject, facts: QueueFacts, letters: dict[uuid.UUID, str]) -> list[Any]:
-    placed = positions_of(item, letters)
-    given = {
-        placed[answer.user_id]: AnonymousAnswer(
-            raw=facts.raw(item, answer.user_id, answer.answer),
-            reason=reason_of(answer.reasons),
-            note=answer.note,
-        )
-        for answer in item.reviewers()
-        if answer.user_id in placed
-    }
-    empty = AnonymousAnswer(raw="", reason=None, note=None)
-    return [given.get(position, empty) for position in POSITIONS]
+def anonymous(
+    item: QueuedObject, facts: QueueFacts, letters: dict[uuid.UUID, str]
+) -> list[AnonymousAnswer]:
+    return sorted(
+        (
+            AnonymousAnswer(
+                reviewer=letters[answer.user_id],
+                raw=facts.raw(item, answer.user_id, answer.answer),
+                reason=reason_of(answer.reasons),
+                note=answer.note,
+            )
+            for answer in item.reviewers()
+        ),
+        key=lambda given: in_letter_order(given.reviewer),
+    )
 
 
 def adjudication_object(
@@ -726,7 +719,6 @@ def adjudication_object(
 ) -> AdjudicationObject:
     claim = facts.claim(item)
     label = facts.label(item)
-    first, second = anonymous(item, facts, letters)
     decision = item.decision
     mine = decision is not None and decision.decided_by_user_id == user_id
     outlines, settled = anonymous_outlines(item, letters)
@@ -739,8 +731,7 @@ def adjudication_object(
         ai=call_of(item, claim),
         drawn=item.drawn,
         size_mm=claim.size_mm,
-        reviewer_a=first,
-        reviewer_b=second,
+        reviewers=anonymous(item, facts, letters),
         decision=raw_of(decision.answer, decision.answer_class_id, facts.names)
         if mine and decision is not None
         else None,
@@ -748,13 +739,6 @@ def adjudication_object(
         outlines=outlines,
         settled_outline=settled,
     )
-
-
-async def letters_of(connection: AsyncConnection, task_id: uuid.UUID) -> dict[uuid.UUID, str]:
-    return {
-        person: chr(ord("A") + index % 26)
-        for index, person in enumerate(await reviewers_of(connection, task_id))
-    }
 
 
 def for_me(item: QueuedObject, user_id: uuid.UUID) -> bool:
@@ -935,8 +919,8 @@ async def settle_adjudication_outline(
     task = await task_row(connection, task_id)
     await still_member(connection, principal, task)
     item = await my_adjudicated(connection, task, slide_id, object_id, user_id)
-    placed = positions_of(item, await letters_of(connection, task_id))
-    by_letter = {position: person for person, position in placed.items()}
+    letters = await letters_of(connection, task_id)
+    by_letter = {letters[drawn.user_id]: drawn.user_id for drawn in item.outlines}
     picked = None if draft.reviewer is None else by_letter.get(draft.reviewer)
     if draft.reviewer is not None and picked is None:
         raise NotFoundError("That reviewer has no outline of this object")

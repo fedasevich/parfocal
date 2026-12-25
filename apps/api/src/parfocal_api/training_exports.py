@@ -1,7 +1,6 @@
 import hashlib
 import io
 import json
-import string
 import uuid
 import zipfile
 from collections import Counter
@@ -16,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import DateTime, Uuid, func, literal, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.adjudications import reviewers_of
+from parfocal_api.adjudications import letter_at, reviewers_of
 from parfocal_api.annotation_exports import chunk_rows, path_of
 from parfocal_api.annotations import LETTERS, PERSON_MADE_AI_KINDS
 from parfocal_api.check_options import CheckOptions, UncheckedExport, check_of
@@ -271,15 +270,6 @@ class AiShape:
 
 
 router = APIRouter(prefix="/api/review-tasks/{task_id}/training-dataset", tags=["review-tasks"])
-
-
-def letter_at(index: int) -> str:
-    letters = string.ascii_uppercase
-    word = letters[index % 26]
-    while index >= 26:
-        index = index // 26 - 1
-        word = letters[index % 26] + word
-    return word
 
 
 def rgb_of(colour: str) -> list[int]:

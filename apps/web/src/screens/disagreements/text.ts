@@ -32,8 +32,11 @@ export const tagText: Record<QueueRow["tag"], string> = {
 
 export const tagOf = (tag: QueueRow["tag"], reviewers?: number, drawer?: string) => {
   if (tag === "bothai" && drawer !== undefined) {
-    return reviewers === 1 ? `the reviewer vs ${drawer}` : `both vs ${drawer}`;
+    return reviewers === 1
+      ? `the reviewer vs ${drawer}`
+      : `${(reviewers ?? 2) > 2 ? "all" : "both"} vs ${drawer}`;
   }
+  if (tag === "bothai" && (reviewers ?? 2) > 2) return "all vs AI";
   return tag === "bothai" && reviewers === 1 ? "the reviewer vs AI" : tagText[tag];
 };
 
