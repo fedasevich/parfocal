@@ -29,7 +29,6 @@ import {
   sessionGate,
   warningCheckMs,
 } from "./lock-rules.ts";
-import { keepParkedViewForUnlock } from "./parked-view.ts";
 import { signedOutTarget, signInRedirect } from "./sign-in-redirect.ts";
 
 const inputEvents = ["keydown", "pointerdown", "wheel", "touchstart"] as const;
@@ -192,9 +191,6 @@ function LockGuard({
   useRefusedByApi(needsSecondFactor, askForSecondFactor);
   useActivity(guarded && locked === null && !secondFactor, minutes, lock, setWarned);
   const hidden = locked !== null && person !== undefined;
-  useEffect(() => {
-    if (hidden) keepParkedViewForUnlock();
-  }, [hidden]);
   return (
     <>
       {hidden ? null : (

@@ -41,6 +41,7 @@ import { ChunkDrawings } from "./chunk-drawings.ts";
 import { type ClassPaint, classPaints } from "./class-paint.ts";
 import { cellNumberOf } from "./focus-object.ts";
 import { DockCard, useDocked } from "./inspector-slots.tsx";
+import { opensAtPlace } from "./kept-place.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { PercentSlider } from "./percent-slider.tsx";
 import { type CellRetype, RetypeAiCell } from "./picked-cell-retype.tsx";
@@ -282,7 +283,7 @@ function SetCells({
           ring,
         });
         const area = outlineArea(ring);
-        if (area !== null) void engine.flyToArea(area);
+        if (area !== null && !opensAtPlace(engine, focus.object)) void engine.flyToArea(area);
       },
       (error: unknown) => console.error("the searched cell did not load", error),
     );
@@ -848,7 +849,11 @@ type SetsProps = {
   onShownSets?: ((ids: readonly string[]) => void) | undefined;
 };
 
-type CellFocus = { readonly number: number; readonly claim: () => boolean };
+type CellFocus = {
+  readonly object: string;
+  readonly number: number;
+  readonly claim: () => boolean;
+};
 
 function SetCard({
   set,
@@ -969,6 +974,7 @@ function SlideResultSets({
       number === null || focusObject === undefined
         ? null
         : {
+            object: focusObject,
             number,
             claim: () => {
               if (claimed.current === focusObject) return false;

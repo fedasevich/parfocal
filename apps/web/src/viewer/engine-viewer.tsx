@@ -68,7 +68,7 @@ import { StageOpenStateProvider } from "./stage-open-state.tsx";
 import { LiveSubmitDialog, type SlideSubmit, useSlideSubmit } from "./stage-opinion.tsx";
 import { StageResultCells } from "./stage-result-cells.tsx";
 import { StageReviewObjects } from "./stage-review-objects.tsx";
-import { type StageStart, StageStartCamera } from "./stage-start.tsx";
+import { KeepPlace, type StageStart, StageStartCamera, usePersonTouched } from "./stage-start.tsx";
 import { SubmittedNotice } from "./stage-submitted.tsx";
 import { useStageTabCounts } from "./stage-tab-counts.ts";
 import { type ArmTool, StageToolLink } from "./stage-tool-link.tsx";
@@ -386,7 +386,8 @@ function GuardedViewer({
     setJumpRequest(null);
     setCurrentObject(object ?? null);
   }
-  useRememberResume(
+  const touched = usePersonTouched(slideId);
+  const rememberPlace = useRememberResume(
     reviewTask === null || reviewers !== null
       ? null
       : {
@@ -426,7 +427,16 @@ function GuardedViewer({
   );
   const extras = (session: StageSession) => (
     <>
-      <StageStartCamera engine={session.engine} slideId={slideId} start={start} />
+      <StageStartCamera engine={session.engine} slideId={slideId} start={start} object={object} />
+      {panelOnly ? null : (
+        <KeepPlace
+          touched={touched}
+          engine={session.engine}
+          slideId={slideId}
+          object={reviewTask === null ? undefined : currentObject}
+          onPlace={rememberPlace}
+        />
+      )}
       <HomeEngine engine={session.engine} onEngine={onHomeEngine} />
       <StageMinimap
         engine={session.engine}

@@ -55,6 +55,7 @@ import {
 } from "./calm-camera.ts";
 import { reviewObjectOf } from "./focus-object.ts";
 import { DockCard } from "./inspector-slots.tsx";
+import { flyAtOpening } from "./kept-place.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
 import {
   copyOutline,
@@ -313,8 +314,8 @@ export function StageReviewObjects({
       outlineArea(objects.find((item) => item.object === wanted)?.outline, reviewMinSide),
       settings.zoom,
     );
-    if (area !== null) void engine.flyToArea(area, guidedZoomLimit);
-  }, [wanted, objects, engine, settings.zoom]);
+    flyAtOpening(engine, object, area);
+  }, [wanted, object, objects, engine, settings.zoom]);
   const stepGoal = useRef<CalmCamera | null>(null);
   const stepTo = (id: string) => {
     const cell = outlineCentre(objects.find((item) => item.object === id)?.outline);
@@ -374,8 +375,8 @@ export function StageReviewObjects({
       outlineArea(objects.find((item) => item.object === current)?.outline, reviewMinSide),
       settings.zoom,
     );
-    if (area !== null) void engine.flyToArea(area, guidedZoomLimit);
-  }, [ready, objects, engine, current, opensOnOpinion, settings.zoom]);
+    flyAtOpening(engine, object, area);
+  }, [ready, object, objects, engine, current, opensOnOpinion, settings.zoom]);
   useEffect(() => {
     if (ready) reported.current?.(current);
   }, [ready, current]);

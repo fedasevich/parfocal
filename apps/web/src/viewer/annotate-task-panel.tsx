@@ -119,6 +119,7 @@ import { currentPath, needsFreshSignIn, takePendingSigning } from "../session/si
 import { AiObjectRow } from "./ai-object-row.tsx";
 import { GuidedCheck } from "./guided-check.tsx";
 import { DockCard, useDocked } from "./inspector-slots.tsx";
+import { flyAtOpening } from "./kept-place.ts";
 import { useStageDisplay } from "./stage-display.tsx";
 import { guidedZoomLimit, outlineArea, reviewMinSide } from "./stage-geometry.ts";
 import { useFinishSlot } from "./stage-notices.tsx";
@@ -634,7 +635,7 @@ export function AnnotateTaskPanel({
     setSelection([focusObject]);
     showPanel.current?.();
     const area = outlineArea([...cell.bounds], reviewMinSide);
-    if (area !== null) void engine.flyToArea(area, guidedZoomLimit);
+    flyAtOpening(engine, focusObject, area);
   }, [focusObject, cells, engine]);
 
   const undoAiEdit = useCallback(() => {
