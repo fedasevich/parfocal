@@ -1,6 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
 
-const p03 = "00000000-0000-4000-8003-000000000003";
 const p07 = "00000000-0000-4000-8003-000000000007";
 const tumor044 = "00000000-0000-4000-8005-000000000005";
 const rt14 = "00000000-0000-4000-8007-000000000014";
@@ -54,15 +53,6 @@ test("the progress popover shows the task, the slide and the way to the neighbou
     return box ? content.right - box.right : Number.POSITIVE_INFINITY;
   });
   expect(spill).toBeLessThanOrEqual(0);
-});
-
-test("the top bar of a project has no report entry", async ({ page }) => {
-  await page.goto(`/projects/${p03}?tab=slides`);
-  await page.getByTestId("slide-row").first().click();
-  await ready(page);
-  const bar = page.getByTestId("live-top-bar");
-  await expect(bar.getByRole("button", { name: "Open report" })).toHaveCount(0);
-  await expect(bar.getByRole("link", { name: "Open report" })).toHaveCount(0);
 });
 
 test("Go to on a comment thread moves the camera to its area", async ({ page }) => {

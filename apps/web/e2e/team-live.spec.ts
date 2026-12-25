@@ -2,12 +2,6 @@ import { expect, type Page, test } from "./a11y.ts";
 import { area, ok, realTags, signIn } from "./real.ts";
 import { chooseFromMenu } from "./task-menu.ts";
 
-interface Progress {
-  user_id: string;
-  slides_submitted: number;
-  slides_assigned: number;
-}
-
 interface TeamRow {
   user_id: string;
   status: string;

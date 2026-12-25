@@ -2,6 +2,7 @@ import { expect, test } from "./a11y.ts";
 
 test("the Archived projects filter says there are no archived projects", async ({ page }) => {
   await page.goto("/admin?section=projects");
+  await expect(page.getByRole("row").nth(1)).toBeVisible();
   await expect(page.getByTestId("projects-empty")).toHaveCount(0);
   await page.getByRole("radio", { name: "Archived" }).click();
   const empty = page.getByTestId("projects-empty");
@@ -30,6 +31,7 @@ test("the lab models table lists the models when there are some", async ({ page 
 
 test("a people search with no match says so and clears", async ({ page }) => {
   await page.goto("/admin?section=people");
+  await expect(page.getByRole("row").nth(1)).toBeVisible();
   await expect(page.getByTestId("people-empty")).toHaveCount(0);
   await page.getByRole("searchbox", { name: "Find by name or email" }).fill("zzzz-nobody");
   const empty = page.getByTestId("people-empty");
@@ -40,6 +42,7 @@ test("a people search with no match says so and clears", async ({ page }) => {
 
 test("the audit log says when no event matches the filters", async ({ page }) => {
   await page.goto("/admin?section=audit");
+  await expect(page.getByRole("row").nth(1)).toBeVisible();
   await expect(page.getByTestId("audit-empty")).toHaveCount(0);
   await page.getByRole("button", { name: /^Person: Everyone/ }).click();
   await page.getByRole("option", { name: "Daniel Hruška", exact: true }).click();

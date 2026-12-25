@@ -122,8 +122,8 @@ test("an invite address without a token says the link does not work", async ({ p
 
 test("a project address with an unknown tab opens the slides tab", async ({ page }) => {
   await page.goto("/projects/00000000-0000-4000-8003-000000000007?tab=review-tasks");
-  await expect(page.getByText("Something went wrong on our side")).toHaveCount(0);
   await expect(page.getByRole("tab", { name: /Slides/ })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("Something went wrong on our side")).toHaveCount(0);
 });
 
 test("an invite link that does not work says so and offers sign in", async ({ page }) => {

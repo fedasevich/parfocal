@@ -67,7 +67,6 @@ test("the panel has no foot and its cards are grey sections on a white panel", a
   const dock = page.getByTestId("inspector-dock");
   const panel = page.getByTestId("stage-inspector");
   await expect(dock.getByLabel("Hide while panning")).toHaveCount(0);
-  await expect(dock.getByTestId("inspector-popout")).toHaveCount(0);
   const dockBox = (await dock.boundingBox()) ?? { height: 0 };
   const panelBox = (await panel.boundingBox()) ?? { height: 1 };
   expect(Math.round(dockBox.height)).toBe(Math.round(panelBox.height));

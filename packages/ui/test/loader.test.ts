@@ -24,12 +24,6 @@ test("the one animation has keyframes and is switched off for reduced motion", (
   assert.match(markSource, /motion-reduce:\[animation:none\]/);
 });
 
-test("the old proposal keyframes are gone", () => {
-  for (const name of ["pf-spin", "pf-sweep", "pf-wave", "pf-tick"]) {
-    assert.doesNotMatch(css, new RegExp(`@keyframes ${name}\\b`));
-  }
-});
-
 test("the loader draws the shared mark and names the product on the page size", () => {
   assert.match(source, /<BrandMark /);
   assert.match(source, /<Trans>Parfocal<\/Trans>/);

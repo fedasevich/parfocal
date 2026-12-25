@@ -25,9 +25,9 @@ test("an admin sets how long deleted items are kept and it stays after a reload"
 
 test("the security section changes the lock time instead of a switch", async ({ page }) => {
   await page.goto("/admin?section=security");
-  await expect(page.getByRole("switch", { name: "Lock after inactivity" })).toHaveCount(0);
   const lock = page.getByRole("combobox", { name: "Lock after inactivity" });
   await expect(lock).toContainText("15 minutes");
+  await expect(page.getByRole("switch", { name: "Lock after inactivity" })).toHaveCount(0);
   await lock.click();
   await page.getByRole("option", { name: "1 hour" }).click();
   await expect(page.getByText("Screens lock after 1 hour without activity.")).toBeVisible();
@@ -73,10 +73,11 @@ test("the projects and workspace settings sections show no privacy choice and ke
   page,
 }) => {
   await page.goto("/admin?section=projects");
+  const classes = page.getByRole("combobox", { name: "Class list of new projects" });
+  await expect(classes).toBeVisible();
   await expect(page.getByRole("radiogroup", { name: "Who can create a project" })).toHaveCount(0);
   await expect(page.getByText("Who can create one")).toHaveCount(0);
   await expect(page.getByRole("radiogroup", { name: "Privacy of new projects" })).toHaveCount(0);
-  const classes = page.getByRole("combobox", { name: "Class list of new projects" });
   await classes.click();
   await page.getByRole("option", { name: "Sentinel node" }).click();
   await expect(page.getByText("New projects start with that class list.")).toBeVisible();

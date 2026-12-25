@@ -99,6 +99,23 @@ test("a fixed wait right before a check is found, and one inside a repeated chec
   );
 });
 
+test("a check that something is absent right after a page load is found", () => {
+  for (const check of ["toHaveCount(0)", "toBeHidden()", "not.toBeVisible()"]) {
+    for (const load of ["goto('/')", "reload()"]) {
+      assert.deepEqual(risksIn(inTest(`await page.${load}; await expect(b).${check};`)), {
+        absentTooSoon: 1,
+      });
+    }
+  }
+  assert.deepEqual(
+    risksIn(
+      inTest("await page.reload(); await expect(a).toBeVisible(); await expect(b).toHaveCount(0);"),
+    ),
+    {},
+  );
+  assert.deepEqual(risksIn(inTest("await page.reload(); await expect(b).toHaveCount(2);")), {});
+});
+
 test("answers held in a list are found, and one gate for all of them is not", () => {
   assert.deepEqual(
     risksIn(`const free = []; const hold = () => new Promise((resolve) => free.push(resolve));`),

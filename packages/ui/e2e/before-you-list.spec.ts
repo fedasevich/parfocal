@@ -25,9 +25,9 @@ test("each Go to link is described by the blocker it fixes", async ({ page }) =>
 
 test("one blocker shows no list and the disabled submit names the reason", async ({ page }) => {
   await page.goto(story(`${patterns}slide-done-one-blocker`));
-  await expect(page.locator('[data-slot="before-you-list"]')).toHaveCount(0);
   const submit = page.getByRole("button", { name: /^Submit and open slide 9/ });
   await expect(submit).toBeDisabled();
+  await expect(page.locator('[data-slot="before-you-list"]')).toHaveCount(0);
   await expect(submit).toHaveAccessibleDescription("T5 is still open.");
 });
 

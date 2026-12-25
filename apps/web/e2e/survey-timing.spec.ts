@@ -41,6 +41,7 @@ test("submitting a review task offers the survey when surveys are on", async ({ 
   test.slow();
   await turnSurveysOn(page);
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=done`);
+  await expect(page.getByTestId("guided-ready-submit")).toBeVisible();
   await expect(survey(page)).toBeHidden();
   await page.getByTestId("guided-ready-submit").click();
   await page.getByTestId("submit-dialog").getByTestId("dialog-submit").click();

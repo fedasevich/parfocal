@@ -186,6 +186,7 @@ test("the pinned slide strip is off until the setting turns it on", async ({ pag
   await page.goto("/settings/layout");
   await togglePinnedStrip(page);
   await page.goto(url);
+  await expect(page.getByTestId("full-viewer")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Slides of this folder" })).toHaveCount(0);
 });
 
