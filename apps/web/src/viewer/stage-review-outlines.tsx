@@ -19,7 +19,7 @@ import {
 import { DockCard } from "./inspector-slots.tsx";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { ringOfFix } from "./ring-of-fix.ts";
-import { useSlideMap } from "./slide-maps.ts";
+import { taskSide, useMapHost, useSlideMap } from "./slide-maps.ts";
 import { placedObjects } from "./stage-geometry.ts";
 import type { ReviewFate, ReviewFix } from "./stage-review-fixes.ts";
 import { sampleOf, useCellsBigEnough } from "./stage-slide-marks.tsx";
@@ -50,9 +50,10 @@ function useDrawing(
   choices: ReturnType<typeof drawChoicesOf>,
   current: string | null,
 ): ShownAlpha[] {
+  const host = useMapHost(engine, taskSide);
   const drawing = useMemo(
-    () => module.createObjectDrawing({ id, host: engine, kind }),
-    [module, engine, id, kind],
+    () => module.createObjectDrawing({ id, host, kind }),
+    [module, host, id, kind],
   );
   const [shown, setShown] = useState<ShownAlpha[]>([]);
   useEffect(() => () => drawing.clear(), [drawing]);

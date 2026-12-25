@@ -1,4 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
+import type { RoutePickerSource } from "./route-picker.ts";
 import {
   type OverlayHost,
   type SwipeLine,
@@ -13,9 +14,16 @@ export type SlideMap =
   | "confidence"
   | "ai-agreement"
   | "reviewer-agreement"
-  | "swipe";
+  | "swipe"
+  | "swipe-task";
 
-type SwipePair = { readonly left: string; readonly right: string; readonly line: SwipeLine };
+export const taskSide = "task";
+
+type SwipePair = {
+  readonly left: string;
+  readonly right: readonly string[];
+  readonly line: SwipeLine;
+};
 
 type State = { readonly map: SlideMap; readonly pair: SwipePair | null };
 
@@ -43,6 +51,8 @@ export function splitAfterKey(split: number, key: string, shift: boolean): numbe
   return null;
 }
 
+export const isSwipe = (map: SlideMap) => map === "swipe" || map === "swipe-task";
+
 const stateOf = (engine: ViewerEngine) => states.get(engine) ?? nothing;
 
 export function changeMap(engine: ViewerEngine, next: State): void {
@@ -61,14 +71,28 @@ export function useSlideMap(engine: ViewerEngine): State {
   return useSyncExternalStore(subscribe, () => stateOf(engine));
 }
 
+export function clippingRoutes(source: RoutePickerSource, engine: ViewerEngine): RoutePickerSource {
+  return {
+    wanted: () => (isSwipe(stateOf(engine).map) ? "viv" : source.wanted()),
+    subscribe: (notify) => {
+      const leaveSource = source.subscribe(notify);
+      const leaveMaps = subscribe(notify);
+      return () => {
+        leaveSource();
+        leaveMaps();
+      };
+    },
+  };
+}
+
 export function useMapHost(engine: ViewerEngine, setId: string): OverlayHost {
   const { map, pair } = useSlideMap(engine);
   const side: SwipeSide | null =
-    map !== "swipe" || pair === null
+    !isSwipe(map) || pair === null
       ? null
       : pair.left === setId
         ? "left"
-        : pair.right === setId
+        : pair.right.includes(setId)
           ? "right"
           : null;
   const line = pair?.line;

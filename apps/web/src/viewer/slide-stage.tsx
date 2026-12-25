@@ -18,6 +18,7 @@ import { ContextExtrasHost } from "../annotations/context-extras.tsx";
 import { CountLayer } from "../annotations/count-layer.tsx";
 import { markersOf } from "../annotations/count-markers.ts";
 import { CountPanel } from "../annotations/count-panel.tsx";
+import { withClassesUnseen } from "../annotations/document.ts";
 import { DragLayer } from "../annotations/drag-layer.tsx";
 import { FreehandLayer } from "../annotations/freehand-layer.tsx";
 import { drawsContextBar, useHintsOnce } from "../annotations/hints-once.ts";
@@ -64,7 +65,6 @@ import { useDeveloperMode } from "../shell/developer-mode.ts";
 import { readDeviceSettings } from "../shell/device-settings.ts";
 import { lazyPart } from "../shell/lazy-part.ts";
 import { useMagnificationLabel } from "../shell/magnification-label-setting.ts";
-import { useSavedOutlineMode } from "../shell/outline-mode-setting.ts";
 import { useSavedOutlineTier } from "../shell/outline-tier-setting.ts";
 import { useResolvedSettings } from "../shell/resolved-settings.ts";
 import { useToolsLayout } from "../shell/tools-layout.ts";
@@ -75,24 +75,25 @@ import { AnnotateTaskPanel } from "./annotate-task-panel.tsx";
 import { AreaKeys } from "./area-keys.tsx";
 import { CellHoverLayer } from "./cell-hover-layer.tsx";
 import { compareGridProps, type StageCompare } from "./compare-panes.tsx";
+import { useHiddenClassIds } from "./hidden-classes.ts";
 import { DockCard, type InspectorSection, type InspectorSlots } from "./inspector-slots.tsx";
 import { followLabPrefetch, labRouteOptions, labRouteSource } from "./lab-route.ts";
 import { loadViewerEngine } from "./load-engine.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { NoClassesCard } from "./no-classes-card.tsx";
-import { ObjectDrawLayer } from "./object-draw-layer.tsx";
 import { describeOpenFailure, type OpenFailure } from "./open-failure.ts";
 import { OpenFailureAlert } from "./open-failure-alert.tsx";
-import { OutlineLayer } from "./outline-layer.tsx";
 import { useProposalEnter } from "./proposal-enter.ts";
 import { type EngineRouteId, pickRoutes, type RoutePicker } from "./route-picker.ts";
 import { RunStreamLayer } from "./run-stream-layer.tsx";
+import { SampleOutlineLayers } from "./sample-outline-layers.tsx";
 import type { SlideAreaEntry } from "./slide-areas.ts";
 import { readSlideBrightness, subscribeToSlideBrightness } from "./slide-brightness.ts";
 import { useSlideCoverage } from "./slide-coverage.ts";
+import { clippingRoutes } from "./slide-maps.ts";
 import { StageBrightMagnification } from "./stage-bright-magnification.tsx";
 import type { CompareToggle } from "./stage-compare.tsx";
-import { OutlineModeCard, StageDisplay } from "./stage-display.tsx";
+import { StageDisplay } from "./stage-display.tsx";
 import { StageInspector, type StageInspectorLink, type StageSession } from "./stage-inspector.tsx";
 import { StageMeasurementCard } from "./stage-measurement-card.tsx";
 import { StageDockProvider, useStageMeasurementsValue } from "./stage-measurements.tsx";
@@ -349,7 +350,6 @@ function OpenedSlide({
     [placeSlot],
   );
   const chosenDevice = useMemo(() => readDeviceSettings().device, []);
-  const [outlineMode, setOutlineMode] = useSavedOutlineMode();
   const sharedTaskId = annotateTask?.taskId ?? null;
   const snapshot = annotateTask?.classes ?? null;
   const liveGuard = useRef<LiveGuard>(idleGuard);
@@ -407,6 +407,14 @@ function OpenedSlide({
   useEffect(() => {
     setActiveClass((current) => current ?? classes[0]?.id ?? null);
   }, [classes]);
+  const hiddenClassIds = useHiddenClassIds(
+    annotateTask === null ? null : (session?.engine ?? null),
+    classes,
+  );
+  const seenAnnotations = useMemo(
+    () => withClassesUnseen(annotations, hiddenClassIds, selectedIds),
+    [annotations, hiddenClassIds, selectedIds],
+  );
   const cellTyping = useCellTyping(saved, slideId, classes, activeClass, (shapes) =>
     setSelectedIds(shapes.map((shape) => shape.id)),
   );
@@ -595,7 +603,7 @@ function OpenedSlide({
           if (disposed) return;
           picker = pickRoutes({
             viewport,
-            source: labRouteSource,
+            source: clippingRoutes(labRouteSource, viewport.engine),
             onShown: (_shown, refused) => {
               if (refused !== null) console.warn(refused);
               followRoute();
@@ -790,7 +798,7 @@ function OpenedSlide({
                           engine={session.engine}
                           stage={hostNode}
                           active={tool === "ruler"}
-                          document={annotations}
+                          document={seenAnnotations}
                           latestDocument={saved.latest}
                           onApply={saved.apply}
                         />
@@ -799,7 +807,7 @@ function OpenedSlide({
                           engine={session.engine}
                           stage={hostNode}
                           active={tool === "polygon"}
-                          document={annotations}
+                          document={seenAnnotations}
                           onClose={closeShape}
                           draftControl={draftControl}
                           classColour={cellTyping.classColour}
@@ -814,7 +822,7 @@ function OpenedSlide({
                           engine={session.engine}
                           stage={hostNode}
                           active={tool === "brush"}
-                          document={annotations}
+                          document={seenAnnotations}
                           classKey={activeClass}
                           colour={colourOf(activeClass)}
                           onApply={saved.apply}
@@ -837,7 +845,7 @@ function OpenedSlide({
                           engine={session.engine}
                           stage={hostNode}
                           active={tool === "marker"}
-                          document={annotations}
+                          document={seenAnnotations}
                           colourOf={colourOf}
                           onDrop={dropAt}
                           onRemove={saved.removeMarker}
@@ -846,7 +854,7 @@ function OpenedSlide({
                           engine={session.engine}
                           stage={hostNode}
                           active={tool === "arrow"}
-                          document={annotations}
+                          document={seenAnnotations}
                           latestDocument={saved.latest}
                           onApply={saved.apply}
                         />
@@ -854,7 +862,7 @@ function OpenedSlide({
                           engine={session.engine}
                           stage={hostNode}
                           active={tool === "text"}
-                          document={annotations}
+                          document={seenAnnotations}
                           latestDocument={saved.latest}
                           onApply={saved.apply}
                           control={textControl}
@@ -863,7 +871,7 @@ function OpenedSlide({
                           engine={session.engine}
                           stage={hostNode}
                           active={tool === "select"}
-                          document={annotations}
+                          document={seenAnnotations}
                           onDocumentChange={readOnly ? keepDocument : setAnnotations}
                           {...(readOnly ? {} : { onCommit: saved.commit })}
                           onEditText={(id) =>
@@ -882,7 +890,7 @@ function OpenedSlide({
                           registry={pinRegistry}
                           areas={areas}
                           selected={selectedIds}
-                          document={annotations}
+                          document={seenAnnotations}
                           projectId={projectId}
                           taskId={taskId}
                           slideId={slideId}
@@ -895,7 +903,7 @@ function OpenedSlide({
                           stage={hostNode}
                           slideId={slideId}
                           active={tool === "smart"}
-                          document={annotations}
+                          document={seenAnnotations}
                           latestDocument={saved.latest}
                           activeClass={activeClass}
                           loader={sharedServices}
@@ -1064,23 +1072,12 @@ function OpenedSlide({
                       />
                     ) : null}
                     {session && outlines ? (
-                      <>
-                        <OutlineLayer
-                          engine={session.engine}
-                          module={session.module}
-                          mode={outlineMode}
-                          tissue={coverage?.tissue ?? null}
-                        />
-                        {taskId === undefined ? null : (
-                          <ObjectDrawLayer
-                            engine={session.engine}
-                            module={session.module}
-                            taskId={taskId}
-                            tissue={coverage?.tissue ?? null}
-                          />
-                        )}
-                        <OutlineModeCard mode={outlineMode} onMode={setOutlineMode} />
-                      </>
+                      <SampleOutlineLayers
+                        engine={session.engine}
+                        module={session.module}
+                        taskId={taskId}
+                        tissue={coverage?.tissue ?? null}
+                      />
                     ) : null}
                     {session ? (
                       <ViewerKeys

@@ -72,6 +72,7 @@ export function SetMaps({
       mapped={mapped}
       shown={sets}
       heatmapLock={heatmapLock}
+      reviewsSet={own !== undefined}
       hidden={[...hidden]}
     />
   );

@@ -5754,6 +5754,7 @@ msgstr ""
 
 #: ../../packages/ui/src/components/new-forms.tsx
 #: src/screens/admin/connect-model.tsx
+#: src/viewer/annotate-task-panel.tsx
 msgid "Classes"
 msgstr ""
 
@@ -18839,8 +18840,20 @@ msgstr ""
 msgid "Swipe line between the two sets"
 msgstr ""
 
+#: src/viewer/stage-maps.tsx
+msgid "Swipe, set under review and others"
+msgstr ""
+
+#: src/viewer/annotate-task-panel.tsx
+msgid "Switch a class off to take it off the slide. Nothing is deleted."
+msgstr ""
+
 #: src/app-tour/tour-steps.ts
 msgid "Switch from Guided to Review to scan the whole slide. Both ways save to the same review."
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "Switch on another result set first."
 msgstr ""
 
 #: src/viewer/stage-maps.tsx
@@ -20216,6 +20229,10 @@ msgstr ""
 
 #: src/screens/admin/connect-model.tsx
 msgid "The server's details could not be loaded."
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "The set under review"
 msgstr ""
 
 #: src/screens/project/settings-zones.tsx
@@ -23175,6 +23192,10 @@ msgstr ""
 
 #: src/shell/account-menu.tsx
 msgid "Your status could not load. Try again"
+msgstr ""
+
+#: src/viewer/stage-maps.tsx
+msgid "Your task and other sets"
 msgstr ""
 
 #: src/viewer/stage-maps.tsx

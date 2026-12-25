@@ -21,6 +21,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { Loader } from "@parfocal/ui/components/loader";
 import { ClassSwatch } from "@parfocal/ui/components/marks";
+import { ClassVisibility } from "@parfocal/ui/components/visualize";
 import { Zone } from "@parfocal/ui/components/zone";
 import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useListStop } from "@parfocal/ui/hooks/use-list-stop";
@@ -118,6 +119,7 @@ import { FreshSignInModal } from "../session/fresh-sign-in-modal.tsx";
 import { currentPath, needsFreshSignIn, takePendingSigning } from "../session/signature-sign-in.ts";
 import { AiObjectRow } from "./ai-object-row.tsx";
 import { GuidedCheck } from "./guided-check.tsx";
+import { useClassSwitches, useHiddenClassIds, useNamedClasses } from "./hidden-classes.ts";
 import { DockCard, useDocked } from "./inspector-slots.tsx";
 import { flyAtOpening } from "./kept-place.ts";
 import { useStageDisplay } from "./stage-display.tsx";
@@ -388,6 +390,19 @@ export function AnnotateTaskPanel({
   const drawn = layer.filter((item) => item.source === null && item.deleted_at === null);
   const selectedAi = shownAi.find((object) => object.object === selected);
   const cells = useMemo(() => cellsOf(shownAi, pending), [shownAi, pending]);
+  const hiddenClassIds = useHiddenClassIds(engine, classes);
+  const seenCells = useMemo(
+    () =>
+      hiddenClassIds.size === 0
+        ? cells
+        : cells.filter(
+            (cell) =>
+              cell.classId === null ||
+              !hiddenClassIds.has(cell.classId) ||
+              selection.includes(cell.object),
+          ),
+    [cells, hiddenClassIds, selection],
+  );
   const step = slideStepOf(status, me);
   const lookOnly = task.readOnly === true;
   const canCorrect = step === "signed-off" && task.owner && !lookOnly;
@@ -397,6 +412,19 @@ export function AnnotateTaskPanel({
     ...drawn,
     ...cells.filter((cell) => !cell.deleted).map((cell) => ({ class_id: cell.classId })),
   ]);
+  useNamedClasses(
+    engine,
+    "annotate",
+    classes.map((item) => item.name),
+  );
+  const classSwitches = useClassSwitches(
+    engine,
+    classCounts.map((item) => ({
+      name: item.name,
+      count: item.count,
+      color: colourOf(item.id),
+    })),
+  );
   const progress = taskProgressOf(statuses, me);
   const nothingToMark = loaded && drawn.length === 0 && ai.length === 0;
 
@@ -431,8 +459,8 @@ export function AnnotateTaskPanel({
   );
   useHotkeys(guideBindings, onGuideKey);
 
-  const live = useRef({ cells, selection, aiHistory, locked, lookOnly });
-  live.current = { cells, selection, aiHistory, locked, lookOnly };
+  const live = useRef({ cells, seenCells, selection, aiHistory, locked, lookOnly });
+  live.current = { cells, seenCells, selection, aiHistory, locked, lookOnly };
 
   const edit = useCallback(
     (after: readonly AiState[], label: string, line?: (count: number) => string) => {
@@ -595,7 +623,7 @@ export function AnnotateTaskPanel({
     });
   }, []);
 
-  const order = useMemo(() => readingOrder(cells), [cells]);
+  const order = useMemo(() => readingOrder(seenCells), [seenCells]);
   const stepCell = useCallback(
     (delta: 1 | -1) => {
       const now = live.current.selection;
@@ -662,7 +690,7 @@ export function AnnotateTaskPanel({
     bridge.current = {
       marquee: (area, additive) => {
         if (!aiShown) return;
-        pickCells(cellsInExtent(live.current.cells, area), additive ? "add" : "replace");
+        pickCells(cellsInExtent(live.current.seenCells, area), additive ? "add" : "replace");
       },
       undo: undoAiEdit,
       redo: redoAiEdit,
@@ -739,11 +767,21 @@ export function AnnotateTaskPanel({
   return (
     <>
       {finishSlot !== null && markChecked !== null ? createPortal(markChecked, finishSlot) : null}
+      {classSwitches.rows.length === 0 ? null : (
+        <DockCard section="display" order={2}>
+          <Zone
+            title={t`Classes`}
+            sub={t`Switch a class off to take it off the slide. Nothing is deleted.`}
+          >
+            <ClassVisibility {...classSwitches} />
+          </Zone>
+        </DockCard>
+      )}
       {view.shown ? (
         <AiLayer
           engine={engine}
           stage={stage}
-          cells={cells}
+          cells={seenCells}
           checkOf={checkOf}
           selection={selection}
           selecting={selecting && !guided && splitting === null}

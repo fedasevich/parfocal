@@ -19,6 +19,19 @@ The cell set has 1,224,058 cells, the size of the largest showcase set (slide te
 | After a 900 px wheel zoom | Cell density | 275 | 16.7 ms | 16.7 ms | 0 |
 | After a 900 px wheel zoom | Swipe between two sets | 275 | 16.7 ms | 16.7 ms | 0 |
 
+The next table is the same method in a review task (as a reviewer of RT-14, the second round on the CAMELYON model), with the outlines of the generated set of 1,224,058 cells switched on beside the task's own objects. The cells in view were 4,624 outlines. The agreement views colour the regions of the task, which are 6 here, so they measure the view over a large set and not a large number of coloured regions.
+
+| Zoom | View | Frames | Median | Worst | Long tasks |
+|---|---|---|---|---|---|
+| Start view | Objects only | 246 | 16.7 ms | 16.7 ms | 0 |
+| Start view | Agreement, AI and reviewed | 243 | 16.7 ms | 16.7 ms | 0 |
+| Start view | Agreement between reviewers | 243 | 16.7 ms | 16.7 ms | 0 |
+| Start view | Swipe, set under review and others | 244 | 16.7 ms | 16.7 ms | 0 |
+| After a 900 px wheel zoom | Objects only | 244 | 16.7 ms | 16.7 ms | 0 |
+| After a 900 px wheel zoom | Agreement, AI and reviewed | 244 | 16.7 ms | 16.7 ms | 0 |
+| After a 900 px wheel zoom | Agreement between reviewers | 244 | 16.7 ms | 16.7 ms | 0 |
+| After a 900 px wheel zoom | Swipe, set under review and others | 243 | 16.7 ms | 16.7 ms | 0 |
+
 A map was ready 5.8 to 8.1 s after the click. That includes generating the 1.2 million cells again and passing them into the page as text, which a real request does not do, so it is an upper bound and not a load time.
 
 ## What loads

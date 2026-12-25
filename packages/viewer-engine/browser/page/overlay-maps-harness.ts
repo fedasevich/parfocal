@@ -61,18 +61,20 @@ const grid: HeatmapGrid = {
 };
 
 function overlayOf(scene: MapScene) {
-  const common = { id: scene.map, grid, smooth: false };
+  const common = { id: scene.map, grid };
   const strength = scene.strength === undefined ? null : heatmapStrengthState(scene.strength);
   const base =
     scene.map === "heatmap"
       ? createHeatmapOverlay({
           ...common,
+          smooth: false,
           source: { model: "synthetic", version: null },
           colormap: scene.colormap ?? "viridis",
           threshold: scene.threshold ?? 0.08,
         })
       : createFieldMapOverlay(scene.map, {
           ...common,
+          opacity: 0.7,
           ...(scene.threshold === undefined ? {} : { threshold: scene.threshold }),
         });
   return strength === null ? base : withOverlayState(base, strength);

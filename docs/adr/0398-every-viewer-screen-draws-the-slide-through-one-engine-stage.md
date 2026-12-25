@@ -44,4 +44,5 @@ PILOT-130 (the live viewer draws the density, confidence and agreement maps and 
 - The agreement between reviewers shows only what the API returns, which is nothing until both have submitted and the reader may see the other one.
 - A task that locks confidence at hidden now keeps the scores out of the cell summary, the cell chunks and the regions for its reviewers until they submit. Before, only the screen hid them. The same lock closes the confidence map, and a heatmap locked at off closes both cell maps.
 - Dropped: the coloured view of two models. It ran on overlap of regions only, and the swipe line shows the same two sets for cells and regions. Dropped too: the threshold bar in the map legends, which never moved, and the dot for each cell in the small area map, which the old screen drew from invented places and which the live map never receives.
-- The swipe line works on the Viv route. The WebGPU routes draw both sets whole.
+- The swipe line clips only on the Viv route, so the viewer uses the Viv route while a swipe is on and goes back to the chosen route after it.
+- In a review task the swipe line also compares the set under review with the other sets that are switched on. It only clips outlines the task already draws and never names the set, so it reveals nothing a blinded task hides.
