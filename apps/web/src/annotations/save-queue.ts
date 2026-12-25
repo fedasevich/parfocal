@@ -19,6 +19,7 @@ export type Outcome<T> =
 export type Transport<Body> = {
   readonly create: (
     body: Body,
+    clientId: string,
   ) => Promise<Outcome<{ id: string; version: number; code?: string | null }>>;
   readonly update: (
     id: string,
@@ -48,7 +49,13 @@ export type Conflict<Body> = {
 export type Choice = "mine" | "theirs";
 
 type Operation<Body> =
-  | { readonly kind: "create"; readonly remote: Remote; body: Body }
+  | {
+      readonly kind: "create";
+      readonly remote: Remote;
+      readonly clientId: string;
+      body: Body;
+      sent: boolean;
+    }
   | { readonly kind: "update"; readonly remote: Remote; body: Body }
   | { readonly kind: "remove"; readonly remote: Remote };
 
@@ -66,6 +73,8 @@ export type QueueOptions = {
   readonly retryMs?: readonly number[];
   readonly timers?: Timers;
 };
+
+const createdVersion = 1;
 
 export const defaultRetryMs: readonly number[] = [1000, 2000, 4000, 8000];
 
@@ -136,10 +145,11 @@ export function createSaveQueue<Body>(
   const perform = async (operation: Operation<Body>): Promise<Performed> => {
     try {
       if (operation.kind === "create") {
-        const outcome = await transport.create(operation.body);
+        operation.sent = true;
+        const outcome = await transport.create(operation.body, operation.clientId);
         if (outcome.kind === "done") {
           operation.remote.id = outcome.value.id;
-          operation.remote.version = outcome.value.version;
+          operation.remote.version = createdVersion;
           operation.remote.code = outcome.value.code ?? null;
         }
         return outcome.kind === "conflict" ? outcome : { kind: outcome.kind };
@@ -220,7 +230,13 @@ export function createSaveQueue<Body>(
   };
 
   const enqueueCreate = (remote: Remote, body: Body) => {
-    pending.push({ kind: "create", remote, body });
+    pending.push({
+      kind: "create",
+      remote,
+      clientId: crypto.randomUUID(),
+      body,
+      sent: false,
+    });
     startSoon();
   };
 
@@ -231,10 +247,10 @@ export function createSaveQueue<Body>(
       return;
     }
     for (const operation of pending) {
-      if (operation.kind !== "remove" && operation.remote === remote) {
-        operation.body = body;
-        return;
-      }
+      if (operation.kind === "remove" || operation.remote !== remote) continue;
+      if (operation.kind === "create" && operation.sent) continue;
+      operation.body = body;
+      return;
     }
     pending.push({ kind: "update", remote, body });
     startSoon();
@@ -255,7 +271,7 @@ export function createSaveQueue<Body>(
       const operation = pending[index];
       if (operation?.remote !== remote) continue;
       if (operation.kind === "update") pending.splice(index, 1);
-      if (operation.kind === "create") {
+      if (operation.kind === "create" && !operation.sent) {
         pending.splice(index, 1);
         settleIfIdle();
         publish();

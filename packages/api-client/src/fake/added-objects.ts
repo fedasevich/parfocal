@@ -1,5 +1,6 @@
 import type { AddedDraft, Annotation, AnnotationEdit } from "../generated/api.ts";
 import { people } from "./scenario.ts";
+import { storedOnce } from "./sent-shapes.ts";
 import { fakeView } from "./view.ts";
 
 const addedKey = "parfocal.fake.review-added";
@@ -60,7 +61,8 @@ export const addObject = (taskId: string, slideId: string, draft: AddedDraft): A
   const kept = store[keyOf(taskId, slideId)] ?? [];
   const number = kept.filter((item) => item.kind === draft.kind).length + 1;
   const now = new Date().toISOString();
-  const added: Annotation = {
+  const place = `${keyOf(taskId, slideId)}/${viewerId()}`;
+  const { item, isNew } = storedOnce<Annotation>(place, draft.client_id, kept, () => ({
     id: crypto.randomUUID(),
     slide_id: slideId,
     kind: draft.kind,
@@ -75,9 +77,9 @@ export const addObject = (taskId: string, slideId: string, draft: AddedDraft): A
     created_at: now,
     updated_at: now,
     deleted_at: null,
-  };
-  writeAdded({ ...store, [keyOf(taskId, slideId)]: [...kept, added] });
-  return added;
+  }));
+  if (isNew) writeAdded({ ...store, [keyOf(taskId, slideId)]: [...kept, item] });
+  return item;
 };
 
 const located = (slideId: string, id: string) => {

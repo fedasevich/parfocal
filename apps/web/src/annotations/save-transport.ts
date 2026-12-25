@@ -29,6 +29,11 @@ const isStale = (error: unknown): error is ApiError =>
 
 const isGone = (error: unknown) => error instanceof ApiError && error.status === 404;
 
+const withClientId = (body: AnnotationDraft, clientId: string): AnnotationDraft => ({
+  ...body,
+  client_id: clientId,
+});
+
 export const editOf = (version: number, body: AnnotationDraft): AnnotationEdit => ({
   version,
   geometry: body.geometry,
@@ -48,9 +53,9 @@ export function annotationTransport(slideId: string): Transport<AnnotationDraft>
     }
   };
   return {
-    create: async (body) => {
+    create: async (body, clientId) => {
       try {
-        const response = await createAnnotation(slideId, body);
+        const response = await createAnnotation(slideId, withClientId(body, clientId));
         if (response.status !== 201) return failure(response.status);
         return {
           kind: "done",
@@ -97,11 +102,11 @@ export function reviewTaskTransport(
     return settled;
   };
   return {
-    create: (body) =>
+    create: (body, clientId) =>
       told(
         (async (): Promise<Outcome<{ id: string; version: number; code?: string | null }>> => {
           try {
-            const response = await addReviewObject(taskId, slideId, body);
+            const response = await addReviewObject(taskId, slideId, withClientId(body, clientId));
             if (response.status !== 201) return failure(response.status);
             return {
               kind: "done",
@@ -127,9 +132,14 @@ export function sharedLayerTransport(taskId: string, slideId: string): Transport
     return theirs === null ? { kind: "rejected" } : { kind: "conflict", theirs };
   };
   return {
-    create: async (body) => {
+    create: async (body, clientId) => {
       try {
-        const response = await createSharedObject(taskId, slideId, body, editReasonParams());
+        const response = await createSharedObject(
+          taskId,
+          slideId,
+          withClientId(body, clientId),
+          editReasonParams(),
+        );
         if (response.status !== 201) return failure(response.status);
         return {
           kind: "done",
