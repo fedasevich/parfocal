@@ -68,7 +68,7 @@ import {
   startSketch,
 } from "./outline-draft.ts";
 import { ringOfFix } from "./ring-of-fix.ts";
-import { studyMarks, useSampledPlaces } from "./sampled-places.ts";
+import { studyMarks, useSampledPlaces, zoneRestOf } from "./sampled-places.ts";
 import { StageAiReading } from "./stage-ai-reading.tsx";
 import { StageCellTypeBar } from "./stage-cell-type-bar.tsx";
 import { StageCellsGrid } from "./stage-cells-grid.tsx";
@@ -111,6 +111,7 @@ import { useHandedInLock } from "./stage-submitted.tsx";
 import { StageTypePicker } from "./stage-type-picker.tsx";
 import { StageUnderSlide } from "./stage-under-slide.tsx";
 import { ShowTypeBarButton, useTypeBarHidden } from "./type-bar-hidden.tsx";
+import { useAgreeRest, useRestKey } from "./use-agree-rest.ts";
 import { useDecisionUndo } from "./use-decision-undo.ts";
 import { type MissedDrawing, useMissedMode } from "./use-missed-mode.ts";
 import { onControl, useObjectClicks } from "./use-object-clicks.ts";
@@ -755,6 +756,14 @@ export function StageReviewObjects({
     settle: settleOutline,
     onUndone: showUndone,
   });
+  const agreeRest = useAgreeRest(session, saves, offerUndo);
+  const zoneRest = zoneRestOf(
+    session,
+    places,
+    !guided && focus === null && ready && answersOff === undefined && !readOnly,
+    agreeRest,
+  );
+  useRestKey(gridOpen ? undefined : zoneRest?.onRest);
   const tellDecided = (order: number | null, item: ReviewObject, word: string) => {
     const code = shownCode(item);
     offerUndo(order, t`${code}: ${word}`);
@@ -976,6 +985,8 @@ export function StageReviewObjects({
           }
           sample={sample}
           collapsed={collapsed}
+          current={current}
+          guided={guided}
           ids={settings.ids}
           added={session.added}
           onWholeSlide={guided ? null : wholeSlide}
@@ -1176,6 +1187,7 @@ export function StageReviewObjects({
           {!guided && ready ? (
             <StageObjectsPanel
               places={places.zones.length === 0 ? undefined : places}
+              zoneRest={zoneRest}
               answersOff={answersOff}
               readOnly={readOnly}
               session={session}

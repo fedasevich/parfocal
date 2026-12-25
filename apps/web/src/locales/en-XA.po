@@ -1964,11 +1964,11 @@ msgstr ""
 msgid "{count} cells are left untyped. Select one and press 1 to 4 to type it."
 msgstr ""
 
-#: src/viewer/stage-cells-grid.tsx
+#: src/viewer/use-agree-rest.ts
 msgid "{count} cells marked agree"
 msgstr ""
 
-#: src/viewer/stage-cells-grid.tsx
+#: src/viewer/use-agree-rest.ts
 msgid "{count} cells were not saved. Nothing changed, try again."
 msgstr ""
 
@@ -3861,6 +3861,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Agreement on"
+msgstr ""
+
+#: src/viewer/stage-objects-panel.tsx
+msgid "Agrees with the AI on the {count} open cells of this zone"
 msgstr ""
 
 #: src/screens/disagreements/queue-screen.tsx
@@ -7978,6 +7982,10 @@ msgstr ""
 
 #: src/screens/refusals.ts
 msgid "Every assigned expert has to check the slide first."
+msgstr ""
+
+#: src/viewer/stage-objects-panel.tsx
+msgid "Every cell of this zone has an answer"
 msgstr ""
 
 #: src/screens/project/folder-slides-editor.tsx
@@ -15543,6 +15551,10 @@ msgstr ""
 
 #: src/screens/admin/people.tsx
 msgid "Responsible for"
+msgstr ""
+
+#: src/viewer/stage-objects-panel.tsx
+msgid "Rest look right"
 msgstr ""
 
 #: src/screens/admin/deleted-projects.tsx
