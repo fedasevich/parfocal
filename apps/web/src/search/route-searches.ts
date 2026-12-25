@@ -104,7 +104,7 @@ export const slideSearch = lenientSearch({
   task: z.string().optional(),
   x: z.number().min(0).max(1).optional(),
   y: z.number().min(0).max(1).optional(),
-  z: z.number().min(0).max(20).optional(),
+  z: z.number().min(0).max(100_000).optional(),
   object: z.string().optional(),
   with: z.string().optional(),
   set: z.string().optional(),

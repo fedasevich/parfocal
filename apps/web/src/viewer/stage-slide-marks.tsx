@@ -6,11 +6,14 @@ import type { ReviewSession } from "../screens/review/review-data.ts";
 import { smallestJudgedPx } from "./calm-camera.ts";
 import { useHiddenObjects } from "./hidden-classes.ts";
 import { outlineArea } from "./stage-geometry.ts";
+import { chipTop, placeTags } from "./tag-spots.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
 import { WholeSlideButton } from "./whole-slide-button.tsx";
 
 export const sampleChipBelowPx = 7;
-const tagGapPx = 8;
+const chipHeightPx = 50;
+const nothingKept = { top: 0, bottom: 0 };
+const guidedKept = { top: 56, bottom: 64 };
 const wholeSlideMarginZoom = 0.5;
 
 type Box = { left: number; top: number; right: number; bottom: number };
@@ -93,9 +96,12 @@ const RegionTag = memo(function RegionTag({
 }: {
   id: string;
   label: string;
-  register: (id: string, node: HTMLElement | null) => void;
+  register: (id: string, node: HTMLElement | null, label: string) => void;
 }) {
-  const attach = useCallback((node: HTMLSpanElement | null) => register(id, node), [id, register]);
+  const attach = useCallback(
+    (node: HTMLSpanElement | null) => register(id, node, label),
+    [id, label, register],
+  );
   return (
     <span
       ref={attach}
@@ -115,7 +121,7 @@ const RegionTags = memo(function RegionTags({
 }: {
   regions: readonly { id: string; score: number | null }[];
   showScore: boolean;
-  register: (id: string, node: HTMLElement | null) => void;
+  register: (id: string, node: HTMLElement | null, label: string) => void;
 }) {
   return regions.map((region) => (
     <RegionTag
@@ -142,6 +148,8 @@ export function StageSlideMarks({
   showScore,
   sample,
   collapsed,
+  current,
+  guided,
   ids = true,
   session,
   onWholeSlide,
@@ -152,6 +160,8 @@ export function StageSlideMarks({
   showScore: boolean;
   sample: SampleCells | null;
   collapsed: boolean;
+  current: string | null;
+  guided: boolean;
   ids?: boolean;
   session?: Pick<ReviewSession, "added" | "myDisplay"> | undefined;
   onWholeSlide: (() => void) | null;
@@ -159,10 +169,12 @@ export function StageSlideMarks({
   const frame = useRef<HTMLDivElement>(null);
   const size = useRef<Size>({ width: 0, height: 0 });
   const tags = useRef(new Map<string, HTMLElement>());
+  const tagSizes = useRef(new Map<string, Size>());
   const chip = useRef<HTMLButtonElement>(null);
   const hidden = useHiddenObjects(engine);
   const own = shownSetsOf(session?.myDisplay?.settings)[reviewedSetKey] ?? true;
   const added: readonly AddedMark[] = own ? (session?.added ?? noneAdded) : noneAdded;
+  const kept = guided ? guidedKept : nothingKept;
   const regions = useMemo(
     (): { id: string; score: number | null; box: Box }[] => [
       ...objects.flatMap((item) =>
@@ -182,8 +194,13 @@ export function StageSlideMarks({
     [objects, hidden, added],
   );
   const register = useCallback((id: string, node: HTMLElement | null) => {
-    if (node === null) tags.current.delete(id);
-    else tags.current.set(id, node);
+    if (node === null) {
+      tags.current.delete(id);
+      tagSizes.current.delete(id);
+      return;
+    }
+    tags.current.set(id, node);
+    tagSizes.current.set(id, { width: node.offsetWidth, height: node.offsetHeight });
   }, []);
   const place = useCallback(() => {
     const camera = engine.getCamera();
@@ -191,11 +208,23 @@ export function StageSlideMarks({
     const { width, height } = size.current;
     const screen = (x: number, y: number) =>
       [(x - camera.x) * scale + width / 2, (y - camera.y) * scale + height / 2] as const;
-    for (const region of regions) {
+    const nodes = regions.flatMap((region) => {
       const node = tags.current.get(region.id);
-      if (node === undefined) continue;
-      const [x, y] = screen(region.box.right, region.box.top);
-      node.style.transform = `translate(${Math.round(x + tagGapPx)}px, ${Math.round(y)}px)`;
+      return node === undefined ? [] : [{ region, node }];
+    });
+    const wishes = nodes.map(({ region }) => {
+      const [left, top] = screen(region.box.left, region.box.top);
+      const [right, bottom] = screen(region.box.right, region.box.bottom);
+      const tagSize = tagSizes.current.get(region.id) ?? { width: 0, height: 0 };
+      return { id: region.id, region: { left, top, right, bottom }, ...tagSize };
+    });
+    const first = wishes.filter((wish) => wish.id === current);
+    const rest = wishes.filter((wish) => wish.id !== current);
+    const placed = placeTags([...first, ...rest], { width, height });
+    for (const { region, node } of nodes) {
+      const spot = placed.get(region.id);
+      node.style.visibility = spot === undefined ? "hidden" : "visible";
+      if (spot !== undefined) node.style.transform = `translate(${spot.left}px, ${spot.top}px)`;
     }
     if (chip.current !== null && sample !== null) {
       const [x, y] = screen(
@@ -203,9 +232,10 @@ export function StageSlideMarks({
         (sample.box.top + sample.box.bottom) / 2,
       );
       const left = Math.max(0, Math.round(x - 24));
-      chip.current.style.transform = `translate(${left}px, ${Math.round(y)}px) translateY(-50%)`;
+      const top = chipTop(y - chipHeightPx / 2, chipHeightPx, size.current, kept);
+      chip.current.style.transform = `translate(${left}px, ${Math.round(top)}px)`;
     }
-  }, [engine, regions, sample]);
+  }, [engine, regions, sample, current, kept]);
   const wholeShown = useWholeSlideShown(engine, size);
   useEffect(() => {
     const node = frame.current;

@@ -33,7 +33,7 @@ export function placeOf(
   return {
     x: share(camera.x, slide.width),
     y: share(camera.y, slide.height),
-    z: Number(Math.min(2 ** 20, Math.max(1, 2 ** (camera.zoom - fitZoom))).toFixed(4)),
+    z: Number((2 ** (camera.zoom - fitZoom)).toFixed(4)),
   };
 }
 

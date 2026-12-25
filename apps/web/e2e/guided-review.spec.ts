@@ -126,3 +126,13 @@ test("every answer button is in view at 1280 by 720 with About this task open", 
   await expect(about).toBeInViewport({ ratio: 1 });
   await allInView();
 });
+
+test("the notice of an answer goes after 4 seconds and the answer stays", async ({ page }) => {
+  await openGuided(page);
+  await answers(page).getByRole("button").first().click();
+  await expect(toast(page)).toContainText("T5");
+  const shown = Date.now();
+  await expect(toast(page)).toHaveCount(0, { timeout: 8_000 });
+  expect(Date.now() - shown).toBeGreaterThan(3_000);
+  await expect(dot(page, "T5").locator('[data-icon-name="check"]')).toHaveCount(1);
+});

@@ -1960,11 +1960,11 @@ msgstr "{count, plural, one {Signed out of the # other device} other {Signed out
 msgid "{count} cells are left untyped. Select one and press 1 to 4 to type it."
 msgstr "{count} cells are left untyped. Select one and press 1 to 4 to type it."
 
-#: src/viewer/stage-cells-grid.tsx
+#: src/viewer/use-agree-rest.ts
 msgid "{count} cells marked agree"
 msgstr "{count} cells marked agree"
 
-#: src/viewer/stage-cells-grid.tsx
+#: src/viewer/use-agree-rest.ts
 msgid "{count} cells were not saved. Nothing changed, try again."
 msgstr "{count} cells were not saved. Nothing changed, try again."
 
@@ -3874,6 +3874,10 @@ msgstr "Agreement needs two reviewers who answered the same objects."
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Agreement on"
 msgstr "Agreement on"
+
+#: src/viewer/stage-objects-panel.tsx
+msgid "Agrees with the AI on the {count} open cells of this zone"
+msgstr "Agrees with the AI on the {count} open cells of this zone"
 
 #: src/screens/disagreements/queue-screen.tsx
 msgid "AI"
@@ -7994,6 +7998,10 @@ msgstr "Every arrival goes through the same checks as an upload."
 #: src/screens/refusals.ts
 msgid "Every assigned expert has to check the slide first."
 msgstr "Every assigned expert has to check the slide first."
+
+#: src/viewer/stage-objects-panel.tsx
+msgid "Every cell of this zone has an answer"
+msgstr "Every cell of this zone has an answer"
 
 #: src/screens/project/folder-slides-editor.tsx
 #: src/screens/project/slide-edit-dialog.tsx
@@ -15570,6 +15578,10 @@ msgstr "Resolved. Reopen it to keep talking."
 #: src/screens/admin/people.tsx
 msgid "Responsible for"
 msgstr "Responsible for"
+
+#: src/viewer/stage-objects-panel.tsx
+msgid "Rest look right"
+msgstr "Rest look right"
 
 #: src/screens/admin/deleted-projects.tsx
 #: src/screens/admin/templates.tsx

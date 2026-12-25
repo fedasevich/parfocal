@@ -20,6 +20,7 @@ import {
 } from "../screens/review/decision-style.ts";
 import {
   disagreeOptions,
+  notACellDraft,
   reasonDraft,
   toggleReasonLabel,
 } from "../screens/review/disagree-reasons.ts";
@@ -112,6 +113,7 @@ import { useHandedInLock } from "./stage-submitted.tsx";
 import { StageTypePicker } from "./stage-type-picker.tsx";
 import { StageUnderSlide } from "./stage-under-slide.tsx";
 import { ShowTypeBarButton, useTypeBarHidden } from "./type-bar-hidden.tsx";
+import { useZoneRest } from "./use-agree-rest.ts";
 import { useDecisionUndo } from "./use-decision-undo.ts";
 import { type MissedDrawing, useMissedMode } from "./use-missed-mode.ts";
 import { onControl, useObjectClicks } from "./use-object-clicks.ts";
@@ -756,6 +758,8 @@ export function StageReviewObjects({
     settle: settleOutline,
     onUndone: showUndone,
   });
+  const zoneAnswers = !guided && focus === null && ready && answersOff === undefined && !readOnly;
+  const zoneRest = useZoneRest(session, saves, offerUndo, places, zoneAnswers, !gridOpen);
   const tellDecided = (order: number | null, item: ReviewObject, word: string) => {
     const code = shownCode(item);
     offerUndo(order, t`${code}: ${word}`);
@@ -763,22 +767,15 @@ export function StageReviewObjects({
   const markNotNucleus = (object: string) => {
     const item = objects.find((candidate) => candidate.object === object);
     if (item === undefined || answersOff !== undefined || session.decisions.has(object)) return;
-    const options = disagreeOptions(item.kind, item.class_name, session.classes);
-    const notCell = options.filter((option) => option.code === "not_a_cell");
-    const chosen = reasonDraft(
-      notCell.map((option) => option.label),
-      options,
-    );
     const raw = rawFor(session.style, "disagree", item);
-    const order = saves.save(object, raw, "disagree", chosen);
+    const order = saves.save(object, raw, "disagree", notACellDraft(item, session.classes));
     hold(object, "disagree");
     tellDecided(order, item, t`not a nucleus, counts as disagree`);
   };
-  const everyObjectDecided = order.length > 0 && order.every((id) => decided.has(id));
   const stepNext = () => {
     if (done) return backToObjects();
     const target = order[index + 1] ?? nextOpenObject(order, decided, current);
-    if (target === null && everyObjectDecided && answersOff === undefined) {
+    if (target === null && allDecided && answersOff === undefined) {
       closeFix();
       setDone(true);
       return;
@@ -976,6 +973,8 @@ export function StageReviewObjects({
           }
           sample={sample}
           collapsed={collapsed}
+          current={current}
+          guided={guided}
           ids={settings.ids}
           session={session}
           onWholeSlide={guided ? null : wholeSlide}
@@ -1176,6 +1175,7 @@ export function StageReviewObjects({
           {!guided && ready ? (
             <StageObjectsPanel
               places={places.zones.length === 0 ? undefined : places}
+              zoneRest={zoneRest}
               answersOff={answersOff}
               readOnly={readOnly}
               session={session}

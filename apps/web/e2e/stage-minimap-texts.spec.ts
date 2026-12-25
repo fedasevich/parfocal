@@ -59,6 +59,7 @@ test("the viewer minimap reads the head and the foot of a task", async ({ page }
   await chooseAlways(page);
   await page.goto(viewer);
   await ready(page);
+  await wheel(page, "out", 40);
   await expect(minimap(page)).toBeVisible();
   await expect(minimap(page)).toContainText("Whole slide");
   await expect(minimap(page)).toContainText(/\d+% seen/);

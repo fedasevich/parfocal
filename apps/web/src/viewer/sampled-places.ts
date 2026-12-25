@@ -1,12 +1,16 @@
 import type { ReviewObject, ReviewTaskDetail } from "@parfocal/api-client";
 import type { FindingsZone } from "@parfocal/ui/lib/findings-layout";
 import { useMemo, useState } from "react";
+import { showsClaim } from "../screens/review/decision-style.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { retypedTo } from "../screens/review/type-bar.ts";
 import { type CellZone, placesOfSample } from "../screens/viewer/zone-cells.ts";
 import { outlineCentre } from "./stage-geometry.ts";
 
-export type SampledPlace = FindingsZone & { firstOpen: string | undefined };
+export type SampledPlace = FindingsZone & {
+  firstOpen: string | undefined;
+  rest: readonly ReviewObject[];
+};
 
 export type SampledPlaces = {
   zones: SampledPlace[];
@@ -14,6 +18,20 @@ export type SampledPlaces = {
   onOpen: (id: string) => void;
   reachedLeastSure: boolean;
 };
+
+export type ZoneRest = { readonly count: number; readonly onRest: (() => void) | undefined };
+
+export function zoneRestOf(
+  session: Pick<ReviewSession, "style">,
+  places: Pick<SampledPlaces, "zones" | "open">,
+  answersOn: boolean,
+  agree: (cells: readonly ReviewObject[]) => void,
+): ZoneRest | undefined {
+  const zone = places.zones.find((item) => item.id === places.open);
+  if (zone === undefined || !answersOn || !showsClaim(session.style)) return undefined;
+  const { rest } = zone;
+  return { count: rest.length, onRest: rest.length === 0 ? undefined : () => agree(rest) };
+}
 
 export const samplesCells = (task: ReviewTaskDetail | undefined): boolean =>
   task !== undefined && [task.scope, ...task.scopes].some((scope) => scope.kind === "random-cells");
@@ -54,6 +72,7 @@ export function useSampledPlaces(session: ReviewSession, current: string | null)
       unsure: zone.cells.length,
       open: zone.cells.filter((cell) => !decided(cell.object)).length,
       certainty: zone.certainty,
+      rest: zone.cells.filter((cell) => !decided(cell.object)),
       firstOpen: (zone.cells.find((cell) => !decided(cell.object)) ?? zone.cells[0])?.object,
     })),
     open,

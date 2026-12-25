@@ -54,7 +54,7 @@ async function expectCamera(page: Page, wanted: number[]) {
 }
 
 test("a reload and Continue return to the place the person moved to", async ({ page }) => {
-  await openLiveObjects(page, "&x=0.3&y=0.4&z=4");
+  await openLiveObjects(page, "&x=0.3&y=0.4&z=64");
   const opened = await restingCamera(page);
   const entries = await page.evaluate(() => history.length);
   await dragStage(page, { x: -180, y: -90 });
@@ -106,3 +106,27 @@ for (const mode of ["review", "guided"] as const) {
     expect(page.url()).toContain(liveTask);
   });
 }
+
+test("Q and E return to the view a slide was left at, and a shared place still wins", async ({
+  page,
+}) => {
+  await openLiveObjects(page, "&x=0.3&y=0.4&z=4");
+  await restingCamera(page);
+  await dragStage(page, { x: -180, y: -90 });
+  await expect.poll(() => placeIn(page)).not.toBe("0.3");
+  const left = await restingCamera(page);
+  const step = async (key: string, away: boolean) => {
+    await page.keyboard.press(key);
+    await expect
+      .poll(() => new URL(page.url()).pathname.endsWith(`/slides/${liveSlide}`))
+      .toBe(!away);
+    await expect(stage(page)).toHaveAttribute("data-state", "ready", { timeout: 25_000 });
+  };
+  await step("e", true);
+  await step("q", false);
+  await expectCamera(page, left);
+
+  await openLiveObjects(page, "&x=0.6&y=0.6&z=4");
+  const shared = await restingCamera(page);
+  expect(Math.abs((shared[0] ?? 0) - (left[0] ?? 0))).toBeGreaterThan(20);
+});

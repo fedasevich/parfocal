@@ -1,4 +1,5 @@
 import { type RefObject, useEffect, useRef } from "react";
+import { isRecordedWindow } from "../study/recorded-window.ts";
 import {
   addressAt,
   holdOpeningPlace,
@@ -16,34 +17,73 @@ export const placeRestMs = 400;
 
 const personInputs = ["pointerdown", "wheel", "keydown"] as const;
 
+type Remembered = () => {
+  readonly x?: number | undefined;
+  readonly y?: number | undefined;
+  readonly z?: number | undefined;
+};
+
+function rememberedStart(remembered: Remembered): StageStart | undefined {
+  const { x, y, z } = remembered();
+  return x === undefined || y === undefined || z === undefined ? undefined : { x, y, scale: z };
+}
+
+function whenSlideOpens(engine: ViewerEngine, act: () => void): () => void {
+  let done = false;
+  const attempt = () => {
+    if (done || engine.getSlide() === null) return;
+    done = true;
+    act();
+  };
+  attempt();
+  return engine.subscribeCamera(attempt);
+}
+
+function openAt(engine: ViewerEngine, start: StageStart) {
+  const slide = engine.getSlide();
+  if (slide === null) return;
+  engine.fitToSlide();
+  engine.setCamera(startCamera(start, slide, engine.getCamera().zoom));
+}
+
 export function StageStartCamera({
   engine,
   slideId,
   start,
   object,
+  touched,
+  remembered,
 }: {
   engine: ViewerEngine;
   slideId: string;
   start: StageStart | undefined;
   object: string | undefined;
+  touched: RefObject<string | null>;
+  remembered: Remembered | undefined;
 }) {
-  const applied = useRef(false);
-  const wanted = useRef({ start, object });
-  wanted.current = { start, object };
+  const opened = useRef(false);
+  const wanted = useRef({ start, object, remembered });
+  wanted.current = { start, object, remembered };
   useEffect(() => {
     const opening = placeInAddress(window.location, slideId) ?? wanted.current.start;
-    if (applied.current || opening === undefined) return;
+    if (opened.current || opening === undefined) return;
     holdOpeningPlace(engine, wanted.current.object);
-    const apply = () => {
-      const slide = engine.getSlide();
-      if (applied.current || slide === null) return;
-      applied.current = true;
-      engine.fitToSlide();
-      engine.setCamera(startCamera(opening, slide, engine.getCamera().zoom));
-    };
-    apply();
-    return engine.subscribeCamera(apply);
+    return whenSlideOpens(engine, () => {
+      opened.current = true;
+      openAt(engine, opening);
+    });
   }, [engine, slideId]);
+  const recalls = remembered !== undefined && !isRecordedWindow();
+  useEffect(() => {
+    if (!recalls) return;
+    return whenSlideOpens(engine, () => {
+      const { object: asked, remembered: recall } = wanted.current;
+      if (opened.current || asked !== undefined || recall === undefined) return;
+      opened.current = true;
+      const kept = rememberedStart(recall);
+      if (kept !== undefined && touched.current !== slideId) openAt(engine, kept);
+    });
+  }, [engine, slideId, recalls, touched]);
   return null;
 }
 

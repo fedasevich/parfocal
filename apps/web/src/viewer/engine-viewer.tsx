@@ -25,11 +25,12 @@ import { AboutTask } from "../screens/review/about-task.tsx";
 import { useInspectorLayout } from "../screens/review/inspector-layout.ts";
 import { NextSlideCard } from "../screens/review/next-slide-card.tsx";
 import { useReviewSession } from "../screens/review/review-data.ts";
-import { rememberSlideCamera } from "../screens/review/slide-switch.ts";
+import { recallSlideCamera, rememberSlideCamera } from "../screens/review/slide-switch.ts";
 import type { ViewerTab } from "../screens/viewer/viewer-tabs.ts";
 import { usePeekKey } from "../screens/viewer-tools/slide-peek.tsx";
 import { ConnectionBanner } from "../shell/connection-banner.tsx";
 import { usePageTitleDetail } from "../shell/page-title.ts";
+import { isRecordedWindow } from "../study/recorded-window.ts";
 import { useChromeSampling, useTaskRun } from "../telemetry/use-task-timing.ts";
 import { ReviewCommentObjects, SlideReferences } from "./comment-reach.tsx";
 import { CompareHost, useStageCompare } from "./compare-host.tsx";
@@ -430,15 +431,26 @@ function GuardedViewer({
   );
   const extras = (session: StageSession) => (
     <>
-      <StageStartCamera engine={session.engine} slideId={slideId} start={start} object={object} />
-      {panelOnly ? null : (
+      <StageStartCamera
+        engine={session.engine}
+        slideId={slideId}
+        start={start}
+        object={object}
+        touched={touched}
+        remembered={
+          me === undefined || guided || cells || stageLayoutOf(layout) === "compare"
+            ? undefined
+            : () => recallSlideCamera(me, slideId)
+        }
+      />
+      {panelOnly || isRecordedWindow() ? null : (
         <KeepPlace
           touched={touched}
           engine={session.engine}
           slideId={slideId}
           object={reviewTask === null ? undefined : currentObject}
           onPlace={(place) => {
-            rememberPlace(place);
+            rememberPlace(slideId, place);
             rememberSlideCamera(me, slideId, place);
           }}
         />

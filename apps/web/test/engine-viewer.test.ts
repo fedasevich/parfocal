@@ -12,8 +12,9 @@ test("a deep link camera lands on the same spot of the real slide", () => {
   assert.deepEqual(camera, { x: 1000, y: 1500, zoom: -1 });
 });
 
-test("a scale below one keeps the fitted zoom", () => {
-  assert.equal(startCamera({ x: 0, y: 0, scale: 0.5 }, { width: 10, height: 10 }, -2).zoom, -2);
+test("a scale below one lies outside the fitted zoom and zero keeps it", () => {
+  assert.equal(startCamera({ x: 0, y: 0, scale: 0.5 }, { width: 10, height: 10 }, -2).zoom, -3);
+  assert.equal(startCamera({ x: 0, y: 0, scale: 0 }, { width: 10, height: 10 }, -2).zoom, -2);
 });
 
 test("an object's area is a square twice its outline, centred on it", () => {

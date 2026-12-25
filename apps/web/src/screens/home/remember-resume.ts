@@ -34,7 +34,9 @@ function send(change: ResumeChange, onSaved: () => void) {
 
 type ResumePlace = NonNullable<ResumeChange["camera"]>;
 
-export function useRememberResume(change: ResumeChange | null): (place: ResumePlace) => void {
+export function useRememberResume(
+  change: ResumeChange | null,
+): (slideId: string, place: ResumePlace) => void {
   const queryClient = useQueryClient();
   const latest = useRef<ResumeChange | null>(null);
   const moved = useRef<{ readonly slideId: string; readonly place: ResumePlace } | null>(null);
@@ -83,10 +85,9 @@ export function useRememberResume(change: ResumeChange | null): (place: ResumePl
     };
   }, [write]);
   return useCallback(
-    (place: ResumePlace) => {
-      const now = latest.current;
-      if (now === null) return;
-      moved.current = { slideId: now.slide_id, place };
+    (slideId: string, place: ResumePlace) => {
+      if (latest.current?.slide_id !== slideId) return;
+      moved.current = { slideId, place };
       schedule(placeWriteDelayMs);
     },
     [schedule],

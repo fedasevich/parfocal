@@ -1,4 +1,3 @@
-import { useLingui } from "@lingui/react/macro";
 import type { ReviewObject } from "@parfocal/api-client";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { actionOf } from "../keys/actions.ts";
@@ -12,16 +11,12 @@ import { inLayer } from "../screens/review/answer-keys.ts";
 import { type Direction, stripStep } from "../screens/review/cell-jump.ts";
 import { CellsGrid, stripColumns } from "../screens/review/cells-grid.tsx";
 import { currentType, type TypeFix } from "../screens/review/current-type.ts";
-import { rawFor } from "../screens/review/decision-mapping.ts";
 import { answersOf, showsClaim } from "../screens/review/decision-style.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { baseAnswers } from "../screens/review/review-state.ts";
-import type { useDecisionSaves } from "../screens/review/use-decision-saves.ts";
-import { showUndoToast } from "../shell/undo-toasts.tsx";
 import { cellsInTissueOrder } from "./stage-geometry.ts";
+import { type BatchSaves, useAgreeRest } from "./use-agree-rest.ts";
 import { holdCellArrows } from "./viewer-keys.ts";
-
-type Saves = Pick<ReturnType<typeof useDecisionSaves>, "saveAll" | "history">;
 
 const stripActions = ["dnear", "drest"];
 const directions = new Set<string>(["left", "right", "up", "down"]);
@@ -43,7 +38,7 @@ export function StageCellsGrid({
 }: {
   engine: object;
   session: ReviewSession;
-  saves: Saves;
+  saves: BatchSaves;
   slideId: string;
   current: string | null;
   lastCell: string | null;
@@ -55,7 +50,6 @@ export function StageCellsGrid({
   onStep: (object: string) => void;
   onClose: () => void;
 }) {
-  const { t } = useLingui();
   const escRegistry = useEscRegistry();
   const escInside = useEscInside();
   const [folded, setFolded] = useState(false);
@@ -71,21 +65,11 @@ export function StageCellsGrid({
   );
   const answer = (object: string) => answers.get(object);
   const currentCell = cells.find((cell) => cell.object === current);
+  const agreeWith = useAgreeRest(session, saves, onMarked);
   const agreeRest = () => {
     if (readOnly) return;
     setConfirming(false);
-    const items = cells
-      .filter((cell) => !answer(cell.object))
-      .map((cell) => ({ objectId: cell.object, raw: rawFor(session.style, "agree", cell) }));
-    if (items.length === 0) return;
-    const count = items.length;
-    saves.saveAll(items, "agree").then(
-      (order) => {
-        if (order === saves.history.last()) onMarked(order, t`${count} cells marked agree`);
-      },
-      () =>
-        showUndoToast({ message: t`${count} cells were not saved. Nothing changed, try again.` }),
-    );
+    agreeWith(cells.filter((cell) => !answer(cell.object)));
   };
   const order = cells.map((cell) => cell.object);
   const picked = current !== null && order.includes(current) ? current : undefined;

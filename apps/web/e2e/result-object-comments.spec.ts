@@ -1,8 +1,9 @@
 import { expect, type Page, test } from "./a11y.ts";
 import { cameraAtRest } from "./camera-rest.ts";
-import { comparePane, openCompare } from "./compare-open.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
+const a1 = "00000000-0000-4000-8005-000000000001";
+const tumor044 = "00000000-0000-4000-8005-000000000005";
 const rt14 = "00000000-0000-4000-8007-000000000014";
 const cellsSlide = "00000000-0000-4000-8005-000000000008";
 
@@ -152,12 +153,17 @@ test("the comment tool on a cell anchors to the cell, and a region lists and reo
 
 test("the compare view keeps the comments of the live pane on that pane", async ({ page }) => {
   test.setTimeout(90_000);
-  await openCompare(page);
+  await page.goto(
+    `/projects/${p07}/slides/${a1}?task=${rt14}&mode=review&layout=compare&with=${tumor044}`,
+  );
+  await expect(stage(page)).toHaveAttribute("data-state", "ready", { timeout: 60_000 });
+  const right = page.locator('[data-pane="right"]');
+  await expect(right).toBeVisible();
   await page.keyboard.press("c");
   await expect(marks(page).first()).toBeVisible();
+  await expect(page.locator('[data-pane="left"]').getByTestId("pin-layer")).toHaveCount(1);
   await expect(page.getByTestId("pin-layer")).toHaveCount(1);
-  for (const side of ["right", "bottom-left", "bottom-right"]) {
-    await expect(comparePane(page, side).locator('[data-slot="comment-pin"]')).toHaveCount(0);
-    await expect(comparePane(page, side).locator('[data-slot="comment-anchor"]')).toHaveCount(0);
-  }
+  await expect(
+    right.locator('[data-slot="comment-pin"], [data-slot="comment-anchor"]'),
+  ).toHaveCount(0);
 });

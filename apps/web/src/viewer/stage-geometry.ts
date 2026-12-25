@@ -15,7 +15,7 @@ export function startCamera(
   return {
     x: start.x * slide.width,
     y: start.y * slide.height,
-    zoom: fitZoom + Math.log2(Math.max(start.scale, 1)),
+    zoom: fitZoom + (start.scale > 0 ? Math.log2(start.scale) : 0),
   };
 }
 
