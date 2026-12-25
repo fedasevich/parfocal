@@ -324,9 +324,8 @@ export function SettingsTab({
                 nativeButton={false}
                 render={
                   <Link
-                    to="/projects/$projectId/upload"
-                    params={{ projectId: project.id }}
-                    search={{ scene: "api" }}
+                    to="/admin"
+                    search={{ section: "api" }}
                   />
                 }
               >
@@ -388,7 +387,7 @@ export function SettingsTab({
           sub={t`Asked once per slide, after the objects.`}
           end={
             admin ? (
-              <Link to="/admin" className="text-body-sm font-medium text-accent hover:underline">
+              <Link to="/admin" search={{ section: "templates" }} className="text-body-sm font-medium text-accent hover:underline">
                 <Trans>Edit the form</Trans>
               </Link>
             ) : null
@@ -411,7 +410,7 @@ export function SettingsTab({
           title={t`Members`}
           end={
             admin ? (
-              <Link to="/admin" className="text-body-sm font-medium text-accent hover:underline">
+              <Link to="/admin" search={{ section: "people", modal: "invite" }} className="text-body-sm font-medium text-accent hover:underline">
                 <Trans>Invite people</Trans>
               </Link>
             ) : null

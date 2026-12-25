@@ -1131,7 +1131,6 @@ function ResultSetDetail({ project, slide }: { project: Project; slide: ProjectS
                 <Link
                   to="/projects/$projectId/upload"
                   params={{ projectId: project.id }}
-                  search={{ scene: "viewer" }}
                 />
               }
             >
