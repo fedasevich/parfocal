@@ -3,7 +3,7 @@ import { expect, test } from "./a11y.ts";
 test("the top bar carries each control and the sidebar lists the places to go", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?as=DH");
   const top = page.locator('[data-slot="top-bar"]');
   await expect(top.getByRole("link", { name: /Parfocal/ }).first()).toBeVisible({
     timeout: 20_000,
@@ -45,7 +45,7 @@ test("search opens the palette, New project and Upload navigate", async ({ page 
 test("every top bar control and the sidebar links take focus from the keyboard", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?as=DH");
   const top = page.locator('[data-slot="top-bar"]');
   await expect(top.getByRole("button", { name: "Account menu" })).toBeVisible({ timeout: 20_000 });
   const targets = [

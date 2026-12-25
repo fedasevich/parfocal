@@ -60,9 +60,13 @@ export function ownsOpenProject(project: OpenProject | undefined): boolean {
   return project?.my_role === "owner" && project.archived_at === null;
 }
 
-export function mayChangeProject(me: Me | undefined, project: OpenProject | undefined): boolean {
+export function mayChangeProjects(me: Me | undefined): boolean {
   const role = workspaceRoleOf(me);
-  return ownsOpenProject(project) && role !== undefined && holdsEditProjectsRight(role);
+  return role !== undefined && holdsEditProjectsRight(role);
+}
+
+export function mayChangeProject(me: Me | undefined, project: OpenProject | undefined): boolean {
+  return ownsOpenProject(project) && mayChangeProjects(me);
 }
 
 export function mayRunModels(me: Me | undefined, project: OpenProject | undefined): boolean {

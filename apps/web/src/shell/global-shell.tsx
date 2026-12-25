@@ -18,6 +18,7 @@ import { openAdjudications } from "../screens/my-work/to-review-rows.ts";
 import { projectColour } from "../screens/palette.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { useChangeableProjects } from "../screens/use-changeable-projects.ts";
+import { mayChangeProjects } from "../viewer/viewer-access.ts";
 import { AccountMenu } from "./account-menu.tsx";
 import { Bell } from "./bell.tsx";
 import { ConnectionBanner } from "./connection-banner.tsx";
@@ -192,7 +193,7 @@ export function GlobalShell({ children }: { children: ReactNode }) {
                     : destinations.upload(uploadTo),
                 )
               }
-              upload={uploadTo !== undefined || canCreateProjects(me)}
+              upload={mayChangeProjects(me)}
               bellSlot={<Bell />}
               accountSlot={<AccountMenu me={me} person={person} />}
             />

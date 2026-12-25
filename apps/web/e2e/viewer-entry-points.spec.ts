@@ -39,7 +39,7 @@ test("the links to Admin in the project settings open the place they name", asyn
 test("a project task row opens its slides, evaluation and disagreements, and dataset once signed off", async ({
   page,
 }) => {
-  await page.goto(`/projects/${p07}?tab=tasks`);
+  await page.goto(`/projects/${p07}?tab=tasks&as=DH`);
   const row = page.getByTestId("task-row").filter({ hasText: "RT-14" });
   const more = row.getByRole("button", { name: "More actions for RT-14" });
   await more.click();

@@ -1856,6 +1856,8 @@ def test_the_matrix_covers_every_permission_for_every_role() -> None:
 
 
 STUDY_PARTICIPANT_CLOSED = {
+    "setProjectMember",
+    "removeProjectMember",
     "createProject",
     "createSampleProject",
     "requestProjectAccess",
