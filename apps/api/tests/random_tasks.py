@@ -2,7 +2,7 @@ import json
 import random
 import uuid
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 
@@ -283,9 +283,9 @@ class Maker:
             item.slide, reviewer, item.kind, item.number, value, raw, at, tuple(reasons), named
         )
 
-    def draw(self, rows: TaskRows, slide: Slide, reviewer: str, now: object) -> None:
-        assert callable(now)
-
+    def draw(
+        self, rows: TaskRows, slide: Slide, reviewer: str, now: Callable[[], datetime]
+    ) -> None:
         def add(kind: str, name: str, shape: Rect) -> None:
             self.number += 1
             number = 100 + self.number
@@ -346,6 +346,16 @@ class Maker:
         return made
 
 
+@dataclass(frozen=True)
+class Box:
+    shape: Rect
+
+
+@dataclass(frozen=True)
+class Codes:
+    codes: tuple[str, ...]
+
+
 def quoted(value: object) -> str:
     match value:
         case None:
@@ -356,10 +366,11 @@ def quoted(value: object) -> str:
             return f"'{value.isoformat()}'"
         case dict() | list():
             return "'" + json.dumps(value).replace("'", "''") + "'::jsonb"
-        case tuple() if value and value[0] == "box":
-            return "ST_MakeEnvelope({}, {}, {}, {}, 0)".format(*value[1])
-        case tuple():
-            return "ARRAY[" + ", ".join(quoted(part) for part in value) + "]::varchar[]"
+        case Box():
+            left, top, right, bottom = value.shape
+            return f"ST_MakeEnvelope({left}, {top}, {right}, {bottom}, 0)"
+        case Codes():
+            return "ARRAY[" + ", ".join(quoted(code) for code in value.codes) + "]::varchar[]"
         case bytes():
             return f"'\\x{value.hex()}'::bytea"
         case _:
@@ -367,7 +378,7 @@ def quoted(value: object) -> str:
 
 
 class Bulk:
-    def __init__(self, shared: dict[str, object]) -> None:
+    def __init__(self, shared: Mapping[str, object]) -> None:
         self.shared = shared
         self.tables: dict[str, list[dict[str, object]]] = {}
 
@@ -401,7 +412,7 @@ def make_bench(database: str) -> Bench:
 
 
 def box(shape: Rect | None) -> object:
-    return None if shape is None else ("box", shape)
+    return None if shape is None else Box(shape)
 
 
 def store_tasks(
@@ -543,7 +554,7 @@ def store_tasks(
                 style=rows.style,
                 answer="class" if blind else answer.raw,
                 answer_class_id=named if blind else None,
-                reasons=answer.reasons,
+                reasons=Codes(answer.reasons),
                 reason_class_id=None if blind else named,
                 created_at=answer.at,
                 updated_at=answer.at + timedelta(seconds=5),

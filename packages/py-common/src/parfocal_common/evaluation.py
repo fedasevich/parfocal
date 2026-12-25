@@ -10,7 +10,6 @@ from parfocal_common.agreement import (
     BOOTSTRAP_RESAMPLES,
     BOOTSTRAP_SEED,
     Interval,
-    PairTables,
     Rating,
     Weights,
     alpha,
@@ -18,6 +17,7 @@ from parfocal_common.agreement import (
     bootstrap_alpha,
     bootstrap_cohen,
     bootstrap_weighted_cohen,
+    pair_tables,
     weighted_cohen,
     weighted_cohen_from_counts,
     weighted_pair_counts,
@@ -379,7 +379,7 @@ def mean_kappa_interval(
     tables = [
         found
         for index in range(len(reviewer_pairs))
-        if (found := PairTables.of([row[index] for row in per_slide])).pairs
+        if (found := pair_tables([row[index] for row in per_slide])).pairs
     ]
 
     def sample_mean(drawn: Sequence[int]) -> float | None:

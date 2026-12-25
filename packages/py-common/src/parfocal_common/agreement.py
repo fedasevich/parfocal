@@ -90,14 +90,14 @@ class PairTables[V: Hashable]:
     pairs: list[tuple[V, V]]
     slides: list[tuple[int, ...]]
 
-    @classmethod
-    def of(cls, tables: Sequence[Mapping[tuple[V, V], int]]) -> PairTables[V]:
-        pairs = list(dict.fromkeys(pair for table in tables for pair in table))
-        return cls(pairs, [tuple(table.get(pair, 0) for pair in pairs) for table in tables])
-
     def cohen(self, drawn: Sequence[tuple[int, ...]]) -> float | None:
         sums = map(sum, zip(*drawn, strict=True))
         return cohen_from_counts(dict(zip(self.pairs, sums, strict=True)))
+
+
+def pair_tables[V: Hashable](tables: Sequence[Mapping[tuple[V, V], int]]) -> PairTables[V]:
+    pairs = list(dict.fromkeys(pair for table in tables for pair in table))
+    return PairTables(pairs, [tuple(table.get(pair, 0) for pair in pairs) for table in tables])
 
 
 def bootstrap_cohen[V: Hashable](
@@ -106,7 +106,7 @@ def bootstrap_cohen[V: Hashable](
     seed: int = BOOTSTRAP_SEED,
     confidence: float = DEFAULT_CONFIDENCE,
 ) -> Interval | None:
-    tables = PairTables.of([Counter(zip(first, second, strict=True)) for first, second in slides])
+    tables = pair_tables([Counter(zip(first, second, strict=True)) for first, second in slides])
     if not tables.pairs:
         return None
     return bootstrap(
