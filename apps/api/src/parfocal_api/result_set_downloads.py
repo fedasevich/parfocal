@@ -21,6 +21,7 @@ from parfocal_api.annotation_exports import RunNotReadyError, chunk_rows
 from parfocal_api.audit import AuditAction
 from parfocal_api.blinding import require_ai_shown
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.csv_safe import cell_safe
 from parfocal_api.permissions import Permission, require
 from parfocal_api.result_sets import NoHeatmapError, audit, set_row
 from parfocal_api.review_order import Results
@@ -50,7 +51,6 @@ SPARE_COLOURS = (
     "#bab0ac",
 )
 CSV_COLUMNS = ("id", "kind", "x", "y", "class", "confidence")
-FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 COORDINATES = "slide pixels at full resolution, x to the right and y down from the top left"
 
@@ -114,10 +114,6 @@ def confidence_of(score: int | None) -> float | None:
 
 def plain(text: str) -> str:
     return " ".join(text.split())
-
-
-def cell_safe(text: str) -> str:
-    return f"'{text}" if text.startswith(FORMULA_STARTS) else text
 
 
 async def set_classes(connection: AsyncConnection, set_id: uuid.UUID) -> dict[int, SetClass]:
