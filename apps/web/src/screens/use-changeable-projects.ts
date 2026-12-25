@@ -1,5 +1,5 @@
 import { useGetMe, useListProjects } from "@parfocal/api-client";
-import { mayChangeProject } from "../viewer/viewer-access.ts";
+import { mayChangeProject } from "../shell/project-creation.ts";
 import { okData } from "./placeholder.tsx";
 
 export function useChangeableProjects() {

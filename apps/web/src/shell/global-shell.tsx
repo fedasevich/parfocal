@@ -18,16 +18,14 @@ import { openAdjudications } from "../screens/my-work/to-review-rows.ts";
 import { projectColour } from "../screens/palette.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { useChangeableProjects } from "../screens/use-changeable-projects.ts";
-import { mayChangeProjects } from "../viewer/viewer-access.ts";
 import { AccountMenu } from "./account-menu.tsx";
-import { Bell } from "./bell.tsx";
 import { ConnectionBanner } from "./connection-banner.tsx";
 import { destinations } from "./destinations.ts";
 import { JobsTrayProvider } from "./jobs-tray.tsx";
 import { lazyPart } from "./lazy-part.ts";
 import { MaintenanceBanner } from "./maintenance-banner.tsx";
 import { useOverlay } from "./overlays.ts";
-import { canCreateProjects, seesAiRuns } from "./project-creation.ts";
+import { canCreateProjects, mayChangeProjects, seesAiRuns } from "./project-creation.ts";
 import { useRoutePending } from "./route-progress.tsx";
 import { useGoTo, useRouterLink } from "./router-link.tsx";
 import { foldedShellRouteIds } from "./shell-routes.ts";
@@ -38,6 +36,10 @@ import { ShellWorkspaceSwitcher, workspaceBrand } from "./workspace-switcher.tsx
 
 const NewProjectDrawer = lazyPart(async () => ({
   default: (await import("../screens/project/drawers.tsx")).NewProjectDrawer,
+}));
+
+const Bell = lazyPart(async () => ({
+  default: (await import("./bell.tsx")).Bell,
 }));
 
 const ShellJobs = lazyPart(async () => ({
@@ -195,7 +197,11 @@ export function GlobalShell({ children }: { children: ReactNode }) {
                 )
               }
               upload={mayChangeProjects(me)}
-              bellSlot={<Bell />}
+              bellSlot={
+                <Suspense fallback={<span aria-hidden="true" className="size-8" />}>
+                  <Bell />
+                </Suspense>
+              }
               accountSlot={<AccountMenu me={me} person={person} />}
             />
             <ConnectionBanner />
