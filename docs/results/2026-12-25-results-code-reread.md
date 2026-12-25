@@ -2,7 +2,7 @@
 
 - Date: 2026-12-25
 - Task: PILOT-126 (the code behind the results is reread line by line for wrong numbers)
-- State: part 1 is read, compared with a second calculation and measured. Of part 2 the files listed below are read, two faults are fixed and the suspicions at the end are not checked yet.
+- State: parts 1 and 2 are read, compared with a second calculation or a case worked out by hand, and fixed. What is open is at the end.
 
 ## Files read
 
@@ -137,13 +137,13 @@ One task with 200 slides, 33,400 objects, three reviewers and 100,200 decisions,
 
 ## Numbers and their checks
 
-Every number of the evaluation, the confusion table, the slide table and the two CSV files is compared by the second calculation. The PDF, Word and web page print the same answers and were not compared number by number.
+Every number of the evaluation, the confusion table, the slide table and the two CSV files is compared by the second calculation. The text of the PDF, Word and web report is compared for the hand case of part 2.
 
 ## Part 2
 
 ### Files read
 
-`training_exports.py`, `dataset_versions.py`, `reviewed_export.py`, `annotate_sign_off.py`, `annotation_exports.py`, `patch_exports.py`, `evaluation_exports.py` and `final_layers.py` in `apps/api/src/parfocal_api`, without their import blocks. They were read once. No export was yet worked out by hand or read back with shapely.
+`training_exports.py`, `dataset_versions.py`, `reviewed_export.py`, `annotate_sign_off.py`, `annotation_exports.py`, `patch_exports.py`, `evaluation_exports.py` and `final_layers.py` in `apps/api/src/parfocal_api`, without their import blocks.
 
 ### Fixed
 
@@ -164,19 +164,64 @@ The queue still covers the whole task, because its counts do. The database now l
 | Disagreement queue with 6,679 rows, best of four | 2.11 s | 1.07 s |
 | One submit, one call | 4.09 s | 1.55 s |
 
-### Suspicions not checked
+### The nine suspicions
 
-None of these has a repeatable case yet, so none is a finding.
+| Suspicion | Answer | Fix and test |
+|---|---|---|
+| The split goes by slide | Real, serious. The app knows no patient and no case, and a folder is what a case became in [ADR 0450](../adr/0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders). Two slides of one folder, or the same file uploaded twice, could land on both sides. | [ADR 0459](../adr/0459-dataset-sides-go-by-folder.md) (dataset sides go by folder). `test_a_dataset_keeps_every_folder_on_one_side`. |
+| Retired and retyped outlines | Real, serious. A region that was redrawn and then split reached the final layer with the outline from before the split. After a merge the joined outline and the swallowed region were both exported, so one area was in the dataset twice. A cell that was only retyped was missing from the reviewed layer, and a reshaped cell or a split part lost its class. | Retired edits are left out. A swallowed region has the state `merged` in the final layer. Cells and parts keep the class of the AI object. |
+| Class names in the slide export | Real, medium. The file held the class name of the model file. | It holds the name of the mapped project class. |
+| A type given on an agreed object | Real, medium. The dataset had the new type and the consensus files had the old one. | The consensus files use the type too and say `retyped`. The evaluation still counts the answer "agree" as agree. |
+| Missing locks | Real, medium for the final layer and the re-score. A build did not wait for a decision in progress. A change that began before a build and ended after it left the layer marked as current. | Both take the task lock, and the times are taken from the clock and not from the start of the transaction. Freezing a version already waited, and now it also reads the task after the lock. |
+| T1 of several slides in `annotations.geojson` | Real, medium. | The `id` of a feature is the full path, as in `objects.csv`, and `parfocal.slide_id` names the slide. `parfocal.id` is still the short ID. |
+| A class name that starts with "=" | Real, medium. | Every CSV file of the server puts an apostrophe before text that starts with "=", "+", "-" or "@". The app writes no Excel file. The table that the viewer saves as CSV is written in the browser and is not changed. |
+| The answer to a submit | Real, medium. The answers to submit and reopen held the state of the other reviewers in a blind task. | Both give what the states page gives. |
+| Work that grows with the square of the slides | Real, see the table below. The zip is held in memory. | Decisions are read once per task. The memory grows in line with the objects and is left as it is. |
 
-- `set_classes` in `annotation_exports.py` writes the class name of the model file, while the viewer shows the name of the mapped project class.
-- `facts_of` in `final_layers.py` does not leave out retired edits, so the old outline of a merged or split region could reach the final layer. `layer_items` in `reviewed_export.py` does not leave out retired cells, and drops a cell that was only retyped.
-- `consensus_items` ignores a reviewer's type on an agreed object, while the final layer takes it.
-- `build_final_layer` takes no lock, so a late queue decision could be missing from a layer that is called current. `freeze_dataset_version` reads the task before its lock.
-- `build_final_layer`, `annotations.json` and `annotations.geojson` read the queue decisions of the whole task once per slide, which grows with the square of the slides. The dataset zip is built in memory.
-- `annotations.geojson` puts all slides in one list, where the id T1 can occur once per slide.
-- `csv_text` and `as_class_csv` do not guard a class name that starts with "=", which a spreadsheet reads as a formula.
-- The training and validation split goes by slide, so two slides of one case can land on both sides.
-- The answer to a submit holds the state of every reviewer, while the states page hides them from a blind reviewer.
+The tests are in `test_export_suspicions.py` and `test_export_hand_case.py` in `apps/api/tests`, and they fail without the fixes. The one exception is the wait of a frozen version, which passed before.
+
+Two people assigned at the same moment could get the same `reviewer_number`. The trigger of migration 0185 (reviewer numbers) now locks the task first. The test uses two connections and one insert of two people.
+
+Measured once each in a local database, regions only, three reviewers, 200 regions on every copied slide, queue decisions on every eighth region or more. With 200 slides the old code was stopped after six minutes of computing without an end.
+
+| Call | Old, 50 slides | New, 50 slides | New, 200 slides |
+|---|---|---|---|
+| Sign-off, which builds the final layer | 13.76 s | 4.22 s | 16.24 s |
+| Build the final layer again | 12.14 s | 0.89 s | 3.57 s |
+| `annotations.geojson` | 39.17 s | 0.98 s | 4.21 s, 34,658 objects, 13.6 MB |
+| `annotations.json` | 27.40 s | 1.02 s | 3.98 s |
+| `objects.csv` | 0.52 s | 0.51 s | 1.96 s |
+| Dataset zip | 1.48 s | 1.71 s | 6.62 s, 1.9 MB |
+| Peak Python memory of the zip | 25.6 MB | 25.6 MB | 103.6 MB |
+
+### The case worked out by hand
+
+`hand_case_support.py` builds two slides of 0.25 and 0.5 µm per pixel, three reviewers and nine AI regions, with a changed type, a changed outline, a region that everybody rejects, an added region, a settled disagreement, a merge and a split. The final layer by hand is seven regions on the first slide with 625, 625, 312.5, 1,250, 1,250, 625 and 312.5 µm², and one of 1,250 µm² on the second. The masks by hand have 45,000 pixels of class 1 and 35,000 of class 2.
+
+GeoJSON, Parfocal JSON, CSV, a frozen dataset version, its patches and masks, and the reviewed layer were read back with shapely, json, csv and PIL. Before the fixes these differed: region T6 was exported beside the merged T5, T2 had its old class in the consensus files, the parts of T7 had no class, the slide export had the names of the model file, and T1 occurred twice. After the fixes all objects, classes, areas, coordinates and mask pixels are equal.
+
+The final layer holds a split region whole, as [ADR 0415](../adr/0415-a-review-tasks-final-layer-is-an-append-only-snapshot-per-slide.md) (the final layer is a snapshot per slide) says. Only the reviewed layer of the person who split it holds the parts.
+
+### Reports, links and the KPI page
+
+`evaluation_documents.py` (730 lines), `report_template.py` (860), `report_links.py` (416) and `ai_corrections.py` are read, and `task_timing.py` was read in part 1. The PDF, Word and web report are made from the same tables. For the hand case their text was read back, and recall, precision, F1, Dice, Cohen's kappa and Fleiss' kappa equal the evaluation. The shared page equals it too.
+
+- Medium and fixed: the shared page gave the letters A and B in the order of the user IDs, so Reviewer A there could be Reviewer B for the adjudicator and in the dataset. It uses the reviewer numbers now.
+- Light and fixed: the KPI page said "retyped or deleted", but a redrawn nucleus counts as a correction too.
+- The part of `report_template.py` for review tasks is used only by tests. The app uses it for annotate tasks.
+
+### Checks after the changes
+
+The second calculation in its long form passes (11 tests). `adjudicate-every-reviewer.spec.ts` and `disagreements.spec.ts` pass on the built app, 56 of 56 in one run with one worker. The empty page on a cold dev server and the failure for "Daniel sends" did not come back, so no fault of the app is shown for them.
+
+### Files made earlier
+
+No number of the evaluation changes through part 2. Files made before this change can differ:
+
+- A dataset or patch zip where `manifest.json` has `split` without `split_by` was split by slide. A new one says `"split_by": "folder"`. Freeze a new version before training on slides that share a folder.
+- A dataset of a review task can hold a merged region twice, or an outline from before a split. The task has such a region when the reviewed layer of a reviewer has `aliases` or a part such as T7a. The final layer of a task signed off earlier is not rebuilt by itself. Press Build again on its Dataset page and freeze a new version.
+- `annotations.geojson` made earlier has short IDs such as T1 as feature `id`. Its classes, and those of `annotations.json` and the consensus files, are the ones of the AI where a reviewer agreed and gave another type.
+- A slide export made earlier has the class names of the model file.
 
 ## Not done
 
@@ -185,3 +230,6 @@ None of these has a repeatable case yet, so none is a finding.
 ## Found on the deployed app after rules 2
 
 Medium. Dice counted every AI region that nobody had settled as wrong. On the deployed app the task "Half done review" showed 0.242, half of the 0.484 of "Submitted review", and tasks without any decision showed 0. The second calculation agreed with the app, because ADR 0084 (evaluation metrics) does not say what an unsettled region does to Dice. Since rules 3 an undecided or unsure region is left out, as in precision and sensitivity. Tests: `test_dice_leaves_out_regions_nobody_has_settled`, and the 552 random tasks agree again. A Dice of a task in which every region is settled as agree or disagree does not change.
+
+- An outline made by a merge is not compared with the AI outline, so it does not reach the disagreement queue as a redrawn outline does. In the hand case T5 was accepted without a question. Whether it should is open.
+- The CSV that the viewer writes in the browser does not guard a class name that starts with "=".

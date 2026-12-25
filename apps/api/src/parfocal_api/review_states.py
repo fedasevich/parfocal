@@ -543,7 +543,7 @@ async def review_move(
         task=task_id,
         slide=slide_id,
     )
-    return await states_of(connection, await task_of(connection, task_id))
+    return await states_shown(connection, principal, task_id)
 
 
 async def announce_submitted(connection: AsyncConnection, task: Any, slide_id: uuid.UUID) -> None:
@@ -567,6 +567,12 @@ async def announce_submitted(connection: AsyncConnection, task: Any, slide_id: u
 @router.get("/states", operation_id="getReviewTaskStates", **require(Permission.SEE_SLIDES))
 async def get_review_task_states(
     task_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
+) -> TaskStates:
+    return await states_shown(connection, principal, task_id)
+
+
+async def states_shown(
+    connection: AsyncConnection, principal: Principal, task_id: uuid.UUID
 ) -> TaskStates:
     task, whole = await readable_task(connection, principal, task_id)
     states = await states_of(connection, await task_of(connection, task.id))

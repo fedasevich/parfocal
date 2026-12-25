@@ -45,7 +45,14 @@ from parfocal_api.tables import (
     slides,
 )
 from parfocal_api.taxonomy import ProjectClass, classes_of
-from parfocal_api.validation_split import SplitCounts, SplitSide, counted, side_of
+from parfocal_api.validation_split import (
+    PlacedSlide,
+    SplitCounts,
+    SplitSide,
+    counted,
+    side_of,
+    split_groups,
+)
 from parfocal_common.chunk_store import read_chunk
 from parfocal_common.model_runs import model_runs
 from parfocal_common.object_ids import Letter, ObjectId
@@ -650,6 +657,14 @@ async def dataset(
             connection, task, snapshot, {shape.class_id for _, _, shapes in cut for shape in shapes}
         )
     classes = {item.id: item for item in snapshot}
+    groups = split_groups(
+        PlacedSlide(row.id, row.folder_id, row.sha256)
+        for row in await connection.execute(
+            select(slides.c.id, slides.c.folder_id, slides.c.sha256).where(
+                slides.c.project_id == task.project_id
+            )
+        )
+    )
     files: dict[str, bytes] = {}
     entries: list[ManifestSlide] = []
     for slide, found, shapes in cut:
@@ -695,7 +710,7 @@ async def dataset(
                 open_left_out=found.undecided[FinalState.OPEN],
                 filtered_out=len(found.shapes) - len(shapes),
                 marks_left_out=found.marks,
-                split=side_of(task.tenant_id, slide.slide_id),
+                split=side_of(task.tenant_id, groups[slide.slide_id]),
             )
         )
     manifest = Manifest(

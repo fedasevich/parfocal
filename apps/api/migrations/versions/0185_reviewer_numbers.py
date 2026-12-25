@@ -11,6 +11,7 @@ NUMBER_REVIEWER = """
 CREATE FUNCTION parfocal_number_reviewer() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
+  PERFORM 1 FROM review_tasks t WHERE t.id = NEW.task_id FOR NO KEY UPDATE;
   SELECT coalesce(
     min(a.reviewer_number) FILTER (WHERE a.user_id = NEW.user_id),
     max(a.reviewer_number) + 1,

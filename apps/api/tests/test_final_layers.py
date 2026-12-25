@@ -157,6 +157,7 @@ def test_a_signed_off_review_exports_what_its_decisions_and_edits_say(
         "edited": 2,
         "rejected": 2,
         "added": 1,
+        "merged": 0,
         "unsure": 1,
         "open": 1,
     }

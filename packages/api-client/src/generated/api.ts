@@ -1938,10 +1938,18 @@ export interface ManifestClass {
   colour: string;
 }
 
+export type SplitBy = (typeof SplitBy)[keyof typeof SplitBy];
+
+export const SplitBy = {
+  slide: "slide",
+  folder: "folder",
+} as const;
+
 export interface SplitCounts {
   training: number;
   validation: number;
   held_out_share?: number;
+  split_by?: SplitBy;
 }
 
 export interface FinalCounts {
@@ -1949,6 +1957,7 @@ export interface FinalCounts {
   edited?: number;
   rejected?: number;
   added?: number;
+  merged?: number;
   unsure?: number;
   open?: number;
 }

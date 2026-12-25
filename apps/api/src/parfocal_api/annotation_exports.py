@@ -268,13 +268,17 @@ async def task_annotation_rows(
     )
 
 
-async def set_classes(connection: AsyncConnection, set_id: uuid.UUID) -> dict[int, str]:
+async def set_classes(
+    connection: AsyncConnection, set_id: uuid.UUID, names: dict[uuid.UUID, str]
+) -> dict[int, str]:
     rows = await connection.execute(
-        select(result_set_classes.c.position, result_set_classes.c.source_name).where(
-            result_set_classes.c.result_set_id == set_id
-        )
+        select(
+            result_set_classes.c.position,
+            result_set_classes.c.class_id,
+            result_set_classes.c.source_name,
+        ).where(result_set_classes.c.result_set_id == set_id)
     )
-    return {row.position: row.source_name for row in rows}
+    return {row.position: names.get(row.class_id) or str(row.source_name) for row in rows}
 
 
 async def ai_rows(
@@ -333,7 +337,7 @@ async def plan_of(
     if found.status != ResultStatus.READY:
         raise RunNotReadyError
     await require_ai_shown(connection, principal, found.project_id, slide_id)
-    classes = await set_classes(connection, result_set_id)
+    classes = await set_classes(connection, result_set_id, names)
     ai = await ai_rows(connection, result_set_id, classes)
     chunks = await chunk_rows(connection, result_set_id)
     name = await connection.scalar(

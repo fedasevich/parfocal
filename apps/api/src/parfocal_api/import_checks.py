@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction
 from parfocal_api.context import CurrentPrincipal, Store, TenantConnection
+from parfocal_api.csv_safe import cell_safe
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
 from parfocal_api.problems import BadRequestError, ConflictError
@@ -191,7 +192,10 @@ async def download_import_problems(
     writer.writerow(["upload", "problem", "place", "message"])
     for item in check.problems:
         places = item.places or item.names or [""]
-        writer.writerows([check.upload_id, item.code, place, item.message] for place in places)
+        writer.writerows(
+            [check.upload_id, item.code, cell_safe(str(place)), cell_safe(item.message)]
+            for place in places
+        )
     return Response(
         content=text.getvalue(),
         media_type="text/csv",

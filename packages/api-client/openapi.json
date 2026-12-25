@@ -71164,6 +71164,11 @@
             "title": "Added",
             "default": 0
           },
+          "merged": {
+            "type": "integer",
+            "title": "Merged",
+            "default": 0
+          },
           "unsure": {
             "type": "integer",
             "title": "Unsure",
@@ -90201,6 +90206,14 @@
         "maxLength": 60,
         "minLength": 1
       },
+      "SplitBy": {
+        "type": "string",
+        "enum": [
+          "slide",
+          "folder"
+        ],
+        "title": "SplitBy"
+      },
       "SplitCounts": {
         "properties": {
           "training": {
@@ -90215,6 +90228,10 @@
             "type": "number",
             "title": "Held Out Share",
             "default": 0.2
+          },
+          "split_by": {
+            "$ref": "#/components/schemas/SplitBy",
+            "default": "slide"
           }
         },
         "additionalProperties": false,

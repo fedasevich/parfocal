@@ -367,7 +367,7 @@ msgstr ""
 
 #. placeholder {0}: line.count
 #. placeholder {0}: split.training
-#. placeholder {0}: split.validation
+#. placeholder {0}: task.slides
 #: src/screens/dataset/dataset-screen.tsx
 #: src/screens/my-work/finished-section.tsx
 #: src/screens/project/task-details-drawer.tsx
@@ -9696,7 +9696,7 @@ msgid "How many AI cells each slide checks. The sample is the same for every exp
 msgstr ""
 
 #: src/screens/kpi/corrections-card.tsx
-msgid "How many AI nuclei reviewers retyped or deleted for every hundred they checked, by month."
+msgid "How many AI nuclei reviewers changed or deleted for every hundred they checked, by month."
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx

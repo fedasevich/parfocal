@@ -411,3 +411,4 @@ Status is one of `Proposed`, `Accepted`, `Rejected` or `Superseded by NNNN`.
 | [0456](0456-hue-means-type-and-amber-means-low-certainty.md) | Hue means the type, and amber means low certainty | Accepted | 2026-12-24 |
 | [0457](0457-cloudflare-serves-the-built-files-without-the-worker.md) | Cloudflare serves the built files without the Worker | Accepted | 2026-12-25 |
 | [0458](0458-counting-rules-have-a-number.md) | Counting rules have a number and a signed evaluation never moves | Accepted | 2026-12-25 |
+| [0459](0459-dataset-sides-go-by-folder.md) | The sides of a dataset go by folder | Accepted | 2026-12-25 |

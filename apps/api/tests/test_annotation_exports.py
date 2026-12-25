@@ -93,7 +93,7 @@ def test_geojson_holds_every_object_of_a_100k_run(api: ApiAs, run: tuple[Lab, uu
     assert len({feature["id"] for feature in features}) == TOTAL
     cell = next(f for f in features if f["id"] == "T1.C1")
     assert cell["properties"]["objectType"] == "cell"
-    assert cell["properties"]["classification"] == {"name": "tumor"}
+    assert cell["properties"]["classification"] == {"name": "Tumor"}
     assert cell["properties"]["parfocal"]["origin"] == "ai"
     assert cell["geometry"]["coordinates"][0][0] == cell["geometry"]["coordinates"][0][-1]
 
