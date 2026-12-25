@@ -2,6 +2,7 @@ import type { ReviewObject } from "@parfocal/api-client";
 import { useEffect, useEffectEvent } from "react";
 import { clickSlopScreenPixels } from "../annotations/click-press.ts";
 import { slideAt } from "../annotations/stage-pointer.ts";
+import { isObjectHidden } from "./hidden-classes.ts";
 import { clickPickReachScreenPixels, objectAtPoint } from "./stage-click-pick.ts";
 import type { useReviewFixes } from "./stage-review-fixes.ts";
 import type { StageClick } from "./use-unselect.ts";
@@ -48,7 +49,7 @@ export function useObjectClicks({
         objects,
         slideAt(engine, stage, event),
         clickPickReachScreenPixels / 2 ** engine.getCamera().zoom,
-        (id) => fates.has(id) || fixed.get(id)?.deleted === true,
+        (id) => isObjectHidden(engine, id) || fates.has(id) || fixed.get(id)?.deleted === true,
       );
       clickAt({ hit, onTissue: stage.contains(event.target), at: event.timeStamp });
     };

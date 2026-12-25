@@ -12,8 +12,10 @@ import {
 } from "@parfocal/api-client";
 import { InspectorCard } from "@parfocal/ui/components/inspector";
 import { Switch } from "@parfocal/ui/components/switch";
+import { ClassVisibility } from "@parfocal/ui/components/visualize";
 import { Zone } from "@parfocal/ui/components/zone";
 import {
+  type ReactNode,
   type RefObject,
   useCallback,
   useEffect,
@@ -29,7 +31,7 @@ import { slideAt } from "../annotations/stage-pointer.ts";
 import { ResultSetDownloadMenu } from "../results/result-set-download.tsx";
 import { okData } from "../screens/placeholder.tsx";
 import { showsClaim, toReviewStyle } from "../screens/review/decision-style.ts";
-import { shownSetsOf, taskDisplayView } from "../screens/review/display-model.ts";
+import { reviewedSetKey, shownSetsOf, taskDisplayView } from "../screens/review/display-model.ts";
 import { useDisplayChoice } from "../screens/review/use-display-choice.ts";
 import { useMyDisplay } from "../screens/review/use-my-display.ts";
 import { useDisplayDefaults } from "../shell/display-defaults.ts";
@@ -40,6 +42,13 @@ import type { SetHoverLook } from "./cell-hover-data.ts";
 import { ChunkDrawings } from "./chunk-drawings.ts";
 import { type ClassPaint, classPaints } from "./class-paint.ts";
 import { cellNumberOf } from "./focus-object.ts";
+import {
+  ClassKeys,
+  isClassHidden,
+  useClassSwitches,
+  useHiddenClasses,
+  useNamedClasses,
+} from "./hidden-classes.ts";
 import { DockCard, useDocked } from "./inspector-slots.tsx";
 import { opensAtPlace } from "./kept-place.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
@@ -61,7 +70,9 @@ import {
 } from "./set-opacity.ts";
 import {
   chunkCells,
+  type HiddenIndexes,
   mergeRegions,
+  noneHidden,
   outlineArea,
   regionBox,
   regionPageLimit,
@@ -237,6 +248,7 @@ function SetCells({
     showUndoToast({ message: t`The cells of ${set.name} could not be loaded. Trying again.` }),
   );
   const opacity = useDrawnSetOpacity(set.id);
+  const hiddenIndexes = useHiddenIndexes(engine, paints);
   const bigEnough = useCellsBigEnough(engine, paged, zoomGated);
   const pagedVisible = useCellsBigEnough(engine, paged, paged?.paged ?? false, lodDensityBelowPx);
   const outlinesShown = outlinesWanted || (zoomGated && bigEnough);
@@ -314,12 +326,13 @@ function SetCells({
     () =>
       paged === null || paged.paged || !outlines || version < 0
         ? noObjects
-        : chunkCells(set.id, paged, paints),
-    [paged, outlines, version, set.id, paints],
+        : chunkCells(set.id, paged, paints, hiddenIndexes),
+    [paged, outlines, version, set.id, paints, hiddenIndexes],
   );
   const paintsKey = useMemo(() => JSON.stringify(paints), [paints]);
   useEffect(() => {
     if (paged === null || version < 0) return;
+    const allHidden = outlines && hiddenIndexes.size > 0 && paged.cache.size > 0;
     if (paged.paged) {
       const chunkedCells = outlines
         ? chunkDrawings.sync(
@@ -329,12 +342,13 @@ function SetCells({
                 set.id,
                 { forEachLive: (visit) => paged.forEachLiveIn(chunk, visit) },
                 paints,
+                hiddenIndexes,
               ),
-            `${paged.edits.version}|${paintsKey}`,
+            `${paged.edits.version}|${paintsKey}|${[...hiddenIndexes].join()}`,
           )
         : 0;
       if (!outlines) chunkDrawings.clear();
-      const raster = chunkedCells > 0 ? null : paged.density();
+      const raster = chunkedCells > 0 || allHidden ? null : paged.density(hiddenIndexes);
       if (raster === null) density.clear();
       else
         density.set(
@@ -353,8 +367,8 @@ function SetCells({
       );
       return;
     }
-    const outlined = loaded.length > 0;
-    const raster = outlined ? null : paged.density();
+    const outlined = loaded.length > 0 || allHidden;
+    const raster = outlined ? null : paged.density(hiddenIndexes);
     if (raster === null) density.clear();
     else
       density.set(
@@ -384,6 +398,7 @@ function SetCells({
     paints,
     paintsKey,
     opacity,
+    hiddenIndexes,
   ]);
   useEffect(() => {
     if (paged === null) return;
@@ -394,11 +409,11 @@ function SetCells({
     const chunk = picked === null ? null : paged.chunkOfCell(picked.number);
     chunkDrawings.setCurrent(picked === null || chunk === null ? null : { chunk, id: picked.id });
   }, [drawing, chunkDrawings, paged, picked]);
-  useSetCellHover(set.id, outlines ? paged : null, paints, hover);
+  useSetCellHover(set.id, outlines ? paged : null, paints, hover, hiddenIndexes);
   useStageClick(frame, engine, paged !== null && outlines, (at) => {
     if (paged === null) return;
     const reach = pickSlopScreenPixels / 2 ** engine.getCamera().zoom;
-    setPicked(cellAt(set.id, paged, paints, at, reach));
+    setPicked(cellAt(set.id, paged, paints, at, reach, hiddenIndexes));
   });
   return (
     <>
@@ -657,9 +672,10 @@ function SetRegions({
     [module, engine, set.id],
   );
   useEffect(() => () => drawing.clear(), [drawing]);
+  const hiddenIndexes = useHiddenIndexes(engine, paints);
   const regions = useMemo(
-    () => setRegions(set.id, [...kept.values()], paints),
-    [kept, set.id, paints],
+    () => setRegions(set.id, [...kept.values()], paints, hiddenIndexes),
+    [kept, set.id, paints, hiddenIndexes],
   );
   const opacity = useDrawnSetOpacity(set.id);
   useEffect(() => {
@@ -668,7 +684,7 @@ function SetRegions({
   }, [drawing, regions, opacity]);
   const [picked, setPicked] = useState<PickedRegion | null>(null);
   useStageClick(frame, engine, kept.size > 0, (at) =>
-    setPicked(regionAt(set.id, [...kept.values()], paints, at)),
+    setPicked(regionAt(set.id, [...kept.values()], paints, at, hiddenIndexes)),
   );
   return (
     <>
@@ -737,34 +753,40 @@ function useSetPaints(setId: string) {
   );
 }
 
-function ClassLegend({ set }: { set: ResultSet }) {
+function useHiddenIndexes(
+  engine: ViewerEngine,
+  paints: readonly (ClassPaint | undefined)[],
+): HiddenIndexes {
+  const hidden = useHiddenClasses(engine);
+  return useMemo(() => {
+    const found = paints.flatMap((paint, index) =>
+      isClassHidden(hidden, paint?.name) ? [index] : [],
+    );
+    return found.length === 0 ? noneHidden : new Set(found);
+  }, [hidden, paints]);
+}
+
+function ClassLegend({ engine, set }: { engine: ViewerEngine; set: ResultSet }) {
   const { t } = useLingui();
-  const rows = useSetPaints(set.id).filter((paint): paint is ClassPaint => paint !== undefined);
-  if (rows.length === 0) return null;
+  const paints = useSetPaints(set.id);
+  const detail = okData(useGetResultSet(set.id).data);
+  const switches = useClassSwitches(
+    engine,
+    (detail?.classes ?? []).flatMap((item) => {
+      const paint = paints[item.position];
+      return paint === undefined
+        ? []
+        : [{ name: paint.name, color: paint.hex, count: item.object_count }];
+    }),
+  );
+  if (switches.rows.length === 0) return null;
   return (
-    <ul
-      className="m-0 grid list-none gap-1 p-0"
-      aria-label={t`Colours in ${set.name}`}
+    <ClassVisibility
+      aria-label={t`Classes in ${set.name}`}
       data-testid="class-legend"
       data-set={set.id}
-    >
-      {rows.map((paint) => (
-        <li
-          key={paint.name}
-          className="flex items-center gap-2 text-caption text-fg-dim"
-          data-testid="class-legend-row"
-          data-class={paint.name}
-          data-colour={paint.hex}
-        >
-          <span
-            aria-hidden
-            className="size-3 shrink-0 rounded-[3px]"
-            style={{ background: paint.hex }}
-          />
-          <span className="truncate">{paint.name}</span>
-        </li>
-      ))}
-    </ul>
+      {...switches}
+    />
   );
 }
 
@@ -811,6 +833,11 @@ function ResultSetLayer({
   hover: SetHoverLook;
 }) {
   const paints = useSetPaints(set.id);
+  useNamedClasses(
+    engine,
+    `set:${set.id}`,
+    shown && !(inTask && retype !== null) ? paints.flatMap((paint) => paint?.name ?? []) : [],
+  );
   if (!shown) return null;
   const taskSet = retype?.resultSetId === set.id;
   return (
@@ -856,6 +883,7 @@ type CellFocus = {
 };
 
 function SetCard({
+  engine,
   set,
   on,
   locked,
@@ -863,6 +891,7 @@ function SetCard({
   legend,
   onToggle,
 }: {
+  engine: ViewerEngine;
   set: ResultSet;
   on: boolean;
   locked: string | undefined;
@@ -898,12 +927,45 @@ function SetCard({
         {downloadable ? <ResultSetDownloadMenu set={set} compact /> : null}
       </div>
       {on ? <SetOpacity set={set} /> : null}
-      {on && legend ? <ClassLegend set={set} /> : null}
+      {on && legend ? <ClassLegend engine={engine} set={set} /> : null}
+    </InspectorCard>
+  );
+}
+
+function OwnReviewCard({
+  on,
+  locked,
+  onToggle,
+}: {
+  on: boolean;
+  locked: string | undefined;
+  onToggle: (on: boolean) => void;
+}) {
+  const { t } = useLingui();
+  return (
+    <InspectorCard role="group" aria-label={t`Your review`} data-testid="own-review-card">
+      <label
+        title={locked ?? t`Your corrected outlines and the areas you added`}
+        className="flex min-w-0 cursor-pointer items-center justify-between gap-2 bg-chrome-2 py-1 pr-3.5 text-caption font-medium text-fg has-disabled:cursor-not-allowed has-disabled:text-fg-dim"
+      >
+        <span className="min-w-0 truncate">
+          <Trans>Your review</Trans>
+        </span>
+        <Switch
+          size="sm"
+          checked={on}
+          disabled={locked !== undefined}
+          aria-label={t`Show Your review`}
+          onCheckedChange={onToggle}
+        />
+      </label>
     </InspectorCard>
   );
 }
 
 function SetToggles({
+  engine,
+  own,
   sets,
   shown,
   locked,
@@ -911,6 +973,8 @@ function SetToggles({
   legends = true,
   onToggle,
 }: {
+  engine: ViewerEngine;
+  own?: ReactNode;
   sets: readonly ResultSet[];
   shown: (id: string) => boolean;
   locked?: string | undefined;
@@ -919,7 +983,7 @@ function SetToggles({
   onToggle: (id: string) => void;
 }) {
   const { t } = useLingui();
-  if (sets.length === 0) return null;
+  if (sets.length === 0 && own === undefined) return null;
   return (
     <DockCard section="sets" order={1}>
       <section
@@ -927,9 +991,11 @@ function SetToggles({
         aria-label={t`Result sets`}
         data-testid="result-set-toggles"
       >
+        {own}
         {sets.map((set) => (
           <SetCard
             key={set.id}
+            engine={engine}
             set={set}
             on={shown(set.id)}
             locked={locked}
@@ -1017,6 +1083,7 @@ function SlideResultSets({
         />
       ))}
       <SetToggles
+        engine={engine}
         sets={drawable}
         shown={isShown}
         downloadable={!inTask}
@@ -1069,6 +1136,14 @@ function ReviewResultSets({
         />
       ))}
       <SetToggles
+        engine={engine}
+        own={
+          <OwnReviewCard
+            on={kept[reviewedSetKey] ?? true}
+            locked={locked}
+            onToggle={(on) => choice.showSet(reviewedSetKey, on)}
+          />
+        }
         sets={others}
         shown={shown}
         locked={locked}
@@ -1082,9 +1157,14 @@ export function StageResultCells({
   reviewTaskId,
   ...props
 }: SetsProps & { reviewTaskId?: string | undefined }) {
-  return reviewTaskId === undefined ? (
-    <SlideResultSets {...props} />
-  ) : (
-    <ReviewResultSets {...props} taskId={reviewTaskId} />
+  return (
+    <>
+      <ClassKeys engine={props.engine} />
+      {reviewTaskId === undefined ? (
+        <SlideResultSets {...props} />
+      ) : (
+        <ReviewResultSets {...props} taskId={reviewTaskId} />
+      )}
+    </>
   );
 }

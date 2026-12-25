@@ -40,7 +40,9 @@ export function useStageDisplay(taskId: string | undefined): DisplaySettings {
 function useSlots(onSlot: SlotPlacer) {
   const sets = useCallback((node: HTMLDivElement | null) => onSlot("sets", node), [onSlot]);
   const ai = useCallback((node: HTMLDivElement | null) => onSlot("ai", node), [onSlot]);
+  const classes = useCallback((node: HTMLDivElement | null) => onSlot("classes", node), [onSlot]);
   return {
+    classVisibility: <div ref={classes} className="grid empty:hidden" />,
     resultSets: (
       <div ref={sets} data-testid="display-result-sets" className="grid gap-2 empty:hidden" />
     ),

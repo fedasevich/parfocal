@@ -640,7 +640,7 @@ export function StageReviewObjects({
     };
   }, [shapeEntry, stage, current, currentRing, engine]);
   const clickPicks = ready && !busy && !done && focus === null && stage !== null;
-  useReviewCellHover(session, fixes.fixed, fixes.fates, ready && !busy);
+  useReviewCellHover(session, fixes.fixed, fixes.fates, ready && !busy, engine);
   const isCell = (id: string) => objects.find((item) => item.object === id)?.kind === "cell";
   const { click, lastCell } = useUnselect({
     enabled: clickPicks && !guided,
@@ -915,10 +915,9 @@ export function StageReviewObjects({
         engine={engine}
         module={module}
         objects={objects}
-        classes={session.classes}
+        session={session}
         current={current}
         collapsed={collapsed}
-        decisions={session.decisions}
         settings={settings}
         fixed={fixes.fixed}
         fates={fixes.fates}
@@ -978,7 +977,7 @@ export function StageReviewObjects({
           sample={sample}
           collapsed={collapsed}
           ids={settings.ids}
-          added={session.added}
+          session={session}
           onWholeSlide={guided ? null : wholeSlide}
         />
       ) : null}

@@ -93,6 +93,10 @@ const paintOf = (paints: readonly (ClassPaint | undefined)[], index: number | nu
 const painted = (paint: ClassPaint | undefined) =>
   paint === undefined ? unknownPaint : { className: paint.className, classColour: paint.colour };
 
+export type HiddenIndexes = ReadonlySet<number>;
+
+export const noneHidden: HiddenIndexes = new Set();
+
 type ChunkRows = {
   readonly number: ArrayLike<number>;
   readonly offsets: ArrayLike<number>;
@@ -108,6 +112,7 @@ export function chunkCells(
   setId: string,
   cells: LiveCells,
   paints: readonly (ClassPaint | undefined)[],
+  hidden: HiddenIndexes = noneHidden,
 ) {
   const drawn: {
     id: string;
@@ -118,6 +123,7 @@ export function chunkCells(
     score: number;
   }[] = [];
   cells.forEachLive((chunk, local, classIndex) => {
+    if (hidden.has(classIndex)) return;
     const from = (chunk.offsets[local] ?? 0) * 2;
     const to = (chunk.offsets[local + 1] ?? 0) * 2;
     if (to - from < 6) return;
@@ -143,9 +149,10 @@ export function setRegions(
   setId: string,
   regions: readonly SetRegionRow[],
   paints: readonly (ClassPaint | undefined)[],
+  hidden: HiddenIndexes = noneHidden,
 ) {
   return regions
-    .filter((region) => region.outline.length >= 6)
+    .filter((region) => region.outline.length >= 6 && !hidden.has(region.class_index ?? -1))
     .map((region) => ({
       id: `${setId}:region:${region.number}`,
       kind: "region" as const,

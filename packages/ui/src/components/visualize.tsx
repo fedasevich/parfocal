@@ -85,6 +85,7 @@ type ClassVisibilityRow = {
   count: number;
   visible: boolean;
   key?: string | undefined;
+  action?: string | undefined;
 };
 
 type ClassVisibilityProps = Omit<React.ComponentProps<"div">, "onChange" | "onToggle"> & {
@@ -115,20 +116,20 @@ function ClassVisibility({ rows, onVisibleChange, className, ...props }: ClassVi
         <label
           key={row.name}
           data-class={row.name}
-          className={cn(
-            "flex cursor-pointer items-center gap-2.5 text-body-sm text-fg-dim",
-            !row.visible && "opacity-60",
-          )}
+          data-colour={row.color}
+          data-testid="class-legend-row"
+          className="flex cursor-pointer items-center gap-2.5 text-body-sm text-fg-dim"
         >
           <i
             aria-hidden="true"
-            className="size-3 shrink-0 rounded-[3px]"
+            className={cn("size-3 shrink-0 rounded-[3px]", !row.visible && "opacity-30")}
             style={{ background: row.color }}
           />
           <span className="flex-1 text-fg">{row.name}</span>
           <b className="font-mono font-semibold text-fg">{row.count.toLocaleString("en-US")}</b>
-          {row.key ? <Keycap keys={row.key} size="sm" /> : null}
+          {row.key || row.action ? <Keycap keys={row.key} action={row.action} size="sm" /> : null}
           <Switch
+            size="sm"
             aria-label={t`Show ${row.name}`}
             checked={row.visible}
             onCheckedChange={(on) => onVisibleChange?.(row.name, on)}

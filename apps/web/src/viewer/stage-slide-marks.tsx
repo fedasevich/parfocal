@@ -1,7 +1,10 @@
 import type { ReviewObject } from "@parfocal/api-client";
 import { CellCluster } from "@parfocal/ui/components/cells-panel";
 import { memo, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { reviewedSetKey, shownSetsOf } from "../screens/review/display-model.ts";
+import type { ReviewSession } from "../screens/review/review-data.ts";
 import { smallestJudgedPx } from "./calm-camera.ts";
+import { useHiddenObjects } from "./hidden-classes.ts";
 import { outlineArea } from "./stage-geometry.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
 import { WholeSlideButton } from "./whole-slide-button.tsx";
@@ -128,6 +131,10 @@ const RegionTags = memo(function RegionTags({
   ));
 });
 
+type AddedMark = { readonly object: string; readonly outline?: number[] | null };
+
+const noneAdded: readonly AddedMark[] = [];
+
 export function StageSlideMarks({
   engine,
   objects,
@@ -136,7 +143,7 @@ export function StageSlideMarks({
   sample,
   collapsed,
   ids = true,
-  added = [],
+  session,
   onWholeSlide,
 }: {
   engine: ViewerEngine;
@@ -146,17 +153,23 @@ export function StageSlideMarks({
   sample: SampleCells | null;
   collapsed: boolean;
   ids?: boolean;
-  added?: readonly { object: string; outline?: number[] | null }[];
+  session?: Pick<ReviewSession, "added" | "myDisplay"> | undefined;
   onWholeSlide: (() => void) | null;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const size = useRef<Size>({ width: 0, height: 0 });
   const tags = useRef(new Map<string, HTMLElement>());
   const chip = useRef<HTMLButtonElement>(null);
+  const hidden = useHiddenObjects(engine);
+  const own = shownSetsOf(session?.myDisplay?.settings)[reviewedSetKey] ?? true;
+  const added: readonly AddedMark[] = own ? (session?.added ?? noneAdded) : noneAdded;
   const regions = useMemo(
     (): { id: string; score: number | null; box: Box }[] => [
       ...objects.flatMap((item) =>
-        item.kind === "region" && item.outline && item.outline.length >= 6
+        !hidden.has(item.object) &&
+        item.kind === "region" &&
+        item.outline &&
+        item.outline.length >= 6
           ? [{ id: item.object, score: item.score, box: boxOf(item.outline) }]
           : [],
       ),
@@ -166,7 +179,7 @@ export function StageSlideMarks({
           : [],
       ),
     ],
-    [objects, added],
+    [objects, hidden, added],
   );
   const register = useCallback((id: string, node: HTMLElement | null) => {
     if (node === null) tags.current.delete(id);

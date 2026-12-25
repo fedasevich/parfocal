@@ -7,21 +7,29 @@ import { useDisplayDefaults } from "../shell/display-defaults.ts";
 import { useResolvedSettings } from "../shell/resolved-settings.ts";
 import { hoverCellOf, placedCellAt, placedCells } from "./cell-hover-data.ts";
 import { type CellFinder, type HoverHit, useCellFinder } from "./cell-hover-store.ts";
+import { useHiddenObjects } from "./hidden-classes.ts";
 import { clickPickReachScreenPixels } from "./stage-click-pick.ts";
 import type { ReviewFate, ReviewFix } from "./stage-review-fixes.ts";
 import { useReviewConfidence } from "./use-score-hidden.ts";
+import type { ViewerEngine } from "./viewer-engine.ts";
 
 export function useReviewCellHover(
   session: ReviewSession,
   fixed: ReadonlyMap<string, ReviewFix>,
   fates: ReadonlyMap<string, ReviewFate>,
   enabled: boolean,
+  engine: ViewerEngine,
 ) {
+  const hiddenObjects = useHiddenObjects(engine);
   const { classPalette: palette } = useDisplayDefaults();
   const confidence = useReviewConfidence();
   const { objects, decisions, classes } = session;
   const hidden = !showsClaim(session.style);
-  const placed = useMemo(() => placedCells(objects, fixed, fates), [objects, fixed, fates]);
+  const placed = useMemo(
+    () =>
+      placedCells(objects, fixed, fates).filter((item) => !hiddenObjects.has(item.object.object)),
+    [objects, fixed, fates, hiddenObjects],
+  );
   const byId = useMemo(() => new Map(objects.map((item) => [item.object, item])), [objects]);
   const rings = useMemo(
     () => new Map(placed.map((item) => [item.object.object, item.ring])),
