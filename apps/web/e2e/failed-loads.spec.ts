@@ -15,7 +15,8 @@ async function failRequests(page: Page, fault: Fault, only = "/api/") {
       state.fault = first;
       window.fetch = async (input, init) => {
         const url = input instanceof Request ? input.url : String(input);
-        if (!url.includes(only) || /\/(me|session)(\?|$)/.test(url)) return real(input, init);
+        const signIn = only === "/api/" && /\/(me|session)(\?|$)/.test(url);
+        if (!url.includes(only) || signIn) return real(input, init);
         await state.held;
         if (state.fault === "offline") throw new TypeError("Failed to fetch");
         if (state.fault === "500") {
@@ -165,7 +166,7 @@ test("a project that is not yours keeps its own message", async ({ page }) => {
 });
 
 test("a disagreement queue that alone fails says so and loads on Try again", async ({ page }) => {
-  await failRequests(page, "500", `/tasks/${task}/disagreements`);
+  await failRequests(page, "500", `/${task}/disagreement-queue`);
   await page.goto(`/tasks/${task}/disagreements`);
   await expect(errors(page)).toContainText("The disagreements could not load", {
     timeout: 20_000,
@@ -173,3 +174,17 @@ test("a disagreement queue that alone fails says so and loads on Try again", asy
   await setFault(page, "none");
   await retryAll(page);
 });
+
+for (const fault of ["500", "offline"] as const) {
+  test(`a failing sign-in check on ${fault} says so and never leaves for sign-in`, async ({
+    page,
+  }) => {
+    await failRequests(page, fault, "/api/me");
+    await page.goto("/my-work");
+    await expect(errors(page)).toContainText("Parfocal could not load", { timeout: 20_000 });
+    await expect(page).toHaveURL(/\/my-work/);
+    await setFault(page, "none");
+    await retryAll(page);
+    await expect(page.getByRole("heading", { name: "My work" })).toBeVisible();
+  });
+}
