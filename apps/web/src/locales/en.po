@@ -16770,6 +16770,7 @@ msgstr "Saved {0} v{version}. Tasks made from the earlier version keep it."
 msgid "Saved {0} v1. Researchers can pick it in a new review task."
 msgstr "Saved {0} v1. Researchers can pick it in a new review task."
 
+#: src/screens/review/slide-export-items.ts
 #: src/viewer/slide-export-menu.tsx
 msgid "Saved {name}"
 msgstr "Saved {name}"
@@ -19667,6 +19668,7 @@ msgid "The evaluation report compares the AI with the final answers. Share it by
 msgstr "The evaluation report compares the AI with the final answers. Share it by link or export a PDF from the bar above it."
 
 #: src/annotations/task-export.ts
+#: src/screens/review/slide-export-items.ts
 #: src/viewer/slide-export-menu.tsx
 msgid "The export could not be made"
 msgstr "The export could not be made"
