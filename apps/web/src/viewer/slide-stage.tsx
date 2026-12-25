@@ -101,6 +101,7 @@ import { StageOpening } from "./stage-opening.tsx";
 import { StagePolygonLayer } from "./stage-polygon-layer.tsx";
 import { StageProviders } from "./stage-providers.tsx";
 import { StageDockTools, StageSideRail } from "./stage-rail.tsx";
+import { ScanKeys } from "./stage-scan-keys.tsx";
 import type { StageTabCounts } from "./stage-tab-counts.ts";
 import { StageTips } from "./stage-tips.tsx";
 import { stageToolOf } from "./stage-tools.ts";
@@ -108,7 +109,6 @@ import { ViewerKeys } from "./stage-viewer-keys.tsx";
 import { ThreadFocus } from "./thread-focus.tsx";
 import { firstGrant, type Grant, grantFor, type SlideStorageNote } from "./tile-grant.ts";
 import { FailedTilePlaceholders, SlideChecker, TileHintChip } from "./tile-loading.tsx";
-import type { ScanTissue } from "./tissue-scan.ts";
 import { idleDecisionUndo } from "./use-decision-undo.ts";
 import { useObjectFocus } from "./use-object-focus.ts";
 import { usePanelKey, usePanHide } from "./use-pan-hide.ts";
@@ -116,7 +116,6 @@ import { useProjectClassList } from "./use-project-class-list.ts";
 import { useSelectionClass } from "./use-selection-class.ts";
 import { useStageDevices } from "./use-stage-devices.ts";
 import { useStageWheel } from "./use-stage-wheel.ts";
-import { useTissueScan } from "./use-tissue-scan.ts";
 import { useUndoKeys } from "./use-undo-keys.ts";
 import { ViewedPeek } from "./viewed-peek.tsx";
 import type { ViewerEngine, VivRoute } from "./viewer-engine.ts";
@@ -147,28 +146,6 @@ export type ViewedLink = {
   onPercent: (percent: number | null) => void;
   host?: HTMLElement | null;
 };
-
-function ScanKeys({
-  session,
-  host,
-  tissue,
-}: {
-  session: Session;
-  host: HTMLDivElement;
-  tissue: ScanTissue | null;
-}) {
-  const { scan, arrived } = useTissueScan(session.engine, session.module, host, tissue, true);
-  return (
-    <div
-      hidden
-      data-testid="tissue-scan"
-      data-step={scan?.step ?? 0}
-      data-fields={scan?.path.length ?? ""}
-      data-arrived={arrived}
-      data-basis={tissue === null ? "slide" : "tissue"}
-    />
-  );
-}
 
 export function SlideStage({
   slideId,
@@ -367,6 +344,10 @@ function OpenedSlide({
   const placeSlot = useCallback((section: InspectorSection, node: HTMLElement | null) => {
     setSlots((current) => (current[section] === node ? current : { ...current, [section]: node }));
   }, []);
+  const placeUnder = useCallback(
+    (node: HTMLDivElement | null) => placeSlot("under-slide", node),
+    [placeSlot],
+  );
   const chosenDevice = useMemo(() => readDeviceSettings().device, []);
   const [outlineMode, setOutlineMode] = useSavedOutlineMode();
   const sharedTaskId = annotateTask?.taskId ?? null;
@@ -703,7 +684,7 @@ function OpenedSlide({
   }, [setInspectorLayout]);
 
   return (
-    <StageProviders esc={escRegistry} decisions={decisionUndo}>
+    <StageProviders esc={escRegistry} decisions={decisionUndo} smart={sharedServices}>
       <StageDockProvider slots={slots} measurements={measurements}>
         <ContextExtrasHost>
           <TopStackProvider node={topStackNode}>
@@ -711,466 +692,484 @@ function OpenedSlide({
               {bare || inspector.guided || toolsLayout === "dock" ? null : (
                 <StageSideRail {...railProps} />
               )}
-              <div {...compareGridProps(compare)}>
-                <div
-                  data-testid="slide-stage"
-                  data-pane={compare === null ? undefined : "left"}
-                  data-set={compare?.leftSet}
-                  data-vt-target=""
-                  data-state={phase.state}
-                  data-fitted-ms={phase.state === "ready" ? Math.round(phase.fittedMs) : undefined}
-                  data-renderer-route={session?.shownRoute}
-                  data-tool={tool}
-                  data-workspace={workspace}
-                  data-access={readOnly ? "read-only" : "edit"}
-                  data-tools={toolsLayout}
-                  data-layer={
-                    sharedTaskId !== null
-                      ? "shared"
-                      : reviewLayerTaskId !== null
-                        ? "review"
-                        : "slide"
-                  }
-                  data-annotations={saved.loaded ? "loaded" : "loading"}
-                  data-save-state={saved.saveState}
-                  data-unsaved={saved.unsaved}
-                  data-coverage={coverage?.loaded ? "loaded" : "loading"}
-                  className="relative min-h-0 min-w-0 flex-1 overflow-clip bg-canvas data-[tool=polygon]:**:cursor-crosshair! data-[tool=freehand]:**:cursor-crosshair! data-[tool=brush]:**:cursor-crosshair! data-[tool=rectangle]:**:cursor-crosshair! data-[tool=ellipse]:**:cursor-crosshair! data-[tool=marker]:**:cursor-crosshair! data-[tool=arrow]:**:cursor-crosshair! data-[tool=text]:**:cursor-text! data-[tool=ruler]:**:cursor-crosshair! data-[tool=comment]:**:cursor-crosshair! data-[tool=smart]:**:cursor-crosshair! data-[tool=auto]:**:cursor-crosshair!"
-                >
-                  {opened && hostNode ? (
-                    <SlideChecker engine={opened.engine} stage={hostNode} />
-                  ) : null}
-                  <div ref={hostRef} data-testid="slide-host" className="absolute inset-0" />
-                  <StageTips stage={hostNode?.parentElement ?? null} />
-                  <TopStack
-                    ref={setTopStackNode}
-                    className={toolsLayout === "dock" ? "top-15" : ""}
-                  />
-                  <GpuWaitNotice />
-                  {phase.state !== "loading" &&
-                  drawsContextBar({ ...contextModel, proposals: proposalCount, hintsShown }) ? (
-                    <ContextBarView
-                      model={barModel}
-                      onCloseHints={dismissHints}
-                      classes={classes}
-                      activeClass={stripClass}
-                      onPick={pickClassKey}
-                      forSelection={selectionTakesClass}
-                      classesHidden={tool === "smart" && cellTyping.autoType}
-                      proposals={
-                        proposalCount > 0
-                          ? {
-                              count: proposalCount,
-                              activeName: cellTyping.acceptName,
-                              micronsPerPixel: mpp,
-                              scaleSource,
-                              onAccept: acceptProposals,
-                              onDiscard: discardProposals,
-                            }
-                          : null
-                      }
+              <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                <div {...compareGridProps(compare)}>
+                  <div
+                    data-testid="slide-stage"
+                    data-pane={compare === null ? undefined : "left"}
+                    data-set={compare?.leftSet}
+                    data-vt-target=""
+                    data-state={phase.state}
+                    data-fitted-ms={
+                      phase.state === "ready" ? Math.round(phase.fittedMs) : undefined
+                    }
+                    data-renderer-route={session?.shownRoute}
+                    data-tool={tool}
+                    data-workspace={workspace}
+                    data-access={readOnly ? "read-only" : "edit"}
+                    data-tools={toolsLayout}
+                    data-layer={
+                      sharedTaskId !== null
+                        ? "shared"
+                        : reviewLayerTaskId !== null
+                          ? "review"
+                          : "slide"
+                    }
+                    data-annotations={saved.loaded ? "loaded" : "loading"}
+                    data-save-state={saved.saveState}
+                    data-unsaved={saved.unsaved}
+                    data-coverage={coverage?.loaded ? "loaded" : "loading"}
+                    className="relative min-h-0 min-w-0 flex-1 overflow-clip bg-canvas data-[tool=polygon]:**:cursor-crosshair! data-[tool=freehand]:**:cursor-crosshair! data-[tool=brush]:**:cursor-crosshair! data-[tool=rectangle]:**:cursor-crosshair! data-[tool=ellipse]:**:cursor-crosshair! data-[tool=marker]:**:cursor-crosshair! data-[tool=arrow]:**:cursor-crosshair! data-[tool=text]:**:cursor-text! data-[tool=ruler]:**:cursor-crosshair! data-[tool=comment]:**:cursor-crosshair! data-[tool=smart]:**:cursor-crosshair! data-[tool=auto]:**:cursor-crosshair!"
+                  >
+                    {opened && hostNode ? (
+                      <SlideChecker engine={opened.engine} stage={hostNode} />
+                    ) : null}
+                    <div ref={hostRef} data-testid="slide-host" className="absolute inset-0" />
+                    <StageTips stage={hostNode?.parentElement ?? null} />
+                    <TopStack
+                      ref={setTopStackNode}
+                      className={toolsLayout === "dock" ? "top-15" : ""}
                     />
-                  ) : null}
-                  {opened?.route && hostNode ? (
-                    <FailedTilePlaceholders
-                      engine={opened.engine}
-                      route={opened.route}
-                      stage={hostNode}
-                    />
-                  ) : null}
-                  {phase.state === "failed" ? null : (
-                    <TileHintChip
-                      route={opened?.route ?? null}
-                      opening={phase.state === "loading"}
-                    />
-                  )}
-                  {session && developerMode ? (
-                    <Suspense fallback={null}>
-                      <LabLayer
-                        engine={session.engine}
-                        route={session.route}
-                        shownRoute={session.shownRoute}
+                    <GpuWaitNotice />
+                    {phase.state !== "loading" &&
+                    drawsContextBar({ ...contextModel, proposals: proposalCount, hintsShown }) ? (
+                      <ContextBarView
+                        model={barModel}
+                        onCloseHints={dismissHints}
+                        classes={classes}
+                        activeClass={stripClass}
+                        onPick={pickClassKey}
+                        forSelection={selectionTakesClass}
+                        classesHidden={tool === "smart" && cellTyping.autoType}
+                        proposals={
+                          proposalCount > 0
+                            ? {
+                                count: proposalCount,
+                                activeName: cellTyping.acceptName,
+                                micronsPerPixel: mpp,
+                                scaleSource,
+                                onAccept: acceptProposals,
+                                onDiscard: discardProposals,
+                              }
+                            : null
+                        }
                       />
-                    </Suspense>
-                  ) : null}
-                  {session && hostNode ? (
-                    <>
-                      <CellHoverLayer engine={session.engine} stage={hostNode} />
-                      <SharedCursorLayer
-                        slideId={slideId}
-                        engine={session.engine}
+                    ) : null}
+                    {opened?.route && hostNode ? (
+                      <FailedTilePlaceholders
+                        engine={opened.engine}
+                        route={opened.route}
                         stage={hostNode}
                       />
-                      <RulerLayer
-                        engine={session.engine}
-                        stage={hostNode}
-                        active={tool === "ruler"}
-                        document={annotations}
-                        latestDocument={saved.latest}
-                        onApply={saved.apply}
+                    ) : null}
+                    {phase.state === "failed" ? null : (
+                      <TileHintChip
+                        route={opened?.route ?? null}
+                        opening={phase.state === "loading"}
                       />
-                      <StagePolygonLayer
-                        taskId={taskId ?? sharedTaskId ?? undefined}
-                        engine={session.engine}
-                        stage={hostNode}
-                        active={tool === "polygon"}
-                        document={annotations}
-                        onClose={closeShape}
-                        draftControl={draftControl}
-                        classColour={cellTyping.classColour}
-                      />
-                      <FreehandLayer
-                        engine={session.engine}
-                        stage={hostNode}
-                        active={tool === "freehand"}
-                        onClose={closeShape}
-                      />
-                      <BrushLayer
-                        engine={session.engine}
-                        stage={hostNode}
-                        active={tool === "brush"}
-                        document={annotations}
-                        classKey={activeClass}
-                        colour={colourOf(activeClass)}
-                        onApply={saved.apply}
-                      />
-                      <DragLayer
-                        engine={session.engine}
-                        stage={hostNode}
-                        kind="rectangle"
-                        active={tool === "rectangle"}
-                        onClose={closeShape}
-                      />
-                      <DragLayer
-                        engine={session.engine}
-                        stage={hostNode}
-                        kind="ellipse"
-                        active={tool === "ellipse"}
-                        onClose={closeShape}
-                      />
-                      <CountLayer
-                        engine={session.engine}
-                        stage={hostNode}
-                        active={tool === "marker"}
-                        document={annotations}
-                        colourOf={colourOf}
-                        onDrop={dropAt}
-                        onRemove={saved.removeMarker}
-                      />
-                      <ArrowLayer
-                        engine={session.engine}
-                        stage={hostNode}
-                        active={tool === "arrow"}
-                        document={annotations}
-                        latestDocument={saved.latest}
-                        onApply={saved.apply}
-                      />
-                      <TextLayer
-                        engine={session.engine}
-                        stage={hostNode}
-                        active={tool === "text"}
-                        document={annotations}
-                        latestDocument={saved.latest}
-                        onApply={saved.apply}
-                        control={textControl}
-                      />
-                      <SelectLayer
-                        engine={session.engine}
-                        stage={hostNode}
-                        active={tool === "select"}
-                        document={annotations}
-                        onDocumentChange={readOnly ? keepDocument : setAnnotations}
-                        {...(readOnly ? {} : { onCommit: saved.commit })}
-                        onEditText={(id) => (readOnly ? undefined : textControl.current?.edit(id))}
-                        onSelectionChange={setSelectedIds}
-                        pickRequest={focus.pick}
-                        onMarquee={onAiMarquee}
-                        pinRegistry={pinRegistry}
-                      />
-                      <PinLayer
-                        engine={session.engine}
-                        stage={hostNode}
-                        active={tool === "comment"}
-                        selecting={tool === "select"}
-                        registry={pinRegistry}
-                        areas={areas}
-                        selected={selectedIds}
-                        document={annotations}
-                        projectId={projectId}
-                        taskId={taskId}
-                        slideId={slideId}
-                        micronsPerPixel={session.engine.getSlide()?.micronsPerPixel ?? null}
-                        onDocumentChange={setAnnotations}
-                        onCommit={saved.commit}
-                      />
-                      <SmartLayer
-                        engine={session.engine}
-                        stage={hostNode}
-                        slideId={slideId}
-                        active={tool === "smart"}
-                        document={annotations}
-                        latestDocument={saved.latest}
-                        activeClass={activeClass}
-                        loader={sharedServices}
-                        openRequest={session.open}
-                        tier={outlineTier}
-                        onTierChange={setPickedTier}
-                        queueControl={smartQueue}
-                        onDocumentChange={setAnnotations}
-                      />
-                      <AutoLayer
-                        engine={session.engine}
-                        stage={hostNode}
-                        active={tool === "auto"}
-                        latestDocument={saved.latest}
-                        activeClass={activeClass}
-                        loader={sharedServices}
-                        openRequest={session.open}
-                        tier={outlineTier}
-                        onTierChange={setPickedTier}
-                        onDocumentChange={setAnnotations}
-                      />
-                      <ProposalLayer
-                        engine={session.engine}
-                        stage={hostNode}
-                        proposals={cellTyping.proposals.pending}
-                      />
-                      <CellTyping
-                        engine={session.engine}
-                        stage={hostNode}
-                        selected={selectedIds}
-                        smart={tool === "smart"}
-                        typing={cellTyping}
-                      />
-                      <HeatmapLayers
-                        engine={session.engine}
-                        stage={hostNode}
-                        slideId={slideId}
-                        choices={heatmapChoices}
-                        taskId={taskId}
-                      />
-                      {workspace === "annotate" ? null : (
-                        <ViewMapLayer engine={session.engine} stage={hostNode} slideId={slideId} />
-                      )}
-                      {workspace === "annotate" ? null : (
-                        <PaintedMapLayer
+                    )}
+                    {session && developerMode ? (
+                      <Suspense fallback={null}>
+                        <LabLayer
+                          engine={session.engine}
+                          route={session.route}
+                          shownRoute={session.shownRoute}
+                        />
+                      </Suspense>
+                    ) : null}
+                    {session && hostNode ? (
+                      <>
+                        <CellHoverLayer engine={session.engine} stage={hostNode} />
+                        <SharedCursorLayer
+                          slideId={slideId}
+                          engine={session.engine}
+                          stage={hostNode}
+                        />
+                        <RulerLayer
+                          engine={session.engine}
+                          stage={hostNode}
+                          active={tool === "ruler"}
+                          document={annotations}
+                          latestDocument={saved.latest}
+                          onApply={saved.apply}
+                        />
+                        <StagePolygonLayer
+                          taskId={taskId ?? sharedTaskId ?? undefined}
+                          engine={session.engine}
+                          stage={hostNode}
+                          active={tool === "polygon"}
+                          document={annotations}
+                          onClose={closeShape}
+                          draftControl={draftControl}
+                          classColour={cellTyping.classColour}
+                        />
+                        <FreehandLayer
+                          engine={session.engine}
+                          stage={hostNode}
+                          active={tool === "freehand"}
+                          onClose={closeShape}
+                        />
+                        <BrushLayer
+                          engine={session.engine}
+                          stage={hostNode}
+                          active={tool === "brush"}
+                          document={annotations}
+                          classKey={activeClass}
+                          colour={colourOf(activeClass)}
+                          onApply={saved.apply}
+                        />
+                        <DragLayer
+                          engine={session.engine}
+                          stage={hostNode}
+                          kind="rectangle"
+                          active={tool === "rectangle"}
+                          onClose={closeShape}
+                        />
+                        <DragLayer
+                          engine={session.engine}
+                          stage={hostNode}
+                          kind="ellipse"
+                          active={tool === "ellipse"}
+                          onClose={closeShape}
+                        />
+                        <CountLayer
+                          engine={session.engine}
+                          stage={hostNode}
+                          active={tool === "marker"}
+                          document={annotations}
+                          colourOf={colourOf}
+                          onDrop={dropAt}
+                          onRemove={saved.removeMarker}
+                        />
+                        <ArrowLayer
+                          engine={session.engine}
+                          stage={hostNode}
+                          active={tool === "arrow"}
+                          document={annotations}
+                          latestDocument={saved.latest}
+                          onApply={saved.apply}
+                        />
+                        <TextLayer
+                          engine={session.engine}
+                          stage={hostNode}
+                          active={tool === "text"}
+                          document={annotations}
+                          latestDocument={saved.latest}
+                          onApply={saved.apply}
+                          control={textControl}
+                        />
+                        <SelectLayer
+                          engine={session.engine}
+                          stage={hostNode}
+                          active={tool === "select"}
+                          document={annotations}
+                          onDocumentChange={readOnly ? keepDocument : setAnnotations}
+                          {...(readOnly ? {} : { onCommit: saved.commit })}
+                          onEditText={(id) =>
+                            readOnly ? undefined : textControl.current?.edit(id)
+                          }
+                          onSelectionChange={setSelectedIds}
+                          pickRequest={focus.pick}
+                          onMarquee={onAiMarquee}
+                          pinRegistry={pinRegistry}
+                        />
+                        <PinLayer
+                          engine={session.engine}
+                          stage={hostNode}
+                          active={tool === "comment"}
+                          selecting={tool === "select"}
+                          registry={pinRegistry}
+                          areas={areas}
+                          selected={selectedIds}
+                          document={annotations}
+                          projectId={projectId}
+                          taskId={taskId}
+                          slideId={slideId}
+                          micronsPerPixel={session.engine.getSlide()?.micronsPerPixel ?? null}
+                          onDocumentChange={setAnnotations}
+                          onCommit={saved.commit}
+                        />
+                        <SmartLayer
                           engine={session.engine}
                           stage={hostNode}
                           slideId={slideId}
+                          active={tool === "smart"}
+                          document={annotations}
+                          latestDocument={saved.latest}
+                          activeClass={activeClass}
+                          loader={sharedServices}
+                          openRequest={session.open}
+                          tier={outlineTier}
+                          onTierChange={setPickedTier}
+                          queueControl={smartQueue}
+                          onDocumentChange={setAnnotations}
                         />
-                      )}
-                      {workspace === "annotate" || taskId === undefined ? (
-                        <RunStreamLayer
-                          key={slideId}
+                        <AutoLayer
                           engine={session.engine}
                           stage={hostNode}
-                          selection={selectedBox}
-                          task={annotateTask}
+                          active={tool === "auto"}
+                          latestDocument={saved.latest}
+                          activeClass={activeClass}
+                          loader={sharedServices}
+                          openRequest={session.open}
+                          tier={outlineTier}
+                          onTierChange={setPickedTier}
+                          onDocumentChange={setAnnotations}
+                        />
+                        <ProposalLayer
+                          engine={session.engine}
+                          stage={hostNode}
+                          proposals={cellTyping.proposals.pending}
+                        />
+                        <CellTyping
+                          engine={session.engine}
+                          stage={hostNode}
+                          selected={selectedIds}
+                          smart={tool === "smart"}
+                          typing={cellTyping}
+                        />
+                        <HeatmapLayers
+                          engine={session.engine}
+                          stage={hostNode}
+                          slideId={slideId}
+                          choices={heatmapChoices}
+                          taskId={taskId}
+                        />
+                        {workspace === "annotate" ? null : (
+                          <ViewMapLayer
+                            engine={session.engine}
+                            stage={hostNode}
+                            slideId={slideId}
+                          />
+                        )}
+                        {workspace === "annotate" ? null : (
+                          <PaintedMapLayer
+                            engine={session.engine}
+                            stage={hostNode}
+                            slideId={slideId}
+                          />
+                        )}
+                        {workspace === "annotate" || taskId === undefined ? (
+                          <RunStreamLayer
+                            key={slideId}
+                            engine={session.engine}
+                            stage={hostNode}
+                            selection={selectedBox}
+                            task={annotateTask}
+                            projectId={projectId}
+                            slideId={slideId}
+                            startShown={tool !== "smart" && annotateTask?.readOnly !== true}
+                          />
+                        ) : null}
+                        <StageResultAdding
+                          engine={session.engine}
+                          stage={hostNode}
                           projectId={projectId}
                           slideId={slideId}
-                          startShown={tool !== "smart" && annotateTask?.readOnly !== true}
+                          adding={resultAdding}
                         />
-                      ) : null}
-                      <StageResultAdding
-                        engine={session.engine}
-                        stage={hostNode}
-                        projectId={projectId}
-                        slideId={slideId}
-                        adding={resultAdding}
-                      />
-                      {annotateTask ? (
-                        <AnnotateTaskPanel
-                          key={annotateTask.taskId}
-                          engine={session.engine}
-                          stage={hostNode}
-                          task={annotateTask}
-                          classes={classes}
-                          saveState={saved.saveState}
-                          drawnSaved={saved.settled}
-                          colourOf={colourOf}
-                          selecting={tool === "select"}
-                          bridge={aiBridge}
-                          onAdopt={saved.adopt}
-                          onDrop={saved.drop}
-                          onOpenSlide={onOpenSlide}
-                          onShowPanel={showObjectsPanel}
-                        />
-                      ) : null}
-                      {!bare && !inspector.guided && toolsLayout === "dock" ? (
-                        <StageDockTools {...railProps} />
-                      ) : null}
-                      <DockCard section="display" order={1}>
-                        {workspace === "annotate" ? (
-                          <LayersPanel
-                            document={annotations}
-                            onApply={readOnly ? keepDocument : saved.apply}
-                            readOnly={readOnly}
+                        {annotateTask ? (
+                          <AnnotateTaskPanel
+                            key={annotateTask.taskId}
+                            engine={session.engine}
+                            stage={hostNode}
+                            task={annotateTask}
                             classes={classes}
-                            areas={areas}
-                            saved={saved}
-                            selected={selectedIds}
-                            slideNotes={taskId === undefined && annotateTask === null}
-                            onPick={focus.pickFromLayers}
-                            resultSets={
-                              projectId === undefined ? undefined : (
-                                <ResultSetLayers
-                                  slideId={slideId}
-                                  adding={resultAdding.adding}
-                                  onAdd={resultAdding.open}
-                                  heatmaps={heatmapChoices}
-                                />
-                              )
-                            }
+                            saveState={saved.saveState}
+                            drawnSaved={saved.settled}
+                            colourOf={colourOf}
+                            selecting={tool === "select"}
+                            bridge={aiBridge}
+                            onAdopt={saved.adopt}
+                            onDrop={saved.drop}
+                            onOpenSlide={onOpenSlide}
+                            onShowPanel={showObjectsPanel}
                           />
                         ) : null}
-                      </DockCard>
-                      <NoClassesCard
-                        projectId={fetched !== null && classes.length === 0 ? projectId : undefined}
-                        section={tab === "display" ? "display" : "objects"}
-                      />
-                      <DockCard section="objects" order={3}>
-                        {showsCountPanel(setup, {
-                          counting: tool === "marker",
-                          markers: markerTotal,
-                        }) ? (
-                          <CountPanel
-                            document={annotations}
-                            classes={classes}
-                            activeClass={activeClass}
-                            onPick={setActiveClass}
-                          />
+                        {!bare && !inspector.guided && toolsLayout === "dock" ? (
+                          <StageDockTools {...railProps} />
                         ) : null}
-                      </DockCard>
-                      {inspector.guided ? null : (
-                        <StageMeasurementCard
-                          document={annotations}
-                          micronsPerPixel={session.engine.getSlide()?.micronsPerPixel ?? null}
-                          classes={classes}
-                          onRemove={
-                            annotateTask?.readOnly === true ? undefined : measurements.remove
+                        <DockCard section="display" order={1}>
+                          {workspace === "annotate" ? (
+                            <LayersPanel
+                              document={annotations}
+                              onApply={readOnly ? keepDocument : saved.apply}
+                              readOnly={readOnly}
+                              classes={classes}
+                              areas={areas}
+                              saved={saved}
+                              selected={selectedIds}
+                              slideNotes={taskId === undefined && annotateTask === null}
+                              onPick={focus.pickFromLayers}
+                              resultSets={
+                                projectId === undefined ? undefined : (
+                                  <ResultSetLayers
+                                    slideId={slideId}
+                                    adding={resultAdding.adding}
+                                    onAdd={resultAdding.open}
+                                    heatmaps={heatmapChoices}
+                                  />
+                                )
+                              }
+                            />
+                          ) : null}
+                        </DockCard>
+                        <NoClassesCard
+                          projectId={
+                            fetched !== null && classes.length === 0 ? projectId : undefined
                           }
-                          onApply={saved.apply}
-                          rulersOnly={workspace === "annotate"}
-                          readOnly={readOnly}
+                          section={tab === "display" ? "display" : "objects"}
                         />
-                      )}
-                    </>
-                  ) : null}
-                  {session && coverage && viewed?.peek ? (
-                    <ViewedPeek
-                      engine={session.engine}
-                      slideId={slideId}
-                      taskId={taskId}
-                      overview={session.overview}
-                      stage={hostNode}
-                      host={viewed.host ?? null}
-                      tracker={coverage.tracker}
-                      tissue={coverage.tissue}
-                      percent={coverage.percent}
-                      onClose={viewed.onPeekClose}
-                    />
-                  ) : null}
-                  {session && outlines ? (
-                    <>
-                      <OutlineLayer
+                        <DockCard section="objects" order={3}>
+                          {showsCountPanel(setup, {
+                            counting: tool === "marker",
+                            markers: markerTotal,
+                          }) ? (
+                            <CountPanel
+                              document={annotations}
+                              classes={classes}
+                              activeClass={activeClass}
+                              onPick={setActiveClass}
+                            />
+                          ) : null}
+                        </DockCard>
+                        {inspector.guided ? null : (
+                          <StageMeasurementCard
+                            document={annotations}
+                            micronsPerPixel={session.engine.getSlide()?.micronsPerPixel ?? null}
+                            classes={classes}
+                            onRemove={
+                              annotateTask?.readOnly === true ? undefined : measurements.remove
+                            }
+                            onApply={saved.apply}
+                            rulersOnly={workspace === "annotate"}
+                            readOnly={readOnly}
+                          />
+                        )}
+                      </>
+                    ) : null}
+                    {session && coverage && viewed?.peek ? (
+                      <ViewedPeek
                         engine={session.engine}
-                        module={session.module}
-                        mode={outlineMode}
-                        tissue={coverage?.tissue ?? null}
+                        slideId={slideId}
+                        taskId={taskId}
+                        overview={session.overview}
+                        stage={hostNode}
+                        host={viewed.host ?? null}
+                        tracker={coverage.tracker}
+                        tissue={coverage.tissue}
+                        percent={coverage.percent}
+                        onClose={viewed.onPeekClose}
                       />
-                      {taskId === undefined ? null : (
-                        <ObjectDrawLayer
+                    ) : null}
+                    {session && outlines ? (
+                      <>
+                        <OutlineLayer
                           engine={session.engine}
                           module={session.module}
-                          taskId={taskId}
+                          mode={outlineMode}
                           tissue={coverage?.tissue ?? null}
                         />
-                      )}
-                      <OutlineModeCard mode={outlineMode} onMode={setOutlineMode} />
-                    </>
-                  ) : null}
-                  {session ? (
-                    <ViewerKeys
-                      session={session}
-                      selection={() =>
-                        zoomTargetArea(annotations.shapes, selectedIds, focusedArea.current)
-                      }
-                    />
-                  ) : null}
-                  {session ? (
-                    <AreaKeys
-                      session={session}
-                      areas={areas}
-                      host={hostNode}
-                      focused={focusedArea}
-                      listed={taskId === undefined}
-                    />
-                  ) : null}
-                  {session && inspector.extras
-                    ? inspector.extras({
-                        ...session,
-                        armTool: (next) => setTool(stageToolOf(next)),
-                        releaseTool: () => setTool(restingTool),
-                        tool,
-                        stage: hostNode,
-                      })
-                    : null}
-                  {session ? (
-                    <ThreadFocus
-                      slideId={slideId}
-                      engine={session.engine}
-                      areas={areas}
-                      request={inspector.focus ?? null}
-                      pinRegistry={pinRegistry}
-                      document={annotations}
-                      onPick={focus.pickFromLayers}
-                    />
-                  ) : null}
-                  {session && hostNode && systematicScan ? (
-                    <ScanKeys session={session} host={hostNode} tissue={coverage?.tissue ?? null} />
-                  ) : null}
-                  {session && !inspector.guided ? (
-                    <StageBrightMagnification
-                      engine={session.engine}
-                      units={session.module}
-                      labelAs={magnificationLabel}
-                    />
-                  ) : null}
-                  {phase.state === "loading" ? <StageOpening /> : null}
-                  <DockCard section="display" order={0}>
-                    <StageDisplay
-                      taskId={workspace === "annotate" ? null : (taskId ?? null)}
-                      slideLabel={t`this slide`}
-                      onSlot={placeSlot}
-                    />
-                  </DockCard>
-                  {chosenDevice === undefined ? null : (
-                    <DockCard section="display" order={9}>
-                      <DeviceLegend
-                        device={legendDeviceOf(chosenDevice)}
-                        context={workspace === "annotate" ? "annotate" : "review"}
+                        {taskId === undefined ? null : (
+                          <ObjectDrawLayer
+                            engine={session.engine}
+                            module={session.module}
+                            taskId={taskId}
+                            tissue={coverage?.tissue ?? null}
+                          />
+                        )}
+                        <OutlineModeCard mode={outlineMode} onMode={setOutlineMode} />
+                      </>
+                    ) : null}
+                    {session ? (
+                      <ViewerKeys
+                        session={session}
+                        selection={() =>
+                          zoomTargetArea(annotations.shapes, selectedIds, focusedArea.current)
+                        }
+                      />
+                    ) : null}
+                    {session ? (
+                      <AreaKeys
+                        session={session}
+                        areas={areas}
+                        host={hostNode}
+                        focused={focusedArea}
+                        listed={taskId === undefined}
+                      />
+                    ) : null}
+                    {session && inspector.extras
+                      ? inspector.extras({
+                          ...session,
+                          armTool: (next) => setTool(stageToolOf(next)),
+                          releaseTool: () => setTool(restingTool),
+                          tool,
+                          stage: hostNode,
+                        })
+                      : null}
+                    {session ? (
+                      <ThreadFocus
+                        slideId={slideId}
+                        engine={session.engine}
+                        areas={areas}
+                        request={inspector.focus ?? null}
+                        pinRegistry={pinRegistry}
+                        document={annotations}
+                        onPick={focus.pickFromLayers}
+                      />
+                    ) : null}
+                    {session && hostNode && systematicScan ? (
+                      <ScanKeys
+                        engine={session.engine}
+                        module={session.module}
+                        host={hostNode}
+                        tissue={coverage?.tissue ?? null}
+                      />
+                    ) : null}
+                    {session && !inspector.guided ? (
+                      <StageBrightMagnification
+                        engine={session.engine}
+                        units={session.module}
+                        labelAs={magnificationLabel}
+                      />
+                    ) : null}
+                    {phase.state === "loading" ? <StageOpening /> : null}
+                    <DockCard section="display" order={0}>
+                      <StageDisplay
+                        taskId={workspace === "annotate" ? null : (taskId ?? null)}
+                        slideLabel={t`this slide`}
+                        onSlot={placeSlot}
                       />
                     </DockCard>
-                  )}
-                  <StageNotices
-                    showSave={phase.state !== "loading"}
-                    saveState={saved.saveState}
-                    unsaved={saved.unsaved}
-                    attempt={saved.saveAttempt}
-                    refused={saved.refusedSaves}
-                    onRetry={saved.retrySave}
-                    incoming={saved.incoming}
-                    onShowIncoming={saved.showIncoming}
-                    conflicts={saved.conflicts}
-                    onResolve={saved.resolveConflict}
-                    decisions={decisionSaves}
-                  />
-                  {phase.state === "failed" ? (
-                    <OpenFailureAlert failure={phase.failure} onRetry={onRetry} />
-                  ) : null}
-                  {compare?.home}
+                    {chosenDevice === undefined ? null : (
+                      <DockCard section="display" order={9}>
+                        <DeviceLegend
+                          device={legendDeviceOf(chosenDevice)}
+                          context={workspace === "annotate" ? "annotate" : "review"}
+                        />
+                      </DockCard>
+                    )}
+                    <StageNotices
+                      showSave={phase.state !== "loading"}
+                      saveState={saved.saveState}
+                      unsaved={saved.unsaved}
+                      attempt={saved.saveAttempt}
+                      refused={saved.refusedSaves}
+                      onRetry={saved.retrySave}
+                      incoming={saved.incoming}
+                      onShowIncoming={saved.showIncoming}
+                      conflicts={saved.conflicts}
+                      onResolve={saved.resolveConflict}
+                      decisions={decisionSaves}
+                    />
+                    {phase.state === "failed" ? (
+                      <OpenFailureAlert failure={phase.failure} onRetry={onRetry} />
+                    ) : null}
+                    {compare?.home}
+                  </div>
+                  {compare?.panes}
                 </div>
-                {compare?.panes}
+                <div ref={placeUnder} data-slot="under-slide" className="shrink-0 empty:hidden" />
               </div>
               {bare ? null : (
                 <StageInspector
@@ -1186,6 +1185,8 @@ function OpenedSlide({
                   comments={inspector.comments}
                   about={inspector.about}
                   onSlot={placeSlot}
+                  panelOnly={inspector.panelOnly ?? false}
+                  onPopOut={inspector.onPopOut}
                 />
               )}
               <DeveloperDrawerSlot />

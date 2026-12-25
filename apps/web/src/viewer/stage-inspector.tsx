@@ -1,4 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
+import { Button } from "@parfocal/ui/components/button";
+import { Icon } from "@parfocal/ui/components/icon";
 import { SidePanel } from "@parfocal/ui/components/side-panel";
 import { type ReactNode, useCallback } from "react";
 import { InspectorDock } from "../screens/review/inspector-dock.tsx";
@@ -26,10 +28,14 @@ type StageInspectorProps = {
   comments: ReactNode;
   about?: ReactNode;
   onSlot: (section: InspectorSection, node: HTMLElement | null) => void;
+  panelOnly?: boolean;
+  onPopOut?: (() => void) | undefined;
 };
 
 export type StageInspectorLink = {
   readonly guided?: boolean;
+  readonly panelOnly?: boolean;
+  readonly onPopOut?: (() => void) | undefined;
   readonly tab: ViewerTab | undefined;
   readonly tabs: readonly ViewerTab[];
   readonly onTab: (tab: ViewerTab) => void;
@@ -70,6 +76,8 @@ export function StageInspector({
   comments,
   about,
   onSlot,
+  panelOnly = false,
+  onPopOut,
 }: StageInspectorProps) {
   const { t } = useLingui();
   const objectsRef = useCallback(
@@ -118,6 +126,23 @@ export function StageInspector({
     display: displayTab,
     comments: commentsTab,
   };
+  const panel = (
+    <SidePanel
+      data-testid="stage-inspector"
+      data-tab={tab}
+      data-guided={guided || undefined}
+      width={layout.width}
+      variant={guided ? "quiet" : "panel"}
+      value={tab}
+      onValueChange={(next) => {
+        if (isTab(next)) onTab(next);
+      }}
+      tabs={tabs.map((value) => byValue[value])}
+    />
+  );
+  if (panelOnly) {
+    return <div className="absolute inset-0 z-40 flex bg-chrome [&>aside]:w-full!">{panel}</div>;
+  }
   return (
     <InspectorDock
       layout={layout}
@@ -126,18 +151,19 @@ export function StageInspector({
       tabLabel={labels[tab]}
       tabCount={counts[tab]}
     >
-      <SidePanel
-        data-testid="stage-inspector"
-        data-tab={tab}
-        data-guided={guided || undefined}
-        width={layout.width}
-        variant={guided ? "quiet" : "panel"}
-        value={tab}
-        onValueChange={(next) => {
-          if (isTab(next)) onTab(next);
-        }}
-        tabs={tabs.map((value) => byValue[value])}
-      />
+      {panel}
+      {onPopOut === undefined ? null : (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="absolute top-2 right-2 z-10"
+          aria-label={t`Open the panel in a second window`}
+          title={t`Open the panel in a second window`}
+          onClick={onPopOut}
+        >
+          <Icon name="popout" />
+        </Button>
+      )}
     </InspectorDock>
   );
 }

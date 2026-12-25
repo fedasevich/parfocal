@@ -27,3 +27,11 @@ Option 2.
 ## Consequences
 
 Pan, zoom, tools, overlays and the minimap act on the real slide in every screen that moves over. Prototype only parts of the old full viewer, such as the cell grid, type bar and object table, are not on the engine viewer until a task brings them over, and the prototype gallery still shows them. Compare, focus mode and the prototype only parts of guided review (decision notes, cell grid, coach marks) move over in later tasks, and `apps/web/test/no-prototype-in-production.test.ts` lists what is left. Going back to two viewers would mean keeping two sets of tools in step again.
+
+## Amendment 2026-12-25, which parts of the old review screens came over
+
+PILOT-127 (every review choice and promised block works in the live viewer) went through the parts that only the old review screens drew.
+
+- Brought over: the Order and Answer buttons choices, Model warnings, the track record, Calibration details, the object table with its CSV, the side panel in a second window, and the learner that offers to retype similar cells after ten corrections. The learner only offers. A reviewer presses Retype for each cell, because a decision stays with the reviewer.
+- Not brought over: the chip that says when the number of tumor cells is settled. The old chip added a fixed 154 cells to the sample (`clusterSureCells` in `cell-count-chip.tsx`), and no API returns how many tumor cells a cluster holds. A real chip needs that count from the server and belongs to node staging, since the 200 cell line is a staging line ([ADR 0298](0298-sentinel-node-deposit-categories-and-pn-wording-from-published-staging-guidance.md), sentinel node categories from published guidance).
+- Node staging, its area calls and the ruler that measures an area were not dropped on purpose. [ADR 0450](0450-cases-become-plain-folders-and-everything-clinical-is-removed.md) (cases become plain folders and everything clinical is removed) lists "Analysis templates and node staging in the review panel" under what is kept, and no later ADR changes that. They are missing from the live viewer only because no task moved them.

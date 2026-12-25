@@ -65,6 +65,7 @@ import { isDrawn } from "./result-sets.ts";
 import { ReviewersStep } from "./reviewers-step.tsx";
 import { SendStep, SentPanel } from "./send-step.tsx";
 import { KindStep, SlidesStep, styleOf } from "./steps.tsx";
+import { taskDisplayOf } from "./task-display.ts";
 import { useTaskData } from "./use-task-data.ts";
 
 export type TaskModal = "addslides" | "dpreview";
@@ -170,6 +171,11 @@ function annotateFields(draft: Draft, data: TaskData): Partial<TaskDraft> {
 function toTaskDraft(draft: Draft, data: TaskData): TaskDraft {
   const slides = slidesInTask(draft, data);
   const template = data.templates.find((candidate) => candidate.id === draft.templateId);
+  const display = taskDisplayOf(
+    draft,
+    data,
+    slides.map((slide) => slide.id),
+  );
   return {
     name: draft.name.trim(),
     ...(draft.description.trim() ? { description: draft.description.trim() } : {}),
@@ -206,7 +212,10 @@ function toTaskDraft(draft: Draft, data: TaskData): TaskDraft {
     decision: decisionSettings(styleOf[draft.decision.kind], draft.decision),
     ...(isAnnotate(draft)
       ? annotateFields(draft, data)
-      : { add_missed: draft.addMissed !== false }),
+      : {
+          add_missed: draft.addMissed !== false,
+          ...(display === undefined ? {} : { display }),
+        }),
   };
 }
 

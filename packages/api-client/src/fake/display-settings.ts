@@ -41,8 +41,34 @@ export const setAddMissed = (code: string, on: boolean) => {
   addMissedStore()?.setItem(addMissedKey, JSON.stringify(addMissedOffMemory));
 };
 
+const sentDisplayKey = "parfocal.fake.sent-task-display";
+
+type SentDisplay = {
+  defaults: TaskDisplaySettings["defaults"] | undefined;
+  locks: TaskDisplaySettings["locks"] | undefined;
+};
+
+let sentDisplayMemory: Record<string, SentDisplay> = {};
+
+const sentDisplays = (): Record<string, SentDisplay> => {
+  const stored = addMissedStore()?.getItem(sentDisplayKey);
+  return stored ? (JSON.parse(stored) as Record<string, SentDisplay>) : sentDisplayMemory;
+};
+
+export const setSentDisplay = (code: string, display: TaskDisplaySettings) => {
+  sentDisplayMemory = {
+    ...sentDisplays(),
+    [code]: { defaults: display.defaults, locks: display.locks },
+  };
+  addMissedStore()?.setItem(sentDisplayKey, JSON.stringify(sentDisplayMemory));
+};
+
 export const taskDisplayFor = (code: string): TaskDisplaySettings => ({
-  defaults: { ...defaults, other_sets: { reviewed_layer: true, result_set_ids: [] } },
-  locks: locks[code] ?? {},
+  defaults: {
+    ...defaults,
+    other_sets: { reviewed_layer: true, result_set_ids: [] },
+    ...sentDisplays()[code]?.defaults,
+  },
+  locks: sentDisplays()[code]?.locks ?? locks[code] ?? {},
   add_missed: !addMissedOff().includes(code),
 });
