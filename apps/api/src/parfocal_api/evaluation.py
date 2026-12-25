@@ -234,30 +234,29 @@ async def cell_classes(
             review_task_slides.c.slide_id.in_(slide_ids),
         )
     )
-    for slide_id, set_id in sets.all():
-        by_position = {
-            row.position: names.get(row.class_id, row.source_name or UNCLASSIFIED)
-            if row.class_id
-            else (row.source_name or UNCLASSIFIED)
-            for row in await connection.execute(
-                select(
-                    result_set_classes.c.position,
-                    result_set_classes.c.class_id,
-                    result_set_classes.c.source_name,
-                ).where(result_set_classes.c.result_set_id == set_id)
-            )
-        }
-        keys = await connection.scalars(
-            select(result_chunks.c.object_key)
-            .where(result_chunks.c.result_set_id == set_id)
-            .order_by(result_chunks.c.chunk)
-        )
-        for key in list(keys):
-            chunk = await read_chunk(store, key)
-            for number, position in zip(chunk.numbers, chunk.classes, strict=True):
-                found[(slide_id, "cell", int(number))] = by_position.get(
-                    int(position), UNCLASSIFIED
-                )
+    slide_of = {set_id: slide_id for slide_id, set_id in sets.all()}
+    by_position: dict[uuid.UUID, dict[int, str]] = {}
+    for row in await connection.execute(
+        select(
+            result_set_classes.c.result_set_id,
+            result_set_classes.c.position,
+            result_set_classes.c.class_id,
+            result_set_classes.c.source_name,
+        ).where(result_set_classes.c.result_set_id.in_(slide_of))
+    ):
+        source = row.source_name or UNCLASSIFIED
+        name = names.get(row.class_id, source) if row.class_id else source
+        by_position.setdefault(row.result_set_id, {})[row.position] = name
+    chunks = await connection.execute(
+        select(result_chunks.c.result_set_id, result_chunks.c.object_key)
+        .where(result_chunks.c.result_set_id.in_(slide_of))
+        .order_by(result_chunks.c.result_set_id, result_chunks.c.chunk)
+    )
+    for set_id, key in chunks.all():
+        chunk = await read_chunk(store, key)
+        named = by_position.get(set_id, {})
+        for number, position in zip(chunk.numbers, chunk.classes, strict=True):
+            found[(slide_of[set_id], "cell", int(number))] = named.get(int(position), UNCLASSIFIED)
     return found
 
 

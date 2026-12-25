@@ -85,21 +85,33 @@ def cohen[V: Hashable](first: Sequence[V], second: Sequence[V]) -> float | None:
     return cohen_from_counts(Counter(zip(first, second, strict=True)))
 
 
+@dataclass(frozen=True)
+class PairTables[V: Hashable]:
+    pairs: list[tuple[V, V]]
+    slides: list[tuple[int, ...]]
+
+    @classmethod
+    def of(cls, tables: Sequence[Mapping[tuple[V, V], int]]) -> PairTables[V]:
+        pairs = list(dict.fromkeys(pair for table in tables for pair in table))
+        return cls(pairs, [tuple(table.get(pair, 0) for pair in pairs) for table in tables])
+
+    def cohen(self, drawn: Sequence[tuple[int, ...]]) -> float | None:
+        sums = map(sum, zip(*drawn, strict=True))
+        return cohen_from_counts(dict(zip(self.pairs, sums, strict=True)))
+
+
 def bootstrap_cohen[V: Hashable](
     slides: Sequence[tuple[Sequence[V], Sequence[V]]],
     resamples: int = BOOTSTRAP_RESAMPLES,
     seed: int = BOOTSTRAP_SEED,
     confidence: float = DEFAULT_CONFIDENCE,
 ) -> Interval | None:
-    tables = [Counter(zip(first, second, strict=True)) for first, second in slides]
-
-    def sample_cohen(drawn: Sequence[Counter[tuple[V, V]]]) -> float | None:
-        combined: Counter[tuple[V, V]] = Counter()
-        for table in drawn:
-            combined.update(table)
-        return cohen_from_counts(combined)
-
-    return bootstrap(tables, sample_cohen, resamples=resamples, seed=seed, confidence=confidence)
+    tables = PairTables.of([Counter(zip(first, second, strict=True)) for first, second in slides])
+    if not tables.pairs:
+        return None
+    return bootstrap(
+        tables.slides, tables.cohen, resamples=resamples, seed=seed, confidence=confidence
+    )
 
 
 def weighted_cohen_from_counts(

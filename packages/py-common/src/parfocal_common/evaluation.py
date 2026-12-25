@@ -10,6 +10,7 @@ from parfocal_common.agreement import (
     BOOTSTRAP_RESAMPLES,
     BOOTSTRAP_SEED,
     Interval,
+    PairTables,
     Rating,
     Weights,
     alpha,
@@ -17,7 +18,6 @@ from parfocal_common.agreement import (
     bootstrap_alpha,
     bootstrap_cohen,
     bootstrap_weighted_cohen,
-    cohen_from_counts,
     weighted_cohen,
     weighted_cohen_from_counts,
     weighted_pair_counts,
@@ -376,18 +376,21 @@ def mean_kappa_interval(
         for slide in slide_ids
     ]
 
-    def sample_mean(drawn: Sequence[list[Counter[tuple[str, str]]]]) -> float | None:
-        values: list[float] = []
-        for index in range(len(reviewer_pairs)):
-            combined: Counter[tuple[str, str]] = Counter()
-            for row in drawn:
-                combined.update(row[index])
-            found = cohen_from_counts(combined)
-            if found is not None:
-                values.append(found)
+    tables = [
+        found
+        for index in range(len(reviewer_pairs))
+        if (found := PairTables.of([row[index] for row in per_slide])).pairs
+    ]
+
+    def sample_mean(drawn: Sequence[int]) -> float | None:
+        values = [
+            value
+            for table in tables
+            if (value := table.cohen([table.slides[place] for place in drawn])) is not None
+        ]
         return statistics.fmean(values) if values else None
 
-    return bootstrap(per_slide, sample_mean, resamples=resamples, seed=seed)
+    return bootstrap(range(len(per_slide)), sample_mean, resamples=resamples, seed=seed)
 
 
 def pairwise_weighted_kappa(
