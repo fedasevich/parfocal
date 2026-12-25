@@ -2,6 +2,59 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.133.9 (2026-12-25)
+
+### Fixes
+
+- PILOT-115: Ask again for cells that did not load and keep them on opacity
+- PILOT-115: Save quick edits in order and say when one failed
+- PILOT-115: Keep AI cell drags and brush strokes from going wrong on quick input
+- TEST-065: Show a resting shared cursor to people who join later
+- PILOT-115: Close the gaps a second review found in the engine fixes
+- PILOT-115: Keep Auto region from taking the place of the Best model
+- PILOT-115: Take the class and the holes with Keep theirs
+- PILOT-115: Let a click in the hole of a painted area pass
+- PILOT-115: Keep the menu of a selected shape on the slide and let Escape close it
+- PILOT-115: Clear the layer names of the last slide
+- PILOT-115: Build arrows and Auto region on the newest document and free it on Escape
+- PILOT-115: Stop the layers list from moving, losing focus and offering dead controls
+- PILOT-115: Do not tell someone who may only look to group shapes
+- PILOT-115: Merge once when the button is pressed twice
+- PILOT-115: Undo drawn shapes and AI edits in the order they were made
+- PILOT-115: Keep the slide's name and results when a refresh fails
+- PILOT-115: Clear and update the tips of the stage
+- PILOT-115: Offer the source status only to people with admin rights
+- PILOT-115: Say what failed about a model run or a task and go on after a lost answer
+
+### Performance
+
+- PILOT-115: Keep an opacity step out of the whole stage
+- PILOT-115: Measure the minimap's neighbours only when they move
+- PILOT-115: Change many shapes with one copy of the list
+- PILOT-115: Find the object of a comment without reading the whole list
+- PILOT-119: Compute the density picture of a cell set in a worker
+- OPS-044: Serve the built files without running the Worker
+
+### Docs
+
+- TEST-065: Add the task for tests that fail only when the app is wrong
+- PILOT-115: Record the first files of part 8
+- PILOT-115: Record part 9, the drawing tools, as far as it was read
+- TEST-065: List the tests that failed by chance in ci
+- PILOT-120: Log v0.133.8 and its live check
+- PILOT-115: Record the second opinion on the engine fixes
+- PILOT-115: Record the rest of part 9, the drawing tools
+- OPS-032: Log the Workers request limit warning
+- PILOT-115: Record the rest of part 8
+- PILOT-115: Bring back finding 9 that a merge overwrote
+- OPS-044: Log the request count of one visit
+- OPS-044: Keep the nonce and upload notes
+- OPS-044: Point the header decision to the one that changes it
+
+### Tests
+
+- PILOT-115: Set the title of the probe button by its attribute
+
 ## v0.133.8 (2026-12-24)
 
 ### Fixes
