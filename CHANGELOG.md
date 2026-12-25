@@ -2,6 +2,17 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.135.2 (2026-12-25)
+
+### Fixes
+
+- PILOT-115: Keep the object when the review mode changes
+
+### Docs
+
+- PROTO-201: Log v0.135.1 and tick the start mode
+- PILOT-124: Add the missing undo of a decision
+
 ## v0.135.1 (2026-12-25)
 
 ### Fixes
