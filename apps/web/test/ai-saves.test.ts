@@ -39,6 +39,7 @@ function setUp() {
   const keys: (string | null | undefined)[] = [];
   const gone: string[] = [];
   let drawn = true;
+  let broken = false;
   const wait = <T>(call: string, value: T) => {
     calls.push(call);
     return new Promise<T>((resolve, no) => waiting.push({ ok: () => resolve(value), no }));
@@ -53,8 +54,8 @@ function setUp() {
     },
     confirm: (object) => wait(`confirm ${object}`, {} as LayerObject),
     keep: (_, removed) => gone.push(...removed.map((item) => item.id)),
-    refresh: () => Promise.resolve(),
-    drawnSaved: () => Promise.resolve(drawn),
+    refresh: () => (broken ? Promise.reject(new Error("offline")) : Promise.resolve()),
+    drawnSaved: () => (broken ? Promise.reject(new Error("offline")) : Promise.resolve(drawn)),
     isConflict: (error) => error === "conflict",
     refused: (error) => refusals.push(error),
   };
@@ -80,6 +81,9 @@ function setUp() {
     gone,
     next,
     check,
+    breakServer: (now: boolean) => {
+      broken = now;
+    },
     loseDrawn: () => {
       drawn = false;
     },
@@ -203,4 +207,17 @@ test("a split keeps its key when it is sent again and gets a new one after an un
   assert.deepEqual(gone, ["part0"]);
   assert.equal(keys[0], keys[1]);
   assert.notEqual(keys[1], keys[2]);
+});
+
+test("an error in the reload or in the drawn shapes never blocks later saves", async () => {
+  const { saves, calls, next, check, breakServer } = setUp();
+  breakServer(true);
+  saves.edit(retype("C1", "a", "b"));
+  await next("no");
+  await assert.rejects(check(), /offline/);
+  breakServer(false);
+  saves.edit(retype("C1", "a", "c"));
+  await next();
+  assert.equal(await check(), "done");
+  assert.deepEqual(calls, ["C1:b", "C1:c", "check"]);
 });

@@ -977,6 +977,7 @@ function OpenedSlide({
                       />
                       {annotateTask ? (
                         <AnnotateTaskPanel
+                          key={annotateTask.taskId}
                           engine={session.engine}
                           stage={hostNode}
                           task={annotateTask}

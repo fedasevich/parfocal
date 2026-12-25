@@ -128,6 +128,11 @@ export function createAiSaves(server: () => AiServer) {
     moveOntoSaved(failed);
   };
 
+  const refreshed = () =>
+    server()
+      .refresh()
+      .catch(() => undefined);
+
   const refuse = async (failed: Job, error: unknown) => {
     const lost = [failed];
     if (server().isConflict(error)) {
@@ -143,7 +148,7 @@ export function createAiSaves(server: () => AiServer) {
     finish = null;
     server().refused(error);
     publish();
-    await server().refresh();
+    await refreshed();
   };
 
   const save = async (job: Job) => {
@@ -166,17 +171,16 @@ export function createAiSaves(server: () => AiServer) {
   };
 
   const runFinish = async (now: Finish) => {
-    const drawn = await server().drawnSaved();
-    if (jobs.length > 0) return;
-    if (drawn) {
-      try {
-        await now.action();
-        now.done("done");
-      } catch (error) {
-        now.failed(error);
-      }
-      await server().refresh();
-    } else now.done("stopped");
+    try {
+      const drawn = await server().drawnSaved();
+      if (jobs.length > 0) return;
+      if (drawn) await now.action();
+      now.done(drawn ? "done" : "stopped");
+      if (drawn) await refreshed();
+    } catch (error) {
+      now.failed(error);
+      await refreshed();
+    }
     finish = null;
   };
 
