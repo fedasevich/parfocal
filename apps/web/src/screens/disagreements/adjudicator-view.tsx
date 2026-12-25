@@ -7,11 +7,9 @@ import {
   decideAdjudication,
   getGetMyAdjudicationQueryKey,
   type MyAdjudicationTask,
-  resolveSetting,
   settleAdjudicationOutline,
   useGetMe,
   useGetMyAdjudication,
-  useGetMySettingLayers,
   useGetReviewTask,
   useListProjectClasses,
 } from "@parfocal/api-client";
@@ -43,8 +41,7 @@ import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useScreenToast } from "../project/screen-toast.tsx";
-import { CardLine } from "../review/ai-claim.tsx";
-import { reviewConfidence } from "../review/ai-wording.ts";
+import { AiClaimAnswer, ObjectFacts } from "../review/ai-claim.tsx";
 import { toReviewStyle } from "../review/decision-mapping.ts";
 import { answersOf, showsClaim } from "../review/decision-style.ts";
 import { taskDisplayView } from "../review/display-model.ts";
@@ -93,7 +90,6 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
   const classList = okData(
     useListProjectClasses(task?.project_id ?? "", { query: { enabled: Boolean(task) } }).data,
   );
-  const myLayers = okData(useGetMySettingLayers().data);
   const look = {
     style: toReviewStyle(task?.decision),
     classes: (classList ?? []).map((item) => ({
@@ -102,11 +98,6 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
       color: item.colour,
     })),
   };
-  const wording = resolveSetting("confidence_wording", {
-    lab: myLayers?.lab ?? { values: {}, locked: [] },
-    personal: myLayers?.personal ?? {},
-    device: {},
-  }).value;
   const confidence = useReviewConfidence();
   const person = usePeople();
   const renderLink = useRouterLink();
@@ -217,11 +208,6 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
   const shown = allDone ? objects[objects.length - 1] : current;
   const percent = objects.length ? Math.round((100 * decided.length) / objects.length) : 0;
   const card = current ? adjudicatorCard(current, look, confidence) : null;
-  const cardLines = {
-    above: card?.above ?? null,
-    question: card?.headline ?? "",
-    claim: card?.claim,
-  };
   const sentLine = sentNoteLine(asker, adjudication?.note ?? null);
   const review = allDone ? (
     <div className="grid content-start gap-4 p-1">
@@ -273,17 +259,21 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
       />
       <div className="grid gap-1">
         <small className="text-body-sm font-semibold text-fg">{card.why}</small>
+        <p data-slot="object-facts" className="m-0 text-body-sm text-fg-dim empty:hidden">
+          <ObjectFacts object={current} />
+        </p>
         {card.hiddenNote ? <p className="m-0 text-body-sm text-fg-dim">{card.hiddenNote}</p> : null}
-        {card.above ? (
-          <p className="m-0 text-body-sm text-fg-dim">
-            <CardLine text={cardLines} line="above" classes={look.classes} />
-          </p>
-        ) : null}
-        <h2 className="m-0 text-title font-semibold text-fg">
-          <CardLine text={cardLines} line="question" classes={look.classes} />
-        </h2>
-        {card.sub ? <p className="m-0 text-body-sm text-fg-dim">{card.sub}</p> : null}
+        {card.drawnBy ? <p className="m-0 text-body-sm text-fg-dim">{card.drawnBy}</p> : null}
       </div>
+      {card.claim ? (
+        <section aria-label={t`AI says`} className="grid gap-2">
+          <span className="text-caption font-semibold text-fg-dim">
+            <Trans>AI says</Trans>
+          </span>
+          <AiClaimAnswer claim={card.claim} classes={look.classes} className="text-body" />
+        </section>
+      ) : null}
+      <h2 className="m-0 text-title font-semibold text-fg">{card.headline}</h2>
       <EvidenceList>
         {card.reviewers.map((line) => (
           <EvidenceRow key={line.letter} icon="user" title={t`Reviewer ${line.letter}`}>

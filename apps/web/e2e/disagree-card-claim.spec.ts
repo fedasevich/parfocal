@@ -22,7 +22,7 @@ test("the disagree card keeps the AI claim and confidence, and each saved reason
     .getByRole("button", { name: /Disagree/ })
     .first()
     .click();
-  const claim = card.getByTestId("disagree-claim");
+  const claim = card.locator('[data-part="ai"]');
   await expect(claim).toBeVisible();
   await expect(claim).toContainText(/AI says|Drawn outline/);
   await expect(claim).toContainText(/\d+%/);

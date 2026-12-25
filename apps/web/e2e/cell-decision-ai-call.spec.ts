@@ -9,7 +9,7 @@ test("a cell decision sends the class and score the screen showed and the API ke
   page,
 }) => {
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=grid`);
-  await expect(page.getByText("The AI says this is a tumor cell, only 54% sure.")).toBeVisible();
+  await expect(page.getByText("Do you agree that this is a tumor cell?")).toBeVisible();
   const saved = page.waitForRequest(
     (request) =>
       request.method() === "PUT" &&

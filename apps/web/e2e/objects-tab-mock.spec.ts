@@ -44,7 +44,7 @@ test("the Objects tab shows the summary, filters to open rows and decides T5 fro
   await expect.poll(() => centre(page), { timeout: 10_000 }).not.toBe(before);
   const card = page.getByTestId("object-foot");
   await expect(card).toHaveAttribute("data-object", "T5");
-  await expect(card).toContainText("The AI says T5 is tumor, 52% sure.");
+  await expect(card).toContainText("Do you agree that T5 is tumor?");
   await expect(card.getByRole("group", { name: "Your answer on T5" })).toBeVisible();
 
   await page.keyboard.press("k");

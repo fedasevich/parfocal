@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import type { ReviewObject } from "@parfocal/api-client";
 import { defaultFakeView, setFakeView } from "@parfocal/api-client/fake";
 import {
   applySavedLengthUnits,
@@ -8,15 +7,12 @@ import {
   lengthUnitsNow,
   setLengthUnits,
 } from "../src/measure/length-units.ts";
-import { agreeWithTheAi } from "../src/screens/review/decision-mapping.ts";
-import { cardText } from "../src/screens/review/decision-style.ts";
+import { objectSize } from "../src/screens/review/decision-style.ts";
 
 afterEach(() => {
   setFakeView(defaultFakeView);
   setLengthUnits("auto");
 });
-
-const region = { kind: "region", class_name: "Tumor", size_mm: 1.5 } as unknown as ReviewObject;
 
 test("the objects panel and review lists show millimetres in auto and micrometres in always um", () => {
   assert.equal(formatMillimetres(1.5, 1, "auto"), "1.5 mm");
@@ -27,12 +23,15 @@ test("the objects panel and review lists show millimetres in auto and micrometre
   assert.equal(formatMillimetres(5, 1, "um"), "5000 µm");
 });
 
-test("the review card context follows the setting", () => {
-  const context = () => cardText(agreeWithTheAi, region, "number").context;
+test("the size on the review card follows the setting", () => {
+  const size = () => objectSize({ size_mm: 1.5 });
   setLengthUnits("auto");
-  assert.equal(context(), "1.5 mm across");
+  assert.equal(size(), "1.5 mm");
   setLengthUnits("um");
-  assert.equal(context(), "1500 µm across");
+  assert.equal(size(), "1500 µm");
+  assert.equal(objectSize({ size_mm: 0.074 }), "74 µm");
+  assert.equal(objectSize({ size_mm: 0.0745 }), "74.5 µm");
+  assert.equal(objectSize({ size_mm: null }), null);
 });
 
 test("a saved server value is applied at start without opening Settings", () => {

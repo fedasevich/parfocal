@@ -397,7 +397,7 @@ for (const { who, path, route } of settling) {
     });
     await page.goto(`/tasks/${rt14}/${path}`);
     if (route === "adjudication") {
-      await expect(page.getByText("The AI says T4 is tumor, 58% sure.")).toBeVisible();
+      await expect(page.getByText("Do you agree that T4 is tumor?")).toBeVisible();
       await page.keyboard.press("x");
     } else await page.getByRole("button", { name: /^T5 / }).click();
     const stage = page.getByTestId("object-stage");

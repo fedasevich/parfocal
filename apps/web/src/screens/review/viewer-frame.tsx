@@ -1,7 +1,7 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ReviewObject } from "@parfocal/api-client";
-import { CertaintyBar } from "@parfocal/ui/components/ai-call";
+import { CertaintyMark } from "@parfocal/ui/components/ai-call";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { FactList } from "@parfocal/ui/components/inspector";
@@ -424,7 +424,7 @@ function ListScore({ item, confidence }: { item: ReviewObject; confidence: Revie
   return (
     <span title={chip.text}>
       <span className="sr-only">{chip.text}</span>
-      <CertaintyBar band={chip.band} />
+      <CertaintyMark band={chip.band} />
     </span>
   );
 }

@@ -40,7 +40,7 @@ const shows: Record<string, string> = {
   "Full viewer · Read-only after sign-off": "Signed off.",
   "Full viewer · Issue · slow source": "Slow source.",
   "Full viewer · Issue · remote source offline": "Scanner archive is not answering",
-  "Full viewer, one object · An open region, T5": "The AI says T5 is tumor",
+  "Full viewer, one object · An open region, T5": "Do you agree that T5 is tumor?",
   "Full viewer, one object · A decided region with a note, T2": "Note on decision",
   "Full viewer, one object · Your added region, T6⁺": "It sits outside the scope",
   "Visualize · Objects on the slide": "Ways to show results",

@@ -32,7 +32,7 @@ test("no survey covers the slide list or the viewer while someone works", async 
   await page.waitForTimeout(1500);
   await expect(survey(page)).toBeHidden();
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=region`);
-  await expect(page.getByText("The AI says T5 is tumor, 52% sure.")).toBeVisible();
+  await expect(page.getByText("Do you agree that T5 is tumor?")).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(survey(page)).toBeHidden();
 });

@@ -111,7 +111,8 @@ test("a class can be hidden with its switch or its key and shows its count", asy
 
 test("confidence shows as a number, a word, a colour or nothing", async ({ page }) => {
   await displayScene(page);
-  const chip = page.locator('[data-slot="confidence-chip"]');
+  const mark = page.locator('[data-slot="certainty"][data-form="color"]');
+  const foot = page.locator('[data-slot="object-foot"]');
   const viewer = page.getByTestId("full-viewer");
   const showOnObject = async (form: string) => {
     await page.getByRole("tab", { name: "Display" }).click();
@@ -120,12 +121,15 @@ test("confidence shows as a number, a word, a colour or nothing", async ({ page 
   };
   await showOnObject("Color");
   await page.getByRole("button", { name: /^T\d/ }).first().click();
-  await expect(chip).toHaveCount(1);
-  await expect(chip).toHaveAttribute("data-band", /confident|likely|unsure|doubtful/);
+  await expect(mark).toHaveCount(1);
+  await expect(mark).toHaveAttribute("data-band", /confident|likely|unsure|doubtful/);
   await showOnObject("Number");
-  await expect(chip).toHaveCount(0);
+  await expect(mark).toHaveCount(0);
   await expect(viewer).toContainText(/\d+% sure/);
+  await expect(foot.locator('[data-slot="certainty"]')).toHaveAttribute("data-form", "number");
   await showOnObject("Hidden");
-  await expect(chip).toHaveCount(0);
+  await expect(mark).toHaveCount(0);
   await expect(viewer).not.toContainText(/\d+% sure/);
+  await expect(foot.locator('[data-slot="ai-answer"]')).toHaveAttribute("data-certainty", "hidden");
+  await expect(foot.locator('[data-slot^="certainty"]')).toHaveCount(0);
 });

@@ -26,7 +26,7 @@ test("a drawn outline shows its person mark and says who drew it with which tool
   assert.equal(shownCode(drawn), "T7⁺");
   const text = cardText(agreeWithTheAi, drawn, "number");
   assert.equal(text.question, "A person drew T7⁺ with Smart select as tumor.");
-  assert.equal(text.chip, null);
+  assert.equal(text.claim, null);
   assert.equal(
     cardText(agreeWithTheAi, object({ drawn: true, tool: "hand" }), "number").question,
     "A person drew T7⁺ by hand as tumor.",
@@ -71,5 +71,33 @@ test("a drawn outline shows no score, an AI object keeps its own", () => {
 test("an AI object keeps its plain code and the AI's claim", () => {
   const ai = object({ score: 0.9 });
   assert.equal(shownCode(ai), "T7");
-  assert.match(cardText(agreeWithTheAi, ai, "number").question, /^The AI says T7 is tumor/);
+  const text = cardText(agreeWithTheAi, ai, "number");
+  assert.equal(text.question, "Do you agree that T7 is tumor?");
+  assert.deepEqual(text.claim, {
+    className: "Tumor",
+    certainty: { form: "number", text: "90% sure", band: "confident" },
+    other: null,
+  });
+});
+
+test("the question follows the answer style and a hidden claim leaves nothing of the AI", () => {
+  const ai = object({ score: 0.98 });
+  const cell = object({ object: "C2", kind: "cell", class_name: "Immune", other_class: "Tumor" });
+  const certainty = { ...agreeWithTheAi, kind: "certainty" as const };
+  assert.equal(cardText(certainty, ai, "number").question, "How sure are you that T7 is tumor?");
+  assert.equal(
+    cardText(agreeWithTheAi, cell, "number").question,
+    "Do you agree that this is an immune cell?",
+  );
+  assert.equal(cardText(agreeWithTheAi, cell, "number").claim?.other, "Tumor");
+  assert.deepEqual(cardText(agreeWithTheAi, cell, "hidden").claim, {
+    className: "Immune",
+    certainty: null,
+    other: null,
+  });
+  for (const kind of ["blind", "yesno"] as const) {
+    const text = cardText({ ...agreeWithTheAi, kind }, cell, "number");
+    assert.equal(text.claim, null);
+    assert.doesNotMatch(JSON.stringify(text), /immune|%/i);
+  }
 });

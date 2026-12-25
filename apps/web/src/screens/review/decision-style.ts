@@ -1,18 +1,12 @@
 import type { ReviewObject } from "@parfocal/api-client";
-import { type AiCallParts, aiCallText } from "@parfocal/ui/lib/ai-call";
-import { bandOf, type ConfidenceBand } from "@parfocal/ui/lib/confidence-words";
+import type { AiCertainty } from "@parfocal/ui/lib/ai-call";
 import {
   answersFor,
   type DecisionAnswer,
   type ProjectClass,
 } from "@parfocal/ui/lib/decision-answers";
 import { formatMillimetres } from "../../measure/length-units.ts";
-import {
-  type ConfidenceChip,
-  confidenceChip,
-  type ReviewConfidence,
-  sureText,
-} from "./ai-wording.ts";
+import { confidenceChip, type ReviewConfidence } from "./ai-wording.ts";
 import { type Count, countsAs, type ReviewStyle } from "./decision-mapping.ts";
 
 export * from "./decision-mapping.ts";
@@ -58,33 +52,33 @@ const anA = (word: string) => (/^[aeiou]/i.test(word) ? "an" : "a");
 
 export type CardText = {
   hiddenNote: string | null;
-  above: string | null;
+  drawnBy: string | null;
   question: string;
-  context: string | null;
-  chip: ConfidenceChip | null;
-  claim?: AiClaim | undefined;
+  claim: AiClaim | null;
 };
 
-export type AiClaim = AiCallParts & {
-  line: "above" | "question";
+export type AiClaim = {
   className: string;
-  band: ConfidenceBand;
-  share: number | undefined;
+  certainty: AiCertainty | null;
+  other: string | null;
 };
 
 export function aiClaimOf(
-  object: Pick<ReviewObject, "class_name" | "score">,
-  line: AiClaim["line"],
-  parts: AiCallParts,
+  ai: { class_name: string; score?: number | null; other_class?: string | null },
+  confidence: ReviewConfidence,
 ): AiClaim {
   return {
-    ...parts,
-    line,
-    className: object.class_name,
-    band: bandOf(object.score),
-    share: /\d%/.test(parts.sure) ? object.score : undefined,
+    className: ai.class_name,
+    certainty:
+      ai.score == null
+        ? null
+        : confidenceChip({ class_name: ai.class_name, score: ai.score }, confidence),
+    other: confidence === "hidden" ? null : (ai.other_class ?? null),
   };
 }
+
+export const objectSize = (object: Pick<ReviewObject, "size_mm">) =>
+  object.size_mm == null ? null : formatMillimetres(object.size_mm).replace(/\.0 µm$/, " µm");
 
 const toolWords: Record<NonNullable<ReviewObject["tool"]>, string> = {
   hand: "by hand",
@@ -112,45 +106,35 @@ export const scoreShown = (item: Pick<ReviewObject, "drawn">, showScore: boolean
 export const shownCode = (object: Pick<ReviewObject, "object" | "drawn">) =>
   object.drawn ? `${object.object}⁺` : object.object;
 
+const plainText = (question: string): CardText => ({
+  hiddenNote: null,
+  drawnBy: null,
+  question,
+  claim: null,
+});
+
 function drawnCardText(style: ReviewStyle, object: ReviewObject): CardText {
   const code = shownCode(object);
   const how = object.tool ? ` ${toolWords[object.tool]}` : "";
   const cls = object.class_name.toLowerCase();
-  const size = object.size_mm === null ? null : `${formatMillimetres(object.size_mm)} across`;
+  if (style.kind === "agree") {
+    return plainText(
+      cls ? `A person drew ${code}${how} as ${cls}.` : `A person drew ${code}${how}.`,
+    );
+  }
+  const drawnBy = `Drawn${how}`;
   if (style.kind === "certainty") {
     return {
-      hiddenNote: null,
-      above: `Drawn${how}${size ? ` · ${size}` : ""}`,
-      question: cls ? `How sure are you that ${code} is ${cls}?` : `How sure are you of ${code}?`,
-      context: null,
-      chip: null,
-    };
-  }
-  if (style.kind === "agree") {
-    return {
-      hiddenNote: null,
-      above: null,
-      question: cls ? `A person drew ${code}${how} as ${cls}.` : `A person drew ${code}${how}.`,
-      context: size,
-      chip: null,
+      ...plainText(
+        cls ? `How sure are you that ${code} is ${cls}?` : `How sure are you of ${code}?`,
+      ),
+      drawnBy,
     };
   }
   if (style.kind === "yesno") {
-    return {
-      hiddenNote: null,
-      above: `Drawn${how}`,
-      question: style.question ?? "Is this tumor?",
-      context: null,
-      chip: null,
-    };
+    return { ...plainText(style.question ?? "Is this tumor?"), drawnBy };
   }
-  return {
-    hiddenNote: null,
-    above: `Drawn${how}`,
-    question: `What is ${code}?`,
-    context: null,
-    chip: null,
-  };
+  return { ...plainText(`What is ${code}?`), drawnBy };
 }
 
 export function cardText(
@@ -161,68 +145,23 @@ export function cardText(
   if (object.drawn) return drawnCardText(style, object);
   const cls = object.class_name.toLowerCase();
   const cell = object.kind === "cell";
-  const sure = sureText(object, confidence).replace(/^, /, "");
-  const size = object.size_mm === null ? null : `${formatMillimetres(object.size_mm)} across`;
-  const other =
-    cell && object.other_class && confidence !== "hidden"
-      ? `It could be ${object.other_class.toLowerCase()}.`
-      : null;
-  const context = cell ? other : size;
-  const chip =
-    style.kind === "certainty" || style.kind === "agree"
-      ? confidenceChip(object, confidence)
-      : null;
-  if (style.kind === "certainty") {
-    const claim = aiClaimOf(object, "above", {
-      before: "",
-      type: object.class_name,
-      after: cell ? " cell" : "",
-      sure,
-      end: cell ? `.${other ? ` ${other}` : ""}` : ` · ${size ?? ""}`,
-    });
+  if (style.kind === "certainty" || style.kind === "agree") {
+    const asks = style.kind === "agree" ? "Do you agree that" : "How sure are you that";
+    const what = cell ? `this is ${anA(cls)} ${cls} cell` : `${object.object} is ${cls}`;
     return {
-      hiddenNote: null,
-      above: aiCallText(claim),
-      claim,
-      question: cell
-        ? `How sure are you that this is ${anA(cls)} ${cls} cell?`
-        : `How sure are you that ${object.object} is ${cls}?`,
-      context: null,
-      chip,
-    };
-  }
-  if (style.kind === "agree") {
-    const claim = aiClaimOf(object, "question", {
-      before: cell ? `The AI says this is ${anA(cls)} ` : `The AI says ${object.object} is `,
-      type: cls,
-      after: cell ? " cell" : "",
-      sure,
-      end: ".",
-    });
-    return {
-      hiddenNote: null,
-      above: null,
-      question: aiCallText(claim),
-      claim,
-      context: confidence === "color" ? `Confidence as a color · ${context ?? ""}` : context,
-      chip,
+      ...plainText(`${asks} ${what}?`),
+      claim: aiClaimOf(cell ? object : { ...object, other_class: null }, confidence),
     };
   }
   if (style.kind === "yesno") {
     return {
+      ...plainText(style.question ?? "Is this tumor?"),
       hiddenNote: "The AI's claim is hidden in this task",
-      above: null,
-      question: style.question ?? "Is this tumor?",
-      context: null,
-      chip: null,
     };
   }
   return {
+    ...plainText(cell ? "What is this cell?" : `What is ${object.object}?`),
     hiddenNote: "The AI's class is hidden in this task",
-    above: null,
-    question: cell ? "What is this cell?" : `What is ${object.object}?`,
-    context: null,
-    chip: null,
   };
 }
 

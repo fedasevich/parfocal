@@ -460,7 +460,7 @@ test("the adjudicator decides all three and the researcher sees them in the queu
   await expect(page.getByText("Reviewer A", { exact: true })).toBeVisible();
   await expect(page.getByText("Lenka Malá")).toHaveCount(0);
   await expect(page.getByText("One reviewer asked for a second look, the other")).toBeVisible();
-  await expect(page.getByText("The AI says T4 is tumor, 58% sure.")).toBeVisible();
+  await expect(page.getByText("Do you agree that T4 is tumor?")).toBeVisible();
   await page.keyboard.press("x");
   await expect(
     page.getByText("One reviewer agrees with the AI, the other disagrees"),
@@ -469,7 +469,7 @@ test("the adjudicator decides all three and the researcher sees them in the queu
     .getByRole("textbox", { name: /Note for the record/ })
     .fill("Crush artefact at the edge");
   await page.getByRole("button", { name: /Disagree/ }).click();
-  await expect(page.getByText("The AI says this is a tumor cell")).toBeVisible();
+  await expect(page.getByText("Do you agree that this is a tumor cell?")).toBeVisible();
   await expect(page.getByText("Both reviewers disagree with the AI")).toBeVisible();
   await page.getByRole("button", { name: /Not sure/ }).click();
   await expect(page.getByText("All 3 decided. Daniel is told.")).toBeVisible();
@@ -638,7 +638,7 @@ test("the adjudicator picks a reviewer's outline by letter, draws a new one and 
   page,
 }) => {
   await page.goto(`${base}/adjudicate?stage=sent`);
-  await expect(page.getByText("The AI says T4 is tumor, 58% sure.")).toBeVisible();
+  await expect(page.getByText("Do you agree that T4 is tumor?")).toBeVisible();
   await page.keyboard.press("x");
   await slideDrawn(page);
   await expect(objectStage(page)).toHaveAttribute("data-object", "T5");
@@ -666,7 +666,7 @@ test("decision keys wait while the adjudicator draws and Finish outline closes t
   page,
 }) => {
   await page.goto(`${base}/adjudicate?stage=sent`);
-  await expect(page.getByText("The AI says T4 is tumor, 58% sure.")).toBeVisible();
+  await expect(page.getByText("Do you agree that T4 is tumor?")).toBeVisible();
   await page.keyboard.press("x");
   await slideDrawn(page);
   await expect(objectStage(page)).toHaveAttribute("data-object", "T5");

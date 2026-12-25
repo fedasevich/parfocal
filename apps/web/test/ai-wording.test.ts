@@ -22,13 +22,13 @@ const measured: TyperEvidence = {
 };
 
 test("the review card words the AI call through the wording module", () => {
-  assert.equal(sureText(cell, "number"), ", only 72% sure");
+  assert.equal(sureText(cell, "number"), ", 72% sure");
   assert.equal(sureText(cell, "word", measured), ", fairly sure");
   assert.equal(sureText(cell, "color", measured), "");
   assert.equal(sureText(cell, "hidden", measured), "");
 });
 
 test("word confidence falls back to the percent for an uncalibrated typer", () => {
-  assert.equal(sureText(cell, "word"), ", only 72% sure");
-  assert.equal(sureText({ ...cell, kind: "region", score: 0.9 }, "word"), ", 90% sure");
+  assert.equal(sureText(cell, "word"), ", 72% sure");
+  assert.equal(sureText({ ...cell, score: 0.9 }, "word"), ", 90% sure");
 });

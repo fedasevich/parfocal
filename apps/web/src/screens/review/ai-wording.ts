@@ -1,5 +1,5 @@
 import type { ReviewObject, TaskDisplay } from "@parfocal/api-client";
-import { isLowCertainty } from "@parfocal/ui/lib/ai-call";
+import { type AiCertainty, isLowCertainty } from "@parfocal/ui/lib/ai-call";
 import {
   aiWording,
   type ConfidenceBand,
@@ -66,34 +66,30 @@ const bandSure: Record<ConfidenceBand, string> = {
 export const bandColour = (band: ConfidenceBand) =>
   isLowCertainty(band) ? "var(--warn)" : "var(--fg-dim)";
 
-export type ConfidenceChip = {
-  form: "number" | "word" | "color";
-  text: string;
-  band: ConfidenceBand;
-};
+type Scored = Pick<ReviewObject, "class_name" | "score">;
 
 export function confidenceChip(
-  object: ReviewObject,
+  object: Scored,
   confidence: ReviewConfidence,
   typer: TyperEvidence = reviewTyper,
-): ConfidenceChip | null {
+): AiCertainty | null {
   if (confidence === "hidden") return null;
   const calls = [{ label: object.class_name, probability: object.score }];
   const band = aiWording(calls, wordingOfDisplay[confidence], typer).band;
   if (confidence === "color") return { form: "color", text: bandSure[band], band };
-  const shown = sureText(object, confidence, typer).replace(/^, (only )?/, "");
+  const shown = sureText(object, confidence, typer).replace(/^, /, "");
   return { form: shown.endsWith("% sure") ? "number" : "word", text: shown, band };
 }
 
 export function sureText(
-  object: ReviewObject,
+  object: Scored,
   confidence: ReviewConfidence,
   typer: TyperEvidence = reviewTyper,
 ) {
   const calls = [{ label: object.class_name, probability: object.score }];
   const shown = aiWording(calls, wordingOfDisplay[confidence], typer);
   if (shown.mode === "percent") {
-    return `, ${object.kind === "cell" ? "only " : ""}${Math.round(object.score * 100)}% sure`;
+    return `, ${Math.round(object.score * 100)}% sure`;
   }
   if (shown.mode === "frequency" && shown.text !== null) {
     return `, ${shown.text.slice(object.class_name.length + 2)}`;

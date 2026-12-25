@@ -15,7 +15,7 @@ test("a reviewer agrees with, disagrees with and fixes a drawn outline", async (
   await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=region&source=drawn`);
   await expect(page.getByText(/A person drew T5⁺ (by hand|with Smart select)/)).toBeVisible();
   await expect(page.getByRole("button", { name: "T5⁺", exact: true })).toBeVisible();
-  await expect(page.getByText(/The AI says T5/)).toHaveCount(0);
+  await expect(page.getByText(/Do you agree that T5/)).toHaveCount(0);
 
   const agreed = saved(page, "/decisions/T5");
   await answers(page, "T5").getByRole("button", { name: /Agree/ }).click();

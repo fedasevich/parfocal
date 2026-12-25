@@ -15,7 +15,7 @@ for (const { late, part } of [
     await page.goto(guided);
     const panel = page.getByRole("tabpanel");
     const agree = panel.getByRole("button", { name: /^Agree/ });
-    await expect(panel.getByRole("heading", { name: /^The AI says/ })).toBeVisible();
+    await expect(panel.getByRole("heading", { name: /^Do you agree that/ })).toBeVisible();
     const arrived = page.waitForResponse((response) => response.url().includes(part));
     await releaseApi(page);
     await arrived;

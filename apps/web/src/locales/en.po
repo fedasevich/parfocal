@@ -1973,6 +1973,14 @@ msgstr "{code} saved as your own object."
 msgid "{code} when created"
 msgstr "{code} when created"
 
+#: src/screens/review/ai-claim.tsx
+msgid "{code}, {size} across"
+msgstr "{code}, {size} across"
+
+#: src/screens/review/ai-claim.tsx
+msgid "{code}, a cell in the sample"
+msgstr "{code}, a cell in the sample"
+
 #: src/annotations/layers-tree.tsx
 msgid "{comments, plural, one {# comment on it} other {# comments on it}}"
 msgstr "{comments, plural, one {# comment on it} other {# comments on it}}"
@@ -4058,18 +4066,14 @@ msgstr "AI runs"
 msgid "AI runs could not load"
 msgstr "AI runs could not load"
 
+#: src/screens/disagreements/adjudicator-view.tsx
+#: src/screens/new-task/modals.tsx
+#: src/screens/review/cells-on-slide.tsx
 #: src/screens/review/object-card.tsx
 #: src/screens/review/viewer-frame.tsx
+#: src/screens/viewer/objects-panel.tsx
 msgid "AI says"
 msgstr "AI says"
-
-#: src/screens/viewer/objects-panel.tsx
-msgid "AI says:"
-msgstr "AI says:"
-
-#: src/screens/new-task/modals.tsx
-msgid "AI says: <0>Tumor, 91% sure</0>"
-msgstr "AI says: <0>Tumor, 91% sure</0>"
 
 #: src/viewer/stage-focus.tsx
 msgid "AI score {score}%. Decided. Press a key again to change it."
@@ -6332,11 +6336,10 @@ msgstr "Comparison"
 msgid "Compute"
 msgstr "Compute"
 
-#: ../../packages/ui/src/components/cell-hover-card.tsx
+#: ../../packages/ui/src/components/ai-call.tsx
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/new-task/how-step.tsx
-#: src/screens/review/confidence-chip.tsx
 msgid "Confidence"
 msgstr "Confidence"
 
@@ -6347,10 +6350,9 @@ msgstr "Confidence"
 msgid "Confidence as a {0} · {1} · cutoff {2}"
 msgstr "Confidence as a {0} · {1} · cutoff {2}"
 
-#. placeholder {0}: chip.text
-#: src/screens/review/confidence-chip.tsx
-msgid "Confidence by colour: {0}"
-msgstr "Confidence by colour: {0}"
+#: ../../packages/ui/src/components/ai-call.tsx
+msgid "Confidence by colour: {text}"
+msgstr "Confidence by colour: {text}"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Confidence display"
@@ -7401,6 +7403,10 @@ msgstr "Display"
 #: src/screens/new-task/how-step.tsx
 msgid "Display defaults for reviewers"
 msgstr "Display defaults for reviewers"
+
+#: src/screens/new-task/modals.tsx
+msgid "Do you agree that {code} is tumor?"
+msgstr "Do you agree that {code} is tumor?"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Doctors pick wording and outlines in Settings. These override them while testing."
@@ -10140,6 +10146,10 @@ msgstr "It can"
 #: src/screens/settings/shortcuts-section.tsx
 msgid "It changes the report, so a single key could be pressed by accident while reading. Your lab requires a modifier for it."
 msgstr "It changes the report, so a single key could be pressed by accident while reading. Your lab requires a modifier for it."
+
+#: ../../packages/ui/src/components/ai-call.tsx
+msgid "It could also be {other}"
+msgstr "It could also be {other}"
 
 #: src/screens/new-task/steps.tsx
 msgid "It fills in what to check, how it runs and the display defaults. You can still change each of them."
@@ -15407,6 +15417,10 @@ msgstr "Refreshes every 250 ms"
 #: src/screens/developer/developer-screen.tsx
 msgid "Region"
 msgstr "Region"
+
+#: src/screens/viewer/objects-panel.tsx
+msgid "Region · {regionSize}"
+msgstr "Region · {regionSize}"
 
 #. placeholder {0}: region.number
 #: src/viewer/stage-result-cells.tsx

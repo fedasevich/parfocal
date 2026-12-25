@@ -15,8 +15,7 @@ import type { ReactNode } from "react";
 import { useFormat } from "../../format.ts";
 import { formatMillimetres, useLengthUnits } from "../../measure/length-units.ts";
 import { useScoreHidden } from "../../viewer/use-score-hidden.ts";
-import { CardLine } from "../review/ai-claim.tsx";
-import { ConfidenceByColour } from "../review/confidence-chip.tsx";
+import { AiClaimAnswer } from "../review/ai-claim.tsx";
 import type { CardText, ReviewStyle } from "../review/decision-style.ts";
 import { disagreeOptions } from "../review/disagree-reasons.ts";
 import { noteAction } from "../review/note-key.ts";
@@ -253,7 +252,12 @@ export function ObjectFoot({
   const { t } = useLingui();
   const format = useFormat();
   const regionSize = object.size_mm == null ? "" : format.size(object.size_mm);
-  const sub = object.kind === "cell" ? t`Cell in your sample` : t`Tumor region · ${regionSize}`;
+  const sub =
+    object.kind === "cell"
+      ? t`Cell in your sample`
+      : text.hiddenNote
+        ? t`Region · ${regionSize}`
+        : t`Tumor region · ${regionSize}`;
   const noteBlock = (
     <NoteBlock
       object={object}
@@ -288,15 +292,16 @@ export function ObjectFoot({
           {text.hiddenNote}
         </small>
       ) : null}
-      {text.above ? (
-        <small className="text-caption text-fg-dim">
-          <Trans>AI says:</Trans> <CardLine text={text} line="above" classes={classes} />
-        </small>
+      {text.drawnBy ? <small className="text-caption text-fg-dim">{text.drawnBy}</small> : null}
+      {text.claim ? (
+        <div className="grid gap-1">
+          <small className="text-caption font-semibold text-fg-dim">
+            <Trans>AI says</Trans>
+          </small>
+          <AiClaimAnswer claim={text.claim} classes={classes} className="text-body-sm" />
+        </div>
       ) : null}
-      <ConfidenceByColour chip={text.chip} />
-      <b className="text-body font-semibold">
-        <CardLine text={text} line="question" classes={classes} />
-      </b>
+      <b className="text-body font-semibold">{text.question}</b>
       {readOnly || (object.kind === "cell" && !cellButtons) ? null : (
         <DecisionButtons
           decisionStyle={style.kind}

@@ -76,8 +76,13 @@ async function expectStored(page: Page, item: Stored | undefined, type = item?.c
   await expect(badge).toHaveText(type);
   await expect(badge).toHaveAttribute("data-colour", colours[type] ?? "");
   const calls = item.probabilities ?? [{ class_name: item.class_name, probability: item.score }];
+  const own = calls.find((call) => call.class_name === item.class_name);
+  await expect(card(page).locator('[data-slot="certainty"]')).toHaveText(
+    `${Math.round((own?.probability ?? item.score) * 100)}% sure`,
+  );
   await expect(card(page).locator('[data-slot="hover-call"]')).toHaveText(
-    [...calls]
+    calls
+      .filter((call) => call !== own)
       .sort((a, b) => b.probability - a.probability)
       .map((call) => `${call.class_name}${Math.round(call.probability * 100)}%`),
   );
@@ -104,7 +109,7 @@ test("the card on the slide shows each cell's own stored data, also when moving 
   }
   await hover(page, cells.C3);
   await expectStored(page, stored.get("C3"));
-  await expect(card(page).locator('[data-slot="hover-call"]')).toHaveCount(1);
+  await expect(card(page).locator('[data-slot="hover-call"]')).toHaveCount(0);
   await hover(page, emptyTissue);
   await expect(card(page)).toHaveCount(0);
 

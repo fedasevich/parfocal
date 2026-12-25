@@ -1,11 +1,11 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { AiCall } from "@parfocal/ui/components/ai-call";
+import { AiAnswer } from "@parfocal/ui/components/ai-call";
 import { DecisionButtons } from "@parfocal/ui/components/decision-buttons";
 import { SearchField } from "@parfocal/ui/components/search-field";
 import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal";
 import { FilterChip, ObjectIdTag } from "@parfocal/ui/components/tag";
-import { aiCallText } from "@parfocal/ui/lib/ai-call";
+import type { AiCertainty } from "@parfocal/ui/lib/ai-call";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { useState } from "react";
 import { type Draft, decisionKindsFor, isAnnotate, mapping, type TaskData } from "./model.ts";
@@ -147,13 +147,7 @@ const projectClasses = [
   { name: "Other", color: "var(--c-other)" },
 ];
 
-const previewClaim = {
-  before: "The AI says T2 is ",
-  type: "tumor",
-  after: "",
-  sure: "91% sure",
-  end: ".",
-};
+const previewCertainty: AiCertainty = { form: "number", text: "91% sure", band: "confident" };
 
 export function PreviewQuestionModal({ draft, onClose }: ModalProps) {
   const { t } = useLingui();
@@ -167,6 +161,7 @@ export function PreviewQuestionModal({ draft, onClose }: ModalProps) {
   const counts = raw === undefined ? null : countsAsFor(draft, raw);
   const offered = counts === "disagree" ? regionReasons : counts === "unsure" ? unsureReasons : [];
   const drawn = isDrawn(draft.resultSetId);
+  const showsAi = !drawn && (kind === "certainty5" || kind === "agree");
   const code = drawn ? "T2⁺" : "T2";
   const question =
     kind === "certainty5"
@@ -174,7 +169,7 @@ export function PreviewQuestionModal({ draft, onClose }: ModalProps) {
       : kind === "agree" && drawn
         ? t`A person drew ${code} as tumor.`
         : kind === "agree"
-          ? aiCallText(previewClaim)
+          ? t`Do you agree that ${code} is tumor?`
           : kind === "yesno"
             ? t`Is this tumor?`
             : t`What is ${code}?`;
@@ -202,13 +197,7 @@ export function PreviewQuestionModal({ draft, onClose }: ModalProps) {
                   Drawn as: <b className="font-semibold text-fg">Tumor</b>
                 </Trans>
               </span>
-            ) : kind === "certainty5" ? (
-              <span>
-                <Trans>
-                  AI says: <b className="font-semibold text-fg">Tumor, 91% sure</b>
-                </Trans>
-              </span>
-            ) : kind === "agree" ? null : drawn ? (
+            ) : showsAi || kind === "agree" ? null : drawn ? (
               <span>
                 <Trans>The drawn type is hidden in this style</Trans>
               </span>
@@ -218,13 +207,20 @@ export function PreviewQuestionModal({ draft, onClose }: ModalProps) {
               </span>
             )}
           </div>
-          <p className="m-0 text-lead leading-[1.35] font-semibold text-fg">
-            {kind === "agree" && !drawn ? (
-              <AiCall parts={previewClaim} colour="var(--c-tumor)" band="confident" share={0.91} />
-            ) : (
-              question
-            )}
-          </p>
+          {showsAi ? (
+            <section aria-label={t`AI says`} className="grid gap-2">
+              <span className="text-caption font-semibold text-fg-dim">
+                <Trans>AI says</Trans>
+              </span>
+              <AiAnswer
+                type={t`Tumor`}
+                colour="var(--c-tumor)"
+                certainty={previewCertainty}
+                className="text-body"
+              />
+            </section>
+          ) : null}
+          <p className="m-0 text-lead leading-[1.35] font-semibold text-fg">{question}</p>
           <DecisionButtons
             label={t`Answer in the preview`}
             decisionStyle={styleOf[kind]}
