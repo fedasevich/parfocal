@@ -387,7 +387,7 @@ export function SlideStill({
       >
         {tiles === "unloaded" || viaEngine || image !== "overview" ? null : (
           <image
-            href={picture}
+            href={picture === "" ? undefined : picture}
             width={full.width}
             height={full.height}
             style={tiles === "loading" ? { filter: "blur(1.6px)" } : undefined}
