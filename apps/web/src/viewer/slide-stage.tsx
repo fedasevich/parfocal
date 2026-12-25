@@ -865,6 +865,7 @@ function OpenedSlide({
                         stage={hostNode}
                         active={tool === "text"}
                         document={annotations}
+                        latestDocument={saved.latest}
                         onApply={saved.apply}
                         control={textControl}
                       />
