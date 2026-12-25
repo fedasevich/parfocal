@@ -2,6 +2,45 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.137.1 (2026-12-25)
+
+### Fixes
+
+- PILOT-126: Show the adjudicator every answer under a letter that stays
+- PILOT-126: Make a shared object wait for a sign-off in progress
+- PILOT-126: Leave regions nobody has settled out of Dice
+- PILOT-126: Number two reviewers assigned at once differently
+- PILOT-126: Guard formula text in every server CSV file
+- PILOT-126: Hide other reviewers in the answer to a blind submit
+- PILOT-126: Give the shared report the letters of the task
+- PILOT-126: Keep slides of one folder on one side of a dataset
+- PILOT-126: Export merged, split and retyped objects as the reviewers left them
+- PILOT-126: Say on the Dataset page that the split goes by folder
+- PILOT-126: Name the missing outline instead of answering not found
+
+### Performance
+
+- PILOT-126: Read only the objects that may be queued
+
+### Refactoring
+
+- PILOT-126: Move the outline gap query into its own module
+
+### Docs
+
+- TEST-065: Record the suspicions of the last test batches
+- PILOT-126: Write down part 2 of the results reread
+- PILOT-126: Add the reviewer number to the data map
+- PILOT-126: Log the third reviewer and the faster queue
+- PILOT-126: Record the exports and datasets checked by hand
+
+### Tests
+
+- PILOT-126: Import the letter helper from its new place
+- TEST-064: Wait for the third save before counting the saves
+- PILOT-126: Compare the printed reports with the evaluation
+- PILOT-126: Type the report layout of the hand case
+
 ## v0.137.0 (2026-12-25)
 
 ### Features
