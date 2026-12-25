@@ -1,14 +1,9 @@
 import { cancelModelRun } from "@parfocal/api-client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createRunLayers } from "./run-stream-layers.ts";
 import {
-  createVectorOverlay,
-  type DetailSize,
   finishedTileMarks,
   httpRunStreamSource,
-  lodMinShapes,
-  lodStats,
-  type OverlayRegistration,
-  type PolygonBatch,
   type Rgba,
   type RunProgress,
   RunStream,
@@ -17,10 +12,8 @@ import {
   type ViewerEngine,
 } from "./viewer-engine.ts";
 
-const runStreamOverlayPrefix = "run-stream:";
 const watchedStatuses = ["queued", "running"] as const;
 const finishedStatuses = ["done", "cancelled", "cancelling"] as const;
-const tilesOverlayId = `${runStreamOverlayPrefix}finished-tiles`;
 const tileMarkColor: Rgba = [64, 160, 220, 48];
 const classColors: readonly Rgba[] = [
   [214, 69, 65, 210],
@@ -49,13 +42,6 @@ export type RunStreamControls = RunStreamState & {
 
 const idle: RunStreamState = { phase: "idle", runId: null, progress: null, drawn: 0, tiles: [] };
 
-function detailOf(blocks: readonly SceneBlock[]): DetailSize | null {
-  const full = blocks.find((block) => block.batch.count >= lodMinShapes);
-  return full ? { count: full.batch.count, size: lodStats(full.batch).nucleusSize } : null;
-}
-
-type Shown = { registration: OverlayRegistration; batch: PolygonBatch };
-
 const colorOf = (classIndex: number): Rgba =>
   classColors[classIndex % classColors.length] ?? [0, 0, 0, 255];
 
@@ -67,61 +53,27 @@ export function useRunStream(options: {
   const { engine, projectId, slideId } = options;
   const [state, setState] = useState<RunStreamState>(idle);
   const stream = useRef<RunStream | null>(null);
-  const shown = useRef(new Map<string, Shown>());
+  const layers = useMemo(() => createRunLayers(engine), [engine]);
   const attached = useRef(new Set<string>());
-  const detail = useRef<DetailSize | null>(null);
-
-  const show = useCallback(
-    (id: string, batch: PolygonBatch, size: DetailSize | null = null) => {
-      const shapes = { polygons: batch, ...(size ? { detail: size } : {}) };
-      const overlay = createVectorOverlay({ id, kind: "nuclei", shapes });
-      const before = shown.current.get(id);
-      if (before === undefined) {
-        shown.current.set(id, { registration: engine.registerOverlay(overlay), batch });
-        return;
-      }
-      if (before.batch === batch) return;
-      before.registration.update(overlay);
-      shown.current.set(id, { registration: before.registration, batch });
-    },
-    [engine],
-  );
-
-  const clear = useCallback(() => {
-    for (const entry of shown.current.values()) entry.registration.unregister();
-    shown.current.clear();
-    detail.current = null;
-  }, []);
 
   useEffect(
     () => () => {
       stream.current?.close();
       stream.current = null;
-      clear();
+      layers.clear();
       setState(idle);
     },
-    [clear],
+    [layers],
   );
 
   const draw = useCallback(
     (blocks: readonly SceneBlock[]) => {
-      const live = new Set(blocks.map((block) => `${runStreamOverlayPrefix}${block.id}`));
-      for (const [id, entry] of shown.current) {
-        if (id !== tilesOverlayId && !live.has(id)) {
-          entry.registration.unregister();
-          shown.current.delete(id);
-        }
-      }
-      detail.current ??= detailOf(blocks);
-      for (const block of blocks) {
-        show(`${runStreamOverlayPrefix}${block.id}`, block.batch, detail.current);
-      }
       const tiles = stream.current?.progress().tiles ?? [];
-      show(tilesOverlayId, finishedTileMarks(tiles, tileMarkColor));
+      layers.draw(blocks, finishedTileMarks(tiles, tileMarkColor));
       const drawn = blocks.reduce((sum, block) => sum + block.batch.count, 0);
       setState((before) => ({ ...before, drawn, tiles }));
     },
-    [show],
+    [layers],
   );
 
   const attach = useCallback(
@@ -137,7 +89,7 @@ export function useRunStream(options: {
           setState((before) => ({ ...before, ...change }));
         };
         try {
-          clear();
+          layers.clear();
           next = new RunStream({
             lineage: runId,
             scene: new StreamedScene(),
@@ -161,7 +113,7 @@ export function useRunStream(options: {
         }
       })();
     },
-    [projectId, clear, draw],
+    [projectId, layers, draw],
   );
 
   const find = useCallback(
@@ -221,9 +173,9 @@ export function useRunStream(options: {
   const release = useCallback(() => {
     stream.current?.close();
     stream.current = null;
-    clear();
+    layers.clear();
     setState(idle);
-  }, [clear]);
+  }, [layers]);
 
   return { ...state, cancel, watchNow, loadLast, release };
 }

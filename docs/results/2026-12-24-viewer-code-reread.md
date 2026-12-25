@@ -1009,6 +1009,7 @@ Gemini 4 Carbon read the web half of the changes up to `01171e4d` and made 15 cl
 | 217 | medium | `query-client.ts`, claim 8 | A submitted slide stays To review in the slide list and is not counted, because the list is not asked for again. | The list stays valid | The list is out of date after a submit | Fixed, with a test in `test/query-client.test.ts`. |
 | 218 | medium | `screens/viewer/lazy-embedding-features.ts`, claim 11 | One failed load stops the learner on that slide for good. | 1 load, every later call fails | The next call loads again | Fixed, with a test in `test/lazy-embedding-features.test.ts`. |
 | 219 | small | `shell/global-shell.tsx` and the kit's `app-shell.tsx`, claim 13 | In a narrow window the sidebar over the page stays open on a link to the page that is open, and Tab goes into the page under it. | The sidebar stays, the page takes the focus | The sidebar closes, the page is inert while it is open | Fixed, with two tests in `e2e/narrow-window.spec.ts`. |
+| 220 | medium | `viewer/use-run-stream.ts`, now `viewer/run-stream-layers.ts`, claim 7 | A block of a live model run that was drawn before a block of 500 cells arrived keeps full outlines while the others turn to dots. A run of five blocks with 300 cells each never turns to dots. | No detail level for the early block, and none for the five blocks | All blocks of a run share one level, counted over the whole run | Fixed, with two tests in `test/run-stream-layers.test.ts` that fail with the old rules. No frame times were measured. |
 
 Findings 211 to 215 are covered by `e2e/annotate-save-order.spec.ts`, where all eight tests fail without the fix, and by `test/ai-saves.test.ts`. Finding 216 is covered by `e2e/smart-select.spec.ts`.
 
@@ -1022,7 +1023,6 @@ Claims that were wrong:
 
 Not looked at yet:
 
-- Claim 7 (detail levels of a streamed run): `show` in `use-run-stream.ts` does skip a block whose cells did not change, so the claim looks right from the code. No test shows it yet.
 - Claims 9 and 10 (renders in compare, and an encode started by hover) need a measurement in a production build.
 - The second half of claim 2 (no message when the model fails to load again after Start the model), the projects with more than 200 slides in claim 8, and the stopped workers in claim 11.
 - In a window 1280 pixels wide, the side panel covered the Accept button of the proposals bar after the model was changed to Best. Seen once in a test, not looked into.
