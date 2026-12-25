@@ -551,7 +551,7 @@ function HomeWithoutData({
   query,
 }: {
   firstName: string;
-  query: ReturnType<typeof useGetMyHome>;
+  query: Parameters<typeof failedToLoad>[0] & { error: unknown };
 }) {
   const { t } = useLingui();
 

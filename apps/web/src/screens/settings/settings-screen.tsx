@@ -99,7 +99,8 @@ import {
 } from "../../viewer/slide-brightness.ts";
 import { andJoin } from "../format.ts";
 import { type HomeLayoutChoice, homeLayoutOptions } from "../home/home-layout.ts";
-import { failedToLoad, LoadFailedModal } from "../load-failed.tsx";
+import { failedToLoad } from "../load-failed.tsx";
+import { LoadFailedModal } from "../load-failed-modal.tsx";
 import { okData } from "../placeholder.tsx";
 import { deviceName } from "./device-name.ts";
 import { FeelPreview } from "./feel-preview.tsx";

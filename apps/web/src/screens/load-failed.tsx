@@ -1,11 +1,9 @@
-import { useLingui } from "@lingui/react/macro";
 import {
   LoadFailed as KitLoadFailed,
   type LoadFailedProps,
 } from "@parfocal/ui/components/load-failed";
-import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal";
 
-type Loaded = {
+export type Loaded = {
   isPending: boolean;
   isFetching: boolean;
   isPaused: boolean;
@@ -28,34 +26,5 @@ export function LoadFailed({
       onRetry={() => void Promise.all(failed.map((query) => query.refetch()))}
       {...props}
     />
-  );
-}
-
-export function LoadFailedModal({
-  heading,
-  title,
-  queries,
-  onClose,
-}: {
-  heading: string;
-  title: string;
-  queries: readonly Loaded[];
-  onClose: () => void;
-}) {
-  const { t } = useLingui();
-  return (
-    <SmallModal
-      open
-      onOpenChange={(open) => (open ? undefined : onClose())}
-      width={520}
-      title={heading}
-      showCancel={false}
-      primaryLabel={t`Close`}
-      onPrimary={onClose}
-    >
-      <SmallModalZone>
-        <LoadFailed title={title} queries={queries} />
-      </SmallModalZone>
-    </SmallModal>
   );
 }

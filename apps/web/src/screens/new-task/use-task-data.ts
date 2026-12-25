@@ -252,5 +252,5 @@ export function useTaskData(projectId: string): {
       reminders: reminderOf(defaults.reminder_days),
     },
   };
-  return { data, pending, failed };
+  return { data, pending, failed, queries: needed };
 }
