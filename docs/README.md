@@ -2,11 +2,11 @@
 
 Start here. Every file in `docs/` is listed below, and agents keep this index current. See [AGENTS.md](../AGENTS.md) for how these files are maintained.
 
-Last consolidated: 2026-12-13
+Last consolidated: 2026-12-26
 
 ## In progress
 
-State on 2026-12-13. `app.parfocal.eu` runs v0.120.0 in Europe and is a development environment that agents may reseed ([ADR 0390](adr/0390-app-parfocal-eu-is-a-development-environment.md), the deployed app is dev). The parallel run of 2026-12-13 did every ready task an agent can do: the round 5 add scans task (PILOT-017), the flow page heading and slide order (PILOT-040, PILOT-041), IdP sign-in on the deployed app (SKEL-002), encryption in transit with zone HSTS applied (SEC-002), the tile CDN measured under budget (TILES-002), one measured L4 nucleus run seeded on test_001 (PROTO-215), two model research checks (PROTO-217, PROTO-218) and the three models they recommend in Run a model (PROTO-268). TEST-063 (main CI passes again) waits for two green runs. `python3 scripts/board.py brief` lists the claimed tasks and the review column.
+State on 2026-12-26. `app.parfocal.eu` runs v0.139.0 in Europe and is a development environment that agents may reseed ([ADR 0390](adr/0390-app-parfocal-eu-is-a-development-environment.md), the deployed app is dev). Since 2026-12-23 the review column was emptied after a walk, main CI passes again (TEST-064), the viewer and the code behind the results were reread line by line (PILOT-115, PILOT-126), and the old review screens are gone (TEST-066). Running now are the reread of who may see and change what (PILOT-131), the reread of the path of a slide from upload to its first AI result (PILOT-132) and the last part of TEST-065 (the tests fail only when the app is wrong). `python3 scripts/board.py brief` lists the claimed tasks and the review column.
 
 The owner's open steps and questions are in [decisions.md](decisions.md), which starts with what to do next in order. Answered decisions move to [decisions-answered.md](decisions-answered.md).
 
@@ -17,21 +17,21 @@ Parfocal reviews AI results on whole slides and annotates slides for training da
 | Area | State |
 |---|---|
 | Cloud | Production is the only cloud environment, with a standing yes for additive writes inside $30 a month ([ADR 0151](adr/0151-standing-approval-for-production-within-30-dollars.md)). Releases are cut by hand and deployed with `scripts/lead/deploy.sh` ([knowledge/deploy.md](knowledge/deploy.md)). CI deploys on main stay on hold (SKEL-009, OPS-005) |
-| Viewer (M2) | Viv reads every POC format natively ([knowledge/slide-formats.md](knowledge/slide-formats.md)), warm tiles load in 30 to 48 ms at p95. Open are the owner's hardware checks (VIEW-021, VIEW-052, DEV-013, VIEW-053) |
-| Review, annotate and AI | Built and walked from upload through review, adjudication, sign-off and a frozen dataset. The pilot added project protocols, rescoring a new model version against a signed final layer, unaided against aided reads and a paper-ready evaluation report with intervals in PDF, Word and HTML. Run a model offers GrandQC scan quality, Kather tissue types and a colon cell typer beside PathoSAM and HoVer-NeXt |
-| Usability study | Round 5 ran with participants on 2026-12-07, and each finding became a PILOT task ([project/study-round-5.md](project/study-round-5.md)) |
+| Viewer (M2) | Viv reads every POC format natively ([knowledge/slide-formats.md](knowledge/slide-formats.md)), warm tiles load in 30 to 48 ms at p95, and 1.2 million cells pan at 60 frames a second. One engine stage draws every viewer screen ([ADR 0398](adr/0398-every-viewer-screen-draws-the-slide-through-one-engine-stage.md)). Open is VIEW-053 (touch tap values on real hardware) |
+| Review, annotate and AI | Built and walked from upload through review, adjudication, sign-off and a frozen dataset, all in the live viewer. Splits and merges reach every result (ADR 0460 and ADR 0461), and the counting rules carry a number that a second calculation checks (ADR 0458). The AI runs page lists every run with its cost |
+| Usability study | Round 5 ran on 2026-12-07 and each finding became a PILOT task ([project/study-round-5.md](project/study-round-5.md)). Sessions are recorded with rrweb, kept in R2 and replayed in the app |
 | Security and pilot (M6) | Row-level security, a hash-chained audit log, sandboxed parsing, an agent guard, TLS 1.2 and 1.3 only with HSTS and a trivy config scan in CI. Backups, observability, alerting and production readiness are on hold by the owner's answers |
 
 ## Next up
 
-1. Two green main CI runs to close TEST-063 (main CI passes again).
-2. The deployed check of PROTO-269 (a whole slide view of the 1.2 million cell set draws the summary) on the next release.
-3. Decision 198 (what parfocal.eu and www do, both return 526) and the TEST-010 load token reissue in decisions.md.
-4. PILOT-032 (the owner goes over the deployed app as each role) and PILOT-059 (one page lists every AI run with an honest cost), which need the owner.
+1. PILOT-131 (who may see and change what is reread) and PILOT-132 (the path of a slide is reread), then release what they fix.
+2. TEST-065 (the tests fail only when the app is wrong) needs five green main CI runs in a row.
+3. The open questions in decisions.md, the newest on whether an answer given before a merge still counts.
+4. PILOT-032 (the owner goes over the deployed app as each role), which needs the owner.
 5. PILOT-008 (the owner's walkthrough of the whole app), then PILOT-005 (moderated usability study, second round).
-6. VIEW-053 (touch tap values on real hardware) and the trackpad traces for VIEW-021 and DEV-013, at the owner's Mac.
+6. VIEW-053 (touch tap values on real hardware), at the owner's devices.
 7. OPS-020 (pin storage, database and Modal functions per region), each step asked because it raises spend.
-8. A T4 time for the three new region models, left TODO by PROTO-268.
+8. A zones view over a whole paged result set, which needs a new API and has no task yet.
 
 ## Index
 

@@ -1,6 +1,6 @@
 # The old review screens
 
-Date: 2026-12-25. Task: TEST-066 (the old review screens go, and their useful tests move to the live viewer). State: the old screens are removed, the tests are not finished, see "What is left".
+Date: 2026-12-25. Task: TEST-066 (the old review screens go, and their useful tests move to the live viewer). State: finished on 2026-12-25, released in v0.138.0.
 
 ## How it was counted
 

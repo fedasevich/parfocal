@@ -278,6 +278,7 @@ One file per measured run, named `YYYY-MM-DD-short-topic.md`. Copy [_template.md
 | 2026-12-13 | [HoVer-NeXt with Lizard weights types held-out colon nuclei at 0.95 against 0.80 for the kept PanNuke weights but drops to 0.71 outside the colon, and CellViT++ reaches 0.90 at about 90 times the time](2026-12-13-second-cell-typer-check.md) | PROTO-218 | ML evaluation |
 | 2026-12-13 | [GrandQC and the Kather tissue type head each map CMU-1 on one L4 in about 2.5 minutes for about 4 to 5 cents, and the colon typer types CMU-1-Small-Region in 73 seconds for under a cent](2026-12-13-region-models-on-l4.md) | PROTO-268 | benchmark |
 | 2026-12-13 | [Warm tile fetch p95 through the deployed gateway is 30 to 48 ms from the Mac in Europe, under the 60 ms budget](2026-12-13-warm-tile-fetch-on-the-deployed-gateway.md) | TILES-002 | baseline |
+| 2026-12-14 | [Panning a 1.2 million cell set, frames before and after](2026-12-14-large-cell-set-pan-frames.md) | PROTO-270 | benchmark |
 | 2026-12-23 | [A hidden tab with a real context loss in headed Chrome](2026-12-23-hidden-tab-in-headed-chrome.md) | VIEW-052 | measurement |
 | 2026-12-23 | [Walk of v0.126.2 over the review column](2026-12-23-walk-v0.126.2.md) | INGEST-033, PILOT-044, PILOT-045, PILOT-046, PILOT-047, PILOT-048, PILOT-049, PILOT-083, ONB-013, PROTO-184, PROTO-197, PROTO-198, PROTO-199, EXP-023 | deployed check |
 | 2026-12-24 | [A 90 minute study replay opens in about a second or less with an 81 MB heap](2026-12-24-ninety-minute-replay.md) | PILOT-098 | local benchmark |
@@ -290,3 +291,7 @@ One file per measured run, named `YYYY-MM-DD-short-topic.md`. Copy [_template.md
 | 2026-12-24 | [A Windows touchpad scroll that starts with small whole steps was read as a mouse and zoomed, and every recorded scroll pans now](2026-12-24-windows-mouse-and-touchpad-recordings.md) | VIEW-021 | baseline |
 | 2026-12-24 | [The viewer's own code reread line by line, part 1 of 11](2026-12-24-viewer-code-reread.md) | PILOT-115 | code review |
 | 2026-12-25 | [The confidence and density maps and the swipe line hold 60 frames a second over 1,224,058 generated cells](2026-12-25-live-maps-frames.md) | PILOT-130 | benchmark |
+| 2026-12-25 | [The code behind the results reread, each number checked by a second calculation](2026-12-25-results-code-reread.md) | PILOT-126 | code review |
+| 2026-12-25 | [What became of every test and part of the old review screens](2026-12-25-old-review-screens.md) | TEST-066 | code review |
+| 2026-12-25 | [Tests that may prove nothing, each closed with a real break](2026-12-25-test-suspicions.md) | TEST-065 | code review |
+| 2026-12-25 | [Tests that fail by chance, their causes and the counts before and after](2026-12-25-tests-that-fail-by-chance.md) | TEST-065 | baseline |

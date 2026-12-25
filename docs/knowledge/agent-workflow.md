@@ -94,6 +94,8 @@ The owner's Claude plan is Pro since 2026-11-30, with a 5-hour and a weekly limi
 - At 92% of the weekly limit stop, because no wait helps: note where you stopped with `board.py note`, commit and push only green work, tell the owner and end the turn.
 - Only the owner turns on the override, by typing `! python3 scripts/guard_usage.py override [hours]` in the prompt. Without a number of hours it lasts until the 5-hour window resets, and `off` ends it. A hook blocks agents from running it or writing the override file, so never try to get around that. The override file lives in the main checkout's `.claude/`, so `guard_usage.py` inside an agent's worktree always prints "No override". Agents in a run with the override on check usage with `cd <main checkout> && python3 scripts/guard_usage.py`, and the lead's prompt says so.
 
+An agent must not judge its own size with `get_usage`, because the "context" part shows the lead's session. Two agents stopped half way on 2026-12-25 for this reason. Say so in the brief and give a limit in tool calls instead.
+
 ## Picking the next task
 
 Take the first ready task that passes, in this order:
