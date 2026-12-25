@@ -105,3 +105,24 @@ test("a slide with no open threads shows no submit warning", async ({ page }) =>
   await expect(dialog.getByTestId("dialog-submit")).toBeVisible();
   await expect(dialog.locator('[data-slot="submit-warning"]')).toHaveCount(0);
 });
+
+test("every answer button is in view at 1280 by 720 with About this task open", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openGuided(page);
+  const buttons = answers(page).getByRole("button");
+  const allInView = async () => {
+    await expect(buttons.first()).toBeVisible();
+    for (const button of await buttons.all()) await expect(button).toBeInViewport({ ratio: 1 });
+  };
+  await allInView();
+
+  await page.reload();
+  await expect(panel(page)).toHaveAttribute("data-ready", "true", { timeout: 25_000 });
+  const about = page.getByRole("button", { name: "About this task" });
+  if ((await about.getAttribute("aria-expanded")) !== "true") await about.click();
+  await expect(about).toHaveAttribute("aria-expanded", "true");
+  await expect(about).toBeInViewport({ ratio: 1 });
+  await allInView();
+});

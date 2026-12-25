@@ -104,7 +104,9 @@ export function StageInspector({
     ...(counts.objects && !guided ? { count: counts.objects } : {}),
     body: (
       <>
-        {guided && about ? <div className="mb-3">{about}</div> : null}
+        {guided && about ? (
+          <div className="mb-3 [@media(max-height:760px)]:mb-0">{about}</div>
+        ) : null}
         <div ref={objectsRef} data-testid="inspector-objects" className={slotClass} />
       </>
     ),

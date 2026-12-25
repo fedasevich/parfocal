@@ -76,7 +76,9 @@ function DecisionButtons({
       role="group"
       aria-label={label}
       className={cn(
-        size === "large" ? cn("grid", many ? "gap-2" : "gap-2.5") : "flex flex-wrap gap-1.5",
+        size === "large"
+          ? cn("grid", many ? "gap-2" : "gap-2.5 [@media(max-height:760px)]:gap-1.5")
+          : "flex flex-wrap gap-1.5",
         className,
       )}
       {...props}
@@ -96,7 +98,9 @@ function DecisionButtons({
               size === "large"
                 ? cn(
                     "grid grid-cols-[28px_1fr_auto] items-center gap-3 rounded-zone border-[1.5px] px-4.5 font-semibold",
-                    many ? "h-11.5 rounded-[10px] text-lead" : "h-14.5 text-title-sm",
+                    many
+                      ? "h-11.5 rounded-[10px] text-lead"
+                      : "h-14.5 text-title-sm [@media(max-height:760px)]:h-11.5",
                   )
                 : "inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-ctl border px-2 text-body-sm font-medium",
             )}

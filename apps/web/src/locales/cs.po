@@ -2783,6 +2783,10 @@ msgstr ""
 msgid "<0>Whole slide</0> · {openThreads} threads"
 msgstr ""
 
+#: src/viewer/stage-submitted.tsx
+msgid "<0>You submitted this slide.</0> Your answers are locked until you reopen your review."
+msgstr ""
+
 #: src/screens/project/folder-rename-dialog.tsx
 msgid "~ stands for slides outside a folder and cannot be a folder name."
 msgstr ""
@@ -15317,6 +15321,7 @@ msgid "Reopen for changes"
 msgstr ""
 
 #: src/screens/review/guided-parts.tsx
+#: src/viewer/stage-submitted.tsx
 msgid "Reopen my review"
 msgstr ""
 
@@ -22787,6 +22792,10 @@ msgstr ""
 
 #: src/screens/review/guided-parts.tsx
 msgid "You submitted this slide. Changes are saved and {otherReviewer} is told."
+msgstr ""
+
+#: src/viewer/stage-submitted.tsx
+msgid "You submitted this slide. Reopen your review to change it."
 msgstr ""
 
 #: src/study/participant-screen.tsx

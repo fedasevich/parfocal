@@ -180,6 +180,7 @@ export function StageReviewObjects({
     [guided, stored.objects, settings.order, taskId, slideId],
   );
   const session = { ...stored, objects };
+  const cardRef = useRef<HTMLElement>(null);
   const handedInLine = useHandedInLine(stored);
   const answersOff = answersOffHere ?? handedInLine;
   const readOnly = lookOnly || handedInLine !== undefined;
@@ -900,6 +901,10 @@ export function StageReviewObjects({
     if (next !== null) pick(next);
   };
   const answersBelow = guided && settings.buttons === "bottom" && focus === null && !readOnly;
+  const startReview = () => {
+    coach.dismiss();
+    for (let box = cardRef.current?.parentElement; box; box = box.parentElement) box.scrollTop = 0;
+  };
   const coachPart = coachOn ? (
     <StageCoachAnswerTip
       keys={answersOf(session.style, session.classes, currentItem).map((item) => item.key)}
@@ -1038,6 +1043,7 @@ export function StageReviewObjects({
       ) : null}
       <DockCard section="objects" order={1}>
         <section
+          ref={cardRef}
           aria-label={t`AI objects`}
           data-testid="stage-review-objects"
           data-ready={ready}
@@ -1072,7 +1078,7 @@ export function StageReviewObjects({
               object={currentItem}
               position={index + 1}
               coach={coachPart}
-              stepTip={coachOn ? <StageCoachStepTip onStart={coach.dismiss} /> : null}
+              stepTip={coachOn ? <StageCoachStepTip onStart={startReview} /> : null}
               onAnswer={(raw) => answer(currentItem, raw)}
               onJump={(id) => {
                 if (id === "cells") setGridOpen(true);

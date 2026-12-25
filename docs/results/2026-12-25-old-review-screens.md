@@ -42,30 +42,45 @@ The specs below then ran once on the built app without any change to them. The r
 3. Remove the exports that nothing uses any more, about 60 in `screens/review`, `screens/viewer` and `screens/viewer-tools`, with their unit tests. Read each first, because a helper that only the old screen used may be a behaviour the live viewer lacks: `useSelectionSync`, `openBlockers` and `unsureBlockers`, `MinimapAreas`, `mock-toast.tsx`.
 4. List the four issue rows with no live state, with the reason.
 
+## Found in half A
+
+Half A is the guided review and the cells. Built, each with a test that fails without it:
+
+- High: a submitted review could not be reopened. The answers looked open and the server refused each one. The live viewer now locks a submitted slide and offers "Reopen my review", which [ADR 0069](../adr/0069-slide-pipeline.md) (the slide pipeline) promises until sign-off.
+- Medium: the live viewer said nothing when the connection was lost. It now shows the shared banner.
+- Medium: "Move on by itself" switched off was ignored for cells with the type bar.
+- Low: at 1280 by 720 the last answer button was below the fold, and after "Got it, start" the panel stayed scrolled.
+
+Not built:
+
+- Medium: the gallery of one zone with "Rest look right", and zones over a whole paged result set. The live viewer lists zones only of a task that samples random cells, and a click opens the first open cell. The old one ran only on invented cells.
+
+Only a row that says "red when" had the live viewer broken to see the named test fail. In the other proven rows the test was matched by its title and its steps, and nobody has broken the viewer yet.
+
 ## Every test that opens an old screen
 
 One row is one test. `guided`, `cells` and `viewer` name the old screen it draws. The fate of a test is `open` until someone proves it, moves it or drops it.
 
 | Test | Old screen | Fate |
 | --- | --- | --- |
-| `add-missed.spec.ts`: a task with add what the AI missed turned off shows no add button | guided | open, passes on the live viewer in the first run |
-| `add-missed.spec.ts`: the guided still draws the missed region and lists it after a reload | guided | open, fails on the live viewer in the first run |
-| `add-missed.spec.ts`: on a cell the guided still saves the missed object as a cell | guided | open, fails on the live viewer in the first run |
+| `add-missed.spec.ts`: a task with add what the AI missed turned off shows no add button | guided | moved, opens the live viewer only |
+| `add-missed.spec.ts`: the guided still draws the missed region and lists it after a reload | guided | proven by `add-missed.spec.ts`: a task with add what the AI missed draws the missed region and keeps it after a reload |
+| `add-missed.spec.ts`: on a cell the guided still saves the missed object as a cell | guided | moved into `add-missed.spec.ts`: add a cell the AI missed turns off by Escape, and a click saves a cell |
 | `app-tables.spec.ts`: an object table row takes focus by Tab and opens with Enter | viewer | open, fails on the live viewer in the first run |
 | `blinded-slide-threads.spec.ts`: a blinded reviewer sees no other reviewer's slide pin or thread before submitting | viewer | open, passes on the live viewer in the first run |
-| `cell-count-settled.spec.ts`: the tumor cell count settles after two disagrees and the toast says to stop | guided | open, fails on the live viewer in the first run |
-| `cell-count-settled.spec.ts`: opening a slide whose count is open shows no toast | guided | open, fails on the live viewer in the first run |
+| `cell-count-settled.spec.ts`: the tumor cell count settles after two disagrees and the toast says to stop | guided | gone, the count chip was dropped by the amendment of ADR 0398 (one engine stage), because its number was never real |
+| `cell-count-settled.spec.ts`: opening a slide whose count is open shows no toast | guided | gone, the count chip was dropped by the amendment of ADR 0398 (one engine stage), because its number was never real |
 | `cell-decision-ai-call.spec.ts`: a cell decision sends the class and score the screen showed and the API keeps them | guided | open, passes on the live viewer in the first run |
-| `cell-focus.spec.ts`: cells are answered with the mouse only on the slide | viewer | open, fails on the live viewer in the first run |
-| `cell-focus.spec.ts`: cells are answered with the keyboard only on the slide | viewer | open, fails on the live viewer in the first run |
-| `cell-focus.spec.ts`: a click on a neighbouring cell on the slide selects it | viewer | open, fails on the live viewer in the first run |
-| `cell-focus.spec.ts`: a comment pin drops on a cell with the comment tool on | viewer | open, fails on the live viewer in the first run |
-| `cell-focus.spec.ts`: a signed off slide shows the type bar disabled with the reason | viewer | open, fails on the live viewer in the first run |
-| `cell-review-minimap.spec.ts`: When useful hides the cell review minimap zoomed out and shows it after zooming in | cells | open, fails on the live viewer in the first run |
-| `cell-review-minimap.spec.ts`: Always keeps the cell review minimap when zoomed out | cells | open, passes on the live viewer in the first run |
-| `cell-review-minimap.spec.ts`: Never shows no minimap in cell review and Z still opens the whole slide | cells | open, passes on the live viewer in the first run |
-| `cell-review-minimap.spec.ts`: the cell review minimap drags to another corner and is there after a reload | cells | open, fails on the live viewer in the first run |
-| `cell-review-minimap.spec.ts`: the arrow keys on the grip move the cell review minimap between corners | cells | open, fails on the live viewer in the first run |
+| `cell-focus.spec.ts`: cells are answered with the mouse only on the slide | viewer | proven by `study-change-type.spec.ts` (choosing Immune in the type bar) and `zone-gallery.spec.ts` |
+| `cell-focus.spec.ts`: cells are answered with the keyboard only on the slide | viewer | proven by `stage-cells-grid.spec.ts` (the arrow keys step one cell each), red when a step does nothing, and `cell-unselect.spec.ts` (Esc) |
+| `cell-focus.spec.ts`: a click on a neighbouring cell on the slide selects it | viewer | proven by `study-click-cells.spec.ts`, red when clicks on the slide pick nothing |
+| `cell-focus.spec.ts`: a comment pin drops on a cell with the comment tool on | viewer | proven by `result-object-comments.spec.ts`: the comment tool on a cell anchors to the cell, not broken to check |
+| `cell-focus.spec.ts`: a signed off slide shows the type bar disabled with the reason | viewer | proven by `viewer-issue-states.spec.ts`: a signed off task locks the answers. The live viewer hides the type bar instead of disabling it. Not broken to check |
+| `cell-review-minimap.spec.ts`: When useful hides the cell review minimap zoomed out and shows it after zooming in | cells | proven by the live twin in the same file |
+| `cell-review-minimap.spec.ts`: Always keeps the cell review minimap when zoomed out | cells | proven by the live twin in the same file |
+| `cell-review-minimap.spec.ts`: Never shows no minimap in cell review and Z still opens the whole slide | cells | proven by the live twin in the same file |
+| `cell-review-minimap.spec.ts`: the cell review minimap drags to another corner and is there after a reload | cells | proven by the live twin in the same file |
+| `cell-review-minimap.spec.ts`: the arrow keys on the grip move the cell review minimap between corners | cells | moved into `cell-review-minimap.spec.ts`: the live minimap moves by drag and by arrow keys |
 | `chrome-share.spec.ts`: Review chrome share at 1280x900 | viewer | open, fails on the live viewer in the first run |
 | `chrome-share.spec.ts`: Review chrome share at 1440x900 | viewer | open, fails on the live viewer in the first run |
 | `chrome-share.spec.ts`: Review chrome share at 1920x900 | viewer | open, fails on the live viewer in the first run |
@@ -84,9 +99,9 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `compare-wheel.spec.ts`: one wheel notch zooms a compare pane by one engine step | viewer | open, fails on the live viewer in the first run |
 | `compare-wheel.spec.ts`: a wheel notch and a pinch zoom a compare pane as much as the single viewer | viewer | open, fails on the live viewer in the first run |
 | `debug-handle.spec.ts`: the debug handle reads and moves the full viewer camera | viewer | open, fails on the live viewer in the first run |
-| `decision-notes.spec.ts`: a note with a quick reason and a mention saves on Enter, and Esc cancels | guided | open, fails on the live viewer in the first run |
-| `decision-notes.spec.ts`: the open note field has no accessibility violations | guided | open, passes on the live viewer in the first run |
-| `decision-notes.spec.ts`: a note written in guided review shows in the Comments tab and the adjudicator view | guided, viewer | open, passes on the live viewer in the first run |
+| `decision-notes.spec.ts`: a note with a quick reason and a mention saves on Enter, and Esc cancels | guided | moved, joined into `decision-notes.spec.ts`: a note with a quick reason and a mention reaches the Comments tab and the adjudicator |
+| `decision-notes.spec.ts`: the open note field has no accessibility violations | guided | moved, joined into `decision-notes.spec.ts`: a note with a quick reason and a mention reaches the Comments tab and the adjudicator |
+| `decision-notes.spec.ts`: a note written in guided review shows in the Comments tab and the adjudicator view | guided, viewer | moved, joined into `decision-notes.spec.ts`: a note with a quick reason and a mention reaches the Comments tab and the adjudicator |
 | `deep-links.spec.ts`: guided review, the evaluation report, setup, settings and admin open from a link | guided | open, passes on the live viewer in the first run |
 | `display-panel.spec.ts`: each group folds to a one-line summary | guided | open, passes on the live viewer in the first run |
 | `display-panel.spec.ts`: changing a setting updates the summary, marks the preset and keeps Save blocked on the task default | guided | open, passes on the live viewer in the first run |
@@ -98,10 +113,10 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `display-panel.spec.ts`: the preset in force is recorded with the next decision in guided review | guided | open, passes on the live viewer in the first run |
 | `display-panel.spec.ts`: in the full viewer a preset switches with the keys and is recorded with the next decision | viewer | open, passes on the live viewer in the first run |
 | `dock-magnification-bar.spec.ts`: the docked compare screen keeps the Linked pill above the dock | viewer | open, fails on the live viewer in the first run |
-| `drawn-review-wording.spec.ts`: a custom opinion form reads as AI on the reviewer's screen | guided | open, fails on the live viewer in the first run |
-| `drawn-review-wording.spec.ts`: a custom opinion form reads as drawn on the reviewer's screen | guided | open, fails on the live viewer in the first run |
-| `drawn-review-wording.spec.ts`: the display tab of a drawn review orders by drawing, not by the AI | guided | open, passes on the live viewer in the first run |
-| `drawn-review-wording.spec.ts`: the guided card of a drawn outline names it as drawn | guided | open, passes on the live viewer in the first run |
+| `drawn-review-wording.spec.ts`: a custom opinion form reads as AI on the reviewer's screen | guided | moved into `drawn-review-wording.spec.ts`: the opinion form asks about the drawn outlines or about the AI |
+| `drawn-review-wording.spec.ts`: a custom opinion form reads as drawn on the reviewer's screen | guided | moved into `drawn-review-wording.spec.ts`: the opinion form asks about the drawn outlines or about the AI |
+| `drawn-review-wording.spec.ts`: the display tab of a drawn review orders by drawing, not by the AI | guided | moved into the live Display tab test of the same file |
+| `drawn-review-wording.spec.ts`: the guided card of a drawn outline names it as drawn | guided | moved into the live coach and card test of the same file |
 | `first-read.spec.ts`: the scene search parameter never skips the first read gate on a hide-the-AI task | guided | open, passes on the live viewer in the first run |
 | `flow-map.spec.ts`: every box opens a route of the app, never the not found page, part 1 | guided | open, passes on the live viewer in the first run |
 | `flow-map.spec.ts`: every box opens a route of the app, never the not found page, part 2 | guided, viewer | open, passes on the live viewer in the first run |
@@ -122,58 +137,58 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `full-viewer.spec.ts`: Guided and Full viewer switch between the two ways to review | guided, viewer | open, fails on the live viewer in the first run |
 | `full-viewer.spec.ts`: the staging cards show only in a project with the sentinel node template | viewer | open, fails on the live viewer in the first run |
 | `full-viewer.spec.ts`: G then n flies to each area, the brackets step through them and each is visited at 10x | viewer | open, fails on the live viewer in the first run |
-| `guided-coach.spec.ts`: a scene or a deep link to an object does not open the tips | guided | open, passes on the live viewer in the first run |
-| `guided-coach.spec.ts`: the first scene keeps showing the tips and Got it, start opens the region scene | guided | open, fails on the live viewer in the first run |
-| `guided-disagree.spec.ts`: disagreeing on a region offers four reasons and keeps the chosen one | guided | open, fails on the live viewer in the first run |
-| `guided-disagree.spec.ts`: redrawing the outline from guided review saves a new outline and leaves the AI one | guided | open, fails on the live viewer in the first run |
-| `guided-display-drives.spec.ts`: the order setting changes which object guided review opens on | guided | open, fails on the live viewer in the first run |
-| `guided-display-drives.spec.ts`: the zoom setting changes how close the camera starts | guided | open, fails on the live viewer in the first run |
-| `guided-display-drives.spec.ts`: move on by itself decides whether an answer goes to the next object | guided | open, passes on the live viewer in the first run |
-| `guided-display-drives.spec.ts`: the answer buttons move under the slide and back into the card | guided | open, passes on the live viewer in the first run |
-| `guided-drawn-review.spec.ts`: a reviewer agrees with, disagrees with and fixes a drawn outline | guided | open, fails on the live viewer in the first run |
-| `guided-final-form.spec.ts`: the guided scene opens the ready card at once and returns to it with move on off | guided | open, no result in the first run |
-| `guided-final-form.spec.ts`: the guided scene opens the ready card at once and returns to it with move on on | guided | open, no result in the first run |
-| `guided-node-staging.spec.ts`: a sentinel task takes all three area calls, hands the category over and lists unsure areas before submit | guided | open, no result in the first run |
-| `guided-node-staging.spec.ts`: a task without the sentinel template keeps the generic decisions | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the blind guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the cellrest guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the cellwhole guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the certainty guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the comments guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the connlost guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the disagree guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the display guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the done guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the first guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the grid guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the locked guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the mention guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the noresults guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the note guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the preset guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the region guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the required guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the signedoff guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the skipped guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the slidefail guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the submitfail guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the withdrawn guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the yesno guided review scene opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the top bar says Cells mode while cells are being reviewed | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the mention scene offers only people who may see the comment | guided | open, no result in the first run |
-| `guided-review.spec.ts`: submitting with open threads warns and still goes through | guided | open, no result in the first run |
-| `guided-review.spec.ts`: a reviewer submits, reopens, submits again and the next slide opens | guided | open, no result in the first run |
-| `guided-review.spec.ts`: a failed submit says every decision is saved and Try again submits | guided | open, no result in the first run |
-| `guided-review.spec.ts`: a slide with no open threads shows no submit warning | guided | open, no result in the first run |
-| `guided-review.spec.ts`: Undo takes a decision back inside 4 seconds and leaves the slide centre free | guided | open, no result in the first run |
-| `guided-review.spec.ts`: Undo on the last object of a slide opens the slide again at that object | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the decision toast is gone after 4 seconds and the decision stays | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the next slide card opens on fake data | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the cells gallery opens every scene on fake data | cells | open, no result in the first run |
-| `guided-review.spec.ts`: the cells gallery shows the X action on cells that may not be nuclei and the X marks one disagree | cells | open, no result in the first run |
-| `guided-review.spec.ts`: the reopen box shows the submitted banner | guided | open, no result in the first run |
-| `guided-review.spec.ts`: the dots carry a check, a cross and a question mark, and an open one carries none | guided | open, no result in the first run |
-| `guided-review.spec.ts`: a slide is reviewed with the mouse alone, and each answer moves on by itself | guided | open, no result in the first run |
+| `guided-coach.spec.ts`: a scene or a deep link to an object does not open the tips | guided | proven by `guided-coach.spec.ts`: a deep link to an object on the stage does not open the tips |
+| `guided-coach.spec.ts`: the first scene keeps showing the tips and Got it, start opens the region scene | guided | gone, it only checked a scripted scene of the old screen. The tips and Got it, start are proven by the first test of the file |
+| `guided-disagree.spec.ts`: disagreeing on a region offers four reasons and keeps the chosen one | guided | proven by `guided-card-parts.spec.ts` (the reasons) and `review-edit-entry.spec.ts` (the chosen one stays), red when a reason is not saved |
+| `guided-disagree.spec.ts`: redrawing the outline from guided review saves a new outline and leaves the AI one | guided | proven by `review-fix-live.spec.ts`: a reviewer redraws a region from the live card |
+| `guided-display-drives.spec.ts`: the order setting changes which object guided review opens on | guided | proven by `live-display-choices.spec.ts`, red when the order is ignored |
+| `guided-display-drives.spec.ts`: the zoom setting changes how close the camera starts | guided | proven by `guided-zoom-around.spec.ts`, red when the zoom is ignored |
+| `guided-display-drives.spec.ts`: move on by itself decides whether an answer goes to the next object | guided | proven by `live-review-promises.spec.ts` for regions and `guided-final-form.spec.ts` for cells |
+| `guided-display-drives.spec.ts`: the answer buttons move under the slide and back into the card | guided | proven by `live-display-choices.spec.ts`, red when the place is ignored |
+| `guided-drawn-review.spec.ts`: a reviewer agrees with, disagrees with and fixes a drawn outline | guided | moved into `drawn-review-wording.spec.ts`: the live guided coach and card say a person drew the outline. The redraw is proven by `review-fix-live.spec.ts` |
+| `guided-final-form.spec.ts`: the guided scene opens the ready card at once and returns to it with move on off | guided | moved, `guided-final-form.spec.ts`: with move on by itself off, the last answer stays and J opens the ready card |
+| `guided-final-form.spec.ts`: the guided scene opens the ready card at once and returns to it with move on on | guided | proven by the live tests of the same file |
+| `guided-node-staging.spec.ts`: a sentinel task takes all three area calls, hands the category over and lists unsure areas before submit | guided | gone, node staging was only on the old screen and waits for an owner answer in docs/decisions.md (tumor cell count and lymph node staging in review) |
+| `guided-node-staging.spec.ts`: a task without the sentinel template keeps the generic decisions | guided | gone, the live viewer has no staging to leave out |
+| `guided-review.spec.ts`: the blind guided review scene opens on fake data | guided | proven by `type-badge.spec.ts`: a blind task shows no type badge |
+| `guided-review.spec.ts`: the cellrest guided review scene opens on fake data | guided | proven by `slide-done-opinion.spec.ts` |
+| `guided-review.spec.ts`: the cellwhole guided review scene opens on fake data | guided | proven by `slide-region-tags.spec.ts` |
+| `guided-review.spec.ts`: the certainty guided review scene opens on fake data | guided | proven by `review-edit-entry.spec.ts` |
+| `guided-review.spec.ts`: the comments guided review scene opens on fake data | guided | proven by `result-object-comments.spec.ts` |
+| `guided-review.spec.ts`: the connlost guided review scene opens on fake data | guided | moved into `issue-pages.spec.ts` |
+| `guided-review.spec.ts`: the disagree guided review scene opens on fake data | guided | proven by `guided-card-parts.spec.ts` |
+| `guided-review.spec.ts`: the display guided review scene opens on fake data | guided | proven by `live-display-choices.spec.ts` |
+| `guided-review.spec.ts`: the done guided review scene opens on fake data | guided | proven by `guided-final-form.spec.ts` |
+| `guided-review.spec.ts`: the first guided review scene opens on fake data | guided | proven by `guided-coach.spec.ts` |
+| `guided-review.spec.ts`: the grid guided review scene opens on fake data | guided | proven by `stage-cells-grid.spec.ts` |
+| `guided-review.spec.ts`: the locked guided review scene opens on fake data | guided | open, `display-panel.spec.ts` covers it and is in the other half |
+| `guided-review.spec.ts`: the mention guided review scene opens on fake data | guided | proven by `decision-notes.spec.ts` |
+| `guided-review.spec.ts`: the noresults guided review scene opens on fake data | guided | proven by `viewer-issue-states.spec.ts` |
+| `guided-review.spec.ts`: the note guided review scene opens on fake data | guided | proven by `decision-notes.spec.ts` |
+| `guided-review.spec.ts`: the preset guided review scene opens on fake data | guided | proven by `settings-default-preset.spec.ts` |
+| `guided-review.spec.ts`: the region guided review scene opens on fake data | guided | proven by `guided-review-panel.spec.ts` |
+| `guided-review.spec.ts`: the required guided review scene opens on fake data | guided | proven by `slide-opinion-form.spec.ts` |
+| `guided-review.spec.ts`: the signedoff guided review scene opens on fake data | guided | proven by `viewer-issue-states.spec.ts` |
+| `guided-review.spec.ts`: the skipped guided review scene opens on fake data | guided | gone, it only checked a scripted scene of the old screen |
+| `guided-review.spec.ts`: the slidefail guided review scene opens on fake data | guided | proven by `viewer-issue-states.spec.ts` |
+| `guided-review.spec.ts`: the submitfail guided review scene opens on fake data | guided | proven by `agree-rest-and-submit.spec.ts` |
+| `guided-review.spec.ts`: the withdrawn guided review scene opens on fake data | guided | proven by `viewer-issue-states.spec.ts` |
+| `guided-review.spec.ts`: the yesno guided review scene opens on fake data | guided | proven by the unit test `decision-styles.test.ts`. No browser test asks a yes or no question |
+| `guided-review.spec.ts`: the top bar says Cells mode while cells are being reviewed | guided | gone, the note belonged to the old top bar. The live top bar shows the mode switch |
+| `guided-review.spec.ts`: the mention scene offers only people who may see the comment | guided | moved into `decision-notes.spec.ts` |
+| `guided-review.spec.ts`: submitting with open threads warns and still goes through | guided | moved, `guided-review.spec.ts`: a slide is answered with the mouse alone |
+| `guided-review.spec.ts`: a reviewer submits, reopens, submits again and the next slide opens | guided | moved, `guided-review.spec.ts`: a submitted slide stays locked until the reviewer reopens it. Reopening was missing in the live viewer, it is built |
+| `guided-review.spec.ts`: a failed submit says every decision is saved and Try again submits | guided | proven by `agree-rest-and-submit.spec.ts` |
+| `guided-review.spec.ts`: a slide with no open threads shows no submit warning | guided | moved, same name |
+| `guided-review.spec.ts`: Undo takes a decision back inside 4 seconds and leaves the slide centre free | guided | proven by `decision-undo.spec.ts` and `undo-notice-place.spec.ts` |
+| `guided-review.spec.ts`: Undo on the last object of a slide opens the slide again at that object | guided | moved, `guided-review.spec.ts`: a slide is answered with the mouse alone |
+| `guided-review.spec.ts`: the decision toast is gone after 4 seconds and the decision stays | guided | open, no live test measures the 4 seconds |
+| `guided-review.spec.ts`: the next slide card opens on fake data | guided | moved into `guided-review.spec.ts`: a slide is answered with the mouse alone |
+| `guided-review.spec.ts`: the cells gallery opens every scene on fake data | cells | proven by `stage-cells-grid.spec.ts` and `type-badge.spec.ts` (blind) |
+| `guided-review.spec.ts`: the cells gallery shows the X action on cells that may not be nuclei and the X marks one disagree | cells | proven by `live-review-promises.spec.ts`: the mark on a cell that may not be a nucleus |
+| `guided-review.spec.ts`: the reopen box shows the submitted banner | guided | moved, `guided-review.spec.ts`: a submitted slide stays locked until the reviewer reopens it |
+| `guided-review.spec.ts`: the dots carry a check, a cross and a question mark, and an open one carries none | guided | moved, `guided-review.spec.ts`: a slide is answered with the mouse alone |
+| `guided-review.spec.ts`: a slide is reviewed with the mouse alone, and each answer moves on by itself | guided | moved, same file |
 | `guided-start-object.spec.ts`: guided review opens on an undecided cell when the display settings arrive late | guided | open, no result in the first run |
 | `guided-start-object.spec.ts`: guided review opens on an undecided cell when the saved decisions arrive late | guided | open, no result in the first run |
 | `how-objects-draw.spec.ts`: draw as, width and colour change how the regions draw | viewer | open, no result in the first run |
@@ -181,14 +196,14 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `how-objects-draw.spec.ts`: the score cutoff draws low objects dashed and faint without changing what is in scope | viewer | open, no result in the first run |
 | `how-objects-draw.spec.ts`: a class can be hidden with its switch or its key and shows its count | viewer | open, no result in the first run |
 | `how-objects-draw.spec.ts`: confidence shows as a number, a word, a colour or nothing | viewer | open, no result in the first run |
-| `inspector-panel.spec.ts`: the panel opens at 340 and a drag resizes it between 280 and 560 | viewer | open, no result in the first run |
-| `inspector-panel.spec.ts`: dragging below 220 hides the panel, a floating tab names the section and brings it back | viewer | open, no result in the first run |
-| `inspector-panel.spec.ts`: I hides and restores the panel and the rail has no panel button | viewer | open, no result in the first run |
-| `inspector-panel.spec.ts`: the width and the hidden state survive a reload | viewer | open, no result in the first run |
-| `inspector-panel.spec.ts`: the arrow keys resize the focused handle | viewer | open, no result in the first run |
-| `inspector-panel.spec.ts`: hide while panning fades the panel only during a drag on the slide | viewer | open, no result in the first run |
-| `issue-pages.spec.ts`: guided review shows the shared banner for a real lost connection and for the scene | guided | open, no result in the first run |
-| `issue-pages.spec.ts`: the full viewer shows the shared banner for the scene and a real lost connection | viewer | open, no result in the first run |
+| `inspector-panel.spec.ts`: the panel opens at 340 and a drag resizes it between 280 and 560 | viewer | moved, the same test opens the live viewer |
+| `inspector-panel.spec.ts`: dragging below 220 hides the panel, a floating tab names the section and brings it back | viewer | moved, the same test opens the live viewer |
+| `inspector-panel.spec.ts`: I hides and restores the panel and the rail has no panel button | viewer | moved, the same test opens the live viewer |
+| `inspector-panel.spec.ts`: the width and the hidden state survive a reload | viewer | moved, the same test opens the live viewer |
+| `inspector-panel.spec.ts`: the arrow keys resize the focused handle | viewer | moved, the same test opens the live viewer |
+| `inspector-panel.spec.ts`: hide while panning fades the panel only during a drag on the slide | viewer | proven by `engine-viewer.spec.ts`: hide while panning takes the whole side panel away during a drag, not broken to check |
+| `issue-pages.spec.ts`: guided review shows the shared banner for a real lost connection and for the scene | guided | moved, `issue-pages.spec.ts`: a lost connection shows the shared banner in guided review and in Review. The live viewer had no banner, it is built |
+| `issue-pages.spec.ts`: the full viewer shows the shared banner for the scene and a real lost connection | viewer | moved, `issue-pages.spec.ts`: a lost connection shows the shared banner in guided review and in Review. The live viewer had no banner, it is built |
 | `keyboard-flows.spec.ts`: review: a reviewer picks an object and decides it with the keyboard only | viewer | open, no result in the first run |
 | `layout-settings.spec.ts`: the side panel width chosen in Settings sets the width on the slide | viewer | open, no result in the first run |
 | `layout-settings.spec.ts`: hiding the panel in Settings leaves the floating tab on the slide | viewer | open, no result in the first run |
@@ -196,13 +211,13 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `layout-shift.spec.ts`: the case inspector does not shift while findings stream in | viewer | open, no result in the first run |
 | `layout-shift.spec.ts`: the map fills in and staging areas appear as the job streams while the view stays put | viewer | open, no result in the first run |
 | `layout-shift.spec.ts`: the skeleton pulses on the motion tokens and stands still under reduced motion | viewer | open, no result in the first run |
-| `learner-embeddings.spec.ts`: a paged slide gives the learner real embeddings after ten retypes | viewer | open, no result in the first run |
+| `learner-embeddings.spec.ts`: a paged slide gives the learner real embeddings after ten retypes | viewer | proven by `live-learner.spec.ts` on the slide's own cells, not broken to check. Embeddings of a paged set are listed as missing |
 | `learner-zone.spec.ts`: the changed zone appears after ten corrections and is reviewed like any zone | viewer | gone, the live viewer retypes nothing by itself, so it has nothing to undo or forget. `live-learner.spec.ts` covers its offer to retype |
 | `learner-zone.spec.ts`: undo all gives the typer's calls back and forget clears what was learned | viewer | gone, the live viewer retypes nothing by itself, so it has nothing to undo or forget. `live-learner.spec.ts` covers its offer to retype |
 | `measure-area.spec.ts`: measuring the lead area pre-draws the ruler, replaces the AI size and settles the hero | viewer | open, no result in the first run |
 | `minimap-held-corner.spec.ts`: the minimap keeps its corner while the view pans, Smart minimap · Checking cells at 40x | viewer | open, no result in the first run |
 | `minimap-held-corner.spec.ts`: the minimap keeps its corner while the view pans, Smart minimap · Reading at 10x | viewer | open, no result in the first run |
-| `no-tumor-scan.spec.ts`: a slide with no tumor flagged scans the tissue one field at a time | viewer | open, no result in the first run |
+| `no-tumor-scan.spec.ts`: a slide with no tumor flagged scans the tissue one field at a time | viewer | gone with node staging. The scan itself is proven by `tissue-scan.spec.ts`, not broken to check |
 | `object-ids.spec.ts`: the ID labels switch in the Display tab turns the tags on the slide off and on | viewer | open, no result in the first run |
 | `object-ids.spec.ts`: the tags on the slide never overlap each other | viewer | open, no result in the first run |
 | `object-ids.spec.ts`: the ID tag in the object table copies the full ID of the object | viewer | open, no result in the first run |
@@ -210,8 +225,8 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `object-ids.spec.ts`: the table downloads a CSV with one line per row | viewer | open, no result in the first run |
 | `object-thread-posts.spec.ts`: a comment written on an object in guided review survives a reload and shows in the Comments tab | guided, viewer | open, no result in the first run |
 | `object-thread-posts.spec.ts`: a second comment on the same object replies in the same thread | guided | open, no result in the first run |
-| `paged-review.spec.ts`: a reviewer fades, zones and decides cells on a paged result of 250,000 nuclei | viewer | open, no result in the first run |
-| `paged-review.spec.ts`: the zone list covers the slide and a far field keeps its zone and the first decision | viewer | open, no result in the first run |
+| `paged-review.spec.ts`: a reviewer fades, zones and decides cells on a paged result of 250,000 nuclei | viewer | gone, it ran only on invented cells (`pagedCells` in the address). Missing in the live viewer, see "Found in half A" |
+| `paged-review.spec.ts`: the zone list covers the slide and a far field keeps its zone and the first decision | viewer | gone, it ran only on invented cells (`pagedCells` in the address). Missing in the live viewer, see "Found in half A" |
 | `popout-sync.spec.ts`: the second window follows the main camera and moves it back | viewer | open, no result in the first run |
 | `popout-sync.spec.ts`: an object selected in the side panel window is selected in the main window | viewer | open, no result in the first run |
 | `presence.spec.ts`: two people on one slide see each other within 2 s and it clears when one leaves | viewer | open, no result in the first run |
@@ -249,7 +264,7 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `slide-top-bar.spec.ts`: every control in the slide top bar is reachable and works from the keyboard | viewer | open, no result in the first run |
 | `slide-top-bar.spec.ts`: the popovers also close on an outside click | viewer | open, no result in the first run |
 | `stage-canvas-colour.spec.ts`: the compare panes paint the canvas colour in both themes | viewer | open, no result in the first run |
-| `submit-keeps-viewer.spec.ts`: a direct link to the submitted address still shows the dialog | guided | open, no result in the first run |
+| `submit-keeps-viewer.spec.ts`: a direct link to the submitted address still shows the dialog | guided | gone, `old-review-addresses.spec.ts` proves that the address lands in the live viewer |
 | `swipe-side-by-side.spec.ts`: dragging the swipe line moves the split and zooming keeps both halves on the same view | viewer | open, no result in the first run |
 | `swipe-side-by-side.spec.ts`: Side by side shows each set in its own pane and the panes pan and zoom together | viewer | open, no result in the first run |
 | `tablet-layout.spec.ts`: the top bar is 56 px tall and the dock buttons are 56 px | viewer | open, no result in the first run |
@@ -257,10 +272,10 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `tablet-layout.spec.ts`: the review buttons are between 52 and 60 px tall | viewer | open, no result in the first run |
 | `tools-layout.spec.ts`: Review lays the tools out as Bottom dock | viewer | open, no result in the first run |
 | `tools-layout.spec.ts`: Review lays the tools out as Left rail | viewer | open, no result in the first run |
-| `type-badge.spec.ts`: only low certainty turns amber and carries a mark | guided | open, no result in the first run |
-| `type-badge.spec.ts`: the type and the certainty share one row at 1024 px | cells, guided | open, no result in the first run |
-| `type-badge.spec.ts`: the type and the certainty share one row at 1280 px | cells, guided | open, no result in the first run |
-| `type-badge.spec.ts`: the type and the certainty share one row at 1440 px | cells, guided | open, no result in the first run |
+| `type-badge.spec.ts`: only low certainty turns amber and carries a mark | guided | moved, the same test opens the live viewer |
+| `type-badge.spec.ts`: the type and the certainty share one row at 1024 px | cells, guided | moved, the same test opens the live viewer |
+| `type-badge.spec.ts`: the type and the certainty share one row at 1280 px | cells, guided | moved, the same test opens the live viewer |
+| `type-badge.spec.ts`: the type and the certainty share one row at 1440 px | cells, guided | moved, the same test opens the live viewer |
 | `viewer-minimap.spec.ts`: the full viewer shows the reading map on a region and hides it on the whole slide | viewer | open, no result in the first run |
 | `viewer-minimap.spec.ts`: the map moves to the compact area map when a cell is zoomed to 20x or more | viewer | open, no result in the first run |
 | `viewer-minimap.spec.ts`: the map fades once the pointer is within 40 px and clears again beyond | viewer | open, no result in the first run |
@@ -284,5 +299,5 @@ One row is one test. `guided`, `cells` and `viewer` name the old screen it draws
 | `viewer-tools.spec.ts`: the ruler adds M1, and Remove takes it away with Undo | viewer | open, no result in the first run |
 | `viewer-tools.spec.ts`: the tier pill opens the model picker, and Accept adds the proposals | viewer | open, no result in the first run |
 | `work-off-the-page.spec.ts`: lining up two slides runs in a worker that ends with the answer | viewer | open, no result in the first run |
-| `zone-gallery.spec.ts`: a zone is gone through by mouse and every decision is saved | viewer | open, no result in the first run |
-| `zone-gallery.spec.ts`: a zone is gone through by keyboard and every decision is saved | viewer | open, no result in the first run |
+| `zone-gallery.spec.ts`: a zone is gone through by mouse and every decision is saved | viewer | moved, `zone-gallery.spec.ts`: a zone where the AI is unsure opens at its first open cell |
+| `zone-gallery.spec.ts`: a zone is gone through by keyboard and every decision is saved | viewer | gone, the zone gallery is missing in the live viewer, see "Found in half A" |
