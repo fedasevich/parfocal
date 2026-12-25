@@ -9,6 +9,12 @@ const scoreColours = (): Uint8Array<ArrayBuffer> => {
   return table;
 };
 
+const plainColours = (): Uint8Array<ArrayBuffer> => {
+  const table = new Uint8Array(256 * 4);
+  for (let score = 0; score < 256; score++) table.set([100, 116, 139, 255], score * 4);
+  return table;
+};
+
 export function summaryDetail(summary: CellSummary): DetailSize {
   return { count: summary.count, size: medianDiagonal(summary.diagonal) };
 }
@@ -22,7 +28,7 @@ export function densityCellsOf(
   hidden: HiddenRows = noneHidden,
 ): DensityCells {
   const { count, x, y, score, diagonal, classIndex } = summary;
-  const colours = scoreColours();
+  const colours = summary.scoresHidden ? plainColours() : scoreColours();
   if (hidden.size === 0) return { count, x, y, score, diagonal, colours };
   const kept = new Uint32Array(count);
   let shown = 0;

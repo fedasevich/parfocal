@@ -29,6 +29,12 @@ export const agreementColours: Readonly<Record<AgreementKind, Rgba>> = {
   "only-b": [56, 189, 248, 255],
 };
 
+export const agreementSafeColours: Readonly<Record<AgreementKind, Rgba>> = {
+  both: [86, 180, 233, 255],
+  "only-a": [230, 159, 0, 255],
+  "only-b": [204, 121, 167, 255],
+};
+
 export const comparisonLabels: Readonly<
   Record<ComparisonKind, Readonly<Record<AgreementKind, string>>>
 > = {

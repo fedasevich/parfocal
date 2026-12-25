@@ -35,6 +35,7 @@ export interface CellSummary {
   readonly probs: Uint8Array | null;
   readonly altClass: Uint8Array | null;
   readonly byteLength: number;
+  readonly scoresHidden: boolean;
 }
 
 function entryOf(item: unknown): ChunkEntry {
@@ -94,6 +95,7 @@ export function readCellSummary(file: PfcFile): CellSummary {
     probs: optionalColumn(file, "probs", Uint8Array, classes),
     altClass: optionalColumn(file, "alt_class", Uint8Array),
     byteLength: file.byteLength,
+    scoresHidden: header.scores_hidden === true,
   };
 }
 

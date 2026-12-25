@@ -6,7 +6,6 @@ import {
   type SetRegion,
   useGetResultSet,
   useGetReviewTask,
-  useListProjectClasses,
   useListResultSetRegions,
   useListSlideResultSets,
 } from "@parfocal/api-client";
@@ -34,21 +33,14 @@ import { showsClaim, toReviewStyle } from "../screens/review/decision-style.ts";
 import { reviewedSetKey, shownSetsOf, taskDisplayView } from "../screens/review/display-model.ts";
 import { useDisplayChoice } from "../screens/review/use-display-choice.ts";
 import { useMyDisplay } from "../screens/review/use-my-display.ts";
-import { useDisplayDefaults } from "../shell/display-defaults.ts";
 import { showUndoToast } from "../shell/undo-toasts.tsx";
 import { smallestJudgedPx } from "./calm-camera.ts";
 import { type CellComments, useCellCommentObjects } from "./cell-comment-objects.ts";
 import type { SetHoverLook } from "./cell-hover-data.ts";
 import { ChunkDrawings } from "./chunk-drawings.ts";
-import { type ClassPaint, classPaints } from "./class-paint.ts";
+import type { ClassPaint } from "./class-paint.ts";
 import { cellNumberOf } from "./focus-object.ts";
-import {
-  ClassKeys,
-  isClassHidden,
-  useClassSwitches,
-  useHiddenClasses,
-  useNamedClasses,
-} from "./hidden-classes.ts";
+import { ClassKeys, useClassSwitches, useNamedClasses } from "./hidden-classes.ts";
 import { DockCard, useDocked } from "./inspector-slots.tsx";
 import { opensAtPlace } from "./kept-place.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
@@ -62,17 +54,17 @@ import {
   regionAt,
 } from "./result-cell-pick.ts";
 import { chosenAmong, shownByDefault } from "./result-set-state.ts";
+import { SetMaps, useHiddenIndexes, useSetPaints } from "./set-maps.tsx";
 import {
   chooseSetOpacity,
   setOpacityRange,
   useDrawnSetOpacity,
   useSetOpacity,
 } from "./set-opacity.ts";
+import { useMapHost, useSlideMap } from "./slide-maps.ts";
 import {
   chunkCells,
-  type HiddenIndexes,
   mergeRegions,
-  noneHidden,
   outlineArea,
   regionBox,
   regionPageLimit,
@@ -248,6 +240,9 @@ function SetCells({
     showUndoToast({ message: t`The cells of ${set.name} could not be loaded. Trying again.` }),
   );
   const opacity = useDrawnSetOpacity(set.id);
+  const host = useMapHost(engine, set.id);
+  const { map } = useSlideMap(engine);
+  const mapOn = map === "density" || map === "confidence";
   const hiddenIndexes = useHiddenIndexes(engine, paints);
   const bigEnough = useCellsBigEnough(engine, paged, zoomGated);
   const pagedVisible = useCellsBigEnough(engine, paged, paged?.paged ?? false, lodDensityBelowPx);
@@ -259,10 +254,10 @@ function SetCells({
     () =>
       module.createObjectDrawing({
         id: `result-cells-${set.id}`,
-        host: engine,
+        host,
         ...(detail ? { detail } : {}),
       }),
-    [module, engine, set.id, detail],
+    [module, host, set.id, detail],
   );
   useEffect(() => () => drawing.clear(), [drawing]);
   const [left, top, width, height] = viewportRect(camera, size);
@@ -303,18 +298,18 @@ function SetCells({
       current = false;
     };
   }, [paged, focus, set.id, paints, engine]);
-  const density = useMemo(() => module.createOverlayController(engine), [module, engine]);
+  const density = useMemo(() => module.createOverlayController(host), [module, host]);
   useEffect(() => () => density.clear(), [density]);
   const chunkDrawings = useMemo(
     () =>
       new ChunkDrawings<CellChunk>((index) =>
         module.createObjectDrawing({
           id: `result-cells-${set.id}-chunk-${index}`,
-          host: engine,
+          host,
           ...(detail ? { detail } : {}),
         }),
       ),
-    [module, engine, set.id, detail],
+    [module, host, set.id, detail],
   );
   useEffect(() => () => chunkDrawings.clear(), [chunkDrawings]);
   useEffect(() => {
@@ -348,7 +343,7 @@ function SetCells({
           )
         : 0;
       if (!outlines) chunkDrawings.clear();
-      const raster = chunkedCells > 0 || allHidden ? null : paged.density(hiddenIndexes);
+      const raster = chunkedCells > 0 || allHidden || mapOn ? null : paged.density(hiddenIndexes);
       if (raster === null) density.clear();
       else
         density.set(
@@ -368,7 +363,7 @@ function SetCells({
       return;
     }
     const outlined = loaded.length > 0 || allHidden;
-    const raster = outlined ? null : paged.density(hiddenIndexes);
+    const raster = outlined || mapOn ? null : paged.density(hiddenIndexes);
     if (raster === null) density.clear();
     else
       density.set(
@@ -399,6 +394,7 @@ function SetCells({
     paintsKey,
     opacity,
     hiddenIndexes,
+    mapOn,
   ]);
   useEffect(() => {
     if (paged === null) return;
@@ -667,9 +663,10 @@ function SetRegions({
   useEffect(() => {
     if (page !== undefined) setKept((before) => mergeRegions(before, page.regions));
   }, [page]);
+  const host = useMapHost(engine, set.id);
   const drawing = useMemo(
-    () => module.createObjectDrawing({ id: `result-regions-${set.id}`, host: engine }),
-    [module, engine, set.id],
+    () => module.createObjectDrawing({ id: `result-regions-${set.id}`, host }),
+    [module, host, set.id],
   );
   useEffect(() => () => drawing.clear(), [drawing]);
   const hiddenIndexes = useHiddenIndexes(engine, paints);
@@ -738,32 +735,6 @@ function SetRegionsMarker({
       data-truncated={truncated}
     />
   );
-}
-
-function useSetPaints(setId: string) {
-  const { classPalette: palette } = useDisplayDefaults();
-  const detail = okData(useGetResultSet(setId).data);
-  const projectId = detail?.project_id ?? "";
-  const projectClasses = okData(
-    useListProjectClasses(projectId, { query: { enabled: projectId !== "" } }).data,
-  );
-  return useMemo(
-    () => classPaints(detail?.classes ?? [], projectClasses ?? [], palette),
-    [detail, projectClasses, palette],
-  );
-}
-
-function useHiddenIndexes(
-  engine: ViewerEngine,
-  paints: readonly (ClassPaint | undefined)[],
-): HiddenIndexes {
-  const hidden = useHiddenClasses(engine);
-  return useMemo(() => {
-    const found = paints.flatMap((paint, index) =>
-      isClassHidden(hidden, paint?.name) ? [index] : [],
-    );
-    return found.length === 0 ? noneHidden : new Set(found);
-  }, [hidden, paints]);
 }
 
 function ClassLegend({ engine, set }: { engine: ViewerEngine; set: ResultSet }) {
@@ -1082,6 +1053,12 @@ function SlideResultSets({
           hover={hover}
         />
       ))}
+      <SetMaps
+        engine={engine}
+        module={module}
+        slideId={slideId}
+        shown={drawable.filter((set) => isShown(set.id))}
+      />
       <SetToggles
         engine={engine}
         sets={drawable}
@@ -1111,14 +1088,15 @@ function ReviewResultSets({
   const confidence = useReviewConfidence();
   const hover = { hidden: !showsClaim(toReviewStyle(task?.decision)), confidence };
   const taskSetId = task?.slides.find((item) => item.slide_id === slideId)?.result_set_id;
-  const others = drawableSets(okData(useListSlideResultSets(slideId).data) ?? [], false).filter(
-    (set) => set.id !== taskSetId,
-  );
+  const drawable = drawableSets(okData(useListSlideResultSets(slideId).data) ?? [], false);
+  const others = drawable.filter((set) => set.id !== taskSetId);
   const lock = myDisplay?.task.locks?.["other-sets"];
-  const locked =
-    lock === undefined || lock === null
+  const lockText = (reason: string | null | undefined) =>
+    reason === undefined || reason === null
       ? undefined
-      : `Locked by ${task?.code ?? "the task"}: ${lock.charAt(0).toLowerCase()}${lock.slice(1)}`;
+      : `Locked by ${task?.code ?? "the task"}: ${reason.charAt(0).toLowerCase()}${reason.slice(1)}`;
+  const locked = lockText(lock);
+  const heatmapOff = (myDisplay?.task.defaults?.heatmap ?? 0) === 0;
   const kept = shownSetsOf(myDisplay?.settings);
   const shown = (id: string) => locked === undefined && (kept[id] ?? false);
   return (
@@ -1135,6 +1113,15 @@ function ReviewResultSets({
           hover={hover}
         />
       ))}
+      <SetMaps
+        engine={engine}
+        module={module}
+        slideId={slideId}
+        taskId={taskId}
+        shown={others.filter((set) => shown(set.id))}
+        own={drawable.find((set) => set.id === taskSetId)}
+        heatmapLock={heatmapOff ? lockText(myDisplay?.task.locks?.heatmap) : undefined}
+      />
       <SetToggles
         engine={engine}
         own={
