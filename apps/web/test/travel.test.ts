@@ -37,6 +37,7 @@ function fakeEngine() {
     },
     flyToArea: () => {
       calls.push("fly");
+      settle?.("cancelled");
       return new Promise<FlightEnd>((resolve) => {
         settle = resolve;
       });
@@ -134,8 +135,9 @@ test("a flight started during another replaces it and the old one does not clear
   const travel = createTravel(fake.engine, { viewport });
   const first = travel.start("T1", target);
   const second = travel.start("T2", { x: 0, y: 0, width: 10, height: 10 });
+  assert.equal(await first, "cancelled");
+  assert.equal(travel.get()?.object, "T2");
   fake.arrive();
-  void first;
   assert.equal(await second, "arrived");
   assert.equal(travel.get(), null);
 });

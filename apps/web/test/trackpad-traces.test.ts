@@ -117,8 +117,16 @@ test("a two-finger scroll pans in both axes and does not zoom", () => {
   const pans = trace.steps.filter(
     (step) => step.type === "wheel" && !step.ctrlKey && !step.metaKey,
   );
-  assert.ok(pans.some((step) => step.type === "wheel" && step.deltaX !== 0));
-  assert.ok(pans.every((step) => step.type === "wheel" && step.expect === "pan"));
+  let state = freshWheelClassifier;
+  const moved: Intent[] = [];
+  for (const step of pans) {
+    const result = intentsFor(state, step);
+    state = result.state;
+    moved.push(...result.intents);
+  }
+  assert.deepEqual([...new Set(moved.map((intent) => intent.kind))], ["pan"]);
+  assert.ok(moved.some((intent) => intent.kind === "pan" && intent.dx !== 0));
+  assert.ok(moved.some((intent) => intent.kind === "pan" && intent.dy !== 0));
 });
 
 test("only a secondary press or Ctrl+click of a mouse-type pointer is a two-finger click", () => {

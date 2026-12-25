@@ -48,10 +48,17 @@ test("asking again for a view already mapped scores nothing", async () => {
 
 test("a view too wide to map asks the user to zoom in and keeps the map", async () => {
   const scorer = createFakeViewMapScorer(slide);
-  const session = createViewMapSession({ slide, scorer, maxTiles: 4 });
+  const session = createViewMapSession({ slide, scorer, maxTiles: 40 });
+  await session.ask(view);
+  const mapped = session.getState();
+  assert.ok(mapped.map.tiles.size > 0);
+  const asked = scorer.asked.length;
   await session.ask({ x: 0, y: 0, width: slide.width, height: slide.height });
-  assert.equal(session.getState().phase, "too-wide");
-  assert.equal(scorer.asked.length, 0);
+  const wide = session.getState();
+  assert.equal(wide.phase, "too-wide");
+  assert.equal(scorer.asked.length, asked);
+  assert.equal(wide.map, mapped.map);
+  assert.equal(wide.grid, mapped.grid);
 });
 
 test("a scorer that fails leaves the finished tiles and says so", async () => {
