@@ -705,6 +705,7 @@ export function PinLayer({
             key={`${draft.target.kind}:${draft.at.x},${draft.at.y}`}
             target={draft.target}
             at={draftAt}
+            rect={rect}
             offReason={startHome === null ? noPlaceReason : undefined}
             failed={(create.isError || answer.isError) && sentDraft === draft}
             busy={(create.isPending || answer.isPending) && sentDraft === draft}
