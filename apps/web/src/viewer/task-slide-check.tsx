@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { ApiError, useGetReviewTask } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
+import { Loader } from "@parfocal/ui/components/loader";
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { okData } from "../screens/placeholder.tsx";
@@ -32,7 +33,8 @@ export function TaskSlideCheck({
     taskId !== undefined &&
     slideOutsideTask(task, slideId) &&
     (comparedSlideId === undefined || slideOutsideTask(task, comparedSlideId));
-  if (taskId !== undefined && taskQuery.isPending) return null;
+  if (taskId !== undefined && taskQuery.isPending)
+    return <Loader label={t`Opening the slide`} size="page" />;
   if (!taskGone && !outside) return children;
   const firstSlide = task?.slides[0]?.slide_id;
   const taskName = task?.name ?? t`The task`;

@@ -13812,6 +13812,7 @@ msgid "Opening the recording"
 msgstr "Opening the recording"
 
 #: src/viewer/slide-address-check.tsx
+#: src/viewer/task-slide-check.tsx
 msgid "Opening the slide"
 msgstr "Opening the slide"
 
@@ -20312,6 +20313,10 @@ msgstr "The slide states no microns per pixel, so the typer used {microns} µm p
 #: src/viewer/stage-opinion.tsx
 msgid "The slide was not submitted. Nothing was lost."
 msgstr "The slide was not submitted. Nothing was lost."
+
+#: src/viewer/stage-opinion.tsx
+msgid "The slide you left was not submitted. Nothing was lost. Open it and submit it again."
+msgstr "The slide you left was not submitted. Nothing was lost. Open it and submit it again."
 
 #: src/viewer/compare-panes.tsx
 msgid "The slide you were reading"
