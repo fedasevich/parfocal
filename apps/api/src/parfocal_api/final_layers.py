@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, TenantConnection
-from parfocal_api.disagreements import signed_version
+from parfocal_api.disagreements import rulings_in_force, signed_version
 from parfocal_api.drawn_sources import Drawer, drawers_of
 from parfocal_api.evaluation import ai_objects, class_names, first_of_each_match
 from parfocal_api.permissions import Permission, require
@@ -26,7 +26,6 @@ from parfocal_api.tables import (
     TaskKind,
     annotation_versions,
     annotations,
-    disagreement_decisions,
     evaluation_changes,
     final_layers,
     review_decisions,
@@ -165,16 +164,11 @@ async def facts_of(connection: AsyncConnection, task_id: uuid.UUID, slide_id: uu
     ):
         decisions.setdefault((row.kind, row.number), []).append(row)
     adjudicated = {
-        (row.kind, row.number): row
-        for row in await connection.execute(
-            select(
-                disagreement_decisions,
-                func.ST_AsGeoJSON(disagreement_decisions.c.outline).label("outline_geojson"),
-            ).where(
-                disagreement_decisions.c.task_id == task_id,
-                disagreement_decisions.c.slide_id == slide_id,
-            )
-        )
+        (kind, number): ruling
+        for (on_slide, kind, number), ruling in (
+            await rulings_in_force(connection, task_id)
+        ).items()
+        if on_slide == slide_id
     }
     redraws: dict[Key, list[Redraw]] = {}
     retypes: dict[Key, list[Retype]] = {}

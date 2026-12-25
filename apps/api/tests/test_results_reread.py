@@ -76,10 +76,6 @@ def test_a_kept_type_counts_and_prints_as_disagree() -> None:
 
 
 @db
-@pytest.mark.xfail(
-    strict=True,
-    reason="PILOT-126 part 1, not fixed yet: a stale queue decision still wins",
-)
 def test_a_settled_decision_ends_when_the_reviewers_come_to_agree(
     api: ApiAs, database: str
 ) -> None:
@@ -96,6 +92,48 @@ def test_a_settled_decision_ends_when_the_reviewers_come_to_agree(
     assert queue == []
     counts = evaluation(api, r)["overall"][0]
     assert (counts["true_positives"], counts["false_positives"]) == (2, 0)
+
+
+@db
+def test_a_ruling_is_in_force_exactly_while_the_queue_shows_its_object(
+    api: ApiAs, database: str
+) -> None:
+    r = review(api, database)
+    head = api(r.people["owner"])
+    decide(api, r, "first", "T1", {"value": "agree"})
+    decide(api, r, "second", "T1", {"value": "disagree", "reasons": ["not_class"]})
+    submit(api, r, "first", "second")
+    settle(api, r, "T1", "agree")
+    outline = api(r.people["owner"]).put(
+        f"/api/review-tasks/{r.task}/disagreement-queue/{r.slide}/T1/outline",
+        json={"geometry": QUARTER},
+    )
+    assert outline.status_code == 200, outline.text
+
+    def region() -> tuple[int, int, int, list[str] | None]:
+        counts = evaluation(api, r)["overall"][0]
+        found = api(r.people["owner"]).get(f"{r.base}/export", params={"consensus": "true"})
+        assert found.status_code == 200, found.text
+        changed = {
+            feature["id"].rsplit(":", 1)[-1]: feature["properties"]["parfocal"]["changed"]
+            for feature in found.json()["features"]
+        }
+        shown = next((v for k, v in changed.items() if k.endswith("T1")), None)
+        return counts["true_positives"], counts["false_positives"], counts["undecided"], shown
+
+    def answer(value: dict[str, Any]) -> None:
+        assert api(r.people["second"]).post(f"{r.base}/reopen").status_code == 200
+        decide(api, r, "second", "T1", value)
+        submit(api, r, "second")
+
+    ruled = region()
+    assert ruled == (2, 0, 0, ["reshaped", "settled"])
+    answer({"value": "agree"})
+    assert region() == (2, 0, 0, [])
+    answer({"value": "disagree", "reasons": ["not_class"]})
+    queue = head.get(f"/api/review-tasks/{r.task}/disagreements")
+    assert api(r.people["owner"]).get(queue.request.url.path).json()[0]["decision"] is not None
+    assert region() == ruled
 
 
 @db
