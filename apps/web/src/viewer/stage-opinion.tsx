@@ -60,6 +60,7 @@ export function useSlideSubmit(
   taskId: string | null,
   slideId: string,
   hasQuestions: boolean | undefined,
+  onSubmitted: () => void,
 ): SlideSubmit {
   const { t } = useLingui();
   const queryClient = useQueryClient();
@@ -102,6 +103,7 @@ export function useSlideSubmit(
       }
       await submitReview.mutateAsync({ taskId, slideId });
       if (shownSlide.current !== slideId) return;
+      onSubmitted();
       setSubmittedSlide(slideId);
       setDialogSlide(null);
     } catch {

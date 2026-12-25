@@ -1,7 +1,7 @@
 import { scenarioAdmin } from "@parfocal/api-client/fake";
 import { expect, type Page, test } from "./a11y.ts";
+import { cellsSlide, openLiveReview, submitLiveReview } from "./live-review.ts";
 
-const p07 = "00000000-0000-4000-8003-000000000007";
 const rt14 = "00000000-0000-4000-8007-000000000014";
 const a1 = "00000000-0000-4000-8005-000000000001";
 
@@ -36,19 +36,9 @@ const named = (log: Logged[], name: string) => log.filter((entry) => entry.name 
 
 test("reviewing a slide and signing it out sends slide, area and cell times", async ({ page }) => {
   await allowAnalytics(page);
-  await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=grid`);
-  await page.getByRole("tabpanel").getByRole("button", { name: /Agree/ }).first().click();
-  await expect.poll(async () => named(await logged(page), "cell_review_timed").length).toBe(1);
-
-  await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=required`);
-  const dialog = page.getByTestId("submit-dialog");
-  await expect(dialog).toBeVisible();
-  await dialog
-    .getByRole("radiogroup", { name: "Is the AI result acceptable for this slide?" })
-    .getByRole("radio", { name: "4" })
-    .click();
-  await dialog.getByTestId("dialog-submit").click();
-  await expect(page).toHaveURL(/\/submitted\?/);
+  await openLiveReview(page);
+  await submitLiveReview(page);
+  await expect.poll(async () => named(await logged(page), "cell_review_timed").length).toBe(3);
   await expect.poll(() => recordedKinds(page)).toContain("review");
 
   await page.goto(`/tasks/${rt14}/sign-off?scene=ready`);
@@ -62,10 +52,10 @@ test("reviewing a slide and signing it out sends slide, area and cell times", as
     .toBe(2);
 
   const log = await logged(page);
-  expect(named(log, "cell_review_timed")[0]?.properties["slide_id"]).toBe(a1);
+  expect(named(log, "cell_review_timed")[0]?.properties["slide_id"]).toBe(cellsSlide);
   const finished = named(log, "task_finished");
   expect(finished.map((entry) => entry.properties["task_kind"])).toEqual(["review", "report"]);
-  expect(finished[0]?.properties["case_id"]).toBe(a1);
+  expect(finished[0]?.properties["case_id"]).toBe(cellsSlide);
   expect(finished[1]?.properties["case_id"]).toBe(rt14);
   expect(named(log, "area_time_recorded").map((entry) => entry.properties["area"])).toContain(
     "viewer",
@@ -77,11 +67,10 @@ test("reviewing a slide and signing it out sends slide, area and cell times", as
   await expect(page.getByTestId("kpi-review-samples")).toHaveText("1");
 });
 
-test("the full viewer samples how much of the screen its chrome covers", async ({ page }) => {
+test("the viewer samples how much of the screen its chrome covers", async ({ page }) => {
   await allowAnalytics(page);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&scene=objects`);
-  await expect(page.getByTestId("full-viewer")).toBeVisible({ timeout: 20_000 });
+  await openLiveReview(page, "review");
   await expect
     .poll(async () => named(await logged(page), "chrome_coverage_measured").length, {
       timeout: 10_000,
@@ -95,9 +84,7 @@ test("the full viewer samples how much of the screen its chrome covers", async (
 
 test("nothing is recorded or sent after the person opts out", async ({ page }) => {
   await allowAnalytics(page);
-  await page.goto(`/tasks/${rt14}/guided?slide=${a1}&scene=required`);
-  const dialog = page.getByTestId("submit-dialog");
-  await expect(dialog).toBeVisible();
+  await openLiveReview(page);
   await page.evaluate(() => {
     window.localStorage.setItem(
       "parfocal.device-settings",
@@ -105,12 +92,7 @@ test("nothing is recorded or sent after the person opts out", async ({ page }) =
     );
     window.localStorage.removeItem("parfocal.event-log");
   });
-  await dialog
-    .getByRole("radiogroup", { name: "Is the AI result acceptable for this slide?" })
-    .getByRole("radio", { name: "4" })
-    .click();
-  await dialog.getByTestId("dialog-submit").click();
-  await expect(page).toHaveURL(/\/submitted\?/);
+  await submitLiveReview(page);
   expect(await logged(page)).toEqual([]);
   expect(
     await page.evaluate(() => window.sessionStorage.getItem("parfocal.fake.timing-events")),
