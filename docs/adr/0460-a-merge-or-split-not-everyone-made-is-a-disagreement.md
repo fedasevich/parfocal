@@ -1,4 +1,4 @@
-# XXXX. A merge or a split that not every reviewer made is a disagreement
+# 0460. A merge or a split that not every reviewer made is a disagreement
 
 - Date: 2026-12-25
 - Status: Accepted
