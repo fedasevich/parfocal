@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "./a11y.ts";
 import { switchToAnnotate } from "./annotate-switch.ts";
+import { cameraAtRest } from "./camera-rest.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 
@@ -189,6 +190,8 @@ test("an object ID and a layer named in a comment are links that reach them", as
   await expect(shapeRows(page).first()).not.toHaveAttribute("data-selected", "true");
 
   await page.keyboard.press("Escape");
+  await page.keyboard.press("0");
+  await cameraAtRest(page);
   await page.keyboard.press("c");
   await page.locator('[data-slot="comment-pin"]').first().click();
   await page

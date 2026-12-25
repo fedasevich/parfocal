@@ -14,3 +14,11 @@ export function spacedMarks<T extends { readonly at: Point }>(marks: readonly T[
   }
   return kept;
 }
+
+const halfMark = 14;
+
+export const markOnStage = (
+  at: Point,
+  stage: { readonly width: number; readonly height: number },
+): boolean =>
+  at.x >= 0 && at.x <= stage.width - halfMark && at.y >= halfMark && at.y <= stage.height;

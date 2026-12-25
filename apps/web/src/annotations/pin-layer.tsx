@@ -39,6 +39,7 @@ import {
 import type { AnnotationDocument } from "./document.ts";
 import { useSavedCodes } from "./drawn-object-ids.ts";
 import { pickShape } from "./hit-test.ts";
+import { markOnStage } from "./mark-spacing.ts";
 import { anchorReferences, drawnReferences } from "./pin-references.ts";
 import type { PinRegistry } from "./pin-registry.ts";
 import { removalDetail, removalTitle } from "./pin-removal.ts";
@@ -581,7 +582,12 @@ export function PinLayer({
             aria-label={t`${author?.initials ?? "?"}, comment by ${author?.name ?? someone}: ${thread.title}`}
             title={thread.title}
             className={`${selecting ? "pointer-events-none" : "pointer-events-auto"} absolute grid size-7 -translate-y-full cursor-grab place-items-center rounded-full rounded-bl-none border-0 bg-accent-fill p-0 font-semibold text-caption text-on-accent shadow-md active:cursor-grabbing`}
-            style={{ left: at.x, top: at.y }}
+            style={{
+              left: at.x,
+              top: at.y,
+              visibility:
+                drag?.threadId === thread.id || markOnStage(at, rect) ? undefined : "hidden",
+            }}
             onPointerDown={(event) => {
               if (fingerPans(event) || event.button !== 0) return;
               event.currentTarget.setPointerCapture(event.pointerId);

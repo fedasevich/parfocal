@@ -8,7 +8,7 @@ import { useEscRegistry } from "../keys/esc-owner.tsx";
 import { slideToScreen } from "../viewer/viewer-engine.ts";
 import { anchorWords } from "./anchor-words.ts";
 import { ContextExtra } from "./context-extras.tsx";
-import { spacedMarks } from "./mark-spacing.ts";
+import { markOnStage, spacedMarks } from "./mark-spacing.ts";
 import type { Point } from "./polygon-draft.ts";
 import type { StageRect } from "./stage-size.ts";
 
@@ -61,7 +61,11 @@ export function AnchorMarks({
             aria-label={t`${mark}, comment on ${words.label}: ${thread.title}`}
             title={`${words.label} · ${thread.title}`}
             className={`${selecting ? "pointer-events-none" : "pointer-events-auto"} absolute z-10 grid h-6 min-w-6 -translate-y-full cursor-pointer place-items-center rounded-full rounded-bl-none border-2 border-accent-fill bg-chrome px-1 font-semibold text-caption text-accent shadow-md`}
-            style={{ left: at.x, top: at.y }}
+            style={{
+              left: at.x,
+              top: at.y,
+              visibility: markOnStage(at, rect) ? undefined : "hidden",
+            }}
             onPointerDown={(event) => event.stopPropagation()}
             onClick={() => onOpen(thread.id)}
           >
