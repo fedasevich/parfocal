@@ -818,6 +818,17 @@ export function StageReviewObjects({
   const stepNextKept = () => settleOutline(stepNext);
   const stepPreviousKept = () => settleOutline(stepPrevious);
   useObjectKeys(stepNextKept, stepPreviousKept, stepKeysLive);
+  const stepListed = (step: 1 | -1) => {
+    const target = index === -1 && step === -1 ? undefined : order[index + step];
+    if (target === undefined) return;
+    if (isCell(target)) stepTo(target);
+    else leaveFor(target);
+  };
+  useObjectKeys(
+    () => settleOutline(() => stepListed(1)),
+    () => settleOutline(() => stepListed(-1)),
+    ready && !guided && focus === null,
+  );
   const jump = (id: string) =>
     pick(
       id === "cells"

@@ -1050,3 +1050,20 @@ Claims that were measured and dropped:
 - Claim 10 (an encode started by hover makes a click wait): simulated in Node with an encode of 900 ms and a prompt of 40 ms, not measured with the real model. After another tool pushed the patch out, a click 300 ms after the hover takes 640 ms on the same patch and 1,540 ms on another one, against 940 ms without the hover. The hover helps the likely click and costs the other one once, so it stays.
 
 With findings 221 to 226 in place the golden run again gave 127 passed, 2 skipped and 3 failed, with the same three names and the same pixel counts of 517, 2,148 and 1,200 as on the untouched source.
+
+## The walk on the deployed app
+
+Walked on 2026-12-25 on v0.136.1 at 1440 by 900 in Chrome on the owner's Mac, with the agents' own account.
+
+| Slide | Stage visible | Zoom in, 95th value and worst frame | Pan, 95th value and worst frame |
+|---|---|---|---|
+| Scanner format comparison, 131,072 by 100,352 pixels | 548 ms | 16.7 ms, 33 ms | 16.7 ms, 17 ms |
+| Sentinel node metastasis study, 130,546 by 57,440 pixels | 354 ms | 16.7 ms, 33 ms | 16.7 ms, 17 ms |
+
+The second slide shows empty glass at the place of the zoom, so its frames say less than those of the first. "Stage visible" is the time until the stage element shows, not until the tissue is sharp.
+
+A review was opened on a slide of 91,136 by 68,096 pixels. The object stays selected in Guided, Q goes to the slide before, and E on the last slide stays there. No console error and no failed request.
+
+Not walked on the deployed app: a decision with its undo, drawing an outline, and submit.
+
+228. Low. J and Shift+J did nothing in Review, only in Guided. They now step through the objects of the list in both modes. Test: `review-step-keys.spec.ts`.
