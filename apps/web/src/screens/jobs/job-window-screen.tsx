@@ -23,6 +23,7 @@ import { useState } from "react";
 import { now } from "../../clock.ts";
 import { resumedMessage, useJobsTray, useResumeJob } from "../../shell/jobs-tray.tsx";
 import { busyPollMs, useMyJobs } from "../../shell/use-my-jobs.ts";
+import { failedToLoad, LoadFailedModal } from "../load-failed.tsx";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { slideThumbUrl } from "../slide-thumb-url.ts";
@@ -54,21 +55,26 @@ type JobWindowScreenProps = {
 const parfocalGpu = "Parfocal GPU";
 
 export function JobWindowScreen({ projectId, jobId, onClose }: JobWindowScreenProps) {
-  const job = useMyJobs().jobs?.find((item) => item.id === jobId);
+  const { t } = useLingui();
+  const myJobs = useMyJobs();
+  const job = myJobs.jobs?.find((item) => item.id === jobId);
   const byId = useGetModelRun(projectId, jobId);
   const batchId = okData(byId.data)?.batch_id ?? jobId;
-  const runs = okData(
-    useListModelRuns(
-      projectId,
-      { batch_id: batchId },
-      {
-        query: {
-          enabled: !byId.isPending,
-          refetchInterval: job !== undefined && !isFinished(job) ? busyPollMs : false,
-        },
+  const runsQuery = useListModelRuns(
+    projectId,
+    { batch_id: batchId },
+    {
+      query: {
+        enabled: !byId.isPending,
+        refetchInterval: job !== undefined && !isFinished(job) ? busyPollMs : false,
       },
-    ).data,
+    },
   );
+  const runs = okData(runsQuery.data);
+  const needed = [myJobs.query, runsQuery];
+  if (needed.some(failedToLoad)) {
+    return <LoadFailedModal title={t`The job could not load`} queries={needed} onClose={onClose} />;
+  }
   if (!job || !runs) return null;
   return <JobWindowBody job={job} runs={runs} projectId={projectId} onClose={onClose} />;
 }

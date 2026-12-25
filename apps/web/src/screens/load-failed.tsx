@@ -2,6 +2,7 @@ import {
   LoadFailed as KitLoadFailed,
   type LoadFailedProps,
 } from "@parfocal/ui/components/load-failed";
+import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal";
 
 type Loaded = {
   isPending: boolean;
@@ -26,5 +27,28 @@ export function LoadFailed({
       onRetry={() => void Promise.all(failed.map((query) => query.refetch()))}
       {...props}
     />
+  );
+}
+
+export function LoadFailedModal({
+  title,
+  queries,
+  onClose,
+}: {
+  title: string;
+  queries: readonly Loaded[];
+  onClose: () => void;
+}) {
+  return (
+    <SmallModal
+      open
+      onOpenChange={(open) => (open ? undefined : onClose())}
+      width={480}
+      title={title}
+    >
+      <SmallModalZone>
+        <LoadFailed title={title} queries={queries} />
+      </SmallModalZone>
+    </SmallModal>
   );
 }

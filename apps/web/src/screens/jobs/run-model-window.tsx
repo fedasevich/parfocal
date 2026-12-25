@@ -24,6 +24,7 @@ import { useState } from "react";
 import { now } from "../../clock.ts";
 import { RUN_NAME_MAX } from "../ai-runs/ai-runs-model.ts";
 import { formatDayMonth } from "../format.ts";
+import { failedToLoad, LoadFailedModal } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { runEstimate } from "./model.ts";
 import { slideItems, startingModel, startingSlides } from "./run-model-parts.ts";
@@ -65,11 +66,22 @@ export function RunModelWindow({
 }: RunModelWindowProps) {
   const { t } = useLingui();
 
-  const project = okData(useGetProject(projectId).data);
-  const slides = okData(useListProjectSlides(projectId).data);
-  const models = okData(useListProjectModels(projectId).data);
-  const defaults = okData(useGetModelRunDefaults(projectId).data);
-  const sets = okData(useListProjectResultSets(projectId).data) ?? [];
+  const projectQuery = useGetProject(projectId);
+  const slidesQuery = useListProjectSlides(projectId);
+  const modelsQuery = useListProjectModels(projectId);
+  const defaultsQuery = useGetModelRunDefaults(projectId);
+  const setsQuery = useListProjectResultSets(projectId);
+  const project = okData(projectQuery.data);
+  const slides = okData(slidesQuery.data);
+  const models = okData(modelsQuery.data);
+  const defaults = okData(defaultsQuery.data);
+  const sets = okData(setsQuery.data) ?? [];
+  const needed = [projectQuery, slidesQuery, modelsQuery, defaultsQuery, setsQuery];
+  if (needed.some(failedToLoad)) {
+    return (
+      <LoadFailedModal title={t`The model run could not load`} queries={needed} onClose={onClose} />
+    );
+  }
   if (!project || !slides || !models || !defaults) return null;
   const labModel = models.find((model) => model.host === "lab");
   return (

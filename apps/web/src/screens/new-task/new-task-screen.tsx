@@ -117,10 +117,10 @@ export function NewTaskScreen(props: NewTaskScreenProps) {
   const { t } = useLingui();
 
   const owner = useFlowOwner();
-  const { data, pending } = useTaskData(props.projectId);
+  const { data, pending, queries } = useTaskData(props.projectId);
   if (!data) {
     return (
-      <FlowQueryState label={t`the new review task`} pending={pending} steps={6}>
+      <FlowQueryState label={t`the new review task`} pending={pending} steps={6} queries={queries}>
         <SkeletonZone fields={1} />
         <SkeletonZone fields={3} />
         <SkeletonZone fields={2} />
