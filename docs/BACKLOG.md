@@ -5630,6 +5630,11 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   The list takes one tab stop, the arrow keys, Home and End move inside it, and the row in focus is scrolled into view and announced with its place, as in the other lists of the app. The shortcuts that work on a selected object stay as they are.
   Done when a browser test reaches the control after the list with one Tab, moves through the list with the arrow keys, and finds the focus where it was after a new selection.
   Depends on nothing. Size: S.
+- [ ] PILOT-124 · A decision can be undone in the real viewer
+  Found 2026-12-25 under TEST-064 (main ci green): GUIDE-004 (undo after a decision) was built on the old prototype page, and the real viewer never got it. A decision there moves on to the next object at once, so a slip of the finger is easy to miss, and it can only be changed to another answer, never taken back to open.
+  After a decision in Review, Guided and the cells grid, a short notice names it (T5: disagree) with Undo, and Ctrl or Cmd with Z does the same while no outline is open. Undo brings back what was there before, open or the earlier answer with its reasons and note, goes back to that object, and works while the decision is still being saved and after a failed save. On a submitted or signed off slide it is not offered. Several decisions undo one after another, newest first.
+  Done when browser tests in Review and Guided undo a first decision, a changed one and one still on its way, the server holds the state from before after a reload, and the object is current again.
+  Depends on nothing. Size: S.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
@@ -8131,7 +8136,7 @@ The approved prototype moves from the two HTML artifacts into `apps/web` and `pa
   Done when a browser spec on the fake API with a slow model draws two regions one after the other with and without reduced motion and gets proposals for each, and the deployed Auto region does the same.
   Depends on PROTO-185. Size: S.
 
-- [ ] PROTO-201 · A sample review opened from its link with no mode makes its first cell current
+- [x] PROTO-201 · A sample review opened from its link with no mode makes its first cell current
   The second walkthrough opened the sample review RT-1 on CMU-1.tiff from its link in the Review tasks tab, which carries no mode. No cell was current, J did not step to one and Show the cells changed nothing in the panel, while with mode=guided the first cell is current at once. A review task opened without a mode should land in its task's default mode, so every link to a review behaves the same.
   Done when a browser spec opens the sample review from the Review tasks link, finds the first cell current and steps with J, and the deployed sample review does the same.
   Depends on ONB-012. Size: S.
