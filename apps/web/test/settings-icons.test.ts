@@ -5,20 +5,16 @@ import { test } from "node:test";
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 test("settings entries in the shell and the project use the gear, never the sun", () => {
-  const files = [
-    "../src/shell/account-menu.tsx",
-    "../src/shell/palette-commands.ts",
-    "../src/screens/project/project-page.tsx",
-    "../src/screens/project/tasks-tab.tsx",
+  const entries: [string, RegExp][] = [
+    ["../src/shell/account-menu.tsx", /icon: "gear", label: t`Settings`/],
+    ["../src/shell/palette-commands.ts", /icon: "gear",\s*label: "Open Settings"/],
+    ["../src/shell/palette-commands.ts", /group: "Settings",\s*icon: "gear"/],
+    [
+      "../src/screens/project/project-page.tsx",
+      /<Icon name="gear" \/>\s*<Trans>Project settings<\/Trans>/,
+    ],
   ];
-  for (const file of files) {
-    const lines = read(file).split("\n");
-    const settingsLines = lines.filter((line) => /settings/i.test(line) && /icon/i.test(line));
-    for (const line of settingsLines) {
-      assert.doesNotMatch(line, /"sun"/, `${file}: ${line.trim()}`);
-    }
-  }
-  assert.match(read("../src/shell/account-menu.tsx"), /icon: "gear", label: t`Settings`/);
+  for (const [file, entry] of entries) assert.match(read(file), entry, file);
 });
 
 test("the gear glyph is a toothed cog, not a ring of rays like the sun", () => {

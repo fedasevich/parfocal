@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { SlideRow } from "@parfocal/api-client";
+import { type SlideRow, State } from "@parfocal/api-client";
 import {
   activeFilterCount,
   filterChoices,
@@ -89,8 +89,11 @@ test("the choices list each project, result set and reviewer once, sorted", () =
 });
 
 test("the status choices cover every state a slide can be in", () => {
-  assert.equal(new Set(statusChoices.map((choice) => choice.value)).size, statusChoices.length);
-  assert.ok(statusChoices.some((choice) => choice.value === "disagreement-queue"));
+  const neverDerived: State[] = [State.imported, State.exported];
+  assert.deepEqual(
+    statusChoices.map((choice) => choice.value),
+    Object.values(State).filter((state) => !neverDerived.includes(state)),
+  );
 });
 
 test("the storage filter picks copied or read in place slides", () => {
