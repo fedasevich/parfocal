@@ -121,7 +121,7 @@ import { GuidedCheck } from "./guided-check.tsx";
 import { DockCard, useDocked } from "./inspector-slots.tsx";
 import { flyAtOpening } from "./kept-place.ts";
 import { useStageDisplay } from "./stage-display.tsx";
-import { guidedZoomLimit, outlineArea, reviewMinSide } from "./stage-geometry.ts";
+import { outlineArea, reviewMinSide } from "./stage-geometry.ts";
 import { useFinishSlot } from "./stage-notices.tsx";
 import { brushDocument } from "./stage-shape-edit.tsx";
 import { useScoreHidden } from "./use-score-hidden.ts";

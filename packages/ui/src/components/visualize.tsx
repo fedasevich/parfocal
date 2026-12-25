@@ -192,8 +192,6 @@ function SwipeHandle({
   className,
   ...props
 }: SwipeHandleProps) {
-  const { t } = useLingui();
-
   return (
     <div
       data-slot="swipe-handle"

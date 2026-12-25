@@ -1,10 +1,8 @@
 import type { ReviewObject } from "@parfocal/api-client";
 import { useMemo } from "react";
-import { type ReviewConfidence, reviewConfidence } from "../screens/review/ai-wording.ts";
 import { showsClaim } from "../screens/review/decision-style.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { useDisplayDefaults } from "../shell/display-defaults.ts";
-import { useResolvedSettings } from "../shell/resolved-settings.ts";
 import { hoverCellOf, placedCellAt, placedCells } from "./cell-hover-data.ts";
 import { type CellFinder, type HoverHit, useCellFinder } from "./cell-hover-store.ts";
 import { useHiddenObjects } from "./hidden-classes.ts";
