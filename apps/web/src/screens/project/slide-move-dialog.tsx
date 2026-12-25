@@ -10,6 +10,7 @@ import {
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { useState } from "react";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { failureText } from "./new-forms-model.ts";
 import { type SlideToast, useSlideMove } from "./slide-move-action.ts";
@@ -39,7 +40,8 @@ export function SlideMoveDialog({
   const { t } = useLingui();
 
   const move = useSlideMove(toast);
-  const folders = okData(useListFolders(projectId).data) ?? [];
+  const foldersQuery = useListFolders(projectId);
+  const folders = okData(foldersQuery.data) ?? [];
   const choices = targetChoices(folders, folder?.id ?? null);
   const folderItems = [
     { value: "", label: t`Pick a folder` },
@@ -98,8 +100,12 @@ export function SlideMoveDialog({
       primaryBusy={busy}
       blockers={tried ? blockers : []}
       blockersTitle={t`Before you can move it`}
+      primaryDisabled={failedToLoad(foldersQuery)}
       onPrimary={() => void save()}
     >
+      {failedToLoad(foldersQuery) ? (
+        <LoadFailed title={<Trans>Folders could not load</Trans>} queries={[foldersQuery]} />
+      ) : null}
       <div className="grid gap-3">
         <div className="grid gap-1 text-body-sm text-fg-dim">
           <span>

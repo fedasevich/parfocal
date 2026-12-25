@@ -3590,6 +3590,10 @@ msgstr "Add a note, type @ to mention someone"
 msgid "Add a passkey"
 msgstr "Add a passkey"
 
+#: src/screens/project/add-person-dialog.tsx
+msgid "Add a person"
+msgstr "Add a person"
+
 #: src/screens/review/object-card.tsx
 msgid "Add a region the AI missed"
 msgstr "Add a region the AI missed"
@@ -6003,7 +6007,7 @@ msgstr "close"
 #: src/screens/admin/connect-model.tsx
 #: src/screens/evaluation/share-links.tsx
 #: src/screens/jobs/job-window-screen.tsx
-#: src/screens/load-failed.tsx
+#: src/screens/load-failed-modal.tsx
 #: src/screens/project/deleted-slides-dialog.tsx
 #: src/screens/review/cells-on-slide.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -6246,6 +6250,10 @@ msgstr "Comment on this layer"
 #: src/viewer/stage-inspector.tsx
 msgid "Comments"
 msgstr "Comments"
+
+#: src/screens/review/threads-tab.tsx
+msgid "Comments could not load"
+msgstr "Comments could not load"
 
 #: src/screens/review/object-comments.tsx
 msgid "Comments on this object"
@@ -7205,6 +7213,10 @@ msgstr "Deleted projects"
 #: src/screens/project/deleted-slides-dialog.tsx
 msgid "Deleted slides"
 msgstr "Deleted slides"
+
+#: src/screens/project/deleted-slides-dialog.tsx
+msgid "Deleted slides could not load"
+msgstr "Deleted slides could not load"
 
 #: src/screens/admin/retention.tsx
 msgid "Deleted slides, annotations and results. Legal holds and review tasks keep them."
@@ -8853,6 +8865,10 @@ msgstr "Folder, then name, then ID"
 #: src/screens/upload/live-wizard.tsx
 msgid "Folders"
 msgstr "Folders"
+
+#: src/screens/project/slide-move-dialog.tsx
+msgid "Folders could not load"
+msgstr "Folders could not load"
 
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -12006,6 +12022,7 @@ msgstr "New pinned thread"
 #: src/screens/admin/sections.tsx
 #: src/screens/home/home-screen.tsx
 #: src/screens/my-work/all-slides-tab.tsx
+#: src/screens/project/drawers.tsx
 #: src/shell/page-title-names.ts
 #: src/shell/palette-labels.tsx
 msgid "New project"
@@ -14265,6 +14282,10 @@ msgstr "Parfocal checked this heatmap against its slide but cannot keep heatmaps
 msgid "Parfocal checks the server every {0} minutes. If it stops answering, runs wait and you get an email."
 msgstr "Parfocal checks the server every {0} minutes. If it stops answering, runs wait and you get an email."
 
+#: src/session/session-lock.tsx
+msgid "Parfocal could not load"
+msgstr "Parfocal could not load"
+
 #: src/screens/upload/link-import.tsx
 msgid "Parfocal could not read this link."
 msgstr "Parfocal could not read this link."
@@ -14474,6 +14495,7 @@ msgid "People and roles. Invite people, change a role, and see what each role ma
 msgstr "People and roles. Invite people, change a role, and see what each role may do."
 
 #: src/screens/admin/section-gate.tsx
+#: src/screens/project/add-person-dialog.tsx
 msgid "People could not load"
 msgstr "People could not load"
 
@@ -15036,6 +15058,7 @@ msgid "Projects and their settings"
 msgstr "Projects and their settings"
 
 #: src/screens/admin/section-gate.tsx
+#: src/screens/project/slide-project-move-dialog.tsx
 msgid "Projects could not load"
 msgstr "Projects could not load"
 
@@ -15898,6 +15921,10 @@ msgstr "Result set in the {name} pane"
 #: src/viewer/stage-result-cells.tsx
 msgid "Result sets"
 msgstr "Result sets"
+
+#: src/screens/project/compare-setup-dialog.tsx
+msgid "Result sets could not load"
+msgstr "Result sets could not load"
 
 #. placeholder {0}: session.slideName.split(" ")[0] ?? ""
 #: src/screens/review/review-top-popovers.tsx
@@ -16977,6 +17004,10 @@ msgstr "Search actions, slides, IDs like T2·C145 and settings"
 #: src/screens/search/search-screen.tsx
 msgid "Search could not load"
 msgstr "Search could not load"
+
+#: src/shell/command-palette-dialog.tsx
+msgid "Search could not load. Try again"
+msgstr "Search could not load. Try again"
 
 #: src/screens/search/search-screen.tsx
 msgid "Search everything"
@@ -18481,6 +18512,10 @@ msgstr "Source to watch"
 msgid "Sources"
 msgstr "Sources"
 
+#: src/screens/upload/watched-folder.tsx
+msgid "Sources could not load"
+msgstr "Sources could not load"
+
 #: src/screens/upload/files-step.tsx
 msgid "Sources your admin connected"
 msgstr "Sources your admin connected"
@@ -19673,6 +19708,10 @@ msgstr "The dataset page holds the final layer and the frozen versions. A versio
 msgid "The decision cutoff is {value}%."
 msgstr "The decision cutoff is {value}%."
 
+#: src/screens/project/delete-task-modal.tsx
+msgid "The decisions of this task could not load"
+msgstr "The decisions of this task could not load"
+
 #: src/screens/settings/shortcuts-section.tsx
 msgid "the default keys"
 msgstr "the default keys"
@@ -19789,6 +19828,10 @@ msgstr "the first object"
 #: src/viewer/stage-review-objects.tsx
 msgid "The first outline of {object} is back."
 msgstr "The first outline of {object} is back."
+
+#: src/screens/project/folder-slides-editor.tsx
+msgid "The folder could not load"
+msgstr "The folder could not load"
 
 #: src/screens/project/slides-tab.tsx
 msgid "The folder setting was not saved. Try again."
@@ -19936,6 +19979,10 @@ msgstr "The new annotate task could not load"
 #: src/viewer/stage-shape-edit.tsx
 msgid "The new outline of {object} is not closed, so it cannot be saved. Finish it, or discard it and go on."
 msgstr "The new outline of {object} is not closed, so it cannot be saved. Finish it, or discard it and go on."
+
+#: src/screens/project/drawers.tsx
+msgid "The new project form could not load"
+msgstr "The new project form could not load"
 
 #: src/screens/new-task/new-task-screen.tsx
 msgid "the new review task"
@@ -20223,6 +20270,10 @@ msgstr "The result sets {0} did not import, so their objects are not shown."
 #: ../../packages/ui/src/components/slide-done-card.tsx
 msgid "The review could not be submitted. Nothing was lost, every decision is saved."
 msgstr "The review could not be submitted. Nothing was lost, every decision is saved."
+
+#: src/screens/review/session-failed.tsx
+msgid "The review could not load"
+msgstr "The review could not load"
 
 #: src/screens/review/review-order-state.tsx
 msgid "The review order of this slide could not be worked out."
@@ -20718,6 +20769,10 @@ msgstr "The work"
 #: src/screens/admin/admin-screen.tsx
 msgid "The workspace"
 msgstr "The workspace"
+
+#: src/screens/admin/people-menu.tsx
+msgid "Their open work could not load"
+msgstr "Their open work could not load"
 
 #: ../../packages/ui/src/components/account-menu.tsx
 #: src/screens/onboarding/setup-screen.tsx
@@ -22929,6 +22984,10 @@ msgstr "Workspace settings and session security"
 msgid "Workspace settings could not load"
 msgstr "Workspace settings could not load"
 
+#: src/screens/onboarding/setup-screen.tsx
+msgid "Workspaces could not load"
+msgstr "Workspaces could not load"
+
 #: ../../packages/ui/src/components/comment-thread.tsx
 msgid "Write a comment first"
 msgstr "Write a comment first"
@@ -23364,6 +23423,10 @@ msgstr "Your session has ended. Sign in again to carry on."
 #: src/screens/settings/shortcuts-section.tsx
 msgid "Your shortcuts"
 msgstr "Your shortcuts"
+
+#: src/shell/account-menu.tsx
+msgid "Your status could not load. Try again"
+msgstr "Your status could not load. Try again"
 
 #: src/screens/my-work/to-review-tab.tsx
 msgid "Your tasks"

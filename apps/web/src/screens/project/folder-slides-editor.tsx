@@ -10,6 +10,8 @@ import { Input } from "@parfocal/ui/components/input";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { failedToLoad } from "../load-failed.tsx";
+import { LoadFailedModal } from "../load-failed-modal.tsx";
 import { okData } from "../placeholder.tsx";
 import { failureText } from "./new-forms-model.ts";
 import {
@@ -32,7 +34,19 @@ export function FolderSlidesEditor({
   onClose: () => void;
   onDeleteSlide: (slideId: string) => void;
 }) {
-  const detail = okData(useGetFolder(projectId, folderId).data);
+  const { t } = useLingui();
+  const query = useGetFolder(projectId, folderId);
+  const detail = okData(query.data);
+  if (failedToLoad(query)) {
+    return (
+      <LoadFailedModal
+        heading={t`Edit slides`}
+        title={t`The folder could not load`}
+        queries={[query]}
+        onClose={onClose}
+      />
+    );
+  }
   return detail === undefined ? null : (
     <EditorBody detail={detail} onClose={onClose} onDeleteSlide={onDeleteSlide} />
   );

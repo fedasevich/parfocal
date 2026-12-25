@@ -4,9 +4,11 @@ import { InlineState } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Loader } from "@parfocal/ui/components/loader";
 import type { ReactNode } from "react";
+import { failedToLoad } from "../load-failed.tsx";
 import { FirstReadStep } from "./first-read.tsx";
 import { type ReviewSession, useReviewSession } from "./review-data.ts";
 import { ReviewOrderState } from "./review-order-state.tsx";
+import { SessionFailed } from "./session-failed.tsx";
 
 export function GuidedGate({
   taskId,
@@ -33,6 +35,7 @@ export function GuidedGate({
         readyInSeconds={session.readyInSeconds}
       />
     );
+  if (session.needed.some(failedToLoad)) return <SessionFailed queries={session.needed} />;
   if (!session.ready || (hidesAi && firstRead.isPending)) {
     return <Loader label={t`Loading the review`} size="page" />;
   }

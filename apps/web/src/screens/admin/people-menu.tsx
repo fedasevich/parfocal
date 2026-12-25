@@ -21,6 +21,7 @@ import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { useState } from "react";
 import { now } from "../../clock.ts";
 import { formatDue } from "../format.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import type { Notify } from "./common.tsx";
 import type { MemberAction } from "./people-rules.ts";
@@ -122,7 +123,8 @@ function RemoveMemberModal({
   onClose: () => void;
 }) {
   const { t } = useLingui();
-  const work = okData(useGetMemberOpenWork(member.user_id).data);
+  const workQuery = useGetMemberOpenWork(member.user_id);
+  const work = okData(workQuery.data);
   const deactivate = useDeactivateMember();
   const [endsOn, setEndsOn] = useState("");
   const today = isoDay(now());
@@ -172,7 +174,9 @@ function RemoveMemberModal({
       onPrimary={remove}
       hint={t`With a date they keep access until then, and you can cancel before it comes.`}
     >
-      {work === undefined ? null : work.items.length === 0 ? (
+      {failedToLoad(workQuery) ? (
+        <LoadFailed title={<Trans>Their open work could not load</Trans>} queries={[workQuery]} />
+      ) : work === undefined ? null : work.items.length === 0 ? (
         <p className="m-0 text-body-sm text-fg-dim">
           <Trans>They have no open work.</Trans>
         </p>

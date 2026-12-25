@@ -52,6 +52,7 @@ import { writeDeviceSetting } from "../../shell/device-settings.ts";
 import { personOf } from "../../shell/global-shell.tsx";
 import { chooseTheme, readTheme, type ThemeChoice } from "../../shell/theme.ts";
 import type { SetupRole as Role } from "../home/home-layout.ts";
+import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { onboardingScenes, type SetupStep } from "./scenes.ts";
 import {
@@ -234,7 +235,8 @@ export function SetupScreen({ step, change }: Props) {
   const { t } = useLingui();
 
   const me = okData(useGetMe().data);
-  const joinable = okData(useListJoinableWorkspaces().data) ?? [];
+  const joinableQuery = useListJoinableWorkspaces();
+  const joinable = okData(joinableQuery.data) ?? [];
   const updateMe = useUpdateMe();
   const queryClient = useQueryClient();
   const saveLayers = useSetMySettingLayers({
@@ -407,6 +409,9 @@ export function SetupScreen({ step, change }: Props) {
           Projects, people and models live in a workspace. Its name and logo show next to Parfocal.
         </Trans>
       </AuthHeading>
+      {failedToLoad(joinableQuery) ? (
+        <LoadFailed title={<Trans>Workspaces could not load</Trans>} queries={[joinableQuery]} />
+      ) : null}
       <div role="radiogroup" aria-label={t`Workspace`} className="grid gap-2">
         {joinable.map((item) =>
           item.how === "join" ? (

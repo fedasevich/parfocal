@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import {
   type Project,
   useCreateFolder,
@@ -8,6 +9,8 @@ import {
 } from "@parfocal/api-client";
 import { NewFolderForm, NewProjectForm } from "@parfocal/ui/components/new-forms";
 import { useQueryClient } from "@tanstack/react-query";
+import { failedToLoad } from "../load-failed.tsx";
+import { LoadFailedModal } from "../load-failed-modal.tsx";
 import { okData } from "../placeholder.tsx";
 import {
   failureText,
@@ -25,10 +28,24 @@ export function NewProjectDrawer({
   onCreated: (project: Project) => void;
 }) {
   const queryClient = useQueryClient();
-  const projects = okData(useListProjects().data) ?? [];
-  const taxonomies = taxonomyOptions(okData(useListTaxonomyTemplates().data) ?? []);
+  const { t } = useLingui();
+  const projectsQuery = useListProjects();
+  const taxonomiesQuery = useListTaxonomyTemplates();
+  const projects = okData(projectsQuery.data) ?? [];
+  const taxonomies = taxonomyOptions(okData(taxonomiesQuery.data) ?? []);
   const labClasses = okData(useGetMySettingLayers().data)?.lab.values.default_classes;
   const create = useCreateProject();
+  const needed = [projectsQuery, taxonomiesQuery];
+  if (needed.some(failedToLoad)) {
+    return (
+      <LoadFailedModal
+        heading={t`New project`}
+        title={t`The new project form could not load`}
+        queries={needed}
+        onClose={onClose}
+      />
+    );
+  }
   return (
     <NewProjectForm
       code={nextCode(projects)}
