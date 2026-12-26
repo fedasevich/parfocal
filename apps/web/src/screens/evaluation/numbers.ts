@@ -106,6 +106,9 @@ export function headlineTiles(
   return metrics.flatMap((metric) => (tiles[metric] ? [tiles[metric]] : []));
 }
 
+export const sharedTiles = (evaluation: HeadlineNumbers & Pick<Evaluation, "ai_result">) =>
+  headlineTiles(evaluation, evaluation.ai_result === false ? personMetrics : undefined);
+
 const reasonLabel: Record<string, string> = {
   wrong_class: "Wrong cell type",
   boundary_off: "Boundary is off",

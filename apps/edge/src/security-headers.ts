@@ -26,6 +26,8 @@ export const STATIC_HEADERS: Readonly<Record<string, string>> = {
   "Permissions-Policy": PERMISSIONS_POLICY,
 };
 
+const NULL_BODY_STATUSES = new Set([204, 205, 304]);
+
 export const HSTS = "max-age=31536000; includeSubDomains";
 
 export type CspOptions = {
@@ -83,7 +85,9 @@ export async function withSecurityHeaders(
   options: { readonly uploadOrigin?: string | undefined; readonly nonce?: () => string } = {},
 ): Promise<Response> {
   if (response.status === 101) return response;
-  if (!isHtml(response)) return secured(response, response.body, request);
+  if (!isHtml(response) || NULL_BODY_STATUSES.has(response.status)) {
+    return secured(response, response.body, request);
+  }
   const nonce = (options.nonce ?? newNonce)();
   const html = (await response.text()).replaceAll(NONCE_PLACEHOLDER, nonce);
   const document = secured(response, html, request);

@@ -25,9 +25,11 @@ from parfocal_api.auth import AUTH_SCOPE, auth_state, session_of_any
 from parfocal_api.context import (
     CurrentPrincipal,
     PlatformConnection,
+    Store,
     UserConnection,
     engine_of,
 )
+from parfocal_api.feedback import erase_feedback, exported_feedback
 from parfocal_api.problems import NotFoundError
 from parfocal_api.realtime import RealtimeClient
 from parfocal_api.sessions_api import revoke_all
@@ -172,7 +174,7 @@ async def own_audit(connection: AsyncConnection, subject: str) -> list[dict[str,
 
 @me_router.get("/personal-data", operation_id="exportMyPersonalData")
 async def export_my_personal_data(
-    request: Request, principal: CurrentPrincipal, connection: UserConnection
+    request: Request, principal: CurrentPrincipal, connection: UserConnection, store: Store
 ) -> PersonalData:
     person = signed_in(principal)
     profile = (
@@ -202,6 +204,7 @@ async def export_my_personal_data(
     columns = person_columns()
     found: list[WorkspaceData] = []
     for workspace in workspaces:
+        feedback = await exported_feedback(store, workspace.tenant_id, person.user_id)
         scope = DatabaseScope(tenant_id=workspace.tenant_id, user_id=person.user_id)
         async with scoped_transaction(engine, scope) as tenant:
             records = {
@@ -218,6 +221,7 @@ async def export_my_personal_data(
                             select(*shown).where(table.c[column] == profile.email)
                         )
                     ]
+            records["feedback"] = feedback
             found.append(
                 WorkspaceData(
                     tenant_id=workspace.tenant_id,
@@ -252,6 +256,7 @@ async def erase_person(
     connection: PlatformConnection,
     background: BackgroundTasks,
     live: RealtimeClient,
+    store: Store,
 ) -> ErasedPerson:
     known = (
         await connection.execute(
@@ -260,6 +265,7 @@ async def erase_person(
     ).one_or_none()
     if known is None:
         raise PersonNotFoundError
+    await erase_feedback(store, user_id)
     subject = known.subject
     erased = f"erased:{uuid.uuid4()}"
     await connection.execute(

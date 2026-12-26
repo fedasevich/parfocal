@@ -10,6 +10,7 @@ from parfocal_common.ingest import RESTRICTED_FILES, RestrictedImage, restricted
 from parfocal_common.object_store import ObjectStore, StorageLocation, presign
 
 MIB = 1024 * 1024
+ROOTS = ("t/", "study-recordings/", "feedback/")
 TEST_PART_BYTES = 5 * MIB
 TEST_MAX_BYTES = 64 * MIB
 TEST_PAGE_SIZE = 2
@@ -44,9 +45,7 @@ async def discard_prefixes(store: ObjectStore, prefixes: list[str]) -> int:
 def discard_tenant_objects(tenant_ids: list[str]) -> int:
     if not tenant_ids:
         return 0
-    prefixes = [
-        f"{root}{tenant_id}/" for tenant_id in tenant_ids for root in ("t/", "study-recordings/")
-    ]
+    prefixes = [f"{root}{tenant_id}/" for tenant_id in tenant_ids for root in ROOTS]
     try:
         return with_store(lambda store: discard_prefixes(store, prefixes))
     except httpx2.ConnectError:

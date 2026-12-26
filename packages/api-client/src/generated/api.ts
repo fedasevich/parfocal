@@ -7301,10 +7301,13 @@ export interface SharedOpinion {
 
 export interface SharedEvaluation {
   sample: boolean;
+  rules?: number;
+  ai_result?: boolean;
   decisions: ParfocalApiEvaluationDecisionCounts;
   classes: ClassMetrics[];
   overall: ClassMetrics[];
   dice: SharedEvaluationDice;
+  overall_dice?: RateOut | null;
   kappa: SharedKappa[];
   mean_kappa: number | null;
   mean_kappa_interval?: IntervalOut | null;

@@ -5,10 +5,10 @@ from typing import Any
 
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel
-from sqlalchemy import func, insert, select, update
+from sqlalchemy import and_, exists, false, func, insert, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.adjudications import letters_of
+from parfocal_api.adjudications import letter_at, letters_of
 from parfocal_api.audit import Actor, AuditAction, AuditTarget, actor_of, record
 from parfocal_api.auth import AUTH_SCOPE, auth_state, digest
 from parfocal_api.context import CurrentPrincipal, TenantConnection, engine_of
@@ -37,6 +37,7 @@ from parfocal_api.review_tasks import readable_task
 from parfocal_api.tables import (
     ActorKind,
     TenantStatus,
+    memberships,
     projects,
     report_links,
     review_tasks,
@@ -94,10 +95,13 @@ class SharedOpinion(BaseModel):
 
 class SharedEvaluation(BaseModel):
     sample: bool
+    rules: int = 1
+    ai_result: bool = True
     decisions: DecisionCounts
     classes: list[ClassMetrics]
     overall: list[ClassMetrics]
     dice: dict[str, RateOut]
+    overall_dice: RateOut | None = None
     kappa: list[SharedKappa]
     mean_kappa: float | None
     mean_kappa_interval: IntervalOut | None = None
@@ -127,7 +131,15 @@ class ReportLinkGoneError(ProblemError):
     title = "This report link was revoked or has expired"
 
 
-EXPIRED = (report_links.c.expires_at <= func.now()).label("expired")
+CREATOR_LEFT = and_(
+    report_links.c.created_by_user_id.is_not(None),
+    ~exists().where(
+        memberships.c.tenant_id == report_links.c.tenant_id,
+        memberships.c.user_id == report_links.c.created_by_user_id,
+        memberships.c.deactivated_at.is_(None),
+    ),
+)
+EXPIRED = or_(report_links.c.expires_at <= func.now(), CREATOR_LEFT).label("expired")
 
 router = APIRouter(prefix="/api/review-tasks/{task_id}/evaluation/links", tags=["review-tasks"])
 public_router = APIRouter(prefix="/api/shared-reports", tags=["shared-reports"])
@@ -198,7 +210,7 @@ async def create_report_link(
                 created_by_user_id=user_of(principal),
                 expires_at=func.now() + LINK_LIFETIME,
             )
-            .returning(*report_links.c, EXPIRED)
+            .returning(*report_links.c, false().label("expired"))
         )
     ).one()
     await record(
@@ -272,6 +284,18 @@ async def revoke_report_link(
     return Response(status_code=204)
 
 
+def with_every_reader(
+    letters: dict[uuid.UUID, str], evaluation: Evaluation
+) -> dict[uuid.UUID, str]:
+    readers = {person for pair in evaluation.kappa for person in (pair.first, pair.second)}
+    unused = (
+        letter
+        for place in range(len(letters) + len(readers))
+        if (letter := letter_at(place)) not in letters.values()
+    )
+    return letters | dict(zip(sorted(readers - letters.keys()), unused, strict=False))
+
+
 def shared_pair(pair: KappaOut, letters: dict[uuid.UUID, str]) -> SharedKappa:
     first, second = sorted((letters[pair.first], letters[pair.second]), key=lambda x: (len(x), x))
     return SharedKappa(
@@ -286,10 +310,13 @@ def shared_pair(pair: KappaOut, letters: dict[uuid.UUID, str]) -> SharedKappa:
 def shared_of(evaluation: Evaluation, letters: dict[uuid.UUID, str]) -> SharedEvaluation:
     return SharedEvaluation(
         sample=evaluation.sample,
+        rules=evaluation.rules,
+        ai_result=evaluation.ai_result,
         decisions=evaluation.decisions,
         classes=evaluation.classes,
         overall=evaluation.overall,
         dice=evaluation.dice,
+        overall_dice=evaluation.overall_dice,
         mean_kappa=evaluation.mean_kappa,
         mean_kappa_interval=evaluation.mean_kappa_interval,
         fleiss_kappa=evaluation.fleiss_kappa,
@@ -405,5 +432,7 @@ async def shared_report(
         pinned=pinned is not None,
         version=None if pinned is None else pinned.number,
         signed_at=None if pinned is None else pinned.signed_at,
-        evaluation=shared_of(evaluation, await letters_of(connection, task.id)),
+        evaluation=shared_of(
+            evaluation, with_every_reader(await letters_of(connection, task.id), evaluation)
+        ),
     )
