@@ -228,6 +228,24 @@ def test_the_pdf_export_of_an_annotate_task_shows_the_ai_changes(api: ApiAs, dat
     assert report_text(api, o, task) == text
 
 
+def test_the_report_of_an_annotate_task_dates_the_sign_off_where_the_reader_is(
+    api: ApiAs, database: str
+) -> None:
+    o, task, _, _ = worked_task(api, database)
+    owner(
+        database,
+        "UPDATE review_tasks SET signed_off_at = '2026-10-04T23:30:00Z', "
+        f"signed_off_by_user_id = '{o.people['owner'].user_id}' WHERE id = '{task}'",
+    )
+    path = f"/api/review-tasks/{task}/evaluation/exports/report.pdf"
+    texts = [
+        text_of(api(o.people["owner"]).get(path, params=zone).content)
+        for zone in ({}, {"zone": "Europe/Prague"})
+    ]
+    assert ["Signed off: 04/10/2026" in text for text in texts] == [True, False], texts
+    assert ["Signed off: 05/10/2026" in text for text in texts] == [False, True], texts
+
+
 def test_an_annotate_task_exports_only_its_report(api: ApiAs, database: str) -> None:
     o, task, _, _ = worked_task(api, database)
     exports = f"/api/review-tasks/{task}/evaluation/exports"

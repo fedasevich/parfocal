@@ -1,7 +1,7 @@
 import json
 import uuid
-from collections.abc import AsyncIterator, Iterable, Sequence
-from dataclasses import dataclass, replace
+from collections.abc import AsyncIterator, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import Any
 
@@ -15,6 +15,7 @@ from parfocal_api.annotations import LETTERS as ANNOTATION_LETTERS
 from parfocal_api.annotations import PERSON_MADE_AI_KINDS
 from parfocal_api.blind_first import seen_by
 from parfocal_api.blinding import ai_shown_on, claim_hidden_on, require_ai_shown, user_of
+from parfocal_api.class_colours import classification_in, colour_of, project_colours
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.evaluation import class_names
 from parfocal_api.outlines import cell_shape
@@ -33,6 +34,7 @@ from parfocal_api.tables import (
     result_objects,
     result_set_classes,
     result_sets,
+    slides,
 )
 from parfocal_common import flatgeobuf
 from parfocal_common.chunk_store import Cell, read_chunk
@@ -78,6 +80,7 @@ class Feature:
     origin: str
     score: float | None
     text: str | None = None
+    probabilities: dict[str, float] | None = None
 
 
 @dataclass(frozen=True)
@@ -89,6 +92,9 @@ class Plan:
     chunk_keys: list[str]
     cell_classes: dict[int, str]
     unscored: bool = False
+    colours: dict[str, str] | None = None
+    slide: dict[str, Any] = field(default_factory=dict[str, Any])
+    run: dict[str, Any] = field(default_factory=dict[str, Any])
 
 
 router = APIRouter(prefix="/api/slides/{slide_id}/export", tags=["annotations"])
@@ -96,6 +102,18 @@ router = APIRouter(prefix="/api/slides/{slide_id}/export", tags=["annotations"])
 
 def confidence_of(score: int | None) -> float | None:
     return None if score is None else round(score / 255, 4)
+
+
+def probabilities_of(
+    stored: Sequence[int] | None, classes: Mapping[int, str]
+) -> dict[str, float] | None:
+    if stored is None or not classes:
+        return None
+    sums: dict[str, int] = {}
+    for position, value in enumerate(stored):
+        if (name := classes.get(position)) is not None:
+            sums[name] = min(255, sums.get(name, 0) + value)
+    return {name: round(value / 255, 4) for name, value in sums.items()}
 
 
 def path_of(where: tuple[str, str | None, str], object_id: ObjectId) -> str:
@@ -116,25 +134,36 @@ def properties_of(feature: Feature, where: tuple[str, str | None, str]) -> dict[
     return details
 
 
-def scored(feature: Feature) -> dict[str, float]:
-    return {} if feature.score is None else {"score": feature.score}
+def scored(feature: Feature) -> dict[str, Any]:
+    return {
+        **({} if feature.score is None else {"score": feature.score}),
+        **({"probabilities": feature.probabilities} if feature.probabilities else {}),
+    }
 
 
-def geojson_feature(feature: Feature, where: tuple[str, str | None, str]) -> dict[str, Any]:
+def geojson_feature(
+    feature: Feature,
+    where: tuple[str, str | None, str],
+    colours: dict[str, str] | None = None,
+) -> dict[str, Any]:
     return {
         "type": "Feature",
         "id": feature.object_id.text(ascii=True),
         "geometry": feature.geometry,
         "properties": {
             "objectType": "cell" if feature.kind == "cell" else "annotation",
-            **({"classification": {"name": feature.class_name}} if feature.class_name else {}),
+            **classification_in(feature.class_name, colours),
             **scored(feature),
             "parfocal": properties_of(feature, where),
         },
     }
 
 
-def parfocal_object(feature: Feature, where: tuple[str, str | None, str]) -> dict[str, Any]:
+def parfocal_object(
+    feature: Feature,
+    where: tuple[str, str | None, str],
+    _colours: dict[str, str] | None = None,
+) -> dict[str, Any]:
     return {
         "kind": feature.kind,
         "source_id": feature.object_id.text(ascii=True),
@@ -167,6 +196,7 @@ def cell_feature(cell: Cell, plan: Plan) -> Feature:
         plan.cell_classes.get(cell.class_index),
         "ai",
         None if plan.unscored else confidence_of(cell.score),
+        probabilities=None if plan.unscored else probabilities_of(cell.probs, plan.cell_classes),
     )
 
 
@@ -175,12 +205,27 @@ def encoded(features: Iterable[Feature], plan: Plan, format: ExportFormat, first
         return b"".join(flatgeobuf_feature(feature, plan.where) for feature in features)
     shape = geojson_feature if format is ExportFormat.GEOJSON else parfocal_object
     parts = [
-        json.dumps(shape(feature, plan.where), separators=(",", ":"), ensure_ascii=False)
+        json.dumps(
+            shape(feature, plan.where, plan.colours), separators=(",", ":"), ensure_ascii=False
+        )
         for feature in features
     ]
     if not parts:
         return b""
     return (("" if first else ",") + ",".join(parts)).encode()
+
+
+def declared_classes(plan: Plan) -> dict[str, Any]:
+    names: dict[str, str] = {}
+    for _, name in sorted(plan.cell_classes.items()):
+        names.setdefault(name.casefold(), name)
+    if not names:
+        return {}
+    return {
+        "classes": [
+            {"name": name, "color": colour_of(name, plan.colours or {})} for name in names.values()
+        ]
+    }
 
 
 def opening(plan: Plan, format: ExportFormat) -> bytes:
@@ -193,8 +238,9 @@ def opening(plan: Plan, format: ExportFormat) -> bytes:
             head = {
                 "format": "parfocal-results",
                 "version": 1,
-                "slide": {"file_name": plan.where[2][:255]},
-                "model": {"name": plan.model[:120]},
+                "slide": {"file_name": plan.where[2][:255], **plan.slide},
+                "model": {"name": plan.model[:120], **plan.run},
+                **declared_classes(plan),
             }
             return json.dumps(head, ensure_ascii=False)[:-1].encode() + b',"objects":['
 
@@ -353,6 +399,7 @@ async def ai_rows(
             result_objects.c.number,
             result_objects.c.class_index,
             result_objects.c.score,
+            result_objects.c.probabilities,
             func.ST_AsGeoJSON(result_objects.c.geometry).label("geojson"),
         )
         .where(result_objects.c.result_set_id == set_id)
@@ -366,6 +413,7 @@ async def ai_rows(
             None if row.class_index is None else classes.get(row.class_index),
             "ai",
             confidence_of(row.score),
+            probabilities=probabilities_of(row.probabilities, classes),
         )
         for row in rows
     ]
@@ -381,6 +429,30 @@ async def chunk_rows(connection: AsyncConnection, set_id: uuid.UUID) -> Sequence
     ).all()
 
 
+async def slide_facts(connection: AsyncConnection, slide_id: uuid.UUID) -> dict[str, Any]:
+    row = (
+        await connection.execute(
+            select(slides.c.width, slides.c.height, slides.c.mpp_x).where(slides.c.id == slide_id)
+        )
+    ).one()
+    facts = {"width": row.width, "height": row.height, "mpp": row.mpp_x}
+    return {"slide_id": str(slide_id), **{name: value for name, value in facts.items() if value}}
+
+
+async def run_facts(connection: AsyncConnection, set_id: uuid.UUID) -> tuple[str, dict[str, Any]]:
+    row = (
+        await connection.execute(
+            select(
+                result_sets.c.name, result_sets.c.model_version, result_sets.c.produced_at
+            ).where(result_sets.c.id == set_id)
+        )
+    ).one()
+    return row.name, {
+        **({"version": row.model_version} if row.model_version else {}),
+        **({"run_at": row.produced_at.isoformat()} if row.produced_at else {}),
+    }
+
+
 async def plan_of(
     connection: AsyncConnection,
     principal: CurrentPrincipal,
@@ -393,8 +465,10 @@ async def plan_of(
     names = await class_names(connection, slide.project_id)
     where = await path_parts(connection, slide_id)
     rows = await task_annotation_rows(connection, principal, slide_id, names, task_id, store)
+    colours = await project_colours(connection, slide.project_id)
+    facts = await slide_facts(connection, slide_id)
     if result_set_id is None:
-        return Plan(where, "Annotations", len(rows), rows, [], {})
+        return Plan(where, "Annotations", len(rows), rows, [], {}, colours=colours, slide=facts)
     found = await set_row(connection, principal, result_set_id)
     if found.slide_id != slide_id:
         raise NotFoundError("Result set not found")
@@ -405,19 +479,20 @@ async def plan_of(
     classes = await set_classes(connection, result_set_id, names) if shown.claim else {}
     ai = await ai_rows(connection, result_set_id, classes)
     if not shown.confidence:
-        ai = [replace(item, score=None) for item in ai]
+        ai = [replace(item, score=None, probabilities=None) for item in ai]
     chunks = await chunk_rows(connection, result_set_id)
-    name = await connection.scalar(
-        select(result_sets.c.name).where(result_sets.c.id == result_set_id)
-    )
+    name, run = await run_facts(connection, result_set_id)
     return Plan(
         where,
-        str(name),
+        name,
         len(ai) + sum(chunk.cell_count for chunk in chunks) + len(rows),
         [*ai, *rows],
         [chunk.object_key for chunk in chunks],
         classes,
         not shown.confidence,
+        colours,
+        facts,
+        run,
     )
 
 

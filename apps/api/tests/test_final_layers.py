@@ -377,7 +377,7 @@ def test_the_queue_keeps_a_reviewers_new_type_in_the_training_data(
     consensus = ok(as_owner.get(f"{r.base}/export", params={"consensus": "true"}))
     shown = {feature["id"]: feature for feature in consensus.json()["features"]}
     t1 = shown["T1"]["properties"]
-    assert t1["classification"] == {"name": "Tumor"}
+    assert t1["classification"] == {"name": "Tumor", "color": [248, 113, 113]}
     assert t1["parfocal"]["changed"] == ["retyped", "reshaped", "settled"]
     assert same_shape(shown["T1"]["geometry"], REDRAWN)
     ok(as_owner.post(f"{task}/sign-off"))

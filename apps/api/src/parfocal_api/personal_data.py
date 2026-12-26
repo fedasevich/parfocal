@@ -229,7 +229,9 @@ async def export_my_personal_data(
                     records[name] = [
                         plain(row)
                         for row in await tenant.execute(
-                            select(*shown).where(table.c[column] == profile.email)
+                            select(*shown).where(
+                                func.lower(table.c[column]) == profile.email.lower()
+                            )
                         )
                     ]
             records["feedback"] = feedback

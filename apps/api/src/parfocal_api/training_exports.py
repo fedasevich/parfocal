@@ -19,6 +19,7 @@ from parfocal_api.adjudications import letter_at, reviewers_of
 from parfocal_api.annotation_exports import chunk_rows, path_of
 from parfocal_api.annotations import LETTERS, PERSON_MADE_AI_KINDS
 from parfocal_api.check_options import CheckOptions, UncheckedExport, check_of
+from parfocal_api.class_colours import fallback_colour, rgb_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.final_layers import (
     FinalState,
@@ -275,10 +276,6 @@ class AiShape:
 router = APIRouter(prefix="/api/review-tasks/{task_id}/training-dataset", tags=["review-tasks"])
 
 
-def rgb_of(colour: str) -> list[int]:
-    return [int(colour[i : i + 2], 16) for i in (1, 3, 5)]
-
-
 class Letters:
     def __init__(self, assigned: list[uuid.UUID]) -> None:
         self.assigned = set(assigned)
@@ -320,7 +317,9 @@ def qupath_feature(
     if shape.drawn_by is not None or shape.tool is not None:
         parfocal |= {"drawn_by": shape.drawn_by, "tool": shape.tool}
     classification = (
-        {"name": name, "color": rgb_of(found.colour)} if found else {"name": name} if name else None
+        {"name": name, "color": rgb_of(found.colour if found else fallback_colour(name))}
+        if name
+        else None
     )
     return {
         "type": "Feature",

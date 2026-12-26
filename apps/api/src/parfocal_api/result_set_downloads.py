@@ -17,9 +17,15 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.annotation_exports import RunNotReadyError, chunk_rows, confidence_of
+from parfocal_api.annotation_exports import (
+    RunNotReadyError,
+    chunk_rows,
+    confidence_of,
+    probabilities_of,
+)
 from parfocal_api.audit import AuditAction
 from parfocal_api.blinding import ai_shown_on, require_ai_shown
+from parfocal_api.class_colours import colour_of, project_colours, rgb_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.csv_safe import cell_safe
 from parfocal_api.outlines import cell_shape
@@ -39,18 +45,6 @@ from parfocal_common.result_imports import HEATMAP_FACTS, HEATMAP_GRID, result_s
 from parfocal_common.result_store import MissingObjectError, ResultStore
 
 REGION_LETTERS = {"region": Letter.REGION, "zone": Letter.ZONE}
-SPARE_COLOURS = (
-    "#4e79a7",
-    "#f28e2b",
-    "#e15759",
-    "#76b7b2",
-    "#59a14f",
-    "#edc948",
-    "#b07aa1",
-    "#ff9da7",
-    "#9c755f",
-    "#bab0ac",
-)
 CSV_COLUMNS = ("id", "kind", "x", "y", "class", "confidence")
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 COORDINATES = "slide pixels at full resolution, x to the right and y down from the top left"
@@ -83,6 +77,7 @@ class Region:
     score: int | None
     geometry: dict[str, Any]
     centre: tuple[float, float]
+    probabilities: list[int] | None = None
 
 
 @dataclass(frozen=True)
@@ -106,15 +101,14 @@ def stem_of(*parts: str | None) -> str:
     return slug[:120] or "result-set"
 
 
-def rgb_of(colour: str) -> list[int]:
-    return [int(colour[index : index + 2], 16) for index in (1, 3, 5)]
-
-
 def plain(text: str) -> str:
     return " ".join(text.split())
 
 
-async def set_classes(connection: AsyncConnection, set_id: uuid.UUID) -> dict[int, SetClass]:
+async def set_classes(
+    connection: AsyncConnection, set_id: uuid.UUID, project_id: uuid.UUID
+) -> dict[int, SetClass]:
+    colours = await project_colours(connection, project_id)
     rows = await connection.execute(
         select(
             result_set_classes.c.position,
@@ -128,10 +122,8 @@ async def set_classes(connection: AsyncConnection, set_id: uuid.UUID) -> dict[in
     found: dict[int, SetClass] = {}
     for row in rows:
         position = int(row.position)
-        colour: str | None = row.colour
-        found[position] = SetClass(
-            str(row.name), colour or SPARE_COLOURS[position % len(SPARE_COLOURS)]
-        )
+        name = str(row.name)
+        found[position] = SetClass(name, row.colour or colour_of(name, colours))
     return found
 
 
@@ -142,6 +134,7 @@ async def region_rows(connection: AsyncConnection, set_id: uuid.UUID) -> list[Re
             result_objects.c.number,
             result_objects.c.class_index,
             result_objects.c.score,
+            result_objects.c.probabilities,
             func.ST_AsGeoJSON(result_objects.c.geometry).label("shape"),
             func.ST_X(func.ST_Centroid(result_objects.c.geometry)).label("x"),
             func.ST_Y(func.ST_Centroid(result_objects.c.geometry)).label("y"),
@@ -157,6 +150,7 @@ async def region_rows(connection: AsyncConnection, set_id: uuid.UUID) -> list[Re
             row.score,
             json.loads(row.shape),
             (float(row.x), float(row.y)),
+            row.probabilities,
         )
         for row in rows
     ]
@@ -182,12 +176,12 @@ async def download_of(
     regions = await region_rows(connection, set_id)
     shown = await ai_shown_on(connection, principal, row.project_id, row.slide_id)
     if not shown.confidence:
-        regions = [replace(region, score=None) for region in regions]
+        regions = [replace(region, score=None, probabilities=None) for region in regions]
     chunks = await chunk_rows(connection, set_id)
     return row, Download(
         about,
         stem_of(label, row.name, row.model_version),
-        await set_classes(connection, set_id) if shown.claim else {},
+        await set_classes(connection, set_id, row.project_id) if shown.claim else {},
         regions,
         [chunk.object_key for chunk in chunks],
         len(regions) + sum(chunk.cell_count for chunk in chunks),
@@ -205,6 +199,12 @@ def classification(classes: dict[int, SetClass], index: int | None) -> dict[str,
 def measurements(score: int | None) -> dict[str, Any]:
     confidence = confidence_of(score)
     return {} if confidence is None else {"measurements": {"Confidence": confidence}}
+
+
+def shares(stored: Sequence[int] | None, classes: dict[int, SetClass]) -> dict[str, Any]:
+    names = {position: item.name for position, item in classes.items()}
+    found = probabilities_of(stored, names)
+    return {"probabilities": found} if found else {}
 
 
 def cell_name(cell: Cell) -> str:
@@ -230,6 +230,7 @@ def cell_feature(cell: Cell, download: Download) -> dict[str, Any]:
             "kind": "cell",
             **classification(download.classes, cell.class_index),
             **measurements(None if download.unscored else cell.score),
+            **shares(None if download.unscored else cell.probs, download.classes),
         },
     }
 
@@ -244,6 +245,7 @@ def region_feature(region: Region, classes: dict[int, SetClass]) -> dict[str, An
             "kind": region.kind,
             **classification(classes, region.class_index),
             **measurements(region.score),
+            **shares(region.probabilities, classes),
         },
     }
 

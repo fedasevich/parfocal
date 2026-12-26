@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.ai_changes import ai_changes, report_changes
 from parfocal_api.blind_first import seen_by, viewer_of
+from parfocal_api.class_colours import project_colours
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.csv_safe import safe_row
 from parfocal_api.drawn_sources import drawn_task_slides
@@ -485,7 +486,7 @@ async def annotations_geojson(
         for row, found in await annotation_layers(connection, store, task)
         for item in found
     ]
-    collection = as_geojson(items)
+    collection = as_geojson(items, await project_colours(connection, task.project_id))
     for feature in collection["features"]:
         feature["id"] = feature["properties"]["parfocal"]["path"]
     return json.dumps(
@@ -515,6 +516,7 @@ async def annotate_report(
     task: Any,
     results: Results,
     locale: Locale,
+    zone: ZoneInfo | None = None,
 ) -> tuple[RenderedReport, Version]:
     found = await ai_changes(connection, task, results, seen_by(task.blind_first, principal))
     version = Version(number=1, checksum=checksum_of(found), signed_at=task.signed_off_at)
@@ -532,7 +534,9 @@ async def annotate_report(
         task_name=task.name,
         version=version.number,
         checksum=version.checksum,
-        signed_off_on=version.signed_at.date() if version.signed_at else None,
+        signed_off_on=version.signed_at.astimezone(zone or UTC).date()
+        if version.signed_at
+        else None,
         sample=bool(project.sample),
         classes=(),
         fleiss_kappa=None,
@@ -554,7 +558,7 @@ async def task_report(
     zone: ZoneInfo | None = None,
 ) -> tuple[RenderedReport, Version]:
     if task.kind == TaskKind.ANNOTATE:
-        return await annotate_report(connection, principal, task, results, locale)
+        return await annotate_report(connection, principal, task, results, locale, zone)
     from parfocal_api.evaluation_paper_inputs import paper_inputs
 
     evaluation = await evaluation_shown(connection, task, results)

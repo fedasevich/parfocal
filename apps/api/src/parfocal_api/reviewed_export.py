@@ -18,6 +18,7 @@ from parfocal_api.blinding import (
     require_seeing_reviewer,
     user_of,
 )
+from parfocal_api.class_colours import classification_in, project_colours
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.csv_safe import safe_row
 from parfocal_api.decision_styles import told_decision
@@ -240,7 +241,11 @@ async def layer_items(
                     if part.class_id
                     else classes.get((row.slide_id, part.number)),
                     where,
-                    {"changed": ["split"], "aliases": aliases.get((part.number, part.split), [])},
+                    {
+                        "ai_class": classes.get((row.slide_id, part.number)),
+                        "changed": ["split"],
+                        "aliases": aliases.get((part.number, part.split), []),
+                    },
                     split=part.split,
                 )
             )
@@ -496,7 +501,9 @@ async def consensus_items(
     return out
 
 
-def as_geojson(items: list[dict[str, Any]]) -> dict[str, Any]:
+def as_geojson(
+    items: list[dict[str, Any]], colours: dict[str, str] | None = None
+) -> dict[str, Any]:
     return {
         "type": "FeatureCollection",
         "features": [
@@ -506,7 +513,7 @@ def as_geojson(items: list[dict[str, Any]]) -> dict[str, Any]:
                 "geometry": entry["geometry"],
                 "properties": {
                     "objectType": OBJECT_TYPES[entry["kind"]],
-                    **({"classification": {"name": entry["class"]}} if entry["class"] else {}),
+                    **classification_in(entry["class"], colours),
                     "parfocal": entry["parfocal"],
                 },
             }
@@ -606,6 +613,6 @@ async def export_reviewed_layer(
             headers={"Content-Disposition": 'attachment; filename="reviewed-classes.csv"'},
         )
     if format is ExportFormat.GEOJSON:
-        return as_geojson(items)
+        return as_geojson(items, await project_colours(connection, row.project_id))
     _, _, slide_label = await path_parts(connection, slide_id)
     return as_parfocal(items, model, slide_label)

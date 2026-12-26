@@ -101,7 +101,7 @@ def test_geojson_holds_every_object_of_a_100k_run(api: ApiAs, run: tuple[Lab, uu
     assert len({feature["id"] for feature in features}) == TOTAL
     cell = next(f for f in features if f["id"] == "T1.C1")
     assert cell["properties"]["objectType"] == "cell"
-    assert cell["properties"]["classification"] == {"name": "Tumor"}
+    assert cell["properties"]["classification"] == {"name": "Tumor", "color": [248, 113, 113]}
     assert cell["properties"]["parfocal"]["origin"] == "ai"
     assert cell["geometry"]["coordinates"][0][0] == cell["geometry"]["coordinates"][0][-1]
     region = next(f for f in features if f["id"] == "T1")["properties"]
@@ -119,7 +119,11 @@ def test_our_own_json_holds_every_object_of_a_100k_run(
     lb, set_id = run
     document = export(api, lb, set_id, "parfocal").json()
     assert document["format"] == "parfocal-results"
-    assert document["model"] == {"name": DRAFT["name"]}
+    assert document["model"] == {
+        "name": DRAFT["name"],
+        "version": DRAFT["model_version"],
+        "run_at": "2026-10-01T09:00:00+00:00",
+    }
     assert len(document["objects"]) == TOTAL
     assert Counter(o["kind"] for o in document["objects"])["cell"] == CELLS
     assert all(0 <= o["score"] <= 1 for o in document["objects"] if "score" in o)
