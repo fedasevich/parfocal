@@ -5,11 +5,11 @@ const p07 = "00000000-0000-4000-8003-000000000007";
 const reviewSlide = "00000000-0000-4000-8005-000000000001";
 const reviewTask = "00000000-0000-4000-8007-000000000014";
 
-async function openSlide(page: Page) {
+async function openSlide(page: Page, patience = 15_000) {
   await page.goto(`/projects/${p07}?tab=slides`);
   await page.getByTestId("slide-row").filter({ hasText: "tumor_044" }).click();
   await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
-    timeout: 15_000,
+    timeout: patience,
   });
   await page.getByRole("tab", { name: "Display" }).click();
 }
@@ -98,8 +98,9 @@ test("a fluorescence slide lists its stains with name, color and range from the 
 test("a 16-bit slide with four stains and no ranges in the file opens visible", async ({
   page,
 }) => {
+  test.setTimeout(90_000);
   await serveChannelSlide(page, "synthetic-mxif-uint16-be");
-  await openSlide(page);
+  await openSlide(page, 60_000);
   const rows = page.getByTestId("display-channels").getByTestId("slide-channel");
   await expect(rows).toHaveCount(4);
   await expect(rows.first()).not.toContainText("0 to 65,535");

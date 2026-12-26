@@ -16,9 +16,11 @@ test("a restart of the model that fails says so and offers to start it again", a
   await page.mouse.click(centre.x, centre.y);
   const status = page.getByTestId("smart-status");
   await expect(status).toContainText("Not loaded");
+  await status.evaluate((notice: HTMLElement) => notice.setAttribute("data-seen", ""));
   await page.getByTestId("smart-start-model").click();
-  await expect(status).toHaveCount(0);
-  await expect(status).toContainText("Not loaded");
+  await expect(page.locator('[data-testid="smart-status"]:not([data-seen])')).toContainText(
+    "Not loaded",
+  );
   await page.getByTestId("smart-start-model").click();
   await expect(status).toHaveCount(0);
   await page.mouse.click(centre.x, centre.y);
