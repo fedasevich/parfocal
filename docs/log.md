@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- PILOT-143 Owner: do not cut the remaining candidates either, they feel needed. Every reviewed feature stays, nothing was removed. The list is in docs/results/2026-12-26-feature-review.md.
 - PILOT-143 Owner: watched cloud folders and company sign-in per workspace are needed, so connected sources, reading in place, folder rules, SSO and its provisioning stay.
 - PILOT-143 Owner: try not to cut devices or models, the app should stay cool and make a good thesis. Internal pages such as the flow map stay, so one can always see what is supposed to happen there. Do not cut the project hard.
 - PILOT-143 Owner: think hard and consult Carbon about the things added back from pages or as new ones, whether they make sense for the project, the thesis and the topic and really bring value, and cut the others away together with their tests.
