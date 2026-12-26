@@ -97,9 +97,9 @@ test("two quick presses send one review task", async ({ page }) => {
     if (request.method() === "POST" && path.endsWith("/review-tasks")) sent.push(path);
   });
   await page.goto(`/projects/${p07}/tasks/new?step=kind`);
-  for (const title of ["Slides", "Reviewers", "What to check", "How it runs", "Send"]) {
+  for (const step of ["slides", "reviewers", "check", "how", "send"]) {
     await page.getByRole("button", { name: "Next", exact: true }).click();
-    await expect(page.getByRole("button", { name: new RegExp(`^\\d ${title}`) })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`step=${step}`));
   }
   await page.getByRole("button", { name: /^Create and notify/ }).dblclick();
   await expect(page.getByText("RT-16 is out")).toBeVisible();
