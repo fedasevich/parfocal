@@ -59,4 +59,4 @@ A script opened each screen as the researcher Daniel Hruška, or as the reviewer
 
 ## Tests
 
-`apps/web/e2e/researcher-first-look.spec.ts` holds eight tests, and each failed on the code of ff1e59a1. The report also has two new tests in `test_results_reread.py`, and `test_report_documents_recount.py` checks the slide of each row against the database. Pure wording, titles on cut names and the 1024 px column have no test of their own.
+`apps/web/e2e/researcher-first-look.spec.ts` holds eight tests, and each failed on the code of ff1e59a1. The report also has three new tests in `test_results_reread.py`, and `test_report_documents_recount.py` checks the slide of each row against the database. Pure wording, titles on cut names and the 1024 px column have no test of their own.

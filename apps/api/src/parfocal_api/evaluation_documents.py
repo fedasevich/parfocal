@@ -289,8 +289,7 @@ def add_docx_part(document: Any, part: Part) -> None:
             for row_index, (where, what, who, when) in enumerate(part.rows):
                 cells = table.rows[row_index].cells
                 write_cell(cells[0], where, bold=True, mono=True)
-                write_cell(cells[1], slide)
-                write_cell(cells[2], what)
+                write_cell(cells[1], what)
                 write_cell(cells[2], who)
                 write_cell(cells[3], when, align=WD_ALIGN_PARAGRAPH.RIGHT)
 

@@ -98,7 +98,12 @@ test("comparing with a second task puts its numbers next to this one", async ({ 
     "-0.08",
   ]);
   const cells = table.getByRole("row", { name: /Cells agreed/ });
-  await expect(cells.getByRole("cell")).toHaveText(["Cells agreed with the AI", "91%", "87%", "-4 points"]);
+  await expect(cells.getByRole("cell")).toHaveText([
+    "Cells agreed with the AI",
+    "91%",
+    "87%",
+    "-4 points",
+  ]);
   await expect(block).toContainText("Change is RT-15 minus RT-14.");
 });
 
