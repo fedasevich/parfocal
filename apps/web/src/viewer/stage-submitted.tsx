@@ -59,7 +59,8 @@ export function SubmittedNotice({
       }
     >
       <Trans>
-        <b>You submitted this slide.</b> Your answers are locked until you reopen your review.
+        <b>You submitted this slide.</b> Your answers are locked until you reopen your review. After
+        a change, submit the slide again.
       </Trans>
     </Banner>
   );

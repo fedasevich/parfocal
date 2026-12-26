@@ -9,11 +9,20 @@ type LoadFailedProps = {
   detail?: ReactNode;
   busy?: boolean;
   onRetry: () => void;
+  action?: ReactNode;
   className?: string | undefined;
   "aria-label"?: string | undefined;
 };
 
-function LoadFailed({ title, detail, busy, onRetry, className, ...props }: LoadFailedProps) {
+function LoadFailed({
+  title,
+  detail,
+  busy,
+  onRetry,
+  action,
+  className,
+  ...props
+}: LoadFailedProps) {
   return (
     <InlineState
       role="alert"
@@ -22,9 +31,11 @@ function LoadFailed({ title, detail, busy, onRetry, className, ...props }: LoadF
       data-testid="load-failed"
       title={title}
       action={
-        <Button busy={busy} onClick={onRetry}>
-          <Trans>Try again</Trans>
-        </Button>
+        action ?? (
+          <Button busy={busy} onClick={onRetry}>
+            <Trans>Try again</Trans>
+          </Button>
+        )
       }
       {...props}
     >

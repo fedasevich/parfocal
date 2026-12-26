@@ -20,7 +20,12 @@ export function resumedRun(
   const records = session.tasks ?? [];
   const answered = records.filter((record) => record.seq !== null).length;
   const total = roundTasks(state, session).length;
-  const base = { code: run.code, sessionId: session.id, finalStep: 0 };
+  const base = {
+    code: run.code,
+    sessionId: session.id,
+    finalStep: 0,
+    ...(run.byLink ? { byLink: true } : {}),
+  };
   if (records.length > answered) {
     return { ...base, phase: "seq", index: records.length - 1 };
   }

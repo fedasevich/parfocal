@@ -42,7 +42,7 @@ export function StudyJoin() {
             return;
           }
           const run = readRun();
-          if (run?.code !== joined.code) writeRun(freshRun(joined.code));
+          if (run?.code !== joined.code) writeRun({ ...freshRun(joined.code), byLink: true });
           openStudy();
         },
         onError: (error) => {

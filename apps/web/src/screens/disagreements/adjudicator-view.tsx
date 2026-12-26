@@ -24,6 +24,7 @@ import {
 } from "@parfocal/ui/components/disagreements";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
+import { Loader } from "@parfocal/ui/components/loader";
 import { SlidesPopover } from "@parfocal/ui/components/review-popovers";
 import { ReviewTopBar } from "@parfocal/ui/components/review-top-bar";
 import { SidePanel } from "@parfocal/ui/components/side-panel";
@@ -407,6 +408,8 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
       </main>
     );
   }
+  if (adjudication === undefined || task === undefined)
+    return <Loader label={t`Opening the objects to decide`} size="page" />;
   return (
     <div className="grid h-dvh grid-rows-[auto_minmax(0,1fr)] bg-page">
       {toast.node}
