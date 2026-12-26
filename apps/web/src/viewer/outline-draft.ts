@@ -22,6 +22,14 @@ const sameRing = (left: Ring, right: Ring) =>
   left.length === right.length &&
   left.every((point, index) => point[0] === right[index]?.[0] && point[1] === right[index]?.[1]);
 
+export const sameOutline = (left: Ring, right: Ring) =>
+  left.length === right.length &&
+  left.every(
+    ([x, y], index) =>
+      Math.abs(x - (right[index]?.[0] ?? Number.NaN)) < 1e-3 &&
+      Math.abs(y - (right[index]?.[1] ?? Number.NaN)) < 1e-3,
+  );
+
 export const startOutline = (
   object: string,
   ring: Ring,

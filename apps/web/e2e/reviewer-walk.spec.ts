@@ -84,7 +84,7 @@ test("Escape closes the type picker and the merge tool", async ({ page }) => {
   await expect(panel.getByTestId("object-edit-history")).toContainText("Stroma");
   await button(page, "Edit shape").click();
   const bar = page.getByTestId("shape-edit-bar");
-  await bar.getByRole("button", { name: "Merge", exact: true }).click();
+  await bar.getByRole("radio", { name: "Merge" }).click();
   await expect(bar).toHaveAttribute("data-tool", "merge");
   await expect(bar.getByRole("button", { name: "Merge regions" })).toBeDisabled();
   await page.keyboard.press("Escape");

@@ -76,7 +76,7 @@ test("a reviewer splits a region along a drawn line and undoing the split brings
   const ys = points.map((point) => point.y);
   const middle = (Math.min(...xs) + Math.max(...xs)) / 2;
   const bar = panel.getByTestId("shape-edit-bar");
-  await bar.getByRole("button", { name: "Split", exact: true }).click();
+  await bar.getByRole("radio", { name: "Split" }).click();
   await expect(bar).toHaveAttribute("data-tool", "cut");
 
   const split = posted(page, "POST", "/edits/T3/split");
@@ -170,7 +170,7 @@ async function readyToMerge(page: Page) {
   await drag(page, corner, toScreen(480, 500, origin));
 
   const bar = panel.getByTestId("shape-edit-bar");
-  await bar.getByRole("button", { name: "Merge", exact: true }).click();
+  await bar.getByRole("radio", { name: "Merge" }).click();
   await reshaped;
   await expect(bar).toHaveAttribute("data-tool", "merge");
   const other = page.locator('[data-testid="ai-object"][data-object="T3"]');

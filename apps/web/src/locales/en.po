@@ -2542,6 +2542,10 @@ msgstr "{seenPercent}% of the tissue seen at 10x or more"
 msgid "{shortcutFileName} saved to Downloads, with {0}"
 msgstr "{shortcutFileName} saved to Downloads, with {0}"
 
+#: src/screens/review/ai-claim.tsx
+msgid "{size} across"
+msgstr "{size} across"
+
 #: src/screens/project/folder-delete-dialog.tsx
 msgid "{slideCount} slides move directly into the project. No slides are deleted."
 msgstr "{slideCount} slides move directly into the project. No slides are deleted."
@@ -3109,6 +3113,10 @@ msgstr "5-point certainty"
 #: src/screens/upload/overlays.tsx
 msgid "A call can"
 msgstr "A call can"
+
+#: src/screens/review/ai-claim.tsx
+msgid "A cell in the sample"
+msgstr "A cell in the sample"
 
 #: src/annotations/conflict-preview.tsx
 msgid "A colleague already deleted this shape"
@@ -4391,6 +4399,10 @@ msgstr "An MRXS slide is the .mrxs file plus a folder named {0} with its data fi
 msgid "An outline cannot cross itself, so the point went back."
 msgstr "An outline cannot cross itself, so the point went back."
 
+#: src/viewer/stage-outline-tools.tsx
+msgid "An outline needs at least three points"
+msgstr "An outline needs at least three points"
+
 #: src/study/study-screen.tsx
 msgid "Analysis"
 msgstr "Analysis"
@@ -5398,6 +5410,7 @@ msgstr "cancel"
 #: src/screens/upload/viewer-flow.tsx
 #: src/viewer/stage-opinion.tsx
 #: src/viewer/stage-outline-tools.tsx
+#: src/viewer/stage-shape-edit.tsx
 #: src/viewer/stage-type-picker.tsx
 msgid "Cancel"
 msgstr "Cancel"
@@ -5420,8 +5433,12 @@ msgid "Cancel drawing"
 msgstr "Cancel drawing"
 
 #: src/viewer/stage-shape-edit.tsx
-msgid "Cancel drops only this outline change. Your decision and its reasons stay saved."
-msgstr "Cancel drops only this outline change. Your decision and its reasons stay saved."
+msgid "Cancel keeps your decision and its reasons."
+msgstr "Cancel keeps your decision and its reasons."
+
+#: src/viewer/stage-shape-edit.tsx
+msgid "Cancel leaves the regions as they are."
+msgstr "Cancel leaves the regions as they are."
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 #: src/viewer/run-stream-layer.tsx
@@ -6100,8 +6117,8 @@ msgid "Click a place to go there ·"
 msgstr "Click a place to go there ·"
 
 #: src/viewer/stage-shape-edit.tsx
-msgid "Click around {object}. Click the first point, double click or press Enter to close it, then adjust it. Nothing is saved before Done."
-msgstr "Click around {object}. Click the first point, double click or press Enter to close it, then adjust it. Nothing is saved before Done."
+msgid "Click around {object}, then click the first point, double click or press Enter to close it."
+msgstr "Click around {object}, then click the first point, double click or press Enter to close it."
 
 #: src/screens/review/object-card.tsx
 msgid "Click around it. Click the first point or press Finish to close it. It is saved as your own object, marked with a plus."
@@ -7543,6 +7560,10 @@ msgstr "Discard"
 msgid "Discard draft"
 msgstr "Discard draft"
 
+#: src/viewer/kept-outline-notice.tsx
+msgid "Discard it"
+msgstr "Discard it"
+
 #: src/viewer/stage-shape-edit.tsx
 msgid "Discard the change"
 msgstr "Discard the change"
@@ -7610,7 +7631,6 @@ msgstr "Does not line up"
 #: src/study/trace/replay-panel.tsx
 #: src/viewer/patch-export-dialog.tsx
 #: src/viewer/stage-outline-tools.tsx
-#: src/viewer/stage-shape-edit.tsx
 msgid "Done"
 msgstr "Done"
 
@@ -7739,8 +7759,8 @@ msgid "DRAFT watermark until signed off"
 msgstr "DRAFT watermark until signed off"
 
 #: src/viewer/stage-shape-edit.tsx
-msgid "Drag a point or the outline of {object}. Drag a small dot between two points to add one. To remove a point, select it and use Remove point or Backspace. Done saves the outline."
-msgstr "Drag a point or the outline of {object}. Drag a small dot between two points to add one. To remove a point, select it and use Remove point or Backspace. Done saves the outline."
+msgid "Drag a point to move it, a small dot to add one, or the inside to move the whole outline."
+msgstr "Drag a point to move it, a small dot to add one, or the inside to move the whole outline."
 
 #: src/screens/disagreements/outline-settle.tsx
 msgid "Drag a point, or a small dot between two points to add one. To remove a point, select it and use Remove point or Backspace. Done settles the outline, and decision keys wait until then."
@@ -9417,6 +9437,10 @@ msgstr "Go on as myself"
 #: src/viewer/stage-shape-edit.tsx
 msgid "Go on drawing"
 msgstr "Go on drawing"
+
+#: src/viewer/kept-outline-notice.tsx
+msgid "Go on editing"
+msgstr "Go on editing"
 
 #: ../../packages/ui/src/components/command-palette.tsx
 #: ../../packages/ui/src/components/team.tsx
@@ -12296,7 +12320,7 @@ msgstr "New map"
 msgid "new outline"
 msgstr "new outline"
 
-#: src/viewer/stage-review-objects.tsx
+#: src/viewer/use-outline-work.ts
 msgid "New outline saved for {object}. The AI result is not changed."
 msgstr "New outline saved for {object}. The AI result is not changed."
 
@@ -13338,6 +13362,10 @@ msgstr "Nothing is removed until you choose a period."
 #: src/screens/admin/sections.tsx
 msgid "Nothing is running."
 msgstr "Nothing is running."
+
+#: src/viewer/stage-shape-edit.tsx
+msgid "Nothing is saved before Done."
+msgstr "Nothing is saved before Done."
 
 #: src/screens/new-task/modals.tsx
 msgid "Nothing is saved. Reviewers get this card for every object."
@@ -14585,8 +14613,8 @@ msgid "Pages of the report"
 msgstr "Pages of the report"
 
 #: src/viewer/stage-shape-edit.tsx
-msgid "Paint to add to {object}, hold Shift to erase. The [ and ] keys change the size."
-msgstr "Paint to add to {object}, hold Shift to erase. The [ and ] keys change the size."
+msgid "Paint to add to {object}, or hold Shift to erase. The [ and ] keys change the size."
+msgstr "Paint to add to {object}, or hold Shift to erase. The [ and ] keys change the size."
 
 #: src/results/painted-map-layer.tsx
 msgid "Painted map"
@@ -16010,6 +16038,10 @@ msgstr "Remove the passkey {0}"
 #: src/study/prepare-participant.tsx
 msgid "Remove the project"
 msgstr "Remove the project"
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Remove the selected point, or press Backspace"
+msgstr "Remove the selected point, or press Backspace"
 
 #: src/screens/admin/people.tsx
 msgid "Removed"
@@ -17648,6 +17680,10 @@ msgstr "Select"
 #: src/screens/project/slides-tab.tsx
 msgid "Select {0}"
 msgstr "Select {0}"
+
+#: src/viewer/stage-outline-tools.tsx
+msgid "Select a point on the outline first"
+msgstr "Select a point on the outline first"
 
 #: src/screens/new-task/slide-picker.tsx
 msgid "Select all"
@@ -20405,7 +20441,7 @@ msgstr "The final layer of this review task is missing or older than its sign of
 msgid "the first object"
 msgstr "the first object"
 
-#: src/viewer/stage-review-objects.tsx
+#: src/viewer/use-outline-work.ts
 msgid "The first outline of {object} is back."
 msgstr "The first outline of {object} is back."
 
@@ -20637,6 +20673,10 @@ msgstr "The outline crosses itself and could not be cleaned."
 #: src/viewer/stage-shape-edit.tsx
 msgid "The outline of {object} crosses itself, so it cannot be saved. Fix it, or discard the change and go on."
 msgstr "The outline of {object} crosses itself, so it cannot be saved. Fix it, or discard the change and go on."
+
+#: src/viewer/kept-outline-notice.tsx
+msgid "The outline of {object} was not saved"
+msgstr "The outline of {object} was not saved"
 
 #: src/viewer/refused-edit.ts
 msgid "The outline of {objectId} was not saved."
@@ -21146,6 +21186,10 @@ msgstr "The solid blue outline is yours. Theirs is deleted."
 msgid "The source is not answering, so the slide cannot be copied now."
 msgstr "The source is not answering, so the slide cannot be copied now."
 
+#: src/viewer/stage-shape-edit.tsx
+msgid "The split is saved as soon as you draw the line."
+msgstr "The split is saved as soon as you draw the line."
+
 #: src/screens/jobs/job-window-screen.tsx
 msgid "The stored count is lower than the kept count because a cell seen in two overlapping tiles is stored once."
 msgstr "The stored count is lower than the kept count because a cell seen in two overlapping tiles is stored once."
@@ -21520,6 +21564,10 @@ msgstr "This browser could not take a screenshot, so only your text is sent."
 #: src/study/study-screen.tsx
 msgid "This browser holds an older task set, not the {0} round 5 tasks. A participant who starts in this browser gets these tasks."
 msgstr "This browser holds an older task set, not the {0} round 5 tasks. A participant who starts in this browser gets these tasks."
+
+#: src/viewer/kept-outline-notice.tsx
+msgid "This browser kept your last change. Go on editing it, or discard it."
+msgstr "This browser kept your last change. Go on editing it, or discard it."
 
 #: src/screens/project/settings-tab.tsx
 msgid "This color is hard to tell apart from another class or a mark. Pick another color."
@@ -22093,6 +22141,10 @@ msgstr "Too large to preview, it is checked after Save."
 #: src/annotations/smart-layer.tsx
 msgid "Took back the last click"
 msgstr "Took back the last click"
+
+#: src/viewer/stage-shape-edit.tsx
+msgid "Tool"
+msgstr "Tool"
 
 #: src/help/tool-hints-section.tsx
 msgid "Tool hints"

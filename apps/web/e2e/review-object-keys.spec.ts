@@ -111,7 +111,7 @@ test("J and Shift+J step while the brush is open", async ({ page }) => {
   await page.keyboard.press("Enter");
   const bar = panel(page).getByTestId("shape-edit-bar");
   await expect(bar).toHaveAttribute("data-tool", "handles");
-  await bar.getByRole("button", { name: "Brush" }).click();
+  await bar.getByRole("radio", { name: "Brush" }).click();
   await expect(bar).toHaveAttribute("data-tool", "brush");
   await press(page, "j", place + 1);
   await expect(bar).toHaveCount(0);

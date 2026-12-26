@@ -32,6 +32,12 @@ export function ClassBadge({ name, classes }: { name: string; classes: readonly 
   return <TypeBadge colour={typeColour(name, classes, classPalette)}>{name}</TypeBadge>;
 }
 
+export function ObjectSize({ object }: { object: Pick<ReviewObject, "kind" | "size_mm"> }) {
+  if (object.kind === "cell") return <Trans>A cell in the sample</Trans>;
+  const size = objectSize(object);
+  return size === null ? null : <Trans>{size} across</Trans>;
+}
+
 export function ObjectFacts({
   object,
 }: {

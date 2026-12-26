@@ -223,7 +223,7 @@ const rows: readonly {
     mode: "guided",
     access: editAccess,
     facts,
-    tabs: ["objects", "comments", "display"],
+    tabs: ["objects", "display", "comments"],
     first: "objects",
     submit: true,
     draw: false,

@@ -1,19 +1,28 @@
 import { useLingui } from "@lingui/react/macro";
 import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
+import { Icon } from "@parfocal/ui/components/icon";
+import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { useEffect, useMemo, useRef } from "react";
 import { type AiCell, boundsOfShape, type PickMode, type Ring } from "../annotations/ai-edit.ts";
 import { AiLayer } from "../annotations/ai-layer.tsx";
 import { mapOf } from "../annotations/brush.ts";
 import { BrushLayer } from "../annotations/brush-layer.tsx";
+import { controlOwnsKey } from "../annotations/control-focus.ts";
 import { type AnnotationDocument, addShape, createDocument } from "../annotations/document.ts";
 import { partsOf, ringsOfGeometry } from "../annotations/split-merge.ts";
+import { dropFocus } from "../annotations/stage-pointer.ts";
 import type { Whole } from "../annotations/whole-shape.ts";
 import { useEscRegistry } from "../keys/esc-owner.tsx";
-import { OutlineToolButtons, type OutlineWork } from "./stage-outline-tools.tsx";
+import { isTyping } from "../keys/registry.ts";
+import { EditIcon } from "./edit-icon.tsx";
+import { OutlineFinish, OutlineToolButtons, type OutlineWork } from "./stage-outline-tools.tsx";
 import type { ViewerEngine } from "./viewer-engine.ts";
 
 export type ShapeTool = "handles" | "brush" | "cut" | "merge";
+
+export const draftsOutline = (tool: ShapeTool | null): boolean =>
+  tool === "handles" || tool === "brush";
 
 export type MergeCandidate = {
   readonly object: string;
@@ -90,6 +99,9 @@ export function StageShapeEdit({
   onSplit,
   onClose,
   onStep,
+  onUndo,
+  onRedo,
+  onCommit,
 }: {
   engine: ViewerEngine;
   stage: HTMLElement;
@@ -105,10 +117,15 @@ export function StageShapeEdit({
   onSplit?: (parts: readonly Ring[]) => void;
   onClose: () => void;
   onStep: (delta: 1 | -1) => void;
+  onUndo: () => void;
+  onRedo: () => void;
+  onCommit: () => void;
 }) {
   const escRegistry = useEscRegistry();
   const closing = useRef(onClose);
   closing.current = onClose;
+  const painting = useRef({ onUndo, onRedo, onCommit });
+  painting.current = { onUndo, onRedo, onCommit };
   const own = candidates.find((item) => item.object === object)?.whole;
   const mergeCells = useMemo(
     (): AiCell[] => [
@@ -124,6 +141,28 @@ export function StageShapeEdit({
     if (tool === "handles") return;
     return escRegistry?.add("vertex", { open: () => true, peel: () => closing.current() });
   }, [tool, escRegistry]);
+  useEffect(() => {
+    if (tool !== "brush") return;
+    const key = (event: KeyboardEvent) => {
+      if (isTyping(event.target) || event.altKey) return;
+      const held = event.metaKey || event.ctrlKey;
+      const undoing = held && event.key.toLowerCase() === "z";
+      const finishing = event.key === "Enter" && !held && !event.shiftKey;
+      if (!undoing && (!finishing || controlOwnsKey(event.target, "Enter"))) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (finishing) painting.current.onCommit();
+      else if (event.shiftKey) painting.current.onRedo();
+      else painting.current.onUndo();
+    };
+    const letGo = () => dropFocus(stage.ownerDocument);
+    stage.addEventListener("pointerdown", letGo, true);
+    window.addEventListener("keydown", key, true);
+    return () => {
+      stage.removeEventListener("pointerdown", letGo, true);
+      window.removeEventListener("keydown", key, true);
+    };
+  }, [tool, stage]);
   if (tool === "brush" || tool === "cut") {
     return (
       <BrushLayer
@@ -203,6 +242,7 @@ export function StageShapeEditBar({
   object,
   tool,
   edited,
+  retyped = false,
   canSplit = false,
   merging = 0,
   crossing = false,
@@ -222,6 +262,7 @@ export function StageShapeEditBar({
   object: string;
   tool: ShapeTool;
   edited: boolean;
+  retyped?: boolean;
   canSplit?: boolean;
   merging?: number;
   crossing?: boolean;
@@ -240,23 +281,59 @@ export function StageShapeEditBar({
 }) {
   const { t } = useLingui();
   const drawing = tool === "handles" && work?.sketch != null;
-  const hints: Record<ShapeTool, string> = {
-    handles: t`Drag a point or the outline of ${object}. Drag a small dot between two points to add one. To remove a point, select it and use Remove point or Backspace. Done saves the outline.`,
-    brush: t`Paint to add to ${object}, hold Shift to erase. The [ and ] keys change the size.`,
+  const help: Record<ShapeTool, string> = {
+    handles: t`Drag a point to move it, a small dot to add one, or the inside to move the whole outline.`,
+    brush: t`Paint to add to ${object}, or hold Shift to erase. The [ and ] keys change the size.`,
     cut: t`Draw a line across ${object} to split it into parts.`,
     merge: t`Click the regions to merge with ${object}, then press Merge.`,
   };
+  const tools = [
+    { value: "handles", label: t`Move points`, icon: <Icon name="poly" /> },
+    { value: "brush", label: t`Brush`, icon: <Icon name="brush" /> },
+    ...(canSplit
+      ? [
+          { value: "cut", label: t`Split`, icon: <EditIcon name="split" /> },
+          { value: "merge", label: t`Merge`, icon: <EditIcon name="merge" /> },
+        ]
+      : []),
+  ].map(({ value, label, icon }) => ({
+    value,
+    label: (
+      <>
+        {icon}
+        {label}
+      </>
+    ),
+  }));
+  const restore = (
+    <Button onClick={onRestore}>
+      <Icon name="retry" className="-scale-x-100" />
+      {t`Restore the AI original`}
+    </Button>
+  );
   return (
     <fieldset
       data-testid="shape-edit-bar"
       data-tool={tool}
       aria-label={t`Edit the outline of ${object}`}
-      className="sticky top-0 bottom-0 z-20 m-0 flex min-w-0 flex-col gap-2 rounded-ctl border border-line bg-chrome p-3 shadow-pop"
+      className="sticky top-0 bottom-0 z-20 m-0 grid min-w-0 gap-3 rounded-zone border border-surf-edge bg-chrome p-3.5 shadow-pop"
     >
-      <p className="m-0 text-body-sm text-fg">
+      {drawing ? null : (
+        <SegmentedControl
+          fill
+          wrap
+          size="lg"
+          aria-label={t`Tool`}
+          options={tools}
+          value={tool}
+          onValueChange={(next) => onTool(next as ShapeTool)}
+          className="[&_[role=radio]]:text-body-sm"
+        />
+      )}
+      <p data-testid="outline-help" className="m-0 text-body-sm text-fg">
         {drawing
-          ? t`Click around ${object}. Click the first point, double click or press Enter to close it, then adjust it. Nothing is saved before Done.`
-          : hints[tool]}
+          ? t`Click around ${object}, then click the first point, double click or press Enter to close it.`
+          : help[tool]}
       </p>
       {tool === "handles" && crossing ? (
         <InlineError data-testid="outline-crossing" role="status">
@@ -264,90 +341,63 @@ export function StageShapeEditBar({
         </InlineError>
       ) : null}
       {tool === "handles" && asking ? (
-        <div data-testid="outline-leave" className="flex flex-col gap-2">
+        <div
+          data-testid="outline-leave"
+          className="grid gap-2 rounded-ctl border border-line bg-surf-section p-3"
+        >
           <p className="m-0 text-body-sm text-fg">
             {drawing
               ? t`The new outline of ${object} is not closed, so it cannot be saved. Finish it, or discard it and go on.`
               : t`The outline of ${object} crosses itself, so it cannot be saved. Fix it, or discard the change and go on.`}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="secondary" onClick={onKeepEditing}>
+            <Button onClick={onKeepEditing}>
               {drawing ? t`Go on drawing` : t`Fix the outline`}
             </Button>
-            <Button size="sm" variant="ghost" onClick={onDiscard}>
-              {t`Discard the change`}
-            </Button>
+            <Button onClick={onDiscard}>{t`Discard the change`}</Button>
           </div>
         </div>
       ) : null}
-      {tool === "handles" ? (
+      {tool === "handles" || tool === "brush" ? (
         <OutlineToolButtons
+          tool={tool}
           work={work}
           crossing={crossing}
           drawn={drawn}
+          extra={tool === "brush" && retyped ? restore : null}
+          hint={
+            answered ? (
+              <span data-testid="outline-cancel-note">
+                {t`Cancel keeps your decision and its reasons.`}
+              </span>
+            ) : (
+              t`Nothing is saved before Done.`
+            )
+          }
           onWork={onWork}
           onCommit={onDone}
           onDiscard={onCancel}
         />
-      ) : null}
-      {tool === "handles" && answered ? (
-        <p data-testid="outline-cancel-note" className="m-0 text-caption text-fg-dim">
-          {t`Cancel drops only this outline change. Your decision and its reasons stay saved.`}
-        </p>
-      ) : null}
-      <div className={drawing ? "hidden" : "flex flex-wrap gap-2"}>
-        <Button
-          size="sm"
-          variant={tool === "handles" ? "secondary" : "ghost"}
-          aria-pressed={tool === "handles"}
-          onClick={() => onTool("handles")}
-        >
-          {t`Move points`}
-        </Button>
-        <Button
-          size="sm"
-          variant={tool === "brush" ? "secondary" : "ghost"}
-          aria-pressed={tool === "brush"}
-          onClick={() => onTool("brush")}
-        >
-          {t`Brush`}
-        </Button>
-        {canSplit ? (
-          <>
-            <Button
-              size="sm"
-              variant={tool === "cut" ? "secondary" : "ghost"}
-              aria-pressed={tool === "cut"}
-              onClick={() => onTool("cut")}
-            >
-              {t`Split`}
-            </Button>
-            <Button
-              size="sm"
-              variant={tool === "merge" ? "secondary" : "ghost"}
-              aria-pressed={tool === "merge"}
-              onClick={() => onTool("merge")}
-            >
-              {t`Merge`}
-            </Button>
-          </>
-        ) : null}
-        {tool === "merge" ? (
-          <Button size="sm" variant="primary" disabled={merging < 2} onClick={onMerge}>
-            {merging < 2 ? t`Merge regions` : t`Merge ${merging} regions`}
-          </Button>
-        ) : null}
-        {edited && tool !== "handles" ? (
-          <Button size="sm" variant="ghost" onClick={onRestore}>
-            {t`Restore the AI original`}
-          </Button>
-        ) : null}
-        {tool === "handles" ? null : (
-          <Button size="sm" variant="ghost" onClick={onDone}>
-            {t`Done`}
-          </Button>
-        )}
-      </div>
+      ) : (
+        <>
+          {edited ? <div className="flex flex-wrap gap-2">{restore}</div> : null}
+          <OutlineFinish
+            hint={
+              tool === "cut"
+                ? t`The split is saved as soon as you draw the line.`
+                : t`Cancel leaves the regions as they are.`
+            }
+          >
+            <Button onClick={onCancel}>{t`Cancel`}</Button>
+            {tool === "merge" ? (
+              <Button variant="primary" disabled={merging < 2} onClick={onMerge}>
+                <EditIcon name="merge" />
+                {merging < 2 ? t`Merge regions` : t`Merge ${merging} regions`}
+              </Button>
+            ) : null}
+          </OutlineFinish>
+        </>
+      )}
     </fieldset>
   );
 }

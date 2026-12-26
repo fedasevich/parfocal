@@ -68,10 +68,7 @@ async function cutThrough(page: Page) {
   const xs = boxes.map((point) => point.x);
   const ys = boxes.map((point) => point.y);
   const middle = (Math.min(...xs) + Math.max(...xs)) / 2;
-  await page
-    .getByTestId("shape-edit-bar")
-    .getByRole("button", { name: "Split", exact: true })
-    .click();
+  await page.getByTestId("shape-edit-bar").getByRole("radio", { name: "Split" }).click();
   await page.mouse.move(middle, Math.min(...ys) - 30);
   await page.mouse.down();
   await page.mouse.move(middle, Math.max(...ys) + 30, { steps: 16 });

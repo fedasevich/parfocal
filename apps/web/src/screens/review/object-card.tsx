@@ -24,7 +24,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { AiClaimAnswer, ObjectFacts } from "./ai-claim.tsx";
+import { AiClaimAnswer, ObjectSize } from "./ai-claim.tsx";
 import { takesReasons } from "./decision-mapping.ts";
 import {
   type CardText,
@@ -421,7 +421,7 @@ export function ObjectCard({
       {head}
       {dots}
       <p data-slot="object-facts" className="m-0 text-body text-fg-dim empty:hidden">
-        <ObjectFacts object={object} />
+        <ObjectSize object={object} />
       </p>
     </CardPart>
   );

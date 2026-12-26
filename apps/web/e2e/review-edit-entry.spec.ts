@@ -81,7 +81,7 @@ test("Edit shape opens the handles and the brush from the card", async ({ page }
   const bar = panel.getByTestId("shape-edit-bar");
   await expect(bar).toHaveAttribute("data-tool", "handles");
   await expect(fixRow).toHaveCount(0);
-  await bar.getByRole("button", { name: "Brush" }).click();
+  await bar.getByRole("radio", { name: "Brush" }).click();
   await expect(bar).toHaveAttribute("data-tool", "brush");
 });
 
