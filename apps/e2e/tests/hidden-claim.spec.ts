@@ -76,7 +76,9 @@ test("a reviewer of a blind task learns the AI's class only after submitting the
     expect(before.filter((item) => item.found.length > 0)).toEqual([]);
 
     await reviewer.page.getByTestId("top-submit").click();
-    await reviewer.page.getByTestId("dialog-submit").click();
+    const dialog = reviewer.page.getByTestId("submit-dialog");
+    await dialog.getByRole("radio", { name: "2" }).click();
+    await dialog.getByTestId("dialog-submit").click();
     await expect
       .poll(async () => claimsIn((await call(reviewer.page, "GET", objects)).json))
       .toContain(".objects.ai_class_id");
