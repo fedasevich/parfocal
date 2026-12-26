@@ -5824,14 +5824,14 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Start in target-composer.tsx, stage-object-notes.tsx, object-comments.tsx, comments-tab.tsx, stage-review-extras.tsx and stage-result-cells.tsx. Use the frontend-design skill and the existing design system.
   Done when browser tests cover the marked object being the commented one, closing by click away, tool change and Escape with the draft kept, and opening a comment from the slide and from the tab, every viewer tab uses the same blocks in dark, light and on a phone, and the owner has seen before and after pictures.
   Depends on PILOT-156. Size: M.
-- [ ] PILOT-160 · The outline editor in Guided shows clearly what each button does
+- [x] PILOT-160 · The outline editor in Guided shows clearly what each button does
   Owner 2026-12-26, with a screenshot of editing T3 in Guided: the buttons do not look like buttons, everything is piled up and it is not clear what is where. To fix later.
   The card mixes four things in no order: the help text, the actions (Undo, Redo, Remove point, Reset to the AI outline, Draw from scratch), finishing (Done, Cancel) and the choice of tool (Move points, Brush, Split, Merge), which comes last although it is chosen first.
   Proposed order: the tools on top as one segmented control with icons, then one short sentence of help for the chosen tool only, then the actions as real buttons with icons and a visible border, and at the bottom, apart from the rest, Cancel and Done. Remove point shows only with the tool that moves points. The sentence about Cancel becomes a short hint beside it. A disabled button still reads as a button.
   Check the same editor in the full review and in annotate, so that it looks the same everywhere. Use the frontend-design skill and the existing design system, with the blocks of PILOT-159 (clear groups in the viewer panel).
   Done when the order above works with the mouse and the keyboard in dark, light and on a phone, a browser test covers each tool with its own help and actions, no feature is lost, and the owner has seen before and after pictures.
   Depends on PILOT-159. Size: S.
-- [ ] PILOT-161 · The edit history of an object says what really changed
+- [x] PILOT-161 · The edit history of an object says what really changed
   Owner 2026-12-26, with a screenshot of the edit history of T3: it "could look better somehow". To fix later. It shows "T3 AI original Tumor" and then eight equal rows "T3 Changed new outline 26 Dec 20:52", so the rows cannot be told apart and T3 is repeated in each.
   First find out why one editing session wrote eight versions within a minute, although the editor says that Done saves the outline. Fix that if it is a fault. Every stored version stays in the audit trail and in the exports, only the list groups them.
   Proposed list in object-edit-history.tsx: a short timeline with the newest on top and the AI original at the bottom, changes of the same kind by the same person within a few minutes as one row that opens ("Outline changed 8 times, 20:52"), an icon per kind of change, the object ID only where it differs (split and merge), and what changed in plain words, such as the area before and after or the old and new class. Who made the change shows only where the blinding of the task allows it.

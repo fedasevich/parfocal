@@ -160,7 +160,7 @@ function BrightnessPopover({ look, open, onOpenChange, defaultOpen }: Brightness
         {contrastShown ? (
           <>
             <Icon name="contrast" />
-            <span className="font-mono @max-[480px]:sr-only">{contrast}%</span>
+            <span className="font-mono @max-[560px]:sr-only">{contrast}%</span>
           </>
         ) : (
           <span className="sr-only">{contrast}%</span>
