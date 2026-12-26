@@ -76,11 +76,11 @@ test("the notes in the folder example are read whole", async ({ page }) => {
   expect(await note.evaluate((box) => box.scrollWidth <= box.clientWidth)).toBe(true);
 });
 
-test("two quick presses create one project and send one task", async ({ page }) => {
+test("two quick presses create one project", async ({ page }) => {
   const sent: string[] = [];
   page.on("request", (request) => {
     const path = new URL(request.url()).pathname;
-    if (request.method() === "POST" && /\/(projects|review-tasks)$/.test(path)) sent.push(path);
+    if (request.method() === "POST" && path.endsWith("/projects")) sent.push(path);
   });
   await page.goto("/projects/new");
   const dialog = page.getByRole("dialog", { name: "New project" });
@@ -88,7 +88,14 @@ test("two quick presses create one project and send one task", async ({ page }) 
   await dialog.getByRole("button", { name: /^Create and upload/ }).dblclick();
   await expect(page).toHaveURL(/\/upload/);
   expect(sent).toEqual(["/api/projects"]);
+});
 
+test("two quick presses send one review task", async ({ page }) => {
+  const sent: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (request.method() === "POST" && path.endsWith("/review-tasks")) sent.push(path);
+  });
   await page.goto(`/projects/${p07}/tasks/new?step=kind`);
   for (const title of ["Slides", "Reviewers", "What to check", "How it runs", "Send"]) {
     await page.getByRole("button", { name: "Next", exact: true }).click();
@@ -96,7 +103,7 @@ test("two quick presses create one project and send one task", async ({ page }) 
   }
   await page.getByRole("button", { name: /^Create and notify/ }).dblclick();
   await expect(page.getByText("RT-16 is out")).toBeVisible();
-  expect(sent).toHaveLength(2);
+  expect(sent).toHaveLength(1);
 });
 
 test("closing a dialog puts the focus back on the button that opened it", async ({ page }) => {
