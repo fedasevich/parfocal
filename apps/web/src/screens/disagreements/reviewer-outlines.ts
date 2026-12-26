@@ -1,5 +1,6 @@
 import type { AdjudicationObject, QueueRow } from "@parfocal/api-client";
 import { polygonToGeoJson } from "../../annotations/geojson.ts";
+import { type Shaped, shapePartsOf } from "../../annotations/shape-parts.ts";
 import { wholeOf } from "../../annotations/whole-shape.ts";
 
 type Rgba = readonly [number, number, number, number];
@@ -13,7 +14,8 @@ export type ReviewerOutline = {
   readonly id: string;
   readonly userId: string;
   readonly ring: readonly number[];
-  readonly parts?: Parts;
+  readonly parts?: Pieces;
+  readonly shape?: Shaped["parts"];
   readonly colour: Rgba;
   readonly hex: string;
 };
@@ -29,29 +31,48 @@ const white = { colour: [255, 255, 255, 255] as Rgba, hex: "#ffffff" };
 
 export const settledHex = white.hex;
 
-type Parts = readonly (readonly number[])[] | undefined;
-type Drawn = Pick<ReviewerOutline, "id" | "ring" | "colour" | "hex"> & { readonly parts?: Parts };
+type Piece = { readonly ring: readonly number[]; readonly shape?: Shaped["parts"] };
+type Pieces = readonly Piece[] | undefined;
+type Drawn = Pick<ReviewerOutline, "id" | "ring" | "shape" | "parts" | "colour" | "hex">;
+type Sent = {
+  readonly outline: readonly number[];
+  readonly whole?: unknown;
+  readonly parts?: readonly (readonly number[])[];
+  readonly whole_parts?: readonly unknown[];
+};
+
+const shapesOf = (sent: Sent) => ({
+  ring: sent.outline,
+  shape: shapePartsOf(sent.whole),
+  parts: sent.parts?.map((ring, index) => ({
+    ring,
+    shape: shapePartsOf(sent.whole_parts?.[index]),
+  })),
+});
 
 const apart = (drawn: Drawn): Drawn[] =>
   drawn.parts?.length
-    ? drawn.parts.map((ring, index) => ({ ...drawn, id: `${drawn.id}:${index}`, ring }))
+    ? drawn.parts.map((piece, index) => ({ ...drawn, id: `${drawn.id}:${index}`, ...piece }))
     : [drawn];
 
 export function settledStageOutline(
   outlines: readonly Drawn[],
   object: string,
-  settled: { readonly outline: readonly number[]; readonly parts?: Parts } | null | undefined,
+  settled: Sent | null | undefined,
 ): Drawn[] {
-  const { outline: ring = [], parts } = settled ?? {};
-  const final = { id: `${object}:settled`, ring, parts, ...white };
-  return [...outlines, ...(ring.length < 6 ? [] : [final])].flatMap(apart);
+  const final =
+    settled && settled.outline.length >= 6
+      ? [{ id: `${object}:settled`, ...shapesOf(settled), ...white }]
+      : [];
+  return [...outlines, ...final].flatMap(apart);
 }
 
 export type LetterOutline = {
   readonly id: string;
   readonly letter: string;
   readonly ring: readonly number[];
-  readonly parts?: Parts;
+  readonly parts?: Pieces;
+  readonly shape?: Shaped["parts"];
   readonly colour: Rgba;
   readonly hex: string;
 };
@@ -64,8 +85,7 @@ export function letterOutlines(object: AdjudicationObject | undefined): LetterOu
     .map((entry, index) => ({
       id: `${object.object}:${entry.reviewer}`,
       letter: entry.reviewer,
-      ring: entry.outline,
-      parts: entry.parts,
+      ...shapesOf(entry),
       ...(reviewerColours[index % reviewerColours.length] ?? white),
     }));
 }
@@ -86,8 +106,7 @@ export function reviewerOutlines(
       return {
         id: `${row.object}:${entry.user_id}`,
         userId: entry.user_id,
-        ring: entry.outline,
-        parts: entry.parts,
+        ...shapesOf(entry),
         ...paint,
       };
     });

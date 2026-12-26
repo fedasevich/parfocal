@@ -29,6 +29,7 @@ type Picked = {
   readonly outline: number[];
   readonly parts?: number[][];
   readonly whole?: { [key: string]: unknown } | null;
+  readonly whole_parts?: ({ [key: string]: unknown } | null)[];
 };
 
 const wholeRecord = (geometry: unknown): { [key: string]: unknown } | null => {
@@ -39,6 +40,7 @@ const wholeRecord = (geometry: unknown): { [key: string]: unknown } | null => {
 const shapeOfDraft = (picked: Picked | undefined, geometry: OutlineDraft["geometry"]) => ({
   outline: picked?.outline ?? (ringOfGeometry(geometry) ?? []).flatMap(({ x, y }) => [x, y]),
   parts: picked?.parts ?? [],
+  whole_parts: picked?.whole_parts ?? [],
   whole: picked === undefined ? wholeRecord(geometry) : (picked.whole ?? null),
 });
 

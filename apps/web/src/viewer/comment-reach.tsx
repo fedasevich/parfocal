@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { onReach } from "../annotations/comment-bus.ts";
 import { publishReferences, type Reference } from "../annotations/comment-references.ts";
 import { publishCurrentResult, publishResultObjects } from "../annotations/result-objects.ts";
+import { withParts } from "../annotations/shape-parts.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { useReviewSession } from "../screens/review/review-data.ts";
 
@@ -26,7 +27,9 @@ export function ReviewCommentObjects({
   const results = useMemo(
     () =>
       objects.flatMap((item) =>
-        item.outline && item.outline.length >= 2 ? [{ id: item.object, ring: item.outline }] : [],
+        item.outline && item.outline.length >= 2
+          ? [{ id: item.object, ring: item.outline, ...withParts(item.whole) }]
+          : [],
       ),
     [objects],
   );

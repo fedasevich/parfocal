@@ -3,12 +3,14 @@ import type { DisplaySettings } from "@parfocal/ui/components/display-panel";
 import { ClassVisibility } from "@parfocal/ui/components/visualize";
 import type { ShownAlpha } from "@parfocal/viewer-engine";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { Whole } from "../annotations/whole-shape.ts";
 import { currentType, type Retype, retypesKey, retypesOf } from "../screens/review/current-type.ts";
 import { reviewedSetKey, shownSetsOf } from "../screens/review/display-model.ts";
 import { drawChoicesOf } from "../screens/review/display-tab.tsx";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { useDisplayDefaults } from "../shell/display-defaults.ts";
 import { paintFor } from "./class-paint.ts";
+import { wholeOfItem } from "./current-shape.ts";
 import {
   isClassHidden,
   useClassSwitches,
@@ -72,6 +74,8 @@ function withDecisions(shown: Placed, decisionKey: string): Placed {
   return shown.map((item) => ({ ...item, decision: decisionNameOf(decided.get(item.id)) }));
 }
 
+const wholeRecord = (whole: Whole | undefined) => (whole === undefined ? null : { ...whole });
+
 function reviewedObjects(
   objects: readonly ReviewObject[],
   fixed: ReadonlyMap<string, ReviewFix>,
@@ -83,7 +87,12 @@ function reviewedObjects(
     const fate = fates.get(item.object);
     if (fate?.kind === "merged") return [];
     if (fate?.kind === "split") {
-      return fate.parts.map((part) => ({ ...item, object: part.object, outline: part.outline }));
+      return fate.parts.map((part) => ({
+        ...item,
+        object: part.object,
+        outline: part.outline,
+        whole: wholeRecord(part.whole),
+      }));
     }
     const fix = fixed.get(item.object);
     if (fix === undefined || fix.deleted) return [];
@@ -91,6 +100,7 @@ function reviewedObjects(
       {
         ...item,
         outline: ringOfFix(fix) ?? item.outline ?? null,
+        whole: wholeRecord(wholeOfItem(item, fix)),
         class_name: currentType(item, classes, retypes.get(item.object), fix),
       },
     ];

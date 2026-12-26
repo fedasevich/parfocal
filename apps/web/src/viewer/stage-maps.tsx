@@ -15,6 +15,7 @@ import {
 } from "@parfocal/ui/components/visualize";
 import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { shapedOf } from "../annotations/shape-parts.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { useDisplayDefaults } from "../shell/display-defaults.ts";
 import { DockCard } from "./inspector-slots.tsx";
@@ -209,18 +210,20 @@ function AgreementMap({
   const overlays = useMemo(() => module.createOverlayController(engine), [module, engine]);
   useEffect(() => () => overlays.clear(), [overlays]);
   const drawn = useMemo(() => {
-    const rings = new Map(
+    const shapes = new Map(
       [...(objects?.objects ?? []), ...(objects?.added ?? [])].map((item) => [
         item.object,
-        item.outline ?? [],
+        shapedOf(item),
       ]),
     );
     return module.agreementOverlays({
       id: "agreement-map",
       kind: "human-annotations",
       objects: rows.flatMap(({ object, kind }) => {
-        const ring = rings.get(object) ?? [];
-        return ring.length < 6 ? [] : [{ id: object, ring, agreement: kind }];
+        const shape = shapes.get(object);
+        return shape === undefined || shape.ring.length < 6
+          ? []
+          : [{ id: object, ...shape, agreement: kind }];
       }),
     });
   }, [module, objects, rows]);

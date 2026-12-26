@@ -1,3 +1,4 @@
+import { type Shaped, shapePath } from "../annotations/shape-parts.ts";
 import { overviewSize } from "../screens/review/slide-geometry.ts";
 
 export type StillCamera = { readonly x: number; readonly y: number; readonly scale: number };
@@ -41,16 +42,15 @@ export type StillShape = {
   readonly path: string;
 };
 
-export function stillShapeOf(ring: ArrayLike<number>, frame: StillFrame): StillShape {
-  const points: string[] = [];
+export function stillShapeOf(shape: Shaped, frame: StillFrame): StillShape {
   let box: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
-  for (let at = 0; at + 1 < ring.length; at += 2) {
-    const x = ((ring[at] ?? 0) - frame.offsetX) / frame.scale;
-    const y = ((ring[at + 1] ?? 0) - frame.offsetY) / frame.scale;
-    points.push(`${x.toFixed(2)},${y.toFixed(2)}`);
+  const path = shapePath(shape, (slideX, slideY) => {
+    const x = (slideX - frame.offsetX) / frame.scale;
+    const y = (slideY - frame.offsetY) / frame.scale;
     box = [Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x), Math.max(box[3], y)];
-  }
-  return { box, path: `M${points.join("L")}Z` };
+    return [x.toFixed(2), y.toFixed(2)];
+  });
+  return { box, path };
 }
 
 export function engineRing(ring: ArrayLike<number>, frame: StillFrame): Float32Array {

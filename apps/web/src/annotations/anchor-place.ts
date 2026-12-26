@@ -7,7 +7,7 @@ import { areaOfExtent } from "./comment-target.ts";
 import type { AnnotationDocument } from "./document.ts";
 import type { SavedCodes } from "./drawn-object-ids.ts";
 import { membersOf, shapeKey, unionBounds } from "./layers-tree.ts";
-import { findResult, type ResultObject, ringExtent } from "./result-objects.ts";
+import { findResult, type ResultObject, resultExtent, ringExtent } from "./result-objects.ts";
 import type { ShapeId } from "./shapes.ts";
 
 export type AnchorPlace = {
@@ -35,20 +35,26 @@ export function anchorShapes(anchor: Anchor, place: AnchorPlace): ShapeId[] {
   return [];
 }
 
-export function anchorArea(anchor: Anchor, place: AnchorPlace): SlideArea | null {
+const firstExtent = (result: ResultObject) => ringExtent(result.ring);
+
+export function anchorArea(
+  anchor: Anchor,
+  place: AnchorPlace,
+  extentOf = resultExtent,
+): SlideArea | null {
   const shapes = anchorShapes(anchor, place);
   if (shapes.length > 0) return areaOfExtent(unionBounds(place.doc, shapes));
   if (anchor.kind === "layer") return null;
   const result = anchor.object_id
     ? findResult(place.results ?? [], anchor.object_id, anchor.result_set_id)
     : undefined;
-  const ring = result === undefined ? null : ringExtent(result.ring);
+  const ring = result === undefined ? null : extentOf(result);
   if (ring !== null) return areaOfExtent(ring);
   return threadTarget(anchor, place.areas);
 }
 
 export function anchorCorner(anchor: Anchor, place: AnchorPlace): { x: number; y: number } | null {
-  const area = anchorArea(anchor, place);
+  const area = anchorArea(anchor, place, firstExtent);
   return area === null ? null : { x: area.x + area.width, y: area.y };
 }
 

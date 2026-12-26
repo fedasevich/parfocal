@@ -2,11 +2,13 @@ import { foldedObjectId, sameObjectId } from "@parfocal/ui/lib/object-id";
 import { useSyncExternalStore } from "react";
 import type { SlideAreaEntry } from "../viewer/slide-areas.ts";
 import type { Point } from "./polygon-draft.ts";
+import { insideShape, outerPoints, type Shaped } from "./shape-parts.ts";
 import type { Extent } from "./shapes.ts";
 
 export type ResultObject = {
   readonly id: string;
   readonly ring: readonly number[];
+  readonly parts?: Shaped["parts"];
   readonly set?: string | undefined;
 };
 
@@ -57,6 +59,7 @@ const sameObjects = (a: readonly ResultObject[], b: readonly ResultObject[]) =>
       other !== undefined &&
       item.id === other.id &&
       item.set === other.set &&
+      item.parts === other.parts &&
       sameRing(item.ring, other.ring)
     );
   });
@@ -105,7 +108,7 @@ export function lookupResultAt(slideId: string, at: Point, reach: number): Resul
   return null;
 }
 
-export function ringExtent(ring: readonly number[]): Extent | null {
+export function ringExtent(ring: ArrayLike<number>): Extent | null {
   if (ring.length < 2) return null;
   let minX = Number.POSITIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;
@@ -122,18 +125,7 @@ export function ringExtent(ring: readonly number[]): Extent | null {
   return [minX, minY, maxX, maxY];
 }
 
-function inside(ring: readonly number[], at: Point): boolean {
-  let hit = false;
-  const count = Math.floor(ring.length / 2);
-  for (let index = 0, back = count - 1; index < count; back = index, index += 1) {
-    const ax = ring[index * 2] ?? 0;
-    const ay = ring[index * 2 + 1] ?? 0;
-    const bx = ring[back * 2] ?? 0;
-    const by = ring[back * 2 + 1] ?? 0;
-    if (ay > at.y !== by > at.y && at.x < ((bx - ax) * (at.y - ay)) / (by - ay) + ax) hit = !hit;
-  }
-  return hit;
-}
+export const resultExtent = (item: ResultObject) => ringExtent(outerPoints(item));
 
 const areaOf = ([minX, minY, maxX, maxY]: Extent) => (maxX - minX) * (maxY - minY);
 
@@ -145,14 +137,14 @@ export function resultAt(
   let best: ResultObject | null = null;
   let bestArea = Number.POSITIVE_INFINITY;
   for (const item of list) {
-    const extent = ringExtent(item.ring);
+    const extent = resultExtent(item);
     if (extent === null) continue;
     const [minX, minY, maxX, maxY] = extent;
     const near =
       at.x >= minX - reach && at.x <= maxX + reach && at.y >= minY - reach && at.y <= maxY + reach;
     if (!near) continue;
     const small = Math.max(maxX - minX, maxY - minY) <= reach * 2;
-    if (!small && (item.ring.length < 6 || !inside(item.ring, at))) continue;
+    if (!small && (item.ring.length < 6 || !insideShape(item, at.x, at.y))) continue;
     const area = areaOf(extent);
     if (area < bestArea) {
       best = item;

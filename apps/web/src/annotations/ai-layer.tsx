@@ -18,9 +18,11 @@ import type { CheckState } from "./check-state.ts";
 import { controlOwnsKey } from "./control-focus.ts";
 import type { Point } from "./polygon-draft.ts";
 import { fastNudgeStepPx, hitTolerancePx, nudgeStepPx } from "./select-tool.ts";
+import { shapePartsOf, shapePath } from "./shape-parts.ts";
 import type { Extent } from "./shapes.ts";
 import { buttonReleased, capturePointer, releasePointer, slideAt } from "./stage-pointer.ts";
 import { type StageRect, useStageRect } from "./stage-size.ts";
+import { reshapedWhole, type Whole } from "./whole-shape.ts";
 
 type AiLayerProps = {
   engine: ViewerEngine;
@@ -117,6 +119,14 @@ const ringPoints = (ring: Ring) => {
   return drawn.map(([x, y]) => `${x},${y}`).join(" ");
 };
 
+const wholePath = (
+  whole: Whole | undefined,
+  place?: (x: number, y: number) => readonly [number, number],
+) => {
+  const parts = shapePartsOf(whole);
+  return parts === undefined ? null : shapePath({ ring: [], parts }, place);
+};
+
 const CellOutline = memo(function CellOutline({
   cell,
   ring,
@@ -133,8 +143,13 @@ const CellOutline = memo(function CellOutline({
   opacity: number;
 }) {
   const points = useMemo(() => ringPoints(ring), [ring]);
+  const path = useMemo(() => {
+    if (cell.whole === undefined) return null;
+    return wholePath(ring === cell.ring ? cell.whole : reshapedWhole(cell.whole, cell.ring, ring));
+  }, [cell.whole, cell.ring, ring]);
+  const Outline = path === null ? "polygon" : "path";
   return (
-    <polygon
+    <Outline
       data-testid="ai-object"
       data-object={cell.object}
       data-check={check}
@@ -142,7 +157,7 @@ const CellOutline = memo(function CellOutline({
       data-selected={picked ? "true" : "false"}
       data-opacity={opacity}
       style={opacity === 1 ? undefined : { opacity }}
-      points={points}
+      {...(path === null ? { points } : { d: path, fillRule: "evenodd" })}
       fill={picked ? colour : "none"}
       fillOpacity={picked ? 0.18 : undefined}
       stroke={colour}
@@ -504,6 +519,13 @@ export function AiLayer({
         return `${at.x},${at.y}`;
       })
       .join(" ");
+  const ghostPath = sole?.edited
+    ? wholePath(sole.original.whole, (x, y) => {
+        const at = project([x, y]);
+        return [at.x, at.y];
+      })
+    : null;
+  const Ghost = ghostPath === null ? "polygon" : "path";
   const shown = useMemo(() => cells.filter((cell) => !cell.deleted), [cells]);
   const view = viewArea(camera, rect);
   const [kept, keep] = useState<Extent | null>(null);
@@ -574,9 +596,9 @@ export function AiLayer({
           ) : null}
         </g>
         {sole?.edited && !sole.deleted ? (
-          <polygon
+          <Ghost
             data-testid="ai-ghost"
-            points={pointsOf(sole.original.ring)}
+            {...(ghostPath === null ? { points: pointsOf(sole.original.ring) } : { d: ghostPath })}
             fill="none"
             stroke={colourOf(sole.original.classId)}
             strokeWidth={1}

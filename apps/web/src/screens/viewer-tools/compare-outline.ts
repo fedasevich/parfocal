@@ -7,6 +7,7 @@ import {
 } from "@parfocal/api-client";
 import { useQueries } from "@tanstack/react-query";
 import { useRef } from "react";
+import { withParts } from "../../annotations/shape-parts.ts";
 import type { StillObject } from "../../viewer/still-engine.tsx";
 import { useStillObjects } from "../../viewer/use-still-objects.ts";
 import { okData } from "../placeholder.tsx";
@@ -54,6 +55,7 @@ export function useSlideOutline(
 type SetRegion = {
   readonly number: number;
   readonly outline: ArrayLike<number>;
+  readonly whole?: unknown;
   readonly score?: number | null | undefined;
 };
 
@@ -63,6 +65,7 @@ function stillRegionsOf(setId: string, regions: readonly SetRegion[] | undefined
     .map((region) => ({
       id: `${setId}:region:${region.number}`,
       ring: region.outline,
+      ...withParts(region.whole),
       inSlide: true,
       className: "tumor",
       score: region.score ?? 1,

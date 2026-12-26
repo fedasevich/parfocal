@@ -713,6 +713,7 @@ function PeekArea({
     <g data-slot="peek-area" data-checked={checked || undefined}>
       <path
         d={path}
+        fillRule="evenodd"
         fill="rgb(248 113 113 / 0.14)"
         stroke="#e5484d"
         strokeWidth={1.5}

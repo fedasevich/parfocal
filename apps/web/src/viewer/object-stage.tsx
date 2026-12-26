@@ -2,6 +2,7 @@ import type { ReviewObject } from "@parfocal/api-client";
 import { useEffect, useMemo, useRef } from "react";
 import { loadClipper } from "../annotations/brush.ts";
 import { minimumVertices } from "../annotations/polygon-draft.ts";
+import { outerPoints, outlinePoints, type Shaped } from "../annotations/shape-parts.ts";
 import { wholeOf } from "../annotations/whole-shape.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { copyOutline, startSketch } from "./outline-draft.ts";
@@ -20,6 +21,7 @@ const overlayId = "object-layout";
 export type StageOutline = {
   readonly id: string;
   readonly ring: readonly number[];
+  readonly shape?: Shaped["parts"];
   readonly colour: readonly [number, number, number, number];
 };
 
@@ -101,10 +103,16 @@ function ObjectFrame({
   draw: StageDraw | null;
 }) {
   const outline = object?.outline;
+  const whole = object?.whole;
   const id = object?.object;
   const framed = useMemo(
-    () => [...(outline ?? []), ...outlines.flatMap((entry) => entry.ring)],
-    [outline, outlines],
+    () => [
+      ...(outlinePoints({ outline, whole }) ?? []),
+      ...outlines.flatMap((entry) =>
+        Array.from(outerPoints({ ring: entry.ring, parts: entry.shape })),
+      ),
+    ],
+    [outline, whole, outlines],
   );
   useEffect(() => {
     const area = outlineArea(framed);
@@ -122,6 +130,7 @@ function ObjectFrame({
       id: entry.id,
       kind,
       ring: entry.ring,
+      parts: entry.shape,
       className: "other" as const,
       classColour: entry.colour,
       score: 1,

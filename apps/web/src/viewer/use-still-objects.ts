@@ -1,5 +1,6 @@
 import type { ReviewObject } from "@parfocal/api-client";
 import { useMemo, useRef } from "react";
+import { ringsOfShape, type Shaped, shapedOf } from "../annotations/shape-parts.ts";
 import { regionShapes } from "../screens/review/slide-geometry.ts";
 import type { StillObject } from "./still-engine.tsx";
 import { overviewFrame, ringOfPath, type StillFrame } from "./still-frame.ts";
@@ -18,10 +19,10 @@ function ringOfShape(key: string): Float32Array | null {
   return ring;
 }
 
-export type SlideOutlines = ReadonlyMap<string, readonly number[]>;
+export type SlideOutlines = ReadonlyMap<string, Shaped>;
 
-function placedRing(item: ReviewObject): { ring: ArrayLike<number>; inSlide: boolean } | null {
-  if (item.outline) return { ring: item.outline, inSlide: true };
+function placedRing(item: ReviewObject): (Shaped & { inSlide: boolean }) | null {
+  if (item.outline) return { ...shapedOf(item), inSlide: true };
   const ring = ringOfShape(item.object.replace("⁺", ""));
   return ring === null ? null : { ring, inSlide: false };
 }
@@ -37,10 +38,17 @@ export function useStillObjects(
   outlines: SlideOutlines | undefined;
   frame: StillFrame | undefined;
 } {
-  const outlined = objects.flatMap((item): [string, readonly number[]][] =>
-    item.kind === "region" && item.outline ? [[item.object, item.outline]] : [],
+  const outlined = objects.flatMap((item): [string, Shaped][] =>
+    item.kind === "region" && item.outline ? [[item.object, shapedOf(item)]] : [],
   );
-  const outlineSignature = outlined.map(([id, ring]) => `${id}:${ring.join(",")}`).join("|");
+  const outlineSignature = outlined
+    .map(
+      ([id, shape]) =>
+        `${id}:${ringsOfShape(shape)
+          .map((ring) => Array.from(ring).join(","))
+          .join(";")}`,
+    )
+    .join("|");
   const kept = useRef<{ signature: string; value: readonly StillObject[] } | null>(null);
   const value = objects.flatMap((item): StillObject[] => {
     if (item.kind !== "region" || item.object === exclude) return [];
@@ -49,8 +57,7 @@ export function useStillObjects(
     return [
       {
         id: item.object,
-        ring: placed.ring,
-        inSlide: placed.inSlide,
+        ...placed,
         className: item.class_name,
         score: item.score ?? 1,
         decision: decisionOf(item.object) ?? null,

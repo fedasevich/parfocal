@@ -137,7 +137,10 @@ const RegionTags = memo(function RegionTags({
   ));
 });
 
-type AddedMark = { readonly object: string; readonly outline?: number[] | null };
+type AddedMark = {
+  readonly object: string;
+  readonly outline?: number[] | null;
+};
 
 const noneAdded: readonly AddedMark[] = [];
 

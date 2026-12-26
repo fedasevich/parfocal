@@ -1,3 +1,4 @@
+import { insideShape, type Shaped, shapeArea, shapedOf } from "../annotations/shape-parts.ts";
 import type { ClassPaint } from "./class-paint.ts";
 import { type HiddenIndexes, noneHidden } from "./stage-geometry.ts";
 
@@ -21,19 +22,6 @@ export type PickedCell = {
 };
 
 export const pickSlopScreenPixels = 10;
-
-function inside(ring: Float32Array, x: number, y: number): boolean {
-  let hit = false;
-  const count = ring.length / 2;
-  for (let at = 0, back = count - 1; at < count; back = at, at += 1) {
-    const ax = ring[at * 2] ?? 0;
-    const ay = ring[at * 2 + 1] ?? 0;
-    const bx = ring[back * 2] ?? 0;
-    const by = ring[back * 2 + 1] ?? 0;
-    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) hit = !hit;
-  }
-  return hit;
-}
 
 function centreDistance(ring: Float32Array, x: number, y: number): number {
   const count = ring.length / 2;
@@ -63,7 +51,7 @@ export function cellAt(
     if (to - from < 6) return;
     const ring = chunk.points.subarray(from, to);
     const distance = centreDistance(ring, at.x, at.y);
-    const covers = inside(ring, at.x, at.y);
+    const covers = insideShape({ ring }, at.x, at.y);
     if (!covers && distance > reach) return;
     const rank = covers ? distance - reach : distance;
     if (rank >= bestDistance) return;
@@ -86,18 +74,8 @@ export type PickedRegion = {
   readonly typeName: string | null;
   readonly score: number | null;
   readonly ring: readonly number[];
+  readonly parts?: Shaped["parts"];
 };
-
-function ringArea(ring: readonly number[]): number {
-  let twice = 0;
-  const count = ring.length / 2;
-  for (let at = 0, back = count - 1; at < count; back = at, at += 1) {
-    twice +=
-      (ring[back * 2] ?? 0) * (ring[at * 2 + 1] ?? 0) -
-      (ring[at * 2] ?? 0) * (ring[back * 2 + 1] ?? 0);
-  }
-  return Math.abs(twice) / 2;
-}
 
 export function regionAt(
   setId: string,
@@ -106,6 +84,7 @@ export function regionAt(
     readonly class_index: number | null;
     readonly score: number | null;
     readonly outline: readonly number[];
+    readonly whole?: unknown;
   }[],
   paints: readonly (ClassPaint | undefined)[],
   at: { readonly x: number; readonly y: number },
@@ -115,8 +94,9 @@ export function regionAt(
   let bestArea = Number.POSITIVE_INFINITY;
   for (const region of regions) {
     if (region.outline.length < 6 || hidden.has(region.class_index ?? -1)) continue;
-    if (!inside(Float32Array.from(region.outline), at.x, at.y)) continue;
-    const area = ringArea(region.outline);
+    const shape = shapedOf(region);
+    if (!insideShape(shape, at.x, at.y)) continue;
+    const area = shapeArea(shape);
     if (area >= bestArea) continue;
     bestArea = area;
     best = {
@@ -124,6 +104,7 @@ export function regionAt(
       number: region.number,
       typeName: region.class_index === null ? null : (paints[region.class_index]?.name ?? null),
       score: region.score,
+      ...shape,
       ring: [...region.outline],
     };
   }

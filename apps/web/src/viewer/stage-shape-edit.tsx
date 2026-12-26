@@ -2,7 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { useEffect, useMemo, useRef } from "react";
-import { type AiCell, boundsOf, type PickMode, type Ring } from "../annotations/ai-edit.ts";
+import { type AiCell, boundsOfShape, type PickMode, type Ring } from "../annotations/ai-edit.ts";
 import { AiLayer } from "../annotations/ai-layer.tsx";
 import { mapOf } from "../annotations/brush.ts";
 import { BrushLayer } from "../annotations/brush-layer.tsx";
@@ -33,12 +33,19 @@ const sameRing = (left: Ring, right: Ring) =>
   left.length === right.length &&
   right.every(([x, y], index) => left[index]?.[0] === x && left[index]?.[1] === y);
 
-const cellOfRing = (object: string, classId: string | null, ring: Ring, edited: boolean) => {
-  const bounds = boundsOf(ring);
+const cellOfRing = (
+  object: string,
+  classId: string | null,
+  ring: Ring,
+  edited: boolean,
+  whole?: Whole,
+) => {
+  const bounds = boundsOfShape({ ring, whole });
   return {
     object,
     classId,
     ring,
+    whole,
     deleted: false,
     bounds,
     centre: { x: (bounds[0] + bounds[2]) / 2, y: (bounds[1] + bounds[3]) / 2 },
@@ -102,14 +109,15 @@ export function StageShapeEdit({
   const escRegistry = useEscRegistry();
   const closing = useRef(onClose);
   closing.current = onClose;
+  const own = candidates.find((item) => item.object === object)?.whole;
   const mergeCells = useMemo(
     (): AiCell[] => [
-      cellOfRing(object, classId, ring, edited),
+      cellOfRing(object, classId, ring, edited, own),
       ...candidates
         .filter((item) => item.object !== object)
-        .map((item) => cellOfRing(item.object, null, item.ring, false)),
+        .map((item) => cellOfRing(item.object, null, item.ring, false, item.whole)),
     ],
-    [object, classId, ring, edited, candidates],
+    [object, classId, ring, edited, own, candidates],
   );
   const document = useMemo(() => brushDocument(ring), [ring]);
   useEffect(() => {
