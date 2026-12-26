@@ -1,6 +1,6 @@
 import uuid
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from types import SimpleNamespace
 from typing import Annotated, Any, cast
 
@@ -26,9 +26,12 @@ from parfocal_api.evaluation import class_names
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import BadRequestError
 from parfocal_api.realtime import RealtimeClient
-from parfocal_api.tables import AnnotationKind, annotations
+from parfocal_api.tables import AnnotationKind, annotations, slides
+from parfocal_common.placing import Placing, PlacingError, placing_from
+from parfocal_common.result_imports import IMPORT_FAILURES, ImportFailure
 
 OWN_FORMATS = frozenset({"parfocal-annotations", "parfocal-results"})
+OUTSIDE = "It lies outside the slide"
 CELL_TYPES = frozenset({"cell", "detection", "tile"})
 DEFAULT_KINDS = {
     "Point": AnnotationKind.CELL,
@@ -68,6 +71,24 @@ class NothingToImportError(BadRequestError):
 class ImportTooLargeError(BadRequestError):
     code = "import-too-large"
     title = f"Import at most {MAX_BULK} shapes at once"
+
+
+class ScaleMissingError(BadRequestError):
+    code = "import-scale-missing"
+    title = IMPORT_FAILURES[ImportFailure.SCALE_MISSING]
+
+
+class UnplacedImportError(BadRequestError):
+    code = "import-unplaced"
+    title = (
+        "Parfocal cannot place the shapes of this file. Its coordinates need a whole level from 0, "
+        "a scale above 0 and an offset of two numbers, in pixels"
+    )
+
+
+class OutsideSlideError(BadRequestError):
+    code = "import-outside-slide"
+    title = "Every shape in this file lies outside the slide, so nothing was imported"
 
 
 @dataclass(frozen=True)
@@ -153,6 +174,46 @@ def candidates(content: dict[str, Any] | list[Any]) -> list[Candidate]:
     raise UnreadableImportError
 
 
+def placed(found: list[Candidate], content: dict[str, Any] | list[Any]) -> list[Candidate]:
+    if isinstance(content, list) or content.get("format") not in OWN_FORMATS:
+        return found
+    try:
+        placing = placing_from(content.get("coordinates"))
+    except PlacingError as refused:
+        if refused.code is ImportFailure.SCALE_MISSING:
+            raise ScaleMissingError from refused
+        raise UnplacedImportError from refused
+    if placing == Placing():
+        return found
+    return [
+        candidate
+        if (shape := mapping(candidate.geometry)) is None
+        else replace(
+            candidate,
+            geometry={**shape, "coordinates": placing.moved(shape.get("coordinates"))},
+        )
+        for candidate in found
+    ]
+
+
+def points_in(node: Any) -> Iterator[tuple[float, float]]:
+    values = items(node) or []
+    if len(values) >= 2 and not isinstance(values[0], list):
+        yield float(values[0]), float(values[1])
+        return
+    for value in values:
+        yield from points_in(value)
+
+
+def outside(draft: AnnotationDraft, size: tuple[int | None, int | None]) -> bool:
+    width, height = size
+    if not width or not height:
+        return False
+    points = list(points_in(draft.geometry.model_dump(mode="json")["coordinates"]))
+    xs, ys = [x for x, _ in points], [y for _, y in points]
+    return min(xs) > width or min(ys) > height or max(xs) < 0 or max(ys) < 0
+
+
 def kind_of(candidate: Candidate, geometry_type: str) -> AnnotationKind | None:
     if candidate.kind in AnnotationKind:
         chosen = AnnotationKind(candidate.kind)
@@ -172,7 +233,9 @@ def pieces(geometry: dict[str, Any]) -> Iterator[dict[str, Any]]:
 
 
 def drafts_of(
-    found: list[Candidate], classes: dict[str, uuid.UUID]
+    found: list[Candidate],
+    classes: dict[str, uuid.UUID],
+    size: tuple[int | None, int | None] = (None, None),
 ) -> tuple[list[AnnotationDraft], list[SkippedFeature], list[str]]:
     drafts: list[AnnotationDraft] = []
     skipped: list[SkippedFeature] = []
@@ -197,7 +260,11 @@ def drafts_of(
                 draft: dict[str, Any] = {"kind": kind, "geometry": geometry, "class_id": class_id}
                 if kind is AnnotationKind.TEXT:
                     draft["text"] = candidate.words
-                drafts.append(AnnotationDraft.model_validate(draft))
+                checked = AnnotationDraft.model_validate(draft)
+                if outside(checked, size):
+                    skipped.append(SkippedFeature(index=candidate.index, reason=OUTSIDE))
+                    continue
+                drafts.append(checked)
             except ValidationError as error:
                 reason = error.errors()[0]["msg"]
                 skipped.append(SkippedFeature(index=candidate.index, reason=reason))
@@ -228,10 +295,19 @@ async def import_shared_objects(
     reason: Annotated[str | None, Query(max_length=500)] = None,
 ) -> LayerImportResult:
     row = await editable_layer(connection, principal, task_id, slide_id, reason)
-    found = candidates(upload.content)
+    found = placed(candidates(upload.content), upload.content)
     if len(found) > MAX_BULK:
         raise ImportTooLargeError
-    drafts, skipped, unknown = drafts_of(found, await project_classes(connection, row.project_id))
+    size = (
+        await connection.execute(
+            select(slides.c.width, slides.c.height).where(slides.c.id == slide_id)
+        )
+    ).one()
+    drafts, skipped, unknown = drafts_of(
+        found, await project_classes(connection, row.project_id), (size.width, size.height)
+    )
+    if not drafts and skipped and all(item.reason == OUTSIDE for item in skipped):
+        raise OutsideSlideError
     if not drafts:
         raise NothingToImportError
     if len(drafts) > MAX_BULK:

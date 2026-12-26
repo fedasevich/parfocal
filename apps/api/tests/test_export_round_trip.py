@@ -5,7 +5,7 @@ import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pytest
@@ -361,3 +361,66 @@ def test_our_own_json_may_name_as_many_classes_as_a_result_set_holds() -> None:
 
     assert validate(file_with(MAX_CLASSES)) == []
     assert len(validate(file_with(MAX_CLASSES + 1))) == 1
+
+
+QUPATH_EXPORT = (
+    Path(__file__).parents[3] / "workers/ingest/tests/fixtures/results/qupath-0.7-cells.geojson"
+)
+QUPATH_TYPES = {"annotation", "detection", "cell", "tile"}
+
+
+def qupath_problems(feature: dict[str, Any]) -> list[str]:
+    properties = feature["properties"]
+    found: list[str] = []
+    if feature["type"] != "Feature" or feature["geometry"]["type"] not in {
+        "Point",
+        "Polygon",
+        "MultiPolygon",
+    }:
+        found.append("feature")
+    if properties.get("objectType") not in QUPATH_TYPES:
+        found.append("objectType")
+    if not isinstance(properties.get("name", ""), str):
+        found.append("name")
+    classed = properties.get("classification")
+    if classed is not None and not (
+        set(classed) == {"name", "color"}
+        and isinstance(classed["name"], str)
+        and len(classed["color"]) == 3
+        and all(type(value) is int and 0 <= value <= 255 for value in classed["color"])
+    ):
+        found.append("classification")
+    measured: Any = properties.get("measurements", {})
+    if not isinstance(measured, dict) or not all(
+        type(value) in (int, float) for value in cast("dict[str, Any]", measured).values()
+    ):
+        found.append("measurements")
+    return found
+
+
+def test_the_result_set_geojson_has_the_fields_qupath_reads(api: ApiAs, stored: Stored) -> None:
+    theirs = json.loads(QUPATH_EXPORT.read_bytes())
+    ours = json.loads(set_file(api, stored, "geojson"))
+    assert ours["type"] == theirs["type"] == "FeatureCollection"
+    assert [
+        qupath_problems(feature) for feature in theirs["features"] if qupath_problems(feature)
+    ] == []
+    assert [qupath_problems(feature) for feature in ours["features"]] == [[]] * 6
+    read = [
+        (
+            item["properties"]["objectType"],
+            item["properties"].get("classification"),
+            item["properties"].get("measurements"),
+        )
+        for item in ours["features"]
+    ]
+    tumor = {"name": "Tumor", "color": [248, 113, 113]}
+    other = {"name": FORMULA, "color": rgb_of(fallback_colour(FORMULA))}
+    assert read == [
+        ("annotation", tumor, {"Confidence": 0.902}),
+        ("annotation", other, {"Confidence": 0.502}),
+        ("annotation", None, None),
+        ("detection", tumor, {"Confidence": 0.8}),
+        ("detection", other, {"Confidence": 0.0039}),
+        ("detection", other, {"Confidence": 1.0}),
+    ]

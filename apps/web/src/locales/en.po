@@ -412,6 +412,11 @@ msgstr "{0, plural, one {The slide was reviewed by both reviewers} other {All # 
 msgid "{0, plural, one {The slide was reviewed by the reviewer} other {All # slides reviewed by the reviewer}}"
 msgstr "{0, plural, one {The slide was reviewed by the reviewer} other {All # slides reviewed by the reviewer}}"
 
+#. placeholder {0}: summary.zones_left_out
+#: src/screens/dataset/dataset-screen.tsx
+msgid "{0, plural, one {zone of the AI} other {zones of the AI}}"
+msgstr "{0, plural, one {zone of the AI} other {zones of the AI}}"
+
 #. placeholder {0}: tier.model
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "{0} - offline"

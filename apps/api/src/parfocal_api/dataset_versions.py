@@ -59,6 +59,7 @@ class SlideCounts(BaseModel):
     unsure_left_out: int = 0
     open_left_out: int = 0
     filtered_out: int
+    zones_left_out: int = 0
     split: SplitSide | None = None
 
 
@@ -71,6 +72,7 @@ class DatasetSummary(BaseModel):
     unsure_left_out: int = 0
     open_left_out: int = 0
     filtered_out: int
+    zones_left_out: int = 0
     slides: list[SlideCounts]
     class_names: list[ManifestClass] | None = None
     split: SplitCounts | None = None
@@ -137,6 +139,7 @@ async def summary_of(
         unsure_left_out=manifest.unsure_left_out,
         open_left_out=manifest.open_left_out,
         filtered_out=manifest.filtered_out,
+        zones_left_out=manifest.zones_left_out,
         final_layer=None if task is None else await status_of(connection, task),
         slides=[
             SlideCounts(
@@ -148,6 +151,7 @@ async def summary_of(
                 unsure_left_out=entry.unsure_left_out,
                 open_left_out=entry.open_left_out,
                 filtered_out=entry.filtered_out,
+                zones_left_out=entry.zones_left_out,
                 split=entry.split,
             )
             for entry in manifest.slides

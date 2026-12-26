@@ -14719,6 +14719,7 @@ export const getGetTaskDatasetResponseMock = (
   unsure_left_out: faker.number.int(),
   open_left_out: faker.number.int(),
   filtered_out: faker.number.int(),
+  zones_left_out: faker.number.int(),
   slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
       slide_id: faker.string.uuid(),
@@ -14733,6 +14734,7 @@ export const getGetTaskDatasetResponseMock = (
       unsure_left_out: faker.number.int(),
       open_left_out: faker.number.int(),
       filtered_out: faker.number.int(),
+      zones_left_out: faker.number.int(),
       split: faker.helpers.arrayElement([
         faker.helpers.arrayElement(Object.values(SplitSide)),
         null,
@@ -14828,6 +14830,7 @@ export const getListDatasetVersionsResponseMock = (): DatasetVersion[] =>
       unsure_left_out: faker.number.int(),
       open_left_out: faker.number.int(),
       filtered_out: faker.number.int(),
+      zones_left_out: faker.number.int(),
       slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
         () => ({
           slide_id: faker.string.uuid(),
@@ -14842,6 +14845,7 @@ export const getListDatasetVersionsResponseMock = (): DatasetVersion[] =>
           unsure_left_out: faker.number.int(),
           open_left_out: faker.number.int(),
           filtered_out: faker.number.int(),
+          zones_left_out: faker.number.int(),
           split: faker.helpers.arrayElement([
             faker.helpers.arrayElement(Object.values(SplitSide)),
             null,
@@ -14945,6 +14949,7 @@ export const getFreezeDatasetVersionResponseMock = (
     unsure_left_out: faker.number.int(),
     open_left_out: faker.number.int(),
     filtered_out: faker.number.int(),
+    zones_left_out: faker.number.int(),
     slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
       () => ({
         slide_id: faker.string.uuid(),
@@ -14959,6 +14964,7 @@ export const getFreezeDatasetVersionResponseMock = (
         unsure_left_out: faker.number.int(),
         open_left_out: faker.number.int(),
         filtered_out: faker.number.int(),
+        zones_left_out: faker.number.int(),
         split: faker.helpers.arrayElement([
           faker.helpers.arrayElement(Object.values(SplitSide)),
           null,

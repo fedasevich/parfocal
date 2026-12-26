@@ -113,3 +113,20 @@ test("the dataset page explains that nothing is signed off yet", async ({ page }
     "No slide of this task is signed off yet",
   );
 });
+
+test("the dataset page says how many zones of the AI stay out", async ({ page }) => {
+  await page.addInitScript(() => {
+    const plain = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      const response = await plain(input, init);
+      if (!/\/dataset(\?|$)/.test(url) || !response.ok) return response;
+      return Response.json({ ...(await response.json()), zones_left_out: 2 });
+    };
+  });
+  await openTask(page);
+  await signOffTheSlide(page);
+  await page.getByTestId("export-menu").click();
+  await page.getByTestId("export-dataset-page").click();
+  await expect(page.getByTestId("dataset-left-out")).toContainText("2 zones of the AI");
+});

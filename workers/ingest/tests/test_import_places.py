@@ -105,6 +105,7 @@ def test_parfocal_json_follows_the_positions_it_states(
         ({"level": 2}, ImportFailure.SCALE_MISSING),
         ({"scale": 0}, ImportFailure.UNREADABLE),
         ({"scale": "4"}, ImportFailure.UNREADABLE),
+        ({"space": "micron"}, ImportFailure.UNREADABLE),
         ("level 2", ImportFailure.UNREADABLE),
     ],
 )

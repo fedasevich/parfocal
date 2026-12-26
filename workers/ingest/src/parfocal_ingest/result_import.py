@@ -10,7 +10,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
-from typing import Annotated, Any, cast
+from typing import Any, cast
 
 import httpx2
 import msgspec
@@ -44,6 +44,7 @@ from parfocal_common.chunk_store import ChunkEntry, read_summary
 from parfocal_common.ingest import Failure, slide_prefix
 from parfocal_common.jobs import JobStoppedError, Step, StepFailedError, StepRun, Workflow
 from parfocal_common.object_ids import Letter
+from parfocal_common.placing import Placing, PlacingError, placing_from
 from parfocal_common.result_imports import (
     HEATMAP_FACTS,
     HEATMAP_GRID,
@@ -146,14 +147,8 @@ class ParfocalClass(msgspec.Struct):
     name: str
 
 
-class Coordinates(msgspec.Struct):
-    level: Annotated[int, msgspec.Meta(ge=0)] = 0
-    scale: Annotated[float, msgspec.Meta(gt=0)] | None = None
-    offset: tuple[float, float] = (0.0, 0.0)
-
-
 class Positions(msgspec.Struct):
-    coordinates: Coordinates | None = None
+    coordinates: Any = None
 
 
 class ParfocalHeader(msgspec.Struct):
@@ -187,22 +182,17 @@ def parfocal_header(data: bytes) -> ParfocalHeader:
         return ParfocalHeader()
 
 
-@dataclass(frozen=True)
-class Placing:
-    scale: float = 1.0
-    offset: tuple[float, float] = (0.0, 0.0)
-
-    def placed(self, objects: list[ResultObject]) -> list[ResultObject]:
-        if not objects or self == Placing():
-            return objects
-        geometries = np.array([item.geometry for item in objects], dtype=object)
-        moved = shapely.transform(
-            geometries, lambda points: points * self.scale + np.array(self.offset)
-        )
-        return [
-            replace(item, geometry=geometry)
-            for item, geometry in zip(objects, moved.tolist(), strict=True)
-        ]
+def placed(placing: Placing, objects: list[ResultObject]) -> list[ResultObject]:
+    if not objects or placing == Placing():
+        return objects
+    geometries = np.array([item.geometry for item in objects], dtype=object)
+    moved = shapely.transform(
+        geometries, lambda points: points * placing.scale + np.array(placing.offset)
+    )
+    return [
+        replace(item, geometry=geometry)
+        for item, geometry in zip(objects, moved.tolist(), strict=True)
+    ]
 
 
 def placing_of(path: Path) -> Placing:
@@ -214,11 +204,10 @@ def placing_of(path: Path) -> Placing:
             found = msgspec.json.decode(bytes(scan.rest), type=Positions).coordinates
         except msgspec.DecodeError:
             raise StepFailedError(ImportFailure.UNREADABLE) from None
-    if found is None:
-        return Placing()
-    if found.level and found.scale is None:
-        raise StepFailedError(ImportFailure.SCALE_MISSING)
-    return Placing(found.scale or 1.0, found.offset)
+    try:
+        return placing_from(found)
+    except PlacingError as refused:
+        raise StepFailedError(refused.code) from None
 
 
 def states_positions(path: Path) -> bool:
@@ -246,7 +235,7 @@ class Reading:
             files = sum(1 for problem in batch.problems if problem.where == "file")
             self.unreadable = self.unreadable or files > 0
             self.skipped += len(batch.problems) - files
-            batch.objects[:] = self.placing.placed(batch.objects)
+            batch.objects[:] = placed(self.placing, batch.objects)
             outside = self.tally.take(batch)
             batch.objects[:] = [
                 self.choices.adjusted(item)

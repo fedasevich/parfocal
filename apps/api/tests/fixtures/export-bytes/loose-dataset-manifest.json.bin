@@ -71,6 +71,7 @@
       "open_left_out": 0,
       "filtered_out": 0,
       "marks_left_out": 0,
+      "zones_left_out": 0,
       "split": null
     }
   ],
@@ -78,6 +79,7 @@
   "unsure_left_out": 0,
   "open_left_out": 0,
   "filtered_out": 0,
+  "zones_left_out": 0,
   "filters": {
     "origins": [
       "human"

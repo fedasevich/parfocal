@@ -1963,6 +1963,7 @@ export interface SlideCounts {
   unsure_left_out?: number;
   open_left_out?: number;
   filtered_out: number;
+  zones_left_out?: number;
   split?: SplitSide | null;
 }
 
@@ -2015,6 +2016,7 @@ export interface DatasetSummary {
   unsure_left_out?: number;
   open_left_out?: number;
   filtered_out: number;
+  zones_left_out?: number;
   slides: SlideCounts[];
   class_names?: ManifestClass[] | null;
   split?: SplitCounts | null;
