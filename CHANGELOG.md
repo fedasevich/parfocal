@@ -2,6 +2,27 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.141.3 (2026-12-26)
+
+### Fixes
+
+- PILOT-144: Make every export match the database and come back the same
+
+### Docs
+
+- PILOT-141: Note v0.141.2
+- PILOT-140: Log the real server test and ask about the order
+- PILOT-144: Plan the export check and the study walk
+- PILOT-144: Log the export check
+
+### Tests
+
+- PILOT-140: Prove on the real server that a blind reviewer never reads the AI's class
+- PILOT-140: Use class colours the app accepts
+- PILOT-140: Answer the slide opinion before submitting
+- PILOT-140: Watch the class name too
+- TEST-065: Approve the new report and top bar pictures
+
 ## v0.141.2 (2026-12-26)
 
 ### Fixes
