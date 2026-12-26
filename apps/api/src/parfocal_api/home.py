@@ -4,7 +4,7 @@ from datetime import date, datetime, timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, TypeAdapter
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 from sqlalchemy import (
     Boolean,
     DateTime,
@@ -367,35 +367,21 @@ async def resume_of(
     )
 
 
-STRIP_REVIEWS = TypeAdapter(list[StripReview])
-
-
-def strip_reviews(slide_id: Any) -> Any:
+def reviews_of(slide_column: Any) -> Any:
     submitted = review_assignments.alias("submitted")
-    latest = func.max(submitted.c.submitted_at)
-    people = (
-        select(submitted.c.user_id, latest.label("submitted_at"))
-        .where(submitted.c.slide_id == slide_id, finished(submitted))
+    latest = func.max(submitted.c.submitted_at).label("submitted_at")
+    each = (
+        select(submitted.c.user_id, latest)
+        .where(submitted.c.slide_id == slide_column, finished(submitted))
         .group_by(submitted.c.user_id)
-        .correlate(slide_id.table)
+        .correlate_except(submitted)
         .subquery()
         .lateral()
     )
-    return (
-        select(
-            func.jsonb_agg(
-                aggregate_order_by(
-                    func.jsonb_build_object(
-                        "user_id", people.c.user_id, "submitted_at", people.c.submitted_at
-                    ),
-                    people.c.submitted_at,
-                    people.c.user_id,
-                )
-            )
-        )
-        .select_from(people)
-        .scalar_subquery()
-    )
+    review = func.jsonb_build_object("user_id", each.c.user_id, "submitted_at", each.c.submitted_at)
+    return select(
+        func.jsonb_agg(aggregate_order_by(review, each.c.submitted_at, each.c.user_id))
+    ).scalar_subquery()
 
 
 async def projects_of(
@@ -464,7 +450,7 @@ async def projects_of(
     )
     rows = (
         await connection.execute(
-            select(ranked, strip_reviews(ranked.c.slide_id).label("reviews"))
+            select(ranked, reviews_of(ranked.c.slide_id).label("reviews"))
             .where(ranked.c.place <= STRIP)
             .order_by(ranked.c.number, ranked.c.place)
         )
@@ -486,12 +472,13 @@ async def projects_of(
                 strip=[],
             )
         if row.slide_id is not None:
+            reviews: list[Any] = row.reviews or []
             project.strip.append(
                 StripSlide(
                     id=row.slide_id,
                     label=row.slide_label,
                     reviewed=row.slide_reviewed,
-                    reviews=STRIP_REVIEWS.validate_python(row.reviews or []),
+                    reviews=[StripReview.model_validate(review) for review in reviews],
                 )
             )
     without_results = sum(row.without_results for row in {row.id: row for row in rows}.values())

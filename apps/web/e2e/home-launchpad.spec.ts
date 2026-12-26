@@ -179,8 +179,11 @@ test("a reviewed slide on a project card names its reviewers when the checkmark 
   await mark.locator("xpath=..").hover({ position: { x: 6, y: 6 } });
   await expect(mark).toBeVisible();
   await expect(tooltip).toHaveCount(0);
-  await mark.hover();
-  await expect(tooltip).toContainText("Reviewed by");
+  await expect(async () => {
+    await page.mouse.move(0, 0);
+    await mark.hover();
+    await expect(tooltip).toContainText("Reviewed by", { timeout: 1000 });
+  }).toPass();
   await expect(tooltip).toContainText("12 Oct");
   await expect(tooltip).not.toContainText("A reviewer");
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
