@@ -5,7 +5,7 @@ from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Any, Self
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Request, Response
 from pydantic import BaseModel, model_validator
 from sqlalchemy import delete, exists, func, insert, literal_column, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
@@ -17,6 +17,7 @@ from parfocal_api.leaver_slides import release_slides
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
+from parfocal_api.realtime import RealtimeClient
 from parfocal_api.retention import SYSTEM
 from parfocal_api.review_locks import claim_tasks
 from parfocal_api.review_tasks import check_reviewers, task_row
@@ -461,6 +462,8 @@ async def deactivate_member(
     request: Request,
     principal: CurrentPrincipal,
     connection: TenantConnection,
+    background: BackgroundTasks,
+    live: RealtimeClient,
 ) -> Deactivation:
     assert isinstance(principal, MemberPrincipal)
     if principal.user_id == user_id:
@@ -546,6 +549,7 @@ async def deactivate_member(
     await deactivate_now(connection, actor, leaver, scheduled=False)
     state = auth_state(request)
     await revoke_all(state, await end_sessions(state.engine, [member.subject], tenant_id))
+    background.add_task(live.revoke, tenant_id, user_id, None)
     return Deactivation(
         user_id=user_id,
         state=DeactivationState.DEACTIVATED,

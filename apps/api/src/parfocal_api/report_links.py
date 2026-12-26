@@ -348,7 +348,9 @@ async def get_shared_report(token: str, request: Request) -> SharedReport:
             raise NotFoundError("Report link not found")
         gone_with = (
             await connection.execute(
-                select(projects.c.deleted_at, review_tasks.c.withdrawn_at)
+                select(
+                    projects.c.deleted_at, review_tasks.c.withdrawn_at, review_tasks.c.archived_at
+                )
                 .select_from(review_tasks)
                 .join(projects, projects.c.id == review_tasks.c.project_id)
                 .where(review_tasks.c.id == link.task_id)
@@ -359,6 +361,7 @@ async def get_shared_report(token: str, request: Request) -> SharedReport:
             or link.expired
             or gone_with.deleted_at is not None
             or gone_with.withdrawn_at is not None
+            or gone_with.archived_at is not None
         )
         shared = None if gone else await shared_report(connection, link, result_store(request))
         await record(

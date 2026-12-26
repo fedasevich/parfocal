@@ -48,6 +48,18 @@ describe("which requests are limited", () => {
   test("login and its callback, upload writes and tiles are limited, the rest is not", () => {
     assert.equal(limitClassOf("GET", "/api/auth/login"), "login");
     assert.equal(limitClassOf("GET", "/api/auth/callback"), "login");
+    for (const path of [
+      "sign-in",
+      "sign-up",
+      "sign-up/confirm",
+      "sign-up/resend",
+      "password-reset",
+      "password-reset/confirm",
+      "passkey-sign-in",
+    ]) {
+      assert.equal(limitClassOf("POST", `/api/auth/${path}`), "login", path);
+    }
+    assert.equal(limitClassOf("GET", "/api/auth/password-sign-in"), null);
     assert.equal(limitClassOf("POST", "/api/uploads"), "upload");
     assert.equal(limitClassOf("PUT", "/api/uploads/abc/parts"), "upload");
     assert.equal(limitClassOf("GET", "/api/uploads/abc/status"), null);

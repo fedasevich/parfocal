@@ -29,7 +29,17 @@ export const PERIOD_SECONDS: Readonly<Record<LimitClass, number>> = {
   "room-internal": 60,
 };
 
-const LOGIN_PATHS = new Set(["/api/auth/login", "/api/auth/callback"]);
+const LOGIN_PATHS = new Set([
+  "/api/auth/login",
+  "/api/auth/callback",
+  "/api/auth/sign-in",
+  "/api/auth/sign-up",
+  "/api/auth/sign-up/confirm",
+  "/api/auth/sign-up/resend",
+  "/api/auth/password-reset",
+  "/api/auth/password-reset/confirm",
+  "/api/auth/passkey-sign-in",
+]);
 const LOGIN_START = "/api/auth/login";
 const UPLOADS_PREFIX = "/api/uploads";
 const TILES_PREFIX = "/tiles/";

@@ -9,7 +9,9 @@ from cryptography.exceptions import InvalidTag
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, StringConstraints
+from sqlalchemy import delete
 
+from parfocal_api.audit import Actor, ActorKind, AuditAction, AuditTarget, record
 from parfocal_api.auth import (
     AUTH_SCOPE,
     SESSION_COOKIE,
@@ -38,6 +40,8 @@ from parfocal_api.problems import (
     problem_response,
 )
 from parfocal_api.rate_limits import counted_wait
+from parfocal_api.sessions_api import revoke_all
+from parfocal_api.tables import sessions
 from parfocal_api.zitadel_login import (
     AccountExistsError,
     CheckedSession,
@@ -59,6 +63,7 @@ MIN_PASSWORD_LENGTH = 12
 ATTEMPTS_PER_MINUTE = 10
 NEW_USER_WAITS = (0.1, 0.2, 0.4, 0.8, 1.6)
 SETUP_AFTER_SIGN_UP = "/setup?step=role"
+USER_ID = r"^[A-Za-z0-9_-]*$"
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
 Text = Annotated[str, StringConstraints(max_length=320)]
@@ -127,7 +132,7 @@ class PasswordResetRequest(BaseModel):
 
 class PasswordReset(BaseModel):
     email: Text | None = None
-    user_id: Annotated[str, StringConstraints(max_length=64)] | None = None
+    user_id: Annotated[str, StringConstraints(max_length=64, pattern=USER_ID)] | None = None
     code: Annotated[str, StringConstraints(max_length=32)]
     password: Text
     return_to: Text | None = None
@@ -437,6 +442,24 @@ async def request_password_reset(reset: PasswordResetRequest, request: Request) 
     return code_sent(email)
 
 
+async def end_sessions_before_reset(auth: AuthState, subject: str) -> None:
+    async with scoped_transaction(auth.engine, AUTH_SCOPE) as connection:
+        ended = await connection.scalars(
+            delete(sessions).where(sessions.c.subject == subject).returning(sessions.c.tokens)
+        )
+        sealed = list(ended.all())
+        if sealed:
+            await record(
+                connection,
+                Actor(ActorKind.USER, subject),
+                AuditAction.SESSIONS_ENDED,
+                AuditTarget.PERSON,
+                person=subject,
+                details={"count": len(sealed)},
+            )
+    await revoke_all(auth, sealed)
+
+
 @router.post("/password-reset/confirm", operation_id="resetPassword", response_model=SignInLanding)
 async def reset_password(
     reset: PasswordReset, request: Request, response: Response
@@ -444,8 +467,8 @@ async def reset_password(
     auth = auth_state(request)
     login = login_of(auth)
     email = (reset.email or "").strip()
-    user_id = (reset.user_id or "").strip()
-    await throttle(auth, "reset-confirm", email or user_id)
+    user_id = reset.user_id or ""
+    await throttle(auth, "reset-confirm", user_id or email)
     if len(reset.password) < MIN_PASSWORD_LENGTH:
         return problem_response(
             422,
@@ -473,5 +496,6 @@ async def reset_password(
         raise IdentityUnavailableError from error
     if not found.verified:
         raise EmailUnverifiedError
+    await end_sessions_before_reset(auth, found.user_id)
     await finish_login(request, auth, login, session, response)
     return SignInLanding(return_to=safe_return_path(reset.return_to or "/"))

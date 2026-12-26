@@ -1,13 +1,25 @@
+import asyncio
 import uuid
 from typing import Any
 
 import pytest
-from db_support import ApiAs
-from workspace_support import Workspace, give_security_contact, make_workspace, owner
+from db_support import APP_URL, ApiAs, with_database
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from workspace_support import (
+    Workspace,
+    give_security_contact,
+    join_project,
+    make_project,
+    make_workspace,
+    owner,
+)
 
 from parfocal_api.principals import MemberPrincipal
-from parfocal_api.projects import colour_of
+from parfocal_api.projects import colour_of, owners_left
 from parfocal_api.tables import Role
+from parfocal_common.db import DatabaseScope, async_database_url, scoped_transaction
 
 pytestmark = pytest.mark.db
 
@@ -305,3 +317,28 @@ def test_reviewers_do_not_create_projects_and_admin_rights_change_nothing(
 )
 def test_invalid_projects_are_refused(api: ApiAs, database: str, body: dict[str, Any]) -> None:
     assert create(api, team(database).people["owner"], **body).status_code == 422
+
+
+def test_two_owners_cannot_leave_a_project_at_the_same_moment(database: str) -> None:
+    workspace = make_workspace(database, {"ana": Role.RESEARCHER, "bea": Role.RESEARCHER})
+    project = make_project(database, workspace.tenant_id)
+    for person in workspace.people.values():
+        join_project(database, project, person, "owner")
+    scope = DatabaseScope(tenant_id=workspace.tenant_id)
+
+    async def impatient(engine: AsyncEngine) -> int:
+        async with scoped_transaction(engine, scope) as connection:
+            await connection.execute(text("SET LOCAL lock_timeout = '200ms'"))
+            return await owners_left(connection, project)
+
+    async def both_count() -> None:
+        engine = create_async_engine(async_database_url(with_database(APP_URL, database)))
+        try:
+            async with scoped_transaction(engine, scope) as first:
+                assert await owners_left(first, project) == 2
+                with pytest.raises(DBAPIError, match="lock timeout"):
+                    await impatient(engine)
+        finally:
+            await engine.dispose()
+
+    asyncio.run(both_count())

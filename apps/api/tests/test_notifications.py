@@ -144,3 +144,21 @@ def test_notifications_stay_in_their_workspace(database: str) -> None:
 
     with pytest.raises(IntegrityError):
         run(database, mine.tenant_id, cross)
+
+
+def test_a_deactivated_person_gets_no_more_email(database: str) -> None:
+    workspace = team(database)
+    send(database, workspace, NotificationKind.TASK_ASSIGNED, "ana", "ben")
+    owner(
+        database,
+        "UPDATE memberships SET deactivated_at = now() "
+        f"WHERE user_id = '{workspace.people['ana'].user_id}'",
+    )
+    sender = MemoryEmailSender()
+
+    async def deliver(connection: AsyncConnection) -> int:
+        return await deliver_pending_emails(connection, sender, "https://parfocal.test")
+
+    assert run(database, workspace.tenant_id, deliver) == 1
+    assert ["Hello ben," in message.text for message in sender.sent] == [True]
+    assert [row[4] for row in stored(database, workspace)] == ["skipped", "sent"]

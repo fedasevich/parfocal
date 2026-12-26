@@ -13,6 +13,7 @@ from parfocal_api.model_catalogue import CATALOGUE, PARFOCAL_SERVER
 from parfocal_api.model_registry import offered_catalogue
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import NotFoundError
+from parfocal_api.project_access import readable_slide
 from parfocal_api.projects import code_of, visible
 from parfocal_api.tables import (
     jobs,
@@ -132,6 +133,7 @@ async def get_model_run_defaults(
             slides.c.deleted_at.is_(None),
             slides.c.original_key.is_not(None),
             slides.c.id.not_in(with_results),
+            readable_slide(principal, slides.c.project_id, slides.c.id),
         )
         .order_by(slides.c.created_at, slides.c.id)
     )

@@ -453,3 +453,17 @@ def test_a_review_task_without_a_result_file_is_not_attached(
         f"WHERE task_id IS NOT NULL AND tenant_id = '{s.tenant_id}'",
     )
     assert waiting[0][0] == 0
+
+
+def test_a_secret_stops_working_when_its_maker_is_deactivated(
+    hooked: ApiAs, team: Team, site: Site, database: str
+) -> None:
+    hook = new_secret(hooked, team)
+    owner(
+        database,
+        "UPDATE memberships SET deactivated_at = now() "
+        f"WHERE tenant_id = '{team.tenant_id}' AND user_id = '{team.admin.user_id}'",
+    )
+    refused = call(hooked, hook, body_of(site, team))
+    assert (refused.status_code, refused.json()["code"]) == (409, "webhook-owner-gone")
+    assert uploads_of(database, team) == []
