@@ -18,7 +18,7 @@ from parfocal_ingest.results import ObjectKind, ReadResult, ResultObject, load_r
 PLACES = 200
 HEATMAP_DIMENSIONS = 2
 RATIO_TOLERANCE = 0.02
-LEVEL_TOLERANCE = 0.05
+FULL_SIZE_PIXELS = 1
 CLASSED_KINDS = frozenset({ObjectKind.REGION, ObjectKind.CELL})
 PLACE_NAMES: Mapping[ResultFormat, tuple[str, int]] = {
     ResultFormat.GEOJSON: ("feature", 1),
@@ -33,6 +33,7 @@ class SlideFrame:
     height: int | None = None
     level_count: int | None = None
     mpp: float | None = None
+    mpp_y: float | None = None
 
     @property
     def known(self) -> bool:
@@ -100,7 +101,7 @@ class Tally:
     def prefix(self) -> str:
         return PLACE_NAMES.get(self.chosen, ("object", 1))[0]
 
-    def take(self, batch: ReadResult) -> None:
+    def take(self, batch: ReadResult) -> NDArray[np.bool_]:
         failed = {index_of(problem.where) for problem in batch.problems if problem.where != "file"}
         for problem in batch.problems:
             if problem.where != "file":
@@ -114,6 +115,7 @@ class Tally:
         self.next_index += sum(
             1 for index in failed if index is not None and index >= self.next_index
         )
+        return outside
 
     def count(self, item: ResultObject, place: str, *, out: bool) -> None:
         self.readable += 1
@@ -246,13 +248,14 @@ def heatmap_guess(shape: Sequence[int], frame: SlideFrame) -> Guess | None:
     if abs(across - down) / max(across, down) > RATIO_TOLERANCE:
         return None
     downsample = (across + down) / 2
-    level = round(math.log2(downsample)) if downsample >= 1 else None
-    if level is not None and (
-        abs(2**level - downsample) / downsample > LEVEL_TOLERANCE
-        or (frame.level_count is not None and level >= frame.level_count)
-    ):
-        level = None
-    scale = float(2**level) if level is not None else round(downsample, 3)
+    level = max(0, round(math.log2(downsample)))
+    scale = float(2**level)
+    if max(
+        abs(shape[1] * scale - (frame.width or 0)), abs(shape[0] * scale - (frame.height or 0))
+    ) > max(scale, FULL_SIZE_PIXELS):
+        return Guess(None, round(downsample, 6), frame.mpp * downsample if frame.mpp else None)
+    if frame.level_count is not None and level >= frame.level_count:
+        return Guess(None, scale, frame.mpp * scale if frame.mpp else None)
     return Guess(level, scale, frame.mpp * scale if frame.mpp else None)
 
 

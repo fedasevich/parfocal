@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.ai_run_names import (
     RenamingRunNotAllowedError,
     RunName,
+    among,
     names_of,
     save_name,
 )
@@ -54,7 +55,7 @@ from parfocal_common.tumor_maps import KIND as TUMOR_MAP_KIND
 from parfocal_common.tumor_maps import MODEL as TUMOR_MODEL
 from parfocal_common.tumor_maps import MODEL_VERSION as TUMOR_VERSION
 
-MAX_ROWS = 5000
+MAX_ROWS = 50_000
 MAX_PAGE = 100
 IMPORTED = "imported"
 VIEW_EMBEDDING_MODEL = "view-embeddings"
@@ -561,7 +562,7 @@ async def tasks_using(
         select(review_task_slides.c.result_set_id, review_tasks.c.id, review_tasks.c.name)
         .join(review_tasks, review_tasks.c.id == review_task_slides.c.task_id)
         .where(
-            review_task_slides.c.result_set_id.in_(list(result_set_ids)),
+            among(review_task_slides.c.result_set_id, result_set_ids),
             review_tasks.c.archived_at.is_(None),
             readable_slide(
                 principal, review_task_slides.c.project_id, review_task_slides.c.slide_id
@@ -585,7 +586,7 @@ async def classes_of(
             result_set_classes.c.result_set_id,
             result_set_classes.c.source_name,
             result_set_classes.c.object_count,
-        ).where(result_set_classes.c.result_set_id.in_(list(result_set_ids)))
+        ).where(among(result_set_classes.c.result_set_id, result_set_ids))
     )
     found: dict[uuid.UUID, list[AiRunClass]] = defaultdict(list)
     for row in rows:
@@ -855,12 +856,14 @@ async def list_ai_runs(
     since: datetime | None = None,
     until: datetime | None = None,
     q: str | None = None,
+    launch_id: uuid.UUID | None = None,
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 25,
 ) -> AiRunsPage:
     filters = filters_of(
         project_id, model, status, started_by, source, gpu, folder, slide_id, since, until, q
     )
+    filters.launch_id = launch_id
     launches, options = await launches_for(connection, principal, filters)
     page = launches[offset : offset + limit]
     following = offset + limit

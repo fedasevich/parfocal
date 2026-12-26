@@ -415,3 +415,17 @@ def test_a_clean_file_imports_without_asking(
     }
     nothing = choose(api, lab, started)
     assert (nothing.status_code, nothing.json()["code"]) == (409, "result-already-imported")
+
+
+def test_a_report_says_how_many_places_it_does_not_name(
+    api: ApiAs, database: str, lab: Lab, tmp_path: Path
+) -> None:
+    slide_id = sized_slide(database, lab)
+    rows = "x,y\n" + "5,here\n" * 230 + "7,7\n"
+    started, _ = checked(
+        api, database, lab, tmp_path, "rows.csv", rows.encode(), slide_id=str(slide_id)
+    )
+    report = api(lab.lead).get(f"/api/uploads/{started['uploadId']}/problems/report")
+    lines = list(csv.reader(io.StringIO(report.text)))
+    assert len(lines) == 202
+    assert lines[-1][1:3] == ["objects-unreadable", "and 30 more"]

@@ -196,6 +196,9 @@ async def download_import_problems(
             [check.upload_id, item.code, cell_safe(str(place)), cell_safe(item.message)]
             for place in places
         )
+        if item.places and item.count > len(item.places):
+            more = f"and {item.count - len(item.places)} more"
+            writer.writerow([check.upload_id, item.code, more, cell_safe(item.message)])
     return Response(
         content=text.getvalue(),
         media_type="text/csv",

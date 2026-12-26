@@ -14,15 +14,9 @@ import { Input } from "@parfocal/ui/components/input";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
 import { useState } from "react";
 import { okData } from "../placeholder.tsx";
+import { refusalText } from "../tell-failure.ts";
 import { FileList, FileRow, Thumb } from "./parts.tsx";
 import { plural } from "./state.ts";
-
-type Problem = { detail?: string | null; title?: string };
-
-function problemText(data: unknown, fallback: string) {
-  const problem = data as Problem | undefined;
-  return problem?.detail ?? problem?.title ?? fallback;
-}
 
 function detailOf(file: SourceFile, projectCode: string) {
   if (file.in_project) return t`${file.detail} · already in ${projectCode}`;
@@ -81,23 +75,22 @@ export function LinkImport({ projectId, projectCode }: { projectId: string; proj
   const query = useListSourceFiles(projectId, where, {
     query: { enabled: sourceId !== null || address !== "" },
   });
-  const starting = useImportFromLink();
+  const starting = useImportFromLink({ mutation: { onError: () => undefined } });
   const restart = () => {
     starting.reset();
     setSkipped(new Set());
   };
   const listing = okData(query.data);
   const refusal =
-    query.data !== undefined && query.data.status !== 200
-      ? problemText(query.data.data, t`Parfocal could not read this link.`)
+    query.isError && !query.isFetching
+      ? refusalText(query.error, t`Parfocal could not read this link. Check it and try again.`)
       : null;
   const files = listing?.files ?? [];
   const chosen = files.filter((file) => importable(file) && !skipped.has(file.name));
   const started = starting.data?.status === 202 ? starting.data.data : undefined;
-  const startError =
-    starting.data !== undefined && starting.data.status !== 202
-      ? problemText(starting.data.data, t`The import could not start.`)
-      : null;
+  const startError = starting.isError
+    ? refusalText(starting.error, t`The import could not start. Try again.`)
+    : null;
   const toggle = (name: string, on: boolean) => {
     const next = new Set(skipped);
     if (on) next.delete(name);
@@ -131,6 +124,7 @@ export function LinkImport({ projectId, projectCode }: { projectId: string; proj
             restart();
             setSourceId(null);
             setAddress(draft.trim());
+            if (sourceId === null && address === draft.trim()) void query.refetch();
           }}
         >
           <Input
@@ -144,6 +138,7 @@ export function LinkImport({ projectId, projectCode }: { projectId: string; proj
             type="submit"
             variant={listing && sourceId === null ? "secondary" : "primary"}
             disabled={!draft.trim()}
+            busy={query.isFetching}
           >
             {listing && sourceId === null ? t`Check again` : t`Check`}
           </Button>

@@ -57,9 +57,9 @@ def test_an_instance_mask_at_level_1_imports_its_labels_as_cells_at_level_0(
     )
     _, cells = stored(lab.tenant_id, slide_id, set_id)
     assert sorted(ring_bounds(list(cell.ring)) for cell in cells) == [
-        (21.0, 21.0, 39.0, 39.0),
-        (41.0, 21.0, 59.0, 39.0),
-        (81.0, 81.0, 111.0, 99.0),
+        (20.0, 20.0, 40.0, 40.0),
+        (40.0, 20.0, 60.0, 40.0),
+        (80.0, 80.0, 112.0, 100.0),
     ]
     assert exists(f"t/{lab.tenant_id}/s/{slide_id}/results/{set_id}/source.png")
 
@@ -88,10 +88,10 @@ def test_a_class_mask_maps_its_values_to_project_classes_by_key_and_asks_for_the
     )
     bounds = region_bounds(database, state["result_set_id"])
     assert bounds == [
-        (0, 11.0, 11.0, 29.0, 29.0),
-        (0, 61.0, 61.0, 79.0, 79.0),
-        (1, 11.0, 101.0, 49.0, 119.0),
-        (2, 101.0, 101.0, 103.0, 103.0),
+        (0, 10.0, 10.0, 30.0, 30.0),
+        (0, 60.0, 60.0, 80.0, 80.0),
+        (1, 10.0, 100.0, 50.0, 120.0),
+        (2, 100.0, 100.0, 104.0, 104.0),
     ]
 
 
@@ -119,8 +119,8 @@ def test_a_mask_whose_size_matches_no_level_asks_for_its_level(
     state = status_of(api, lab.lead, started)
     bounds = region_bounds(database, state["result_set_id"])
     assert [row[1:] for row in bounds] == [
-        (17.0, 17.0, 39.0, 39.0),
-        (49.0, 57.0, 87.0, 79.0),
+        (16.0, 16.0, 40.0, 40.0),
+        (48.0, 56.0, 88.0, 80.0),
     ]
 
 

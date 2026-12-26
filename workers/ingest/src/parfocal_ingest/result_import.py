@@ -7,10 +7,10 @@ import re
 import shutil
 import uuid
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
-from typing import Any, cast
+from typing import Annotated, Any, cast
 
 import httpx2
 import msgspec
@@ -87,7 +87,7 @@ from parfocal_ingest.import_checks import (
     stored_values,
 )
 from parfocal_ingest.isolation import JobScope, output_folder, parse_isolated
-from parfocal_ingest.json_stream import JsonArray
+from parfocal_ingest.json_stream import BLOCK_BYTES, JsonArray
 from parfocal_ingest.mask_import import (
     MASK_NAMES,
     RasterKind,
@@ -98,11 +98,13 @@ from parfocal_ingest.mask_import import (
 )
 from parfocal_ingest.matching import Known, Matching, cell_distance, match_regions, pair_centres
 from parfocal_ingest.results import (
+    PIXELS,
     ColumnMapping,
     ObjectKind,
     ReadResult,
     ResultObject,
     guess_mapping,
+    in_microns,
     stream_geojson,
     stream_parfocal_json,
     stream_table,
@@ -116,6 +118,8 @@ logger = logging.getLogger("parfocal.ingest.result_import")
 
 PARFOCAL_FORMAT = re.compile(rb'"format"\s*:\s*"parfocal-results"')
 SNIFF_BYTES = 64 * 1024
+STATED_POSITIONS = re.compile(rb'"coordinates"\s*:\s*[^\s\[]')
+SNIFF_OVERLAP = 256
 VERSION_LENGTH = 60
 FILE_NAME_LENGTH = 255
 HEATMAP_NAME = "Heatmap import"
@@ -139,6 +143,16 @@ class Model(msgspec.Struct):
 
 class ParfocalClass(msgspec.Struct):
     name: str
+
+
+class Coordinates(msgspec.Struct):
+    level: Annotated[int, msgspec.Meta(ge=0)] = 0
+    scale: Annotated[float, msgspec.Meta(gt=0)] | None = None
+    offset: tuple[float, float] = (0.0, 0.0)
+
+
+class Positions(msgspec.Struct):
+    coordinates: Coordinates | None = None
 
 
 class ParfocalHeader(msgspec.Struct):
@@ -172,6 +186,50 @@ def parfocal_header(data: bytes) -> ParfocalHeader:
         return ParfocalHeader()
 
 
+@dataclass(frozen=True)
+class Placing:
+    scale: float = 1.0
+    offset: tuple[float, float] = (0.0, 0.0)
+
+    def placed(self, objects: list[ResultObject]) -> list[ResultObject]:
+        if not objects or self == Placing():
+            return objects
+        geometries = np.array([item.geometry for item in objects], dtype=object)
+        moved = shapely.transform(
+            geometries, lambda points: points * self.scale + np.array(self.offset)
+        )
+        return [
+            replace(item, geometry=geometry)
+            for item, geometry in zip(objects, moved.tolist(), strict=True)
+        ]
+
+
+def placing_of(path: Path) -> Placing:
+    with path.open("rb") as handle:
+        scan = JsonArray(handle, "objects")
+        try:
+            for _ in scan.batches():
+                pass
+            found = msgspec.json.decode(bytes(scan.rest), type=Positions).coordinates
+        except msgspec.DecodeError:
+            raise StepFailedError(ImportFailure.UNREADABLE) from None
+    if found is None:
+        return Placing()
+    if found.level and found.scale is None:
+        raise StepFailedError(ImportFailure.SCALE_MISSING)
+    return Placing(found.scale or 1.0, found.offset)
+
+
+def states_positions(path: Path) -> bool:
+    tail = b""
+    with path.open("rb") as handle:
+        while block := handle.read(BLOCK_BYTES):
+            if STATED_POSITIONS.search(tail + block):
+                return True
+            tail = (tail + block)[-SNIFF_OVERLAP:]
+    return False
+
+
 @dataclass
 class Reading:
     collector: CellCollector
@@ -180,14 +238,20 @@ class Reading:
     shapes: list[ResultObject] = field(default_factory=list[ResultObject])
     skipped: int = 0
     unreadable: bool = False
+    placing: Placing = field(default_factory=Placing)
 
     def take(self, batches: Iterable[ReadResult]) -> None:
         for batch in batches:
             files = sum(1 for problem in batch.problems if problem.where == "file")
             self.unreadable = self.unreadable or files > 0
             self.skipped += len(batch.problems) - files
-            self.tally.take(batch)
-            batch.objects[:] = [self.choices.adjusted(item) for item in batch.objects]
+            batch.objects[:] = self.placing.placed(batch.objects)
+            outside = self.tally.take(batch)
+            batch.objects[:] = [
+                self.choices.adjusted(item)
+                for item, out in zip(batch.objects, outside.tolist(), strict=True)
+                if not out
+            ]
             self.shapes += [item for item in batch.objects if item.kind in LETTERS]
             self.collector.add([item for item in batch.objects if item.kind is ObjectKind.CELL])
             batch.objects.clear()
@@ -216,6 +280,22 @@ def table_mapping(path: Path) -> tuple[ColumnMapping, Any]:
     if mapping.polygon is None and (mapping.x is None or mapping.y is None):
         raise StepFailedError(ImportFailure.COLUMNS_UNMAPPED)
     return mapping, dialect
+
+
+def table_scale(
+    mapping: ColumnMapping, frame: SlideFrame
+) -> tuple[ColumnMapping, tuple[float, float]]:
+    across, down = in_microns(mapping.x), in_microns(mapping.y)
+    if not (across or down):
+        return mapping, PIXELS
+    if not frame.mpp:
+        if mapping.polygon is None:
+            raise StepFailedError(ImportFailure.SLIDE_SCALE_MISSING)
+        return replace(mapping, x=None, y=None), PIXELS
+    return mapping, (
+        1 / frame.mpp if across else 1.0,
+        1 / (frame.mpp_y or frame.mpp) if down else 1.0,
+    )
 
 
 def read_path(path: Path, stored_format: str | None) -> Parsed:
@@ -262,14 +342,17 @@ def read_format(path: Path, chosen: ResultFormat, reading: Reading) -> Parsed:
                 reading.take(stream_geojson(handle))
             return reading.parsed(chosen)
         case ResultFormat.PARFOCAL_JSON:
+            if states_positions(path):
+                reading.placing = placing_of(path)
             with path.open("rb") as handle:
                 scan = JsonArray(handle, "objects")
                 reading.take(stream_parfocal_json(scan))
             return reading.parsed(chosen, parfocal_header(bytes(scan.rest)))
         case ResultFormat.CSV:
             mapping, dialect = table_mapping(path)
+            mapping, scale = table_scale(mapping, reading.tally.frame)
             with path.open(encoding="utf-8-sig", newline="") as text:
-                reading.take(stream_table(text, mapping, dialect))
+                reading.take(stream_table(text, mapping, dialect, scale=scale))
             return reading.parsed(chosen)
         case ResultFormat.HEATMAP:
             raise StepFailedError(ImportFailure.UNREADABLE)
@@ -566,13 +649,17 @@ async def setting_of(connection: Any, upload: Any) -> Setting:
     if upload.slide_id is not None:
         slide = (
             await connection.execute(
-                select(slides.c.width, slides.c.height, slides.c.level_count, slides.c.mpp_x).where(
-                    slides.c.id == upload.slide_id
-                )
+                select(
+                    slides.c.width,
+                    slides.c.height,
+                    slides.c.level_count,
+                    slides.c.mpp_x,
+                    slides.c.mpp_y,
+                ).where(slides.c.id == upload.slide_id)
             )
         ).one_or_none()
     frame = (
-        SlideFrame(slide.width, slide.height, slide.level_count, slide.mpp_x)
+        SlideFrame(slide.width, slide.height, slide.level_count, slide.mpp_x, slide.mpp_y)
         if slide is not None
         else SlideFrame()
     )
@@ -815,9 +902,9 @@ async def import_parsed(
     asked: Sequence[dict[str, Any]] = (),
 ) -> Mapping[str, Any]:
     upload = context.upload.row
-    objects_to_import(parsed)
-    if tally.all_outside:
+    if tally.all_outside and not parsed.unreadable:
         raise StepFailedError(ImportFailure.OUTSIDE_SLIDE)
+    objects_to_import(parsed)
     if upload.import_choices is None:
         problems = [*asked, *problems_of(tally, setting.known, parsed.declared_classes)]
         if problems:

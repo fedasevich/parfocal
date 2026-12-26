@@ -43,7 +43,13 @@ import { DoneRow, ProblemZone } from "./check-step.tsx";
 import { FileInput } from "./file-input.tsx";
 import { FolderShape, GroupHead, RemoveButton, ResultRow, SlideBlock } from "./files-step.tsx";
 import { LinkImport } from "./link-import.tsx";
-import { createLiveModel, freshLiveState, type LiveModel, type LiveState } from "./live-model.ts";
+import {
+  createLiveModel,
+  freshLiveState,
+  type LiveModel,
+  type LiveState,
+  withTaken,
+} from "./live-model.ts";
 import {
   FileIcon,
   FileList,
@@ -108,6 +114,7 @@ function goingUp(
 }
 
 const ServerCheck = lazyPart(() => import("./server-check.tsx"));
+const FormatsDrawer = lazyPart(() => import("./formats-drawer.tsx"));
 
 export function LiveWizard({
   project,
@@ -127,6 +134,7 @@ export function LiveWizard({
   const started = drop.projectId === project.id ? drop.started : [];
   const [state, setState] = useState<LiveState>(freshLiveState);
   const [dragging, setDragging] = useState(false);
+  const [formatsOpen, setFormatsOpen] = useState(false);
   const [phase, setPhase] = useState<"busy" | "error" | null>(null);
   const [duplicates, setDuplicates] = useState<Duplicate[]>([]);
   const [room, setRoom] = useState<ProjectRoom | null>(null);
@@ -157,6 +165,8 @@ export function LiveWizard({
   const take = (taken: DroppedItem[]) => {
     if (taken.length === 0) return;
     dropStore.add(project.id, taken);
+    const paths = taken.map((item) => item.path);
+    setState((current) => withTaken(current, paths));
     if (shown === "empty") go("files");
   };
   const onDrop = (event: DragEvent) => {
@@ -331,6 +341,7 @@ export function LiveWizard({
             scene={shown}
             dragging={dragging}
             take={take}
+            openFormats={() => setFormatsOpen(true)}
             source={source}
           />
         ) : step === 1 ? (
@@ -351,6 +362,11 @@ export function LiveWizard({
           <UploadStep model={model} entries={mine} projectId={project.id} />
         )}
       </FlowPage>
+      {formatsOpen ? (
+        <Suspense fallback={null}>
+          <FormatsDrawer onClose={() => setFormatsOpen(false)} />
+        </Suspense>
+      ) : null}
     </main>
   );
 }
@@ -478,6 +494,7 @@ function FilesStep({
   scene,
   dragging,
   take,
+  openFormats,
   source: startSource,
 }: {
   model: LiveModel<DroppedItem>;
@@ -488,26 +505,15 @@ function FilesStep({
   scene: LiveScene;
   dragging: boolean;
   take: (items: DroppedItem[]) => void;
+  openFormats: () => void;
   source?: "link" | undefined;
 }) {
   const { t } = useLingui();
 
-  const navigate = useNavigate();
   const adding = useRef<HTMLInputElement>(null);
   const [addingTo, setAddingTo] = useState<DropRecord | null>(null);
   const [source, setSource] = useState<"computer" | "link">(startSource ?? "computer");
-  const formats = (
-    <FormatsLink
-      data-tour="upload-formats"
-      onClick={() =>
-        void navigate({
-          to: "/projects/$projectId/upload",
-          params: { projectId },
-          search: { scene: "files", formats: "help" },
-        })
-      }
-    />
-  );
+  const formats = <FormatsLink data-tour="upload-formats" onClick={openFormats} />;
   const sourceSwitch = (
     <div className="flex items-center gap-3" data-tour="upload-source">
       <SegmentedControl
@@ -560,7 +566,7 @@ function FilesStep({
             open
             foldable={false}
             onToggle={() => undefined}
-            openFormats={() => undefined}
+            openFormats={openFormats}
           />
         </div>
       </>
@@ -795,7 +801,7 @@ function FilesStep({
           open={state.shapeOpen}
           foldable
           onToggle={() => set({ shapeOpen: !state.shapeOpen })}
-          openFormats={() => undefined}
+          openFormats={openFormats}
         />
       </div>
     </>

@@ -33,6 +33,12 @@ export const freshLiveState = (): LiveState => ({
   maxStep: 0,
 });
 
+export function withTaken(state: LiveState, paths: readonly string[]): LiveState {
+  const taken = new Set(paths);
+  const removed = Object.entries(state.removed).filter(([path]) => !taken.has(path));
+  return { ...state, removed: Object.fromEntries(removed) };
+}
+
 export type LiveResult<T> = {
   item: T;
   slide: number | null;

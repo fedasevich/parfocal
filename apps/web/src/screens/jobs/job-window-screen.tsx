@@ -28,6 +28,7 @@ import { LoadFailedModal } from "../load-failed-modal.tsx";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { slideThumbUrl } from "../slide-thumb-url.ts";
+import { tellFailure } from "../tell-failure.ts";
 import {
   cancellableRuns,
   canOpenSlide,
@@ -36,6 +37,7 @@ import {
   isSettled,
   knownMinutes,
   pausedRuns,
+  plural,
   runNumbers,
   runSummary,
   slidePercent,
@@ -113,7 +115,10 @@ function JobWindowBody({
   const [pressed, setPressed] = useState<"cancel" | "resume" | "move" | null>(null);
   const press = (which: "cancel" | "resume" | "move", work: () => Promise<void>) => {
     setPressed(which);
-    void runWork(work);
+    void runWork(work).catch((error: unknown) => {
+      tellFailure(error);
+      void refresh();
+    });
   };
   const resume = useResumeJob();
   const move = useMoveModelRun();
@@ -245,7 +250,7 @@ function JobWindowBody({
               </Trans>
             </span>
           }
-          sub={t`${job.pause.server} has not answered for ${minutesSince(job.pause.since, today)} minutes. Nothing is lost. The run picks up from the last finished tile when it resumes.`}
+          sub={t`${job.pause.server} has not answered for ${plural(minutesSince(job.pause.since, today), "minute")}. Nothing is lost. The run picks up from the last finished tile when it resumes.`}
         >
           <div className="flex flex-wrap gap-2">
             <Button

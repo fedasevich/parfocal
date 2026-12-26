@@ -126,6 +126,22 @@ const reference = (model: ProjectModel): ModelReference => ({
   version: model.version,
 });
 
+const countWords = ["No", "One", "Two", "Three", "Four"];
+
+export function newSetsText(count: number): string {
+  if (count === 1) return "A new result set on each slide";
+  const word = countWords[count] ?? String(count);
+  return `${word} jobs and ${word.toLowerCase()} new result sets on each slide`;
+}
+
+export const mostSlidesInARun = 200;
+
+export function tooManySlides(pickedCount: number): Blocker[] {
+  if (pickedCount <= mostSlidesInARun) return [];
+  const text = `One run takes ${mostSlidesInARun} slides at most. Take out ${pickedCount - mostSlidesInARun} and run them after this one.`;
+  return [{ id: "too-many-slides", text, goTo: "Slides" }];
+}
+
 export type PlannedRun = { model: ProjectModel; what: string; draft: ModelRunDraft };
 
 export function plannedRuns(

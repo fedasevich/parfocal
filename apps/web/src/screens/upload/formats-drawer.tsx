@@ -27,20 +27,20 @@ const errorCodes = lazyText(() => [
   ["bad-pattern", t`A text, such as an ID, does not match the expected pattern.`],
 ]);
 
-export default function FormatsDrawer({
-  batch,
-  checking,
-  onCheck,
-  onClear,
-  onClose,
-  toast,
-}: {
+type FormatSample = {
   batch: UploadBatch;
   checking: boolean;
   onCheck: () => void;
   onClear: () => void;
-  onClose: () => void;
   toast: (message: ReactNode) => void;
+};
+
+export default function FormatsDrawer({
+  sample,
+  onClose,
+}: {
+  sample?: FormatSample;
+  onClose: () => void;
 }) {
   const { t } = useLingui();
 
@@ -91,10 +91,12 @@ export default function FormatsDrawer({
             <Icon name="download" />
             <Trans>Parfocal JSON</Trans>
           </a>
-          <Button onClick={() => toast(t`Downloads cells.template.csv (mock)`)}>
-            <Icon name="download" />
-            <Trans>CSV</Trans>
-          </Button>
+          {sample ? (
+            <Button onClick={() => sample.toast(t`Downloads cells.template.csv (mock)`)}>
+              <Icon name="download" />
+              <Trans>CSV</Trans>
+            </Button>
+          ) : null}
           <a
             className={buttonVariants({ variant: "ghost" })}
             href={getGetResultsSchemaUrl()}
@@ -121,44 +123,52 @@ export default function FormatsDrawer({
           ))}
         </FileList>
       </Zone>
-      <Zone title={t`Check a file`}>
-        {checking ? (
-          <>
-            <FileList>
-              <FileRow
-                lead={<FileIcon />}
-                name={batch.format_check.file}
-                detail={batch.format_check.detail}
-                end={
-                  <Button size="sm" variant="ghost" onClick={onClear}>
-                    <Trans>Clear</Trans>
-                  </Button>
-                }
-              />
-            </FileList>
-            <div className="grid gap-1.5" data-testid="format-findings">
-              {batch.format_check.findings.map((finding) => (
-                <CheckRow key={finding.text} tone={finding.tone}>
-                  {finding.text}
-                </CheckRow>
-              ))}
-            </div>
-          </>
-        ) : (
-          <ZoneButton
-            onClick={onCheck}
-            className="grid justify-items-center gap-2 border-dashed border-line-strong bg-surf-panel p-5 text-center text-body-sm text-fg-dim"
-          >
-            <Icon name="upload" size="md" />
-            <b className="text-body font-semibold text-fg">
-              <Trans>Drop a result file</Trans>
-            </b>
-            <span>
-              <Trans>See what Parfocal makes of it. Nothing is imported.</Trans>
-            </span>
-          </ZoneButton>
-        )}
-      </Zone>
+      {sample ? <SampleCheck {...sample} /> : null}
     </DrawerPanel>
+  );
+}
+
+function SampleCheck({ batch, checking, onCheck, onClear }: FormatSample) {
+  const { t } = useLingui();
+
+  return (
+    <Zone title={t`Check a file`}>
+      {checking ? (
+        <>
+          <FileList>
+            <FileRow
+              lead={<FileIcon />}
+              name={batch.format_check.file}
+              detail={batch.format_check.detail}
+              end={
+                <Button size="sm" variant="ghost" onClick={onClear}>
+                  <Trans>Clear</Trans>
+                </Button>
+              }
+            />
+          </FileList>
+          <div className="grid gap-1.5" data-testid="format-findings">
+            {batch.format_check.findings.map((finding) => (
+              <CheckRow key={finding.text} tone={finding.tone}>
+                {finding.text}
+              </CheckRow>
+            ))}
+          </div>
+        </>
+      ) : (
+        <ZoneButton
+          onClick={onCheck}
+          className="grid justify-items-center gap-2 border-dashed border-line-strong bg-surf-panel p-5 text-center text-body-sm text-fg-dim"
+        >
+          <Icon name="upload" size="md" />
+          <b className="text-body font-semibold text-fg">
+            <Trans>Drop a result file</Trans>
+          </b>
+          <span>
+            <Trans>See what Parfocal makes of it. Nothing is imported.</Trans>
+          </span>
+        </ZoneButton>
+      )}
+    </Zone>
   );
 }

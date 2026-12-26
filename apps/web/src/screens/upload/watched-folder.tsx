@@ -21,9 +21,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
+import { refusalText } from "../tell-failure.ts";
 import { Field, ReadOnly } from "./parts.tsx";
-
-type Problem = { detail?: string | null; title?: string };
 
 export function WatchedFolder({
   projectId,
@@ -45,23 +44,18 @@ export function WatchedFolder({
   const busy = watching.isPending || stopping.isPending;
   const refresh = () =>
     void queryClient.invalidateQueries({ queryKey: getGetProjectImportsQueryKey(projectId) });
-  const failed = (data: unknown) => {
-    const problem = data as Problem | undefined;
-    setRefusal(problem?.detail ?? problem?.title ?? t`The watched folder could not be changed.`);
-  };
+  const failed = (error: unknown) =>
+    setRefusal(refusalText(error, t`The watched folder could not be changed. Try again.`));
   const turn = (on: boolean) => {
     setRefusal(null);
     if (on && chosen !== null) {
       watching.mutate(
         { projectId, data: { source_id: chosen } },
-        { onSuccess: (result) => (result.status === 200 ? refresh() : failed(result.data)) },
+        { onSuccess: refresh, onError: failed },
       );
     }
     if (!on) {
-      stopping.mutate(
-        { projectId },
-        { onSuccess: (result) => (result.status === 204 ? refresh() : failed(result.data)) },
-      );
+      stopping.mutate({ projectId }, { onSuccess: refresh, onError: failed });
     }
   };
   return (

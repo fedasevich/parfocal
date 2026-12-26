@@ -56,6 +56,28 @@ const geometriesOf = (node: Json): Record<string, Json>[] => {
   return typeof node["type"] === "string" ? [node] : [];
 };
 
+const isMissing = (value: Json) => value === undefined || value === null;
+
+const statedPlacement = (document: Json): Placement | null => {
+  if (!isParfocalJson(document) || isMissing(document["coordinates"])) return noPlacement;
+  const stated = document["coordinates"];
+  if (!isRecord(stated)) return null;
+  const { level, scale, offset } = stated;
+  if (isMissing(scale) && typeof level === "number" && level > 0) return null;
+  const size = isMissing(scale) ? 1 : scale;
+  const shift = isMissing(offset) ? [0, 0] : offset;
+  if (typeof size !== "number" || size <= 0 || !isPosition(shift)) return null;
+  return { dx: shift[0] ?? 0, dy: shift[1] ?? 0, scale: size };
+};
+
+const placedShape = (placement: Placement, shape: PreviewShape): PreviewShape => {
+  if (shape.kind === "point") return { ...shape, ...placePoint(placement, shape.x, shape.y) };
+  const points = shape.points.map(
+    (value, at) => value * placement.scale + (at % 2 === 0 ? placement.dx : placement.dy),
+  );
+  return { ...shape, points };
+};
+
 type Bare<T> = T extends unknown ? Omit<T, "id"> : never;
 
 const shapesOf = (geometry: Record<string, Json>): Bare<PreviewShape>[] => {
@@ -88,9 +110,13 @@ export const readJsonResults = (text: string): ReadJson | null => {
   } catch {
     return null;
   }
+  const stated = statedPlacement(document);
+  if (stated === null) return null;
   const geometries = geometriesOf(document);
   if (geometries.length === 0) return null;
-  const shapes = geometries.flatMap(shapesOf).map((shape, id): PreviewShape => ({ ...shape, id }));
+  const shapes = geometries
+    .flatMap(shapesOf)
+    .map((shape, id) => placedShape(stated, { ...shape, id }));
   return shapes.length === 0
     ? null
     : { results: { shapes, objects: geometries.length }, geojson: !isParfocalJson(document) };

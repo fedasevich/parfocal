@@ -48566,6 +48566,23 @@
             }
           },
           {
+            "name": "launch_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Launch Id"
+            }
+          },
+          {
             "name": "offset",
             "in": "query",
             "required": false,

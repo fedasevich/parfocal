@@ -132,11 +132,11 @@ def test_an_instance_mask_keeps_touching_objects_apart_at_level_scale() -> None:
     result = read_instance_mask(labels, downsample=4)
     assert [item.source_id for item in result.objects] == ["1", "2", "3"]
     assert outlines(result.objects) == [
-        (42.0, 42.0, 78.0, 78.0),
-        (82.0, 42.0, 118.0, 78.0),
-        (162.0, 162.0, 222.0, 198.0),
+        (40.0, 40.0, 80.0, 80.0),
+        (80.0, 40.0, 120.0, 80.0),
+        (160.0, 160.0, 224.0, 200.0),
     ]
-    assert not result.objects[0].geometry.intersects(result.objects[1].geometry)
+    assert result.objects[0].geometry.intersection(result.objects[1].geometry).area == 0
 
 
 def test_a_class_mask_becomes_one_region_per_connected_part() -> None:

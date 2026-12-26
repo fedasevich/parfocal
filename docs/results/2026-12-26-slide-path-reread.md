@@ -117,4 +117,96 @@ Whole: `jobs.py`, `ingest.py`, `object_store.py`, `warm_gate.py`, `tumor_maps.py
 
 In part, the functions that start, store or stop something: `project_uploads.py`, `link_imports.py`, `bulk_import.py`, `import_sources.py`, `remote_slides.py`, `source_watches.py`, `model_runs.py` (API and common), `my_jobs.py`, `tumor_maps.py`, `event_delivery.py`, `result_import.py`, `isolation.py`, `parse_jobs.py`, `pyramid.py`, `pyramid_tiff.py`, `conversion.py`, `parse_sandbox.py`, `lab_model_stage.py`, `lab_model_worker.py`, `whole_slide.py`, `gpu_usage.py`, `live-wizard.tsx`, `run-model-window.tsx`, `job-window-screen.tsx`, `model.ts` and `ai-runs-screen.tsx`.
 
-Not read: `ai_runs.py` beyond its list of functions, `tile_index.py`, `results.py`, `cell_import.py`, `import_checks.py`, the scale and orientation of imported result files, `room.ts` and the rest of `apps/edge`, and the other files of the upload, jobs and AI runs screens. In the scale code that was read (`pyramid.py`, `pyramid_tiff.py`, `remote_inspect.py`) no wrong scale was found.
+PILOT-133 (the files that the two rereads did not open) read the rest, see the next part. `room.ts` in `apps/edge` was read whole there too. The other edge files are named in [the access reread](2026-12-26-access-code-reread.md).
+
+## Second part: imported results, AI runs and the rest of the screens
+
+- Date: 2026-12-26
+- Backlog: PILOT-133 (the files that the two rereads did not open), half A
+- Commit: read at `c4028adb`, fixed in `19231459`, `b899b042` and `a6dc68cb`
+- Data: made-up result files and a test database with made-up runs, no slide or result of a person
+
+### How the place of an imported object was checked
+
+`workers/ingest/tests/hand_reading.py` reads a result file a second time without the import code. It takes the numbers from the JSON or CSV text, computes area and centre with the shoelace formula, subtracts holes, and counts the pixels of a mask. `test_import_places.py` compares kind, class, count, area and centre of every object with what the import made.
+
+| Format | Cases | Before | After |
+|---|---|---|---|
+| GeoJSON in level 0 pixels | Holes, a multipolygon, a third coordinate, points, odd class names | Same as by hand | Same |
+| Parfocal JSON with no `coordinates` | The same shapes | Same as by hand | Same |
+| Parfocal JSON with `level`, `scale` or `offset`, before or after the objects | Scale 4, scale 1.5 with a shift, a shift alone | Wrong place and size, no message | Same as by hand |
+| CSV and TSV in pixels, with comma, tab and semicolon | Odd class names, a byte order mark | Same as by hand | Same |
+| CSV and TSV with `Centroid X µm` | 0.25 µm across and 0.5 µm down | Micrometres read as pixels, 4 and 2 times too close to the corner | Same as by hand, each axis with its own pixel size |
+| Class mask | A ring, touching squares, an object at the edge | Hole filled, outline half a mask pixel too small on each side | Within 1% of the pixel count, the hole stays |
+| Instance mask | Objects of 1, 4, 5 and 100 pixels | 100 pixels gave 81, objects of 1 pixel or one pixel wide were lost | Exact for these |
+
+No reader of a slide applies a rotated or mirrored orientation, and no import does. The tiles and the results are both in the stored pixels of the file, so they agree. There was nothing to compare.
+
+### Serious, fixed
+
+| Finding | How to repeat | Fix | Test |
+|---|---|---|---|
+| The import ignored `coordinates` of a Parfocal JSON file, which the published format offers for a level, a scale and a shift | Import a file with `"coordinates": {"level": 2, "scale": 4}` | A position becomes `position x scale + offset`. A level above 0 without a scale is refused with `result-scale-missing`, and values that cannot be read refuse the file. The preview does the same | `test_parfocal_json_follows_the_positions_it_states`, `test_positions_that_cannot_be_followed_are_refused` |
+| Micrometres in the default QuPath table columns were taken as pixels | Import a QuPath detection table | Each axis is divided by its own pixel size. A slide with no pixel size refuses the table with `result-slide-scale-missing`. The preview says that it cannot draw it | `test_a_table_in_micrometres_uses_the_pixel_size_of_each_axis` |
+| Holes of a class mask were filled, against [ADR 0070](../adr/0070-result-file-parsers.md) (result file parsers), which keeps them. Cells in the hole counted as cells of the region | Import a ring | Holes are traced | `test_a_class_mask_keeps_its_place_its_area_and_its_holes` |
+
+### Medium, fixed
+
+| Finding | How to repeat | Fix | Test |
+|---|---|---|---|
+| Outlines from a mask ran through pixel centres, so every object was too small, and one pixel wide objects vanished without a notice | A 10 by 10 pixel object | Outlines follow the outer edge of the pixels | `test_an_instance_mask_keeps_the_area_and_the_count_of_small_objects` |
+| A mask up to 5% off a level size was snapped to the level without a question. At 3% the far edge of a 100,000 pixel slide is 3,000 pixels off | Mask of 97,087 pixels on that slide | A size more than one mask pixel off asks, with the exact scale first and every level after it | `test_a_mask_near_a_level_size_is_asked_instead_of_drifting` |
+| "Leave them out" for objects outside the slide imported them anyway | Import a table with a row far outside, choose "Leave them out" | They are left out | `test_objects_outside_the_slide_are_left_out_as_the_choice_says` |
+| `nan` or `inf` in a table was read as a place, and one probability without a number refused a whole GeoJSON file | See the tests | The row is listed as unreadable, the probability is skipped | `test_numbers_that_are_not_finite_are_not_read`, `test_a_probability_that_is_no_number_leaves_the_rest_of_the_file` |
+| The run list read the newest 5,000 slides. Totals and cost of a larger period were too low without a word, one run was cut in two, and older runs could not be found | 1,000 runs of 20 slides showed 246 runs and $400 of $1,624 | The cap is 50,000 slides | `test_the_totals_and_an_old_run_do_not_stop_at_the_newest_five_thousand_slides` |
+| "Show more runs" asked for 125 runs, over the limit of 100, so the list failed at the fourth press | More than 100 runs | The list loads page by page | `import-and-run-gaps.spec.ts` |
+| A copied link to a run outside the first page or older than 30 days opened nothing | Copy a link, open it a month later | The screen asks for that run by `launch_id` | The same file and the API test above |
+| Every slide without results was picked for a new run, but one run takes 200. The start was refused and the window said "Press Run again" | A project with 201 such slides | 200 are picked, and more are named before the start | `test_the_slides_picked_for_a_run_fit_one_run`, `run-outputs.test.ts` |
+| A refused link, an import that did not start and a watched folder that could not change showed no reason | Check a link that does not answer | The reason of the server is shown | `import-and-run-gaps.spec.ts` for the link |
+| "What files work?" did nothing in the real upload | Press it | The list opens over the upload, without the mock parts | `import-and-run-gaps.spec.ts` |
+
+### Small, fixed
+
+- The run list never asked again while a run was going. It now asks every 10 s, only while a listed run goes on.
+- The Running filter missed runs that wait for their first slide.
+- With grouping off, a slide being cancelled or imported had no known status, and each slide of a lab run showed the estimate of the whole run.
+- A retry, cancel or resume that failed gave no message. Now a line tells it.
+- A file taken out of an upload and chosen again stayed out, and a whole copy did not replace an empty file.
+- "Check again" on a link did not ask again.
+- Wrong words: "1 runs", "1 minutes", "2 classs mapped", "1 object" for a scale question, and "Two jobs" for three or four.
+- The error report named 200 places and did not say that there were more.
+
+### Small, not fixed
+
+- A score column in percent is cut to 1.0 without a word. TODO for the owner: ask, or read 0 to 100 as percent.
+- `Centroid X px`, which QuPath writes for a slide with no pixel size, is not guessed, so that table is refused with "could not find the x and y columns".
+- The offered levels of a mask or heatmap assume halves ([ADR 0141](../adr/0141-result-imports-stop-for-choices-after-a-check.md), a result import stops for choices). An SVS file with steps of 4 shows "Level 1, scaled by 2". The scale is shown, so the place is what the person picks.
+- An imported cell keeps only its outer ring, and the largest part when it has several.
+- A PNG mask over about 179 million pixels is refused as unreadable instead of too large. A mask or heatmap is read whole into memory, inside the isolated process.
+- A file with more than 200 unknown classes cannot be mapped, because one request takes 200 mappings.
+- A run where some slides are done and the rest cancelled reads "Done".
+- The run list has no cost of slides deleted later, because their runs are hidden with them.
+- The CSV of the run list has no column for the external estimate of a lab run.
+- The job window shows nothing for a job that is not in the person's own list.
+- `viewing:` entries in `room.ts` have no end date, so a name can stay on a project page when a slide room ends without closing its connections.
+
+### Numbers
+
+| Measure | Value |
+|---|---|
+| Run list, 1,000 runs with 4,000 slides, first page | 0.4 to 0.5 s |
+| Run list, 1,000 runs with 20,000 slides, cap of 5,000 | 0.7 s, wrong totals |
+| Run list, the same with the cap of 50,000 | 0.9 to 1.2 s, right totals |
+| Tracing 10,404 objects of 317 pixels in a 4096 by 4096 mask | 0.6 s |
+
+Measured once through the API test client on the local Postgres and in one Python process on the MacBook. Every index the list needs exists.
+
+### What changes for results that are already there
+
+Nothing is recomputed, because an imported set does not change. Sets from a Parfocal JSON file with `coordinates`, from a QuPath table in micrometres, or from a mask before this task hold wrong places, sizes or holes. Import those files again.
+
+### Files read in the second part
+
+Whole: `results.py`, `result_import.py`, `cell_import.py`, `import_checks.py`, `mask_import.py`, `json_stream.py`, `result_wire.py` and `tile_index.py` in `workers/ingest`. `ai_runs.py` and `import_checks.py` in `apps/api`. `room.ts` in `apps/edge`. In `apps/web` all files of `screens/ai-runs` and `screens/jobs`, all files of `screens/upload` that the first part left, and `results/table-preview.ts`, `file-preview.ts` and `geojson-placement.ts`.
+
+No fault was found in `tile_index.py` and `json_stream.py`. `upload-page.tsx`, `files-step.tsx`, `check-step.tsx`, `viewer-flow.tsx` and `overlays.tsx` hold mock steps that only the fake data build opens. The live upload takes its row, zone and folder parts from them.

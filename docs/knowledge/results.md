@@ -18,7 +18,7 @@ On Python 3.14 the annotations of a class are evaluated lazily, and msgspec 0.19
 
 ## Masks are traced per label, never as one binary image
 
-`read_instance_mask` traces each label inside its bounding box (`scipy.ndimage.find_objects`, then OpenCV), so touching objects stay apart. `read_class_mask` labels the connected parts of each class value first. Contour points are pixel centres, so a point is mapped to `(x + 0.5) * downsample` at level 0. A heatmap is kept as a raster with its level and downsample.
+`read_instance_mask` traces each label inside its bounding box (`scipy.ndimage.find_objects`, then OpenCV), so touching objects stay apart. `read_class_mask` labels the connected parts of each class value first. Contour points are pixel centres, so each contour is grown by half a pixel to the outer edge of its pixels. The area then matches the pixel count, holes stay open and an object of one pixel is kept (until 2026-12-26 a 10 by 10 pixel object lost 19% of its area, holes were filled and objects of one or two pixels were lost). A heatmap is kept as a raster with its level and downsample.
 
 ## A PNG or TIFF result is told apart in the worker
 
@@ -26,7 +26,7 @@ RSET-015 (masks import as result sets) left every `.png`, `.tif` and `.tiff` res
 
 - An instance mask becomes cells and a class mask becomes regions, both through the isolated `parse_mask` child, `Reading.take` and the same checks, numbering and storage as GeoJSON. Result sets are named "Instance mask import" or "Class mask import".
 - A class value takes the name of the project class whose `key` equals it. Any other value is named by its number and goes through the `classes-unknown` mapping.
-- A mask whose size fits a slide level imports at that level's downsample, and a slide with no known size imports it at level 0. Any other size asks `mask-scale` with the same guesses and `heatmap_level` choice as a heatmap, in the same ask as its class problems, and `result-mask-unplaced` refuses it when nothing fits. An all-background mask is refused as `result-mask-empty`.
+- A mask whose size fits a slide level to within one mask pixel imports at that level's downsample, and a slide with no known size imports it at level 0. Any other size asks `mask-scale` with the same guesses and `heatmap_level` choice as a heatmap, in the same ask as its class problems, and `result-mask-unplaced` refuses it when nothing fits. An all-background mask is refused as `result-mask-empty`.
 - The browser takes a `.tif` or `.tiff` whose name ends in `mask`, `masks`, `labels`, `instances`, `classes` or `segmentation` as a result, not a slide, in both `kindOf` in `apps/web/src/upload/drop.ts` and `kind_of` in `parfocal_common.pairing`.
 - Before RSET-015 the upload wizard sent a result dropped beside a new slide without `kind: "result"`, so it was stored as a slide upload and its pairing failed quietly. `place.ts` now passes `result: true` to the engine.
 

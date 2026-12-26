@@ -15,6 +15,7 @@ import { cn } from "@parfocal/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { formatClock, formatDayMonth } from "../format.ts";
+import { tellFailure } from "../tell-failure.ts";
 import { useRunnableProjects } from "../use-runnable-projects.ts";
 import { useAiRunActions } from "./ai-run-actions.ts";
 import {
@@ -165,6 +166,8 @@ function SlideActions({ launch, slide }: { launch: AiLaunch; slide: AiRunSlide }
       if (kind === "resume") await resumeModelRun(launch.project_id, runId);
       else await cancelModelRun(launch.project_id, runId);
       await actions.refresh();
+    } catch (error) {
+      tellFailure(error);
     } finally {
       setControlling(null);
     }
