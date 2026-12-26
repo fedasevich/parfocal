@@ -36,6 +36,9 @@ class ServedStore(EmptyStore):
             return self.written[key]
         return await super().get_object(key)
 
+    async def get_range(self, key: str, start: int, length: int) -> bytes:
+        return self.written[key][start : start + length]
+
     async def head_object(self, key: str) -> int | None:
         return len(self.written[key]) if key in self.written else None
 
@@ -82,7 +85,8 @@ async def test_the_seeded_coco_export_downloads_a_zip_with_annotations(
             connection,
             store,  # type: ignore[arg-type]
         )
-        with zipfile.ZipFile(io.BytesIO(bytes(response.body))) as archive:
+        content = b"".join([bytes(piece) async for piece in response.body_iterator])  # type: ignore[arg-type]
+        with zipfile.ZipFile(io.BytesIO(content)) as archive:
             coco = json.loads(archive.read("annotations.json"))
             manifest = json.loads(archive.read("manifest.json"))
             names = set(archive.namelist())

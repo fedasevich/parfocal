@@ -14,8 +14,10 @@ from parfocal_api.annotations import check_classes
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.blinding import (
     confidence_hidden_on,
+    confidence_locked,
     require_judging_allowed,
     require_seeing_reviewer,
+    sees_whole,
     user_of,
 )
 from parfocal_api.context import CurrentPrincipal, TenantConnection
@@ -184,11 +186,27 @@ def review_decision_of(row: Any) -> ReviewDecision:
     )
 
 
+async def saved_decision_shown(
+    connection: AsyncConnection, principal: Principal, slide: Any, saved: Any
+) -> ReviewDecision:
+    shown = review_decision_of(saved)
+    if (
+        shown.ai_score is not None
+        and saved.confidence_locked
+        and not await sees_whole(connection, principal, slide.project_id)
+    ):
+        return shown.model_copy(update={"ai_score": None})
+    return shown
+
+
 async def shown_decisions(
     connection: AsyncConnection, principal: Principal, slide: Any, rows: Iterable[Any]
 ) -> list[ReviewDecision]:
     found = [review_decision_of(row) for row in rows]
-    if await confidence_hidden_on(connection, principal, slide.project_id, slide.slide_id):
+    scored = any(item.ai_score is not None for item in found)
+    if scored and await confidence_hidden_on(
+        connection, principal, slide.project_id, slide.slide_id
+    ):
         return [item.model_copy(update={"ai_score": None}) for item in found]
     return found
 
@@ -564,9 +582,9 @@ async def save_decision(
         await retype(connection, row, me, kind, found.number, draft.reason_class_id)
     saved = (
         await connection.execute(
-            select(review_decisions).where(
-                *same_object(review_decisions, task_id, slide_id, me, kind, found.number)
-            )
+            select(
+                review_decisions, confidence_locked(principal, slide_id).label("confidence_locked")
+            ).where(*same_object(review_decisions, task_id, slide_id, me, kind, found.number))
         )
     ).one()
     await audit(
@@ -585,8 +603,7 @@ async def save_decision(
         },
     )
     await tell_mentioned(connection, row, saved)
-    [shown] = await shown_decisions(connection, principal, row, [saved])
-    return shown
+    return await saved_decision_shown(connection, principal, row, saved)
 
 
 @router.delete(

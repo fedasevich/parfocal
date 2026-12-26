@@ -12,8 +12,10 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.audit import AuditAction
 from parfocal_api.blinding import (
     confidence_hidden_on,
+    confidence_locked,
     require_judging_allowed,
     require_seeing_reviewer,
+    sees_whole,
     user_of,
 )
 from parfocal_api.context import CurrentPrincipal, TenantConnection
@@ -73,11 +75,27 @@ def skip_of(row: Any) -> Skip:
     )
 
 
+async def saved_skip_shown(
+    connection: AsyncConnection, principal: Principal, slide: Any, saved: Any
+) -> Skip:
+    shown = skip_of(saved)
+    if (
+        shown.ai_score is not None
+        and saved.confidence_locked
+        and not await sees_whole(connection, principal, slide.project_id)
+    ):
+        return shown.model_copy(update={"ai_score": None})
+    return shown
+
+
 async def shown_skips(
     connection: AsyncConnection, principal: Principal, slide: Any, rows: Iterable[Any]
 ) -> list[Skip]:
     found = [skip_of(row) for row in rows]
-    if await confidence_hidden_on(connection, principal, slide.project_id, slide.slide_id):
+    scored = any(item.ai_score is not None for item in found)
+    if scored and await confidence_hidden_on(
+        connection, principal, slide.project_id, slide.slide_id
+    ):
         return [item.model_copy(update={"ai_score": None}) for item in found]
     return found
 
@@ -139,13 +157,12 @@ async def skip_object(
     )
     saved = (
         await connection.execute(
-            select(review_skips).where(
-                *same_object(review_skips, task_id, slide_id, me, kind, found.number)
-            )
+            select(
+                review_skips, confidence_locked(principal, slide_id).label("confidence_locked")
+            ).where(*same_object(review_skips, task_id, slide_id, me, kind, found.number))
         )
     ).one()
-    [shown] = await shown_skips(connection, principal, row, [saved])
-    return shown
+    return await saved_skip_shown(connection, principal, row, saved)
 
 
 @router.delete(
