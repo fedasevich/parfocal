@@ -72,6 +72,7 @@ function ViewMapPanel({ engine, stage, session }: ViewMapPanelProps) {
           alt=""
           aria-hidden="true"
           data-testid="view-map-layer"
+          data-in-picture=""
           data-tiles={state.map.tiles.size}
           src={picture}
           className="pointer-events-none absolute max-w-none"

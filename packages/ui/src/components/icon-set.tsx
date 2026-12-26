@@ -126,6 +126,15 @@ export const iconSet = {
       </>
     ),
   },
+  contrast: {
+    svg: { fill: "none", stroke: "currentColor", strokeWidth: 1.75 },
+    body: (
+      <>
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" />
+      </>
+    ),
+  },
   sun: {
     svg: { fill: "none", stroke: "currentColor", strokeWidth: 1.75, strokeLinecap: "round" },
     body: (

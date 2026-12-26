@@ -2271,6 +2271,10 @@ msgstr "{lockedCount} settings"
 msgid "{loose, plural, one {Group # loose shape by {0}} other {Group # loose shapes by {1}}}"
 msgstr "{loose, plural, one {Group # loose shape by {0}} other {Group # loose shapes by {1}}}"
 
+#: src/viewer/slide-channels-zone.tsx
+msgid "{low} to {high}"
+msgstr "{low} to {high}"
+
 #: src/screens/evaluation/ai-scores.ts
 msgid "{lowest} or higher"
 msgstr "{lowest} or higher"
@@ -2310,6 +2314,14 @@ msgstr "{name} is merged into {0}."
 #: src/viewer/stage-fate-bar.tsx
 msgid "{name} is split into {parts}."
 msgstr "{name} is split into {parts}."
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "{name}, shown as black"
+msgstr "{name}, shown as black"
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "{name}, shown at full color"
+msgstr "{name}, shown at full color"
 
 #. placeholder {0}: data.projectCode
 #: src/screens/new-task/joining-note.tsx
@@ -5182,6 +5194,10 @@ msgstr "Blocks"
 msgid "Blocks and format come from the template."
 msgstr "Blocks and format come from the template."
 
+#: src/viewer/slide-channels-zone.tsx
+msgid "Blue"
+msgstr "Blue"
+
 #: ../../packages/ui/src/components/icon.tsx
 msgid "Board"
 msgstr "Board"
@@ -5257,6 +5273,7 @@ msgstr "Breast"
 msgid "Brighter"
 msgstr "Brighter"
 
+#: ../../packages/ui/src/components/brightness-popover.tsx
 #: ../../packages/ui/src/components/icon.tsx
 msgid "Brightness"
 msgstr "Brightness"
@@ -5612,6 +5629,10 @@ msgstr "Change the {0} slide"
 msgid "Change the address"
 msgstr "Change the address"
 
+#: src/viewer/slide-channels-zone.tsx
+msgid "Change the color"
+msgstr "Change the color"
+
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "Change the slide on this side"
 msgstr "Change the slide on this side"
@@ -5692,6 +5713,10 @@ msgstr "Changes after sign-off are logged, and the report marks them."
 #: src/screens/evaluation/arrange-editor.tsx
 msgid "Changes belong to this task. The template itself stays as it is."
 msgstr "Changes belong to this task. The template itself stays as it is."
+
+#: src/viewer/stage-slide-look.tsx
+msgid "Changes how slides look to you on this device, never the file."
+msgstr "Changes how slides look to you on this device, never the file."
 
 #: src/screens/admin/audit.tsx
 msgid "Changes to people, projects and settings show up here as they happen."
@@ -6253,6 +6278,10 @@ msgstr "Color"
 msgid "Color by"
 msgstr "Color by"
 
+#: src/viewer/slide-channels-zone.tsx
+msgid "Color in the file"
+msgstr "Color in the file"
+
 #. placeholder {0}: set.name
 #: src/results/result-set-layers.tsx
 msgid "Color map of {0}"
@@ -6268,8 +6297,13 @@ msgid "Color of {0}"
 msgstr "Color of {0}"
 
 #: src/annotations/layers-tree.tsx
+#: src/viewer/slide-channels-zone.tsx
 msgid "Color of {name}"
 msgstr "Color of {name}"
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "Color of {name}: {current}"
+msgstr "Color of {name}: {current}"
 
 #: src/viewer/stage-display.tsx
 msgid "Color the tissue by AI score, or paint your own map."
@@ -6616,6 +6650,15 @@ msgstr "Continue where you left off"
 msgid "Continue with your institution"
 msgstr "Continue with your institution"
 
+#: ../../packages/ui/src/components/brightness-popover.tsx
+msgid "contrast"
+msgstr "contrast"
+
+#: ../../packages/ui/src/components/brightness-popover.tsx
+#: ../../packages/ui/src/components/icon.tsx
+msgid "Contrast"
+msgstr "Contrast"
+
 #: src/study/study-results-panel.tsx
 msgid "Control presses with no change, the earlier round 5 rule"
 msgstr "Control presses with no change, the earlier round 5 rule"
@@ -6927,6 +6970,10 @@ msgstr "Current task"
 msgid "Cursor"
 msgstr "Cursor"
 
+#: src/viewer/slide-channels-zone.tsx
+msgid "Custom"
+msgstr "Custom"
+
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Cut patches"
 msgstr "Cut patches"
@@ -6958,6 +7005,10 @@ msgstr "Cutting"
 #: src/viewer/patch-export-dialog.tsx
 msgid "Cutting the patches"
 msgstr "Cutting the patches"
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "Cyan"
+msgstr "Cyan"
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Cytology"
@@ -9464,6 +9515,10 @@ msgstr "Got it, start"
 msgid "GPU"
 msgstr "GPU"
 
+#: src/viewer/slide-channels-zone.tsx
+msgid "Green"
+msgstr "Green"
+
 #: src/screens/developer/developer-screen.tsx
 msgid "Grid"
 msgstr "Grid"
@@ -9622,6 +9677,7 @@ msgid "Hide"
 msgstr "Hide"
 
 #: src/annotations/layers-tree.tsx
+#: src/viewer/slide-channels-zone.tsx
 msgid "Hide {name}"
 msgstr "Hide {name}"
 
@@ -10920,6 +10976,10 @@ msgstr "Lenka's first week, with the sample project and the checklist"
 msgid "Less"
 msgstr "Less"
 
+#: ../../packages/ui/src/components/brightness-popover.tsx
+msgid "Less contrast"
+msgstr "Less contrast"
+
 #: src/presence/viewing-now.tsx
 msgid "Let others on this slide follow where you look"
 msgstr "Let others on this slide follow where you look"
@@ -10969,8 +11029,8 @@ msgid "Light"
 msgstr "Light"
 
 #: ../../packages/ui/src/components/brightness-popover.tsx
-msgid "Like the light dial on a microscope. Changes the slide only, never the interface or the monitor's calibration. Remembered on this computer. <0/> <1/> <2/>"
-msgstr "Like the light dial on a microscope. Changes the slide only, never the interface or the monitor's calibration. Remembered on this computer. <0/> <1/> <2/>"
+msgid "Like the light dial on a microscope. Changes the slide only, never the interface or the monitor's calibration. Remembered on this computer. <0/> <1/> <2/> for brightness, with <3/> for contrast."
+msgstr "Like the light dial on a microscope. Changes the slide only, never the interface or the monitor's calibration. Remembered on this computer. <0/> <1/> <2/> for brightness, with <3/> for contrast."
 
 #: src/study/study-results-panel.tsx
 msgid "Liked"
@@ -11310,6 +11370,10 @@ msgstr "Locked after {minutes} minutes without input"
 msgid "locked by the task"
 msgstr "locked by the task"
 
+#: ../../packages/ui/src/components/brightness-popover.tsx
+msgid "Locked by the task: {reason}"
+msgstr "Locked by the task: {reason}"
+
 #: ../../packages/ui/src/components/account-menu.tsx
 #: ../../packages/ui/src/components/auth.tsx
 #: src/session/second-factor-screen.tsx
@@ -11426,6 +11490,10 @@ msgstr "Made by the model, nobody has changed it."
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Made by the model, then fixed by an expert"
 msgstr "Made by the model, then fixed by an expert"
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "Magenta"
+msgstr "Magenta"
 
 #: src/screens/admin/connect-model.tsx
 msgid "Magnification"
@@ -11849,6 +11917,10 @@ msgstr "More actions for slide {slideTitle}"
 msgid "More cell classes ({hiddenClasses})"
 msgstr "More cell classes ({hiddenClasses})"
 
+#: ../../packages/ui/src/components/brightness-popover.tsx
+msgid "More contrast"
+msgstr "More contrast"
+
 #: src/screens/ai-runs/ai-runs-screen.tsx
 msgid "More filters"
 msgstr "More filters"
@@ -11969,6 +12041,10 @@ msgstr "Move the minimap"
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "Move the minimap. It stays in this corner"
 msgstr "Move the minimap. It stays in this corner"
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "Move the right end left to make a weak stain brighter. Move the left end right to darken haze."
+msgstr "Move the right end left to make a weak stain brighter. Move the left end right to darken haze."
 
 #: src/annotations/layers-panel.tsx
 msgid "Move the selected shapes into a layer"
@@ -14224,6 +14300,10 @@ msgstr "or in a folder named like the slide"
 msgid "Or plug in your security key and touch it."
 msgstr "Or plug in your security key and touch it."
 
+#: src/viewer/slide-channels-zone.tsx
+msgid "Orange"
+msgstr "Orange"
+
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/new-task/how-step.tsx
@@ -14630,6 +14710,10 @@ msgstr "parfocal.eu"
 msgid "Parfocal's models are always here. Connect your lab's own models next to them"
 msgstr "Parfocal's models are always here. Connect your lab's own models next to them"
 
+#: src/viewer/save-picture.tsx
+msgid "Part of this view did not load, so no picture was saved. Press Retry on the slide first."
+msgstr "Part of this view did not load, so no picture was saved. Press Retry on the slide first."
+
 #: src/study/study-results-panel.tsx
 msgid "Participant"
 msgstr "Participant"
@@ -14970,6 +15054,10 @@ msgstr "Pick who takes the slides."
 #: src/screens/upload/files-step.tsx
 msgid "Picks {0} from this computer"
 msgstr "Picks {0} from this computer"
+
+#: src/viewer/slide-export-menu.tsx
+msgid "Picture of this view (PNG)"
+msgstr "Picture of this view (PNG)"
 
 #: ../../packages/ui/src/components/inspector.tsx
 msgid "Pin"
@@ -15680,6 +15768,10 @@ msgstr "Recording: {0} s left, {count} events"
 msgid "Rectangle"
 msgstr "Rectangle"
 
+#: src/viewer/slide-channels-zone.tsx
+msgid "Red"
+msgstr "Red"
+
 #: src/viewer/stage-outline-tools.tsx
 msgid "Redo"
 msgstr "Redo"
@@ -16095,6 +16187,7 @@ msgid "Resend the invite to {0}"
 msgstr "Resend the invite to {0}"
 
 #: src/screens/settings/shortcuts-section.tsx
+#: src/viewer/look-zone.tsx
 msgid "Reset"
 msgstr "Reset"
 
@@ -16113,6 +16206,14 @@ msgstr "Reset all"
 #: src/screens/onboarding/password-reset-forms.tsx
 msgid "Reset code"
 msgstr "Reset code"
+
+#: src/viewer/stage-slide-look.tsx
+msgid "Reset slide light"
+msgstr "Reset slide light"
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "Reset stains"
+msgstr "Reset stains"
 
 #: ../../packages/ui/src/components/brightness-popover.tsx
 msgid "Reset to 100%"
@@ -17092,6 +17193,10 @@ msgstr "Save a passkey"
 msgid "Save a passkey in your iCloud Keychain or password manager. Next time you sign in with Touch ID, your phone or a security key."
 msgstr "Save a passkey in your iCloud Keychain or password manager. Next time you sign in with Touch ID, your phone or a security key."
 
+#: src/viewer/save-picture.tsx
+msgid "Save a picture of this view"
+msgstr "Save a picture of this view"
+
 #: src/screens/viewer/save-preset-modal.tsx
 msgid "Save a preset"
 msgstr "Save a preset"
@@ -17178,9 +17283,14 @@ msgstr "Saved {0} v1. Researchers can pick it in a new review task."
 
 #: src/screens/measurements/download-regions.tsx
 #: src/screens/review/slide-export-items.ts
+#: src/viewer/save-picture.tsx
 #: src/viewer/slide-export-menu.tsx
 msgid "Saved {name}"
 msgstr "Saved {name}"
+
+#: src/viewer/save-picture.tsx
+msgid "Saved {name}. This slide has no pixel size, so the picture has no scale bar."
+msgstr "Saved {name}. This slide has no pixel size, so the picture has no scale bar."
 
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Saved as you go"
@@ -17898,6 +18008,7 @@ msgid "Show {moreText} more slides"
 msgstr "Show {moreText} more slides"
 
 #: src/annotations/layers-tree.tsx
+#: src/viewer/slide-channels-zone.tsx
 msgid "Show {name}"
 msgstr "Show {name}"
 
@@ -18514,16 +18625,22 @@ msgid "Slide brightness"
 msgstr "Slide brightness"
 
 #: ../../packages/ui/src/components/brightness-popover.tsx
-msgid "Slide brightness (⌥↑ / ⌥↓)"
-msgstr "Slide brightness (⌥↑ / ⌥↓)"
+msgid "Slide brightness (⌥↑ / ⌥↓) and contrast (⌥⇧↑ / ⌥⇧↓)"
+msgstr "Slide brightness (⌥↑ / ⌥↓) and contrast (⌥⇧↑ / ⌥⇧↓)"
 
 #: ../../packages/ui/src/components/brightness-popover.tsx
-msgid "Slide brightness {value}%"
-msgstr "Slide brightness {value}%"
+msgid "Slide brightness and contrast"
+msgstr "Slide brightness and contrast"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Slide checked"
 msgstr "Slide checked"
+
+#: ../../packages/ui/src/components/brightness-popover.tsx
+#: src/screens/settings/settings-screen.tsx
+#: src/shell/palette-labels.tsx
+msgid "Slide contrast"
+msgstr "Slide contrast"
 
 #. placeholder {0}: sideName[side]
 #: ../../packages/ui/src/components/viewer-tools.tsx
@@ -18534,6 +18651,11 @@ msgstr "Slide for the {0} side"
 #: src/screens/upload/live-wizard.tsx
 msgid "Slide ID inside only"
 msgstr "Slide ID inside only"
+
+#: ../../packages/ui/src/components/brightness-popover.tsx
+#: src/viewer/stage-slide-look.tsx
+msgid "Slide light"
+msgstr "Slide light"
 
 #: src/annotations/layers-panel.tsx
 msgid "Slide notes, shared with the project, not training data"
@@ -18951,6 +19073,10 @@ msgstr "Stain"
 #: src/screens/project/folder-slides-editor.tsx
 msgid "Stain of slide {0}"
 msgstr "Stain of slide {0}"
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "Stains"
+msgstr "Stains"
 
 #: src/screens/settings/settings-screen.tsx
 #: src/viewer/stage-display.tsx
@@ -20057,6 +20183,10 @@ msgstr "The change to {objectId} could not be taken back."
 msgid "The changes were not saved."
 msgstr "The changes were not saved."
 
+#: src/viewer/slide-channels-zone.tsx
+msgid "The channels of this slide. Your changes stay on this device."
+msgstr "The channels of this slide. Your changes stay on this device."
+
 #: src/screens/project/settings-tab.tsx
 msgid "The class was not removed. Try again."
 msgstr "The class was not removed. Try again."
@@ -20561,6 +20691,10 @@ msgstr "The PDF could not be made. Try again, or download the CSV files now."
 msgid "The phone answered"
 msgstr "The phone answered"
 
+#: src/viewer/save-picture.tsx
+msgid "The picture could not be made. Try again."
+msgstr "The picture could not be made. Try again."
+
 #: src/annotations/pin-layer.tsx
 msgid "The pin could not be moved, so it is back in its old place."
 msgstr "The pin could not be moved, so it is back in its old place."
@@ -20905,6 +21039,10 @@ msgstr "The slide has objects, so it is not empty."
 #: src/viewer/remote-slide-notice.tsx
 msgid "The slide is still being inspected at its source."
 msgstr "The slide is still being inspected at its source."
+
+#: src/viewer/save-picture.tsx
+msgid "The slide is still loading, so no picture was saved. Try again in a moment."
+msgstr "The slide is still loading, so no picture was saved. Try again in a moment."
 
 #: src/annotations/use-proposals.ts
 msgid "The slide states no microns per pixel, so the typer assumed 0.25 µm per pixel."
@@ -22836,6 +22974,10 @@ msgstr "Waiting for the first tile"
 msgid "Waiting for the main window"
 msgstr "Waiting for the main window"
 
+#: src/viewer/save-picture.tsx
+msgid "Waiting for the slide to be sharp"
+msgstr "Waiting for the slide to be sharp"
+
 #: src/screens/upload/progress-step.tsx
 msgid "Waiting for the source"
 msgstr "Waiting for the source"
@@ -23124,6 +23266,10 @@ msgstr "What you already saved is safe, and other pages still work."
 msgid "What you decide here is stored next to what the reviewers decided. Nothing they said is overwritten."
 msgstr "What you decide here is stored next to what the reviewers decided. Nothing they said is overwritten."
 
+#: src/viewer/slide-export-menu.tsx
+msgid "What you see now, with the outlines and a scale bar. Names, comments and text notes are left out."
+msgstr "What you see now, with the outlines and a scale bar. Names, comments and text notes are left out."
+
 #: src/help/help-dialog.tsx
 msgid "What's new"
 msgstr "What's new"
@@ -23224,6 +23370,10 @@ msgstr "While moving"
 #: src/screens/onboarding/setup-screen.tsx
 msgid "While you wait, the sample project is yours to try things in."
 msgstr "While you wait, the sample project is yours to try things in."
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "White"
+msgstr "White"
 
 #: src/screens/admin/audit.tsx
 msgid "Who"
@@ -23488,6 +23638,10 @@ msgstr "Wrong class"
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Wrong outline"
 msgstr "Wrong outline"
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "Yellow"
+msgstr "Yellow"
 
 #: src/screens/admin/people.tsx
 #: src/screens/admin/role-permissions.tsx

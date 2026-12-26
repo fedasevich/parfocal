@@ -1,35 +1,12 @@
-import { useCallback, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
+import { createDeviceStore } from "../shell/device.ts";
 
 export const finishedFoldKey = "parfocal.device-finished-fold";
 
-const listeners = new Set<() => void>();
+const fold = createDeviceStore(finishedFoldKey, (text) => (text === "open" ? "open" : "closed"));
 
-function read(): boolean {
-  try {
-    return window.localStorage.getItem(finishedFoldKey) === "open";
-  } catch {
-    return false;
-  }
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  window.addEventListener("storage", listener);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", listener);
-  };
-}
+const change = (next: boolean) => fold.set(next ? "open" : "closed");
 
 export function useFinishedFold(): [boolean, (next: boolean) => void] {
-  const open = useSyncExternalStore(subscribe, read, () => false);
-  const change = useCallback((next: boolean) => {
-    try {
-      window.localStorage.setItem(finishedFoldKey, next ? "open" : "closed");
-    } catch {
-      return;
-    }
-    for (const listener of listeners) listener();
-  }, []);
-  return [open, change];
+  return [useSyncExternalStore(fold.subscribe, fold.read) === "open", change];
 }

@@ -158,7 +158,11 @@ export function RulerLayer({
   if (draft !== null) drawn.push({ key: "draft", segment: draft, dashed: true });
 
   return (
-    <div data-testid="ruler-layer" className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div
+      data-testid="ruler-layer"
+      data-in-picture=""
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
       {drawn.map(({ key, segment, dashed }) => (
         <RulerLine
           key={key}

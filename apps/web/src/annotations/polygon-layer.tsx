@@ -246,6 +246,7 @@ export function PolygonLayer({
   return (
     <svg
       data-testid="polygon-layer"
+      data-in-picture=""
       data-drafting={draft.length}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 size-full overflow-visible"

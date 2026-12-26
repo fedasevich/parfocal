@@ -177,6 +177,7 @@ def alignments(key: str, layers: frozenset[Layer]) -> Setting:
 CATALOGUE: tuple[Setting, ...] = (
     choice("theme", "system", ("system", "light", "dark"), DEVICE),
     whole("slide_brightness", 100, 20, 140, DEVICE),
+    whole("slide_contrast", 100, 50, 200, DEVICE),
     choice("density", "comfortable", ("comfortable", "compact"), PERSONAL),
     choice("length_unit", "auto", ("auto", "um"), PERSONAL),
     choice("language", "en", ("en", "cs"), PERSONAL),

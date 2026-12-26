@@ -18,6 +18,7 @@ import { Switch } from "@parfocal/ui/components/switch";
 import { keyText } from "@parfocal/ui/lib/key-text";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { type ReactNode, useEffect, useRef } from "react";
+import { saveBlob } from "../../shell/device.ts";
 import { actionHintText } from "../../viewer/tool-hint-text.ts";
 import {
   directionSets,
@@ -385,11 +386,7 @@ export function ShortcutsSection({ state, query, apply, notify }: ShortcutsSecti
     const blob = new Blob([exportShortcuts(shortcutSettingsOf(state))], {
       type: "application/json",
     });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = shortcutFileName;
-    link.click();
-    URL.revokeObjectURL(link.href);
+    saveBlob(blob, shortcutFileName);
     notify(
       t`${shortcutFileName} saved to Downloads, with ${
         changedCount

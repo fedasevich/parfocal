@@ -4,17 +4,6 @@ export async function fetchPdf(request: () => Promise<Response>): Promise<Blob> 
   return response.blob();
 }
 
-export function saveFile(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
-
 const paperSizes: Record<string, [string, string]> = {
   a4: ["210mm", "297mm"],
   letter: ["8.5in", "11in"],

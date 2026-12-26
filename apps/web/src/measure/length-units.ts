@@ -1,43 +1,16 @@
 import { useSyncExternalStore } from "react";
+import { createDeviceStore } from "../shell/device.ts";
 
 export type LengthUnits = "auto" | "um";
 
-const storageKey = "parfocal.length-units";
+const chosen = createDeviceStore("parfocal.length-units", (text) => lengthUnitsFromSetting(text));
 
-const listeners = new Set<() => void>();
+export const lengthUnitsNow = chosen.read;
 
-let current: LengthUnits | null = null;
-
-function stored(): LengthUnits {
-  try {
-    return window.localStorage.getItem(storageKey) === "um" ? "um" : "auto";
-  } catch {
-    return "auto";
-  }
-}
-
-export function lengthUnitsNow(): LengthUnits {
-  current ??= stored();
-  return current;
-}
-
-export function setLengthUnits(next: LengthUnits): void {
-  current = next;
-  try {
-    window.localStorage.setItem(storageKey, next);
-  } catch {
-    current = next;
-  }
-  for (const listener of listeners) listener();
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+export const setLengthUnits = chosen.set;
 
 export function useLengthUnits(): LengthUnits {
-  return useSyncExternalStore(subscribe, lengthUnitsNow, () => "auto");
+  return useSyncExternalStore(chosen.subscribe, chosen.read);
 }
 
 function grouped(value: number): string {
@@ -62,7 +35,7 @@ export function formatMillimetres(
   return `${millimetres.toFixed(digits)} mm`;
 }
 
-export function lengthUnitsFromSetting(value: string | undefined): LengthUnits {
+export function lengthUnitsFromSetting(value: string | null | undefined): LengthUnits {
   return value === "um" ? "um" : "auto";
 }
 

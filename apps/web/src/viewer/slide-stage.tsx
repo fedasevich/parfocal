@@ -84,17 +84,18 @@ import type { ViewerModule } from "./magnification-control.tsx";
 import { NoClassesCard } from "./no-classes-card.tsx";
 import { describeOpenFailure, type OpenFailure } from "./open-failure.ts";
 import { OpenFailureAlert } from "./open-failure-alert.tsx";
+import { type PictureSource, registerPictureSource } from "./picture-source.ts";
 import { useProposalEnter } from "./proposal-enter.ts";
 import { useReviewConflicts } from "./review-edit-conflict.tsx";
 import { type EngineRouteId, pickRoutes, type RoutePicker } from "./route-picker.ts";
 import { RunStreamLayer } from "./run-stream-layer.tsx";
 import { SampleOutlineLayers } from "./sample-outline-layers.tsx";
 import type { SlideAreaEntry } from "./slide-areas.ts";
-import { readSlideBrightness, subscribeToSlideBrightness } from "./slide-brightness.ts";
 import { useSlideCoverage } from "./slide-coverage.ts";
 import { clippingRoutes } from "./slide-maps.ts";
 import { takeOpening } from "./slide-opening.ts";
 import { StageBrightMagnification } from "./stage-bright-magnification.tsx";
+import { StageChannels } from "./stage-channels.tsx";
 import type { CompareToggle } from "./stage-compare.tsx";
 import { StageDisplay } from "./stage-display.tsx";
 import { StageInspector, type StageInspectorLink, type StageSession } from "./stage-inspector.tsx";
@@ -106,6 +107,7 @@ import { StagePolygonLayer } from "./stage-polygon-layer.tsx";
 import { StageProviders } from "./stage-providers.tsx";
 import { StageDockTools, StageSideRail } from "./stage-rail.tsx";
 import { ScanKeys } from "./stage-scan-keys.tsx";
+import { SlideLookLink, SlideLookZone } from "./stage-slide-look.tsx";
 import type { StageTabCounts } from "./stage-tab-counts.ts";
 import { StageTips } from "./stage-tips.tsx";
 import { stageToolOf } from "./stage-tools.ts";
@@ -142,6 +144,7 @@ type Session = {
   readonly open: SmartServicesContext["open"];
   readonly route: VivRoute | null;
   readonly shownRoute: EngineRouteId;
+  readonly live: PictureSource["live"];
 };
 
 export type ViewedLink = {
@@ -608,6 +611,7 @@ function OpenedSlide({
             open: opening.request,
             route: viewport.route(),
             shownRoute: viewport.shownRoute(),
+            live: viewport.liveRoute,
           });
           setPhase({ state: "ready", fittedMs: performance.now() - startedAt });
         })
@@ -624,6 +628,12 @@ function OpenedSlide({
     if (session === null) return;
     return registerStageEngine(slideId, session.engine);
   }, [session, slideId]);
+
+  useEffect(() => {
+    if (session === null || hostNode === null) return;
+    const { engine, module, live } = session;
+    return registerPictureSource(slideId, { engine, module, live, host: hostNode });
+  }, [session, hostNode, slideId]);
 
   useEffect(() => {
     if (session === null || hostNode === null) return;
@@ -656,13 +666,7 @@ function OpenedSlide({
   useStageDevices(session, hostNode, chosenDevice, workspace);
   useStageWheel(hostNode);
 
-  useEffect(() => {
-    if (session === null) return;
-    const follow = () => session.engine.setSlideBrightness(readSlideBrightness());
-    follow();
-    return subscribeToSlideBrightness(follow);
-  }, [session]);
-
+  const lookTaskId = taskId ?? sharedTaskId ?? undefined;
   useFrameMonitor(hostNode, session?.shownRoute, appFrameReporter);
   const railProps = {
     rail: setup.rail,
@@ -1113,12 +1117,22 @@ function OpenedSlide({
                     ) : null}
                     {session && !inspector.guided ? (
                       <StageBrightMagnification
+                        taskId={lookTaskId}
                         engine={session.engine}
                         units={session.module}
                         labelAs={magnificationLabel}
                       />
                     ) : null}
                     {phase.state === "loading" ? <StageOpening /> : null}
+                    {session ? (
+                      <>
+                        <SlideLookLink engine={session.engine} taskId={lookTaskId} />
+                        <StageChannels route={session.route} slideId={slideId} />
+                      </>
+                    ) : null}
+                    <DockCard section="display" order={-2}>
+                      <SlideLookZone taskId={lookTaskId} />
+                    </DockCard>
                     <DockCard section="display" order={0}>
                       <StageDisplay
                         taskId={workspace === "annotate" ? null : (taskId ?? null)}

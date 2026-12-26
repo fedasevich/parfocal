@@ -43,13 +43,14 @@ function deferred<Value>() {
   return { promise, resolve, reject };
 }
 
-test("switching the renderer keeps the camera, slide, overlays and brightness", async () => {
+test("switching the renderer keeps the camera, slide, overlays, brightness and contrast", async () => {
   const { engine, renderer, container, frames } = setup();
   const alternate = new FakeRenderer();
   engine.mount(container);
   await engine.openSlide({ id: "a" });
   engine.registerOverlay({ id: "results", order: 1 });
   engine.setSlideBrightness(140);
+  engine.setSlideContrast(150);
   engine.setCamera({ x: 12_000, y: 9_000, zoom: -1 });
   frames.flush();
   const camera = engine.getCamera();
@@ -68,6 +69,7 @@ test("switching the renderer keeps the camera, slide, overlays and brightness", 
     ["results"],
   );
   assert.deepEqual(second.brightness, [first.brightness.at(-1)]);
+  assert.deepEqual(second.contrast, [1.5]);
   assert.equal(engine.status(), "mounted");
 });
 

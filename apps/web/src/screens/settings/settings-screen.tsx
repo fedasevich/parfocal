@@ -96,6 +96,13 @@ import {
   setSlideBrightness,
   useSlideBrightness,
 } from "../../viewer/slide-brightness.ts";
+import {
+  contrastStep,
+  maxContrast,
+  minContrast,
+  setSlideContrast,
+  useSlideContrast,
+} from "../../viewer/slide-contrast.ts";
 import { andJoin } from "../format.ts";
 import { type HomeLayoutChoice, homeLayoutOptions } from "../home/home-layout.ts";
 import { failedToLoad } from "../load-failed.tsx";
@@ -165,6 +172,8 @@ const brightnessRange: Range = {
   max: maxBrightness,
   step: brightnessStep,
 };
+
+const contrastRange: Range = { min: minContrast, max: maxContrast, step: contrastStep };
 
 const toggle = (label: string, checked: boolean, onChange: (value: boolean) => void) => (
   <Switch aria-label={label} checked={checked} onCheckedChange={onChange} />
@@ -270,6 +279,7 @@ function LoadedSettings({
   const displayDefaults = useDisplayDefaults();
   const [motionChoice, setMotionChoice] = useState<MotionChoice>(() => readMotion());
   const [slideBrightness] = useSlideBrightness();
+  const [slideContrast] = useSlideContrast();
   const [stat, setStat] = useState(readStatNotice);
   const savePreferences = useSetNotificationPreferences({
     mutation: {
@@ -517,6 +527,15 @@ function LoadedSettings({
         unit="%"
         range={brightnessRange}
         onChange={setSlideBrightness}
+      />
+    ),
+    contrast: () => (
+      <Stepper
+        label={t`Slide contrast`}
+        value={slideContrast}
+        unit="%"
+        range={contrastRange}
+        onChange={setSlideContrast}
       />
     ),
     density: () => (

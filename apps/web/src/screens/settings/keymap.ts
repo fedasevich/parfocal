@@ -65,6 +65,9 @@ const keymap: [string, KeyContext, Scope, Row[]][] = [
       ["brightup", "Slide brighter", ["⌥↑"], "new", { inInputs: true }],
       ["brightdown", "Slide dimmer", ["⌥↓"], "new", { inInputs: true }],
       ["brightreset", "Slide brightness back to 100%", ["⌥0"], "new"],
+      ["contrastup", "More slide contrast", ["⌥⇧↑"], "new", { inInputs: true }],
+      ["contrastdown", "Less slide contrast", ["⌥⇧↓"], "new", { inInputs: true }],
+      ["contrastreset", "Slide contrast back to 100%", ["⌥⇧0"], "new"],
     ],
   ],
   [

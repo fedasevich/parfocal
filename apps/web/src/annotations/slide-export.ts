@@ -3,6 +3,7 @@ import {
   getExportSlideObjectsUrl,
   ParfocalApiAnnotationExportsExportFormat,
 } from "@parfocal/api-client";
+import { fileNameOf, saveBlob } from "../shell/device.ts";
 
 export type SlideExportFormat =
   (typeof ParfocalApiAnnotationExportsExportFormat)[keyof typeof ParfocalApiAnnotationExportsExportFormat];
@@ -33,11 +34,6 @@ export function slideExportChoices(): SlideExportChoice[] {
   ];
 }
 
-const fileNameOf = (response: Response, fallback: string) => {
-  const header = response.headers.get("Content-Disposition") ?? "";
-  return /filename="([^"]+)"/.exec(header)?.[1] ?? fallback;
-};
-
 export async function downloadSlideExport(
   slideId: string,
   format: SlideExportFormat,
@@ -54,13 +50,6 @@ export async function downloadSlideExport(
 
 export async function saveResponse(response: Response, fallback: string): Promise<string> {
   const name = fileNameOf(response, fallback);
-  const href = URL.createObjectURL(await response.blob());
-  const link = document.createElement("a");
-  link.href = href;
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(href), 1000);
+  saveBlob(await response.blob(), name);
   return name;
 }

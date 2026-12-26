@@ -19,6 +19,7 @@ import {
 } from "../annotations/task-export.ts";
 import { lazyPart } from "../shell/lazy-part.ts";
 import { showUndoToast } from "../shell/undo-toasts.tsx";
+import { useSavePicture } from "./save-picture.tsx";
 
 const PatchExportDialog = lazyPart(async () => ({
   default: (await import("./patch-export-dialog.tsx")).PatchExportDialog,
@@ -35,6 +36,7 @@ export function SlideExportMenu({
 }) {
   const { t } = useLingui();
   const choices = slideExportChoices();
+  const picture = useSavePicture(slideId);
   const [patchesOpen, setPatchesOpen] = useState(false);
   const save = async (choice: (typeof choices)[number]) => {
     const name = await downloadSlideExport(slideId, choice.format, taskId).catch(() => null);
@@ -64,6 +66,25 @@ export function SlideExportMenu({
           <Trans>Export</Trans>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-80">
+          <DropdownMenuItem
+            data-testid="export-picture"
+            className="items-start gap-2.5"
+            onClick={picture.save}
+          >
+            <Icon name="download" className="mt-0.5" />
+            <span className="grid">
+              <span>
+                <Trans>Picture of this view (PNG)</Trans>
+              </span>
+              <small className="text-caption text-fg-dim">
+                <Trans>
+                  What you see now, with the outlines and a scale bar. Names, comments and text
+                  notes are left out.
+                </Trans>
+              </small>
+            </span>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
           {taskId === undefined ? (
             <p
               data-testid="export-not-dataset"

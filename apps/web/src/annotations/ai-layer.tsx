@@ -563,6 +563,7 @@ export function AiLayer({
     <>
       <svg
         data-testid="ai-layer"
+        data-in-picture=""
         data-objects={shown.length}
         data-selected={selection.length}
         data-editing={editing ?? ""}

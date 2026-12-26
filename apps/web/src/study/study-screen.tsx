@@ -16,6 +16,7 @@ import { Textarea } from "@parfocal/ui/components/textarea";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { now } from "../clock.ts";
+import { saveBlob } from "../shell/device.ts";
 import { isRound5Set } from "./console-model.ts";
 import { ConsoleParticipants } from "./console-participants.tsx";
 import { PrepareParticipant } from "./prepare-participant.tsx";
@@ -281,11 +282,7 @@ export function StudyScreen() {
 
   const downloadLocal = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `study-round-${round.number}.json`;
-    link.click();
-    URL.revokeObjectURL(link.href);
+    saveBlob(blob, `study-round-${round.number}.json`);
   };
 
   return (

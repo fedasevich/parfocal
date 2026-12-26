@@ -49,6 +49,7 @@ const keysOf = (...ids: string[]) =>
 
 const rowKeys: Partial<Record<RowKey, string[]>> = {
   brightness: ["brightup", "brightdown", "brightreset"],
+  contrast: ["contrastup", "contrastdown", "contrastreset"],
   hidePanel: ["panel"],
 };
 
@@ -60,6 +61,7 @@ const rowKeywords: Partial<Record<RowKey, string[]>> = {
 
 const rowIcons: Partial<Record<RowKey, IconName>> = {
   brightness: "sun",
+  contrast: "contrast",
   theme: "sun",
 };
 

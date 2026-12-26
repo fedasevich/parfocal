@@ -5,13 +5,8 @@ import { Icon } from "@parfocal/ui/components/icon";
 import { IconButton } from "@parfocal/ui/components/icon-button";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { type ReactNode, useState } from "react";
-import {
-  dataZipName,
-  type FetchedExport,
-  fetchExport,
-  saveBlob,
-  zipExports,
-} from "./download-export.ts";
+import { saveBlob } from "../../shell/device.ts";
+import { dataZipName, type FetchedExport, fetchExport, zipExports } from "./download-export.ts";
 
 export const dataFiles = lazyText(() => [
   {
@@ -110,8 +105,8 @@ export async function saveExports(
   const fetched = await Promise.all(formats.map((format) => fetchExport(taskId, format, version)));
   const files = fetched.filter((file): file is FetchedExport => file !== null);
   const [first] = files;
-  if (files.length === 1 && first !== undefined) saveBlob(first.name, first.blob);
-  else if (files.length > 1) saveBlob(dataZipName, await zipExports(files));
+  if (files.length === 1 && first !== undefined) saveBlob(first.blob, first.name);
+  else if (files.length > 1) saveBlob(await zipExports(files), dataZipName);
   const saved = files.map((file) => file.name);
   if (saved.length === formats.length) {
     const [only] = saved;

@@ -22,6 +22,7 @@ export function ProposalLayer({ engine, stage, proposals }: ProposalLayerProps) 
   return (
     <svg
       data-testid="proposal-layer"
+      data-in-picture=""
       data-proposals={proposals.length}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 size-full overflow-visible"

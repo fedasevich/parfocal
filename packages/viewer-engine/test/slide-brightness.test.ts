@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { slideTint } from "../src/engine/brightness.ts";
-import { clampSlideBrightness, createViewerEngine, slideBrightnessFactor } from "../src/index.ts";
+import {
+  clampSlideBrightness,
+  clampSlideContrast,
+  createViewerEngine,
+  slideBrightnessFactor,
+  slideContrastFactor,
+  slideLookOf,
+} from "../src/index.ts";
 import { FakeContainer, FakeFrames, FakeRenderer, FakeResize, FakeSource } from "./engine-fakes.ts";
 
 function setup() {
@@ -23,9 +29,30 @@ test("brightness is clamped to 20 to 140 and rounded to a whole percent", () => 
   assert.equal(slideBrightnessFactor(60), 0.6);
 });
 
-test("the slide tint scales every channel alike", () => {
-  assert.deepEqual(slideTint(1), [255, 255, 255]);
-  assert.deepEqual(slideTint(0.6), [153, 153, 153]);
+test("contrast is clamped to 50 to 200 and rounded to a whole percent", () => {
+  assert.equal(clampSlideContrast(5), 50);
+  assert.equal(clampSlideContrast(400), 200);
+  assert.equal(clampSlideContrast(87.4), 87);
+  assert.equal(clampSlideContrast(Number.NaN), 100);
+  assert.equal(slideContrastFactor(150), 1.5);
+});
+
+test("the look leaves a slide alone at 100% and turns contrast around middle grey", () => {
+  assert.deepEqual(slideLookOf(1, 1), { gain: 1, offset: 0 });
+  assert.deepEqual(slideLookOf(0.6, 1), { gain: 0.6, offset: 0 });
+  const strong = slideLookOf(1, 2);
+  assert.equal(0.5 * strong.gain + strong.offset, 0.5);
+  assert.equal(0.75 * strong.gain + strong.offset, 1);
+});
+
+test("a mounted route gets the contrast once at the start and then every change", () => {
+  const { engine, renderer, container } = setup();
+  engine.setSlideContrast(150);
+  engine.mount(container);
+  engine.setSlideContrast(150);
+  engine.setSlideContrast(20);
+  assert.deepEqual(renderer.last().contrast, [1.5, 0.5]);
+  assert.equal(engine.getSlideContrast(), 50);
 });
 
 test("a mounted route starts at 100% and gets every later change as a factor", () => {

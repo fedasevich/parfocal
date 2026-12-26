@@ -48,6 +48,8 @@ export interface RendererRoute<Slide extends EngineSlide = EngineSlide> {
   setOverlays(overlays: readonly OverlayLayer[]): void;
   invalidateOverlay(id: string): void;
   setSlideBrightness(factor: number): void;
+  setSlideContrast(factor: number): void;
+  picture(): HTMLCanvasElement | null;
   whenIdle(signal?: AbortSignal): Promise<void>;
   destroy(): void;
 }
@@ -169,6 +171,8 @@ export interface ViewerEngine {
   readonly registerOverlay: (layer: OverlayLayer) => OverlayRegistration;
   readonly getSlideBrightness: () => number;
   readonly setSlideBrightness: (percent: number) => void;
+  readonly getSlideContrast: () => number;
+  readonly setSlideContrast: (percent: number) => void;
   readonly dispose: () => void;
 }
 

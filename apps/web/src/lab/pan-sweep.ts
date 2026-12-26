@@ -1,5 +1,6 @@
 import { csvCell } from "../csv-cell.ts";
 import type { DebugCamera, DebugHandleHost, ParfocalHandle } from "../debug-handle.ts";
+import { saveBlob } from "../shell/device.ts";
 
 export const sweepSteps = 180;
 export const settleMs = 600;
@@ -176,10 +177,5 @@ export function benchmarkDebug(
 }
 
 export function downloadCsv(text: string, fileName: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  URL.revokeObjectURL(url);
+  saveBlob(new Blob([text], { type: "text/csv" }), fileName);
 }

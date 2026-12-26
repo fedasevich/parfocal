@@ -573,8 +573,8 @@ export function createRenderer(
   };
 
   const draw = (frame: FrameState) => {
-    const tint = frame.tint;
-    device.queue.writeBuffer(frameUniform, 0, new Float32Array([tint, tint, tint, 1]));
+    const { gain, offset } = frame.look;
+    device.queue.writeBuffer(frameUniform, 0, new Float32Array([gain, offset, 0, 0]));
     const tiles = atlas !== null && frame.tileCount > 0 ? atlas : null;
     const instances = tiles ? tileInstancesBuffer(frame.tileCount * tileInstanceBytes) : null;
     if (instances) {

@@ -61,6 +61,7 @@ export function CountLayer({
   return (
     <svg
       data-testid="count-layer"
+      data-in-picture=""
       data-markers={markers.length}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 size-full overflow-visible"

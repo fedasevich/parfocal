@@ -131,6 +131,7 @@ const render = async (request: SyntheticRequest): Promise<SyntheticResult> => {
   const brightness = request.brightness ?? 100;
   if (request.brightnessBy === "css-filter") host.style.filter = `brightness(${brightness / 100})`;
   else current.setSlideBrightness(brightness);
+  current.setSlideContrast(request.contrast ?? 100);
   const mounted = route as VivRoute | null;
   if (mounted === null) throw new Error("The route never mounted");
   shownRoute = mounted;
@@ -156,5 +157,8 @@ const loadState: SyntheticHarness["loadState"] = () => {
   return shownRoute.loadState();
 };
 
-const harness: SyntheticHarness = { render, moveTo, fadeTo, loadState, reset };
+const picture: SyntheticHarness["picture"] = () =>
+  shownRoute?.picture()?.toDataURL("image/png") ?? null;
+
+const harness: SyntheticHarness = { render, moveTo, fadeTo, loadState, picture, reset };
 Object.assign(globalThis, { [syntheticHarnessGlobal]: harness });

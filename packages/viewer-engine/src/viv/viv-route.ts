@@ -1,6 +1,6 @@
 import { Deck, type Layer, OrthographicView } from "@deck.gl/core";
 import { BitmapLayer as DeckBitmapLayer } from "@deck.gl/layers";
-import { BitmapLayer, MultiscaleImageLayer } from "@hms-dbmi/viv";
+import { BitmapLayer, MultiscaleImageLayer, XRLayer } from "@hms-dbmi/viv";
 import { type Camera, originCamera } from "../camera/camera.ts";
 import type { MotionVector } from "../camera/motion-predictor.ts";
 import { defaultDecodeWorkers, type PrefetchStats } from "../decode/decode-pool.ts";
@@ -12,7 +12,8 @@ import {
   disposingOnThrow,
   type WorkerRegionReader,
 } from "../decode/worker-reader.ts";
-import { slideTint } from "../engine/brightness.ts";
+import { slideLookOf } from "../engine/contrast.ts";
+import { copyCanvas } from "../engine/copy-canvas.ts";
 import { animationFrames, prefersReducedMotion, systemClock } from "../engine/environment.ts";
 import { createGuardedFrames } from "../engine/guarded-frames.ts";
 import {
@@ -48,6 +49,7 @@ import {
 import type { PixelSlide } from "./pixel-slide.ts";
 import { createPrefetcher, type Prefetcher } from "./prefetch.ts";
 import { SlideImageLayer } from "./slide-image-layer.ts";
+import { installSlideLook, slideLookProp } from "./slide-look.ts";
 import { createTileFade, installTileFade, tileFadeDuration, tileFadeProp } from "./tile-fade.ts";
 import type { TileLoadState } from "./tile-wait.ts";
 import {
@@ -195,6 +197,8 @@ export function createVivRoute(
   const host = hostElement(container);
   installTileInterpolation(BitmapLayer);
   installTileFade(DeckBitmapLayer);
+  installSlideLook(DeckBitmapLayer);
+  installSlideLook(XRLayer);
   const fadeClock = options.tileFade?.now ?? systemClock;
   const tileFade = createTileFade(
     fadeClock,
@@ -220,6 +224,7 @@ export function createVivRoute(
   let overlayLayers: Layer[] = [];
   let overlayLod = "";
   let brightness = 1;
+  let contrast = 1;
   let channelDisplay: readonly ChannelDisplay[] = [];
   let prefetchOn = options.prefetch ?? true;
   const overlayBuilder = createOverlayLayerBuilder();
@@ -388,6 +393,7 @@ export function createVivRoute(
       ...unpickable,
       [interpolationRuleProp]: interpolationRule,
       [tileFadeProp]: tileFade,
+      [slideLookProp]: slideLookOf(brightness, contrast),
     };
     if (current.channelLevels !== null) {
       const props = vivChannelLayerProps(current.channelLevels, channelDisplay);
@@ -411,7 +417,6 @@ export function createVivRoute(
       channelsVisible: [true],
       dtype: "Uint8",
       ...extras,
-      ...{ tintColor: slideTint(brightness) },
     });
   };
 
@@ -671,6 +676,17 @@ export function createVivRoute(
       brightness = factor;
       if (shown) shown = { ...shown, layer: slideLayer(shown) };
       applyLayers();
+    },
+    setSlideContrast: (factor) => {
+      if (factor === contrast) return;
+      contrast = factor;
+      if (shown) shown = { ...shown, layer: slideLayer(shown) };
+      applyLayers();
+    },
+    picture: () => {
+      if (!gpuUsable()) return null;
+      drawCurrentView(deck, "parfocal picture");
+      return copyCanvas(canvas);
     },
     channels: () => shown?.channelLevels ?? null,
     setChannelDisplay: (display) => {

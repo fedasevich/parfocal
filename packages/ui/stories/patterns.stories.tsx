@@ -272,6 +272,13 @@ export const GuidedQuietTabs: Story = {
   ),
 };
 
+const lookAt = (brightness: number, contrast = 100) => ({
+  brightness,
+  contrast,
+  onBrightnessChange: () => undefined,
+  onContrastChange: () => undefined,
+});
+
 export const MagnificationBars: Story = {
   render: () => (
     <div className="grid justify-items-center gap-4 bg-canvas p-8">
@@ -289,8 +296,7 @@ export const MagnificationBars: Story = {
         scalePx={80}
         micronsPerPixel={1}
         labelAs="zoom-percent"
-        brightness={85}
-        onBrightnessChange={() => undefined}
+        look={lookAt(85)}
         onPreset={() => undefined}
       />
       <MagnificationBar
@@ -299,8 +305,7 @@ export const MagnificationBars: Story = {
         scalePx={80}
         micronsPerPixel={1}
         labelAs="zoom-percent"
-        brightness={85}
-        onBrightnessChange={() => undefined}
+        look={lookAt(85)}
         onPreset={() => undefined}
         open
       />
@@ -319,8 +324,7 @@ export const MagnificationBarsNarrow: Story = {
             scaleLabel="10 µm"
             scalePx={96}
             micronsPerPixel={0.1}
-            brightness={80}
-            onBrightnessChange={() => undefined}
+            look={lookAt(80, 120)}
             onPreset={() => undefined}
             open
           />

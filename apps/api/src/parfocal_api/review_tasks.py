@@ -31,7 +31,9 @@ from parfocal_api.display_settings import (
     TaskDisplaySettings,
     display_of,
     lock_details,
+    locked_names,
     stored_display,
+    with_unsent_kept,
 )
 from parfocal_api.drawn_sources import drawn_sets, not_drawn
 from parfocal_api.drawn_wording import drawn_only
@@ -969,7 +971,7 @@ async def create_review_task(
             "reviewers": len(draft.reviewer_ids),
             "split": draft.split.value,
             "decision_style": decision.style.value,
-            "display_locks": sorted(display.locks),
+            "display_locks": locked_names(display),
         }
         | ({} if snapshot is None else {"classes": len(snapshot)})
         | (
@@ -1093,11 +1095,7 @@ async def change_review_task(
     display_change = None
     if change.display is not None:
         before = display_of(row.display)
-        after = (
-            change.display
-            if "add_missed" in change.display.model_fields_set
-            else change.display.model_copy(update={"add_missed": before.add_missed})
-        )
+        after = with_unsent_kept(before, change.display)
         if after != before:
             await check_sets(connection, row.project_id, after.defaults)
             values["display"] = stored_display(after)

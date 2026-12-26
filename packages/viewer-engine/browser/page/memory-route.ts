@@ -110,6 +110,8 @@ export function createMemoryRoute(
     setOverlays() {},
     invalidateOverlay() {},
     setSlideBrightness() {},
+    setSlideContrast() {},
+    picture: () => null,
     destroy: release,
     whenLoaded,
     async whenIdle() {

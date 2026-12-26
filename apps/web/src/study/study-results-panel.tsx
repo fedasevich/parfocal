@@ -12,6 +12,7 @@ import {
 } from "@parfocal/ui/components/table";
 import type { ReactNode } from "react";
 import { okData, QueryState } from "../screens/placeholder.tsx";
+import { saveBlob } from "../shell/device.ts";
 import { roundFourReported } from "./round-four.ts";
 import {
   attemptsCsv,
@@ -38,11 +39,7 @@ const percent = (part: number, whole: number): string =>
   whole === 0 ? dash : `${Math.round((part / whole) * 100)}%`;
 
 const save = (name: string, type: string, text: string) => {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([text], { type }));
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(link.href);
+  saveBlob(new Blob([text], { type }), name);
 };
 
 function MetricTable(props: {

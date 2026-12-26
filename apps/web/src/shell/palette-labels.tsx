@@ -5,6 +5,7 @@ export function usePaletteLabels(): Record<string, string> {
   return {
     "setting-theme": t`Theme`,
     "setting-brightness": t`Slide brightness`,
+    "setting-contrast": t`Slide contrast`,
     "setting-density": t`Density`,
     "setting-motion": t`Motion`,
     "setting-lengths": t`Lengths`,

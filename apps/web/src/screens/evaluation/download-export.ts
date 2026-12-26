@@ -5,6 +5,7 @@ import {
   VersionExportKind,
 } from "@parfocal/api-client";
 import { readerZone } from "../../clock.ts";
+import { fileNameOf, saveBlob } from "../../shell/device.ts";
 import { zipStore } from "./zip.ts";
 
 const kindOfFormat: Record<string, ExportKind> = {
@@ -43,11 +44,6 @@ export const exportUrl = (
   return getExportTaskEvaluationUrl(taskId, kind, zonedKinds.has(kind) ? { zone } : undefined);
 };
 
-const fileNameOf = (response: Response, fallback: string) => {
-  const header = response.headers.get("Content-Disposition") ?? "";
-  return /filename="([^"]+)"/.exec(header)?.[1] ?? fallback;
-};
-
 export const dataZipName = "evaluation-data-files.zip";
 
 export type FetchedExport = { name: string; blob: Blob };
@@ -66,17 +62,6 @@ export async function fetchExport(
   return { name: fileNameOf(response, kind), blob: await response.blob() };
 }
 
-export function saveBlob(name: string, blob: Blob) {
-  const href = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = href;
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(href), 1000);
-}
-
 export async function zipExports(files: FetchedExport[]): Promise<Blob> {
   const entries = await Promise.all(
     files.map(async (file) => ({
@@ -90,6 +75,6 @@ export async function zipExports(files: FetchedExport[]): Promise<Blob> {
 export async function downloadExport(taskId: string, format: string): Promise<string | null> {
   const file = await fetchExport(taskId, format);
   if (file === null) return null;
-  saveBlob(file.name, file.blob);
+  saveBlob(file.blob, file.name);
   return file.name;
 }
