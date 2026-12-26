@@ -27,10 +27,11 @@ from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 from storage_support import TEST_PART_BYTES, TEST_STORAGE
 
 from parfocal_api import study_links, study_participants, tour_switch
+from parfocal_api.app import create_app
 from parfocal_api.dataset_versions import dataset_version_key
 from parfocal_api.identifiers import ensure_keys, seal_field
 from parfocal_api.invitations import InvitationDraft
-from parfocal_api.openapi import openapi_schema
+from parfocal_api.openapi import PLACEHOLDER_SETTINGS, openapi_schema
 from parfocal_api.patch_exports import PATCH_KIND, patch_export_key
 from parfocal_api.permissions import (
     ADMIN_RIGHTS,
@@ -44,6 +45,7 @@ from parfocal_api.permissions import (
 )
 from parfocal_api.permissions_doc import DOC_PATH, WEB_MATRIX_PATH, render, render_web_matrix
 from parfocal_api.principals import MemberPrincipal, Principal, SignedInUser
+from parfocal_api.route_access_doc import route_access
 from parfocal_api.slide_thumbnail import THUMBNAIL_FILE
 from parfocal_api.slide_tissue import TISSUE_FILE
 from parfocal_api.study_templates import seed_built_ins
@@ -234,6 +236,15 @@ OPEN_OPERATIONS = {
     "saveStudySession": "member",
     "saveStudyTracePart": "member",
     "listMembers": "platform",
+}
+
+HIDDEN_ROUTES = {
+    "start_login": "public",
+    "start_named_login": "public",
+    "start_sso_login": "public",
+    "complete_login": "public",
+    "set_up_second_factor": "public",
+    "logout": "public",
 }
 
 
@@ -1968,6 +1979,8 @@ def test_every_operation_declares_a_permission_or_why_it_is_open() -> None:
     assert not set(guarded) & set(OPEN_OPERATIONS)
     assert set(guarded) == set(GUARDED_CALLS)
     assert writes() == WRITES
+    served = {route.operation for route in route_access(create_app(PLACEHOLDER_SETTINGS))}
+    assert served == set(every) | set(HIDDEN_ROUTES)
     member_open = {name for name, reason in OPEN_OPERATIONS.items() if reason == "member"}
     assert member_open == set(MEMBER_CALLS)
 
