@@ -304,4 +304,4 @@ One file per measured run, named `YYYY-MM-DD-short-topic.md`. Copy [_template.md
 | 2026-12-26 | [A first look at the researcher's half, from a new project to a finished report](2026-12-26-researcher-walk.md) | PILOT-138 | local walk |
 | 2026-12-26 | [The reviewer's walk found a decision nobody made and an AI class shown to a blind reader](2026-12-26-reviewer-walk.md) | PILOT-139 | walkthrough |
 | 2026-12-26 | [A task that hides the AI's class hid it only on the screen, and the API told it in every list, file and export](2026-12-26-hidden-class-on-the-server.md) | PILOT-140 | check |
-| 2026-12-26 | [Every export compared with the database and read back by our own import, with fourteen faults fixed](2026-12-26-exports-against-the-database.md) | PILOT-144 | check |
+| 2026-12-26 | [Every export compared with the database and read back by our own import, with sixteen faults fixed](2026-12-26-exports-against-the-database.md) | PILOT-144 | check |

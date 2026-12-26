@@ -377,6 +377,18 @@ function Preview({ summary, classes }: { summary: DatasetSummary; classes: Proje
       : []),
     { key: "unchecked", count: summary.unchecked_left_out, label: t`not checked` },
     { key: "filtered", count: summary.filtered_out, label: t`by the filters` },
+    ...(summary.zones_left_out
+      ? [
+          {
+            key: "zones",
+            count: summary.zones_left_out,
+            label: plural(summary.zones_left_out, {
+              one: "zone of the AI",
+              other: "zones of the AI",
+            }),
+          },
+        ]
+      : []),
   ];
   return (
     <div className="grid content-start" data-testid="dataset-preview">

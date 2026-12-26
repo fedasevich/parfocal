@@ -4,6 +4,7 @@ import io
 import json
 import uuid
 import zipfile
+from pathlib import Path
 from typing import Any, cast
 
 import httpx2
@@ -198,3 +199,31 @@ def test_a_frozen_version_puts_every_slide_on_one_side_of_the_split(
         assert [item["split"] for item in version["counts"]["slides"]] == sides
     assert manifest["split"] == first["counts"]["split"]
     assert second["counts"]["split"] == first["counts"]["split"]
+
+
+def test_zones_of_the_ai_are_counted_as_left_out(api: ApiAs, database: str) -> None:
+    o, task, _, _ = worked_slide(api, database)
+    person = o.people["owner"]
+    assert counts(api, person, task)["zones_left_out"] == 0
+    as_owner(
+        database,
+        "DO $$ BEGIN SET LOCAL session_replication_role = replica; "
+        "INSERT INTO result_objects (tenant_id, result_set_id, kind, number, geometry) "
+        "SELECT tenant_id, result_set_id, 'zone', number, "
+        "ST_GeomFromText('POLYGON((0 0,9 0,9 9,0 0))', 0) "
+        "FROM review_task_slides, generate_series(1, 2) number "
+        f"WHERE task_id = '{task}' AND slide_id = '{o.slides[1]}'; END $$",
+    )
+    found = counts(api, person, task)
+    assert (found["zones_left_out"], found["slides"][0]["zones_left_out"]) == (2, 2)
+    assert (found["unchecked_left_out"], sum(found["objects"].values())) == (1, 3)
+    manifest, _ = exported(api, o, task)
+    assert (manifest["zones_left_out"], manifest["slides"][0]["zones_left_out"]) == (2, 2)
+
+
+def test_a_manifest_frozen_before_zones_were_counted_still_reads() -> None:
+    path = Path(__file__).parent / "fixtures" / "export-bytes" / "loose-dataset-manifest.json.bin"
+    old = json.loads(path.read_bytes())
+    del old["zones_left_out"], old["slides"][0]["zones_left_out"]
+    read = Manifest.model_validate(old)
+    assert (read.zones_left_out, read.slides[0].zones_left_out) == (0, 0)

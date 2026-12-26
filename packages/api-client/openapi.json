@@ -68645,6 +68645,11 @@
             "type": "integer",
             "title": "Filtered Out"
           },
+          "zones_left_out": {
+            "type": "integer",
+            "title": "Zones Left Out",
+            "default": 0
+          },
           "slides": {
             "items": {
               "$ref": "#/components/schemas/SlideCounts"
@@ -88989,6 +88994,11 @@
           "filtered_out": {
             "type": "integer",
             "title": "Filtered Out"
+          },
+          "zones_left_out": {
+            "type": "integer",
+            "title": "Zones Left Out",
+            "default": 0
           },
           "split": {
             "anyOf": [

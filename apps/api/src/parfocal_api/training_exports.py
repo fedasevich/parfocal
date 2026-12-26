@@ -217,6 +217,7 @@ class ManifestSlide(Strict):
     open_left_out: int = 0
     filtered_out: int = 0
     marks_left_out: int
+    zones_left_out: int = 0
     split: SplitSide | None = None
 
 
@@ -241,6 +242,7 @@ class Manifest(Strict):
     unsure_left_out: int = 0
     open_left_out: int = 0
     filtered_out: int = 0
+    zones_left_out: int = 0
     filters: AppliedFilters
     dataset_version: int | None = None
     split: SplitCounts | None = None
@@ -419,6 +421,7 @@ class SlideObjects:
     marks: int
     undecided: Counter[str] = field(default_factory=Counter[str])
     skipped: list[AiShape] = field(default_factory=list[AiShape])
+    zones: int = 0
 
 
 async def annotate_rows(connection: AsyncConnection, slide: Any) -> list[LayerRow]:
@@ -458,6 +461,15 @@ async def annotate_rows(connection: AsyncConnection, slide: Any) -> list[LayerRo
         )
         for row in rows
     ]
+
+
+async def zone_count(connection: AsyncConnection, set_id: uuid.UUID | None) -> int:
+    found = await connection.scalar(
+        select(func.count())
+        .select_from(result_objects)
+        .where(result_objects.c.result_set_id == set_id, result_objects.c.kind == "zone")
+    )
+    return found or 0
 
 
 async def slide_objects(
@@ -547,7 +559,8 @@ async def slide_objects(
                 None,
             )
         )
-    return SlideObjects(shapes, left_out, marks, Counter(undecided.values()), skipped)
+    zones = await zone_count(connection, slide.result_set_id)
+    return SlideObjects(shapes, left_out, marks, Counter(undecided.values()), skipped, zones)
 
 
 async def last_changers(
@@ -623,6 +636,7 @@ class CutSlide:
     left_out: int
     filtered_out: int
     marks: int
+    zones: int
 
 
 def cut_slide(
@@ -648,6 +662,7 @@ def cut_slide(
         left_out=found.left_out,
         filtered_out=len(found.shapes) - len(shapes),
         marks=found.marks,
+        zones=found.zones,
     )
 
 
@@ -736,6 +751,7 @@ async def dataset(
                 open_left_out=facts.undecided[FinalState.OPEN],
                 filtered_out=facts.filtered_out,
                 marks_left_out=facts.marks,
+                zones_left_out=facts.zones,
                 split=side_of(task.tenant_id, groups[slide.slide_id]),
             )
         )
@@ -758,6 +774,7 @@ async def dataset(
         unsure_left_out=sum(entry.unsure_left_out for entry in entries),
         open_left_out=sum(entry.open_left_out for entry in entries),
         filtered_out=sum(entry.filtered_out for entry in entries),
+        zones_left_out=sum(entry.zones_left_out for entry in entries),
         filters=applied,
         split=counted(entry.split for entry in entries),
     )

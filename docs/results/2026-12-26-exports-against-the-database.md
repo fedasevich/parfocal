@@ -8,7 +8,7 @@ Does each exported file hold the values the database holds, in the units its for
 
 ## Method
 
-Every export module was read field by field against its tables. `apps/api/tests/test_export_round_trip.py` stores a run with a region with a hole, a region of two parts, a zone, an outlined cell, two more cells of which one is a point, scores, probabilities, two classes (one named `=2+3, žluč`), and a drawn region of interest, note and arrow. It exports the run, reads the file with the real ingest reader and compares geometry, class, kind, score and probabilities with what was stored, down to the stored byte. On the code before this task 13 tests of this task fail.
+Every export module was read field by field against its tables. `apps/api/tests/test_export_round_trip.py` stores a run with a region with a hole, a region of two parts, a zone, an outlined cell, two more cells of which one is a point, scores, probabilities, two classes (one named `=2+3, žluč`), and a drawn region of interest, note and arrow. It exports the run, reads the file with the real ingest reader and compares geometry, class, kind, score and probabilities with what was stored, down to the stored byte. On the code before this task 13 tests of its first part fail, and 13 of the second part (the import into an annotation task and the zones).
 
 ## Faults found, all fixed
 
@@ -28,6 +28,8 @@ Every export module was read field by field against its tables. `apps/api/tests/
 | Reviewed classes CSV | The parts of a split region had an empty model class |
 | Report PDF of an annotation task | The sign-off date was the day in UTC, not the reader's day |
 | My data | An invitation was missing when the profile email has capital letters |
+| Import into an annotation task | The level, scale and offset a Parfocal JSON states were ignored, so shapes landed in the wrong place without a word. They are now placed by the code the result import uses (`parfocal_common/placing.py`). A level without a scale, or a unit or value that cannot be followed, is refused with the reason. Shapes outside the slide are skipped and named |
+| Dataset version | Zones of the AI were left out and not counted. `zones_left_out` is now in the manifest and on the dataset page. Nobody decides on a zone in a review, so they stay out. Versions frozen before keep their bytes and read as 0 |
 
 ## Format against field
 
@@ -62,11 +64,13 @@ Dates carry a time zone everywhere. Text is UTF-8. GeoJSON asks for outer rings 
 | FlatGeobuf | Not read by the result import, only by the annotation import in the browser | No, it is made for GIS tools |
 | Evaluation JSON | Not read, it wraps several slides | No |
 
+## The result set GeoJSON against what QuPath reads
+
+QuPath's own reader (`QuPathTypeAdapters.java` on its main branch, read on 2026-12-26) takes `objectType`, `name`, `classification`, `measurements` as an object of numbers, and ignores keys it does not know. One exported file is checked feature by feature against these rules, and a real QuPath 0.7 export passes the same check. Ours has `annotation` for regions and zones, `detection` for cells, a class with `name` and three colour numbers, and the score as the measurement `Confidence`. QuPath does not read `probabilities` or our `kind`, so a file saved again by QuPath loses the probabilities and turns a zone into a region.
+
 ## Left open
 
 - A cell without a score is stored as 0, so files say 0 as the app does. Regions keep "no score".
 - A cell keeps only its outer outline and largest part. That happens at import, not at export.
-- Zones of an AI run are not in a dataset version and are not counted as left out.
-- The import into an annotation task ignores `coordinates` (level, scale and offset) of a Parfocal JSON made elsewhere. Our own files never state it.
-- Whether QuPath opens a point cell written as `cell` was not tried.
+- QuPath is not installed here, so no file was opened in it.
 - Row numbers in messages about our CSV count from the header row, not from the note above it.
