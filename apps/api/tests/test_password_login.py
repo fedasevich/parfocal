@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, urlencode, urlparse
 
 import httpx2
 import pytest
-from db_support import api_settings
+from db_support import OWNER_URL, api_settings, query, with_database
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from idp_support import (
@@ -253,6 +253,7 @@ def fake_identity(zitadel: FakeZitadel) -> OidcClient:
 def visiting(
     database: str, zitadel: FakeZitadel | None = None, **changes: object
 ) -> Iterator[Visitor]:
+    query(with_database(OWNER_URL, database), "DELETE FROM rate_counters")
     zitadel = zitadel or FakeZitadel()
     settings = api_settings(database).model_copy(update=changes)
     app = create_app(settings, identity=fake_identity(zitadel))
