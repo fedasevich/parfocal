@@ -5698,7 +5698,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Depends on PILOT-132. Size: L.
 - [ ] PILOT-134 · The path of an annotation from the first stroke to a frozen training dataset is reread line by line
   Lead 2026-12-26, under the owner's order to go on reading and improving when tasks run out. The results, the access code and the slide path are reread. The annotate path is not, and a silent fault there ends up in a trained model.
-  Read are `annotations.py`, `annotate_layer.py`, `reviewed_layer.py`, `disagreements.py`, `disagreement_queue.py`, `threads.py`, the training and patch exports, and the drawing, editing and dataset screens. An independent second reading compares a dataset with the saved shapes: place, area, holes, class, count, split and what a rejected or merged shape does.
+  Read are `annotations.py`, `annotate_layer.py`, `reviewed_layer.py`, `threads.py`, and the drawing, editing, saving, undo and dataset screens with their engine tools. PILOT-126 (the results reread) already checked the numbers of disagreements and datasets, so those are read only where a shape passes through. An independent second reading compares a dataset with the saved shapes: place, area, holes, class, count, split and what a rejected or merged shape does.
   Done when a result file lists what was read and found, and each serious or medium finding is fixed with a test that fails without the fix.
   Depends on PILOT-133. Size: L.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
