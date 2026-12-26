@@ -387,11 +387,6 @@ msgstr "{0, plural, one {# task} other {# tasks}}"
 msgid "{0, plural, one {An earlier upload stopped before # file finished. Choose it again to go on from where it stopped:} other {An earlier upload stopped before # files finished. Choose them again to go on from where they stopped:}}"
 msgstr "{0, plural, one {An earlier upload stopped before # file finished. Choose it again to go on from where it stopped:} other {An earlier upload stopped before # files finished. Choose them again to go on from where they stopped:}}"
 
-#. placeholder {0}: row.cells
-#: src/screens/measurements/region-table.tsx
-msgid "{0, plural, one {cell} other {cells}}"
-msgstr "{0, plural, one {cell} other {cells}}"
-
 #. placeholder {0}: row.reviewer_decisions
 #: src/screens/disagreements/adjudication-rows.tsx
 msgid "{0, plural, one {Kept beside # reviewer decision} other {Kept beside # reviewer decisions}}"
@@ -1974,10 +1969,6 @@ msgstr "{0}× at {1}, {2}"
 msgid "{added} added."
 msgstr "{added} added."
 
-#: src/screens/measurements/region-table.tsx
-msgid "{area} mm²"
-msgstr "{area} mm²"
-
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "{asker} asked you to decide"
 msgstr "{asker} asked you to decide"
@@ -2110,10 +2101,6 @@ msgstr "{decided} of {0}"
 #: ../../packages/ui/src/components/cells-panel.tsx
 msgid "{decided} of {total}"
 msgstr "{decided} of {total}"
-
-#: src/screens/measurements/region-table.tsx
-msgid "{density} per mm²"
-msgstr "{density} per mm²"
 
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "{distance} away"
@@ -5520,6 +5507,7 @@ msgstr "cells"
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/developer/developer-screen.tsx
+#: src/screens/measurements/region-table.tsx
 #: src/screens/project/settings-tab.tsx
 #: src/screens/review/object-card.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
@@ -14903,6 +14891,10 @@ msgstr "People, models, storage and templates. Adds no access to project data."
 #: src/screens/viewer/object-table.tsx
 msgid "Per class"
 msgstr "Per class"
+
+#: src/screens/measurements/region-table.tsx
+msgid "Per mm²"
+msgstr "Per mm²"
 
 #: src/study/study-results-panel.tsx
 msgid "Per participant"

@@ -1,4 +1,3 @@
-import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import type {
   CellClass,
@@ -50,7 +49,9 @@ function ClassMark({ name, colour }: { name: string; colour: string | null }) {
   return (
     <span className="flex min-w-0 items-center gap-1.5">
       <ClassSwatch color={colour ?? "var(--fg-faint)"} />
-      <span className="min-w-0 text-left break-words whitespace-normal">{name}</span>
+      <span className="line-clamp-2 min-w-0 text-left wrap-anywhere whitespace-normal" title={name}>
+        {name}
+      </span>
     </span>
   );
 }
@@ -117,28 +118,19 @@ function Numbers({ row, looks, bar }: { row: Measured; looks: Looks; bar: boolea
   );
 }
 
-function TwoLines({ first, row, looks }: { first: ReactNode; row: Measured; looks: Looks }) {
-  const { t } = useLingui();
-  const area = fixedText(row.area_mm2, looks.area);
-  const cells = row.cells === null ? "" : fixedText(row.cells, 0);
-  const density = fixedText(row.cells_per_mm2, looks.density);
+function PhoneCells({ first, row, looks }: { first: ReactNode; row: Measured; looks: Looks }) {
+  const number = "px-1.5 text-right text-fg tabular-nums last:pr-3.5";
   return (
-    <TableCell className="whitespace-normal">
-      <span className="grid gap-0.5">
-        <span className="flex min-w-0 items-center justify-between gap-3 text-fg">
-          <span className="flex min-w-0 items-center gap-2">{first}</span>
-          {density ? <span className="shrink-0 tabular-nums">{t`${density} per mm²`}</span> : null}
-        </span>
-        <span className="flex justify-between gap-3 tabular-nums">
-          <span>{area ? t`${area} mm²` : ""}</span>
-          <span>
-            {row.cells === null
-              ? ""
-              : `${cells} ${plural(row.cells, { one: "cell", other: "cells" })}`}
-          </span>
-        </span>
-      </span>
-    </TableCell>
+    <>
+      <TableCell className="w-full py-1 pl-3.5 wrap-anywhere whitespace-normal">{first}</TableCell>
+      {looks.mm2 ? (
+        <TableCell className={number}>{fixedText(row.area_mm2, looks.area)}</TableCell>
+      ) : null}
+      {looks.cells ? <TableCell className={number}>{fixedText(row.cells, 0)}</TableCell> : null}
+      {looks.cells && looks.mm2 ? (
+        <TableCell className={number}>{fixedText(row.cells_per_mm2, looks.density)}</TableCell>
+      ) : null}
+    </>
   );
 }
 
@@ -267,11 +259,13 @@ export function RegionTable({
   const spare = 1 + (has.named ? 1 : 0);
   const wide =
     spare + (has.mm2 ? 1 : 0) + (has.cells ? 1 + looks.classes.length + (has.mm2 ? 1 : 0) : 0);
+  const phone = 1 + (has.mm2 ? 1 : 0) + (has.cells ? 1 : 0) + (has.cells && has.mm2 ? 1 : 0);
+  const phoneHead = "px-1.5 text-right last:pr-3.5";
   return (
     <>
       <Reasons found={found} />
       {narrow ? (
-        <div className="px-3.5 pb-2">
+        <div className="px-3.5 py-2">
           <Select
             value={sort.key}
             onValueChange={(key) => {
@@ -312,7 +306,18 @@ export function RegionTable({
         scrollLabel={t`Measurements per region`}
         containerClassName={sticky ? "min-h-0 flex-1 overflow-auto" : undefined}
       >
-        {narrow ? null : (
+        {narrow ? (
+          <TableHeader>
+            <TableRow>
+              <TableHead className="pl-3.5">{t`Region`}</TableHead>
+              {has.mm2 ? <TableHead className={phoneHead}>{t`Area, mm²`}</TableHead> : null}
+              {has.cells ? <TableHead className={phoneHead}>{t`Cells`}</TableHead> : null}
+              {has.cells && has.mm2 ? (
+                <TableHead className={phoneHead}>{t`Per mm²`}</TableHead>
+              ) : null}
+            </TableRow>
+          </TableHeader>
+        ) : (
           <TableHeader>
             <TableRow>
               {head("region", t`Region`, false)}
@@ -339,7 +344,7 @@ export function RegionTable({
               <TableRow className="hover:bg-transparent">
                 <th
                   scope="rowgroup"
-                  colSpan={narrow ? 1 : wide}
+                  colSpan={narrow ? phone : wide}
                   className="px-3.5 pt-4 pb-1.5 text-left text-body-sm font-semibold text-fg"
                 >
                   {renderSlide(slide)}
@@ -354,16 +359,16 @@ export function RegionTable({
                 {...rowProps(row)}
               >
                 {narrow ? (
-                  <TwoLines
+                  <PhoneCells
                     row={row}
                     looks={looks}
                     first={
-                      <>
+                      <span className="flex items-center gap-1 max-[22rem]:flex-wrap">
                         {name(slide, row)}
                         {row.class_name ? (
                           <ClassMark name={row.class_name} colour={row.colour} />
                         ) : null}
-                      </>
+                      </span>
                     }
                   />
                 ) : (
@@ -386,13 +391,13 @@ export function RegionTable({
         <TableFooter
           className={
             sticky
-              ? "sticky bottom-0 bg-surf-panel [&_td]:shadow-[inset_0_1px_0_var(--line-strong)]"
+              ? "sticky bottom-0 border-t-0 bg-surf-panel [&_td]:shadow-[inset_0_1px_0_var(--line-strong)]"
               : undefined
           }
         >
           <TableRow>
             {narrow ? (
-              <TwoLines row={found.total} looks={looks} first={<b>{t`Total`}</b>} />
+              <PhoneCells row={found.total} looks={looks} first={<b>{t`Total`}</b>} />
             ) : (
               <>
                 <TableCell colSpan={spare}>

@@ -65,14 +65,25 @@ test("without a pixel size the mm² columns go and one sentence says why", async
   await expect(page.getByRole("columnheader", { name: /mm²/ })).toHaveCount(0);
 });
 
-test("on a phone every region is two lines and nothing scrolls sideways", async ({ page }) => {
+test("on a phone the numbers stand in named columns and nothing scrolls sideways", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await answer(page, { regions: 200, classes: 6 });
   await page.goto(taskPage);
   const row = page.locator('tr[data-region="1"]');
-  await expect(row).toContainText("per mm²");
-  await expect(row).toContainText("75 cells");
-  expect(await noSidewaysScroll(page)).toBe(true);
+  await expect(page.getByRole("columnheader")).toHaveText([
+    "Region",
+    "Area, mm²",
+    "Cells",
+    "Per mm²",
+  ]);
+  await expect(row.getByRole("cell")).toHaveCount(4);
+  await expect(row.getByRole("cell").nth(2)).toHaveText("75");
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect.poll(() => noSidewaysScroll(page)).toBe(true);
+  }
   await page.getByRole("combobox", { name: "Order of the regions" }).click();
   await page.getByRole("option", { name: "Most cells", exact: true }).click();
   await expect.poll(async () => (await regionsShown(page))[0]).toBe("200");

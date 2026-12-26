@@ -50,7 +50,10 @@ function Brand({
     </>
   );
   return (
-    <span data-slot="brand" className={cn("flex min-w-0 items-center gap-2.5", className)}>
+    <span
+      data-slot="brand"
+      className={cn("flex min-w-0 items-center gap-2.5 max-md:shrink-0 max-md:gap-0", className)}
+    >
       {homeHref
         ? renderLink({
             href: homeHref,
@@ -61,7 +64,7 @@ function Brand({
         : mark}
       {workspace ? (
         <>
-          <i aria-hidden="true" className="mx-1 h-5.5 w-px bg-line-strong" />
+          <i aria-hidden="true" className="mx-1 h-5.5 w-px bg-line-strong max-md:hidden" />
           {workspaceSlot !== undefined ? (
             workspaceSlot
           ) : (
@@ -122,7 +125,7 @@ function TopBar({
     <header
       data-slot="top-bar"
       className={cn(
-        "flex h-11 items-center gap-2.5 border-b border-line bg-chrome px-2.5 text-body-sm",
+        "flex h-11 items-center gap-2.5 border-b border-line bg-chrome px-2.5 text-body-sm max-md:gap-0 max-md:px-1",
         className,
       )}
       {...props}
@@ -140,7 +143,7 @@ function TopBar({
         type="button"
         data-tour="top-search"
         onClick={onSearch}
-        className="flex w-105 min-w-40 max-md:w-auto max-md:min-w-0 cursor-pointer items-center gap-2 rounded-ctl border border-line-strong bg-transparent px-2.5 py-1.5 text-left text-body-sm text-fg-faint"
+        className="flex w-105 min-w-40 max-md:w-auto max-md:min-w-0 max-md:justify-center max-md:border-transparent cursor-pointer items-center gap-2 rounded-ctl border border-line-strong bg-transparent px-2.5 py-1.5 text-left text-body-sm text-fg-faint"
       >
         <Icon name="search" />
         <span className="flex-1 truncate max-md:sr-only">

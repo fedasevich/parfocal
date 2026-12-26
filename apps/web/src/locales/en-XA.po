@@ -385,11 +385,6 @@ msgstr ""
 msgid "{0, plural, one {An earlier upload stopped before # file finished. Choose it again to go on from where it stopped:} other {An earlier upload stopped before # files finished. Choose them again to go on from where they stopped:}}"
 msgstr ""
 
-#. placeholder {0}: row.cells
-#: src/screens/measurements/region-table.tsx
-msgid "{0, plural, one {cell} other {cells}}"
-msgstr ""
-
 #. placeholder {0}: row.reviewer_decisions
 #: src/screens/disagreements/adjudication-rows.tsx
 msgid "{0, plural, one {Kept beside # reviewer decision} other {Kept beside # reviewer decisions}}"
@@ -1972,10 +1967,6 @@ msgstr ""
 msgid "{added} added."
 msgstr ""
 
-#: src/screens/measurements/region-table.tsx
-msgid "{area} mm²"
-msgstr ""
-
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "{asker} asked you to decide"
 msgstr ""
@@ -2107,10 +2098,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/cells-panel.tsx
 msgid "{decided} of {total}"
-msgstr ""
-
-#: src/screens/measurements/region-table.tsx
-msgid "{density} per mm²"
 msgstr ""
 
 #: ../../packages/ui/src/components/viewer-tools.tsx
@@ -5518,6 +5505,7 @@ msgstr ""
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/developer/developer-screen.tsx
+#: src/screens/measurements/region-table.tsx
 #: src/screens/project/settings-tab.tsx
 #: src/screens/review/object-card.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
@@ -14897,6 +14885,10 @@ msgstr ""
 
 #: src/screens/viewer/object-table.tsx
 msgid "Per class"
+msgstr ""
+
+#: src/screens/measurements/region-table.tsx
+msgid "Per mm²"
 msgstr ""
 
 #: src/study/study-results-panel.tsx
