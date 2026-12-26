@@ -54,5 +54,21 @@ The API still sends the class to the browser in such a task, so a reader who ope
 - An adjudicator has no Undo message. Previous opens the object again and the decision can be changed.
 - Saving a note leaves the Comments tab open. The note lives there, and the answer keys go on working.
 - The full comments page and the first read keep their own older top bar. Moving them is a redesign.
-- "Reopen my review" after a submit, a study task to its last goal, Annotate mode in a blind task and an empty My work were not walked.
 - The deployed app and real screen readers were not part of this walk.
+
+## The parts left out at first (PILOT-142, the parts the two walks left)
+
+Walked later the same day on 5a4883bd. The tests are in `apps/web/e2e/rest-of-the-walks.spec.ts`.
+
+| Step | What was unclear | Now |
+|---|---|---|
+| Reopen my review | Nothing said that a reopened slide has to be submitted again | Fixed, the banner says it |
+| Reopen fails | The error message stays for up to ten seconds, also after a second press worked | Stays, every error message in the app does this |
+| Study task, last goal to the end | "Start the next participant" was offered to a person who came by a link. It starts a run under a new code that nobody prepared | Fixed, only the moderator's browser shows it |
+| Annotate mode in a blind task | Nothing in the object list and card, which hide the class as Review does | Stays, see below |
+| Empty My work | Nothing | |
+| My work while loading or after a failed load | "0 tasks to review" and two zeros on the tabs | Fixed, no counts until they are known |
+
+In a blind class task the Display tab still offers other AI result sets of the slide, such as the cells of PathoSAM + HoVer-NeXt, and the set under review is not among them. Whether switching one on shows its classes was not checked. This is a finding for the task that hides the AI's class on the server.
+
+The study walk started at the first goal and then jumped to the tenth, so the goals between were not walked here.

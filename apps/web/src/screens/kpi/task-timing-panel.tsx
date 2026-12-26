@@ -125,10 +125,12 @@ export function TaskTimingPanel() {
           <TimingPanel
             title={<Trans>How long the work takes</Trans>}
             lead={
-              <Trans>
-                The dot is the typical time, the band runs to the slowest tenth and the tick is the
-                target.
-              </Trans>
+              measured.length === 0 ? undefined : (
+                <Trans>
+                  The dot is the typical time, the band runs to the slowest tenth and the tick is
+                  the target.
+                </Trans>
+              )
             }
           >
             <div data-testid="kpi-table" className="grid gap-3">

@@ -50,13 +50,38 @@ A script opened each screen as the researcher Daniel Hruška, or as the reviewer
 - Score against final layer is disabled with no reason on the button. The empty "Choose a result set" field stands right above it.
 - Missing slide labels in reports signed earlier are not filled in, because a signed version is not rewritten.
 
+## The parts left out at first (PILOT-142, the parts the two walks left)
+
+Walked later the same day on 5a4883bd with the same method. Loading and failed states were forced by holding or failing the fake API's answers on 24 pages.
+
+| Step | What was unclear | Outcome |
+|---|---|---|
+| A page of a missing project or task | Upload, the new task forms, evaluation, disagreements, adjudication, sign-off, dataset, comments and task edit said "Nothing is lost. Try again", which never helps | Fixed, they say it was not found or is not open to you, and lead home |
+| A slide opened with a missing task | It said "You can open the task" with no such button | Fixed |
+| A task that fails to load over its slide | "Opening the slide" stayed for ever while the page asked the server again and again | Fixed, it says so and Try again works |
+| Loading, adjudication | "Nothing is queued for you on this task" while the queue was still on its way | Fixed, a loader |
+| Loading, sign-off | An empty page | Fixed, a loader |
+| Loading, dataset | "Dataset of" with no name | Fixed, a loader |
+| Loading, all other pages | Nothing | None |
+| Failed, all other pages | Nothing | None |
+| Adding a result set in the viewer | The focus was lost on open, Change and Cancel, "1 objects", a cut file name with no title, and shifts with no unit | Fixed |
+| Classes and scores that need an answer, in the viewer and on the upload page | See below | Left to the import check task |
+| Task timing, the old KPI page | "Chrome coverage of the viewer" and "Reading time estimate error" are words of the builders, and a legend explained a chart that was not there yet | Fixed |
+| Run a model, closed | The focus goes to the top of the page | Stays, for the reason above |
+
+Findings on the import check screens, which another task changes:
+
+1. After "Use this choice" the folded row shows the file and "Kept with no score", but no longer the question it answers.
+2. While a result file waits for an answer, its row under "Each file" says only "Uploaded" and the footer says "Every file is stored" beside Done. Leaving is offered as if all were finished.
+3. After Import the page says "Nothing needs you". It never says that the results were added.
+4. With one file, "A file with a problem waits, the rest import" speaks of other files that do not exist.
+
 ## Not walked
 
-- Adding a result set to one slide in the viewer, with its class choices, because the viewer belongs to PILOT-139 (the reviewer's walk).
-- The class and score questions that the server asks after an upload. The fake upload did not finish in the walk, so only their texts were read in the code.
-- Loading and failed states were not walked by hand. `failed-loads.spec.ts` covers failed loads.
 - The real API in a browser, and the deployed app.
 
 ## Tests
 
 `apps/web/e2e/researcher-first-look.spec.ts` holds eight tests, and each failed on the code of ff1e59a1. The report also has three new tests in `test_results_reread.py`, and `test_report_documents_recount.py` checks the slide of each row against the database. Pure wording, titles on cut names and the 1024 px column have no test of their own.
+
+`apps/web/e2e/rest-of-the-walks.spec.ts` holds fifteen tests for the later part, for both walks, and each failed on the code of 5a4883bd.

@@ -1,3 +1,4 @@
+import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   getGetUploadStatusQueryOptions,
@@ -132,7 +133,10 @@ function PreviewNote({ preview }: { preview: FilePreview }) {
       Showing {cap} of {total.toLocaleString("en")} shapes in cyan, not saved yet.
     </Trans>
   ) : (
-    <Trans>{preview.results.objects} objects, shown in cyan and not saved yet.</Trans>
+    <Trans>
+      {plural(preview.results.objects, { one: "# object", other: "# objects" })}, shown in cyan and
+      not saved yet.
+    </Trans>
   );
 }
 
@@ -145,6 +149,8 @@ export function AddResultSet({
   onPreview,
 }: AddResultSetProps) {
   const { t } = useLingui();
+  const panel = useRef<HTMLElement | null>(null);
+  useEffect(() => panel.current?.focus({ preventScroll: true }), []);
   const docked = useDocked();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -250,6 +256,7 @@ export function AddResultSet({
     setSent(null);
     setPicked(null);
     setRefusal(null);
+    panel.current?.focus({ preventScroll: true });
   };
 
   const field = (label: string, value: number, step: number, change: (next: number) => void) => (
@@ -287,13 +294,15 @@ export function AddResultSet({
 
   return (
     <section
+      ref={panel}
+      tabIndex={-1}
       aria-label={t`Add a result set`}
       data-testid="add-result-set-panel"
       data-phase={sent === null ? (picked === null ? "choose" : "preview") : "saving"}
       className={
         docked
-          ? "grid gap-3 rounded-zone border border-surf-edge bg-surf-section p-3"
-          : "absolute top-4 left-20 z-10 grid max-h-[calc(100%-2rem)] w-96 gap-3 overflow-auto rounded-ctl border border-line bg-chrome p-3 shadow-pop"
+          ? "grid gap-3 rounded-zone border outline-none border-surf-edge bg-surf-section p-3"
+          : "absolute top-4 left-20 z-10 grid max-h-[calc(100%-2rem)] w-96 gap-3 overflow-auto rounded-ctl border outline-none border-line bg-chrome p-3 shadow-pop"
       }
     >
       <div className="flex items-start justify-between gap-2">
@@ -320,7 +329,7 @@ export function AddResultSet({
                   <Icon name="file" />
                 </span>
               }
-              name={sent.file.name}
+              name={<span title={sent.file.name}>{sent.file.name}</span>}
               detail={formatBytes(sent.file.size)}
             />
           </FileList>
@@ -393,7 +402,7 @@ export function AddResultSet({
                   <Icon name="file" />
                 </span>
               }
-              name={picked.file.name}
+              name={<span title={picked.file.name}>{picked.file.name}</span>}
               detail={formatBytes(picked.file.size)}
               end={
                 <TextLink onClick={again} className="px-2">
@@ -411,8 +420,12 @@ export function AddResultSet({
                 <Trans>Alignment</Trans>
               </span>
               <div className="grid grid-cols-3 gap-2">
-                {field(t`Shift x`, placement.dx, 10, (dx) => setPlacement({ ...placement, dx }))}
-                {field(t`Shift y`, placement.dy, 10, (dy) => setPlacement({ ...placement, dy }))}
+                {field(t`Shift x, pixels`, placement.dx, 10, (dx) =>
+                  setPlacement({ ...placement, dx }),
+                )}
+                {field(t`Shift y, pixels`, placement.dy, 10, (dy) =>
+                  setPlacement({ ...placement, dy }),
+                )}
                 {field(t`Scale`, placement.scale, 0.05, (scale) =>
                   setPlacement({ ...placement, scale: scale > 0 ? scale : placement.scale }),
                 )}

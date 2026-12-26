@@ -123,7 +123,7 @@ export function ParticipantScreen() {
   if (run.phase === "final") {
     return <FinalBlock key={run.finalStep} run={run} session={session} />;
   }
-  return <Thanks />;
+  return <Thanks byLink={run.byLink === true} />;
 }
 
 function Point({ title, children }: { title: ReactNode; children: ReactNode }) {
@@ -504,7 +504,7 @@ function FinalBlock({ run, session }: { run: ParticipantRun; session: StudySessi
   );
 }
 
-function Thanks() {
+function Thanks({ byLink }: { byLink: boolean }) {
   return (
     <Page>
       <h1 className="text-page-title font-semibold">
@@ -513,11 +513,13 @@ function Thanks() {
       <p className="text-body text-fg">
         <Trans>Your answers are saved. You can close this tab now.</Trans>
       </p>
-      <Actions>
-        <Button variant="ghost" onClick={() => writeRun(freshRun())}>
-          <Trans>Start the next participant</Trans>
-        </Button>
-      </Actions>
+      {byLink ? null : (
+        <Actions>
+          <Button variant="ghost" onClick={() => writeRun(freshRun())}>
+            <Trans>Start the next participant</Trans>
+          </Button>
+        </Actions>
+      )}
     </Page>
   );
 }

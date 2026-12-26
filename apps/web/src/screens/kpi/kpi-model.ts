@@ -91,8 +91,8 @@ export function computeKpis(events: readonly KpiEvent[]): Kpi[] {
     summarize("review", "Time per slide reviewed", "minutes", finished("review")),
     summarize("area", "Time per area visit", "minutes", areaTimes),
     summarize("cell", "Time per cell reviewed", "seconds", cells),
-    summarize("chrome", "Chrome coverage of the viewer", "percent", chrome),
-    summarize("estimate", "Reading time estimate error", "percent", estimateErrors(events)),
+    summarize("chrome", "Slide area covered by toolbars and panels", "percent", chrome),
+    summarize("estimate", "How far the time estimate was off", "percent", estimateErrors(events)),
   ];
 }
 

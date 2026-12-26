@@ -15,6 +15,7 @@ const runSchema = z.object({
   index: z.number().int().nonnegative(),
   taskStartedAt: z.number().optional(),
   finalStep: z.number().int().nonnegative(),
+  byLink: z.boolean().optional(),
 });
 
 export type ParticipantRun = z.infer<typeof runSchema>;

@@ -4,6 +4,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { Switch } from "@parfocal/ui/components/switch";
+import { useEffect, useRef } from "react";
 import { okData } from "../screens/placeholder.tsx";
 import { resultSetNote } from "../screens/viewer/result-set-name.ts";
 import { heatmapColormaps, isHeatmapColormap } from "../viewer/viewer-engine.ts";
@@ -44,13 +45,26 @@ function HeatmapControls({ set, heatmaps }: { set: ResultSet; heatmaps: HeatmapC
 
 export function ResultSetLayers({ slideId, adding, onAdd, heatmaps }: ResultSetLayersProps) {
   const sets = okData(useListSlideResultSets(slideId).data) ?? [];
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const wasAdding = useRef(adding);
+  useEffect(() => {
+    if (wasAdding.current && !adding && document.activeElement === document.body)
+      opener.current?.focus({ preventScroll: true });
+    wasAdding.current = adding;
+  }, [adding]);
   return (
     <div className="grid gap-1" data-testid="result-set-layers" data-sets={sets.length}>
       <div className="flex items-center justify-between gap-2">
         <span className="text-caption font-semibold text-fg-dim uppercase">
           <Trans>Result sets</Trans>
         </span>
-        <Button size="sm" disabled={adding} data-testid="add-result-set" onClick={onAdd}>
+        <Button
+          ref={opener}
+          size="sm"
+          disabled={adding}
+          data-testid="add-result-set"
+          onClick={onAdd}
+        >
           <Icon name="plus" />
           <Trans>Add a result set</Trans>
         </Button>

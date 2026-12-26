@@ -4,6 +4,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { Loader } from "@parfocal/ui/components/loader";
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { failedToLoad, LoadFailed } from "../screens/load-failed.tsx";
 import { okData } from "../screens/placeholder.tsx";
 import { IssuePage } from "../shell/issue-pages.tsx";
 import { slidePath } from "../shell/slide-link.ts";
@@ -33,6 +34,12 @@ export function TaskSlideCheck({
     taskId !== undefined &&
     slideOutsideTask(task, slideId) &&
     (comparedSlideId === undefined || slideOutsideTask(task, comparedSlideId));
+  if (taskId !== undefined && !taskGone && failedToLoad(taskQuery))
+    return (
+      <main className="grid h-dvh place-items-center bg-page p-6 text-fg">
+        <LoadFailed title={<Trans>The task could not load</Trans>} queries={[taskQuery]} />
+      </main>
+    );
   if (taskId !== undefined && taskQuery.isPending)
     return <Loader label={t`Opening the slide`} size="page" />;
   if (!taskGone && !outside) return children;
@@ -63,7 +70,11 @@ export function TaskSlideCheck({
           ? t`The task in this address does not exist, or it was deleted.`
           : t`${taskName} does not include this slide, so there is nothing to review on it here.`
       }
-      stillWorks={t`You can open the task, or look at the slide on its own. Nothing was changed.`}
+      stillWorks={
+        taskGone
+          ? t`You can still look at the slide on its own. Nothing was changed.`
+          : t`You can open the task, or look at the slide on its own. Nothing was changed.`
+      }
       actions={
         <>
           {openTask}

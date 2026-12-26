@@ -113,15 +113,17 @@ export function MyWorkScreen({
   const today = formatLongDay(now());
   const toDecide = adjudications.reduce((sum, item) => sum + item.objects.length - item.decided, 0);
   const subtitle = t`${today} · ${plural(active.length, "task")} to review${toDecide ? t` · ${plural(toDecide, "object")} to decide` : ""}`;
-  const tabLabel = (label: string, count: number) => (
+  const known = (query: { data: { status: number } | undefined }) => query.data?.status === 200;
+  const reviewKnown = known(tasksQuery) && known(adjudicationsQuery);
+  const tabLabel = (label: string, count: number | undefined) => (
     <>
       {label}
-      <TabCount>{count}</TabCount>
+      {count === undefined ? null : <TabCount>{count}</TabCount>}
     </>
   );
   return (
     <main className="flex min-h-0 flex-col gap-(--density-flow-gap) px-8 pt-5.5 pb-4.5 pl-7">
-      <PageHeader title={<Trans>My work</Trans>} lead={subtitle} />
+      <PageHeader title={<Trans>My work</Trans>} lead={reviewKnown ? subtitle : today} />
       <Tabs
         value={state.tab}
         onValueChange={(value) =>
@@ -133,8 +135,12 @@ export function MyWorkScreen({
         }
       >
         <TabsList variant="page" data-tour="my-work-tabs">
-          <TabsTrigger value="review">{tabLabel(t`To review`, toReview)}</TabsTrigger>
-          <TabsTrigger value="all">{tabLabel(t`All slides`, slides.length)}</TabsTrigger>
+          <TabsTrigger value="review">
+            {tabLabel(t`To review`, reviewKnown ? toReview : undefined)}
+          </TabsTrigger>
+          <TabsTrigger value="all">
+            {tabLabel(t`All slides`, known(everySlideQuery) ? slides.length : undefined)}
+          </TabsTrigger>
         </TabsList>
       </Tabs>
       <div className="flex min-h-0 flex-col gap-3">

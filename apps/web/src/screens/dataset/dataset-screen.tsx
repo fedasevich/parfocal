@@ -829,6 +829,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
       </main>
     );
   }
+  if (task === undefined) return <Loader label={t`Opening the task`} size="page" />;
   return (
     <main
       className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col gap-8 overflow-auto px-7 pt-5 pb-10"

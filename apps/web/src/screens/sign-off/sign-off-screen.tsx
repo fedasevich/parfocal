@@ -20,6 +20,7 @@ import { KeyValueList } from "@parfocal/ui/components/connect-model";
 import { ReadinessList, ReadinessRow } from "@parfocal/ui/components/disagreements";
 import { MetricTiles } from "@parfocal/ui/components/evaluation-report";
 import { Icon } from "@parfocal/ui/components/icon";
+import { Loader } from "@parfocal/ui/components/loader";
 import { Person } from "@parfocal/ui/components/person";
 import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal";
 import { StatusTag } from "@parfocal/ui/components/tag";
@@ -64,6 +65,7 @@ const shortDate = (iso: string) => {
 const plural = (count: number, one: string) => `${count} ${one}${count === 1 ? "" : "s"}`;
 
 export function SignOffScreen({ taskId, scene }: { taskId: string; scene: SignOffScene }) {
+  const { t } = useLingui();
   const taskQuery = useGetReviewTask(taskId);
   const task = okData(taskQuery.data);
   if (failedToLoad(taskQuery)) {
@@ -73,7 +75,7 @@ export function SignOffScreen({ taskId, scene }: { taskId: string; scene: SignOf
       </main>
     );
   }
-  if (!task) return null;
+  if (!task) return <Loader label={t`Opening the task`} size="page" />;
   if (task.kind === "annotate") {
     return (
       <ProjectBackground projectId={task.project_id} tab="tasks">
