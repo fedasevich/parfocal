@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- PILOT-152 Owner: "do both autmation fix and walking app why not?". The automation fix is done (five workflows disabled, one ci run per release), and PILOT-152 (the whole live app is walked again as each role) starts.
 - TEST-065 To save compute on the owner's order, the GitHub workflows browsers, memory, instanseg, sam-parity and flaky-report are disabled, which also stops the pushes that start instanseg and sam-parity. Turn one on again with gh workflow enable NAME.yml. security, preview teardown and the monthly restore check stay, and so does the 6 hourly run at Modal, which does the study backup and the clean up. ship.sh now cancels the ci run of the commit when the release commit has its own, since both test the same code. The doubled run 51966056734 was cancelled.
 - PILOT-151 Owner: "keep perf agent running we need it i mean". PILOT-151 (the deployed app answers fast where people wait) goes on.
 - PILOT-151 Owner: "let's limit for now useless wasting compiute automations pls, just have them turned off or postponed pls". PILOT-151 (the deployed app answers fast where people wait) is postponed and its agent stopped.
