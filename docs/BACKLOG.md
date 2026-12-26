@@ -5773,6 +5773,11 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner 2026-12-26, passed on from a side chat: delete the Zitadel account too, so one action erases everything.
   Done when erasing a person also deletes the account at Zitadel, a failure there is retried and shown instead of lost, an account still used in another workspace is kept until it is erased there too, the confirmation says it cannot be undone, and a test on the local Zitadel covers it.
   Depends on PILOT-133. Size: M.
+- [ ] PILOT-150 · A dataset version is split into training and validation only when asked
+  Owner 2026-12-26, passed on from a side chat: each dataset version offers "No split" and "Suggested split by folder", and "No split" is preselected, because researchers can split themselves.
+  With no split the manifest and the Dataset page name no side for any slide. The suggested split works as today, about 20 percent validation with slides of one folder or with the same file on one side (ADR 0459, dataset sides go by folder), which gets a superseding note. Whatever needs a side, such as the patch export and the recalibration on held out slides (ADR 0315, a round is recalibrated on held-out slides before promotion), keeps working without one.
+  Done when both choices are frozen, shown and downloaded in tests, a version frozen before stays byte for byte as it is, and the patch export and the recalibration are tested on a version without a split.
+  Depends on PILOT-126. Size: S.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.

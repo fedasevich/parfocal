@@ -10,7 +10,7 @@ The owner picked these in a question dialog of a side chat, which passed them on
 - PILOT-132 (the path of a slide is reread): the files of slides deleted more than 30 days ago are erased for good, in the run every 6 hours. PILOT-148 (files of long deleted slides are erased) builds it.
 - PILOT-133 (the unread files of the two rereads): erasing a person also deletes their sign-in account at Zitadel. PILOT-149 (erasing a person deletes the sign-in account) builds it.
 - PILOT-137 (the report reread): feedback is kept until its sender is erased. This is not the recommended 12 months. It is what the app does today, so nothing is built.
-- PILOT-126 (the code behind the results is reread): slides of one folder stay on one side of the split between training and validation, as built.
+- PILOT-126 (the code behind the results is reread): each dataset version offers "No split" or "Suggested split by folder", and "No split" is preselected, because researchers can split themselves. This replaces the first answer of the same day, that slides of one folder always stay on one side. PILOT-150 (a dataset version is split only when asked) builds it.
 - TEST-065 (the tests fail only when the app is wrong): an answer given before a region was merged away still counts, so no number changes.
 
 ### Scores given in percent in an imported file (2026-12-26)
