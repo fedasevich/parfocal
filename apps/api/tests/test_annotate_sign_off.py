@@ -225,3 +225,27 @@ def test_a_shared_object_waits_for_a_sign_off_in_progress(api: ApiAs, database: 
     assert problem(held(database, signing, draw)) == (409, "slide-signed-off")
     drawn = owner(database, f"SELECT count(*) FROM annotations WHERE task_id = '{task}'")
     assert drawn[0][0] == 0
+
+
+@pytest.mark.parametrize("step", ["check", "uncheck"])
+def test_checking_and_unchecking_wait_for_a_sign_off_in_progress(
+    api: ApiAs, database: str, step: str
+) -> None:
+    o = ordered(database, api)
+    task = two_slides(api, o)
+    slide = on_slide(o, task, 1)
+    if step == "uncheck":
+        assert post(api, o, "first", f"{slide}/check").status_code == 200
+    signing = (
+        "UPDATE review_task_slides s SET signed_off_at = now() "
+        f"FROM (SELECT id FROM review_tasks WHERE id = '{task}' FOR NO KEY UPDATE) held "
+        f"WHERE s.task_id = held.id AND s.slide_id = '{slide.rsplit('/', 1)[-1]}'"
+    )
+    late = held(database, signing, lambda: post(api, o, "first", f"{slide}/{step}"))
+    assert problem(late) == (409, "slide-signed-off")
+    checked = owner(
+        database,
+        f"SELECT count(*) FROM review_assignments WHERE task_id = '{task}' "
+        "AND submitted_at IS NOT NULL",
+    )
+    assert checked[0][0] == (1 if step == "uncheck" else 0)

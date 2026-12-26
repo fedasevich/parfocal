@@ -1,6 +1,7 @@
 import type { ReviewObject } from "@parfocal/api-client";
 import type { HoverCall, HoverCell } from "@parfocal/ui/components/cell-hover-card";
 import type { ProjectClass } from "@parfocal/ui/lib/decision-answers";
+import { isPlaced } from "../annotations/shape-parts.ts";
 import { confidenceChip, type ReviewConfidence } from "../screens/review/ai-wording.ts";
 import { currentType, type Retype, typeColour } from "../screens/review/current-type.ts";
 import type { ClassPalette } from "../shell/display-defaults.ts";
@@ -67,7 +68,7 @@ export function placedCells(
     const fix = fixed.get(object.object);
     if (object.kind !== "cell" || fix?.deleted || fates.has(object.object)) return [];
     const ring = ringOfFix(fix) ?? object.outline ?? [];
-    if (ring.length < 6) return [];
+    if (!isPlaced("cell", ring)) return [];
     const xs = ring.filter((_, index) => index % 2 === 0);
     const ys = ring.filter((_, index) => index % 2 === 1);
     return [

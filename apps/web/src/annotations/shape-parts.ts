@@ -44,6 +44,9 @@ export function withParts(whole: unknown): { readonly parts?: readonly ShapePart
   return parts === undefined ? {} : { parts };
 }
 
+export const isPlaced = (kind: string | undefined, ring: FlatRing | null | undefined): boolean =>
+  (ring?.length ?? 0) >= (kind === "cell" ? 2 : 6);
+
 export const shapedOf = ({ outline, whole }: Outlined): Shaped => ({
   ring: outline ?? [],
   ...withParts(whole),

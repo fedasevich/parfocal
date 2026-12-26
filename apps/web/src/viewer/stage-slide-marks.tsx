@@ -1,6 +1,7 @@
 import type { ReviewObject } from "@parfocal/api-client";
 import { CellCluster } from "@parfocal/ui/components/cells-panel";
 import { memo, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { isPlaced } from "../annotations/shape-parts.ts";
 import { reviewedSetKey, shownSetsOf } from "../screens/review/display-model.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { smallestJudgedPx } from "./calm-camera.ts";
@@ -15,6 +16,8 @@ const chipHeightPx = 50;
 const nothingKept = { top: 0, bottom: 0 };
 const guidedKept = { top: 56, bottom: 64 };
 const wholeSlideMarginZoom = 0.5;
+
+const pointCellSize = 32;
 
 type Box = { left: number; top: number; right: number; bottom: number };
 
@@ -38,13 +41,13 @@ export type SampleCells = { box: Box; cellSize: number; ids: readonly string[] }
 
 export function sampleOf(objects: readonly ReviewObject[]): SampleCells | null {
   const boxes = objects.flatMap((item) =>
-    item.kind === "cell" && item.outline && item.outline.length >= 6
+    item.kind === "cell" && item.outline && isPlaced("cell", item.outline)
       ? [{ id: item.object, box: boxOf(item.outline) }]
       : [],
   );
   if (boxes.length === 0) return null;
   const sizes = boxes
-    .map(({ box }) => Math.max(box.right - box.left, box.bottom - box.top))
+    .map(({ box }) => Math.max(box.right - box.left, box.bottom - box.top) || pointCellSize)
     .sort((a, b) => a - b);
   return {
     ids: boxes.map((item) => item.id),

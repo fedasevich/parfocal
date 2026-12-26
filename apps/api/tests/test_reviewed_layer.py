@@ -5,6 +5,7 @@ from typing import Any
 import pytest
 from chunk_support import CellRow, chunk_bytes, put_chunk
 from db_support import ApiAs
+from edit_support import Latest
 from storage_support import ensure_bucket
 from test_annotations import make_class, make_slide
 from test_review_order import add_chunk
@@ -121,7 +122,7 @@ def ai_snapshot(database: str, r: Review) -> list[tuple[object, ...]]:
 
 
 def edit(api: ApiAs, r: Review, who: str, object_id: str, body: dict[str, Any]) -> Any:
-    return api(r.people[who]).put(f"{r.base}/edits/{object_id}", json=body)
+    return Latest(api(r.people[who])).put(f"{r.base}/edits/{object_id}", json=body)
 
 
 def test_each_edit_lands_in_the_layer_and_the_ai_set_never_changes(
@@ -168,8 +169,8 @@ def test_each_edit_lands_in_the_layer_and_the_ai_set_never_changes(
 def test_undo_clears_an_edit_and_both_are_audited(api: ApiAs, database: str) -> None:
     r = review(api, database)
     edit(api, r, "first", "T1", {"deleted": True})
-    assert api(r.people["first"]).delete(f"{r.base}/edits/T1").status_code == 204
-    assert api(r.people["first"]).delete(f"{r.base}/edits/T1").status_code == 204
+    assert Latest(api(r.people["first"])).delete(f"{r.base}/edits/T1").status_code == 200
+    assert Latest(api(r.people["first"])).delete(f"{r.base}/edits/T1").status_code == 200
     assert api(r.people["first"]).get(f"{r.base}/layer").json()["edits"] == []
     actions = owner(
         database,
@@ -257,12 +258,14 @@ BOTH = {"type": "Polygon", "coordinates": [[[0, 0], [200, 0], [200, 50], [0, 50]
 
 def split(api: ApiAs, r: Review, object_id: str, *shapes: dict[str, Any]) -> Any:
     parts = [{"geometry": shape} for shape in shapes]
-    return api(r.people["first"]).post(f"{r.base}/edits/{object_id}/split", json={"parts": parts})
+    return Latest(api(r.people["first"])).post(
+        f"{r.base}/edits/{object_id}/split", json={"parts": parts}
+    )
 
 
 def merge(api: ApiAs, r: Review, *objects: str) -> Any:
     body = {"objects": list(objects), "geometry": BOTH}
-    return api(r.people["first"]).post(f"{r.base}/merges", json=body)
+    return Latest(api(r.people["first"])).post(f"{r.base}/merges", json=body)
 
 
 def current(api: ApiAs, r: Review, object_id: str) -> Any:
@@ -337,11 +340,11 @@ def test_undoing_a_split_or_a_merge_brings_the_ai_objects_back(api: ApiAs, datab
     merge(api, r, "T1", "T2")
     split(api, r, "T1", LEFT, RIGHT)
     split(api, r, "T1a", LEFT, RIGHT)
-    part = api(r.people["first"]).delete(f"{r.base}/edits/T1aa")
+    part = Latest(api(r.people["first"])).delete(f"{r.base}/edits/T1aa")
     assert (part.status_code, part.json()["code"]) == (409, "split-part")
-    assert api(r.people["first"]).delete(f"{r.base}/edits/T1a").status_code == 204
+    assert Latest(api(r.people["first"])).delete(f"{r.base}/edits/T1a").status_code == 200
     assert current(api, r, "T1") == ["T1a", "T1b"]
-    assert api(r.people["first"]).delete(f"{r.base}/edits/T1").status_code == 204
+    assert Latest(api(r.people["first"])).delete(f"{r.base}/edits/T1").status_code == 200
     assert api(r.people["first"]).get(f"{r.base}/layer").json()["edits"] == []
     assert current(api, r, "T2") == ["T2"]
 
@@ -362,10 +365,10 @@ def test_undoing_a_merge_or_split_keeps_the_types_and_outlines_given_before_it(
     before = own_edits(api, r)
     done = merge(api, r, "T1", "T2") if regroup == "merge" else split(api, r, "T1", LEFT, RIGHT)
     assert done.status_code == 201, done.text
-    assert api(r.people["first"]).delete(f"{r.base}/edits/T1").status_code == 204
+    assert Latest(api(r.people["first"])).delete(f"{r.base}/edits/T1").status_code == 200
     assert own_edits(api, r) == before == {"T1": (tumor, LEFT), "T2": (tumor, None)}
     assert (current(api, r, "T1"), current(api, r, "T2")) == (["T1"], ["T2"])
-    assert api(r.people["first"]).delete(f"{r.base}/edits/T1").status_code == 204
+    assert Latest(api(r.people["first"])).delete(f"{r.base}/edits/T1").status_code == 200
     assert own_edits(api, r) == {"T2": (tumor, None)}
 
 
@@ -379,7 +382,7 @@ def test_a_merged_part_comes_back_when_its_keeper_is_undone(api: ApiAs, database
         ("T1", ["T2b"]),
         ("T2a", []),
     ]
-    assert api(r.people["first"]).delete(f"{r.base}/edits/T1").status_code == 204
+    assert Latest(api(r.people["first"])).delete(f"{r.base}/edits/T1").status_code == 200
     assert current(api, r, "T2") == ["T2a", "T2b"]
 
 

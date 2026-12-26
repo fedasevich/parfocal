@@ -33,6 +33,7 @@ import type {
   Checklist,
   ChoiceQuestion,
   ClassMapping,
+  ClearedReviewEdit,
   Comparison,
   CompletedUpload,
   ConfusionMatrix,
@@ -180,7 +181,6 @@ import type {
   ResumeState,
   RetentionPolicy,
   ReviewDecision,
-  ReviewEdit,
   ReviewEditVersion,
   ReviewedLayer,
   ReviewerAgreement,
@@ -195,6 +195,7 @@ import type {
   SampleOutline,
   SavedEventTarget,
   SavedPasskeySummary,
+  SavedReviewEdit,
   ScaleQuestion,
   SearchResults,
   SecurityContact,
@@ -7586,8 +7587,8 @@ export const getRestoreReviewTaskResponseMock = (
 });
 
 export const getSaveReviewEditResponseMock = (
-  overrideResponse: Partial<Extract<ReviewEdit, object>> = {},
-): ReviewEdit => ({
+  overrideResponse: Partial<Extract<SavedReviewEdit, object>> = {},
+): SavedReviewEdit => ({
   object: faker.string.alpha({ length: { min: 10, max: 20 } }),
   kind: faker.helpers.arrayElement(Object.values(AnnotationKind)),
   number: faker.number.int(),
@@ -7601,10 +7602,22 @@ export const getSaveReviewEditResponseMock = (
     null,
   ]),
   updated_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  versions: {
+    [faker.string.alphanumeric(5)]: faker.number.int(),
+  },
   ...overrideResponse,
 });
 
-export const getSplitReviewObjectResponseMock = (): ReviewEdit[] =>
+export const getClearReviewEditResponseMock = (
+  overrideResponse: Partial<Extract<ClearedReviewEdit, object>> = {},
+): ClearedReviewEdit => ({
+  versions: {
+    [faker.string.alphanumeric(5)]: faker.number.int(),
+  },
+  ...overrideResponse,
+});
+
+export const getSplitReviewObjectResponseMock = (): SavedReviewEdit[] =>
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     object: faker.string.alpha({ length: { min: 10, max: 20 } }),
     kind: faker.helpers.arrayElement(Object.values(AnnotationKind)),
@@ -7619,11 +7632,14 @@ export const getSplitReviewObjectResponseMock = (): ReviewEdit[] =>
       null,
     ]),
     updated_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+    versions: {
+      [faker.string.alphanumeric(5)]: faker.number.int(),
+    },
   }));
 
 export const getMergeReviewObjectsResponseMock = (
-  overrideResponse: Partial<Extract<ReviewEdit, object>> = {},
-): ReviewEdit => ({
+  overrideResponse: Partial<Extract<SavedReviewEdit, object>> = {},
+): SavedReviewEdit => ({
   object: faker.string.alpha({ length: { min: 10, max: 20 } }),
   kind: faker.helpers.arrayElement(Object.values(AnnotationKind)),
   number: faker.number.int(),
@@ -7637,6 +7653,9 @@ export const getMergeReviewObjectsResponseMock = (
     null,
   ]),
   updated_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  versions: {
+    [faker.string.alphanumeric(5)]: faker.number.int(),
+  },
   ...overrideResponse,
 });
 
@@ -7736,6 +7755,9 @@ export const getGetReviewedLayerResponseMock = (
       null,
     ]),
   })),
+  versions: {
+    [faker.string.alphanumeric(5)]: faker.number.int(),
+  },
   summary: {
     regions: faker.helpers.arrayElement([faker.number.int(), null]),
     cells: faker.helpers.arrayElement([faker.number.int(), null]),
@@ -26562,8 +26584,10 @@ export const getRestoreReviewTaskMockHandler = (
 
 export const getSaveReviewEditMockHandler = (
   overrideResponse?:
-    | ReviewEdit
-    | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<ReviewEdit> | ReviewEdit),
+    | SavedReviewEdit
+    | ((
+        info: Parameters<Parameters<typeof http.put>[1]>[0],
+      ) => Promise<SavedReviewEdit> | SavedReviewEdit),
   options?: RequestHandlerOptions,
 ) => {
   return http.put(
@@ -26584,18 +26608,23 @@ export const getSaveReviewEditMockHandler = (
 
 export const getClearReviewEditMockHandler = (
   overrideResponse?:
-    | void
-    | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
+    | ClearedReviewEdit
+    | ((
+        info: Parameters<Parameters<typeof http.delete>[1]>[0],
+      ) => Promise<ClearedReviewEdit> | ClearedReviewEdit),
   options?: RequestHandlerOptions,
 ) => {
   return http.delete(
     "*/api/review-tasks/:taskId/slides/:slideId/edits/:objectId",
     async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
-      if (typeof overrideResponse === "function") {
-        await overrideResponse(info);
-      }
-
-      return new HttpResponse(null, { status: 204 });
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getClearReviewEditResponseMock(),
+        { status: 200 },
+      );
     },
     options,
   );
@@ -26603,10 +26632,10 @@ export const getClearReviewEditMockHandler = (
 
 export const getSplitReviewObjectMockHandler = (
   overrideResponse?:
-    | ReviewEdit[]
+    | SavedReviewEdit[]
     | ((
         info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<ReviewEdit[]> | ReviewEdit[]),
+      ) => Promise<SavedReviewEdit[]> | SavedReviewEdit[]),
   options?: RequestHandlerOptions,
 ) => {
   return http.post(
@@ -26627,8 +26656,10 @@ export const getSplitReviewObjectMockHandler = (
 
 export const getMergeReviewObjectsMockHandler = (
   overrideResponse?:
-    | ReviewEdit
-    | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<ReviewEdit> | ReviewEdit),
+    | SavedReviewEdit
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<SavedReviewEdit> | SavedReviewEdit),
   options?: RequestHandlerOptions,
 ) => {
   return http.post(

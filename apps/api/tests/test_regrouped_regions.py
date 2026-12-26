@@ -2,6 +2,7 @@ from typing import Any
 
 import pytest
 from db_support import ApiAs
+from edit_support import Latest
 from hand_case_support import good
 from submit_support import submitted
 from test_outline_disagreements import home_open, queue, rectangle
@@ -16,11 +17,11 @@ HALVES = [{"geometry": rectangle(0, 0, 50, 50)}, {"geometry": rectangle(50, 0, 5
 
 def merge(api: ApiAs, r: Review, who: str, geometry: dict[str, Any] = BOTH) -> None:
     body = {"objects": ["T1", "T2"], "geometry": geometry}
-    good(api(r.people[who]).post(f"{r.base}/merges", json=body), 201)
+    good(Latest(api(r.people[who])).post(f"{r.base}/merges", json=body), 201)
 
 
 def split(api: ApiAs, r: Review, who: str) -> None:
-    good(api(r.people[who]).post(f"{r.base}/edits/T1/split", json={"parts": HALVES}), 201)
+    good(Latest(api(r.people[who])).post(f"{r.base}/edits/T1/split", json={"parts": HALVES}), 201)
 
 
 def answered(api: ApiAs, r: Review, reviewers: tuple[str, ...] = ("first", "second")) -> None:
@@ -112,7 +113,7 @@ def test_only_a_merged_or_split_region_can_go_back_to_the_ai_outline(
 ) -> None:
     r = review(api, database)
     far = {"geometry": rectangle(0, 0, 20, 50)}
-    good(api(r.people["first"]).put(f"{r.base}/edits/T1", json=far))
+    good(Latest(api(r.people["first"])).put(f"{r.base}/edits/T1", json=far))
     answered(api, r)
     [item] = queue(api, r)
     assert item["regrouped"] == []
@@ -157,7 +158,7 @@ def test_the_parts_of_a_split_come_with_their_own_holes(api: ApiAs, database: st
     }
     parts = [HALVES[0], {"geometry": holed}]
     first = api(r.people["first"])
-    good(first.post(f"{r.base}/edits/T1/split", json={"parts": parts}), 201)
+    good(Latest(first).post(f"{r.base}/edits/T1/split", json={"parts": parts}), 201)
     answered(api, r)
     [item] = queue(api, r)
     [shown] = [entry for entry in item["outlines"] if entry["parts"]]

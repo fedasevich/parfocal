@@ -210,10 +210,19 @@ export function crossingEdges(ring: PointRing): number[] {
   for (let left = 0; left < count; left += 1) {
     const a = ring[left] ?? [0, 0];
     const b = ring[(left + 1) % count] ?? [0, 0];
+    const [near, far] = [Math.min(a[0], b[0]), Math.max(a[0], b[0])];
+    const [low, high] = [Math.min(a[1], b[1]), Math.max(a[1], b[1])];
     for (let right = left + 2; right < count; right += 1) {
       if (left === 0 && right === count - 1) continue;
       const c = ring[right] ?? [0, 0];
       const d = ring[(right + 1) % count] ?? [0, 0];
+      if (
+        Math.max(c[1], d[1]) < low ||
+        Math.min(c[1], d[1]) > high ||
+        Math.max(c[0], d[0]) < near ||
+        Math.min(c[0], d[0]) > far
+      )
+        continue;
       if (segmentsMeet(a, b, c, d)) {
         crossing.add(left);
         crossing.add(right);

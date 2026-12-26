@@ -20,7 +20,7 @@ import {
 
 const queues = new WeakMap<QueryClient, Map<string, DecisionQueue>>();
 
-const run = <T>(
+export const runMutation = <T>(
   queryClient: QueryClient,
   mutationKey: readonly unknown[],
   send: () => Promise<T>,
@@ -47,18 +47,18 @@ export function decisionQueueFor(
     key,
     {
       save: (object, draft) =>
-        run(queryClient, getSaveDecisionMutationKey(), () =>
+        runMutation(queryClient, getSaveDecisionMutationKey(), () =>
           saveDecision(taskId, slideId, object, draft),
         ).then((response) => {
           if (response.status !== 200) throw new Error("The decision was not saved");
           return response.data;
         }),
       clear: (object) =>
-        run(queryClient, getClearDecisionMutationKey(), () =>
+        runMutation(queryClient, getClearDecisionMutationKey(), () =>
           clearDecision(taskId, slideId, object),
         ).then(() => undefined),
       saveBatch: (items) =>
-        run(queryClient, getSaveDecisionBatchMutationKey(), () =>
+        runMutation(queryClient, getSaveDecisionBatchMutationKey(), () =>
           saveDecisionBatch(taskId, slideId, {
             decisions: items.map(({ object, draft }) => ({ object, ...draft })),
           }),
@@ -67,7 +67,7 @@ export function decisionQueueFor(
           return response.data;
         }),
       clearBatch: (objects) =>
-        run(queryClient, getClearDecisionBatchMutationKey(), () =>
+        runMutation(queryClient, getClearDecisionBatchMutationKey(), () =>
           clearDecisionBatch(taskId, slideId, { objects: [...objects] }),
         ).then(() => undefined),
     },

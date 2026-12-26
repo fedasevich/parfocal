@@ -25,7 +25,8 @@ test("an object's area is a square twice its outline, centred on it", () => {
     height: 200,
   });
   assert.equal(outlineArea(null), null);
-  assert.equal(outlineArea([1, 2]), null);
+  assert.deepEqual(outlineArea([1, 2]), { x: 0, y: 1, width: 2, height: 2 });
+  assert.equal(outlineArea([0]), null);
 });
 
 test("guided review steps to the next open object and wraps round", () => {

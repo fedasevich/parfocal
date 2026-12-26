@@ -74,7 +74,11 @@ class ReviewObject(BaseModel):
     probabilities: list[ClassShare] | None = None
     detector_score: float | None = None
     foreground: float | None = None
-    outline: list[float] | None = None
+    outline: list[float] | None = Field(
+        default=None,
+        description="x and y of each corner in slide pixels. A cell the AI placed as a point "
+        "has only its one x and y.",
+    )
     whole: dict[str, Any] | None = None
     drawn: bool = False
     drawn_by_user_id: uuid.UUID | None = None
@@ -261,7 +265,7 @@ async def cell_claims(
                 class_name=names.get(cell.class_index, ""),
                 score=share(certainty_of(cell.class_index, cell.score, cell.probs, temperature)),
                 other_class=None if other is None else names.get(other),
-                outline=list(cell.ring) if len(cell.ring) >= 6 else None,
+                outline=list(cell.ring if len(cell.ring) >= 6 else cell.ring[:2]),
                 probabilities=class_shares(cell.probs, names, temperature),
                 place=cell_shape(cell.ring),
             )

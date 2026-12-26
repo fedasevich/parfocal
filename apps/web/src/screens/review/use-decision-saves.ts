@@ -3,10 +3,7 @@ import {
   getGetReviewedLayerQueryKey,
   getListDecisionsQueryKey,
   type listDecisionsResponse,
-  type PolygonGeometry,
   type ReviewDecisionDraft,
-  useClearReviewEdit,
-  useSaveReviewEdit,
 } from "@parfocal/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
@@ -147,11 +144,6 @@ export function useDecisionSaves(
     if (retyped) void Promise.all(sent).then(refreshLayer);
     return items.map((item) => item.object);
   };
-  const edits = useSaveReviewEdit({ mutation: { onSuccess: refreshLayer } });
-  const unedit = useClearReviewEdit({ mutation: { onSuccess: refreshLayer } });
-  const saveOutline = (objectId: string, geometry: PolygonGeometry) =>
-    edits.mutate({ taskId, slideId, objectId, data: { geometry } });
-  const clearOutline = (objectId: string) => unedit.mutate({ taskId, slideId, objectId });
   const restore = (objectId: string, before: Answer | undefined) => {
     if (before === undefined) void queue.push({ kind: "clear", object: objectId });
     else void save(objectId, before.raw, before.value);
@@ -162,8 +154,6 @@ export function useDecisionSaves(
     saveAll,
     restore,
     clearAll,
-    saveOutline,
-    clearOutline,
     undo,
     history,
   };

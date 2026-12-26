@@ -173,6 +173,11 @@ function centreOf(ring: ArrayLike<number>): { x: number; y: number } {
   return { x: x / count, y: y / count };
 }
 
+const minimumRingNumbers = 6;
+
+export const isPointCell = (object: Pick<DrawnObject, "kind" | "ring">): boolean =>
+  object.kind === "cell" && object.ring.length >= 2 && object.ring.length < minimumRingNumbers;
+
 export interface DrawnGroups {
   readonly visible: readonly DrawnObject[];
   readonly main: ShapeData | null;
@@ -194,7 +199,8 @@ function groupObjects(options: DrawOptions): DrawnGroups {
   const hidden = hiddenOf(settings);
   const currentDot = currentDotOf(options);
   const visible = objects.filter((object) => !hidden.has(object.className));
-  const dotted = (object: DrawnObject) => settings.draw === "dots" && object.kind === "cell";
+  const dotted = (object: DrawnObject) =>
+    (settings.draw === "dots" && object.kind === "cell") || isPointCell(object);
   const shapesOf = (group: readonly DrawnObject[], alpha: number): ShapeData | null => {
     if (group.length === 0) return null;
     const colored = (object: DrawnObject) =>
@@ -204,7 +210,7 @@ function groupObjects(options: DrawOptions): DrawnGroups {
       if (!dotted(object)) pushShape(polygons, object, colored(object));
     }
     const dots = group
-      .filter((object) => dotted(object) && object.id !== currentDot)
+      .filter((object) => dotted(object) && (object.id !== currentDot || isPointCell(object)))
       .map((object) => ({ ...centreOf(object.ring), color: colored(object) }));
     return {
       ...(detail ? { detail } : {}),
@@ -291,7 +297,24 @@ export function drawObjectOverlays(
   ];
   const picked = options.current;
   const current = picked ? groups.visible.find((object) => object.id === picked.id) : undefined;
-  if (picked && current) {
+  if (picked && current && isPointCell(current)) {
+    const [x = 0, y = 0] = Array.from(current.ring);
+    const halo = createVectorOverlay({
+      id: `${options.id}:current`,
+      kind,
+      shapes: { points: pointBatchFromPoints([{ x, y, color: picked.tint ?? white }]) },
+      style: {
+        pointRadiusPx: settings.widthPx * 2 + 4,
+        casing: { widthPx: 0.5, color: nearBlack, followsAlpha: true },
+      },
+    });
+    const haloShare = currentRingShare(share);
+    overlays.push({
+      ...withOverlayState(halo, { opacity: layerOpacityOf(haloShare) }),
+      order: halo.order - 1,
+    });
+    shown.push({ part: "current", outline: 0, fill: 0, dot: haloShare });
+  } else if (picked && current) {
     const rings: PolygonInput[] = [];
     pushShape(rings, current, picked.tint ?? white);
     const ring = createVectorOverlay({

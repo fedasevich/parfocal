@@ -1,10 +1,11 @@
 import json
 import uuid
+from collections.abc import Collection, Mapping, Sequence
 from datetime import datetime
 from types import SimpleNamespace
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import delete, func, insert, literal, select, update
 from sqlalchemy.dialects.postgresql import insert as upsert
@@ -63,6 +64,13 @@ from parfocal_common.object_ids import (
 )
 from parfocal_common.object_lineage import Fate, Key, Retired, descendants, resolve
 
+BASED_ON = (
+    "The version of the object this change is based on, which is the sum of the numbers in "
+    "`versions` for the object and for every part it was split into. Left out, it counts as 0, "
+    "so the change is refused once the reviewer has changed the object before."
+)
+VERSIONS = "How many times the reviewer changed each object, also when the change is undone"
+
 KINDS = {Letter.REGION: AnnotationKind.REGION, Letter.CELL: AnnotationKind.CELL}
 
 
@@ -70,6 +78,7 @@ class EditDraft(BaseModel):
     class_id: uuid.UUID | None = None
     geometry: Geometry | None = None
     deleted: bool = False
+    version: int | None = Field(default=None, ge=0, description=BASED_ON)
 
     @model_validator(mode="after")
     def changes_something(self) -> EditDraft:
@@ -87,12 +96,16 @@ class SplitPart(BaseModel):
 
 class SplitDraft(BaseModel):
     parts: list[SplitPart] = Field(min_length=2, max_length=26)
+    version: int | None = Field(default=None, ge=0, description=BASED_ON)
 
 
 class MergeDraft(BaseModel):
     objects: list[str] = Field(min_length=2, max_length=100)
     geometry: Geometry
     class_id: uuid.UUID | None = None
+    versions: dict[str, Annotated[int, Field(ge=0)]] = Field(
+        default_factory=dict, description=f"Per object of the merge. {BASED_ON}"
+    )
 
 
 class ObjectResolution(BaseModel):
@@ -123,6 +136,20 @@ class ReviewEdit(BaseModel):
     updated_at: datetime
 
 
+class SavedReviewEdit(ReviewEdit):
+    versions: dict[str, int] = Field(description=VERSIONS)
+
+
+class ClearedReviewEdit(BaseModel):
+    versions: dict[str, int] = Field(description=VERSIONS)
+
+
+class ReviewEditState(BaseModel):
+    object: str
+    edit: ReviewEdit | None
+    versions: dict[str, int] = Field(description=VERSIONS)
+
+
 class LayerSummary(BaseModel):
     regions: int | None
     cells: int | None
@@ -142,6 +169,7 @@ class ReviewedLayer(BaseModel):
     edits: list[ReviewEdit]
     added: list[Annotation]
     marks: list[Annotation] = []
+    versions: dict[str, int] = Field(description=VERSIONS)
     summary: LayerSummary
 
 
@@ -173,6 +201,15 @@ class SplitPartError(ConflictError):
 class UnknownObjectError(NotFoundError):
     code = "unknown-object"
     title = "The result set has no such object"
+
+
+class ReviewEditChangedError(ConflictError):
+    code = "review-edit-changed"
+    title = "You changed this object somewhere else since it was loaded"
+
+    def __init__(self, current: ReviewEditState) -> None:
+        super().__init__(f"{current.object} was changed since this page read it")
+        self.current = current.model_dump(mode="json")
 
 
 router = APIRouter(prefix="/api/review-tasks/{task_id}/slides/{slide_id}", tags=["review-tasks"])
@@ -421,6 +458,93 @@ def same(kind: AnnotationKind, key: Key) -> list[Any]:
     ]
 
 
+async def versions_of(
+    connection: AsyncConnection,
+    task_id: uuid.UUID,
+    slide_id: uuid.UUID,
+    user_id: uuid.UUID | None,
+) -> dict[str, int]:
+    letters = {kind: letter for letter, kind in KINDS.items()}
+    table = review_edit_versions.c
+    rows = await connection.execute(
+        select(table.kind, table.number, table.split, func.count())
+        .where(table.task_id == task_id, table.slide_id == slide_id, table.user_id == user_id)
+        .group_by(table.kind, table.number, table.split)
+        .order_by(table.kind, table.number, table.split)
+    )
+    return {
+        text_of(letters[AnnotationKind(kind)], (number, split)): count
+        for kind, number, split, count in rows
+    }
+
+
+async def versions_at(
+    connection: AsyncConnection,
+    row: Any,
+    user_id: uuid.UUID | None,
+    letter: Letter,
+    numbers: Collection[int],
+) -> dict[Key, int]:
+    table = review_edit_versions.c
+    rows = await connection.execute(
+        select(table.number, table.split, func.count())
+        .where(
+            table.task_id == row.task_id,
+            table.slide_id == row.slide_id,
+            table.user_id == user_id,
+            table.kind == KINDS[letter],
+            table.number.in_(numbers),
+        )
+        .group_by(table.number, table.split)
+    )
+    return {(number, split): count for number, split, count in rows}
+
+
+async def saved_versions(
+    connection: AsyncConnection,
+    row: Any,
+    user_id: uuid.UUID | None,
+    letter: Letter,
+    touched: Sequence[Key],
+) -> dict[str, int]:
+    saved = await versions_at(connection, row, user_id, letter, {number for number, _ in touched})
+    return {text_of(letter, key): saved[key] for key in touched}
+
+
+async def require_current(
+    connection: AsyncConnection,
+    row: Any,
+    user_id: uuid.UUID | None,
+    letter: Letter,
+    based_on: Mapping[ObjectId, int | None],
+) -> None:
+    numbers = {found.number for found in based_on}
+    saved = await versions_at(connection, row, user_id, letter, numbers)
+    for found, version in based_on.items():
+        family = {
+            key: count
+            for key, count in sorted(saved.items())
+            if key[0] == found.number and key[1].startswith(found.split)
+        }
+        if sum(family.values()) == (version or 0):
+            continue
+        edit = (
+            await connection.execute(
+                select(*EDIT_COLUMNS).where(
+                    *mine(row.task_id, row.slide_id, user_id),
+                    *same(KINDS[letter], key_of(found)),
+                )
+            )
+        ).one_or_none()
+        raise ReviewEditChangedError(
+            ReviewEditState(
+                object=found.text(ascii=True),
+                edit=None if edit is None else edit_of(edit),
+                versions={text_of(letter, key): count for key, count in family.items()},
+            )
+        )
+
+
 async def saved_edit(
     connection: AsyncConnection,
     task_id: uuid.UUID,
@@ -428,13 +552,14 @@ async def saved_edit(
     user_id: uuid.UUID | None,
     kind: AnnotationKind,
     key: Key,
-) -> ReviewEdit:
+    versions: dict[str, int],
+) -> SavedReviewEdit:
     saved = (
         await connection.execute(
             select(*EDIT_COLUMNS).where(*mine(task_id, slide_id, user_id), *same(kind, key))
         )
     ).one()
-    return edit_of(saved)
+    return SavedReviewEdit(**edit_of(saved).model_dump(), versions=versions)
 
 
 async def outline(connection: AsyncConnection, kind: AnnotationKind, geometry: Geometry) -> Any:
@@ -520,13 +645,14 @@ async def save_review_edit(
     principal: CurrentPrincipal,
     connection: TenantConnection,
     request: Request,
-) -> ReviewEdit:
-    row = await assigned_slide(connection, principal, task_id, slide_id)
+) -> SavedReviewEdit:
+    row = await assigned_slide(connection, principal, task_id, slide_id, changing=True)
     await require_judging_allowed(connection, principal, row.project_id, task_id, slide_id)
     found = ai_object(object_id)
     user_id = user_of(principal)
     rows = await fates_of(connection, task_id, slide_id, user_id, found.letter)
     await require_live(connection, row, rows, found)
+    await require_current(connection, row, user_id, found.letter, {found: draft.version})
     kind = KINDS[found.letter]
     geometry = None if draft.geometry is None else await outline(connection, kind, draft.geometry)
     if draft.class_id is not None:
@@ -570,7 +696,8 @@ async def save_review_edit(
         row,
         {"object": found.text(ascii=True), "changes": changes},
     )
-    return await saved_edit(connection, task_id, slide_id, user_id, kind, key_of(found))
+    versions = await saved_versions(connection, row, user_id, found.letter, [key_of(found)])
+    return await saved_edit(connection, task_id, slide_id, user_id, kind, key_of(found), versions)
 
 
 REGROUPED = frozenset(
@@ -641,7 +768,6 @@ async def before_regrouping(
 @router.delete(
     "/edits/{object_id}",
     operation_id="clearReviewEdit",
-    status_code=204,
     **require(Permission.REVIEW, write=True),
 )
 async def clear_review_edit(
@@ -650,8 +776,9 @@ async def clear_review_edit(
     object_id: str,
     principal: CurrentPrincipal,
     connection: TenantConnection,
-) -> Response:
-    row = await assigned_slide(connection, principal, task_id, slide_id)
+    version: Annotated[int | None, Query(ge=0, description=BASED_ON)] = None,
+) -> ClearedReviewEdit:
+    row = await assigned_slide(connection, principal, task_id, slide_id, changing=True)
     await require_judging_allowed(connection, principal, row.project_id, task_id, slide_id)
     found = ai_object(object_id)
     user_id = user_of(principal)
@@ -660,9 +787,13 @@ async def clear_review_edit(
     key = key_of(found)
     fate = rows.get(key)
     if fate is None:
-        return Response(status_code=204)
+        known = await versions_at(connection, row, user_id, found.letter, {found.number})
+        return ClearedReviewEdit(
+            versions={text_of(found.letter, key): known[key]} if key in known else {}
+        )
     if found.split and fate.retired is None:
         raise SplitPartError(f"Undo the split of {text_of(found.letter, (found.number, ''))}")
+    await require_current(connection, row, user_id, found.letter, {found: version})
     fates = lineage(rows)
     earlier = None if found.split else await before_regrouping(connection, row, user_id, kind, key)
     gone = descendants(fates, key) if fate.retired == Retired.SPLIT else []
@@ -711,7 +842,9 @@ async def clear_review_edit(
         row,
         {"object": found.text(ascii=True)},
     )
-    return Response(status_code=204)
+    return ClearedReviewEdit(
+        versions=await saved_versions(connection, row, user_id, found.letter, [*gone, *restored])
+    )
 
 
 @router.post(
@@ -727,13 +860,14 @@ async def split_review_object(
     draft: SplitDraft,
     principal: CurrentPrincipal,
     connection: TenantConnection,
-) -> list[ReviewEdit]:
-    row = await assigned_slide(connection, principal, task_id, slide_id)
+) -> list[SavedReviewEdit]:
+    row = await assigned_slide(connection, principal, task_id, slide_id, changing=True)
     await require_judging_allowed(connection, principal, row.project_id, task_id, slide_id)
     found = region(object_id)
     user_id = user_of(principal)
     rows = await fates_of(connection, task_id, slide_id, user_id, found.letter)
     await require_live(connection, row, rows, found, deleted_too=False)
+    await require_current(connection, row, user_id, found.letter, {found: draft.version})
     try:
         parts = split_into(found, len(draft.parts))
     except ObjectIdError as error:
@@ -788,8 +922,11 @@ async def split_review_object(
         row,
         {"object": parent_name, "parts": names},
     )
+    versions = await saved_versions(
+        connection, row, user_id, found.letter, [key_of(found), *map(key_of, parts)]
+    )
     return [
-        await saved_edit(connection, task_id, slide_id, user_id, kind, key_of(made))
+        await saved_edit(connection, task_id, slide_id, user_id, kind, key_of(made), versions)
         for made in parts
     ]
 
@@ -806,10 +943,11 @@ async def merge_review_objects(
     draft: MergeDraft,
     principal: CurrentPrincipal,
     connection: TenantConnection,
-) -> ReviewEdit:
-    row = await assigned_slide(connection, principal, task_id, slide_id)
+) -> SavedReviewEdit:
+    row = await assigned_slide(connection, principal, task_id, slide_id, changing=True)
     await require_judging_allowed(connection, principal, row.project_id, task_id, slide_id)
     merged = [region(text) for text in draft.objects]
+    based_on = {region(text): version for text, version in draft.versions.items()}
     try:
         keeper = merge_keeper(merged)
     except ObjectIdError as error:
@@ -818,6 +956,13 @@ async def merge_review_objects(
     rows = await fates_of(connection, task_id, slide_id, user_id, Letter.REGION)
     for found in merged:
         await require_live(connection, row, rows, found, deleted_too=False)
+    await require_current(
+        connection,
+        row,
+        user_id,
+        Letter.REGION,
+        {found: based_on.get(found) for found in merged},
+    )
     if draft.class_id is not None:
         await check_classes(connection, row.project_id, {draft.class_id})
     kind = AnnotationKind.REGION
@@ -874,7 +1019,10 @@ async def merge_review_objects(
             "aliases": alias_names,
         },
     )
-    return await saved_edit(connection, task_id, slide_id, user_id, kind, key_of(keeper))
+    versions = await saved_versions(
+        connection, row, user_id, Letter.REGION, [key_of(found) for found in merged]
+    )
+    return await saved_edit(connection, task_id, slide_id, user_id, kind, key_of(keeper), versions)
 
 
 @router.get(
@@ -990,6 +1138,7 @@ async def get_reviewed_layer(
         edits=edits,
         added=added,
         marks=marks,
+        versions=await versions_of(connection, task_id, slide_id, reviewer),
         summary=LayerSummary(
             regions=None if hidden else counts.region_count,
             cells=None if hidden else counts.cell_count,

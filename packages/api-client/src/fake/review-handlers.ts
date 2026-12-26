@@ -87,6 +87,7 @@ import {
   firstReadOpen,
   hidesResultSetFrom,
   objectsOn,
+  outdatedEdit,
   recordFirstRead,
   rememberDecision,
   rememberEdit,
@@ -167,6 +168,14 @@ const mergedInto = (taskId: string, slideId: string, object: string) =>
   reviewedLayerFor(taskId, slideId).edits.find((edit) => edit.object === object)?.merged_into ??
   null;
 
+export const pointCellsKey = "parfocal.fake.point-cells";
+
+const outlineShown = ({ kind, outline }: { kind: string; outline?: number[] }) => {
+  if (outline === undefined) return null;
+  const points = kind === "cell" && postedSession()?.getItem(pointCellsKey) === "1";
+  return points ? outline.slice(0, 2) : outline;
+};
+
 export const toReviewObjects = (taskId: string, slideId: string, drawn = false): ReviewObjects => ({
   task_id: taskId,
   slide_id: slideId,
@@ -189,7 +198,7 @@ export const toReviewObjects = (taskId: string, slideId: string, drawn = false):
     probabilities: item.probabilities ?? null,
     detector_score: item.detectorScore,
     foreground: item.foreground,
-    outline: item.outline ?? null,
+    outline: outlineShown(item),
     merged_into: mergedInto(taskId, slideId, item.object),
   })),
   added:
@@ -589,6 +598,58 @@ const formOf = (taskId: string, custom: boolean) =>
 const problem = (status: number, code: string, title: string) =>
   HttpResponse.json({ type: "about:blank", title, status, code }, { status });
 
+type EditPath = { taskId: string; slideId: string; objectId: string };
+
+const changedElsewhere = (
+  { taskId, slideId }: Omit<EditPath, "objectId">,
+  object: string,
+  version: number | null | undefined,
+) => {
+  const current = outdatedEdit(taskId, slideId, object, version);
+  if (current === undefined) return undefined;
+  return HttpResponse.json(
+    {
+      type: "about:blank",
+      title: "You changed this object somewhere else since it was loaded",
+      status: 409,
+      code: "review-edit-changed",
+      detail: `${object} was changed since this page read it`,
+      current,
+    },
+    { status: 409, headers: { "content-type": "application/problem+json" } },
+  );
+};
+
+const editPath = "*/api/review-tasks/:taskId/slides/:slideId/edits/:objectId";
+
+const outdatedEditHandlers = [
+  http.put<EditPath>(editPath, async ({ params, request }) => {
+    const { version } = (await request.clone().json()) as EditDraft;
+    return changedElsewhere(params, params.objectId, version);
+  }),
+  http.delete<EditPath>(editPath, ({ params, request }) => {
+    const kept = reviewedLayerFor(params.taskId, params.slideId).edits;
+    if (!kept.some((edit) => edit.object === params.objectId)) return undefined;
+    const version = Number(new URL(request.url).searchParams.get("version") ?? 0);
+    return changedElsewhere(params, params.objectId, version);
+  }),
+  http.post<EditPath>(`${editPath}/split`, async ({ params, request }) => {
+    const { version } = (await request.clone().json()) as SplitDraft;
+    return changedElsewhere(params, params.objectId, version);
+  }),
+  http.post<Omit<EditPath, "objectId">>(
+    "*/api/review-tasks/:taskId/slides/:slideId/merges",
+    async ({ params, request }) => {
+      const { objects, versions = {} } = (await request.clone().json()) as MergeDraft;
+      for (const object of objects) {
+        const refused = changedElsewhere(params, object, versions[object]);
+        if (refused !== undefined) return refused;
+      }
+      return undefined;
+    },
+  ),
+];
+
 export const toOpinion = (
   taskId = "",
   slideId = "",
@@ -967,6 +1028,7 @@ export function reviewHandlers(): RequestHandler[] {
         { status: 400, headers: { "content-type": "application/problem+json" } },
       );
     }),
+    ...outdatedEditHandlers,
     getSaveReviewEditMockHandler(async ({ request, params }) => {
       const draft = (await request.json()) as EditDraft;
       const saved = rememberEdit(
@@ -975,8 +1037,8 @@ export function reviewHandlers(): RequestHandler[] {
         String(params["objectId"]),
         draft,
       );
-      if (saved === undefined) throw new Error("edit was not kept");
-      return saved;
+      if (saved.edit === undefined) throw new Error("edit was not kept");
+      return { ...saved.edit, versions: saved.versions };
     }),
     getSplitReviewObjectMockHandler(async ({ request, params }) => {
       const draft = (await request.json()) as SplitDraft;
@@ -999,12 +1061,13 @@ export function reviewHandlers(): RequestHandler[] {
       return kept;
     }),
     getClearReviewEditMockHandler(({ params }) => {
-      rememberEdit(
+      const { versions } = rememberEdit(
         String(params["taskId"]),
         String(params["slideId"]),
         String(params["objectId"]),
         null,
       );
+      return { versions };
     }),
     getGetReviewedLayerMockHandler(({ params }) =>
       reviewedLayerFor(String(params["taskId"]), String(params["slideId"])),

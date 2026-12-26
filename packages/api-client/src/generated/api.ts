@@ -1679,6 +1679,16 @@ export interface ClassShare {
   probability: number;
 }
 
+/**
+ * How many times the reviewer changed each object, also when the change is undone
+ */
+export type ClearedReviewEditVersions = { [key: string]: number };
+
+export interface ClearedReviewEdit {
+  /** How many times the reviewer changed each object, also when the change is undone */
+  versions: ClearedReviewEditVersions;
+}
+
 export type Code = (typeof Code)[keyof typeof Code];
 
 export const Code = {
@@ -2538,6 +2548,8 @@ export interface EditDraft {
   class_id?: string | null;
   geometry?: Geometry | null;
   deleted?: boolean;
+  /** The version of the object this change is based on, which is the sum of the numbers in `versions` for the object and for every part it was split into. Left out, it counts as 0, so the change is refused once the reviewer has changed the object before. */
+  version?: number | null;
 }
 
 /**
@@ -4784,6 +4796,11 @@ export interface Mentionable {
   avatar_colour: number;
 }
 
+/**
+ * Per object of the merge. The version of the object this change is based on, which is the sum of the numbers in `versions` for the object and for every part it was split into. Left out, it counts as 0, so the change is refused once the reviewer has changed the object before.
+ */
+export type MergeDraftVersions = { [key: string]: number };
+
 export interface MergeDraft {
   /**
    * @minItems 2
@@ -4792,6 +4809,8 @@ export interface MergeDraft {
   objects: string[];
   geometry: Geometry;
   class_id?: string | null;
+  /** Per object of the merge. The version of the object this change is based on, which is the sum of the numbers in `versions` for the object and for every part it was split into. Left out, it counts as 0, so the change is refused once the reviewer has changed the object before. */
+  versions?: MergeDraftVersions;
 }
 
 export interface Message {
@@ -6801,6 +6820,7 @@ export interface ReviewObject {
   probabilities?: ClassShare[] | null;
   detector_score?: number | null;
   foreground?: number | null;
+  /** x and y of each corner in slide pixels. A cell the AI placed as a point has only its one x and y. */
   outline?: number[] | null;
   whole?: ReviewObjectWhole;
   drawn?: boolean;
@@ -6950,6 +6970,11 @@ export interface ReviewTaskDetail {
   slides_to_reassign?: string[];
 }
 
+/**
+ * How many times the reviewer changed each object, also when the change is undone
+ */
+export type ReviewedLayerVersions = { [key: string]: number };
+
 export interface ReviewedLayer {
   task_id: string;
   slide_id: string;
@@ -6958,6 +6983,8 @@ export interface ReviewedLayer {
   edits: ReviewEdit[];
   added: Annotation[];
   marks?: Annotation[];
+  /** How many times the reviewer changed each object, also when the change is undone */
+  versions: ReviewedLayerVersions;
   summary: LayerSummary;
 }
 
@@ -7086,6 +7113,28 @@ export interface SavedEventTarget {
 export interface SavedPasskeySummary {
   id: string;
   name: string;
+}
+
+export type SavedReviewEditGeometry = { [key: string]: unknown } | null;
+
+/**
+ * How many times the reviewer changed each object, also when the change is undone
+ */
+export type SavedReviewEditVersions = { [key: string]: number };
+
+export interface SavedReviewEdit {
+  object: string;
+  kind: AnnotationKind;
+  number: number;
+  split: string;
+  class_id: string | null;
+  geometry: SavedReviewEditGeometry;
+  deleted: boolean;
+  retired: Retired | null;
+  merged_into: string | null;
+  updated_at: string;
+  /** How many times the reviewer changed each object, also when the change is undone */
+  versions: SavedReviewEditVersions;
 }
 
 export interface SchemaProblem {
@@ -7816,6 +7865,8 @@ export interface SplitDraft {
    * @maxItems 26
    */
   parts: SplitPart[];
+  /** The version of the object this change is based on, which is the sum of the numbers in `versions` for the object and for every part it was split into. Left out, it counts as 0, so the change is refused once the reviewer has changed the object before. */
+  version?: number | null;
 }
 
 export interface StoragePart {
@@ -9030,6 +9081,13 @@ export type CallProjectWebhookBody = {
   results?: string[];
   folder_id?: string | null;
   task_id?: string | null;
+};
+
+export type ClearReviewEditParams = {
+  /**
+   * The version of the object this change is based on, which is the sum of the numbers in `versions` for the object and for every part it was split into. Left out, it counts as 0, so the change is refused once the reviewer has changed the object before.
+   */
+  version?: number | null;
 };
 
 export type ResolveReviewObjectParams = {
@@ -45181,7 +45239,7 @@ export const useRestoreReviewTask = <TError = Problem, TContext = unknown>(
 };
 
 export type saveReviewEditResponse200 = {
-  data: ReviewEdit;
+  data: SavedReviewEdit;
   status: 200;
 };
 
@@ -45352,9 +45410,9 @@ export const useSaveReviewEdit = <TError = Problem, TContext = unknown>(
   return useMutation(getSaveReviewEditMutationOptions(options), queryClient);
 };
 
-export type clearReviewEditResponse204 = {
-  data: void;
-  status: 204;
+export type clearReviewEditResponse200 = {
+  data: ClearedReviewEdit;
+  status: 200;
 };
 
 export type clearReviewEditResponse400 = {
@@ -45397,7 +45455,7 @@ export type clearReviewEditResponse500 = {
   status: 500;
 };
 
-export type clearReviewEditResponseSuccess = clearReviewEditResponse204 & {
+export type clearReviewEditResponseSuccess = clearReviewEditResponse200 & {
   headers: Headers;
 };
 export type clearReviewEditResponseError = (
@@ -45415,8 +45473,25 @@ export type clearReviewEditResponseError = (
 
 export type clearReviewEditResponse = clearReviewEditResponseSuccess | clearReviewEditResponseError;
 
-export const getClearReviewEditUrl = (taskId: string, slideId: string, objectId: string) => {
-  return `/api/review-tasks/${taskId}/slides/${slideId}/edits/${objectId}`;
+export const getClearReviewEditUrl = (
+  taskId: string,
+  slideId: string,
+  objectId: string,
+  params?: ClearReviewEditParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/review-tasks/${taskId}/slides/${slideId}/edits/${objectId}?${stringifiedParams}`
+    : `/api/review-tasks/${taskId}/slides/${slideId}/edits/${objectId}`;
 };
 
 /**
@@ -45426,12 +45501,16 @@ export const clearReviewEdit = async (
   taskId: string,
   slideId: string,
   objectId: string,
+  params?: ClearReviewEditParams,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<clearReviewEditResponse> => {
-  return apiFetch<clearReviewEditResponse>(getClearReviewEditUrl(taskId, slideId, objectId), {
-    ...options,
-    method: "DELETE",
-  });
+  return apiFetch<clearReviewEditResponse>(
+    getClearReviewEditUrl(taskId, slideId, objectId, params),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
 };
 
 export const getClearReviewEditMutationKey = () => ["clearReviewEdit"] as const;
@@ -45461,9 +45540,9 @@ export const getClearReviewEditMutationOptions = <TError = Problem, TContext = u
     Awaited<ReturnType<typeof clearReviewEdit>>,
     ClearReviewEditMutationVariables
   > = (props) => {
-    const { taskId, slideId, objectId } = props ?? {};
+    const { taskId, slideId, objectId, params } = props ?? {};
 
-    return clearReviewEdit(taskId, slideId, objectId, requestOptions);
+    return clearReviewEdit(taskId, slideId, objectId, params, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -45478,6 +45557,7 @@ export type ClearReviewEditMutationVariables = {
   taskId: string;
   slideId: string;
   objectId: string;
+  params?: ClearReviewEditParams;
 };
 
 /**
@@ -45504,7 +45584,7 @@ export const useClearReviewEdit = <TError = Problem, TContext = unknown>(
 };
 
 export type splitReviewObjectResponse201 = {
-  data: ReviewEdit[];
+  data: SavedReviewEdit[];
   status: 201;
 };
 
@@ -45683,7 +45763,7 @@ export const useSplitReviewObject = <TError = Problem, TContext = unknown>(
 };
 
 export type mergeReviewObjectsResponse201 = {
-  data: ReviewEdit;
+  data: SavedReviewEdit;
   status: 201;
 };
 

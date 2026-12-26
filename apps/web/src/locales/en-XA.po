@@ -834,9 +834,9 @@ msgid "{0} has no heatmap"
 msgstr ""
 
 #. placeholder {0}: job.pause.server
-#. placeholder {1}: minutesSince(job.pause.since, today)
+#. placeholder {1}: plural(minutesSince(job.pause.since, today), "minute")
 #: src/screens/jobs/job-window-screen.tsx
-msgid "{0} has not answered for {1} minutes. Nothing is lost. The run picks up from the last finished tile when it resumes."
+msgid "{0} has not answered for {1}. Nothing is lost. The run picks up from the last finished tile when it resumes."
 msgstr ""
 
 #. placeholder {0}: zone.id === CHANGED_ZONE_ID ? t`Cells` : t`Unsure cells`
@@ -1406,12 +1406,6 @@ msgstr ""
 msgid "{0} runs going now"
 msgstr ""
 
-#. placeholder {0}: page.totals.launches
-#. placeholder {1}: page.totals.slides
-#: src/screens/ai-runs/ai-runs-screen.tsx
-msgid "{0} runs, {1} slides, only from the projects you can see"
-msgstr ""
-
 #. placeholder {0}: item.object
 #: src/viewer/stage-review-objects.tsx
 msgid "{0} saved as {name}. The AI result is not changed."
@@ -1704,6 +1698,12 @@ msgstr ""
 #. placeholder {1}: offered.name
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "{0}, {1}, is now next to this one"
+msgstr ""
+
+#. placeholder {0}: runsText(page.totals.launches)
+#. placeholder {1}: slidesText(page.totals.slides)
+#: src/screens/ai-runs/ai-runs-screen.tsx
+msgid "{0}, {1}, only from the projects you can see"
 msgstr ""
 
 #. placeholder {0}: shownCode(region)
@@ -3052,10 +3052,6 @@ msgstr ""
 msgid "A new result set keeps the IDs of the objects it overlaps."
 msgstr ""
 
-#: src/screens/jobs/run-model-window.tsx
-msgid "A new result set on each slide"
-msgstr ""
-
 #: src/screens/new-task/send-step.tsx
 msgid "A note from you"
 msgstr ""
@@ -4198,6 +4194,10 @@ msgstr ""
 #. placeholder {0}: stemOf(slide.path)
 #: src/screens/upload/live-wizard.tsx
 msgid "An MRXS slide is the .mrxs file plus a folder named {0} with its data files. Add that folder, or leave the slide out. It waits until you do."
+msgstr ""
+
+#: src/annotations/select-layer.tsx
+msgid "An outline cannot cross itself, so the point went back."
 msgstr ""
 
 #: src/study/study-screen.tsx
@@ -9202,7 +9202,7 @@ msgid "Grouped by folder, then name, then the slide ID inside"
 msgstr ""
 
 #. placeholder {0}: guess.level ?? t`unknown`
-#. placeholder {1}: guess.downsample
+#. placeholder {1}: shortScale(guess)
 #: src/screens/upload/result-problems.tsx
 msgid "Guess: level {0}, scaled by {1}"
 msgstr ""
@@ -10612,13 +10612,13 @@ msgid "Level"
 msgstr ""
 
 #. placeholder {0}: guess.level
-#. placeholder {1}: guess.downsample
+#. placeholder {1}: shortScale(guess)
 #: src/screens/upload/result-problems.tsx
 msgid "Level {0}, scaled by {1}"
 msgstr ""
 
 #. placeholder {0}: guess.level
-#. placeholder {1}: guess.downsample
+#. placeholder {1}: shortScale(guess)
 #: src/screens/upload/result-problems.tsx
 msgid "Level {0}, scaled by {1}, {share}"
 msgstr ""
@@ -13317,7 +13317,7 @@ msgid "One reviewer is unsure"
 msgstr ""
 
 #: src/screens/upload/result-format-rows.ts
-msgid "One row per cell with x, y and a class."
+msgid "One row per cell with x, y and a class. QuPath columns in µm are placed by the slide's pixel size."
 msgstr ""
 
 #: src/results/result-set-download.tsx
@@ -14111,7 +14111,7 @@ msgid "Parfocal could not load"
 msgstr ""
 
 #: src/screens/upload/link-import.tsx
-msgid "Parfocal could not read this link."
+msgid "Parfocal could not read this link. Check it and try again."
 msgstr ""
 
 #: src/screens/ai-runs/ai-runs-screen.tsx
@@ -16687,12 +16687,12 @@ msgstr ""
 msgid "Scale"
 msgstr ""
 
-#. placeholder {0}: guess.downsample
+#. placeholder {0}: shortScale(guess)
 #: src/screens/upload/result-problems.tsx
 msgid "Scaled by {0}"
 msgstr ""
 
-#. placeholder {0}: guess.downsample
+#. placeholder {0}: shortScale(guess)
 #: src/screens/upload/result-problems.tsx
 msgid "Scaled by {0}, {share}"
 msgstr ""
@@ -19464,7 +19464,7 @@ msgstr ""
 msgid "The change is listed with the evaluation."
 msgstr ""
 
-#: src/viewer/stage-review-objects.tsx
+#: src/viewer/refused-edit.ts
 msgid "The change to {objectId} could not be taken back."
 msgstr ""
 
@@ -19683,7 +19683,7 @@ msgid "The image of cell {0} is loading"
 msgstr ""
 
 #: src/screens/upload/link-import.tsx
-msgid "The import could not start."
+msgid "The import could not start. Try again."
 msgstr ""
 
 #: src/screens/onboarding/invite-screen.tsx
@@ -19865,15 +19865,19 @@ msgstr ""
 msgid "The older moderated runner. It opens each task in a second window and keeps its sessions in this browser only."
 msgstr ""
 
+#: src/annotations/use-close-shape.ts
+msgid "The outline crosses itself and could not be cleaned."
+msgstr ""
+
 #: src/viewer/stage-shape-edit.tsx
 msgid "The outline of {object} crosses itself, so it cannot be saved. Fix it, or discard the change and go on."
 msgstr ""
 
-#: src/viewer/stage-review-objects.tsx
+#: src/viewer/refused-edit.ts
 msgid "The outline of {objectId} was not saved."
 msgstr ""
 
-#: src/viewer/stage-review-objects.tsx
+#: src/viewer/refused-edit.ts
 msgid "The outline of {objectId} was not saved. {detail}"
 msgstr ""
 
@@ -19965,6 +19969,10 @@ msgstr ""
 
 #: src/annotations/pin-layer.tsx
 msgid "The pin could not be moved, so it is back in its old place."
+msgstr ""
+
+#: src/results/add-result-set.tsx
+msgid "The positions are in micrometres. They are placed by the pixel size of the slide after Save."
 msgstr ""
 
 #: src/screens/annotate-task/new-annotate-task.tsx
@@ -20543,7 +20551,7 @@ msgid "The walkthrough follows the map from upload to the signed evaluation repo
 msgstr ""
 
 #: src/screens/upload/watched-folder.tsx
-msgid "The watched folder could not be changed."
+msgid "The watched folder could not be changed. Try again."
 msgstr ""
 
 #: src/study/console-participants.tsx
@@ -21482,10 +21490,6 @@ msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Two fingers"
-msgstr ""
-
-#: src/screens/jobs/run-model-window.tsx
-msgid "Two jobs and two new result sets on each slide"
 msgstr ""
 
 #: src/screens/settings/settings-screen.tsx
@@ -22949,6 +22953,14 @@ msgstr ""
 msgid "You change objects on the signed-off layer"
 msgstr ""
 
+#: src/viewer/review-edit-conflict.tsx
+msgid "You changed {object} in another tab and deleted it here"
+msgstr ""
+
+#: src/viewer/review-edit-conflict.tsx
+msgid "You changed {object} in another tab and here"
+msgstr ""
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "You checked this slide"
 msgstr ""
@@ -22956,6 +22968,10 @@ msgstr ""
 #. placeholder {0}: ask.display_name
 #: src/screens/admin/join-requests.tsx
 msgid "You declined {0}'s ask to join."
+msgstr ""
+
+#: src/viewer/review-edit-conflict.tsx
+msgid "You deleted {object} in another tab and changed it here"
 msgstr ""
 
 #. placeholder {0}: object.object
@@ -23167,6 +23183,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/findings-panel.tsx
 msgid "Your outline"
+msgstr ""
+
+#: src/viewer/review-edit-conflict.tsx
+msgid "Your outline from this tab, solid blue, over the one from the other tab, dashed orange"
 msgstr ""
 
 #: src/annotations/conflict-preview.tsx

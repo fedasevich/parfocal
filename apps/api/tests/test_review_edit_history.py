@@ -3,6 +3,7 @@ from typing import Any
 
 import pytest
 from db_support import ApiAs
+from edit_support import Latest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from test_audit import in_scope
@@ -38,8 +39,8 @@ def test_every_save_and_clear_keeps_a_version_after_the_ai_original(
     r = review(api, database)
     assert edit(api, r, "first", "T1", {"class_id": str(r.tumor)}).status_code == 200
     assert edit(api, r, "first", "T1", {"geometry": SQUARE}).status_code == 200
-    assert api(r.people["first"]).delete(f"{r.base}/edits/T1").status_code == 204
-    assert api(r.people["first"]).delete(f"{r.base}/edits/T1").status_code == 204
+    assert Latest(api(r.people["first"])).delete(f"{r.base}/edits/T1").status_code == 200
+    assert Latest(api(r.people["first"])).delete(f"{r.base}/edits/T1").status_code == 200
     found = history(api, r, "T1")
     assert steps(found) == [
         ("T1", "ai-original"),
@@ -75,7 +76,7 @@ def test_a_split_and_a_merge_write_a_row_for_every_object_they_change(
     assert steps(part) == [("T1", "ai-original"), ("T1", "split"), ("T1a", "part")]
     assert part[1]["related"] == ["T1a", "T1b"]
     assert (part[2]["geometry"], part[2]["related"]) == (LEFT, ["T1"])
-    assert api(r.people["first"]).delete(f"{r.base}/edits/T1").status_code == 204
+    assert Latest(api(r.people["first"])).delete(f"{r.base}/edits/T1").status_code == 200
     assert merge(api, r, "T1", "T2").status_code == 201
     kept = history(api, r, "T1")
     assert steps(kept)[-1] == ("T1", "merged")
@@ -119,7 +120,7 @@ def test_an_undone_edit_keeps_the_slide_started_so_its_history_stays(
 ) -> None:
     r = review(api, database)
     edit(api, r, "first", "T1", {"deleted": True})
-    assert api(r.people["first"]).delete(f"{r.base}/edits/T1").status_code == 204
+    assert Latest(api(r.people["first"])).delete(f"{r.base}/edits/T1").status_code == 200
     moved = api(r.people["owner"]).post(
         f"/api/review-tasks/{r.task}/reassignments",
         json={

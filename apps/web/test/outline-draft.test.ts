@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { handleIndices, type Ring, simplifyRing } from "../src/annotations/ai-edit.ts";
+import { loadClipper } from "../src/annotations/brush.ts";
 import {
   crossingEdges,
   insertRingPoint,
@@ -8,12 +9,14 @@ import {
   removeRingPoints,
   ringMidpoints,
 } from "../src/annotations/reshape.ts";
+import type { Whole } from "../src/annotations/whole-shape.ts";
 import {
   canRemoveOutlinePoint,
-  copyOutline,
   outlineChanged,
+  outlineHandles,
   outlineIsOriginal,
   outlineRing,
+  outlineShape,
   pushOutline,
   pushSketch,
   redoOutline,
@@ -22,6 +25,7 @@ import {
   resetOutline,
   ringOfPoints,
   selectOutlinePoint,
+  shownHandles,
   sketchPoints,
   startOutline,
   startSketch,
@@ -93,15 +97,59 @@ test("handles of a long outline keep their places in the full ring", () => {
   assert.equal(unchanged.length, 79);
 });
 
-test("a thinned copy is not a change, and a reset goes back to the first outline", () => {
-  const long: Ring = Array.from({ length: 80 }, (_, index) => {
-    const angle = (index / 80) * Math.PI * 2;
+const circleOf = (count: number): Ring =>
+  Array.from({ length: count }, (_, index) => {
+    const angle = (index / count) * Math.PI * 2;
     return [Math.cos(angle) * 100, Math.sin(angle) * 100] as const;
   });
-  const copy = copyOutline("R1", long);
-  assert.equal(outlineRing(copy).length, 32);
-  assert.equal(outlineChanged(copy), false);
-  const edited = copyOutline("R1", square, long);
+
+test("one moved point of a 200-point region leaves the other 199 and its holes as they were", async () => {
+  await loadClipper();
+  const ring = circleOf(200).map(([x, y]) => [x + 1000 / 3, y + 1000 / 7] as const);
+  const hole = [
+    [330.1, 140.2],
+    [340.3, 140.2],
+    [340.3, 150.4],
+    [330.1, 140.2],
+  ];
+  const island = [
+    [900.7, 900.1],
+    [950.2, 900.1],
+    [950.2, 950.9],
+    [900.7, 900.1],
+  ];
+  const closed = [...ring, ring[0] ?? [0, 0]].map(([x, y]) => [x, y]);
+  const whole = { type: "MultiPolygon", coordinates: [[closed, hole], [island]] } as Whole;
+  const draft = startOutline("R1", ring, ring, whole);
+  assert.equal(outlineChanged(draft), false);
+  const moved = pushOutline(draft, moveRingPoint(outlineRing(draft), 50, { x: 334, y: 260 }));
+  const saved = outlineShape(moved);
+  assert.equal(saved.type, "MultiPolygon");
+  const [[outer = [], ...holes] = [], ...others] = saved.coordinates as number[][][][];
+  assert.deepEqual(outer[50], [334, 260]);
+  assert.deepEqual(outer.toSpliced(50, 1), closed.toSpliced(50, 1));
+  assert.deepEqual(holes, [hole]);
+  assert.deepEqual(others, [[island]]);
+  const single = outlineShape(pushOutline(startOutline("R1", ring), outlineRing(moved)));
+  assert.deepEqual((single.coordinates[0] as number[][]).toSpliced(50, 1), closed.toSpliced(50, 1));
+});
+
+test("a long outline shows few handles, and the held and the picked point always", () => {
+  assert.equal(outlineHandles(circleOf(64)).length, 64);
+  const thinned = outlineHandles(circleOf(200));
+  assert.equal(thinned.length, 32);
+  const hidden = Array.from({ length: 200 }, (_, index) => index).find(
+    (index) => !thinned.includes(index),
+  );
+  assert.ok(hidden !== undefined);
+  assert.ok(shownHandles(thinned, null, hidden).includes(hidden));
+  assert.equal(shownHandles(thinned, { index: hidden, added: false }, hidden).length, 33);
+  assert.deepEqual(shownHandles([0, 4, 9], { index: 5, added: true }, 5), [0, 4, 5, 10]);
+});
+
+test("a reset goes back to the first outline", () => {
+  const long = circleOf(80);
+  const edited = startOutline("R1", square, long);
   assert.equal(outlineIsOriginal(edited), false);
   const back = resetOutline(edited);
   assert.equal(outlineIsOriginal(back), true);

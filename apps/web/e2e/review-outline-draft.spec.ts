@@ -66,7 +66,7 @@ const countPuts = (page: Page, object: string) => {
   page.on("request", (request) => {
     if (
       request.method() === "PUT" &&
-      decodeURIComponent(request.url()).endsWith(`/edits/${object}`)
+      decodeURIComponent(new URL(request.url()).pathname).endsWith(`/edits/${object}`)
     )
       seen.count += 1;
   });
@@ -77,7 +77,7 @@ const saved = (page: Page, object: string) =>
   page.waitForResponse(
     (response) =>
       response.request().method() === "PUT" &&
-      decodeURIComponent(response.url()).endsWith(`/edits/${object}`),
+      decodeURIComponent(new URL(response.url()).pathname).endsWith(`/edits/${object}`),
   );
 
 const at = (points: readonly Point[], index: number): Point => points[index] ?? { x: 0, y: 0 };

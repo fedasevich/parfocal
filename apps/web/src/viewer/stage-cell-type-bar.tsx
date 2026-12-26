@@ -6,6 +6,8 @@ import { outlineCentre, slideToScreen } from "./stage-geometry.ts";
 import { useStageBlocks } from "./stage-minimap.tsx";
 import type { ViewerEngine } from "./viewer-engine.ts";
 
+const haloPx = 8;
+
 const barBlocks = [
   '[data-testid="stage-cells-grid"]',
   '[data-slot="magnification-bar"]',
@@ -42,7 +44,7 @@ export function StageCellTypeBar({
   const spot = outlineCentre(cell.outline);
   const ready = spot !== null && size.width > 0;
   const centre = spot === null ? null : slideToScreen(spot, camera, size);
-  const radius = spot === null ? 0 : spot.radius * 2 ** camera.zoom;
+  const radius = spot === null ? 0 : Math.max(spot.radius * 2 ** camera.zoom, haloPx);
   return (
     <div
       ref={frame}

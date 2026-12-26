@@ -166,7 +166,7 @@ test("a split that could not be saved says so", async ({ page }) => {
 });
 
 test("a fix that could not be taken back stays on screen and says so", async ({ page }) => {
-  await failFetch(page, "/edits/T3$", ["DELETE"]);
+  await failFetch(page, "/edits/T3([?]|$)", ["DELETE"]);
   await openGuided(page, "T3");
   const outlines = page.getByTestId("review-object-outlines");
   await reshape(page);
@@ -185,7 +185,7 @@ test("an undo waits for the save it takes back", async ({ page }) => {
     window.fetch = async (input, init) => {
       const url = decodeURIComponent(input instanceof Request ? input.url : String(input));
       const method = init?.method ?? (input instanceof Request ? input.method : "GET");
-      if (!/\/edits\/T3$/.test(url)) return original(input, init);
+      if (!/\/edits\/T3(\?|$)/.test(url)) return original(input, init);
       order.push(`${method} sent`);
       if (method === "PUT") await new Promise((next) => setTimeout(next, 2500));
       const answer = await original(input, init);

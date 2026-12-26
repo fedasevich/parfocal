@@ -85,6 +85,7 @@ import { NoClassesCard } from "./no-classes-card.tsx";
 import { describeOpenFailure, type OpenFailure } from "./open-failure.ts";
 import { OpenFailureAlert } from "./open-failure-alert.tsx";
 import { useProposalEnter } from "./proposal-enter.ts";
+import { useReviewConflicts } from "./review-edit-conflict.tsx";
 import { type EngineRouteId, pickRoutes, type RoutePicker } from "./route-picker.ts";
 import { RunStreamLayer } from "./run-stream-layer.tsx";
 import { SampleOutlineLayers } from "./sample-outline-layers.tsx";
@@ -364,6 +365,7 @@ function OpenedSlide({
     sharedTaskId === null ? reviewLayerTaskId : null,
   );
   const decisionSaves = useDecisionSaveStatus(sharedTaskId === null ? taskId : null, slideId);
+  const reviewConflicts = useReviewConflicts(sharedTaskId === null ? taskId : null, slideId);
   useLiveGuardFeed(liveGuard, {
     engine: session?.engine ?? null,
     stage: hostNode,
@@ -1156,6 +1158,7 @@ function OpenedSlide({
                       onShowIncoming={saved.showIncoming}
                       conflicts={saved.conflicts}
                       onResolve={saved.resolveConflict}
+                      reviewConflicts={reviewConflicts}
                       decisions={decisionSaves}
                     />
                     {phase.state === "failed" ? (

@@ -7,6 +7,7 @@ import type {
   ReviewEditVersion,
   ReviewedLayer,
   ReviewOrder,
+  SavedReviewEdit,
 } from "../generated/api.ts";
 import { addedOn, marksOn } from "./added-objects.ts";
 import { people, resultSets, reviewTasks, slideByIndex } from "./scenario.ts";
@@ -277,6 +278,55 @@ const writeEdits = (store: EditStore) => {
   editSession()?.setItem(editsKey, JSON.stringify(store));
 };
 
+const versionsKey = "parfocal.fake.review-edit-versions";
+
+type Versions = Record<string, number>;
+
+let versionsMemory: Record<string, Versions> = {};
+
+const readVersions = (): Record<string, Versions> => {
+  const stored = editSession()?.getItem(versionsKey);
+  return stored === null || stored === undefined
+    ? versionsMemory
+    : (JSON.parse(stored) as Record<string, Versions>);
+};
+
+const parentOf = (object: string) => object.replace(/[a-z]+$/, "");
+
+const familyOf = (versions: Versions, object: string): Versions =>
+  Object.fromEntries(
+    Object.entries(versions).filter(
+      ([name]) => name.startsWith(object) && parentOf(name) === parentOf(object),
+    ),
+  );
+
+const countChanges = (key: string, objects: readonly string[]): Versions => {
+  const store = readVersions();
+  const now = { ...store[key] };
+  const touched: Versions = {};
+  for (const object of new Set(objects)) {
+    now[object] = (now[object] ?? 0) + 1;
+    touched[object] = now[object];
+  }
+  versionsMemory = { ...store, [key]: now };
+  editSession()?.setItem(versionsKey, JSON.stringify(versionsMemory));
+  return touched;
+};
+
+export const outdatedEdit = (
+  taskId: string,
+  slideId: string,
+  object: string,
+  version: number | null | undefined,
+) => {
+  const key = savedKey(taskId, slideId);
+  const versions = familyOf(readVersions()[key] ?? {}, object);
+  const sum = Object.values(versions).reduce((all, count) => all + count, 0);
+  return sum === (version ?? 0)
+    ? undefined
+    : { object, edit: readEdits()[key]?.[object] ?? null, versions };
+};
+
 const noReviewer = "00000000-0000-4000-8000-000000000000";
 
 const editFrom = (
@@ -300,10 +350,11 @@ export const rememberEdit = (
   slideId: string,
   object: string,
   draft: EditDraft | null,
-) => {
+): { edit: ReviewEdit | undefined; versions: Versions } => {
   const key = savedKey(taskId, slideId);
   const store = readEdits();
-  const kept = { ...store[key] };
+  const before = { ...store[key] };
+  const kept = { ...before };
   if (draft === null) {
     const regrouped = new Set<string>();
     delete kept[object];
@@ -347,7 +398,10 @@ export const rememberEdit = (
       },
     ],
   });
-  return saved;
+  const touched = [...Object.keys(before), ...Object.keys(kept)].filter(
+    (name) => name === object || JSON.stringify(before[name]) !== JSON.stringify(kept[name]),
+  );
+  return { edit: saved, versions: countChanges(key, touched) };
 };
 
 const historyKey = "parfocal.fake.review-edit-history";
@@ -411,6 +465,7 @@ export const reviewedLayerFor = (taskId: string, slideId: string): ReviewedLayer
     edits,
     added: structuredClone(addedOn(taskId, slideId)),
     marks: structuredClone(marksOn(taskId, slideId)),
+    versions: readVersions()[savedKey(taskId, slideId)] ?? {},
     summary: {
       regions: null,
       cells: null,
@@ -461,7 +516,7 @@ export const rememberSplit = (
   slideId: string,
   object: string,
   parts: readonly ReviewEdit["geometry"][],
-): ReviewEdit[] => {
+): SavedReviewEdit[] => {
   const key = savedKey(taskId, slideId);
   const store = readEdits();
   const kept = { ...store[key] };
@@ -471,7 +526,8 @@ export const rememberSplit = (
   );
   for (const part of made) kept[part.object] = part;
   writeEdits({ ...store, [key]: kept });
-  return made;
+  const versions = countChanges(key, [object, ...made.map((part) => part.object)]);
+  return made.map((part) => ({ ...part, versions }));
 };
 
 export const rememberMerge = (
@@ -479,19 +535,20 @@ export const rememberMerge = (
   slideId: string,
   objects: readonly string[],
   geometry: ReviewEdit["geometry"],
-): ReviewEdit | undefined => {
+): SavedReviewEdit | undefined => {
   const numberOf = (object: string) => Number(object.replace(/\D/g, "")) || 0;
   const [keeper] = [...objects].sort((left, right) => numberOf(left) - numberOf(right));
   if (keeper === undefined) return undefined;
   const key = savedKey(taskId, slideId);
   const store = readEdits();
   const kept = { ...store[key] };
-  kept[keeper] = fateEdit(keeper, geometry);
+  const saved = fateEdit(keeper, geometry);
+  kept[keeper] = saved;
   for (const object of objects) {
     if (object !== keeper) {
       kept[object] = { ...fateEdit(object, null), retired: "merged", merged_into: keeper };
     }
   }
   writeEdits({ ...store, [key]: kept });
-  return kept[keeper];
+  return { ...saved, versions: countChanges(key, objects) };
 };
