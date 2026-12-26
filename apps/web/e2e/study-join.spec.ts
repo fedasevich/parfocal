@@ -48,6 +48,7 @@ test("a remote participant opens one link in a fresh browser, reaches task 1 and
   await expect(progress).toHaveAttribute("data-state", "in-progress");
   await expect(progress).toContainText(`0 of ${round5Tasks.length} tasks done`);
 
+  await participant.evaluate(() => localStorage.removeItem("parfocal.study.link"));
   const second = await remote.newPage();
   await second.goto(url);
   await expect(second.getByTestId("study-join-status")).toHaveText(

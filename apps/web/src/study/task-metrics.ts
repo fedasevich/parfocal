@@ -16,6 +16,7 @@ export type FirstMoves = {
 };
 
 export type TaskMeter = {
+  snapshot: () => MeterSnapshot;
   counts: () => TaskCounts;
   firstMoves: () => FirstMoves;
   stop: () => void;
@@ -106,7 +107,7 @@ export function scoreTask(
 
 export const studyUiAttribute = "data-study-ui";
 
-const studyUiSelector = `[${studyUiAttribute}]`;
+const studyUiSelector = `[${studyUiAttribute}], [role="dialog"]:has([${studyUiAttribute}])`;
 
 const wheelGapMs = 100;
 
@@ -131,18 +132,27 @@ export const isClickable = (target: EventTarget | Node | null): boolean =>
 const inStudyUi = (target: EventTarget | Node | null): boolean =>
   elementOf(target)?.closest(studyUiSelector) != null;
 
+export type MeterSnapshot = {
+  startedAt: number;
+  events: MeterEvent[];
+  firstClickCorrect: boolean | null;
+  clicked: boolean;
+  path: { x: number; y: number }[];
+};
+
 export function startTaskMeter(
   doc: Document,
-  clock: () => number = () => performance.now(),
+  clock: () => number = () => performance.timeOrigin + performance.now(),
   firstClickTarget?: string,
   camera: () => string = () => "",
+  saved?: MeterSnapshot,
 ): TaskMeter {
-  const startedAt = clock();
-  const events: MeterEvent[] = [];
-  let firstClickCorrect: boolean | null = null;
-  let clicked = false;
+  const startedAt = saved?.startedAt ?? clock();
+  const events: MeterEvent[] = [...(saved?.events ?? [])];
+  let firstClickCorrect: boolean | null = saved?.firstClickCorrect ?? null;
+  let clicked = saved?.clicked ?? false;
   let press: { t: number; x: number; y: number; camera: string } | null = null;
-  const path: { x: number; y: number }[] = [];
+  const path: { x: number; y: number }[] = [...(saved?.path ?? [])];
   let lastWheel = Number.NEGATIVE_INFINITY;
   let lastChange = Number.NEGATIVE_INFINITY;
   const view = doc.defaultView ?? window;
@@ -235,6 +245,7 @@ export function startTaskMeter(
 
   return {
     counts: () => score().counts,
+    snapshot: () => ({ startedAt, events, firstClickCorrect, clicked, path }),
     firstMoves: () => {
       const { timeToFirstActionMs, timeToFirstInputMs } = score();
       return {

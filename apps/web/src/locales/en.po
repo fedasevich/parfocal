@@ -4830,6 +4830,10 @@ msgid "Back to the report"
 msgstr "Back to the report"
 
 #: src/study/participant-host.tsx
+msgid "Back to the study"
+msgstr "Back to the study"
+
+#: src/study/participant-host.tsx
 #: src/study/participant-screen.tsx
 msgid "Back to the task"
 msgstr "Back to the task"
@@ -7460,7 +7464,6 @@ msgstr "Download or cut patches"
 
 #: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/ai-runs/launch-rows.tsx
-#: src/study/study-screen.tsx
 msgid "Download results"
 msgstr "Download results"
 
@@ -7475,6 +7478,10 @@ msgstr "Download the PDF"
 #: src/app-tour/tour-chapters.ts
 msgid "Download the results and replay a session. The replay shows where the participant pointed and clicked."
 msgstr "Download the results and replay a session. The replay shows where the participant pointed and clicked."
+
+#: src/study/study-screen.tsx
+msgid "Download this browser's sessions"
+msgstr "Download this browser's sessions"
 
 #: src/screens/input-traces/input-traces.tsx
 msgid "Download trackpad fixture"
@@ -17144,6 +17151,10 @@ msgstr "Send"
 msgid "Send {count} object{0}"
 msgstr "Send {count} object{0}"
 
+#: src/study/participant-screen.tsx
+msgid "Send again"
+msgstr "Send again"
+
 #: src/feedback/feedback-dialog.tsx
 #: src/shell/account-menu.tsx
 #: src/shell/palette-labels.tsx
@@ -23223,6 +23234,10 @@ msgid "Your answers are saved. You can close this tab now."
 msgstr "Your answers are saved. You can close this tab now."
 
 #: src/study/participant-screen.tsx
+msgid "Your answers are still being sent. Keep this tab open until they are saved."
+msgstr "Your answers are still being sent. Keep this tab open until they are saved."
+
+#: src/study/participant-screen.tsx
 msgid "Your browser blocked part of the study. An ad blocker or privacy extension stopped the screen recorder from loading. Turn it off for this site, then reload the page."
 msgstr "Your browser blocked part of the study. An ad blocker or privacy extension stopped the screen recorder from loading. Turn it off for this site, then reload the page."
 
@@ -23402,6 +23417,10 @@ msgstr "Your shortcuts"
 #: src/shell/account-menu.tsx
 msgid "Your status could not load. Try again"
 msgstr "Your status could not load. Try again"
+
+#: src/study/participant-host.tsx
+msgid "Your study goes on on the study page."
+msgstr "Your study goes on on the study page."
 
 #: src/viewer/stage-maps.tsx
 msgid "Your task and other sets"

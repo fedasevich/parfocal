@@ -4828,6 +4828,10 @@ msgid "Back to the report"
 msgstr ""
 
 #: src/study/participant-host.tsx
+msgid "Back to the study"
+msgstr ""
+
+#: src/study/participant-host.tsx
 #: src/study/participant-screen.tsx
 msgid "Back to the task"
 msgstr ""
@@ -7455,7 +7459,6 @@ msgstr ""
 
 #: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/ai-runs/launch-rows.tsx
-#: src/study/study-screen.tsx
 msgid "Download results"
 msgstr ""
 
@@ -7469,6 +7472,10 @@ msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "Download the results and replay a session. The replay shows where the participant pointed and clicked."
+msgstr ""
+
+#: src/study/study-screen.tsx
+msgid "Download this browser's sessions"
 msgstr ""
 
 #: src/screens/input-traces/input-traces.tsx
@@ -17135,6 +17142,10 @@ msgstr ""
 msgid "Send {count} object{0}"
 msgstr ""
 
+#: src/study/participant-screen.tsx
+msgid "Send again"
+msgstr ""
+
 #: src/feedback/feedback-dialog.tsx
 #: src/shell/account-menu.tsx
 #: src/shell/palette-labels.tsx
@@ -23214,6 +23225,10 @@ msgid "Your answers are saved. You can close this tab now."
 msgstr ""
 
 #: src/study/participant-screen.tsx
+msgid "Your answers are still being sent. Keep this tab open until they are saved."
+msgstr ""
+
+#: src/study/participant-screen.tsx
 msgid "Your browser blocked part of the study. An ad blocker or privacy extension stopped the screen recorder from loading. Turn it off for this site, then reload the page."
 msgstr ""
 
@@ -23392,6 +23407,10 @@ msgstr ""
 
 #: src/shell/account-menu.tsx
 msgid "Your status could not load. Try again"
+msgstr ""
+
+#: src/study/participant-host.tsx
+msgid "Your study goes on on the study page."
 msgstr ""
 
 #: src/viewer/stage-maps.tsx

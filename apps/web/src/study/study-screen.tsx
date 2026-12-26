@@ -376,9 +376,6 @@ export function StudyScreen() {
               <Link to="/study" className={buttonVariants({ size: "sm" })}>
                 <Trans>Open the participant page</Trans>
               </Link>
-              <Button size="sm" onClick={downloadLocal}>
-                <Trans>Download results</Trans>
-              </Button>
             </>
           }
         >
@@ -511,6 +508,12 @@ export function StudyScreen() {
                 )}
               </div>
             )}
+
+            <div>
+              <Button size="sm" onClick={downloadLocal}>
+                <Trans>Download this browser's sessions</Trans>
+              </Button>
+            </div>
 
             <Table data-testid="study-summary">
               <TableHeader>

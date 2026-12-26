@@ -228,3 +228,7 @@
 [data-motion="reduced"] .pf-submit-halo {
   animation: none;
 }
+
+html[data-study-bar] :is(.h-dvh, .h-screen) {
+  height: calc(100dvh - var(--study-bar-room));
+}
