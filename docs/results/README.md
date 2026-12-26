@@ -290,3 +290,4 @@ One file per measured run, named `YYYY-MM-DD-short-topic.md`. Copy [_template.md
 | 2026-12-24 | [A Windows touchpad scroll that starts with small whole steps was read as a mouse and zoomed, and every recorded scroll pans now](2026-12-24-windows-mouse-and-touchpad-recordings.md) | VIEW-021 | baseline |
 | 2026-12-24 | [The viewer's own code reread line by line, part 1 of 11](2026-12-24-viewer-code-reread.md) | PILOT-115 | code review |
 | 2026-12-25 | [The confidence and density maps and the swipe line hold 60 frames a second over 1,224,058 generated cells](2026-12-25-live-maps-frames.md) | PILOT-130 | benchmark |
+| 2026-12-26 | [The path of a slide from upload to its first AI result, reread, and what happens when each step stops](2026-12-26-slide-path-reread.md) | PILOT-132 | code review |
