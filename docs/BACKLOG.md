@@ -5745,7 +5745,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Every feature is listed with its purpose, its size in code and tests and its use, and weighed against ADR 0053 (the AI results review direction) and the thesis goals by the lead and by Gemini 4 Carbon.
   Done when a result file holds the list with keep, cut or simplify and a reason for each, and what the owner agrees to cut is out of the app, the API, the tests and the docs. The owner decided on 2026-12-26 that everything stays.
   Depends on PILOT-137. Size: L.
-- [ ] PILOT-144 · Every exported file says what the app shows, and comes back the same
+- [x] PILOT-144 · Every exported file says what the app shows, and comes back the same
   Lead 2026-12-26, under the owner's standing wish to go on reading and improving when tasks run out. The slide export wrote scores as 0 to 255 for months, and only a live try found it. The thesis is about preparing training data, so a wrong number in a file is the worst kind of fault.
   Every export (slide objects, result set download, reviewed layer, dataset version with patches and masks, evaluation CSV, JSON and GeoJSON, report PDF, my data) is compared field by field with the database and with its format's rules: units, scales, class names, holes and parts, coordinates, counts, dates, empty values. What our own import reads is exported, imported again and compared.
   Done when a result file has a table of format against field with what was checked, each fault found has a test that failed before its fix, and a round trip test covers every format the import reads.

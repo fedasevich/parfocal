@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- PILOT-144 Lead: merged the second part. An import into an annotation task places shapes by the level, scale and offset the file states, through the same code as the result import, refuses what it cannot place and names shapes outside the slide. AI zones left out of a dataset version are counted in the manifest and on the page. A result set file passes a check built from QuPath's reader source, no file was opened in QuPath.
 - PILOT-144 Lead: v0.141.3 is live. Live round trip: a run with scores 0.8706, 0.1255 and 0 exported as GeoJSON and as Parfocal JSON and imported again gives the same classes and scores. 17 evaluations answer 200, the header test passes, the test project is deleted.
 - PILOT-145 Lead: merged. PILOT-145 (the usability study works from the first to the last goal): all ten goals are completed by link in study-round5.spec.ts, two parts of about a minute, and lost measures and answers on reload, Back and closed tabs are fixed. The test is scripted and runs on the fake API, so it does not show that a person finds the way.
 - PILOT-144 Lead: merged the first part. PILOT-144 (exports against the database): every export compared field by field, 14 faults fixed, and a round trip test covers Parfocal JSON, both GeoJSON files, CSV, TSV, heatmap PNG and masks. Not opened in QuPath. The agent goes on with the scale and offset of an import into an annotation task and with the zones a dataset version leaves out.
