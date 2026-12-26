@@ -5740,6 +5740,11 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Lead 2026-12-26. PILOT-138 (the researcher's walk) and PILOT-139 (the reviewer's walk) left out: adding a result set in the viewer, the class questions after an upload, loading and failed states, the KPI page, addresses of a missing project or task, the focus after Run a model closes, reopening a submitted review, a study task to its last goal, annotate mode in a blind task, and an empty My work.
   Done when each is walked, and each finding is fixed with a test or has a reason in the two result files.
   Depends on PILOT-138, PILOT-139. Size: M.
+- [ ] PILOT-143 · Features that do not help the project or the thesis are cut, together with their tests
+  Owner 2026-12-26: think hard and consult Carbon about the things added back from pages or added as new over all this time, whether they make sense for the project, the thesis and the topic and really bring value. If not, cut them away, together with their tests.
+  Every feature is listed with its purpose, its size in code and tests and its use, and weighed against ADR 0053 (the AI results review direction) and the thesis goals by the lead and by Gemini 4 Carbon.
+  Done when a result file holds the list with keep, cut or simplify and a reason for each, the clear cuts are out of the app, the API, the tests and the docs, and the doubtful ones are a question for the owner.
+  Depends on PILOT-137. Size: L.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
