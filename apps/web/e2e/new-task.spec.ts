@@ -411,3 +411,28 @@ test("the picked regions of interest and unsure zones are sent with the task", a
     only_inside: [expect.any(String), expect.any(String), expect.any(String), expect.any(String)],
   });
 });
+
+test("a locked slide light is set in the form and sent with the task", async ({ page }) => {
+  await page.goto(`${newTask}?scene=how`);
+  const body = flow(page);
+  await expect(body.locator('[aria-current="step"]')).toHaveText(/How it runs/);
+  const fold = body.getByRole("button", { name: /Display defaults for reviewers/ });
+  if ((await fold.getAttribute("aria-expanded")) !== "true") await fold.click();
+  await expect(body.getByText("Each reviewer sets their own")).toBeVisible();
+  await body.getByRole("button", { name: "Lock slide light" }).click();
+  const contrast = body.getByRole("slider", { name: "Contrast" });
+  await contrast.focus();
+  await contrast.press("ArrowRight");
+  await contrast.press("ArrowRight");
+  await body.getByLabel("Why it is locked").fill("Everyone sees the same slide");
+  await body.getByRole("button", { name: "Next" }).click();
+  const created = page.waitForRequest(
+    (request) => request.method() === "POST" && /\/review-tasks$/.test(request.url()),
+  );
+  await body.getByRole("button", { name: /^Create and notify/ }).click();
+  expect((await created).postDataJSON()).toMatchObject({
+    display: {
+      slide_look: { brightness: 100, contrast: 110, reason: "Everyone sees the same slide" },
+    },
+  });
+});

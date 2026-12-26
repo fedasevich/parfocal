@@ -74,10 +74,13 @@ export type ScopeKind = "regions" | "cells" | "low" | "roi" | "unsure";
 export type DecisionKindKey = "certainty5" | "agree" | "yesno" | "blind";
 export type SplitKey = "all" | "even" | "per";
 export type ReminderKey = "2d-daily" | "1d" | "none";
-export type LockKey = "conf" | "heat" | "cutoff" | "sets" | "order";
+export type LockKey = "conf" | "heat" | "cutoff" | "sets" | "order" | "light";
+export type SlideLight = { brightness: number; contrast: number };
+
+export const plainLight: SlideLight = { brightness: 100, contrast: 100 };
 export type Display = DisplayDefaults;
 
-export const lockKeys: readonly LockKey[] = ["conf", "heat", "cutoff", "sets", "order"];
+export const lockKeys: readonly LockKey[] = ["conf", "heat", "cutoff", "sets", "order", "light"];
 
 export const scopeRows: { key: ScopeKind; name: string; detail: string }[] = [
   { key: "regions", name: "Tumor regions", detail: "Every region the model drew" },
@@ -272,6 +275,7 @@ export type Draft = {
   required: string[];
   display: Display;
   locks: Partial<Record<LockKey, string>>;
+  light?: SlideLight;
   dispOpen: boolean;
   due: string;
   reminders: ReminderKey;

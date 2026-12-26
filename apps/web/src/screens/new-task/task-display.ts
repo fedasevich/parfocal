@@ -1,6 +1,6 @@
 import type { TaskDraft } from "@parfocal/api-client";
 import { toApi } from "../review/display-model.ts";
-import type { Draft, LockKey, TaskData } from "./model.ts";
+import { type Draft, type LockKey, plainLight, type TaskData } from "./model.ts";
 
 type SentDisplay = NonNullable<TaskDraft["display"]>;
 
@@ -10,7 +10,7 @@ const lockNames = {
   cutoff: "score-cutoff",
   sets: "other-sets",
   order: "order",
-} as const satisfies Record<LockKey, string>;
+} as const satisfies Record<Exclude<LockKey, "light">, string>;
 
 const shownSetLimit = 20;
 
@@ -35,9 +35,10 @@ export function taskDisplayOf(
   slideIds: readonly string[],
 ): SentDisplay | undefined {
   const preset = data.templates.find((item) => item.id === draft.templateId)?.preset;
-  const locks = Object.entries(draft.locks);
+  const { light, ...named } = draft.locks;
+  const locks = Object.entries(named);
   const same = JSON.stringify(draft.display) === JSON.stringify(preset?.display ?? {});
-  if (same && locks.length === 0) return undefined;
+  if (same && locks.length === 0 && light === undefined) return undefined;
   const { conf, heat, width, sets: _sets, ...rest } = draft.display;
   return {
     defaults: {
@@ -50,7 +51,13 @@ export function taskDisplayOf(
       other_sets: otherSets(draft, data, slideIds),
     },
     locks: Object.fromEntries(
-      locks.map(([key, reason]) => [lockNames[key as LockKey], (reason ?? "").trim()]),
+      locks.map(([key, reason]) => [
+        lockNames[key as keyof typeof lockNames],
+        (reason ?? "").trim(),
+      ]),
     ),
+    ...(light === undefined
+      ? {}
+      : { slide_look: { ...(draft.light ?? plainLight), reason: light.trim() } }),
   };
 }

@@ -26,7 +26,9 @@ import {
   lockKeys,
   missedKind,
   pickedSlides,
+  plainLight,
   reminderChoices,
+  type SlideLight,
 } from "./model.ts";
 import { FieldNote, fieldId, GroupTitle, ToggleRow, Warn } from "./parts.tsx";
 import { isDrawn } from "./result-sets.ts";
@@ -191,6 +193,27 @@ function DisplayZone({ draft, data, update, errors }: StepProps) {
       </div>,
     );
   };
+  const light = draft.light ?? plainLight;
+  const lightSlider = (key: keyof SlideLight, label: string, min: number, max: number) => (
+    <div className="grid min-h-8 grid-cols-[80px_minmax(0,1fr)_auto] items-center gap-3">
+      <span className="text-body-sm text-fg">{label}</span>
+      <Slider
+        min={min}
+        max={max}
+        step={5}
+        value={[light[key]]}
+        getAriaLabel={() => label}
+        onValueChange={(next) => {
+          const number = Number(Array.isArray(next) ? next[0] : next);
+          update((current) => ({
+            ...current,
+            light: { ...(current.light ?? plainLight), [key]: number },
+          }));
+        }}
+      />
+      <span className="min-w-10 font-mono text-body-sm text-fg">{light[key]}%</span>
+    </div>
+  );
   const others = data.resultSets.filter((set) => set.id !== draft.resultSetId && !isDrawn(set.id));
   const sets: { key: "cam" | "sam" | "rev"; title: string; sub: string }[] = [
     ...others.map((set) => ({
@@ -212,10 +235,29 @@ function DisplayZone({ draft, data, update, errors }: StepProps) {
     >
       <p className="m-0 text-body-sm leading-[1.45] text-fg-dim">
         <Trans>
-          Lock a setting to keep it the same for every reviewer. Confidence, the heatmap, the score
-          cutoff, other layers and the order can be locked.
+          Lock a setting to keep it the same for every reviewer. Slide light, confidence, the
+          heatmap, the score cutoff, other layers and the order can be locked.
         </Trans>
       </p>
+      <div className="grid gap-3 border-t border-line pt-4">
+        <GroupTitle>
+          <Trans>How the slide looks</Trans>
+        </GroupTitle>
+        {row(
+          "light",
+          t`Slide light`,
+          draft.locks.light === undefined ? (
+            <span className="flex min-h-8 items-center text-body-sm text-fg-dim">
+              <Trans>Each reviewer sets their own</Trans>
+            </span>
+          ) : (
+            <div className="grid w-full max-w-90 gap-1">
+              {lightSlider("brightness", t`Brightness`, 20, 140)}
+              {lightSlider("contrast", t`Contrast`, 50, 200)}
+            </div>
+          ),
+        )}
+      </div>
       <div className="grid gap-3 border-t border-line pt-4">
         <GroupTitle>
           <Trans>How objects draw</Trans>

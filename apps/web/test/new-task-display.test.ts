@@ -64,3 +64,17 @@ test("a lock travels with its reason", () => {
   const sent = taskDisplayOf(draftWith({}, { cutoff: " Same for all ", order: "Fair" }), data, []);
   assert.deepEqual(sent?.locks, { "score-cutoff": "Same for all", order: "Fair" });
 });
+
+test("a locked slide light goes to the task with its brightness, contrast and reason", () => {
+  const draft = {
+    ...draftWith({}, { light: " The same look for everyone " }),
+    light: { brightness: 90, contrast: 120 },
+  };
+  const sent = taskDisplayOf(draft, data, ["s1"]);
+  assert.deepEqual(sent?.slide_look, {
+    brightness: 90,
+    contrast: 120,
+    reason: "The same look for everyone",
+  });
+  assert.deepEqual(sent?.locks, {});
+});

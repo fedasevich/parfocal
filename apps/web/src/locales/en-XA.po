@@ -5273,6 +5273,7 @@ msgstr ""
 
 #: ../../packages/ui/src/components/brightness-popover.tsx
 #: ../../packages/ui/src/components/icon.tsx
+#: src/screens/new-task/how-step.tsx
 msgid "Brightness"
 msgstr ""
 
@@ -6654,6 +6655,7 @@ msgstr ""
 
 #: ../../packages/ui/src/components/brightness-popover.tsx
 #: ../../packages/ui/src/components/icon.tsx
+#: src/screens/new-task/how-step.tsx
 msgid "Contrast"
 msgstr ""
 
@@ -8001,6 +8003,10 @@ msgstr ""
 
 #: src/screens/new-task/new-task-screen.tsx
 msgid "Each reviewer gets one email, and the task shows at the top of their My work."
+msgstr ""
+
+#: src/screens/new-task/how-step.tsx
+msgid "Each reviewer sets their own"
 msgstr ""
 
 #: src/screens/disagreements/queue-screen.tsx
@@ -9882,6 +9888,10 @@ msgstr ""
 msgid "How the review moves"
 msgstr ""
 
+#: src/screens/new-task/how-step.tsx
+msgid "How the slide looks"
+msgstr ""
+
 #: src/screens/upload/files-step.tsx
 msgid "How the slides come in"
 msgstr ""
@@ -11315,7 +11325,7 @@ msgid "Lock {name}"
 msgstr ""
 
 #: src/screens/new-task/how-step.tsx
-msgid "Lock a setting to keep it the same for every reviewer. Confidence, the heatmap, the score cutoff, other layers and the order can be locked."
+msgid "Lock a setting to keep it the same for every reviewer. Slide light, confidence, the heatmap, the score cutoff, other layers and the order can be locked."
 msgstr ""
 
 #: src/shell/palette-labels.tsx
@@ -18644,6 +18654,7 @@ msgid "Slide ID inside only"
 msgstr ""
 
 #: ../../packages/ui/src/components/brightness-popover.tsx
+#: src/screens/new-task/how-step.tsx
 #: src/viewer/stage-slide-look.tsx
 msgid "Slide light"
 msgstr ""

@@ -5814,6 +5814,31 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found by PILOT-152 (the walk of the live app after v0.143.0): the task form shows "Only inside" ROIs and single unsure zones, but the choice is never sent, so the reviewer gets more than was picked. It needs a change of the API.
   Done when a task for one ROI or one unsure zone holds only its objects in the review, the counts, the evaluation and the exports, an older task is unchanged, and a test covers an object on the edge. The project settings also get a way to add a member, if none exists on the project page.
   Depends on PILOT-152. Size: M.
+- [ ] PILOT-159 · Comments follow what is clicked, and the viewer panel is laid out in clear groups
+  Owner 2026-12-26, with four screenshots of a review task (Argos-1.avs, slide 2 of 4), to fix later.
+  Clicking an object does not show that it is the one a comment goes to. In the screenshot T4 is outlined in white on the slide while the Comments tab still says "Comments on this object T2". The slide, the tab and the comment box must always name and mark the same object.
+  The comment box on the slide ("Comment on T2") stays open after another tool is picked or something else is clicked. It closes on a click away, on a tool change and on Escape, as in Figma. Proposed: typed text is kept as a draft for that object, so a click away loses nothing.
+  A comment opens when it is clicked, which it does not do now. Check both the mark on the slide and the thread in the Comments tab.
+  The Comments tab "looks like a mess". Its parts (this object, decision notes, the comment field, threads on the slide) get the grouped blocks with their own background that the Preset block of the Display tab has. Check every other tab and panel of the viewer, in review, annotate, guided and plain viewing, for the same spacing.
+  "Object table" and "Region table" sit there out of nowhere. Give them icons and a fitting place, such as one quiet row at the bottom of the Objects tab.
+  Start in target-composer.tsx, stage-object-notes.tsx, object-comments.tsx, comments-tab.tsx, stage-review-extras.tsx and stage-result-cells.tsx. Use the frontend-design skill and the existing design system.
+  Done when browser tests cover the marked object being the commented one, closing by click away, tool change and Escape with the draft kept, and opening a comment from the slide and from the tab, every viewer tab uses the same blocks in dark, light and on a phone, and the owner has seen before and after pictures.
+  Depends on PILOT-156. Size: M.
+- [ ] PILOT-160 · The outline editor in Guided shows clearly what each button does
+  Owner 2026-12-26, with a screenshot of editing T3 in Guided: the buttons do not look like buttons, everything is piled up and it is not clear what is where. To fix later.
+  The card mixes four things in no order: the help text, the actions (Undo, Redo, Remove point, Reset to the AI outline, Draw from scratch), finishing (Done, Cancel) and the choice of tool (Move points, Brush, Split, Merge), which comes last although it is chosen first.
+  Proposed order: the tools on top as one segmented control with icons, then one short sentence of help for the chosen tool only, then the actions as real buttons with icons and a visible border, and at the bottom, apart from the rest, Cancel and Done. Remove point shows only with the tool that moves points. The sentence about Cancel becomes a short hint beside it. A disabled button still reads as a button.
+  Check the same editor in the full review and in annotate, so that it looks the same everywhere. Use the frontend-design skill and the existing design system, with the blocks of PILOT-159 (clear groups in the viewer panel).
+  Done when the order above works with the mouse and the keyboard in dark, light and on a phone, a browser test covers each tool with its own help and actions, no feature is lost, and the owner has seen before and after pictures.
+  Depends on PILOT-159. Size: S.
+- [ ] PILOT-161 · The edit history of an object says what really changed
+  Owner 2026-12-26, with a screenshot of the edit history of T3: it "could look better somehow". To fix later. It shows "T3 AI original Tumor" and then eight equal rows "T3 Changed new outline 26 Dec 20:52", so the rows cannot be told apart and T3 is repeated in each.
+  First find out why one editing session wrote eight versions within a minute, although the editor says that Done saves the outline. Fix that if it is a fault. Every stored version stays in the audit trail and in the exports, only the list groups them.
+  Proposed list in object-edit-history.tsx: a short timeline with the newest on top and the AI original at the bottom, changes of the same kind by the same person within a few minutes as one row that opens ("Outline changed 8 times, 20:52"), an icon per kind of change, the object ID only where it differs (split and merge), and what changed in plain words, such as the area before and after or the old and new class. Who made the change shows only where the blinding of the task allows it.
+  Pointing at a row shows that outline on the slide beside the present one. Going back to an earlier version is a later step.
+  Use the frontend-design skill and the blocks of PILOT-159 (clear groups in the viewer panel).
+  Done when a browser test covers grouping, opening a group, the outline shown on the slide, a class change, a split and a blind task, it works with the keyboard and on a phone, and the owner has seen before and after pictures.
+  Depends on PILOT-159. Size: M.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
