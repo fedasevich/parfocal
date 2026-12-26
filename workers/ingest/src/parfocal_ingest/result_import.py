@@ -19,7 +19,7 @@ import shapely
 from numpy.typing import NDArray
 from PIL import Image
 from shapely.geometry.base import BaseGeometry
-from sqlalchemy import func, select, update
+from sqlalchemy import func, null, select, update
 
 from parfocal_api.numbering import reserve
 from parfocal_api.result_imports import (
@@ -56,6 +56,7 @@ from parfocal_common.result_imports import (
     ResultFormat,
     ScoreDefault,
     UploadKind,
+    ValueScale,
     result_set_id_for,
     result_set_prefix,
     source_key,
@@ -694,8 +695,12 @@ def choices_of(
     picked = cast("dict[str, Any]", stored)
     unclassified = picked.get("unclassified_class_id")
     score = picked.get("score_default")
+    score_scale = picked.get("score_scale")
+    probability_scale = picked.get("probability_scale")
     return Choices(
         score_default=ScoreDefault(score) if score else None,
+        score_scale=ValueScale(score_scale) if score_scale else None,
+        probability_scale=ValueScale(probability_scale) if probability_scale else None,
         unclassified=names.get(uuid.UUID(unclassified)) if unclassified else None,
         renames=renames,
     )
@@ -708,6 +713,7 @@ async def ask_for_choices(context: Context, problems: list[dict[str, Any]], read
             .where(uploads.c.id == context.upload.id)
             .values(
                 import_problems={"readable": readable, "problems": problems},
+                import_choices=null(),
                 last_activity_at=func.now(),
             )
         )
@@ -905,7 +911,7 @@ async def import_parsed(
     if tally.all_outside and not parsed.unreadable:
         raise StepFailedError(ImportFailure.OUTSIDE_SLIDE)
     objects_to_import(parsed)
-    if upload.import_choices is None:
+    if upload.import_choices is None or tally.unanswered(setting.choices):
         problems = [*asked, *problems_of(tally, setting.known, parsed.declared_classes)]
         if problems:
             await ask_for_choices(context, problems, tally.readable)
@@ -937,6 +943,7 @@ async def import_parsed(
     notices = [
         *([ImportNotice.PROBABILITIES_DROPPED.value] if written.probabilities_dropped else []),
         *([ImportNotice.OBJECTS_SKIPPED.value] if parsed.skipped else []),
+        *([ImportNotice.VALUES_OUT_OF_RANGE.value] if tally.left_out(setting.choices) else []),
     ]
     await context.store.discard_object(upload.object_key)
     shutil.rmtree(context.folder, ignore_errors=True)

@@ -105,9 +105,11 @@ RSET-004 (pairing results with slides) built this as [ADR 0125](../adr/0125-resu
 
 RSET-005 (import checks and fixes) made the import job check a result before it writes, as [ADR 0141](../adr/0141-result-imports-stop-for-choices-after-a-check.md) (result imports stop for choices after a check) decided.
 
-- A file with problems leaves `uploads.import_problems` set and the job `done` with no set, and `getUploadStatus` answers `waiting` with `needs-choices`. `chooseHowToImport` queues a new job and replaces `uploads.job_id`. A second run never asks again, so choosing is "import the other N".
+- A file with problems leaves `uploads.import_problems` set and the job `done` with no set, and `getUploadStatus` answers `waiting` with `needs-choices`. `chooseHowToImport` queues a new job and replaces `uploads.job_id`. A second run never asks again, except when stored choices lack an answer about percent, so choosing is "import the other N".
 - Class mappings are remembered per project in `class_mappings` and applied on every later import, so a file whose new classes were all mapped before imports without asking.
 - Objects without a class and missing scores only count as problems when other objects in the file have them, so a file with no scores at all is not flagged.
+- Scores and class probabilities outside 0 to 1 raise `scores-scale` and `probabilities-scale`, two questions, because a file can hold one in percent and the other as shares. `chooseHowToImport` needs `score_scale` or `probability_scale` (`percent` or `unit`) exactly when its question was asked. A value out of range under the chosen reading is dropped and never cut: a region keeps no score, a cell counts as 0 because cell chunks have no empty score, and the notice `values-out-of-range` follows. Up to half a byte step past 0 or 1 counts as rounding. A score written as `87%` is read as 0.87 without a question.
+- `--import-as-is` of the bulk import does not answer that question, so such a file stays waiting for a person.
 - The outside check needs the slide's `width` and `height`. Slides made in tests by SQL have none, so the check is skipped there.
 - `leaveResultOut` sets the upload `aborted` and clears `job_id`, because the `completed_job` check allows a job only on a completed upload.
 - The problem report CSV has the columns `upload`, `problem`, `place` and `message`, and the file is named `import-problems.csv`, never after the upload, since file names can hold PHI.

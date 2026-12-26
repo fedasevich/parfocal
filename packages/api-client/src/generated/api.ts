@@ -3839,6 +3839,26 @@ export interface Home {
   announcements: Announcement[];
 }
 
+export type ValueScale = (typeof ValueScale)[keyof typeof ValueScale];
+
+export const ValueScale = {
+  percent: "percent",
+  unit: "unit",
+} as const;
+
+export interface ValueScaleReading {
+  scale: ValueScale;
+  example: number | null;
+  out_of_range: number;
+  places: string[];
+}
+
+export interface ValueScaleQuestion {
+  place: string;
+  value: number;
+  readings: ValueScaleReading[];
+}
+
 export interface ImportProblem {
   code: string;
   message: string;
@@ -3847,6 +3867,7 @@ export interface ImportProblem {
   names: string[];
   guess: HeatmapGuess | null;
   guesses: HeatmapGuess[];
+  scale_question: ValueScaleQuestion | null;
 }
 
 export interface ImportCheck {
@@ -3864,6 +3885,8 @@ export const ScoreDefault = {
 
 export interface ImportChoices {
   score_default?: ScoreDefault;
+  score_scale?: ValueScale | null;
+  probability_scale?: ValueScale | null;
   unclassified_class_id?: string | null;
   heatmap_level?: number | null;
   /** @maxItems 200 */

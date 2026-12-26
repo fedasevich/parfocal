@@ -10,9 +10,12 @@ import {
   useChooseHowToImport,
   useLeaveResultOut,
   useListProjectClasses,
+  ValueScale,
+  type ValueScaleReading,
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
+import { RadioGroup, RadioRow } from "@parfocal/ui/components/radio-group";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import {
   Select,
@@ -40,6 +43,7 @@ type Choices = {
   classId: string | null;
   mappings: Record<string, string>;
   heatmapLevel: number | null;
+  scales: Record<string, ValueScale>;
 };
 
 const noChoices: Choices = {
@@ -48,6 +52,7 @@ const noChoices: Choices = {
   classId: null,
   mappings: {},
   heatmapLevel: null,
+  scales: {},
 };
 
 const known = {
@@ -55,6 +60,8 @@ const known = {
   noClass: "objects-without-class",
   unknownClasses: "classes-unknown",
   noScore: "scores-missing",
+  scoreScale: "scores-scale",
+  probabilityScale: "probabilities-scale",
   outside: "objects-outside-slide",
   scale: "heatmap-scale",
   maskScale: "mask-scale",
@@ -62,6 +69,19 @@ const known = {
 
 const asksForScale = (problem: ImportProblem) =>
   problem.code === known.scale || problem.code === known.maskScale;
+
+const asksForReading = (problem: ImportProblem) =>
+  problem.code === known.scoreScale || problem.code === known.probabilityScale;
+
+const readingOf = (problem: ImportProblem, choices: Choices): ValueScaleReading | undefined => {
+  const readings = problem.scale_question?.readings ?? [];
+  return readings.find((item) => item.scale === choices.scales[problem.code]) ?? readings[0];
+};
+
+const pickedScale = (problems: readonly ImportProblem[], code: string, choices: Choices) => {
+  const problem = problems.find((item) => item.code === code);
+  return problem === undefined ? null : (readingOf(problem, choices)?.scale ?? null);
+};
 
 function ClassSelect({
   classes,
@@ -104,6 +124,10 @@ const fixedText = (problem: ImportProblem, choices: Choices, classes: readonly P
     return choices.score === ScoreDefault.one ? t`Counted as 1.0` : t`Kept with no score`;
   if (problem.code === known.outside) return t`Left out of the import`;
   if (asksForScale(problem)) return t`Placed at the guessed level`;
+  if (asksForReading(problem))
+    return readingOf(problem, choices)?.scale === ValueScale.percent
+      ? t`Read as percent`
+      : t`Read as 0 to 1`;
   return t`Left out of the import`;
 };
 
@@ -127,6 +151,8 @@ const fixLabel: Record<string, string> = lazyText(() => ({
   [known.unreadable]: t`Skip them`,
   [known.noScore]: t`Use this choice`,
   [known.outside]: t`Leave them out`,
+  [known.scoreScale]: t`Use this choice`,
+  [known.probabilityScale]: t`Use this choice`,
   [known.scale]: t`Use this guess`,
   [known.maskScale]: t`Use this level`,
 }));
@@ -170,6 +196,81 @@ function GuessPicker({
           label: label(guess),
         }))}
       />
+    </div>
+  );
+}
+
+function ReadingPicker({
+  problem,
+  choices,
+  change,
+}: {
+  problem: ImportProblem;
+  choices: Choices;
+  change: (next: Partial<Choices>) => void;
+}) {
+  const { t } = useLingui();
+  const question = problem.scale_question;
+  const picked = readingOf(problem, choices);
+  if (question == null || picked === undefined) return null;
+  const places = picked.places.slice(0, 5);
+  const more = picked.out_of_range - places.length;
+  const probabilities = problem.code === known.probabilityScale;
+  return (
+    <div className="grid gap-3" data-testid="value-readings">
+      <RadioGroup
+        aria-label={
+          probabilities ? t`How to read the class probabilities` : t`How to read the scores`
+        }
+        value={picked.scale}
+        onValueChange={(value) =>
+          change({ scales: { ...choices.scales, [problem.code]: value as ValueScale } })
+        }
+      >
+        {question.readings.map((reading) => (
+          <RadioRow
+            key={reading.scale}
+            value={reading.scale}
+            title={reading.scale === ValueScale.percent ? t`Percent` : t`0 to 1`}
+            text={
+              reading.example === null
+                ? t`${question.value} in ${question.place} is out of range`
+                : t`${question.value} in ${question.place} becomes ${reading.example}`
+            }
+          />
+        ))}
+      </RadioGroup>
+      {picked.out_of_range === 0 ? (
+        <span className="text-body-sm text-fg-dim">
+          <Trans>Every value is in range.</Trans>
+        </span>
+      ) : (
+        <div className="grid gap-1" data-testid="out-of-range">
+          <span className="text-body-sm text-fg">
+            {probabilities ? (
+              <Trans>
+                {plural(picked.out_of_range, "object")} out of range. Regions import without their
+                class probabilities. If any of them is a cell, no cell keeps its probabilities.
+              </Trans>
+            ) : (
+              <Trans>
+                {plural(picked.out_of_range, "object")} out of range. Regions import with no score,
+                and cells count as 0.
+              </Trans>
+            )}
+          </span>
+          {places.map((place) => (
+            <span key={place} className="font-mono text-caption break-words text-fg-dim">
+              {place}
+            </span>
+          ))}
+          {more > 0 ? (
+            <span className="text-caption text-fg-dim">
+              <Trans>and {more} more</Trans>
+            </span>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }
@@ -234,7 +335,7 @@ function ProblemFix({
           </div>
         ))}
       </div>
-    ) : problem.places.length > 0 ? (
+    ) : problem.places.length > 0 && !asksForReading(problem) ? (
       <div className="grid">
         {problem.places.slice(0, 5).map((place) => (
           <div
@@ -264,6 +365,8 @@ function ProblemFix({
           { value: ScoreDefault.one, label: t`Count as 1.0` },
         ]}
       />
+    ) : asksForReading(problem) ? (
+      <ReadingPicker problem={problem} choices={choices} change={change} />
     ) : asksForScale(problem) && problem.guesses.length > 1 ? (
       <GuessPicker problem={problem} choices={choices} change={change} />
     ) : asksForScale(problem) && guess !== null ? (
@@ -293,7 +396,7 @@ function ProblemFix({
           {selectsOnly ? null : (
             <Button onClick={confirm}>{fixLabel[problem.code] ?? t`Confirm`}</Button>
           )}
-          {problem.code === known.unreadable ? (
+          {problem.code === known.unreadable || asksForReading(problem) ? (
             <Button
               nativeButton={false}
               render={<a href={`/api/uploads/${uploadId}/problems/report`} download />}
@@ -322,12 +425,16 @@ function ResultChoices({ upload, projectId }: { upload: ResultUpload; projectId:
   const list = classes.data?.status === 200 ? classes.data.data : [];
   const open = problems.filter((problem) => !isFixed(problem, choices));
   const change = (next: Partial<Choices>) => setChoices((current) => ({ ...current, ...next }));
+  const scoreScale = pickedScale(problems, known.scoreScale, choices);
+  const probabilityScale = pickedScale(problems, known.probabilityScale, choices);
   const send = () =>
     choose.mutate(
       {
         uploadId: upload.uploadId,
         data: {
           score_default: choices.score,
+          ...(scoreScale === null ? {} : { score_scale: scoreScale }),
+          ...(probabilityScale === null ? {} : { probability_scale: probabilityScale }),
           unclassified_class_id: choices.classId,
           ...(choices.heatmapLevel === null ? {} : { heatmap_level: choices.heatmapLevel }),
           class_mappings: Object.entries(choices.mappings).map(([source_name, class_id]) => ({

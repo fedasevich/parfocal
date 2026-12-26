@@ -850,6 +850,19 @@ msgstr ""
 msgid "{0} in {1}"
 msgstr ""
 
+#. placeholder {0}: question.value
+#. placeholder {1}: question.place
+#. placeholder {2}: reading.example
+#: src/screens/upload/result-problems.tsx
+msgid "{0} in {1} becomes {2}"
+msgstr ""
+
+#. placeholder {0}: question.value
+#. placeholder {1}: question.place
+#: src/screens/upload/result-problems.tsx
+msgid "{0} in {1} is out of range"
+msgstr ""
+
 #. placeholder {0}: stats.object_count.toLocaleString("en-US")
 #: src/screens/viewer/object-table.tsx
 msgid "{0} in all · showing the regions, your added region and the cells with a note or a disagreement"
@@ -1312,6 +1325,16 @@ msgstr ""
 #. placeholder {0}: offered.code
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "{0} or a read-only link"
+msgstr ""
+
+#. placeholder {0}: plural(picked.out_of_range, "object")
+#: src/screens/upload/result-problems.tsx
+msgid "{0} out of range. Regions import with no score, and cells count as 0."
+msgstr ""
+
+#. placeholder {0}: plural(picked.out_of_range, "object")
+#: src/screens/upload/result-problems.tsx
+msgid "{0} out of range. Regions import without their class probabilities. If any of them is a cell, no cell keeps its probabilities."
 msgstr ""
 
 #. placeholder {0}: scattered.length
@@ -2828,6 +2851,10 @@ msgstr ""
 msgid "0 is the sharpest level. Each level up halves the size."
 msgstr ""
 
+#: src/screens/upload/result-problems.tsx
+msgid "0 to 1"
+msgstr ""
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "1 change"
 msgstr ""
@@ -4209,6 +4236,10 @@ msgstr ""
 #: ../../packages/ui/src/components/inspector-panel.tsx
 #: ../../packages/ui/src/components/new-forms.tsx
 msgid "Analysis template"
+msgstr ""
+
+#: src/screens/upload/result-problems.tsx
+msgid "and {more} more"
 msgstr ""
 
 #: src/viewer/pane-turn.tsx
@@ -8180,6 +8211,10 @@ msgstr ""
 msgid "Every tumor, cell and region has an ID you can cite"
 msgstr ""
 
+#: src/screens/upload/result-problems.tsx
+msgid "Every value is in range."
+msgstr ""
+
 #: src/screens/admin/audit.tsx
 msgid "Everyone"
 msgstr ""
@@ -9561,6 +9596,14 @@ msgstr ""
 
 #: src/viewer/stage-display.tsx
 msgid "How things look"
+msgstr ""
+
+#: src/screens/upload/result-problems.tsx
+msgid "How to read the class probabilities"
+msgstr ""
+
+#: src/screens/upload/result-problems.tsx
+msgid "How to read the scores"
 msgstr ""
 
 #: ../../packages/ui/src/components/review-top-bar.tsx
@@ -14386,6 +14429,7 @@ msgid "Per task"
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
+#: src/screens/upload/result-problems.tsx
 msgid "Percent"
 msgstr ""
 
@@ -15046,6 +15090,14 @@ msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Read an evaluation report"
+msgstr ""
+
+#: src/screens/upload/result-problems.tsx
+msgid "Read as 0 to 1"
+msgstr ""
+
+#: src/screens/upload/result-problems.tsx
+msgid "Read as percent"
 msgstr ""
 
 #: src/screens/upload/check-step.tsx

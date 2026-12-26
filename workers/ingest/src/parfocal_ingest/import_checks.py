@@ -11,11 +11,20 @@ from numpy.typing import NDArray
 from PIL import Image
 
 from parfocal_common.jobs import StepFailedError
-from parfocal_common.result_imports import CheckProblem, ImportFailure, ResultFormat, ScoreDefault
-from parfocal_ingest.cell_import import class_key
+from parfocal_common.result_imports import (
+    CheckProblem,
+    ImportFailure,
+    ResultFormat,
+    ScoreDefault,
+    ValueScale,
+)
+from parfocal_ingest.cell_import import NAME_LENGTH, SCORE_SCALE, class_key
 from parfocal_ingest.results import ObjectKind, ReadResult, ResultObject, load_raster
 
 PLACES = 200
+VALUES_PER_PLACE = 5
+ROUNDING = 0.5 / SCORE_SCALE
+EXAMPLE_DIGITS = 4
 HEATMAP_DIMENSIONS = 2
 RATIO_TOLERANCE = 0.02
 FULL_SIZE_PIXELS = 1
@@ -40,9 +49,25 @@ class SlideFrame:
         return bool(self.width and self.height)
 
 
+def read_as(value: float, scale: ValueScale) -> float | None:
+    read = value / 100 if scale is ValueScale.PERCENT else value
+    return read if -ROUNDING <= read <= 1 + ROUNDING else None
+
+
+def all_read_as(values: Mapping[str, float], scale: ValueScale) -> Mapping[str, float] | None:
+    lowest, highest = min(values.values()), max(values.values())
+    if read_as(lowest, scale) is None or read_as(highest, scale) is None:
+        return None
+    if scale is ValueScale.UNIT:
+        return values
+    return {name: value / 100 for name, value in values.items()}
+
+
 @dataclass(frozen=True)
 class Choices:
     score_default: ScoreDefault | None = None
+    score_scale: ValueScale | None = None
+    probability_scale: ValueScale | None = None
     unclassified: str | None = None
     renames: Mapping[str, str] = field(default_factory=dict[str, str])
 
@@ -53,10 +78,16 @@ class Choices:
             name = self.unclassified
         if name != item.class_name:
             changes["class_name"] = name
-        if item.score is None and self.score_default is ScoreDefault.ONE:
-            changes["score"] = 1.0
+        if item.score is None:
+            if self.score_default is ScoreDefault.ONE:
+                changes["score"] = 1.0
+        else:
+            score = read_as(item.score, self.score_scale or ValueScale.UNIT)
+            if score != item.score:
+                changes["score"] = score
         if item.probabilities:
-            renamed = {self.renamed(key) or key: value for key, value in item.probabilities.items()}
+            read = all_read_as(item.probabilities, self.probability_scale or ValueScale.UNIT)
+            renamed = read and {self.renamed(key) or key: value for key, value in read.items()}
             if renamed != item.probabilities:
                 changes["probabilities"] = renamed
         return replace(item, **changes) if changes else item
@@ -79,6 +110,77 @@ class Places:
             self.names.append(place)
 
 
+def out_of_range(place: str, values: Mapping[str, float], scale: ValueScale) -> str:
+    found = [
+        f"{name.strip()[:NAME_LENGTH]} {value:g}".strip()
+        for name, value in values.items()
+        if read_as(value, scale) is None
+    ]
+    more = len(found) - VALUES_PER_PLACE
+    shown = found[:VALUES_PER_PLACE] + ([f"and {more} more"] if more > 0 else [])
+    return f"{place}: {', '.join(shown)}"
+
+
+@dataclass
+class ScaleTally:
+    highest: float | None = None
+    example_place: str | None = None
+    example: float | None = None
+    unit: Places = field(default_factory=Places)
+    percent: Places = field(default_factory=Places)
+
+    def of(self, scale: ValueScale) -> Places:
+        return self.percent if scale is ValueScale.PERCENT else self.unit
+
+    def add(self, place: str, values: Mapping[str, float]) -> None:
+        highest = max(values.values())
+        self.highest = highest if self.highest is None else max(self.highest, highest)
+        if all_read_as(values, ValueScale.UNIT) is not None:
+            return
+        for scale in ValueScale:
+            if all_read_as(values, scale) is None:
+                places = self.of(scale)
+                full = len(places.names) >= PLACES
+                places.add(place if full else out_of_range(place, values, scale))
+        self.show(place, [value for value in values.values() if self.unread(value)])
+
+    def unread(self, value: float) -> bool:
+        return read_as(value, ValueScale.UNIT) is None
+
+    def show(self, place: str, values: Sequence[float]) -> None:
+        if self.example is not None and read_as(self.example, ValueScale.PERCENT) is not None:
+            return
+        fitting = [value for value in values if read_as(value, ValueScale.PERCENT) is not None]
+        if fitting or self.example is None:
+            self.example_place = place
+            self.example = (fitting or values)[0]
+
+    @property
+    def offered(self) -> tuple[ValueScale, ValueScale]:
+        highest = self.highest or 0.0
+        if self.unread(highest) and read_as(highest, ValueScale.PERCENT) is not None:
+            return ValueScale.PERCENT, ValueScale.UNIT
+        return ValueScale.UNIT, ValueScale.PERCENT
+
+    def reading(self, scale: ValueScale) -> dict[str, Any]:
+        found = None if self.example is None else read_as(self.example, scale)
+        places = self.of(scale)
+        return {
+            "scale": scale.value,
+            "example": None if found is None else round(found, EXAMPLE_DIGITS),
+            "out_of_range": places.count,
+            "places": places.names,
+        }
+
+    def problem(self, code: CheckProblem) -> dict[str, Any]:
+        question = {
+            "place": self.example_place,
+            "value": self.example,
+            "readings": [self.reading(scale) for scale in self.offered],
+        }
+        return problem(code, self.unit, scale_question=question)
+
+
 @dataclass
 class Tally:
     chosen: ResultFormat
@@ -91,6 +193,8 @@ class Tally:
     unclassed: Places = field(default_factory=Places)
     unscored: Places = field(default_factory=Places)
     outside: Places = field(default_factory=Places)
+    scores: ScaleTally = field(default_factory=ScaleTally)
+    probabilities: ScaleTally = field(default_factory=ScaleTally)
     class_names: dict[str, str] = field(default_factory=dict[str, str])
     next_index: int = 0
 
@@ -126,6 +230,10 @@ class Tally:
         key = class_key(item.class_name)
         if key is not None:
             self.class_names.setdefault(key, (item.class_name or "").strip())
+        if item.score is not None and not out:
+            self.scores.add(place, {"": item.score})
+        if item.probabilities and not out:
+            self.probabilities.add(place, item.probabilities)
         for name in item.probabilities or {}:
             found = class_key(name)
             if found is not None:
@@ -151,6 +259,19 @@ class Tally:
             | (bounds[:, 1] > height)
             | (bounds[:, 2] < 0)
             | (bounds[:, 3] < 0)
+        )
+
+    def unanswered(self, choices: Choices | None) -> bool:
+        picked = choices or Choices()
+        return (self.scores.unit.count > 0 and picked.score_scale is None) or (
+            self.probabilities.unit.count > 0 and picked.probability_scale is None
+        )
+
+    def left_out(self, choices: Choices | None) -> int:
+        picked = choices or Choices()
+        return (
+            self.scores.of(picked.score_scale or ValueScale.UNIT).count
+            + self.probabilities.of(picked.probability_scale or ValueScale.UNIT).count
         )
 
     @property
@@ -186,6 +307,10 @@ def problems_of(
         found.append(
             {"code": CheckProblem.UNKNOWN_CLASSES.value, "count": len(unknown), "names": unknown}
         )
+    if tally.scores.unit.count:
+        found.append(tally.scores.problem(CheckProblem.SCORE_SCALE))
+    if tally.probabilities.unit.count:
+        found.append(tally.probabilities.problem(CheckProblem.PROBABILITY_SCALE))
     if tally.unscored.count and tally.scored:
         found.append(problem(CheckProblem.SCORES_MISSING, tally.unscored))
     if tally.outside.count:

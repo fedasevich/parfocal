@@ -13,6 +13,7 @@ from storage_support import read_object
 from upload_support import Lab, exists, run_worker, send_file, start_upload, status_of
 from workspace_support import make_slide, owner
 
+from parfocal_api.bulk_import import FileResult, Outcome, settled
 from parfocal_api.stale_uploads import sweep_waiting_results
 from parfocal_common.db import create_engine
 from parfocal_common.object_store import ObjectStore, StorageLocation
@@ -197,7 +198,17 @@ def test_rows_without_a_score_count_as_the_chosen_default(
     assert status_of(api, lab.lead, started)["status"] == "ready"
     assert owner(
         database, f"SELECT import_choices FROM uploads WHERE id = '{started['uploadId']}'"
-    ) == [({"score_default": "one", "unclassified_class_id": None, "heatmap_level": None},)]
+    ) == [
+        (
+            {
+                "score_default": "one",
+                "score_scale": None,
+                "probability_scale": None,
+                "unclassified_class_id": None,
+                "heatmap_level": None,
+            },
+        )
+    ]
 
 
 def test_unreadable_rows_are_in_the_error_report_and_the_others_import(
@@ -429,3 +440,80 @@ def test_a_report_says_how_many_places_it_does_not_name(
     lines = list(csv.reader(io.StringIO(report.text)))
     assert len(lines) == 202
     assert lines[-1][1:3] == ["objects-unreadable", "and 30 more"]
+
+
+PERCENT_ROWS = b"x,y,class,score\n100,100,Tumor,87\n200,200,Tumor,42\n300,300,Tumor,150\n"
+
+
+def test_percent_scores_wait_for_an_answer_and_import_as_shares(
+    api: ApiAs, database: str, lab: Lab, tmp_path: Path
+) -> None:
+    slide_id = str(sized_slide(database, lab))
+    started, found = checked(
+        api, database, lab, tmp_path, "percent.csv", PERCENT_ROWS, slide_id=slide_id
+    )
+    [problem] = found["problems"]
+    assert (problem["code"], problem["count"]) == ("scores-scale", 3)
+    question = problem["scale_question"]
+    assert (question["place"], question["value"]) == ("row 2", 87)
+    assert [(item["scale"], item["example"]) for item in question["readings"]] == [
+        ("unit", None),
+        ("percent", 0.87),
+    ]
+    report = api(lab.lead).get(f"/api/uploads/{started['uploadId']}/problems/report")
+    rows = list(csv.reader(io.StringIO(report.text)))
+    assert [row[2:] for row in rows[1:]] == [
+        ["row 2: 87", "Out of range when read as 0 to 1."],
+        ["row 3: 42", "Out of range when read as 0 to 1."],
+        ["row 4: 150", "Out of range when read as 0 to 1."],
+        ["row 4: 150", "Out of range when read as percent."],
+    ]
+    silent = choose(api, lab, started)
+    assert (silent.status_code, silent.json()["code"]) == (400, "value-scale-needed")
+    extra = choose(api, lab, started, score_scale="percent", probability_scale="percent")
+    assert (extra.status_code, extra.json()["code"]) == (400, "value-scale-not-asked")
+    assert choose(api, lab, started, score_scale="percent").status_code == 200
+    run_worker(database, lab.tenant_id, tmp_path)
+    state = status_of(api, lab.lead, started)
+    assert state["status"] == "ready", state
+    assert [notice["code"] for notice in state["notices"]] == ["values-out-of-range"]
+
+    again, asked = checked(
+        api, database, lab, tmp_path, "percent-2.csv", PERCENT_ROWS, slide_id=slide_id
+    )
+    assert [item["code"] for item in asked["problems"]] == ["scores-scale"]
+    assert choose(api, lab, again, score_scale="unit").status_code == 200
+
+
+def test_a_choice_made_before_the_question_existed_is_asked_again(
+    api: ApiAs, database: str, lab: Lab, tmp_path: Path
+) -> None:
+    slide_id = str(sized_slide(database, lab))
+    started = upload(api, lab, "old.csv", PERCENT_ROWS, slide_id=slide_id)
+    owner(
+        database,
+        'UPDATE uploads SET import_choices = \'{"score_default": "none"}\' '
+        f"WHERE id = '{started['uploadId']}' RETURNING id",
+    )
+    run_worker(database, lab.tenant_id, tmp_path)
+    state = status_of(api, lab.lead, started)
+    assert (state["status"], state["reason"]) == ("waiting", "needs-choices")
+    assert choose(api, lab, started, score_scale="percent").status_code == 200
+
+
+def test_an_import_as_is_leaves_the_percent_question_to_a_person(
+    api: ApiAs, database: str, lab: Lab, tmp_path: Path
+) -> None:
+    started, _ = checked(
+        api,
+        database,
+        lab,
+        tmp_path,
+        "percent.csv",
+        PERCENT_ROWS,
+        slide_id=str(sized_slide(database, lab)),
+    )
+    item = FileResult(0, "percent.csv", "", Outcome.UPLOADED, started["uploadId"])
+    assert settled(api(lab.lead), item, import_as_is=True)
+    assert (item.status, item.reason, item.chosen) == ("waiting", "needs-choices", False)
+    assert "0 to 1" in (item.message or "")

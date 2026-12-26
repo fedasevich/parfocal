@@ -421,6 +421,7 @@ import {
   UncheckedExport,
   UploadKind,
   UploadStatus,
+  ValueScale,
   ViewerPart,
   Why,
   Withheld,
@@ -5292,6 +5293,25 @@ export const getGetImportProblemsResponseMock = (
           ]),
         }),
       ),
+      scale_question: faker.helpers.arrayElement([
+        {
+          place: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          value: faker.number.float({ fractionDigits: 2 }),
+          readings: Array.from(
+            { length: faker.number.int({ min: 1, max: 10 }) },
+            (_, i) => i + 1,
+          ).map(() => ({
+            scale: faker.helpers.arrayElement(Object.values(ValueScale)),
+            example: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+            out_of_range: faker.number.int(),
+            places: Array.from(
+              { length: faker.number.int({ min: 1, max: 10 }) },
+              (_, i) => i + 1,
+            ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+          })),
+        },
+        null,
+      ]),
     }),
   ),
   ...overrideResponse,

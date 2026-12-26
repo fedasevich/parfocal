@@ -29,7 +29,7 @@ test("slides from a link are listed, one already in the project is left out, and
   await expect(panel.getByText("2 of 4 slides")).toBeVisible();
 
   await panel.getByRole("button", { name: "Import 2 slides" }).click();
-  await expect(panel.getByRole("status")).toContainText("The server is fetching 2 files");
+  await expect(panel.getByRole("status")).toContainText("The server is fetching 4 files");
   expect(imported).toEqual([{ address, names: ["tumor_090.tif", "tumor_091.tif"] }]);
 });
 
@@ -59,7 +59,7 @@ test("slides are imported from a saved source without the browser ever holding i
   await expect(panel.getByLabel("Include tumor_090.tif")).toBeChecked();
   await panel.getByLabel("Include tumor_092.tif").click();
   await panel.getByRole("button", { name: "Import 2 slides" }).click();
-  await expect(panel.getByRole("status")).toContainText("The server is fetching 2 files");
+  await expect(panel.getByRole("status")).toContainText("The server is fetching 4 files");
   expect(imported).toEqual([
     {
       source_id: "00000000-0000-4000-8098-000000000001",

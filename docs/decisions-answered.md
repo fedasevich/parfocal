@@ -2,6 +2,10 @@
 
 Every decision the owner has answered, newest first. Open ones are in [decisions.md](decisions.md).
 
+### Scores given in percent in an imported file (2026-12-26)
+
+PILOT-133 (the unread files of the two rereads) found that a score of 87 in a file was cut to 1.0 without a word, because scores run from 0 to 1. The question was left empty, so the lead took the recommended default, B: the check of the import asks. The other options were to read such a column as percent without asking, or to refuse the file. PILOT-141 (an import asks when scores look like percent) built it.
+
 ### The AI's answer keeps the new row (2026-12-25)
 
 PILOT-116 (the AI's answer without the bar): the owner saw the [comparison](results/pilot-116/compare.png) and answered "keep the new row". The type stands on the left and the certainty on the right, and only low certainty is amber. The scale of ticks is not built into the app.

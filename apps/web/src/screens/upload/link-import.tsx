@@ -3,6 +3,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import {
   type ImportSource,
   type SourceFile,
+  UploadKind,
   useImportFromLink,
   useListImportSources,
   useListSourceFiles,
@@ -13,9 +14,12 @@ import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { Input } from "@parfocal/ui/components/input";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
 import { useState } from "react";
+import { useSlideStates } from "../../upload/use-slide-states.ts";
 import { okData } from "../placeholder.tsx";
 import { refusalText } from "../tell-failure.ts";
 import { FileList, FileRow, Thumb } from "./parts.tsx";
+import { ResultProblems } from "./result-problems.tsx";
+import { type ResultUpload, waitsForChoices } from "./result-problems-model.ts";
 import { plural } from "./state.ts";
 
 function detailOf(file: SourceFile, projectCode: string) {
@@ -88,6 +92,24 @@ export function LinkImport({ projectId, projectCode }: { projectId: string; proj
   const files = listing?.files ?? [];
   const chosen = files.filter((file) => importable(file) && !skipped.has(file.name));
   const started = starting.data?.status === 202 ? starting.data.data : undefined;
+  const sentResults = (started?.started ?? []).filter((file) => file.kind === UploadKind.result);
+  const resultStates = useSlideStates(sentResults.map((file) => file.upload_id));
+  const waitingResults = sentResults
+    .flatMap((file): ResultUpload[] => {
+      const state = resultStates[file.upload_id];
+      return state === undefined
+        ? []
+        : [
+            {
+              uploadId: file.upload_id,
+              name: file.name,
+              status: state.status,
+              reason: state.reason,
+              message: state.message,
+            },
+          ];
+    })
+    .filter(waitsForChoices);
   const startError = starting.isError
     ? refusalText(starting.error, t`The import could not start. Try again.`)
     : null;
@@ -213,6 +235,7 @@ export function LinkImport({ projectId, projectCode }: { projectId: string; proj
           </div>
         </Zone>
       ) : null}
+      <ResultProblems uploads={waitingResults} projectId={projectId} />
     </div>
   );
 }

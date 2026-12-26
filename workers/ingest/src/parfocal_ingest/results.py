@@ -167,10 +167,17 @@ def number_or_none(value: Any) -> float | None:
     return found if math.isfinite(found) else None
 
 
+def share_or_none(value: Any) -> float | None:
+    if isinstance(value, str) and value.strip().endswith("%"):
+        found = number_or_none(value.strip()[:-1])
+        return None if found is None else found / 100
+    return number_or_none(value)
+
+
 def probabilities_in(value: Any) -> dict[str, float] | None:
     if not isinstance(value, dict):
         return None
-    numbers = {str(name): number_or_none(share) for name, share in value.items()}
+    numbers = {str(name): share_or_none(share) for name, share in value.items()}
     return {name: share for name, share in numbers.items() if share is not None}
 
 
@@ -264,7 +271,7 @@ def feature_objects(
                 kind=kind,
                 geometry=geometry,
                 class_name=classification_of(properties),
-                score=number_or_none(properties.get("score")),
+                score=share_or_none(properties.get("score")),
                 probabilities=probabilities_in(properties.get("probabilities")),
                 source_id=None if feature.id is None else str(feature.id),
                 parent=properties.get("parent"),
@@ -499,7 +506,7 @@ def row_object(
             kind=ObjectKind.CELL,
             geometry=geometry,
             class_name=(row.get(mapping.class_name) or None) if mapping.class_name else None,
-            score=number_or_none(row.get(mapping.score)) if mapping.score else None,
+            score=share_or_none(row.get(mapping.score)) if mapping.score else None,
             source_id=(row.get(mapping.source_id) or None) if mapping.source_id else None,
             properties={k: v for k, v in row.items() if k not in used and k is not None},
         )

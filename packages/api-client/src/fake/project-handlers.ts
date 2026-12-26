@@ -535,10 +535,16 @@ export const importSourcesHandler = (overrideResponse?: ImportSources) =>
 export const linkImportHandler = () =>
   http.post("*/api/projects/:projectId/link-imports", async ({ request }) => {
     const { names } = (await request.json()) as LinkImportRequest;
-    const started: LinkImport["started"] = names.map((name, index) => ({
-      name,
+    const files = names.flatMap((name) => {
+      const result = sourceFiles.find((file) => file.name === name)?.result;
+      return [
+        { name, kind: "slide" as const },
+        ...(result ? [{ name: result.name, kind: "result" as const }] : []),
+      ];
+    });
+    const started: LinkImport["started"] = files.map((file, index) => ({
+      ...file,
       upload_id: `00000000-0000-4000-8099-${String(index * 2 + 1).padStart(12, "0")}`,
-      kind: "slide",
       job_id: `00000000-0000-4000-8099-${String(index * 2 + 2).padStart(12, "0")}`,
     }));
     return HttpResponse.json({ started, left_out: [] } satisfies LinkImport, { status: 202 });
