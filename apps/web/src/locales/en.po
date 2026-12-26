@@ -387,6 +387,11 @@ msgstr "{0, plural, one {# task} other {# tasks}}"
 msgid "{0, plural, one {An earlier upload stopped before # file finished. Choose it again to go on from where it stopped:} other {An earlier upload stopped before # files finished. Choose them again to go on from where they stopped:}}"
 msgstr "{0, plural, one {An earlier upload stopped before # file finished. Choose it again to go on from where it stopped:} other {An earlier upload stopped before # files finished. Choose them again to go on from where they stopped:}}"
 
+#. placeholder {0}: row.cells
+#: src/screens/measurements/region-table.tsx
+msgid "{0, plural, one {cell} other {cells}}"
+msgstr "{0, plural, one {cell} other {cells}}"
+
 #. placeholder {0}: row.reviewer_decisions
 #: src/screens/disagreements/adjudication-rows.tsx
 msgid "{0, plural, one {Kept beside # reviewer decision} other {Kept beside # reviewer decisions}}"
@@ -555,6 +560,29 @@ msgstr "{0} · score {1} · {2} left"
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "{0} · they do not block signing, the report lists them"
 msgstr "{0} · they do not block signing, the report lists them"
+
+#. placeholder {0}: range.count
+#. placeholder {1}: range.size
+#: src/screens/review/viewer-frame.tsx
+msgid "{0} ({1} across)"
+msgstr "{0} ({1} across)"
+
+#. placeholder {0}: range.count
+#. placeholder {1}: range.low
+#. placeholder {2}: range.high
+#: src/screens/review/viewer-frame.tsx
+msgid "{0} ({1} to {2} across)"
+msgstr "{0} ({1} to {2} across)"
+
+#. placeholder {0}: finePercentOf(value)
+#: src/screens/evaluation/ai-scores.ts
+msgid "{0} ({low} to {high})"
+msgstr "{0} ({low} to {high})"
+
+#. placeholder {0}: range.count
+#: src/screens/review/viewer-frame.tsx
+msgid "{0} (size unknown)"
+msgstr "{0} (size unknown)"
 
 #. placeholder {0}: item.name
 #. placeholder {1}: item.version
@@ -1730,13 +1758,6 @@ msgstr "{0}, {1} of {2, plural, one {# slide} other {# slides}}"
 msgid "{0}, {1} of {2}"
 msgstr "{0}, {1} of {2}"
 
-#. placeholder {0}: range.count
-#. placeholder {1}: range.low
-#. placeholder {2}: range.high
-#: src/screens/review/viewer-frame.tsx
-msgid "{0}, {1} to {2}"
-msgstr "{0}, {1} to {2}"
-
 #. placeholder {0}: plural(sum.all, "slide")
 #. placeholder {1}: slidesWithResult(draft, data).length
 #: src/screens/new-task/send-step.tsx
@@ -1860,11 +1881,6 @@ msgstr "{0}, outside any folder"
 msgid "{0}, shown in cyan and not saved yet."
 msgstr "{0}, shown in cyan and not saved yet."
 
-#. placeholder {0}: range.count
-#: src/screens/review/viewer-frame.tsx
-msgid "{0}, size unknown"
-msgstr "{0}, size unknown"
-
 #. placeholder {0}: resultOf(step.span.outcome)
 #. placeholder {1}: clockText(step.span.from)
 #. placeholder {2}: clockText(step.span.to - step.span.from)
@@ -1957,6 +1973,10 @@ msgstr "{0}× at {1}, {2}"
 #: src/screens/review/first-read.tsx
 msgid "{added} added."
 msgstr "{added} added."
+
+#: src/screens/measurements/region-table.tsx
+msgid "{area} mm²"
+msgstr "{area} mm²"
 
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "{asker} asked you to decide"
@@ -2091,6 +2111,10 @@ msgstr "{decided} of {0}"
 msgid "{decided} of {total}"
 msgstr "{decided} of {total}"
 
+#: src/screens/measurements/region-table.tsx
+msgid "{density} per mm²"
+msgstr "{density} per mm²"
+
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "{distance} away"
 msgstr "{distance} away"
@@ -2168,6 +2192,14 @@ msgstr "{first}'s work is saved."
 msgid "{from} About {left} min left."
 msgstr "{from} About {left} min left."
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "{from} and higher"
+msgstr "{from} and higher"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "{from} to {above}"
+msgstr "{from} to {above}"
+
 #. placeholder {0}: counts.agree
 #. placeholder {1}: counts.disagree
 #. placeholder {2}: counts.unsure
@@ -2192,6 +2224,14 @@ msgstr "{issueStateCount} states, grouped by flow. Each one is a scene of its ow
 #: ../../packages/ui/src/components/app-shell.tsx
 msgid "{jobs} jobs running"
 msgstr "{jobs} jobs running"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "{judged} has an AI score and a clear answer."
+msgstr "{judged} has an AI score and a clear answer."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "{judged} have an AI score and a clear answer."
+msgstr "{judged} have an AI score and a clear answer."
 
 #: ../../packages/ui/src/components/token-field.tsx
 msgid "{label} matches"
@@ -2231,11 +2271,19 @@ msgstr "{lockedCount} settings"
 msgid "{loose, plural, one {Group # loose shape by {0}} other {Group # loose shapes by {1}}}"
 msgstr "{loose, plural, one {Group # loose shape by {0}} other {Group # loose shapes by {1}}}"
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "{lowest} or higher"
+msgstr "{lowest} or higher"
+
 #. placeholder {0}: words.label
 #. placeholder {1}: thread.title
 #: src/annotations/comment-anchors.tsx
 msgid "{mark}, comment on {0}: {1}"
 msgstr "{mark}, comment on {0}: {1}"
+
+#: src/screens/measurements/region-table.tsx
+msgid "{missing} of {all} slides have no pixel size, so their regions have no mm² values and the total has none either. Upload them in a format that stores the pixel size to get them."
+msgstr "{missing} of {all} slides have no pixel size, so their regions have no mm² values and the total has none either. Upload them in a format that stores the pixel size to get them."
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "{more, plural, one {# more conflict follows this one.} other {# more conflicts follow this one.}}"
@@ -2691,9 +2739,33 @@ msgstr "{trimmed} is already a member here."
 msgid "{typeName} cell"
 msgstr "{typeName} cell"
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "{unclear} without a clear answer are left out."
+msgstr "{unclear} without a clear answer are left out."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "{unclear} without a clear answer is left out."
+msgstr "{unclear} without a clear answer is left out."
+
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "{unsaved, plural, one {Not connected, # edit waiting to save} other {Not connected, # edits waiting to save}}"
 msgstr "{unsaved, plural, one {Not connected, # edit waiting to save} other {Not connected, # edits waiting to save}}"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "{unscored} without an AI score are left out."
+msgstr "{unscored} without an AI score are left out."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "{unscored} without an AI score is left out."
+msgstr "{unscored} without an AI score is left out."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "{value, plural, one {cell} other {cells}}"
+msgstr "{value, plural, one {cell} other {cells}}"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "{value, plural, one {region} other {regions}}"
+msgstr "{value, plural, one {region} other {regions}}"
 
 #: src/screens/admin/people.tsx
 msgid "{waiting} invites waiting"
@@ -3684,6 +3756,10 @@ msgstr "Add class"
 msgid "Add classes in the project settings"
 msgstr "Add classes in the project settings"
 
+#: src/screens/evaluation/cutoff-zone.tsx
+msgid "Add it to the report"
+msgstr "Add it to the report"
+
 #: src/screens/admin/connect-model.tsx
 msgid "Add model"
 msgstr "Add model"
@@ -4094,6 +4170,11 @@ msgstr "AI runs could not load"
 msgid "AI says"
 msgstr "AI says"
 
+#: src/screens/evaluation/cutoff-zone.tsx
+#: src/screens/evaluation/report-pages.tsx
+msgid "AI score"
+msgstr "AI score"
+
 #: src/viewer/stage-focus.tsx
 msgid "AI score {score}%. Decided. Press a key again to change it."
 msgstr "AI score {score}%. Decided. Press a key again to change it."
@@ -4101,6 +4182,10 @@ msgstr "AI score {score}%. Decided. Press a key again to change it."
 #: src/viewer/stage-focus.tsx
 msgid "AI score {score}%. Still open."
 msgstr "AI score {score}%. Still open."
+
+#: src/screens/evaluation/score-picture.tsx
+msgid "AI score, in bands of different width, not to scale"
+msgstr "AI score, in bands of different width, not to scale"
 
 #: src/screens/dataset/dataset-screen.tsx
 msgid "AI, agreed"
@@ -4153,6 +4238,10 @@ msgstr "All actions"
 #: src/shell/shell-jobs.tsx
 msgid "All AI runs"
 msgstr "All AI runs"
+
+#: src/screens/measurements/region-table.tsx
+msgid "All cells"
+msgstr "All cells"
 
 #: src/flow-map/walk-bar.tsx
 msgid "All chapters"
@@ -4550,6 +4639,14 @@ msgstr "Area {0}"
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Area {0} confirmed"
 msgstr "Area {0} confirmed"
+
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "Area and cells"
+msgstr "Area and cells"
+
+#: src/screens/measurements/region-table.tsx
+msgid "Area, mm²"
+msgstr "Area, mm²"
 
 #: ../../packages/ui/src/components/findings-panel.tsx
 #: src/viewer/area-keys.tsx
@@ -4977,6 +5074,10 @@ msgstr "Bell"
 msgid "below"
 msgstr "below"
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "Below {above}"
+msgstr "Below {above}"
+
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/settings/settings-screen.tsx
 msgid "Best"
@@ -5341,6 +5442,7 @@ msgstr "Cancelling, keeping the finished tiles"
 msgid "Cannot change the category"
 msgstr "Cannot change the category"
 
+#: src/screens/evaluation/ai-scores.ts
 #: src/screens/review/cells-grid.tsx
 msgid "cell"
 msgstr "cell"
@@ -5390,6 +5492,10 @@ msgstr "Cell types"
 msgid "Cell typing"
 msgstr "Cell typing"
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "cells"
+msgstr "cells"
+
 #: ../../packages/ui/src/components/cells-panel.tsx
 #: ../../packages/ui/src/components/findings-panel.tsx
 #: ../../packages/ui/src/components/report-editor-pages.tsx
@@ -5417,6 +5523,11 @@ msgstr "Cells in the sample, {cellsDone} of {0} decided. Opens the first open ce
 msgid "Cells in your sample"
 msgstr "Cells in your sample"
 
+#: src/screens/evaluation/report-pages.tsx
+#: src/screens/evaluation/score-picture.tsx
+msgid "Cells judged"
+msgstr "Cells judged"
+
 #: src/viewer/stage-learner.tsx
 msgid "Cells like the ones you corrected are ready to look at."
 msgstr "Cells like the ones you corrected are ready to look at."
@@ -5429,6 +5540,7 @@ msgstr "Cells match when their centers are at most this many µm apart"
 msgid "Cells outside the sample or areas are kept, labelled so you can filter them."
 msgstr "Cells outside the sample or areas are kept, labelled so you can filter them."
 
+#: src/screens/measurements/region-table.tsx
 #: src/viewer/stage-maps.tsx
 msgid "Cells per mm²"
 msgstr "Cells per mm²"
@@ -5906,7 +6018,7 @@ msgid "Classes from imports can map to it later."
 msgstr "Classes from imports can map to it later."
 
 #. placeholder {0}: set.name
-#: src/viewer/stage-result-cells.tsx
+#: src/viewer/set-legend.tsx
 msgid "Classes in {0}"
 msgstr "Classes in {0}"
 
@@ -6063,6 +6175,10 @@ msgstr "Close the outline"
 #: src/screens/my-work/parts.tsx
 msgid "Close the preview"
 msgstr "Close the preview"
+
+#: src/viewer/stage-region-table.tsx
+msgid "Close the region table"
+msgstr "Close the region table"
 
 #: src/study/console-participants.tsx
 msgid "Close the replay"
@@ -7519,6 +7635,10 @@ msgstr "Download the PDF"
 msgid "Download the results and replay a session. The replay shows where the participant pointed and clicked."
 msgstr "Download the results and replay a session. The replay shows where the participant pointed and clicked."
 
+#: src/screens/measurements/download-regions.tsx
+msgid "Download the table (CSV)"
+msgstr "Download the table (CSV)"
+
 #: src/study/study-screen.tsx
 msgid "Download this browser's sessions"
 msgstr "Download this browser's sessions"
@@ -8067,6 +8187,7 @@ msgstr "Evaluation"
 #: src/routes/issue-states.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
+#: src/screens/measurements/task-regions-screen.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 #: src/shell/page-title-names.ts
 msgid "Evaluation report"
@@ -8226,6 +8347,14 @@ msgstr "Every object is decided, left open or with the adjudicator"
 #: src/screens/admin/connect-model.tsx
 msgid "Every object needs a class and a polygon in level 0 pixels. A score is optional."
 msgstr "Every object needs a class and a polygon in level 0 pixels. A score is optional."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "Every one of the {every} judged {names} is right."
+msgstr "Every one of the {every} judged {names} is right."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "Every one of the {every} judged {names} the AI scores {level} is right."
+msgstr "Every one of the {every} judged {names} the AI scores {level} is right."
 
 #: src/app-tour/tour-steps.ts
 msgid "Every project has its own Upload button. This is the format gallery, one slide of every supported format."
@@ -8524,6 +8653,22 @@ msgstr "Fetching Best's outline model"
 #: src/viewer/stage-maps.tsx
 msgid "Few"
 msgstr "Few"
+
+#: src/screens/measurements/region-table.tsx
+msgid "Fewer cell classes"
+msgstr "Fewer cell classes"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "Fewer than {needed} judged"
+msgstr "Fewer than {needed} judged"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "Fewer than 5 judged"
+msgstr "Fewer than 5 judged"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "Fewer than 5 kept"
+msgstr "Fewer than 5 kept"
 
 #. placeholder {0}: scan.step
 #. placeholder {1}: scan.fields
@@ -9638,6 +9783,10 @@ msgstr "How do you move around a slide?"
 msgid "How each answer counts toward agree, not sure and disagree in the evaluation."
 msgstr "How each answer counts toward agree, not sure and disagree in the evaluation."
 
+#: src/screens/evaluation/cutoff-zone.tsx
+msgid "How far to trust the AI's score"
+msgstr "How far to trust the AI's score"
+
 #: src/viewer/stage-coach.tsx
 msgid "How guided review works"
 msgstr "How guided review works"
@@ -10204,6 +10353,10 @@ msgstr "It should be ready in about {count} seconds."
 msgid "It sits near the 0.2 mm line, so both its size and its tumor cell count decide between isolated tumor cells and a micrometastasis. To settle it, {0}."
 msgstr "It sits near the 0.2 mm line, so both its size and its tumor cell count decide between isolated tumor cells and a micrometastasis. To settle it, {0}."
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "It takes {needed} such {names} to show how far the score can be trusted."
+msgstr "It takes {needed} such {names} to show how far the score can be trusted."
+
 #: src/screens/load-failed.tsx
 msgid "It was not found, or you do not have access to it. The address may be wrong, or it was deleted."
 msgstr "It was not found, or you do not have access to it. The address may be wrong, or it was deleted."
@@ -10316,6 +10469,10 @@ msgstr "Joined"
 msgid "JSON Schema"
 msgstr "JSON Schema"
 
+#: src/screens/evaluation/report-pages.tsx
+msgid "Judged"
+msgstr "Judged"
+
 #: src/screens/settings/feel-preview.tsx
 msgid "Jump to another spot"
 msgstr "Jump to another spot"
@@ -10331,6 +10488,10 @@ msgstr "just found"
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Just now"
 msgstr "Just now"
+
+#: src/screens/evaluation/cutoff-zone.tsx
+msgid "Keep {lowest} or higher"
+msgstr "Keep {lowest} or higher"
 
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -10376,6 +10537,10 @@ msgstr "Keep mine"
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "Keep my zoom on the next object"
 msgstr "Keep my zoom on the next object"
+
+#: src/screens/evaluation/cutoff-zone.tsx
+msgid "Keep only what the AI scores this high or higher."
+msgstr "Keep only what the AI scores this high or higher."
 
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Keep the decisions"
@@ -10527,6 +10692,10 @@ msgstr "Large"
 #: ../../packages/ui/src/components/findings-panel.tsx
 msgid "Larger than the AI's likely range of {low} to {high}. Check the line runs across the widest part of the area."
 msgstr "Larger than the AI's likely range of {low} to {high}. Check the line runs across the widest part of the area."
+
+#: src/screens/measurements/region-table.tsx
+msgid "Largest area"
+msgstr "Largest area"
 
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/new-task/how-step.tsx
@@ -10991,6 +11160,10 @@ msgstr "Loading the decision cutoff"
 msgid "Loading the defaults for new work"
 msgstr "Loading the defaults for new work"
 
+#: src/screens/measurements/region-table.tsx
+msgid "Loading the measurements"
+msgstr "Loading the measurements"
+
 #: ../../packages/ui/src/components/comment-thread-skeleton.tsx
 msgid "Loading the messages"
 msgstr "Loading the messages"
@@ -11190,6 +11363,10 @@ msgstr "loose"
 #: src/screens/settings/row-controls.tsx
 msgid "Lower {label}"
 msgstr "Lower {label}"
+
+#: src/screens/evaluation/cutoff-zone.tsx
+msgid "Lowest AI score to keep"
+msgstr "Lowest AI score to keep"
 
 #: src/routes/issue-pages.$kind.tsx
 msgid "Lung biopsies"
@@ -11423,6 +11600,10 @@ msgstr "Measure it"
 msgid "Measured {label}"
 msgstr "Measured {label}"
 
+#: src/screens/measurements/region-table.tsx
+msgid "Measured on the AI result, without the reviewers' changes. A cell belongs to a region when its centre lies inside. Where regions overlap, the total counts the cells and the area once."
+msgstr "Measured on the AI result, without the reviewers' changes. A cell belongs to a region when its centre lies inside. Where regions overlap, the total counts the cells and the area once."
+
 #: src/screens/review/viewer-frame.tsx
 msgid "Measurement"
 msgstr "Measurement"
@@ -11439,6 +11620,14 @@ msgstr "Measurements"
 #: src/measure/measurement-list.tsx
 msgid "Measurements <0>{0}</0>"
 msgstr "Measurements <0>{0}</0>"
+
+#: src/screens/evaluation/evaluation-screen.tsx
+#: src/screens/measurements/region-table.tsx
+#: src/screens/measurements/task-regions-screen.tsx
+#: src/shell/page-title-names.ts
+#: src/viewer/stage-region-table.tsx
+msgid "Measurements per region"
+msgstr "Measurements per region"
 
 #: src/routes/issue-states.tsx
 msgid "Measuring"
@@ -11652,6 +11841,10 @@ msgstr "More actions for folder {folderName}"
 msgid "More actions for slide {slideTitle}"
 msgstr "More actions for slide {slideTitle}"
 
+#: src/screens/measurements/region-table.tsx
+msgid "More cell classes ({hiddenClasses})"
+msgstr "More cell classes ({hiddenClasses})"
+
 #: src/screens/ai-runs/ai-runs-screen.tsx
 msgid "More filters"
 msgstr "More filters"
@@ -11672,6 +11865,14 @@ msgstr "More project actions"
 #: ../../packages/ui/src/components/review-top-bar.tsx
 msgid "More: share, focus mode, shortcuts, settings"
 msgstr "More: share, focus mode, shortcuts, settings"
+
+#: src/screens/measurements/region-table.tsx
+msgid "Most cells"
+msgstr "Most cells"
+
+#: src/screens/measurements/region-table.tsx
+msgid "Most cells per mm²"
+msgstr "Most cells per mm²"
 
 #: src/screens/team/team-screen.tsx
 msgid "Most slides left"
@@ -12176,6 +12377,10 @@ msgstr "Next: classes and access"
 msgid "No"
 msgstr "No"
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "No {name}"
+msgstr "No {name}"
+
 #: src/screens/new-task/modals.tsx
 #: src/screens/new-task/slide-picker.tsx
 msgid "no {short}"
@@ -12502,6 +12707,10 @@ msgstr "No reviewer gave a reason for disagreeing."
 msgid "No reviewer has a first read to compare yet."
 msgstr "No reviewer has a first read to compare yet."
 
+#: src/screens/evaluation/report-pages.tsx
+msgid "No reviewer has judged an object with an AI score yet. It takes 20 regions or 20 cells with a clear answer to show how far the score can be trusted."
+msgstr "No reviewer has judged an object with an AI score yet. It takes 20 regions or 20 cells with a clear answer to show how far the score can be trusted."
+
 #: src/screens/admin/people.tsx
 msgid "No reviewers"
 msgstr "No reviewers"
@@ -12680,6 +12889,30 @@ msgstr "None"
 #: src/screens/review/first-read.tsx
 msgid "None added yet."
 msgstr "None added yet."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "None confirmed"
+msgstr "None confirmed"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "None judged"
+msgstr "None judged"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "None kept"
+msgstr "None kept"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "None of the {every} judged {names} is right."
+msgstr "None of the {every} judged {names} is right."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "None of the {every} judged {names} the AI scores {level} is right."
+msgstr "None of the {every} judged {names} the AI scores {level} is right."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "None of the judged {names} has an AI score of {level}."
+msgstr "None of the judged {names} has an AI score of {level}."
 
 #: src/screens/new-task/reviewers-step.tsx
 msgid "None picked"
@@ -13332,6 +13565,14 @@ msgstr "Of {version}, started by {who} on {started}"
 msgid "Of {version}, started by {who} on {started}, finished on {0}"
 msgstr "Of {version}, started by {who} on {started}, finished on {0}"
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "Of all {names} the AI scored, {part} are right."
+msgstr "Of all {names} the AI scored, {part} are right."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "Of the {names} the AI scores {level}, {part} are right."
+msgstr "Of the {names} the AI scores {level}, {part} are right."
+
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/send-step.tsx
 #: src/screens/project/settings-tab.tsx
@@ -13474,8 +13715,8 @@ msgid "One letter is too short to search, and the page says so."
 msgstr "One letter is too short to search, and the page says so."
 
 #: src/screens/evaluation/task-outputs.tsx
-msgid "One line per object, with its AI class, the agree, disagree and unsure counts and the consensus."
-msgstr "One line per object, with its AI class, the agree, disagree and unsure counts and the consensus."
+msgid "One line per object, with its AI class and score, the agree, disagree and unsure counts and the consensus."
+msgstr "One line per object, with its AI class and score, the agree, disagree and unsure counts and the consensus."
 
 #: src/screens/evaluation/task-outputs.tsx
 msgid "One line per reviewer answer, with the decision, the reasons and the consensus."
@@ -13512,6 +13753,14 @@ msgstr "One step, then your first slide opens."
 #: src/screens/admin/connect-model.tsx
 msgid "One tile at a time, up to 4 at once. The origin is in level 0 pixels."
 msgstr "One tile at a time, up to 4 at once. The origin is in level 0 pixels."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "Only {kept} judged {names} have an AI score of {level}. That is too few for a percentage."
+msgstr "Only {kept} judged {names} have an AI score of {level}. That is too few for a percentage."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "Only 1 judged {name} has an AI score of {level}. That is too few for a percentage."
+msgstr "Only 1 judged {name} has an AI score of {level}. That is too few for a percentage."
 
 #: src/screens/project/settings-tab.tsx
 msgid "Only a project owner can change these settings."
@@ -13606,12 +13855,12 @@ msgstr "only while held"
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/new-task/how-step.tsx
-#: src/viewer/stage-result-cells.tsx
+#: src/viewer/set-legend.tsx
 msgid "Opacity"
 msgstr "Opacity"
 
 #. placeholder {0}: set.name
-#: src/viewer/stage-result-cells.tsx
+#: src/viewer/set-legend.tsx
 msgid "Opacity of {0}"
 msgstr "Opacity of {0}"
 
@@ -13809,6 +14058,10 @@ msgstr "Open the slide bigger"
 msgid "Open the slide in the full viewer"
 msgstr "Open the slide in the full viewer"
 
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "Open the table"
+msgstr "Open the table"
+
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 #: src/shell/review-task-only.tsx
@@ -13973,6 +14226,10 @@ msgstr "Or plug in your security key and touch it."
 msgid "Order"
 msgstr "Order"
 
+#: src/screens/measurements/region-table.tsx
+msgid "Order of the regions"
+msgstr "Order of the regions"
+
 #: src/screens/new-task/steps.tsx
 msgid "Order of the slides"
 msgstr "Order of the slides"
@@ -14128,6 +14385,10 @@ msgstr "Outside any folder. Label and stain."
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Over 200 tumor cells"
 msgstr "Over 200 tumor cells"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "over 99%"
+msgstr "over 99%"
 
 #: src/screens/kpi/task-timing-panel.tsx
 msgid "Over target"
@@ -14836,6 +15097,7 @@ msgstr "Precise"
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/evaluation/rescore-panel.tsx
+#: src/screens/evaluation/score-picture.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Precision"
 msgstr "Precision"
@@ -14843,6 +15105,10 @@ msgstr "Precision"
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Precision and sensitivity"
 msgstr "Precision and sensitivity"
+
+#: src/screens/evaluation/report-pages.tsx
+msgid "Precision at {at}"
+msgstr "Precision at {at}"
 
 #: ../../packages/ui/src/components/settings-dialog.tsx
 msgid "Preferences"
@@ -15430,7 +15696,12 @@ msgstr "Reduced"
 msgid "Refreshes every 250 ms"
 msgstr "Refreshes every 250 ms"
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "region"
+msgstr "region"
+
 #: src/screens/developer/developer-screen.tsx
+#: src/screens/measurements/region-table.tsx
 #: src/screens/review/viewer-frame.tsx
 msgid "Region"
 msgstr "Region"
@@ -15444,9 +15715,31 @@ msgstr "Region · {regionSize}"
 msgid "Region {0}"
 msgstr "Region {0}"
 
+#: src/screens/measurements/region-table.tsx
+msgid "Region class"
+msgstr "Region class"
+
+#: src/screens/measurements/region-table.tsx
+msgid "Region number"
+msgstr "Region number"
+
 #: src/screens/project/settings-zones.tsx
 msgid "Region overlap"
 msgstr "Region overlap"
+
+#: src/viewer/stage-result-cells.tsx
+#: src/viewer/stage-review-extras.tsx
+msgid "Region table"
+msgstr "Region table"
+
+#. placeholder {0}: set.name
+#: src/viewer/stage-result-cells.tsx
+msgid "Region table of {0}"
+msgstr "Region table of {0}"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "regions"
+msgstr "regions"
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/ai-runs/ai-run-drawer.tsx
@@ -15459,6 +15752,11 @@ msgstr "Regions"
 #: src/screens/viewer/object-table.tsx
 msgid "Regions and cells"
 msgstr "Regions and cells"
+
+#: src/screens/evaluation/report-pages.tsx
+#: src/screens/evaluation/score-picture.tsx
+msgid "Regions judged"
+msgstr "Regions judged"
 
 #: src/screens/project/settings-zones.tsx
 msgid "Regions match at an overlap (IoU) of at least"
@@ -16114,6 +16412,7 @@ msgid "Review progress"
 msgstr "Review progress"
 
 #: src/screens/evaluation/evaluation-screen.tsx
+#: src/screens/measurements/task-regions-screen.tsx
 #: src/screens/new-task/new-task-screen.tsx
 #: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/project/project-page.tsx
@@ -16278,6 +16577,10 @@ msgstr "Reviewers do not see the disagreements"
 msgid "Reviewers first"
 msgstr "Reviewers first"
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "Reviewers judged {judged} of the {found} the AI found, and these numbers are about those only."
+msgstr "Reviewers judged {judged} of the {found} the AI found, and these numbers are about those only."
+
 #: src/screens/project/delete-task-modal.tsx
 msgid "Reviewers lose the task from their work. The deletion is written to the audit log."
 msgstr "Reviewers lose the task from their work. The deletion is written to the audit log."
@@ -16421,8 +16724,22 @@ msgid "rgb(52 211 153 / 0.7)"
 msgstr "rgb(52 211 153 / 0.7)"
 
 #: ../../packages/ui/src/components/viewer-tools.tsx
+#: src/screens/evaluation/report-pages.tsx
+#: src/screens/evaluation/score-picture.tsx
 msgid "Right"
 msgstr "Right"
+
+#: src/screens/evaluation/score-picture.tsx
+msgid "Right and wrong cells by AI score, with precision and sensitivity"
+msgstr "Right and wrong cells by AI score, with precision and sensitivity"
+
+#: src/screens/evaluation/score-picture.tsx
+msgid "Right and wrong regions by AI score, with precision and sensitivity"
+msgstr "Right and wrong regions by AI score, with precision and sensitivity"
+
+#: src/screens/evaluation/report-pages.tsx
+msgid "Right means the reviewers' consensus agrees with the AI. Precision is the share of what is kept that is right. Sensitivity is the share of what the reviewers confirmed or added that is kept. Objects that both the AI and the reviewers missed are in neither."
+msgstr "Right means the reviewers' consensus agrees with the AI. Precision is the share of what is kept that is right. Sensitivity is the share of what the reviewers confirmed or added that is kept. Objects that both the AI and the reviewers missed are in neither."
 
 #: src/viewer/stage-maps.tsx
 msgid "Right: {rightName}"
@@ -16854,6 +17171,7 @@ msgstr "Saved {0} v{version}. Tasks made from the earlier version keep it."
 msgid "Saved {0} v1. Researchers can pick it in a new review task."
 msgstr "Saved {0} v1. Researchers can pick it in a new review task."
 
+#: src/screens/measurements/download-regions.tsx
 #: src/screens/review/slide-export-items.ts
 #: src/viewer/slide-export-menu.tsx
 msgid "Saved {name}"
@@ -16959,6 +17277,10 @@ msgstr "Score another model against the signed final layer, with this project's 
 #: src/screens/new-task/reviewers-step.tsx
 msgid "Score cutoff"
 msgstr "Score cutoff"
+
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+msgid "Score of at least"
+msgstr "Score of at least"
 
 #: src/screens/viewer/object-table.tsx
 msgid "Scores"
@@ -17109,6 +17431,10 @@ msgstr "See all"
 #: src/routes/go.$notificationId.tsx
 msgid "See all notifications"
 msgstr "See all notifications"
+
+#: src/screens/evaluation/cutoff-zone.tsx
+msgid "See how often the AI is right at each score, and what a cutoff would lose."
+msgstr "See how often the AI is right at each score, and what a cutoff would lose."
 
 #: src/screens/admin/role-permissions.tsx
 msgid "See projects, folders and slides"
@@ -17283,9 +17609,14 @@ msgstr "Sends one sample tile from {0} and shows what comes back."
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/evaluation/report-pages.tsx
+#: src/screens/evaluation/score-picture.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Sensitivity"
 msgstr "Sensitivity"
+
+#: src/screens/evaluation/report-pages.tsx
+msgid "Sensitivity at {at}"
+msgstr "Sensitivity at {at}"
 
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "Sent"
@@ -17473,6 +17804,10 @@ msgstr "Share my cursor"
 msgid "Share my view"
 msgstr "Share my view"
 
+#: src/screens/evaluation/report-pages.tsx
+msgid "Share right"
+msgstr "Share right"
+
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
 msgid "Share usage statistics"
@@ -17627,6 +17962,10 @@ msgstr "Show heatmap {0}"
 #: src/devices/device-legend.tsx
 msgid "Show input help"
 msgstr "Show input help"
+
+#: src/screens/measurements/region-table.tsx
+msgid "Show more regions ({left} left)"
+msgstr "Show more regions ({left} left)"
 
 #: src/screens/ai-runs/ai-runs-screen.tsx
 msgid "Show more runs"
@@ -19643,6 +19982,10 @@ msgstr "The annotate wizard is shorter. Pick the slides, the experts and the cla
 msgid "The annotations of this slide did not load. Trying again."
 msgstr "The annotations of this slide did not load. Trying again."
 
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "The area, the cells and the cells per mm² of every region the AI drew."
+msgstr "The area, the cells and the cells per mm² of every region the AI drew."
+
 #: src/screens/admin/audit.tsx
 msgid "The audit log could not be exported. Try again."
 msgstr "The audit log could not be exported. Try again."
@@ -19744,6 +20087,10 @@ msgstr "The CSV files still download."
 #: src/screens/dataset/dataset-screen.tsx
 msgid "the current data"
 msgstr "the current data"
+
+#: src/screens/evaluation/cutoff-zone.tsx
+msgid "The cutoff could not be saved. Try again."
+msgstr "The cutoff could not be saved. Try again."
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "The dashed orange outline is theirs. Yours is deleted."
@@ -19984,6 +20331,11 @@ msgstr "The magnification bar zooms the slide. Whole slide fits it to the window
 #: src/viewer/stage-maps.tsx
 msgid "The map could not be made from this result."
 msgstr "The map could not be made from this result."
+
+#: src/screens/measurements/task-regions-screen.tsx
+#: src/viewer/stage-region-table.tsx
+msgid "The measurements could not load"
+msgstr "The measurements could not load"
 
 #: src/screens/admin/workspace-settings.tsx
 msgid "The model behind Best, Good and Fast when someone asks for an outline, tumor regions or cell types."
@@ -20368,6 +20720,10 @@ msgstr "The reviewer has {0} open again with your note. It comes back here when 
 msgid "The reviewer picks the class without seeing the AI's, then Parfocal compares."
 msgstr "The reviewer picks the class without seeing the AI's, then Parfocal compares."
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "The reviewers confirmed and added no {names}."
+msgstr "The reviewers confirmed and added no {names}."
+
 #: src/screens/new-task/new-task-screen.tsx
 msgid "The reviewers could not be added to the project, so no task was sent. Try again."
 msgstr "The reviewers could not be added to the project, so no task was sent. Try again."
@@ -20626,6 +20982,10 @@ msgstr "The study records only in {0}, and you are in another workspace. Switch 
 #: src/screens/new-task/task-edit-rules.tsx
 msgid "The style cannot change once a decision exists."
 msgstr "The style cannot change once a decision exists."
+
+#: src/screens/measurements/download-regions.tsx
+msgid "The table could not be downloaded. Try again."
+msgstr "The table could not be downloaded. Try again."
 
 #. placeholder {0}: unmatched.join(", ")
 #: src/screens/project/slide-project-move-dialog.tsx
@@ -20916,6 +21276,14 @@ msgstr "They have no decisions yet, so they are also removed from {names}."
 msgid "They have no open work."
 msgstr "They have no open work."
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "They hold {held} of the {names} the reviewers confirmed or added."
+msgstr "They hold {held} of the {names} the reviewers confirmed or added."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "They hold all {names} the reviewers confirmed or added."
+msgstr "They hold all {names} the reviewers confirmed or added."
+
 #: src/screens/admin/join-settings.tsx
 msgid "They join as reviewers without anyone saying yes."
 msgstr "They join as reviewers without anyone saying yes."
@@ -20943,6 +21311,10 @@ msgstr "Think about the whole app. Write as much or as little as you want, or le
 #: src/study/participant-screen.tsx
 msgid "Think aloud"
 msgstr "Think aloud"
+
+#: src/screens/measurements/region-table.tsx
+msgid "This AI result has no regions to measure."
+msgstr "This AI result has no regions to measure."
 
 #: src/screens/admin/join-requests.tsx
 msgid "This ask is already answered."
@@ -21137,6 +21509,10 @@ msgstr "This slide has no other ready result set."
 msgid "This slide has no pixel size, so areas show in pixels and get no size category."
 msgstr "This slide has no pixel size, so areas show in pixels and get no size category."
 
+#: src/screens/measurements/region-table.tsx
+msgid "This slide has no pixel size, so its regions have no mm² values. Upload the slide in a format that stores the pixel size to get them."
+msgstr "This slide has no pixel size, so its regions have no mm² values. Upload the slide in a format that stores the pixel size to get them."
+
 #: src/viewer/slide-notice-list.tsx
 msgid "This slide has no pixel size, so lengths and areas show in pixels and areas get no size category."
 msgstr "This slide has no pixel size, so lengths and areas show in pixels and areas get no size category."
@@ -21259,6 +21635,14 @@ msgstr "This task was withdrawn. There is nothing left to decide."
 #: src/screens/evaluation/report-pages.tsx
 msgid "This text block is empty."
 msgstr "This text block is empty."
+
+#: src/screens/evaluation/cutoff-zone.tsx
+msgid "This version is signed, so its cutoff stays as it is."
+msgstr "This version is signed, so its cutoff stays as it is."
+
+#: src/screens/evaluation/report-pages.tsx
+msgid "This version was signed before the app measured the AI's scores. A signed version stays as it was signed."
+msgstr "This version was signed before the app measured the AI's scores. A signed version stays as it was signed."
 
 #: src/results/view-map-layer.tsx
 msgid "This view could not be mapped"
@@ -21545,6 +21929,10 @@ msgstr "Top left to bottom right"
 #: src/screens/developer/developer-screen.tsx
 msgid "Top right"
 msgstr "Top right"
+
+#: src/screens/measurements/region-table.tsx
+msgid "Total"
+msgstr "Total"
 
 #: ../../packages/ui/src/components/auth.tsx
 msgid "Touch ID, or your computer's PIN, unlocks the passkey saved on this computer."
@@ -21891,6 +22279,10 @@ msgstr "unchecked AI cells are left out of the export"
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Unchecked AI cells in the export"
 msgstr "Unchecked AI cells in the export"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "under 1%"
+msgstr "under 1%"
 
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Under 200 tumor cells"
@@ -23074,6 +23466,10 @@ msgstr "Write what happened or what you would like"
 #: src/screens/new-task/task-edit-screen.tsx
 msgid "Written to the audit log and the task's log with your name."
 msgstr "Written to the audit log and the task's log with your name."
+
+#: src/screens/evaluation/score-picture.tsx
+msgid "Wrong"
+msgstr "Wrong"
 
 #: src/screens/onboarding/sign-up-screen.tsx
 msgid "Wrong address?"

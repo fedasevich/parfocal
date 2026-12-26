@@ -83,6 +83,7 @@ from parfocal_api import (
     project_uploads,
     project_webhooks,
     projects,
+    region_measurements,
     remote_copies,
     remote_slides,
     report_links,
@@ -323,6 +324,7 @@ def assembled_app() -> ParfocalApi:
     app.include_router(result_set_edits.router)
     app.include_router(result_set_edits.project_router)
     app.include_router(result_set_downloads.router)
+    app.include_router(region_measurements.router)
     app.include_router(result_formats.router)
     app.include_router(uploads.router)
     app.include_router(result_pairing.router)

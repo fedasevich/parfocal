@@ -110,7 +110,7 @@ export const mockScenes = {
   navigator: ["overview", "reading", "avoid", "travel", "cells", "focus", "pointer"],
   annotate: ["auto", "models"],
   gallery: ["grid", "rest", "folded", "blind"],
-  evaluation: ["report", "arrange", "retiredtpl", "exportfail"],
+  evaluation: ["report", "draft", "arrange", "retiredtpl", "exportfail"],
   settings: [
     "display",
     "review",

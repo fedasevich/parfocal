@@ -238,6 +238,7 @@ export function StageReviewObjects({
     readonly object: string;
     readonly tool: ShapeTool;
   } | null>(null);
+  const [pointed, setPointed] = useState<string | null>(null);
   const [merging, setMerging] = useState<readonly string[]>([]);
   const [outline, setOutline] = useState<OutlineDraft | null>(null);
   const [sketch, setSketch] = useState<Sketch | null>(null);
@@ -273,8 +274,7 @@ export function StageReviewObjects({
   useNoteKey(() => {
     if (current !== null && decided.has(current)) onNote?.(current);
   });
-  const measurements = useStageRulers(!guided);
-  const rulers = measurements?.rulers ?? [];
+  const { rulers = [], remove: removeRuler } = useStageRulers(!guided) ?? {};
   const flyTo = (id: string | null) => {
     const area = framedArea(
       outlineArea(
@@ -294,8 +294,7 @@ export function StageReviewObjects({
     if (!settings.keepZoom || wasFitted) return false;
     const area = areaOfObject(objects, id);
     const view = stageCalmView();
-    const flying = engine.getMotion() === "flying";
-    const from = flying ? keptGoal.current : engine.getCamera();
+    const from = engine.getMotion() === "flying" ? keptGoal.current : engine.getCamera();
     if (area === null || view === null || from === null) return false;
     const centre = { x: area.x + area.width / 2, y: area.y + area.height / 2 };
     const move = calmStep(from, view, {
@@ -329,8 +328,7 @@ export function StageReviewObjects({
   const stepTo = (id: string) => {
     const cell = outlineCentre(objects.find((item) => item.object === id)?.outline);
     const view = stageCalmView();
-    const flying = engine.getMotion() === "flying";
-    const from = flying ? stepGoal.current : engine.getCamera();
+    const from = engine.getMotion() === "flying" ? stepGoal.current : engine.getCamera();
     const move: CalmStep =
       cell === null || view === null || from === null
         ? { kind: "fly" }
@@ -913,7 +911,7 @@ export function StageReviewObjects({
         module={module}
         objects={everyObject}
         session={session}
-        current={current}
+        current={pointed ?? current}
         collapsed={collapsed}
         settings={settings}
         fixed={fixes.fixed}
@@ -1160,6 +1158,7 @@ export function StageReviewObjects({
           ) : null}
           {ready && focus === null ? (
             <StageReviewExtras
+              engine={engine}
               session={session}
               recordOf={recordOf}
               guided={guided}
@@ -1169,6 +1168,7 @@ export function StageReviewObjects({
               cutoff={settings.cutoff}
               showScore={!scoreHidden}
               onPick={pick}
+              onPoint={setPointed}
               onRetype={retypeSimilar}
             />
           ) : null}
@@ -1186,7 +1186,7 @@ export function StageReviewObjects({
               onOpenCells={() => setGridOpen(true)}
               cellTyped={typedCell !== null}
               rulers={rulers}
-              onRemoveRuler={(ruler) => measurements?.remove(ruler.shapeId)}
+              onRemoveRuler={(ruler) => removeRuler?.(ruler.shapeId)}
             />
           ) : null}
           <StageRecordPart recordOf={recordOf} />

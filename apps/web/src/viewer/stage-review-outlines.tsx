@@ -304,6 +304,7 @@ export function ObjectOutlines({
       <div
         hidden
         data-testid="review-object-outlines"
+        data-current={current ?? undefined}
         data-objects={placed.length}
         data-hidden={hiddenIds.join(" ")}
         data-dimmed={dimmed.map((item) => item.id).join(" ")}

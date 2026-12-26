@@ -18,6 +18,10 @@ Nothing waits for you today.
 
 ## Open questions
 
+- **What the region table measures** (PILOT-155, a table of measurements per region). A: the AI result as it was found, so the numbers do not move while people review (recommended, built, the table says so). B: also a second table of the reviewed regions, with the outlines and classes the reviewers corrected. Your choice:
+
+- **AI scores behind a shared report link** (PILOT-154, the evaluation shows how good the AI's scores are). Someone with a read-only link may be a reviewer from whom the task hides the score. A: leave the scores out of the shared page (recommended, built). B: show them once the version is signed. Your choice:
+
 - **Run the API server near the database** (PILOT-151, the deployed app answers fast where people wait). The setting we have, Modal region `eu-west`, spans data centres near and far from the database in Frankfurt. On 2026-12-26 the same request spent 18, 87 or 156 ms in the database, only because of where Modal had put the server. The two farthest servers also held one request in ninety for an extra second. Your choice:
   - A (recommended): try Modal's [localized placement](https://modal.com/docs/guide/localized) with Frankfurt as the target, `preferred_distance` short, and the broad region `eu`. Modal's page gives 1.8 times the base price against 1.75 times today. The whole API used $3.51 of CPU and memory from 1 to 26 December, so this adds at most about $0.10 a month. The feature is experimental, and Modal warns that servers without a GPU may wait longer to be placed, which could make the first open after a pause slower. So the lead measures it after the release and takes it back if first opens get slower.
   - B: leave it, and the speed stays a matter of luck.

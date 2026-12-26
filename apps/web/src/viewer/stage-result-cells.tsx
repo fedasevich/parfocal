@@ -2,22 +2,25 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import {
   getGetCellChunkUrl,
   getGetCellSummaryUrl,
+  type RegionMeasurement,
   type ResultSet,
   type SetRegion,
-  useGetResultSet,
   useGetReviewTask,
   useListResultSetRegions,
   useListReviewObjects,
   useListSlideResultSets,
 } from "@parfocal/api-client";
+import { Button } from "@parfocal/ui/components/button";
 import { InspectorCard } from "@parfocal/ui/components/inspector";
 import { Switch } from "@parfocal/ui/components/switch";
-import { ClassVisibility } from "@parfocal/ui/components/visualize";
 import { Zone } from "@parfocal/ui/components/zone";
 import {
+  lazy,
   type ReactNode,
   type RefObject,
+  Suspense,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -42,27 +45,24 @@ import type { SetHoverLook } from "./cell-hover-data.ts";
 import { ChunkDrawings } from "./chunk-drawings.ts";
 import type { ClassPaint } from "./class-paint.ts";
 import { cellNumberOf } from "./focus-object.ts";
-import { ClassKeys, useClassSwitches, useNamedClasses } from "./hidden-classes.ts";
+import { ClassKeys, useNamedClasses } from "./hidden-classes.ts";
 import { DockCard, useDocked } from "./inspector-slots.tsx";
 import { opensAtPlace } from "./kept-place.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
-import { PercentSlider } from "./percent-slider.tsx";
 import { type CellRetype, RetypeAiCell } from "./picked-cell-retype.tsx";
+import { RegionTableScope, RegionTables } from "./region-tables.tsx";
 import {
   cellAt,
   type PickedCell,
   type PickedRegion,
+  pickedRegionOf,
   pickSlopScreenPixels,
   regionAt,
 } from "./result-cell-pick.ts";
 import { chosenAmong, shownByDefault } from "./result-set-state.ts";
+import { ClassLegend, SetOpacity } from "./set-legend.tsx";
 import { SetMaps, useHiddenIndexes, useSetPaints } from "./set-maps.tsx";
-import {
-  chooseSetOpacity,
-  setOpacityRange,
-  useDrawnSetOpacity,
-  useSetOpacity,
-} from "./set-opacity.ts";
+import { useDrawnSetOpacity } from "./set-opacity.ts";
 import { useMapHost, useSlideMap } from "./slide-maps.ts";
 import {
   chunkCells,
@@ -83,6 +83,10 @@ import {
   PagedCells,
   type ViewerEngine,
 } from "./viewer-engine.ts";
+
+const StageRegionTable = lazy(() =>
+  import("./stage-region-table.tsx").then((module) => ({ default: module.StageRegionTable })),
+);
 
 const cellRetryMs = 2000;
 const cellRetryLimit = 5;
@@ -682,6 +686,20 @@ function SetRegions({
     drawing.setObjects(regions);
   }, [drawing, regions, opacity]);
   const [picked, setPicked] = useState<PickedRegion | null>(null);
+  const tables = useContext(RegionTables);
+  const [pointed, setPointed] = useState<number | null>(null);
+  const marked = pointed ?? picked?.number ?? null;
+  useEffect(() => {
+    drawing.setCurrent(marked === null ? null : `${set.id}:region:${marked}`);
+  }, [drawing, set.id, marked]);
+  const [awaited, setAwaited] = useState<number | null>(null);
+  useEffect(() => {
+    const region = awaited === null ? undefined : kept.get(awaited);
+    if (region === undefined) return;
+    setPicked(pickedRegionOf(set.id, region, paints));
+    setAwaited(null);
+  }, [awaited, kept, set.id, paints]);
+  const point = useCallback((row: RegionMeasurement | null) => setPointed(row?.number ?? null), []);
   useStageClick(frame, engine, kept.size > 0, (at) =>
     setPicked(regionAt(set.id, [...kept.values()], paints, at, hiddenIndexes)),
   );
@@ -690,6 +708,20 @@ function SetRegions({
       {picked === null ? null : (
         <PickedRegionCard key={picked.id} set={set} region={picked} where={where} />
       )}
+      {tables?.open === set.id ? (
+        <Suspense fallback={null}>
+          <StageRegionTable
+            resultSetId={set.id}
+            selected={awaited ?? picked?.number ?? null}
+            onPoint={point}
+            onPick={(row) => {
+              void engine.flyToArea(row);
+              setAwaited(row.number);
+            }}
+            onClose={() => tables.toggle(set.id)}
+          />
+        </Suspense>
+      ) : null}
       <SetRegionsMarker
         frame={frame}
         set={set}
@@ -698,6 +730,7 @@ function SetRegions({
         box={params === undefined ? "" : `${box.left},${box.top},${box.right},${box.bottom}`}
         truncated={page?.truncated ?? false}
         picked={picked?.id ?? ""}
+        marked={marked}
         opacity={opacity}
       />
     </>
@@ -712,6 +745,7 @@ function SetRegionsMarker({
   box,
   truncated,
   picked,
+  marked,
   opacity,
 }: {
   frame: RefObject<HTMLDivElement | null>;
@@ -721,6 +755,7 @@ function SetRegionsMarker({
   box: string;
   truncated: boolean;
   picked: string;
+  marked: number | null;
   opacity: number;
 }) {
   return (
@@ -728,6 +763,7 @@ function SetRegionsMarker({
       ref={frame}
       className="pointer-events-none invisible absolute inset-0"
       data-picked={picked}
+      data-marked={marked ?? undefined}
       data-testid="result-set-regions"
       data-set={set.id}
       data-regions={regions}
@@ -736,49 +772,6 @@ function SetRegionsMarker({
       data-opacity={opacity}
       data-truncated={truncated}
     />
-  );
-}
-
-function ClassLegend({ engine, set }: { engine: ViewerEngine; set: ResultSet }) {
-  const { t } = useLingui();
-  const paints = useSetPaints(set.id);
-  const detail = okData(useGetResultSet(set.id).data);
-  const switches = useClassSwitches(
-    engine,
-    (detail?.classes ?? []).flatMap((item) => {
-      const paint = paints[item.position];
-      return paint === undefined
-        ? []
-        : [{ name: paint.name, color: paint.hex, count: item.object_count }];
-    }),
-  );
-  if (switches.rows.length === 0) return null;
-  return (
-    <ClassVisibility
-      aria-label={t`Classes in ${set.name}`}
-      data-testid="class-legend"
-      data-set={set.id}
-      {...switches}
-    />
-  );
-}
-
-function SetOpacity({ set }: { set: ResultSet }) {
-  const { t } = useLingui();
-  const opacity = useSetOpacity(set.id);
-  return (
-    <div className="flex items-center gap-3 text-caption text-fg-dim">
-      <span className="shrink-0">
-        <Trans>Opacity</Trans>
-      </span>
-      <PercentSlider
-        label={t`Opacity of ${set.name}`}
-        value={opacity}
-        range={setOpacityRange}
-        testId="result-set-opacity"
-        onChange={(next) => chooseSetOpacity(set.id, next)}
-      />
-    </div>
   );
 }
 
@@ -862,6 +855,7 @@ function SetCard({
   locked,
   downloadable,
   legend,
+  regions,
   onToggle,
 }: {
   engine: ViewerEngine;
@@ -870,9 +864,11 @@ function SetCard({
   locked: string | undefined;
   downloadable: boolean;
   legend: boolean;
+  regions: boolean;
   onToggle: () => void;
 }) {
   const { t } = useLingui();
+  const tables = useContext(RegionTables);
   return (
     <InspectorCard
       role="group"
@@ -901,6 +897,18 @@ function SetCard({
       </div>
       {on ? <SetOpacity set={set} /> : null}
       {on && legend ? <ClassLegend engine={engine} set={set} /> : null}
+      {on && regions && tables !== null && (set.region_count ?? 0) > 0 ? (
+        <Button
+          size="sm"
+          className="w-fit"
+          variant={tables.open === set.id ? "selected" : "secondary"}
+          aria-pressed={tables.open === set.id}
+          aria-label={t`Region table of ${set.name}`}
+          onClick={() => tables.toggle(set.id)}
+        >
+          <Trans>Region table</Trans>
+        </Button>
+      ) : null}
     </InspectorCard>
   );
 }
@@ -944,6 +952,7 @@ function SetToggles({
   locked,
   downloadable = false,
   legends = true,
+  regions = true,
   onToggle,
 }: {
   engine: ViewerEngine;
@@ -953,6 +962,7 @@ function SetToggles({
   locked?: string | undefined;
   downloadable?: boolean;
   legends?: boolean;
+  regions?: boolean;
   onToggle: (id: string) => void;
 }) {
   const { t } = useLingui();
@@ -974,6 +984,7 @@ function SetToggles({
             locked={locked}
             downloadable={downloadable}
             legend={legends}
+            regions={regions}
             onToggle={() => onToggle(set.id)}
           />
         ))}
@@ -1039,7 +1050,7 @@ function SlideResultSets({
     onShownSets?.(shownKey === "" ? [] : shownKey.split(","));
   }, [shownKey, onShownSets]);
   return (
-    <>
+    <RegionTableScope>
       {drawable.map((set) => (
         <ResultSetLayer
           key={set.id}
@@ -1067,9 +1078,10 @@ function SlideResultSets({
         shown={isShown}
         downloadable={!inTask}
         legends={!inTask}
+        regions={!inTask}
         onToggle={toggle}
       />
-    </>
+    </RegionTableScope>
   );
 }
 
@@ -1103,7 +1115,7 @@ function ReviewResultSets({
   const kept = shownSetsOf(myDisplay?.settings);
   const shown = (id: string) => locked === undefined && (kept[id] ?? false);
   return (
-    <>
+    <RegionTableScope>
       {others.map((set) => (
         <ResultSetLayer
           key={set.id}
@@ -1139,7 +1151,7 @@ function ReviewResultSets({
         locked={locked}
         onToggle={(id) => choice.showSet(id, !shown(id))}
       />
-    </>
+    </RegionTableScope>
   );
 }
 

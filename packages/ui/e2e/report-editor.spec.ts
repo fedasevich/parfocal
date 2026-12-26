@@ -45,6 +45,7 @@ const catalogueNames: Record<string, string> = {
   comparison: "Compare two result sets",
   "ai-changes": "How the experts changed the AI",
   "first-read-changes": "Unaided against aided answers",
+  "ai-scores": "How far to trust the AI's score",
 };
 
 test("a block is dragged from the catalogue onto the page", async ({ page }) => {
@@ -379,8 +380,12 @@ test("the format settings work from the keyboard", async ({ page }) => {
   await page.keyboard.press("Space");
   await page.getByRole("combobox", { name: "Page numbers" }).focus();
   await page.keyboard.press("Enter");
+  const chosen = page.getByRole("option", { selected: true });
+  await expect(chosen).toBeFocused();
   await page.keyboard.press("ArrowDown");
+  await expect(chosen).not.toBeFocused();
   await page.keyboard.press("Enter");
+  await expect(page.getByRole("option")).toHaveCount(0);
   const { format } = await out(page);
   expect(format).toMatchObject({ signature: false, page_numbers: "page" });
   expect(format["downloads"]).not.toContain("docx");

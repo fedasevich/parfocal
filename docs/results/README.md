@@ -306,5 +306,6 @@ One file per measured run, named `YYYY-MM-DD-short-topic.md`. Copy [_template.md
 | 2026-12-26 | [A task that hides the AI's class hid it only on the screen, and the API told it in every list, file and export](2026-12-26-hidden-class-on-the-server.md) | PILOT-140 | check |
 | 2026-12-26 | [Every export compared with the database and read back by our own import, with sixteen faults fixed](2026-12-26-exports-against-the-database.md) | PILOT-144 | check |
 | 2026-12-26 | [The evaluation opens about a quarter faster, the viewer about a tenth, and the project page loads half a megabyte less](2026-12-26-page-speed.md) | PILOT-146 | benchmark |
+| 2026-12-26 | [Time to measure 100,000 cells per region](2026-12-26-region-measurements.md) | PILOT-155 | benchmark |
 | 2026-12-26 | [The deployed app opens in 0.8 to 2.2 s when warm and in 6 to 7 s after a pause, and where Modal places the server decides the database time](2026-12-26-deployed-app-speed.md) | PILOT-151 | production measurement |
 | 2026-12-26 | [The walk of v0.143.0 as each role, with review tasks that lost the cells a researcher picked and thirteen more findings fixed](2026-12-26-live-walk-v0-143-0.md) | PILOT-152 | deployed walk |

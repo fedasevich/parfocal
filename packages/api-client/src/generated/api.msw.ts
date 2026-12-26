@@ -20,6 +20,7 @@ import type {
   AiLaunch,
   AiModels,
   AiRunsPage,
+  AiScores,
   AiUsage,
   AnnotateSlideStatus,
   Annotation,
@@ -168,6 +169,7 @@ import type {
   QueueRow,
   ReadInPlace,
   Reassignment,
+  RegionMeasurements,
   RegionMetrics,
   RegistryEntry,
   RemovedStudyParticipant,
@@ -5014,6 +5016,150 @@ export const getDownloadResultSetResponseMock = (): Blob =>
     new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]),
     new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]),
   ]);
+
+export const getGetRegionMeasurementsResponseMock = (
+  overrideResponse: Partial<Extract<RegionMeasurements, object>> = {},
+): RegionMeasurements => ({
+  classes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      colour: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    }),
+  ),
+  slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      slide_id: faker.string.uuid(),
+      slide_label: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      result_set_id: faker.string.uuid(),
+      pixel_size_known: faker.datatype.boolean(),
+      regions: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          area_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          cells: faker.helpers.arrayElement([faker.number.int(), null]),
+          cells_by_class: Array.from(
+            { length: faker.number.int({ min: 1, max: 10 }) },
+            (_, i) => i + 1,
+          ).map(() => faker.number.int()),
+          cells_per_mm2: faker.helpers.arrayElement([
+            faker.number.float({ fractionDigits: 2 }),
+            null,
+          ]),
+          object: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          number: faker.number.int(),
+          class_name: faker.helpers.arrayElement([
+            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            null,
+          ]),
+          colour: faker.helpers.arrayElement([
+            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            null,
+          ]),
+          x: faker.number.float({ fractionDigits: 2 }),
+          y: faker.number.float({ fractionDigits: 2 }),
+          width: faker.number.float({ fractionDigits: 2 }),
+          height: faker.number.float({ fractionDigits: 2 }),
+        }),
+      ),
+      total: {
+        area_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        cells: faker.helpers.arrayElement([faker.number.int(), null]),
+        cells_by_class: Array.from(
+          { length: faker.number.int({ min: 1, max: 10 }) },
+          (_, i) => i + 1,
+        ).map(() => faker.number.int()),
+        cells_per_mm2: faker.helpers.arrayElement([
+          faker.number.float({ fractionDigits: 2 }),
+          null,
+        ]),
+      },
+    }),
+  ),
+  total: {
+    area_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    cells: faker.helpers.arrayElement([faker.number.int(), null]),
+    cells_by_class: Array.from(
+      { length: faker.number.int({ min: 1, max: 10 }) },
+      (_, i) => i + 1,
+    ).map(() => faker.number.int()),
+    cells_per_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  },
+  ...overrideResponse,
+});
+
+export const getDownloadRegionMeasurementsResponseMock = (): Blob =>
+  new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]);
+
+export const getGetTaskRegionMeasurementsResponseMock = (
+  overrideResponse: Partial<Extract<RegionMeasurements, object>> = {},
+): RegionMeasurements => ({
+  classes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      colour: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    }),
+  ),
+  slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      slide_id: faker.string.uuid(),
+      slide_label: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      result_set_id: faker.string.uuid(),
+      pixel_size_known: faker.datatype.boolean(),
+      regions: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          area_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          cells: faker.helpers.arrayElement([faker.number.int(), null]),
+          cells_by_class: Array.from(
+            { length: faker.number.int({ min: 1, max: 10 }) },
+            (_, i) => i + 1,
+          ).map(() => faker.number.int()),
+          cells_per_mm2: faker.helpers.arrayElement([
+            faker.number.float({ fractionDigits: 2 }),
+            null,
+          ]),
+          object: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          number: faker.number.int(),
+          class_name: faker.helpers.arrayElement([
+            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            null,
+          ]),
+          colour: faker.helpers.arrayElement([
+            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            null,
+          ]),
+          x: faker.number.float({ fractionDigits: 2 }),
+          y: faker.number.float({ fractionDigits: 2 }),
+          width: faker.number.float({ fractionDigits: 2 }),
+          height: faker.number.float({ fractionDigits: 2 }),
+        }),
+      ),
+      total: {
+        area_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        cells: faker.helpers.arrayElement([faker.number.int(), null]),
+        cells_by_class: Array.from(
+          { length: faker.number.int({ min: 1, max: 10 }) },
+          (_, i) => i + 1,
+        ).map(() => faker.number.int()),
+        cells_per_mm2: faker.helpers.arrayElement([
+          faker.number.float({ fractionDigits: 2 }),
+          null,
+        ]),
+      },
+    }),
+  ),
+  total: {
+    area_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    cells: faker.helpers.arrayElement([faker.number.int(), null]),
+    cells_by_class: Array.from(
+      { length: faker.number.int({ min: 1, max: 10 }) },
+      (_, i) => i + 1,
+    ).map(() => faker.number.int()),
+    cells_per_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  },
+  ...overrideResponse,
+});
+
+export const getDownloadTaskRegionMeasurementsResponseMock = (): Blob =>
+  new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]);
 
 export const getGetResultsSchemaResponseMock = (): GetResultsSchema200 => ({});
 
@@ -13770,6 +13916,106 @@ export const getGetTaskEvaluationResponseMock = (
       objects: faker.number.int(),
     }),
   ),
+  scores: faker.helpers.arrayElement([
+    {
+      overall: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          judged: faker.number.int(),
+          needed: faker.number.int(),
+          real: faker.number.int(),
+          kept_right: Array.from(
+            { length: faker.number.int({ min: 1, max: 10 }) },
+            (_, i) => i + 1,
+          ).map(() => faker.number.int()),
+          kept_wrong: Array.from(
+            { length: faker.number.int({ min: 1, max: 10 }) },
+            (_, i) => i + 1,
+          ).map(() => faker.number.int()),
+          bands: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+            () => ({
+              band: faker.helpers.arrayElement(Object.values(ConfidenceBand)),
+              lowest: faker.number.float({ fractionDigits: 2 }),
+              judged: faker.number.int(),
+              right: faker.number.int(),
+              share: faker.helpers.arrayElement([
+                {
+                  value: faker.helpers.arrayElement([
+                    faker.number.float({ fractionDigits: 2 }),
+                    null,
+                  ]),
+                  numerator: faker.number.int(),
+                  denominator: faker.number.int(),
+                  interval: faker.helpers.arrayElement([
+                    {
+                      low: faker.number.float({ fractionDigits: 2 }),
+                      high: faker.number.float({ fractionDigits: 2 }),
+                    },
+                    null,
+                  ]),
+                },
+                null,
+              ]),
+            }),
+          ),
+        }),
+      ),
+      classes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          judged: faker.number.int(),
+          needed: faker.number.int(),
+          real: faker.number.int(),
+          kept_right: Array.from(
+            { length: faker.number.int({ min: 1, max: 10 }) },
+            (_, i) => i + 1,
+          ).map(() => faker.number.int()),
+          kept_wrong: Array.from(
+            { length: faker.number.int({ min: 1, max: 10 }) },
+            (_, i) => i + 1,
+          ).map(() => faker.number.int()),
+          bands: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+            () => ({
+              band: faker.helpers.arrayElement(Object.values(ConfidenceBand)),
+              lowest: faker.number.float({ fractionDigits: 2 }),
+              judged: faker.number.int(),
+              right: faker.number.int(),
+              share: faker.helpers.arrayElement([
+                {
+                  value: faker.helpers.arrayElement([
+                    faker.number.float({ fractionDigits: 2 }),
+                    null,
+                  ]),
+                  numerator: faker.number.int(),
+                  denominator: faker.number.int(),
+                  interval: faker.helpers.arrayElement([
+                    {
+                      low: faker.number.float({ fractionDigits: 2 }),
+                      high: faker.number.float({ fractionDigits: 2 }),
+                    },
+                    null,
+                  ]),
+                },
+                null,
+              ]),
+            }),
+          ),
+        }),
+      ),
+      coverage: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          found: faker.number.int(),
+          judged: faker.number.int(),
+          left_out: faker.number.int(),
+          without_score: faker.number.int(),
+        }),
+      ),
+    },
+    null,
+  ]),
   ...overrideResponse,
 });
 
@@ -13986,6 +14232,23 @@ export const getGetEvaluationReportResponseFirstReadChangesMock = (
   ...overrideResponse,
 });
 
+export const getGetEvaluationReportResponseAiScoresMock = (
+  overrideResponse: Partial<AiScores> = {},
+): AiScores => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["ai-scores"] as const),
+    cutoff: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getGetEvaluationReportResponseMock = (
   overrideResponse: Partial<Extract<EvaluationReport, object>> = {},
 ): EvaluationReport => ({
@@ -14033,6 +14296,7 @@ export const getGetEvaluationReportResponseMock = (
         { ...getGetEvaluationReportResponseComparisonMock() },
         { ...getGetEvaluationReportResponseExpertChangesMock() },
         { ...getGetEvaluationReportResponseFirstReadChangesMock() },
+        { ...getGetEvaluationReportResponseAiScoresMock() },
       ]),
     ),
     format: {
@@ -14399,6 +14663,23 @@ export const getGetTaskReportLayoutResponseFirstReadChangesMock = (
   ...overrideResponse,
 });
 
+export const getGetTaskReportLayoutResponseAiScoresMock = (
+  overrideResponse: Partial<AiScores> = {},
+): AiScores => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["ai-scores"] as const),
+    cutoff: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getGetTaskReportLayoutResponseMock = (
   overrideResponse: Partial<Extract<TaskReportLayout, object>> = {},
 ): TaskReportLayout => ({
@@ -14417,6 +14698,7 @@ export const getGetTaskReportLayoutResponseMock = (
       { ...getGetTaskReportLayoutResponseComparisonMock() },
       { ...getGetTaskReportLayoutResponseExpertChangesMock() },
       { ...getGetTaskReportLayoutResponseFirstReadChangesMock() },
+      { ...getGetTaskReportLayoutResponseAiScoresMock() },
     ]),
   ),
   format: {
@@ -14652,6 +14934,23 @@ export const getSetTaskReportLayoutResponseFirstReadChangesMock = (
   ...overrideResponse,
 });
 
+export const getSetTaskReportLayoutResponseAiScoresMock = (
+  overrideResponse: Partial<AiScores> = {},
+): AiScores => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["ai-scores"] as const),
+    cutoff: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getSetTaskReportLayoutResponseMock = (
   overrideResponse: Partial<Extract<TaskReportLayout, object>> = {},
 ): TaskReportLayout => ({
@@ -14670,6 +14969,7 @@ export const getSetTaskReportLayoutResponseMock = (
       { ...getSetTaskReportLayoutResponseComparisonMock() },
       { ...getSetTaskReportLayoutResponseExpertChangesMock() },
       { ...getSetTaskReportLayoutResponseFirstReadChangesMock() },
+      { ...getSetTaskReportLayoutResponseAiScoresMock() },
     ]),
   ),
   format: {
@@ -16267,6 +16567,106 @@ export const getGetEvaluationVersionResponseMock = (
       objects: faker.number.int(),
     }),
   ),
+  scores: faker.helpers.arrayElement([
+    {
+      overall: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          judged: faker.number.int(),
+          needed: faker.number.int(),
+          real: faker.number.int(),
+          kept_right: Array.from(
+            { length: faker.number.int({ min: 1, max: 10 }) },
+            (_, i) => i + 1,
+          ).map(() => faker.number.int()),
+          kept_wrong: Array.from(
+            { length: faker.number.int({ min: 1, max: 10 }) },
+            (_, i) => i + 1,
+          ).map(() => faker.number.int()),
+          bands: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+            () => ({
+              band: faker.helpers.arrayElement(Object.values(ConfidenceBand)),
+              lowest: faker.number.float({ fractionDigits: 2 }),
+              judged: faker.number.int(),
+              right: faker.number.int(),
+              share: faker.helpers.arrayElement([
+                {
+                  value: faker.helpers.arrayElement([
+                    faker.number.float({ fractionDigits: 2 }),
+                    null,
+                  ]),
+                  numerator: faker.number.int(),
+                  denominator: faker.number.int(),
+                  interval: faker.helpers.arrayElement([
+                    {
+                      low: faker.number.float({ fractionDigits: 2 }),
+                      high: faker.number.float({ fractionDigits: 2 }),
+                    },
+                    null,
+                  ]),
+                },
+                null,
+              ]),
+            }),
+          ),
+        }),
+      ),
+      classes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          judged: faker.number.int(),
+          needed: faker.number.int(),
+          real: faker.number.int(),
+          kept_right: Array.from(
+            { length: faker.number.int({ min: 1, max: 10 }) },
+            (_, i) => i + 1,
+          ).map(() => faker.number.int()),
+          kept_wrong: Array.from(
+            { length: faker.number.int({ min: 1, max: 10 }) },
+            (_, i) => i + 1,
+          ).map(() => faker.number.int()),
+          bands: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+            () => ({
+              band: faker.helpers.arrayElement(Object.values(ConfidenceBand)),
+              lowest: faker.number.float({ fractionDigits: 2 }),
+              judged: faker.number.int(),
+              right: faker.number.int(),
+              share: faker.helpers.arrayElement([
+                {
+                  value: faker.helpers.arrayElement([
+                    faker.number.float({ fractionDigits: 2 }),
+                    null,
+                  ]),
+                  numerator: faker.number.int(),
+                  denominator: faker.number.int(),
+                  interval: faker.helpers.arrayElement([
+                    {
+                      low: faker.number.float({ fractionDigits: 2 }),
+                      high: faker.number.float({ fractionDigits: 2 }),
+                    },
+                    null,
+                  ]),
+                },
+                null,
+              ]),
+            }),
+          ),
+        }),
+      ),
+      coverage: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          found: faker.number.int(),
+          judged: faker.number.int(),
+          left_out: faker.number.int(),
+          without_score: faker.number.int(),
+        }),
+      ),
+    },
+    null,
+  ]),
   ...overrideResponse,
 });
 
@@ -16809,6 +17209,23 @@ export const getListStudyTemplatesResponseFirstReadChangesMock = (
   ...overrideResponse,
 });
 
+export const getListStudyTemplatesResponseAiScoresMock = (
+  overrideResponse: Partial<AiScores> = {},
+): AiScores => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["ai-scores"] as const),
+    cutoff: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getListStudyTemplatesResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -16904,6 +17321,7 @@ export const getListStudyTemplatesResponseMock = (): StudyTemplateSummary[] =>
         { ...getListStudyTemplatesResponseComparisonMock() },
         { ...getListStudyTemplatesResponseExpertChangesMock() },
         { ...getListStudyTemplatesResponseFirstReadChangesMock() },
+        { ...getListStudyTemplatesResponseAiScoresMock() },
       ]),
     ),
     format: {
@@ -17210,6 +17628,23 @@ export const getCreateStudyTemplateResponseFirstReadChangesMock = (
   ...overrideResponse,
 });
 
+export const getCreateStudyTemplateResponseAiScoresMock = (
+  overrideResponse: Partial<AiScores> = {},
+): AiScores => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["ai-scores"] as const),
+    cutoff: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getCreateStudyTemplateResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -17306,6 +17741,7 @@ export const getCreateStudyTemplateResponseMock = (
       { ...getCreateStudyTemplateResponseComparisonMock() },
       { ...getCreateStudyTemplateResponseExpertChangesMock() },
       { ...getCreateStudyTemplateResponseFirstReadChangesMock() },
+      { ...getCreateStudyTemplateResponseAiScoresMock() },
     ]),
   ),
   format: {
@@ -17612,6 +18048,23 @@ export const getGetStudyTemplateResponseFirstReadChangesMock = (
   ...overrideResponse,
 });
 
+export const getGetStudyTemplateResponseAiScoresMock = (
+  overrideResponse: Partial<AiScores> = {},
+): AiScores => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["ai-scores"] as const),
+    cutoff: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getGetStudyTemplateResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -17708,6 +18161,7 @@ export const getGetStudyTemplateResponseMock = (
       { ...getGetStudyTemplateResponseComparisonMock() },
       { ...getGetStudyTemplateResponseExpertChangesMock() },
       { ...getGetStudyTemplateResponseFirstReadChangesMock() },
+      { ...getGetStudyTemplateResponseAiScoresMock() },
     ]),
   ),
   format: {
@@ -18014,6 +18468,23 @@ export const getEditStudyTemplateResponseFirstReadChangesMock = (
   ...overrideResponse,
 });
 
+export const getEditStudyTemplateResponseAiScoresMock = (
+  overrideResponse: Partial<AiScores> = {},
+): AiScores => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["ai-scores"] as const),
+    cutoff: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getEditStudyTemplateResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -18110,6 +18581,7 @@ export const getEditStudyTemplateResponseMock = (
       { ...getEditStudyTemplateResponseComparisonMock() },
       { ...getEditStudyTemplateResponseExpertChangesMock() },
       { ...getEditStudyTemplateResponseFirstReadChangesMock() },
+      { ...getEditStudyTemplateResponseAiScoresMock() },
     ]),
   ),
   format: {
@@ -18424,6 +18896,23 @@ export const getGetStudyTemplateVersionResponseFirstReadChangesMock = (
   ...overrideResponse,
 });
 
+export const getGetStudyTemplateVersionResponseAiScoresMock = (
+  overrideResponse: Partial<AiScores> = {},
+): AiScores => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["ai-scores"] as const),
+    cutoff: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getGetStudyTemplateVersionResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -18520,6 +19009,7 @@ export const getGetStudyTemplateVersionResponseMock = (
       { ...getGetStudyTemplateVersionResponseComparisonMock() },
       { ...getGetStudyTemplateVersionResponseExpertChangesMock() },
       { ...getGetStudyTemplateVersionResponseFirstReadChangesMock() },
+      { ...getGetStudyTemplateVersionResponseAiScoresMock() },
     ]),
   ),
   format: {
@@ -18826,6 +19316,23 @@ export const getRetireStudyTemplateResponseFirstReadChangesMock = (
   ...overrideResponse,
 });
 
+export const getRetireStudyTemplateResponseAiScoresMock = (
+  overrideResponse: Partial<AiScores> = {},
+): AiScores => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["ai-scores"] as const),
+    cutoff: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getRetireStudyTemplateResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -18922,6 +19429,7 @@ export const getRetireStudyTemplateResponseMock = (
       { ...getRetireStudyTemplateResponseComparisonMock() },
       { ...getRetireStudyTemplateResponseExpertChangesMock() },
       { ...getRetireStudyTemplateResponseFirstReadChangesMock() },
+      { ...getRetireStudyTemplateResponseAiScoresMock() },
     ]),
   ),
   format: {
@@ -19228,6 +19736,23 @@ export const getRestoreStudyTemplateResponseFirstReadChangesMock = (
   ...overrideResponse,
 });
 
+export const getRestoreStudyTemplateResponseAiScoresMock = (
+  overrideResponse: Partial<AiScores> = {},
+): AiScores => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["ai-scores"] as const),
+    cutoff: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getRestoreStudyTemplateResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -19324,6 +19849,7 @@ export const getRestoreStudyTemplateResponseMock = (
       { ...getRestoreStudyTemplateResponseComparisonMock() },
       { ...getRestoreStudyTemplateResponseExpertChangesMock() },
       { ...getRestoreStudyTemplateResponseFirstReadChangesMock() },
+      { ...getRestoreStudyTemplateResponseAiScoresMock() },
     ]),
   ),
   format: {
@@ -19740,6 +20266,23 @@ export const getListTemplateOffersResponseFirstReadChangesMock = (
   ...overrideResponse,
 });
 
+export const getListTemplateOffersResponseAiScoresMock = (
+  overrideResponse: Partial<AiScores> = {},
+): AiScores => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["ai-scores"] as const),
+    cutoff: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getListTemplateOffersResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -19835,6 +20378,7 @@ export const getListTemplateOffersResponseMock = (): TemplateOffer[] =>
         { ...getListTemplateOffersResponseComparisonMock() },
         { ...getListTemplateOffersResponseExpertChangesMock() },
         { ...getListTemplateOffersResponseFirstReadChangesMock() },
+        { ...getListTemplateOffersResponseAiScoresMock() },
       ]),
     ),
     format: {
@@ -20137,6 +20681,23 @@ export const getOfferStudyTemplateResponseFirstReadChangesMock = (
   ...overrideResponse,
 });
 
+export const getOfferStudyTemplateResponseAiScoresMock = (
+  overrideResponse: Partial<AiScores> = {},
+): AiScores => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["ai-scores"] as const),
+    cutoff: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getOfferStudyTemplateResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -20233,6 +20794,7 @@ export const getOfferStudyTemplateResponseMock = (
       { ...getOfferStudyTemplateResponseComparisonMock() },
       { ...getOfferStudyTemplateResponseExpertChangesMock() },
       { ...getOfferStudyTemplateResponseFirstReadChangesMock() },
+      { ...getOfferStudyTemplateResponseAiScoresMock() },
     ]),
   ),
   format: {
@@ -20536,6 +21098,23 @@ export const getAcceptTemplateOfferResponseFirstReadChangesMock = (
   ...overrideResponse,
 });
 
+export const getAcceptTemplateOfferResponseAiScoresMock = (
+  overrideResponse: Partial<AiScores> = {},
+): AiScores => ({
+  ...{
+    title: faker.string.alpha({ length: { min: 1, max: 120 } }),
+    show_title: faker.datatype.boolean(),
+    width: faker.helpers.arrayElement(["full", "half"] as const),
+    page_break: faker.datatype.boolean(),
+    kind: faker.helpers.arrayElement(["ai-scores"] as const),
+    cutoff: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      null,
+    ]),
+  },
+  ...overrideResponse,
+});
+
 export const getAcceptTemplateOfferResponseScaleQuestionMock = (
   overrideResponse: Partial<ScaleQuestion> = {},
 ): ScaleQuestion => ({
@@ -20632,6 +21211,7 @@ export const getAcceptTemplateOfferResponseMock = (
       { ...getAcceptTemplateOfferResponseComparisonMock() },
       { ...getAcceptTemplateOfferResponseExpertChangesMock() },
       { ...getAcceptTemplateOfferResponseFirstReadChangesMock() },
+      { ...getAcceptTemplateOfferResponseAiScoresMock() },
     ]),
   ),
   format: {
@@ -25380,6 +25960,102 @@ export const getDownloadResultSetMockHandler = (
       return new HttpResponse(binaryBody, {
         status: 200,
         headers: { "Content-Type": "image/png" },
+      });
+    },
+    options,
+  );
+};
+
+export const getGetRegionMeasurementsMockHandler = (
+  overrideResponse?:
+    | RegionMeasurements
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<RegionMeasurements> | RegionMeasurements),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/result-sets/:resultSetId/region-measurements",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetRegionMeasurementsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getDownloadRegionMeasurementsMockHandler = (
+  overrideResponse?:
+    | Blob
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Blob> | Blob),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/result-sets/:resultSetId/region-measurements.csv",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      const binaryBody =
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getDownloadRegionMeasurementsResponseMock();
+      return new HttpResponse(binaryBody, {
+        status: 200,
+        headers: { "Content-Type": "application/octet-stream" },
+      });
+    },
+    options,
+  );
+};
+
+export const getGetTaskRegionMeasurementsMockHandler = (
+  overrideResponse?:
+    | RegionMeasurements
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<RegionMeasurements> | RegionMeasurements),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/region-measurements",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetTaskRegionMeasurementsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getDownloadTaskRegionMeasurementsMockHandler = (
+  overrideResponse?:
+    | Blob
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Blob> | Blob),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/region-measurements.csv",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      const binaryBody =
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getDownloadTaskRegionMeasurementsResponseMock();
+      return new HttpResponse(binaryBody, {
+        status: 200,
+        headers: { "Content-Type": "application/octet-stream" },
       });
     },
     options,
@@ -33136,6 +33812,10 @@ export const getParfocalAPIMock = () => [
   getGetHeatmapGridMockHandler(),
   getRenameProjectResultSetsMockHandler(),
   getDownloadResultSetMockHandler(),
+  getGetRegionMeasurementsMockHandler(),
+  getDownloadRegionMeasurementsMockHandler(),
+  getGetTaskRegionMeasurementsMockHandler(),
+  getDownloadTaskRegionMeasurementsMockHandler(),
   getGetResultsSchemaMockHandler(),
   getGetResultsTemplateMockHandler(),
   getValidateResultsFileMockHandler(),

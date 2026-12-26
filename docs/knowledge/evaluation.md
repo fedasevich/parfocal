@@ -40,3 +40,29 @@ The functions take `AiObject` (slide, kind, number, AI class, each reviewer's `R
 ## Typing is scored on viewer classes with a temperature fitted on another fold
 
 `parfocal_ml.type_evaluation.evaluate` takes probabilities already mapped to the viewer classes (`mapped` turns dataset labels into viewer classes, such as PanNuke's five into four). The temperature is fitted on a different fold by NLL over 0.50 to 10.00, and only the calibrated probabilities go into the bands, while accuracy, recall and precision do not change with it. Doc 29 rounds 0.955 to 96%, so compare against the POC's `calibration.json`, which keeps three decimals ([result](../results/2026-10-18-typing-calibration-reproduction.md)).
+
+## How good the AI's scores are uses the same consensus
+
+`parfocal_common.score_quality` counts right and wrong objects at every cutoff from 0.00 to 1.00, and `evaluation_scores.py` puts them into `Evaluation.scores` (PILOT-154, the evaluation shows how good the AI's scores are). The rules are these.
+
+- Right and wrong come from `consensus`, never from a second definition. An object whose consensus is not sure or undecided is left out of every number and counted in `coverage.left_out`.
+- A right object below the cutoff counts as missed. Sensitivity divides by what the reviewers confirmed, added or gave another class, so an object that both the AI and the reviewers missed is in no number.
+- Drawn slides and added objects have no AI score. A cell stored with score 0 has none either, because an import writes 0 for a file without scores.
+- Every share in the block is a percentage, and it is never rounded to all or nothing: it reads "over 99%" or "under 1%". Below 5 kept objects the sentence gives the count, and both lines of the picture stop.
+- Every score band has the same width on the picture, so the height alone shows the count. The axis is stretched inside each band and its ticks are the band edges, and the lines and the cutoff use the same axis.
+- `packages/test-fixtures/score-cases.json` holds the difficult cases with their sentences. `test_score_cases.py` checks the paper and `score-cases.spec.ts` the screen against the same file, because the sentences exist once in Python and once in TypeScript.
+- The score bands are `BAND_CUTOFFS`, and the limits of 20 judged objects and 5 per band are those of `track_record.py`.
+- A version signed before this has `scores` null and says so. The block `ai-scores` keeps its cutoff in the report layout, and without one it takes `score_cutoff` of the task's display settings. The shared report link leaves the scores out.
+
+## Measurements per region
+
+`region_measurements.py` answers the table and its CSV for one result set and for a whole review task (PILOT-155, a table of measurements per region). The rules are these.
+
+- A cell belongs to a region when its centre lies inside, by `ST_Contains`. The centre is the mean of the outline points that the cell summary stores. A centre in a hole or exactly on the outline is outside.
+- The area is `ST_Area` without the holes, times the pixel size in both directions.
+- A cell in two overlapping regions counts in both rows. The slide total counts it once and measures the union of the regions. The task total adds up the slide totals.
+- Zones, where the AI is unsure, are not regions and are left out.
+- Without a pixel size the mm² values are null. The task total has none either when one of its slides with regions has none.
+- It measures the AI result as it was found, without the reviewers' changes.
+- It reads only `summary.pfc`, never the cell chunks. A grid of 64 by 64 squares pairs cells with regions before PostGIS tests them, because a plain join tested every cell against every region. The times are in [the result file](../results/2026-12-26-region-measurements.md).
+- A task that hides the class gets no class names and no counts per class, and a hidden AI answers 403. The task table is only for people who may read the evaluation.

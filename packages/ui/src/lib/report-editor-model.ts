@@ -11,7 +11,8 @@ export type BlockKind =
   | "text"
   | "comparison"
   | "ai-changes"
-  | "first-read-changes";
+  | "first-read-changes"
+  | "ai-scores";
 
 export type EditorBlock = {
   id: string;
@@ -106,6 +107,10 @@ export const blockCopy: Record<BlockKind, BlockCopy> = {
     name: "Unaided against aided answers",
     shows: "How each reviewer's answers stayed or changed once the AI was shown",
   },
+  "ai-scores": {
+    name: "How far to trust the AI's score",
+    shows: "How often the AI is right at each score, and what a cutoff would lose",
+  },
 };
 
 export const blockKinds = Object.keys(blockCopy) as BlockKind[];
@@ -131,6 +136,7 @@ const blockDefaults: Record<BlockKind, Record<string, unknown>> = {
   comparison: { task_id: null, metrics: ["sensitivity", "precision", "dice"] },
   "ai-changes": { group_by: "class", people: true },
   "first-read-changes": { questions: null },
+  "ai-scores": { cutoff: null },
 };
 
 let counter = 0;
@@ -420,6 +426,21 @@ export const blockFields: Record<BlockKind, BlockField[]> = {
     { kind: "toggle", key: "people", label: "Split by person" },
   ],
   "first-read-changes": [],
+  "ai-scores": [
+    {
+      kind: "select",
+      key: "cutoff",
+      label: "Cutoff",
+      nullAs: "task",
+      options: [
+        { value: "task", label: "The cutoff of the task" },
+        ...["0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9"].map((value) => ({
+          value,
+          label: `${value}0 or higher`,
+        })),
+      ],
+    },
+  ],
 };
 
 export const metricOrder = metricOptions.map((option) => option.value);
@@ -433,7 +454,7 @@ export function fieldValueText(field: BlockField, block: EditorBlock): string {
 
 export function selectedValue(field: BlockField, raw: string): unknown {
   if (field.kind === "select" && field.nullAs !== undefined && raw === field.nullAs) return null;
-  if (field.kind === "select" && /^\d+$/.test(raw)) return Number(raw);
+  if (field.kind === "select" && /^\d+(\.\d+)?$/.test(raw)) return Number(raw);
   return raw;
 }
 

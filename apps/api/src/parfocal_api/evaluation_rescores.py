@@ -15,15 +15,12 @@ from parfocal_api.evaluation import (
     UNCLASSIFIED,
     ClassMetrics,
     EvaluationHiddenError,
-    IntervalOut,
-    RateOut,
     added_objects,
     ai_objects,
     class_names,
-    interval_out,
     metrics,
-    rate,
 )
+from parfocal_api.evaluation_rates import IntervalOut, RateOut, interval_out, rate
 from parfocal_api.evaluation_versions import (
     last_signed,
     result_set_of,

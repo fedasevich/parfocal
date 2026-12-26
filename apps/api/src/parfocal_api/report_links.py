@@ -16,11 +16,10 @@ from parfocal_api.evaluation import (
     ClassMetrics,
     DecisionCounts,
     Evaluation,
-    IntervalOut,
     KappaOut,
-    RateOut,
 )
 from parfocal_api.evaluation_exports import evaluation_shown
+from parfocal_api.evaluation_rates import IntervalOut, RateOut
 from parfocal_api.evaluation_versions import (
     last_signed,
     stored_evaluation,

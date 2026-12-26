@@ -28,7 +28,8 @@ from storage_support import TEST_PART_BYTES, TEST_STORAGE
 
 from parfocal_api.dataset_versions import dataset_version_key
 from parfocal_api.display_settings import DisplaySettings, TaskDisplaySettings
-from parfocal_api.evaluation import DecisionCounts, Evaluation, RateOut
+from parfocal_api.evaluation import DecisionCounts, Evaluation
+from parfocal_api.evaluation_rates import RateOut
 from parfocal_api.identifiers import ensure_keys, seal_field
 from parfocal_api.openapi import openapi_schema
 from parfocal_api.patch_exports import PATCH_KIND, patch_export_key
@@ -2432,6 +2433,20 @@ GET_ROUTES = {
     ),
     "downloadResultSet": Route(
         Exposure.TENANT, lambda a: f"/api/result-sets/{a.ids['summary_set']}/download"
+    ),
+    "getRegionMeasurements": Route(
+        Exposure.TENANT,
+        lambda a: f"/api/result-sets/{a.ids['summary_set']}/region-measurements",
+    ),
+    "downloadRegionMeasurements": Route(
+        Exposure.TENANT,
+        lambda a: f"/api/result-sets/{a.ids['summary_set']}/region-measurements.csv",
+    ),
+    "getTaskRegionMeasurements": Route(
+        Exposure.TENANT, lambda a: f"/api/review-tasks/{a.ids['task']}/region-measurements"
+    ),
+    "downloadTaskRegionMeasurements": Route(
+        Exposure.TENANT, lambda a: f"/api/review-tasks/{a.ids['task']}/region-measurements.csv"
     ),
     "getLayerGroups": Route(
         Exposure.TENANT, lambda a: f"/api/slides/{a.ids['slide']}/layer-groups"

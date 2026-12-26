@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.evaluation import RateOut, rate
+from parfocal_api.evaluation_rates import RateOut, rate
 from parfocal_api.opinions import form_of
 from parfocal_api.tables import opinions, review_assignments
 from parfocal_common import evaluation as engine

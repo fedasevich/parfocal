@@ -199,6 +199,9 @@ def part_of(block: ReportBlock, decimals: int) -> SamplePart:
             for name in found["metrics"]
         )
         return SampleTable(("Metric", "RT-14", "RT-15"), rows)
+    if kind == "ai-scores":
+        rows = (("0.0", "0.81", "0.90"), ("0.5", "0.88", "0.84"), ("0.8", "0.95", "0.61"))
+        return SampleTable(("Score of at least", "Precision", "Sensitivity"), rows)
     if kind == "first-read-changes":
         rows = (("Tumor", "9", "3", "2 raised, 1 lowered"), ("No tumour", "11", "1", "1 moved"))
         return SampleTable(("Unaided answer", "Stayed", "Changed", "Direction"), rows)

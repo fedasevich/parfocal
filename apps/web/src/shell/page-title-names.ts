@@ -33,6 +33,7 @@ export const routeTitleMessages: Readonly<Record<string, MessageDescriptor>> = {
   "/projects/$projectId/run-model": msg`Run a model`,
   "/projects/$projectId/slides/$slideId": msg`Slide`,
   "/tasks/$taskId/evaluation": msg`Evaluation report`,
+  "/tasks/$taskId/regions": msg`Measurements per region`,
   "/tasks/$taskId/sign-off": msg`Sign off`,
   "/tasks/$taskId/disagreements": msg`Disagreements`,
   "/tasks/$taskId/adjudicate": msg`Adjudication`,

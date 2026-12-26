@@ -17,7 +17,7 @@ import {
   useListStudyTemplates,
 } from "@parfocal/api-client";
 import { Banner, InlineError } from "@parfocal/ui/components/banner";
-import { Button } from "@parfocal/ui/components/button";
+import { Button, buttonVariants } from "@parfocal/ui/components/button";
 import { Breadcrumbs } from "@parfocal/ui/components/flow-page";
 import { Icon } from "@parfocal/ui/components/icon";
 import { PageTitle } from "@parfocal/ui/components/page-header";
@@ -31,6 +31,8 @@ import {
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { FoldingZone } from "@parfocal/ui/components/zone";
+import { cn } from "@parfocal/ui/lib/utils";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { destinations } from "../../shell/destinations.ts";
 import { useRouterLink } from "../../shell/router-link.tsx";
@@ -42,7 +44,9 @@ import { okData } from "../placeholder.tsx";
 import { useScreenToast } from "../project/screen-toast.tsx";
 import { TaskPageMenu } from "../project/task-page-menu.tsx";
 import { toReviewStyle } from "../review/decision-mapping.ts";
+import { cutoffOf, scoreBlockKind } from "./ai-scores.ts";
 import { ArrangeEditor } from "./arrange-editor.tsx";
+import { CutoffZone } from "./cutoff-zone.tsx";
 import { downloadExport } from "./download-export.ts";
 import { OlderRulesNote } from "./older-rules-note.tsx";
 import { LazyTaskPdf } from "./pdf-overlay-lazy.tsx";
@@ -52,7 +56,7 @@ import { ShareLinks } from "./share-links.tsx";
 import { DataFileList, saveExports } from "./task-outputs.tsx";
 import { EarlierVersionBanner, VersionPicker } from "./version-picker.tsx";
 
-export type EvaluationScene = "report" | "arrange" | "retiredtpl" | "exportfail";
+export type EvaluationScene = "report" | "draft" | "arrange" | "retiredtpl" | "exportfail";
 
 const fromLayout = (blocks: readonly object[]): PageBlock[] =>
   blocks.map((block, index) => ({
@@ -196,6 +200,7 @@ function EvaluationBody({
     setBlocks(next);
     setArranged(true);
   };
+  const scoreBlock = blocks.find((block) => block.kind === scoreBlockKind);
   const pickedBlock = blocks.find((block) => block.kind === "comparison" && block.task_id);
   const offered = others.find((other) => other.id === pickedBlock?.task_id) ?? others[0] ?? null;
   const showComparison = () =>
@@ -286,7 +291,7 @@ function EvaluationBody({
     ...(arranging ? [{ label: t`Arrange blocks and format` }] : []),
   ];
   const pages = (
-    <div className="grid justify-items-center gap-6 py-6">
+    <div className="grid justify-items-center-safe gap-6 py-6">
       {plan.map((layout, index) => (
         <ReportPage
           key={`${layout.appendix ?? "page"}-${layout.rows.flat().join(".")}-${layout.closing}`}
@@ -302,7 +307,7 @@ function EvaluationBody({
     <main className="flex min-h-0 flex-1 flex-col gap-(--density-flow-gap) px-7 pt-4 pb-5">
       <header className="grid gap-2">
         <Breadcrumbs start={<SidebarToggle />} renderLink={renderLink} items={crumbs} />
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="grid gap-1">
             <PageTitle>
               {report.round_name} · {report.model}
@@ -389,14 +394,14 @@ function EvaluationBody({
           />
         </div>
       ) : (
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_300px] gap-4">
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <section
             aria-label={t`Report pages`}
             className="min-h-0 overflow-auto rounded-zone bg-canvas"
           >
             {pages}
           </section>
-          <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3 overflow-y-auto overflow-x-hidden">
+          <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3 overflow-x-clip">
             <FoldingZone title={t`Layout`} summary={`${templateName} v${version}`} defaultOpen>
               <span className="text-body-sm font-semibold">
                 <Trans>Template</Trans>
@@ -591,6 +596,46 @@ function EvaluationBody({
               >
                 <AdjudicationRows rows={adjudicated} />
               </FoldingZone>
+            ) : null}
+            <FoldingZone title={t`Measurements per region`} summary={t`Area and cells`} defaultOpen>
+              <p className="m-0 text-body-sm text-fg-dim">
+                <Trans>
+                  The area, the cells and the cells per mm² of every region the AI drew.
+                </Trans>
+              </p>
+              <Link
+                to="/tasks/$taskId/regions"
+                params={{ taskId }}
+                className={cn(buttonVariants({ size: "sm" }), "w-fit no-underline")}
+              >
+                <Trans>Open the table</Trans>
+              </Link>
+            </FoldingZone>
+            {evaluation?.scores?.overall.length ? (
+              <CutoffZone
+                taskId={taskId}
+                layout={layout}
+                shown={scoreBlock !== undefined}
+                cutoff={cutoffOf(scoreBlock?.cutoff, evaluation)}
+                signed={report.signed_at !== null}
+                onCutoff={(cutoff) =>
+                  setBlocks((now) =>
+                    now.map((block) =>
+                      block.kind === scoreBlockKind ? { ...block, cutoff } : block,
+                    ),
+                  )
+                }
+                onAdded={(saved) => {
+                  setBlocks(fromLayout(saved));
+                  setArranged(true);
+                  requestAnimationFrame(() =>
+                    document
+                      .querySelector(`[data-kind="${scoreBlockKind}"]`)
+                      ?.scrollIntoView({ block: "start", behavior: "smooth" }),
+                  );
+                }}
+                notify={toast.show}
+              />
             ) : null}
           </aside>
         </div>

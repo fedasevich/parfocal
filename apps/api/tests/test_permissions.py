@@ -1049,6 +1049,18 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "downloadResultSet": lambda w: Call(
         "GET", f"/api/result-sets/{w.result_set}/download?format=csv"
     ),
+    "getRegionMeasurements": lambda w: Call(
+        "GET", f"/api/result-sets/{w.result_set}/region-measurements"
+    ),
+    "downloadRegionMeasurements": lambda w: Call(
+        "GET", f"/api/result-sets/{w.result_set}/region-measurements.csv"
+    ),
+    "getTaskRegionMeasurements": lambda w: Call(
+        "GET", f"/api/review-tasks/{w.task}/region-measurements"
+    ),
+    "downloadTaskRegionMeasurements": lambda w: Call(
+        "GET", f"/api/review-tasks/{w.task}/region-measurements.csv"
+    ),
     "exportSlideObjects": lambda w: Call(
         "GET", f"/api/slides/{w.slide}/export?format=flatgeobuf&result_set_id={w.result_set}"
     ),

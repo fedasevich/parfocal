@@ -10,7 +10,19 @@ from typing import TYPE_CHECKING, Literal, cast
 from zoneinfo import ZoneInfo
 
 from parfocal_api.decision_styles import CountsAsChange, DecisionSettings
+from parfocal_api.evaluation_paper_scores import (
+    MEASURES,
+    NOT_MEASURED,
+    NOTHING_JUDGED,
+    band_table,
+    class_table,
+    coverage_line,
+    lead,
+    picture,
+    too_few,
+)
 from parfocal_common.report_blocks import (
+    AiScores,
     Comparison,
     ConfusionMatrix,
     DisagreementReasons,
@@ -31,7 +43,8 @@ from parfocal_common.report_layout import ReportPage, report_pages
 
 if TYPE_CHECKING:
     from parfocal_api.disagreement_queue import QueueRow
-    from parfocal_api.evaluation import ClassMetrics, Evaluation, IntervalOut, RateOut
+    from parfocal_api.evaluation import ClassMetrics, Evaluation
+    from parfocal_api.evaluation_rates import IntervalOut, RateOut
     from parfocal_api.evaluation_report import EvaluationReport, EvaluationReportWorst
     from parfocal_api.evaluation_versions import EvaluationChange
     from parfocal_api.first_read_changes import FirstReadChange
@@ -136,6 +149,17 @@ class Bars:
 
 
 @dataclass(frozen=True)
+class Lead:
+    text: str
+    under: str = ""
+
+
+@dataclass(frozen=True)
+class Picture:
+    svg: str
+
+
+@dataclass(frozen=True)
 class Lines:
     lines: tuple[str, ...]
     gap: int = 0
@@ -161,7 +185,20 @@ class ChangeRows:
     rows: tuple[tuple[str, str, str, str], ...]
 
 
-Part = Tiles | Table | ObjectsTable | Matrix | Bars | Lines | Note | Empty | Figure | ChangeRows
+Part = (
+    Tiles
+    | Table
+    | ObjectsTable
+    | Matrix
+    | Bars
+    | Lead
+    | Picture
+    | Lines
+    | Note
+    | Empty
+    | Figure
+    | ChangeRows
+)
 
 
 @dataclass(frozen=True)
@@ -653,6 +690,8 @@ class Builder:
                 return self.comparison(block, drawn)
             case FirstReadChanges():
                 return self.first_read_changes(block)
+            case AiScores():
+                return self.ai_scores(block, drawn)
             case ExpertChanges():
                 return (Empty("Only an annotate task counts how the experts changed the AI."),)
 
@@ -701,6 +740,35 @@ class Builder:
                 ),
             ),
         )
+
+    def ai_scores(self, block: AiScores, drawn: bool) -> tuple[Part, ...]:
+        if drawn:
+            return (Empty(DRAWN_EMPTY),)
+        evaluation = self.inputs.evaluation
+        scores = evaluation.scores if evaluation else None
+        if evaluation is None or scores is None:
+            return (Empty(NOT_MEASURED),)
+        if not scores.overall:
+            return (Empty(NOTHING_JUDGED),)
+        chosen = block.cutoff
+        cutoff = evaluation.display.defaults.score_cutoff if chosen is None else chosen
+        covered = {row.kind: coverage_line(row) for row in scores.coverage}
+        parts: list[Part] = []
+        for group in scores.overall:
+            if not group.kept_right:
+                parts.append(Empty(too_few(group)))
+                continue
+            parts += [
+                Lead(lead(group, cutoff), covered.get(group.kind) or ""),
+                Picture(picture(group, cutoff)),
+                Table(*band_table(group)),
+            ]
+            classes = [row for row in scores.classes if row.kind == group.kind]
+            if len(classes) > 1:
+                parts.append(Table(*class_table(classes, cutoff)))
+        if any(group.kept_right for group in scores.overall):
+            parts.append(Note(MEASURES))
+        return tuple(parts)
 
     def matrix(self, drawn: bool) -> tuple[Part, ...]:
         if drawn:
@@ -1094,6 +1162,8 @@ PART_KINDS: Mapping[type, str] = {
     ObjectsTable: "objects",
     Matrix: "matrix",
     Bars: "bars",
+    Lead: "lead",
+    Picture: "picture",
     Lines: "lines",
     Note: "note",
     Empty: "empty",
@@ -1116,65 +1186,3 @@ def plain(value: object) -> object:
 
 def paper_json(paper: Paper) -> str:
     return json.dumps(plain(paper), ensure_ascii=False)
-
-
-def part_texts(part: Part) -> list[str]:
-    match part:
-        case Tiles():
-            return [
-                text
-                for value, label, *rest in part.tiles
-                for text in (value, *(item for item in rest if item), label)
-            ]
-        case Table():
-            return [*part.head, *(cell for row in part.rows for cell in row)]
-        case ObjectsTable():
-            return [
-                "ID",
-                "Slide",
-                "Object",
-                *part.people,
-                *(
-                    text
-                    for row in part.rows
-                    for text in (*row[:3], *(ANSWER_WORDS.get(given, given) for given in row[3]))
-                ),
-            ]
-        case Matrix():
-            return [
-                "Consensus of the reviewers",
-                *part.classes,
-                *(
-                    text
-                    for name, counts in zip(part.classes, part.counts, strict=True)
-                    for text in (name, *map(str, counts))
-                ),
-                part.caption,
-            ]
-        case Bars():
-            heading = [part.heading] if part.heading else []
-            return [*heading, *(text for label, count in part.rows for text in (label, str(count)))]
-        case Lines():
-            return list(part.lines)
-        case Note() | Empty():
-            return [part.text]
-        case Figure():
-            return [part.caption] if part.caption else []
-        case ChangeRows():
-            return [cell for row in part.rows for cell in row]
-
-
-def text_of(paper: Paper) -> list[list[str]]:
-    pages: list[list[str]] = []
-    for sheet in paper.sheets:
-        texts = [sheet.header] if sheet.header else []
-        if sheet.letterhead:
-            head = sheet.letterhead
-            texts += [head.lab_short, head.lab_name, head.kind, head.title, *head.lines]
-            texts += [text for pair in sheet.facts for text in pair]
-        for section in sheet.sections:
-            texts += [section.title] if section.title else []
-            texts += [text for part in section.parts for text in part_texts(part)]
-        texts += [sheet.footer, *([sheet.numbering] if sheet.numbering else [])]
-        pages.append(texts)
-    return pages

@@ -24,6 +24,7 @@ BLOCK_UNITS: Mapping[str, int] = {
     "comparison": 4,
     "ai-changes": 5,
     "first-read-changes": 5,
+    "ai-scores": 14,
 }
 FIRST_PAGE_UNITS = 5
 CLOSING_UNITS = 5

@@ -261,6 +261,17 @@ function SampleBody({ block, decimals }: { block: EditorBlock; decimals: number 
           ]}
         />
       );
+    case "ai-scores":
+      return (
+        <SampleTable
+          head={[t`Score of at least`, t`Precision`, t`Sensitivity`]}
+          rows={[
+            ["0.0", "0.81", "0.90"],
+            ["0.5", "0.88", "0.84"],
+            ["0.8", "0.95", "0.61"],
+          ]}
+        />
+      );
     case "first-read-changes":
       return (
         <SampleTable

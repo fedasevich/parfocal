@@ -30,6 +30,7 @@ from parfocal_api.report_template import (
     render_report,
 )
 from parfocal_common.report_blocks import (
+    AiScores,
     Comparison,
     ExpertChanges,
     FirstReadChanges,
@@ -87,6 +88,7 @@ FULL_BLOCKS = (
     ExpertChanges(kind="ai-changes", title="Changes"),
     ExpertChanges(kind="ai-changes", title="Changed slides", group_by="slide"),
     FirstReadChanges(kind="first-read-changes", title="Unaided and aided"),
+    AiScores(kind="ai-scores", title="Scores"),
 )
 AI_CHANGE = ReportAiChange("CLASS-SENTINEL", 3, 1, 1, 0, 1, 1, "REVIEWER-SENTINEL")
 FULL_REPORT = replace(

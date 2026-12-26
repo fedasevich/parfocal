@@ -169,6 +169,9 @@
   else if kind == "objects" { objects-table(part) }
   else if kind == "matrix" { matrix(part) }
   else if kind == "bars" { bars(part) }
+  else if kind == "lead" { stacked(6, (sized(13, part.text, weight: "semibold"),
+    ..if part.under != "" { (sized(7.5, part.under, fill: faint-ink),) } else { () })) }
+  else if kind == "picture" { image(bytes(part.svg), format: "svg", width: 100%) }
   else if kind == "lines" { stacked(part.gap, part.lines.map(line => line)) }
   else if kind == "note" { sized(7.5, part.text, fill: faint-ink) }
   else if kind == "empty" { block(width: 100%, radius: 3 * px, fill: rgb("#f6f4ef"), inset: 8 * px,
@@ -178,10 +181,28 @@
   else if kind == "changes" { change-rows(part) }
 }
 
-#let section(found) = stacked(8, (
-  ..if found.title != none { (sized(9, found.title, weight: "bold"),) } else { () },
-  stacked(6, found.parts.map(part-of)),
-))
+#let kept-together(parts) = {
+  let groups = ()
+  let open = ()
+  for part in parts {
+    let follows = open.len() > 0 and (part.kind == "picture" or (part.kind == "table" and part.rows.len() <= 10))
+    if open.len() > 0 and not follows { groups.push(open); open = () }
+    if part.kind == "lead" or follows { open.push(part) } else { groups.push((part,)) }
+  }
+  if open.len() > 0 { groups.push(open) }
+  groups.map(group => if group.len() == 1 { part-of(group.first()) } else {
+    block(breakable: false, stacked(6, group.map(part-of))) })
+}
+
+#let short(part) = part.kind in ("lead", "empty") or (part.kind == "lines" and part.lines.len() <= 3)
+
+#let section(found) = {
+  let body = kept-together(found.parts)
+  if found.title == none { return stacked(6, body) }
+  let title = sized(9, found.title, weight: "bold")
+  if found.parts.len() == 0 or not short(found.parts.first()) { return stacked(8, (title, stacked(6, body))) }
+  stacked(6, (block(breakable: false, stacked(8, (title, body.first()))), ..body.slice(1)))
+}
 
 #let sections(found) = grid(columns: (1fr, 1fr), column-gutter: 24 * px, row-gutter: 24 * px,
   ..found.map(item => if item.half { section(item) } else { grid.cell(colspan: 2, section(item)) }))

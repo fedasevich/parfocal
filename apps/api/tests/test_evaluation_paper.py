@@ -23,8 +23,8 @@ from parfocal_api.evaluation_paper import (
     paper_of,
     percent,
     style_of,
-    text_of,
 )
+from parfocal_api.evaluation_paper_text import text_of
 from parfocal_api.evaluation_report import EvaluationReport
 from parfocal_api.evaluation_versions import EvaluationChange
 from parfocal_api.locales import DEFAULT_LOCALE
