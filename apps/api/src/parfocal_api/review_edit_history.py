@@ -8,7 +8,12 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.blinding import ai_hidden_on, require_seeing_reviewer, user_of
+from parfocal_api.blinding import (
+    ai_hidden_on,
+    claim_hidden_on,
+    require_seeing_reviewer,
+    user_of,
+)
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import BadRequestError
@@ -159,4 +164,8 @@ async def list_review_edit_history(
     if await ai_hidden_on(connection, principal, row.project_id, slide_id):
         return history
     original = await ai_original(connection, results, row, found)
-    return [original, *history] if original else history
+    if original is None:
+        return history
+    if await claim_hidden_on(connection, principal, row.project_id, slide_id):
+        original = original.model_copy(update={"class_name": None})
+    return [original, *history]

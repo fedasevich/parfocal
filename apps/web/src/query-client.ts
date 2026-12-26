@@ -13,6 +13,7 @@ import {
   getReopenSlideReviewMutationKey,
   getSubmitSlideReviewMutationKey,
   isDraftNotAvailable,
+  type listReviewObjectsResponse,
 } from "@parfocal/api-client";
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { isSessionLocked, needsSecondFactor } from "./session/lock-rules.ts";
@@ -70,6 +71,10 @@ export function createQueryClient(
         const done = mutation.options.mutationKey?.[0];
         const moves = [getSubmitSlideReviewMutationKey()[0], getReopenSlideReviewMutationKey()[0]];
         if (!moves.some((move) => move === done)) return;
+        if (hidesTheClaim(client)) {
+          void client.invalidateQueries();
+          return;
+        }
         void client.invalidateQueries({ queryKey: getListMyReviewTasksQueryKey() });
         void client.invalidateQueries({ queryKey: getGetMyHomeQueryKey() });
         void client.invalidateQueries({ queryKey: getListMySlidesQueryKey() });
@@ -104,6 +109,13 @@ export function createQueryClient(
   client.setQueryDefaults(getGetMeQueryKey(), { staleTime: shellStaleMs, retryOnMount: false });
   return client;
 }
+
+const hidesTheClaim = (client: QueryClient) =>
+  client
+    .getQueriesData<listReviewObjectsResponse>({
+      predicate: ({ queryKey }) => /\/slides\/[^/]+\/objects$/.test(String(queryKey[0])),
+    })
+    .some(([, answer]) => answer?.status === 200 && answer.data.claim_hidden === true);
 
 const shellStaleMs = 5 * 60_000;
 

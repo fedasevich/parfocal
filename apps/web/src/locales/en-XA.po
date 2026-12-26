@@ -637,6 +637,13 @@ msgstr ""
 msgid "{0} and {1}"
 msgstr ""
 
+#. placeholder {0}: progress.answered
+#. placeholder {1}: progress.unsure
+#. placeholder {2}: progress.open
+#: src/screens/my-work/parts.tsx
+msgid "{0} answered, {1} not sure, {2} open"
+msgstr ""
+
 #. placeholder {0}: resume.task_code
 #. placeholder {1}: resume.object_id ?? t`the first object`
 #: src/routes/prototype.tsx
@@ -2124,6 +2131,12 @@ msgstr ""
 msgid "{head} {noun} checked: {0} agree, {1} disagree, {2} not sure.{added}"
 msgstr ""
 
+#. placeholder {0}: counts.answered
+#. placeholder {1}: counts.unsure
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "{head} {noun} checked: {0} answered, {1} not sure.{added}"
+msgstr ""
+
 #: src/screens/admin/overview.tsx
 msgid "{inPlace} more read in place"
 msgstr ""
@@ -2354,6 +2367,13 @@ msgstr ""
 #. placeholder {3}: split.open
 #: ../../packages/ui/src/components/progress-meter.tsx
 msgid "{percent}% done: {0} agree, {1} disagree, {2} not sure, {3} open"
+msgstr ""
+
+#. placeholder {0}: split.answered
+#. placeholder {1}: split.unsure
+#. placeholder {2}: split.open
+#: ../../packages/ui/src/components/progress-meter.tsx
+msgid "{percent}% done: {0} answered, {1} not sure, {2} open"
 msgstr ""
 
 #: src/viewer/live-progress.tsx
@@ -4326,6 +4346,7 @@ msgstr ""
 msgid "Answer with one of the buttons, or press {keyList}."
 msgstr ""
 
+#: ../../packages/ui/src/components/review-popovers.tsx
 #: src/study/study-screen.tsx
 msgid "Answered"
 msgstr ""

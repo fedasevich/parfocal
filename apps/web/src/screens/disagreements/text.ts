@@ -118,7 +118,8 @@ export function adjudicatorWhy(a: Anonymous, b: Anonymous, source: ClaimSource =
 }
 
 export function countOf(style: ReviewStyle, raw: string, aiClass: string): Answer {
-  return countsAs(style, raw, { class_name: aiClass });
+  const value = countsAs({ ...style, claimHidden: false }, raw, { class_name: aiClass });
+  return value === "answered" ? "unsure" : value;
 }
 
 export function styledWord(

@@ -5,7 +5,7 @@ import type {
   ReviewObject,
 } from "@parfocal/api-client";
 import { hashKey, type QueryClient, type QueryKey } from "@tanstack/react-query";
-import { apiStyleOf, type Count, type ReviewStyle } from "./decision-mapping.ts";
+import { apiStyleOf, type Count, type ReviewStyle, storedValueOf } from "./decision-mapping.ts";
 
 export type BatchDecisionItem = {
   readonly object: string;
@@ -81,7 +81,7 @@ export function shownDecision(
     style: apiStyleOf[style.kind],
     answer: draft.answer ?? raw,
     answer_class_id: draft.answer_class_id ?? null,
-    value,
+    value: storedValueOf(value),
     reasons: draft.reasons ?? [],
     reason_class_id: draft.reason_class_id ?? null,
     note: draft.note ?? null,

@@ -26,7 +26,7 @@ import {
 import { Zone } from "@parfocal/ui/components/zone";
 import { useQueryClient } from "@tanstack/react-query";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
-import type { Count } from "../screens/review/decision-style.ts";
+import { addToSplit, type Count, countOf, emptySplit } from "../screens/review/decision-style.ts";
 import { opinionQuestions, unsureBlockers } from "../screens/review/guided-blockers.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { useOpenThreadsWarning } from "../screens/review/threads-tab.tsx";
@@ -40,13 +40,12 @@ export function slideDoneCounts(
   session: ReviewSession,
   pending: PendingDecisions = new Map(),
 ): SlideDoneCounts {
-  const counts = { total: session.objects.length, agree: 0, disagree: 0, unsure: 0, open: 0 };
+  const split = emptySplit(session.style);
   for (const object of session.objects) {
-    const value = session.decisions.get(object.object)?.value ?? pending.get(object.object);
-    if (value === "agree" || value === "disagree" || value === "unsure") counts[value] += 1;
-    else counts.open += 1;
+    const saved = session.decisions.get(object.object);
+    addToSplit(split, saved ? countOf(saved) : pending.get(object.object));
   }
-  return { ...counts, added: session.added.length };
+  return { ...split, total: session.objects.length, added: session.added.length };
 }
 
 export type SlideSubmit = {
@@ -444,15 +443,7 @@ export function StageGuidedReadyCard({
           <Icon name="check" size="md" />
         </span>
       ) : (
-        <ProgressRing
-          split={{
-            agree: counts.agree,
-            disagree: counts.disagree,
-            unsure: counts.unsure,
-            open: counts.open,
-          }}
-          size={40}
-        />
+        <ProgressRing split={counts} size={40} />
       )}
       <div className="grid gap-1">
         <h2 className="m-0 text-body font-semibold">

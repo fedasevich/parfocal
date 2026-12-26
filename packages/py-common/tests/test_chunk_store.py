@@ -13,6 +13,7 @@ from parfocal_common.cell_chunks import (
     decode,
     encode,
     field,
+    without_classes,
 )
 from parfocal_common.chunk_store import (
     GRID,
@@ -236,6 +237,23 @@ def test_a_reader_ignores_a_field_added_within_its_version() -> None:
     fields.append(field("later", "u1", array("B", [9])))
     header = {key: value for key, value in header.items() if key != "fields"}
     assert cells_in(*chunk_of(encode(header, fields))) == PLAIN[:1]
+
+
+def test_a_file_without_classes_keeps_every_cell_and_names_no_class() -> None:
+    built = build_cells(TENANT, SLIDE, SET, FULL, 3)
+    for file in [built.summary, *built.chunks]:
+        before, given = decode(file.data)
+        after, told = decode(without_classes(file.data))
+        assert set(told["class"]) <= {UNCLASSIFIED}
+        assert not any(told["score"])
+        assert {"probs", "alt_class"}.isdisjoint(told)
+        assert after["classes_hidden"] is True
+        assert len(told["class"]) == len(given["class"])
+        for name in set(told) - {"class", "score", "flags"}:
+            assert told[name] == given[name]
+        for old, new in zip(before.get("chunks", []), after.get("chunks", []), strict=True):
+            assert not any(new["class_counts"])
+            assert new["unclassified"] == new["count"] == old["count"]
 
 
 def test_a_summary_is_not_a_chunk() -> None:

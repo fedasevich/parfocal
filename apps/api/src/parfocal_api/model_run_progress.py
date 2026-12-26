@@ -6,10 +6,12 @@ from fastapi import APIRouter, Path, Query, Response
 from pydantic import BaseModel
 from sqlalchemy import select
 
+from parfocal_api.blinding import ai_shown_on
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.model_runs import readable_run
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import NotFoundError
+from parfocal_api.result_sets import cell_file
 from parfocal_api.review_order import Results
 from parfocal_api.tables import job_steps, job_units
 from parfocal_common.jobs import JobStatus
@@ -157,13 +159,9 @@ async def get_model_run_tile(
         body = await results.get_packed(key)
     except MissingObjectError as error:
         raise TileNotFinishedError from error
-    return Response(
+    return await cell_file(
         body,
-        media_type=CELL_CHUNK_TYPE,
-        headers={
-            "Content-Encoding": "gzip",
-            "Cache-Control": "private, max-age=31536000, immutable",
-            "ETag": f'"{run_id}-{unit}-{finished}"',
-            "X-Content-Type-Options": "nosniff",
-        },
+        CELL_CHUNK_TYPE,
+        f"{run_id}-{unit}-{finished}",
+        await ai_shown_on(connection, principal, project_id, run.slide_id),
     )

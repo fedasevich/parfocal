@@ -11,7 +11,7 @@ import { inLayer } from "../screens/review/answer-keys.ts";
 import { type Direction, stripStep } from "../screens/review/cell-jump.ts";
 import { CellsGrid, stripColumns } from "../screens/review/cells-grid.tsx";
 import { currentType, type TypeFix } from "../screens/review/current-type.ts";
-import { answersOf, showsClaim } from "../screens/review/decision-style.ts";
+import { answersOf, asksAboutClaim, showsClaim } from "../screens/review/decision-style.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { baseAnswers } from "../screens/review/review-state.ts";
 import { cellsInTissueOrder } from "./stage-geometry.ts";
@@ -74,7 +74,7 @@ export function StageCellsGrid({
   const order = cells.map((cell) => cell.object);
   const picked = current !== null && order.includes(current) ? current : undefined;
   const firstOpen = cells.find((cell) => !answer(cell.object))?.object;
-  const canAgreeRest = !readOnly && showsClaim(session.style) && firstOpen !== undefined;
+  const canAgreeRest = !readOnly && asksAboutClaim(session.style) && firstOpen !== undefined;
   const stepping = !folded && !confirming;
   useEffect(() => (stepping ? holdCellArrows(engine) : undefined), [engine, stepping]);
   const bindings = useBindings(["review"], stripActions);

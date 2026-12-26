@@ -8,7 +8,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.annotations import code_of as added_code
-from parfocal_api.blinding import ai_hidden_on, confidence_hidden_on, sees_reviewer, user_of
+from parfocal_api.blinding import ai_hidden_on, ai_shown_on, sees_reviewer, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.disagreements import choice_value
 from parfocal_api.evaluation import AREAS, agreed_outlines
@@ -359,7 +359,13 @@ async def get_slide_result_stats(
     row = await task_slide(connection, principal, task_id, slide_id)
     hidden = await ai_hidden_on(connection, principal, row.project_id, slide_id)
     set_id = None if hidden else row.result_set_id
-    reviewers = await reviewer_agreement(connection, principal, row)
+    shown = await ai_shown_on(connection, principal, row.project_id, slide_id)
+    reviewers = (
+        await reviewer_agreement(connection, principal, row)
+        if shown.claim
+        else SlideReviewers(user_ids=[], kappa=None, objects=[])
+    )
+    nothing_reviewed = AiAgainstReviewed(dice=None, cells_agree_percent=None, objects=[])
     if set_id is None:
         return SlideResultStats(
             task_id=task_id,
@@ -367,20 +373,24 @@ async def get_slide_result_stats(
             object_count=0,
             class_counts=[],
             score_bins=[0] * BINS,
-            ai_vs_reviewed=AiAgainstReviewed(dice=None, cells_agree_percent=None, objects=[]),
+            ai_vs_reviewed=nothing_reviewed,
             model_vs_model=ModelAgainstModel(set_a_id=None, set_b_id=None, dice=None, only_in_a=[]),
             reviewers=reviewers,
         )
     total, classes, bins = await counts_of(connection, set_id)
-    if await confidence_hidden_on(connection, principal, row.project_id, slide_id):
+    if not shown.confidence:
         bins = [0] * BINS
     return SlideResultStats(
         task_id=task_id,
         slide_id=slide_id,
         object_count=total,
-        class_counts=classes,
+        class_counts=classes if shown.claim else [],
         score_bins=bins,
-        ai_vs_reviewed=await ai_against_reviewed(connection, principal, row, set_id),
+        ai_vs_reviewed=(
+            await ai_against_reviewed(connection, principal, row, set_id)
+            if shown.claim
+            else nothing_reviewed
+        ),
         model_vs_model=await model_against_model(connection, row, set_id),
         reviewers=reviewers,
     )

@@ -1,5 +1,6 @@
 import uuid
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import datetime
 from itertools import pairwise
 from typing import Annotated
@@ -16,6 +17,24 @@ ANSWERS: dict[DecisionStyle, frozenset[str]] = {
     DecisionStyle.BLIND: frozenset({"class", "unsure"}),
 }
 RANK = {DecisionValue.DISAGREE: 0, DecisionValue.UNSURE: 1, DecisionValue.AGREE: 2}
+
+
+OWN_VALUE = (
+    "What the answer counts as. Empty while the AI's class is hidden from the reader, because "
+    "agree or disagree would tell it. Not sure is always told."
+)
+
+
+@dataclass(frozen=True)
+class ToldDecision:
+    value: DecisionValue | None
+    reasons: bool
+
+
+def told_decision(value: str, answer: str, *, claim_shown: bool) -> ToldDecision:
+    if claim_shown or value == DecisionValue.UNSURE:
+        return ToldDecision(DecisionValue(value), reasons=True)
+    return ToldDecision(None, reasons=answer != "class")
 
 
 def counts_both_ways(mapping: list[DecisionValue]) -> list[DecisionValue]:

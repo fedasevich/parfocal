@@ -57,7 +57,12 @@ def answer(
 def counted(api: ApiAs, r: Review, task: str, object_id: str, body: dict[str, Any]) -> Any:
     saved = answer(api, r, task, object_id, body)
     assert saved.status_code == 200, saved.text
-    found = saved.json()
+    listed = api(r.people["owner"]).get(
+        f"/api/review-tasks/{task}/slides/{r.slide}/decisions",
+        params={"reviewer_id": str(r.people["first"].user_id)},
+    )
+    assert listed.status_code == 200, listed.text
+    found = next(item for item in listed.json() if item["object"] == saved.json()["object"])
     return found["style"], found["answer"], found["value"]
 
 

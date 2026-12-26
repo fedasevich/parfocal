@@ -1,5 +1,4 @@
 import uuid
-from collections.abc import Iterable
 from datetime import datetime
 from typing import Any
 
@@ -7,20 +6,18 @@ from fastapi import APIRouter, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert as upsert
-from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction
 from parfocal_api.blinding import (
-    confidence_hidden_on,
-    confidence_locked,
+    AiShown,
+    ai_locks,
+    ai_shown_in,
     require_judging_allowed,
     require_seeing_reviewer,
-    sees_whole,
     user_of,
 )
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Permission, require
-from parfocal_api.principals import Principal
 from parfocal_api.problems import BadRequestError, ConflictError
 from parfocal_api.result_membership import require_ai_object
 from parfocal_api.review_decisions import (
@@ -75,29 +72,17 @@ def skip_of(row: Any) -> Skip:
     )
 
 
-async def saved_skip_shown(
-    connection: AsyncConnection, principal: Principal, slide: Any, saved: Any
-) -> Skip:
-    shown = skip_of(saved)
-    if (
-        shown.ai_score is not None
-        and saved.confidence_locked
-        and not await sees_whole(connection, principal, slide.project_id)
-    ):
-        return shown.model_copy(update={"ai_score": None})
-    return shown
+def told_as(skip: Skip, shown: AiShown) -> Skip:
+    return skip.model_copy(
+        update={
+            "ai_class_id": skip.ai_class_id if shown.claim else None,
+            "ai_score": skip.ai_score if shown.confidence else None,
+        }
+    )
 
 
-async def shown_skips(
-    connection: AsyncConnection, principal: Principal, slide: Any, rows: Iterable[Any]
-) -> list[Skip]:
-    found = [skip_of(row) for row in rows]
-    scored = any(item.ai_score is not None for item in found)
-    if scored and await confidence_hidden_on(
-        connection, principal, slide.project_id, slide.slide_id
-    ):
-        return [item.model_copy(update={"ai_score": None}) for item in found]
-    return found
+def saved_skip_shown(saved: Any) -> Skip:
+    return told_as(skip_of(saved), ai_shown_in(saved))
 
 
 @router.put("/{object_id}", operation_id="skipObject", **require(Permission.REVIEW, write=True))
@@ -123,7 +108,7 @@ async def skip_object(
     if await connection.scalar(select(decided.exists())):
         raise ObjectDecidedError
     ai_class_id, ai_score = await ai_call(
-        connection, row, kind, found.number, draft.ai_class_id, draft.ai_score
+        connection, results, row, kind, found.number, draft.ai_class_id, draft.ai_score
     )
     saving = upsert(review_skips).values(
         tenant_id=row.tenant_id,
@@ -157,12 +142,12 @@ async def skip_object(
     )
     saved = (
         await connection.execute(
-            select(
-                review_skips, confidence_locked(principal, slide_id).label("confidence_locked")
-            ).where(*same_object(review_skips, task_id, slide_id, me, kind, found.number))
+            select(review_skips, *ai_locks(principal, row.project_id, slide_id)).where(
+                *same_object(review_skips, task_id, slide_id, me, kind, found.number)
+            )
         )
     ).one()
-    return await saved_skip_shown(connection, principal, row, saved)
+    return saved_skip_shown(saved)
 
 
 @router.delete(
@@ -218,7 +203,7 @@ async def list_skips(
         connection, principal, row.project_id, task_id, slide_id, reviewer
     )
     rows = await connection.execute(
-        select(review_skips)
+        select(review_skips, *ai_locks(principal, row.project_id, slide_id))
         .where(
             review_skips.c.task_id == task_id,
             review_skips.c.slide_id == slide_id,
@@ -226,4 +211,4 @@ async def list_skips(
         )
         .order_by(review_skips.c.kind, review_skips.c.number)
     )
-    return await shown_skips(connection, principal, row, rows)
+    return [saved_skip_shown(row) for row in rows]

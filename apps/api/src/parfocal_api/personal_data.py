@@ -8,6 +8,7 @@ from geoalchemy2 import Geometry
 from pydantic import BaseModel
 from sqlalchemy import (
     Column,
+    ColumnElement,
     LargeBinary,
     Table,
     case,
@@ -22,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, forget, record
 from parfocal_api.auth import AUTH_SCOPE, auth_state, session_of_any
+from parfocal_api.blinding import claim_hidden
 from parfocal_api.context import (
     CurrentPrincipal,
     PlatformConnection,
@@ -39,6 +41,7 @@ from parfocal_api.tables import (
     invitations,
     linked_subjects,
     memberships,
+    review_decisions,
     sessions,
     users,
 )
@@ -135,14 +138,22 @@ def exported(column: Column[Any]) -> bool:
     )
 
 
+TELLS_THE_AI_CLASS = {"value", "reasons", "reason_class_id"}
+
+
+def shown_to(user_id: uuid.UUID, column: Column[Any]) -> ColumnElement[Any]:
+    if names_a_person(column):
+        return case((column == user_id, column)).label(column.name)
+    if column.table.name == review_decisions.name and column.name in TELLS_THE_AI_CLASS:
+        hidden = claim_hidden(user_id, review_decisions.c.project_id, review_decisions.c.slide_id)
+        return case((~hidden, column)).label(column.name)
+    return column
+
+
 async def rows_about(
     connection: AsyncConnection, table: Table, columns: list[str], user_id: uuid.UUID
 ) -> list[dict[str, Any]]:
-    shown = [
-        case((column == user_id, column)).label(column.name) if names_a_person(column) else column
-        for column in table.c
-        if exported(column)
-    ]
+    shown = [shown_to(user_id, column) for column in table.c if exported(column)]
     others = NAMED_IN_ANOTHERS_RECORD.get(table.name, set())
     rows = await connection.execute(
         select(*shown).where(

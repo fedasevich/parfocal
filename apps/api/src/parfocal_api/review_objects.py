@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.annotate_layer import TOP_SCORE
 from parfocal_api.annotations import code_of as added_code
-from parfocal_api.blinding import ai_hidden_on, confidence_hidden_on, sees_reviewer, user_of
+from parfocal_api.blinding import ai_hidden_on, ai_shown_on, sees_reviewer, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.display import reviewed_task, usable_on
 from parfocal_api.display_settings import FIELD_OF, display_of
@@ -44,6 +44,11 @@ from parfocal_common.review_order import (
     calibrated_shares,
     certainty_of,
     unpack,
+)
+
+CLAIM_HIDDEN = (
+    "The AI's class stays hidden from this reviewer until they submit the slide. Each object then "
+    "has an empty class name and no score, except for a person who reads the whole project."
 )
 
 type ObjectKey = tuple[Letter, int]
@@ -101,6 +106,7 @@ class ReviewObjects(BaseModel):
     added: list[AddedObject]
     order: Literal["ready", "preparing"] = "ready"
     ready_in_seconds: int | None = None
+    claim_hidden: bool = Field(default=False, description=CLAIM_HIDDEN)
 
 
 class SlideAgreement(BaseModel):
@@ -417,7 +423,7 @@ async def list_review_objects(
         )
     keys = ordered.keys
     claims = await ai_claims(connection, results, row.result_set_id, slide_id, keys)
-    unscored = await confidence_hidden_on(connection, principal, row.project_id, slide_id)
+    shown = await ai_shown_on(connection, principal, row.project_id, slide_id)
     drawers = await drawers_of(connection, row.result_set_id)
     absorbed = await absorbed_regions(connection, task_id, slide_id, user_of(principal))
     objects: list[ReviewObject] = []
@@ -430,11 +436,11 @@ async def list_review_objects(
                 object=ObjectId(letter, number).text(ascii=True),
                 kind=kind_of(letter),
                 number=number,
-                class_name=claim.class_name,
-                score=None if unscored else claim.score,
+                class_name=claim.class_name if shown.claim else "",
+                score=claim.score if shown.confidence else None,
                 size_mm=claim.size_mm,
-                other_class=claim.other_class,
-                probabilities=None if unscored else claim.probabilities,
+                other_class=claim.other_class if shown.claim else None,
+                probabilities=claim.probabilities if shown.confidence else None,
                 outline=claim.outline,
                 whole=claim.whole,
                 drawn=drawer is not None,
@@ -444,7 +450,12 @@ async def list_review_objects(
             )
         )
     return ReviewObjects(
-        task_id=task_id, slide_id=slide_id, slide=facts, objects=objects, added=added
+        task_id=task_id,
+        slide_id=slide_id,
+        slide=facts,
+        objects=objects,
+        added=added,
+        claim_hidden=shown.claim_kept_back,
     )
 
 

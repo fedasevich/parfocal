@@ -527,7 +527,13 @@ async def review_move(
             review_assignments.c.slide_id == slide_id,
             review_assignments.c.user_id == user_of(principal),
         )
-        .values(submitted_at=func.now() if move is Move.SUBMIT else None)
+        .values(
+            submitted_at=func.now() if move is Move.SUBMIT else None,
+            first_submitted_at=func.coalesce(
+                review_assignments.c.first_submitted_at,
+                func.now() if move is Move.SUBMIT else review_assignments.c.submitted_at,
+            ),
+        )
     )
     if move is Move.SUBMIT:
         await tell_mentioned_on_slide(

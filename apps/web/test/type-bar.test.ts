@@ -9,8 +9,20 @@ import {
 } from "../src/screens/review/type-bar.ts";
 
 const cell = { object: "T1·C1", kind: "cell", class_name: "Tumor", score: 0.6 } as ReviewObject;
-const blind = { kind: "blind", agreeFrom: 4, disagreeTo: 2, question: null } as const;
-const agree = { kind: "agree", agreeFrom: 4, disagreeTo: 2, question: null } as const;
+const blind = {
+  kind: "blind",
+  agreeFrom: 4,
+  disagreeTo: 2,
+  claimHidden: false,
+  question: null,
+} as const;
+const agree = {
+  kind: "agree",
+  agreeFrom: 4,
+  disagreeTo: 2,
+  claimHidden: false,
+  question: null,
+} as const;
 const classes = [
   { name: "Tumor", color: "#f00", id: "c1" },
   { name: "Stroma", color: "#0f0", id: "c2" },

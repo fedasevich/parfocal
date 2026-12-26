@@ -5,6 +5,7 @@ import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { type ReactNode, useMemo } from "react";
+import { takesReasons } from "../screens/review/decision-mapping.ts";
 import { cardText } from "../screens/review/decision-style.ts";
 import { disagreeOptions } from "../screens/review/disagree-reasons.ts";
 import { noteAction } from "../screens/review/note-key.ts";
@@ -94,7 +95,8 @@ export function StageGuidedCard({
     </TextLink>
   ) : null;
   const fixesShown = !readOnly && answersOff === undefined;
-  const redoOffered = fixesShown && !fix.editing && fix.offered && kept?.value === "disagree";
+  const redoOffered =
+    fixesShown && !fix.editing && fix.offered && takesReasons(kept?.value, kept?.raw);
   const editShape = fixesShown ? fix.onEditShape : null;
   const boundary = disagreeOptions(object.kind, object.class_name, session.classes).find(
     (option) => option.code === "boundary_off",

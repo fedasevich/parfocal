@@ -8,12 +8,13 @@ import { useBindings } from "../keys/personal-keys.ts";
 import type { Fired } from "../keys/registry.ts";
 import { useHotkeys } from "../keys/use-hotkeys.ts";
 import { useAnswerKeys } from "../screens/review/answer-keys.ts";
+import { countOf } from "../screens/review/decision-mapping.ts";
 import { answersOf, countWord } from "../screens/review/decision-style.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { scoreOf } from "../screens/review/score-of.ts";
 import { useScoreHidden } from "./use-score-hidden.ts";
 
-const tone = { agree: "ok", disagree: "bad", unsure: "warn" } as const;
+const tone = { agree: "ok", disagree: "bad", unsure: "warn", answered: "neutral" } as const;
 
 const focusActions = ["hideui"];
 
@@ -70,10 +71,10 @@ export function StageFocusCard({
   return (
     <FocusCard
       className="right-3.5 bottom-3.5"
-      title={t`${object.object} · ${object.class_name}`}
+      title={object.class_name ? t`${object.object} · ${object.class_name}` : object.object}
       status={
-        <StatusTag tone={decision ? tone[decision.value] : "neutral"}>
-          {decision ? countWord[decision.value].toLowerCase() : t`open`}
+        <StatusTag tone={decision ? tone[countOf(decision)] : "neutral"}>
+          {decision ? countWord[countOf(decision)].toLowerCase() : t`open`}
         </StatusTag>
       }
       text={

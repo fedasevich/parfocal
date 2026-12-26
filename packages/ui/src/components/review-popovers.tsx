@@ -39,9 +39,13 @@ type ProgressPopoverProps = {
 const legendRows = [
   { key: "agree", label: msg`Agree` },
   { key: "disagree", label: msg`Disagree` },
+  { key: "answered", label: msg`Answered` },
   { key: "unsure", label: msg`Not sure` },
   { key: "open", label: msg`Still open` },
 ] as const;
+
+const toldIn = (split: DecisionSplit, key: (typeof legendRows)[number]["key"]) =>
+  split.answered === undefined ? key !== "answered" : key !== "agree" && key !== "disagree";
 
 function DecisionLegend({
   split,
@@ -54,16 +58,18 @@ function DecisionLegend({
 
   return (
     <dl className="m-0 grid grid-cols-2 gap-x-4.5 gap-y-2">
-      {legendRows.map((row) => (
-        <div
-          key={row.key}
-          className="grid grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-2 text-body-sm text-fg-dim"
-        >
-          <DecisionDot decision={row.key} />
-          <dt>{t(row.label)}</dt>
-          <dd className="m-0 font-semibold text-fg tabular-nums">{split[row.key]}</dd>
-        </div>
-      ))}
+      {legendRows
+        .filter((row) => toldIn(split, row.key))
+        .map((row) => (
+          <div
+            key={row.key}
+            className="grid grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-2 text-body-sm text-fg-dim"
+          >
+            <DecisionDot decision={row.key} />
+            <dt>{t(row.label)}</dt>
+            <dd className="m-0 font-semibold text-fg tabular-nums">{split[row.key] ?? 0}</dd>
+          </div>
+        ))}
       {added.length > 0 ? (
         <div
           data-slot="legend-added"

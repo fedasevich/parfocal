@@ -8,6 +8,7 @@ export type SlideProgress = {
   disagree: number;
   unsure: number;
   open: number;
+  answered?: number;
 };
 
 export function useSlideProgress(
@@ -25,8 +26,10 @@ export function useSlideProgress(
     useGetReviewOrder(taskId ?? "", slideId ?? "", undefined, { query: { enabled: wanted } }).data,
   );
   if (decisions === undefined || order === undefined || order.total === 0) return undefined;
-  const count = (value: string) => decisions.filter((decision) => decision.value === value).length;
+  const count = (value: string | null) =>
+    decisions.filter((decision) => decision.value === value).length;
   const decided = decisions.length;
+  const answered = count(null);
   return {
     decided,
     total: order.total,
@@ -34,5 +37,6 @@ export function useSlideProgress(
     disagree: count("disagree"),
     unsure: count("unsure"),
     open: Math.max(0, order.total - decided),
+    ...(answered > 0 ? { answered } : {}),
   };
 }

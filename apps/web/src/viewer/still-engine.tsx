@@ -15,7 +15,7 @@ export type StillObject = {
   readonly inSlide: boolean;
   readonly className: string;
   readonly score: number;
-  readonly decision?: "agree" | "disagree" | "unsure" | null | undefined;
+  readonly decision?: "agree" | "disagree" | "unsure" | "answered" | null | undefined;
 };
 
 export type StillDrawChoices = {

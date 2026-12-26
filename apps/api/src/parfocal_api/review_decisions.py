@@ -13,16 +13,18 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.annotations import check_classes
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.blinding import (
-    confidence_hidden_on,
-    confidence_locked,
+    HIDES_CLAIM,
+    AiShown,
+    ai_locks,
+    ai_shown_in,
+    claim_hidden_on,
     require_judging_allowed,
     require_seeing_reviewer,
-    sees_whole,
     user_of,
 )
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.decision_notes import checked_note_mentions, tell_mentioned
-from parfocal_api.decision_styles import answer_in_style, counted
+from parfocal_api.decision_styles import OWN_VALUE, answer_in_style, counted, told_decision
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
 from parfocal_api.problems import BadRequestError
@@ -89,10 +91,13 @@ type Answer = Annotated[str, StringConstraints(strip_whitespace=True, min_length
 
 type Score = Annotated[int, Field(ge=0, le=255)]
 
+type AiCall = tuple[uuid.UUID | None, int | None]
+
 REPORTED_CALL = (
     "The AI call shown when deciding. For a cell the reviewer's client reports it and the API "
     "checks only that the class is one the result set uses, because cell calls live in the "
-    "result chunks. For a region the API reads it from the result set and ignores this field."
+    "result chunks. For a region, and in a task that hides the AI's class, the API reads it from "
+    "the result set and ignores this field."
 )
 SAVED_CALL = (
     "The AI call when the object was first decided, kept for as long as the decision exists. "
@@ -131,7 +136,7 @@ class ReviewDecision(BaseModel):
     style: DecisionStyle
     answer: str
     answer_class_id: uuid.UUID | None
-    value: DecisionValue
+    value: DecisionValue | None = Field(description=OWN_VALUE)
     reasons: list[DecisionReason]
     reason_class_id: uuid.UUID | None
     note: str | None
@@ -186,29 +191,28 @@ def review_decision_of(row: Any) -> ReviewDecision:
     )
 
 
-async def saved_decision_shown(
-    connection: AsyncConnection, principal: Principal, slide: Any, saved: Any
-) -> ReviewDecision:
-    shown = review_decision_of(saved)
-    if (
-        shown.ai_score is not None
-        and saved.confidence_locked
-        and not await sees_whole(connection, principal, slide.project_id)
-    ):
-        return shown.model_copy(update={"ai_score": None})
-    return shown
+def told_as(decision: ReviewDecision, shown: AiShown) -> ReviewDecision:
+    if shown.confidence:
+        return decision
+    if shown.claim or decision.value is None:
+        return decision.model_copy(update={"ai_score": None})
+    told = told_decision(decision.value, decision.answer, claim_shown=False)
+    return decision.model_copy(
+        update={
+            "ai_score": None,
+            "ai_class_id": None,
+            "value": told.value,
+            **({} if told.reasons else {"reasons": [], "reason_class_id": None}),
+        }
+    )
 
 
-async def shown_decisions(
-    connection: AsyncConnection, principal: Principal, slide: Any, rows: Iterable[Any]
-) -> list[ReviewDecision]:
-    found = [review_decision_of(row) for row in rows]
-    scored = any(item.ai_score is not None for item in found)
-    if scored and await confidence_hidden_on(
-        connection, principal, slide.project_id, slide.slide_id
-    ):
-        return [item.model_copy(update={"ai_score": None}) for item in found]
-    return found
+def saved_decision_shown(saved: Any) -> ReviewDecision:
+    return told_as(review_decision_of(saved), ai_shown_in(saved))
+
+
+def shown_decisions(rows: Iterable[Any]) -> list[ReviewDecision]:
+    return [saved_decision_shown(row) for row in rows]
 
 
 def check_reasons(
@@ -222,6 +226,35 @@ def check_reasons(
         for reason in reasons:
             if reason not in REASONS[kind]:
                 raise ReasonNotForKindError(f"{reason} is not a reason for a {kind}")
+
+
+async def without_telling_reasons(
+    connection: AsyncConnection,
+    principal: Principal,
+    row: Any,
+    draft: ReviewDecisionDraft,
+    previous: Any,
+) -> ReviewDecisionDraft:
+    if draft.answer_class_id is None:
+        return draft
+    unchanged = (
+        previous
+        if previous is not None and previous.answer_class_id == draft.answer_class_id
+        else None
+    )
+    kept = [] if unchanged is None else list(unchanged.reasons)
+    if not (draft.reasons or kept) or not await claim_hidden_on(
+        connection, principal, row.project_id, row.slide_id
+    ):
+        return draft
+    if draft.reasons:
+        raise ReasonNotForAnswerError("A class picked blind takes no reason before the submit")
+    return draft.model_copy(
+        update={
+            "reasons": [DecisionReason(code) for code in kept],
+            "reason_class_id": None if unchanged is None else unchanged.reason_class_id,
+        }
+    )
 
 
 async def ai_region_class(
@@ -243,9 +276,9 @@ async def ai_region_class(
     return found if isinstance(found, uuid.UUID) else None
 
 
-async def ai_cell_class(
+async def stored_cell_call(
     connection: AsyncConnection, store: ResultStore, result_set_id: uuid.UUID, number: int
-) -> uuid.UUID | None:
+) -> AiCall:
     keys = await connection.scalars(
         select(result_chunks.c.object_key)
         .where(result_chunks.c.result_set_id == result_set_id)
@@ -255,14 +288,15 @@ async def ai_cell_class(
         chunk = await read_cell_chunk(store, object_key)
         numbers = list(chunk.numbers)
         if number in numbers:
+            place = numbers.index(number)
             found = await connection.scalar(
                 select(result_set_classes.c.class_id).where(
                     result_set_classes.c.result_set_id == result_set_id,
-                    result_set_classes.c.position == chunk.classes[numbers.index(number)],
+                    result_set_classes.c.position == chunk.classes[place],
                 )
             )
-            return found if isinstance(found, uuid.UUID) else None
-    return None
+            return (found if isinstance(found, uuid.UUID) else None), chunk.scores[place]
+    return None, None
 
 
 async def ai_class_of(
@@ -274,17 +308,18 @@ async def ai_class_of(
 ) -> uuid.UUID | None:
     if kind is AnnotationKind.REGION:
         return await ai_region_class(connection, result_set_id, number)
-    return await ai_cell_class(connection, store, result_set_id, number)
+    return (await stored_cell_call(connection, store, result_set_id, number))[0]
 
 
 async def ai_call(
     connection: AsyncConnection,
+    store: ResultStore,
     row: Any,
     kind: AnnotationKind,
     number: int,
     shown_class_id: uuid.UUID | None,
     shown_score: int | None,
-) -> tuple[uuid.UUID | None, int | None]:
+) -> AiCall:
     if kind is AnnotationKind.REGION:
         found = (
             await connection.execute(
@@ -303,6 +338,8 @@ async def ai_call(
             )
         ).one_or_none()
         return (found.class_id, found.score) if found is not None else (None, None)
+    if DecisionStyle(row.decision_style) in HIDES_CLAIM and row.result_set_id is not None:
+        return await stored_cell_call(connection, store, row.result_set_id, number)
     if shown_class_id is not None:
         used = select(result_set_classes).where(
             result_set_classes.c.result_set_id == row.result_set_id,
@@ -515,6 +552,17 @@ async def save_decision(
     answer = draft.pressed
     answer_in_style(style, answer, draft.answer_class_id)
     await require_ai_object(connection, results, row, found)
+    me = user_of(principal)
+    previous = (
+        await connection.execute(
+            select(
+                review_decisions.c.answer_class_id,
+                review_decisions.c.reasons,
+                review_decisions.c.reason_class_id,
+            ).where(*same_object(review_decisions, task_id, slide_id, me, kind, found.number))
+        )
+    ).one_or_none()
+    draft = await without_telling_reasons(connection, principal, row, draft, previous)
     ai_class = None
     if draft.answer_class_id is not None:
         await check_classes(connection, row.project_id, {draft.answer_class_id})
@@ -523,18 +571,10 @@ async def save_decision(
     check_reasons(value, kind, draft.reasons)
     if draft.reason_class_id is not None:
         await check_classes(connection, row.project_id, {draft.reason_class_id})
-    me = user_of(principal)
     mentioned = await checked_note_mentions(connection, principal, row, draft.note)
     ai_class_id, ai_score = await ai_call(
-        connection, row, kind, found.number, draft.ai_class_id, draft.ai_score
+        connection, results, row, kind, found.number, draft.ai_class_id, draft.ai_score
     )
-    previous = (
-        await connection.execute(
-            select(review_decisions.c.reason_class_id).where(
-                *same_object(review_decisions, task_id, slide_id, me, kind, found.number)
-            )
-        )
-    ).one_or_none()
     values = {
         "value": value,
         "style": style,
@@ -582,9 +622,9 @@ async def save_decision(
         await retype(connection, row, me, kind, found.number, draft.reason_class_id)
     saved = (
         await connection.execute(
-            select(
-                review_decisions, confidence_locked(principal, slide_id).label("confidence_locked")
-            ).where(*same_object(review_decisions, task_id, slide_id, me, kind, found.number))
+            select(review_decisions, *ai_locks(principal, row.project_id, slide_id)).where(
+                *same_object(review_decisions, task_id, slide_id, me, kind, found.number)
+            )
         )
     ).one()
     await audit(
@@ -603,7 +643,7 @@ async def save_decision(
         },
     )
     await tell_mentioned(connection, row, saved)
-    return await saved_decision_shown(connection, principal, row, saved)
+    return saved_decision_shown(saved)
 
 
 @router.delete(
@@ -661,7 +701,7 @@ async def list_decisions(
         connection, principal, row.project_id, task_id, slide_id, reviewer
     )
     rows = await connection.execute(
-        select(review_decisions)
+        select(review_decisions, *ai_locks(principal, row.project_id, slide_id))
         .where(
             review_decisions.c.task_id == task_id,
             review_decisions.c.slide_id == slide_id,
@@ -669,4 +709,4 @@ async def list_decisions(
         )
         .order_by(review_decisions.c.kind, review_decisions.c.number)
     )
-    return await shown_decisions(connection, principal, row, rows)
+    return shown_decisions(rows)

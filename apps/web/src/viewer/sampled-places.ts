@@ -1,7 +1,7 @@
 import type { ReviewObject, ReviewTaskDetail } from "@parfocal/api-client";
 import type { FindingsZone } from "@parfocal/ui/lib/findings-layout";
 import { useMemo, useState } from "react";
-import { showsClaim } from "../screens/review/decision-style.ts";
+import { asksAboutClaim } from "../screens/review/decision-style.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { retypedTo } from "../screens/review/type-bar.ts";
 import { type CellZone, placesOfSample } from "../screens/viewer/zone-cells.ts";
@@ -28,7 +28,7 @@ export function zoneRestOf(
   agree: (cells: readonly ReviewObject[]) => void,
 ): ZoneRest | undefined {
   const zone = places.zones.find((item) => item.id === places.open);
-  if (zone === undefined || !answersOn || !showsClaim(session.style)) return undefined;
+  if (zone === undefined || !answersOn || !asksAboutClaim(session.style)) return undefined;
   const { rest } = zone;
   return { count: rest.length, onRest: rest.length === 0 ? undefined : () => agree(rest) };
 }

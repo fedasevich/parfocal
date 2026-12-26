@@ -85,7 +85,9 @@ export function ProgressSummary({ progress }: { progress: SlideProgress }) {
         </b>
         <small className="mt-0.5 block text-caption text-fg-dim">
           {progress.decided
-            ? t`${progress.agree} agree, ${progress.disagree} disagree, ${progress.unsure} not sure, ${progress.open} open`
+            ? progress.answered
+              ? t`${progress.answered} answered, ${progress.unsure} not sure, ${progress.open} open`
+              : t`${progress.agree} agree, ${progress.disagree} disagree, ${progress.unsure} not sure, ${progress.open} open`
             : t`Your progress on this slide`}
         </small>
       </div>

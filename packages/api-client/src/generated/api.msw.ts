@@ -8365,6 +8365,7 @@ export const getListReviewObjectsResponseMock = (
   })),
   order: faker.helpers.arrayElement(["ready", "preparing"] as const),
   ready_in_seconds: faker.helpers.arrayElement([faker.number.int(), null]),
+  claim_hidden: faker.datatype.boolean(),
   ...overrideResponse,
 });
 
@@ -10283,7 +10284,10 @@ export const getSaveDecisionResponseMock = (
   style: faker.helpers.arrayElement(Object.values(DecisionStyle)),
   answer: faker.string.alpha({ length: { min: 10, max: 20 } }),
   answer_class_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
-  value: faker.helpers.arrayElement(Object.values(DecisionValue)),
+  value: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(Object.values(DecisionValue)),
+    null,
+  ]),
   reasons: faker.helpers.arrayElements(Object.values(DecisionReason)),
   reason_class_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
@@ -10310,7 +10314,10 @@ export const getListDecisionsResponseMock = (): ReviewDecision[] =>
     style: faker.helpers.arrayElement(Object.values(DecisionStyle)),
     answer: faker.string.alpha({ length: { min: 10, max: 20 } }),
     answer_class_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
-    value: faker.helpers.arrayElement(Object.values(DecisionValue)),
+    value: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(DecisionValue)),
+      null,
+    ]),
     reasons: faker.helpers.arrayElements(Object.values(DecisionReason)),
     reason_class_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
     note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
@@ -10339,7 +10346,10 @@ export const getSaveDecisionBatchResponseMock = (): ReviewDecision[] =>
     style: faker.helpers.arrayElement(Object.values(DecisionStyle)),
     answer: faker.string.alpha({ length: { min: 10, max: 20 } }),
     answer_class_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
-    value: faker.helpers.arrayElement(Object.values(DecisionValue)),
+    value: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(DecisionValue)),
+      null,
+    ]),
     reasons: faker.helpers.arrayElements(Object.values(DecisionReason)),
     reason_class_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
     note: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
@@ -10364,7 +10374,10 @@ export const getListDecisionNotesResponseMock = (): DecisionNote[] =>
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     object: faker.string.alpha({ length: { min: 10, max: 20 } }),
     author_id: faker.string.uuid(),
-    value: faker.helpers.arrayElement(Object.values(DecisionValue)),
+    value: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(DecisionValue)),
+      null,
+    ]),
     answer: faker.string.alpha({ length: { min: 10, max: 20 } }),
     reasons: faker.helpers.arrayElements(Object.values(DecisionReason)),
     note: faker.string.alpha({ length: { min: 10, max: 20 } }),

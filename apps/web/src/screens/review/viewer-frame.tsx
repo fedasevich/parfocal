@@ -272,6 +272,7 @@ export function ViewerFrame({
 const legend: { key: Count | "open" | "added"; label: string }[] = [
   { key: "agree", label: "Agree" },
   { key: "disagree", label: "Disagree" },
+  { key: "answered", label: "Answered" },
   { key: "unsure", label: "Not sure" },
   { key: "open", label: "Still open" },
   { key: "added", label: "Added" },
@@ -302,19 +303,21 @@ export function ObjectsSummary({
       <div className="grid grid-cols-[64px_1fr] items-center gap-4">
         <ProgressRing split={counts} size={56} />
         <ul className="m-0 grid list-none gap-1.5 p-0">
-          {legend.map((row) => (
-            <li key={row.key} className="flex items-center gap-2 text-body-sm">
-              <DecisionDot decision={row.key} />
-              <span className="flex-1 text-fg-dim">
-                {row.key === "added" && added.length > 0
-                  ? `${row.label}, ${added.join(", ")}`
-                  : row.label}
-              </span>
-              <b className="font-mono font-semibold">
-                {row.key === "added" ? added.length : counts[row.key]}
-              </b>
-            </li>
-          ))}
+          {legend
+            .filter((row) => toldIn(counts, row.key))
+            .map((row) => (
+              <li key={row.key} className="flex items-center gap-2 text-body-sm">
+                <DecisionDot decision={row.key} />
+                <span className="flex-1 text-fg-dim">
+                  {row.key === "added" && added.length > 0
+                    ? `${row.label}, ${added.join(", ")}`
+                    : row.label}
+                </span>
+                <b className="font-mono font-semibold">
+                  {row.key === "added" ? added.length : (counts[row.key] ?? 0)}
+                </b>
+              </li>
+            ))}
         </ul>
       </div>
     </Zone>
@@ -380,15 +383,20 @@ const filters: { key: ListFilter; label: string }[] = [
   { key: "open", label: "Open" },
   { key: "agree", label: "Agree" },
   { key: "disagree", label: "Disagree" },
+  { key: "answered", label: "Answered" },
   { key: "unsure", label: "Not sure" },
   { key: "added", label: "Added" },
 ];
+
+const toldIn = (counts: SlideCounts, key: ListFilter) =>
+  counts.answered === undefined ? key !== "answered" : key !== "agree" && key !== "disagree";
 
 const filterWord: Record<Exclude<ListFilter, "all">, string> = {
   open: "open",
   agree: "agree",
   disagree: "disagree",
   unsure: "not sure",
+  answered: "answered",
   added: "added",
 };
 
@@ -474,6 +482,7 @@ export function ObjectList({
       <fieldset aria-label={t`Show`} className="m-0 flex min-w-0 flex-wrap gap-1.5 border-0 p-0">
         {filters
           .filter((item) => item.key !== "added" || added.length > 0)
+          .filter((item) => toldIn(counts, item.key))
           .map((item) => (
             <FilterChip
               key={item.key}
@@ -489,7 +498,7 @@ export function ObjectList({
                 ? counts.total
                 : item.key === "added"
                   ? added.length
-                  : counts[item.key]}
+                  : (counts[item.key] ?? 0)}
             </FilterChip>
           ))}
       </fieldset>

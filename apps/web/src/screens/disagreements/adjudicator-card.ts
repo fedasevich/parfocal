@@ -80,13 +80,20 @@ export function adjudicatorCard(
           )
         : null,
     tally,
-    hiddenNote: text.hiddenNote,
+    hiddenNote: hiddenNoteOf(look.style),
     drawnBy: text.drawnBy,
     headline: text.question,
     claim: text.claim,
     reviewers: given.map((item) => item.line),
   };
 }
+
+const hiddenNoteOf = ({ claimHidden, kind }: ReviewStyle) => {
+  if (!claimHidden) return null;
+  return kind === "blind"
+    ? "The AI's class is hidden in this task"
+    : "The AI's claim is hidden in this task";
+};
 
 export const allDecidedHeading = (count: number, asker: string) =>
   `All ${count} decided. ${asker} is told.`;

@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field, field_validator
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
-from parfocal_api.blinding import ai_hidden_on
+from parfocal_api.blinding import ClaimHiddenError, ai_hidden_on, claim_hidden_on
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.gpu_calls import (
     GpuAnswer,
@@ -149,6 +149,8 @@ async def type_outlines(
     slide = await readable_slide(connection, principal, slide_id)
     if await ai_hidden_on(connection, principal, slide.project_id, slide_id):
         raise NotFoundError("Slide not found")
+    if await claim_hidden_on(connection, principal, slide.project_id, slide_id):
+        raise ClaimHiddenError
     await refuse_hidden(connection, {TYPER})
     temperature = temperatures_of(TYPER, TYPER_VERSION).get(SINGLE_VIEW)
     request = OutlineTypesCall(

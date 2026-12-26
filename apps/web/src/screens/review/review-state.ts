@@ -1,11 +1,15 @@
 import type { ReviewDecision, ReviewObject } from "@parfocal/api-client";
 import type { ProjectClass } from "@parfocal/ui/components/decision-buttons";
 import {
+  addToSplit,
   type Count,
+  countOf,
+  emptySplit,
   type ReviewStyle,
   rawFor,
   rawOfDecision,
   reasonText,
+  takesReasons,
 } from "./decision-style.ts";
 import { disagreeOptions, savedReasonLabels } from "./disagree-reasons.ts";
 import type { SlideCounts } from "./review-top.tsx";
@@ -25,7 +29,7 @@ export function reasonLabelsOf(
   classes: ProjectClass[],
 ): string[] {
   const options =
-    decision.value === "disagree" && object !== undefined
+    takesReasons(countOf(decision), decision.answer) && object !== undefined
       ? disagreeOptions(object.kind, object.class_name, classes)
       : [];
   return savedReasonLabels(
@@ -43,7 +47,7 @@ export function answerFromDecision(
   classes: ProjectClass[],
 ): Answer {
   return {
-    value: decision.value,
+    value: countOf(decision),
     raw: rawOfDecision(style, decision, classes, object),
     reasons: reasonLabelsOf(decision, object, classes),
     note: decision.note,
@@ -86,16 +90,11 @@ export function answerOf(base: Map<string, Answer>, overrides: Answers, object: 
 export function countAnswers(
   objects: ReviewObject[],
   answer: (object: string) => Answer | undefined,
+  style: Pick<ReviewStyle, "claimHidden"> = { claimHidden: false },
 ): SlideCounts {
-  const counts = { agree: 0, disagree: 0, unsure: 0, open: 0, total: objects.length, decided: 0 };
+  const split = emptySplit(style);
   for (const object of objects) {
-    const value = answer(object.object)?.value;
-    if (value) {
-      counts[value] += 1;
-      counts.decided += 1;
-    } else {
-      counts.open += 1;
-    }
+    addToSplit(split, answer(object.object)?.value);
   }
-  return counts;
+  return { ...split, total: objects.length, decided: objects.length - split.open };
 }

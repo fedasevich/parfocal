@@ -77,14 +77,20 @@ test("the keys of one style never collide", () => {
 
 test("every answer of every style counts as agree, disagree or unsure", () => {
   for (const kind of styles) {
-    const style = { kind, question: null, agreeFrom: 4, disagreeTo: 2 };
+    const style = { kind, question: null, agreeFrom: 4, disagreeTo: 2, claimHidden: false };
     for (const answer of answersFor(kind, classes, "Tumor"))
       assert.ok(
         answerCount(style, classes, { class_name: "Tumor" }, answer.raw),
         `${kind} ${answer.raw}`,
       );
   }
-  const yesno = { kind: "yesno" as const, question: null, agreeFrom: 4, disagreeTo: 2 };
+  const yesno = {
+    kind: "yesno" as const,
+    question: null,
+    agreeFrom: 4,
+    disagreeTo: 2,
+    claimHidden: false,
+  };
   assert.equal(answerCount(yesno, classes, { class_name: "Tumor" }, "yes"), "agree");
   assert.equal(answerCount(yesno, classes, { class_name: "Tumor" }, "no"), "disagree");
 });

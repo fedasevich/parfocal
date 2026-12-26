@@ -288,6 +288,7 @@ review_assignments = Table(
         server_default=func.now(),
         info=OPERATIONAL,
     ),
+    Column("first_submitted_at", DateTime(timezone=True), nullable=True, info=OPERATIONAL),
     Column("first_read_at", DateTime(timezone=True), nullable=True, info=OPERATIONAL),
     Column("first_read", JSONB(none_as_null=True), nullable=True, info=PHI),
     Column("released_at", DateTime(timezone=True), nullable=True, info=OPERATIONAL),

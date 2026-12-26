@@ -68,11 +68,15 @@ def test_the_totals_and_an_old_run_do_not_stop_at_the_newest_five_thousand_slide
     assert listed(api, lab, f"launch_id={uuid.uuid4()}")["launches"] == []
 
 
-def test_the_classes_of_more_sets_than_a_statement_takes_values_are_read(database: str) -> None:
+def test_the_classes_of_more_sets_than_a_statement_takes_values_are_read(
+    database: str, lab: Lab
+) -> None:
     async def read() -> object:
         engine = create_async_engine(async_database_url(with_database(OWNER_URL, database)))
         async with engine.connect() as connection:
-            found = await classes_of(connection, [uuid.uuid4() for _ in range(40_000)])
+            found = await classes_of(
+                connection, lab.people["owner"], [uuid.uuid4() for _ in range(40_000)]
+            )
         await engine.dispose()
         return found
 

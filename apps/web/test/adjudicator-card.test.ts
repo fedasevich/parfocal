@@ -27,7 +27,12 @@ const object = (patch: Partial<AdjudicationObject> = {}): AdjudicationObject => 
 });
 
 const agree = { style: agreeWithTheAi, classes: [] };
-const yesNo: ReviewStyle = { ...agreeWithTheAi, kind: "yesno", question: "Is this tumor?" };
+const yesNo: ReviewStyle = {
+  ...agreeWithTheAi,
+  claimHidden: true,
+  kind: "yesno",
+  question: "Is this tumor?",
+};
 
 test("reviewers who differ are explained and shown only as letters", () => {
   const card = adjudicatorCard(object(), agree, "number");

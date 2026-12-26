@@ -3,7 +3,11 @@ import { test } from "node:test";
 import type { listDecisionsResponse, ReviewDecision, ReviewObject } from "@parfocal/api-client";
 import { QueryClient } from "@tanstack/react-query";
 import { nextEditOrder, undoesDecisionFirst } from "../src/annotations/edit-order.ts";
-import { agreeWithTheAi, type ReviewStyle } from "../src/screens/review/decision-mapping.ts";
+import {
+  agreeWithTheAi,
+  countOf,
+  type ReviewStyle,
+} from "../src/screens/review/decision-mapping.ts";
 import {
   createDecisionQueue,
   type DecisionSender,
@@ -36,7 +40,15 @@ const decided = (
   value: ReviewDecision["value"],
   more: Partial<ReviewDecision> = {},
 ): ReviewDecision => ({
-  ...shownDecision(object, region(object), undefined, agreeWithTheAi, value, value, { value }),
+  ...shownDecision(
+    object,
+    region(object),
+    undefined,
+    agreeWithTheAi,
+    value ?? "",
+    countOf({ value }),
+    { value },
+  ),
   ...more,
 });
 

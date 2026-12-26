@@ -9,13 +9,44 @@ import type {
   DecisionStyle as StyleKind,
 } from "@parfocal/ui/components/decision-buttons";
 
-export type Count = "agree" | "disagree" | "unsure";
+export type Count = "agree" | "disagree" | "unsure" | "answered";
+
+export const countOf = (decision: Pick<ReviewDecision, "value">): Count =>
+  decision.value ?? "answered";
+
+export const storedValueOf = (count: Count): ReviewDecision["value"] =>
+  count === "answered" ? null : count;
+
+export type CountSplit = {
+  agree: number;
+  disagree: number;
+  unsure: number;
+  open: number;
+  answered?: number;
+};
+
+export const emptySplit = (style: Pick<ReviewStyle, "claimHidden">): CountSplit => ({
+  agree: 0,
+  disagree: 0,
+  unsure: 0,
+  open: 0,
+  ...(style.claimHidden ? { answered: 0 } : {}),
+});
+
+export function addToSplit(split: CountSplit, value: Count | undefined) {
+  if (value === undefined) split.open += 1;
+  else split[value] = (split[value] ?? 0) + 1;
+}
+
+export const takesReasons = (value: Count | undefined, raw: string | undefined) =>
+  value === "disagree" || (value === "answered" && raw === "no");
 
 export type ReviewStyle = {
   kind: StyleKind;
   question: string | null;
   agreeFrom: number;
   disagreeTo: number;
+  claimHidden: boolean;
 };
 
 export type Confidence = "number" | "word" | "color" | "hidden";
@@ -25,6 +56,7 @@ export const agreeWithTheAi: ReviewStyle = {
   question: null,
   agreeFrom: 4,
   disagreeTo: 2,
+  claimHidden: false,
 };
 
 const answerActions: Record<StyleKind, string[]> = {
@@ -65,10 +97,11 @@ export function toReviewStyle(settings: DecisionSettings | undefined): ReviewSty
     question: settings.question ?? null,
     agreeFrom: firstAgree < 0 ? agreeWithTheAi.agreeFrom : firstAgree + 1,
     disagreeTo: lastDisagree < 0 ? agreeWithTheAi.disagreeTo : lastDisagree + 1,
+    claimHidden: settings.style === "yes-no" || settings.style === "blind",
   };
 }
 
-export function countsAsList(agreeFrom: number, disagreeTo: number): Count[] {
+export function countsAsList(agreeFrom: number, disagreeTo: number): Exclude<Count, "answered">[] {
   return [1, 2, 3, 4, 5].map((step) =>
     step >= agreeFrom ? "agree" : step <= disagreeTo ? "disagree" : "unsure",
   );
@@ -92,7 +125,7 @@ export function decisionBody(
   classes: ProjectClass[],
   value: Count,
 ): ReviewDecisionDraft {
-  if (style.kind === "agree") return { value };
+  if (style.kind === "agree") return value === "answered" ? { answer: raw } : { value };
   if (style.kind !== "blind" || raw === "unsure") return { answer: raw };
   const picked = classes.find((item) => item.name === raw)?.id;
   return picked === undefined ? { answer: raw } : { answer: "class", answer_class_id: picked };
@@ -117,7 +150,7 @@ export function rawOfDecision(
   classes: ProjectClass[],
   object: ReviewObject | undefined,
 ): string {
-  if (kindOfApi[decision.style] !== style.kind) return rawFor(style, decision.value, object);
+  if (kindOfApi[decision.style] !== style.kind) return rawFor(style, countOf(decision), object);
   if (decision.answer !== "class") return decision.answer;
   return classes.find((item) => item.id === decision.answer_class_id)?.name ?? decision.answer;
 }
@@ -128,6 +161,7 @@ export function countsAs(
   object: Pick<ReviewObject, "class_name"> | undefined,
 ): Count {
   if (raw === "unsure") return "unsure";
+  if (style.claimHidden) return "answered";
   if (style.kind === "agree") return raw === "disagree" ? "disagree" : "agree";
   if (style.kind === "yesno") return raw === "yes" ? "agree" : "disagree";
   if (style.kind === "blind") return raw === object?.class_name ? "agree" : "disagree";
@@ -147,3 +181,11 @@ export function rawFor(style: ReviewStyle, count: Count, object: ReviewObject | 
   const claimed = object?.class_name ?? "Tumor";
   return count === "agree" ? claimed : claimed === "Tumor" ? "Stroma" : "Tumor";
 }
+
+export const withoutClaim = (item: ReviewObject): ReviewObject => ({
+  ...item,
+  class_name: "",
+  score: null,
+  other_class: null,
+  probabilities: null,
+});

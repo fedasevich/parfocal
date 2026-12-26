@@ -1,14 +1,18 @@
 import uuid
+from dataclasses import dataclass
+from typing import Any
 
-from sqlalchemy import ColumnElement, Select, and_, false, or_, select
+from sqlalchemy import ColumnElement, Label, Select, and_, false, literal, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.drawn_wording import drawn_only
 from parfocal_api.permissions import Permission
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import ConflictError, ForbiddenError
-from parfocal_api.project_access import project_grant, readable, reads_whole
+from parfocal_api.project_access import project_grant, read_whole_by, readable, reads_whole
 from parfocal_api.tables import (
+    DecisionStyle,
+    TaskKind,
     annotations,
     opinions,
     review_assignments,
@@ -29,6 +33,11 @@ class AiHiddenError(ForbiddenError):
     title = "The AI stays hidden on this slide until you record your first read"
 
 
+class ClaimHiddenError(ForbiddenError):
+    code = "claim-hidden"
+    title = "The AI's class stays hidden on this slide until you submit it"
+
+
 class FirstReadOpenError(ConflictError):
     code = "first-read-open"
     title = "Record your first read before you judge the AI's objects"
@@ -46,6 +55,14 @@ class SlideSubmittedError(ConflictError):
 class FirstReadStartedError(ConflictError):
     code = "task-started"
     title = "Reviewers have started, so the first read can no longer be switched on or off"
+
+
+class ClaimHiddenElsewhereError(ConflictError):
+    code = "claim-hidden-elsewhere"
+    title = "Another task hides the AI's class on this slide. Submit the slide there first"
+
+
+HIDES_CLAIM = (DecisionStyle.YES_NO, DecisionStyle.BLIND)
 
 
 def user_of(principal: Principal) -> uuid.UUID | None:
@@ -121,10 +138,45 @@ async def blinded_on(
     return bool(await connection.scalar(select(unsubmitted.exists())))
 
 
+def open_claims(user_id: uuid.UUID | None) -> Select[tuple[uuid.UUID]]:
+    return (
+        select(review_assignments.c.slide_id)
+        .join(review_tasks, review_tasks.c.id == review_assignments.c.task_id)
+        .where(
+            review_assignments.c.user_id == user_id,
+            review_assignments.c.released_at.is_(None),
+            review_assignments.c.submitted_at.is_(None),
+            review_assignments.c.first_submitted_at.is_(None),
+            review_tasks.c.archived_at.is_(None),
+            review_tasks.c.kind == TaskKind.REVIEW,
+            review_tasks.c.decision_style.in_(HIDES_CLAIM),
+        )
+        .correlate(None)
+    )
+
+
+def claim_hidden(
+    user_id: uuid.UUID | None,
+    project_column: ColumnElement[uuid.UUID],
+    slide_column: ColumnElement[uuid.UUID],
+) -> ColumnElement[bool]:
+    if user_id is None:
+        return false()
+    return and_(
+        slide_column.in_(open_claims(user_id)), project_column.not_in(read_whole_by(user_id))
+    )
+
+
+def claim_locked(principal: Principal, slide_id: uuid.UUID) -> ColumnElement[bool]:
+    if not isinstance(principal, MemberPrincipal):
+        return false()
+    return open_claims(principal.user_id).where(review_assignments.c.slide_id == slide_id).exists()
+
+
 def confidence_locked(principal: Principal, slide_id: uuid.UUID) -> ColumnElement[bool]:
     if not isinstance(principal, MemberPrincipal):
         return false()
-    return (
+    by_display = (
         select(review_assignments.c.slide_id)
         .join(review_tasks, review_tasks.c.id == review_assignments.c.task_id)
         .where(
@@ -138,6 +190,49 @@ def confidence_locked(principal: Principal, slide_id: uuid.UUID) -> ColumnElemen
         )
         .exists()
     )
+    return or_(by_display, claim_locked(principal, slide_id))
+
+
+@dataclass(frozen=True)
+class AiShown:
+    claim: bool
+    confidence: bool
+    claim_kept_back: bool = False
+
+
+ALL_SHOWN = AiShown(claim=True, confidence=True)
+
+
+def ai_locks(
+    principal: Principal, project_id: uuid.UUID, slide_id: uuid.UUID
+) -> tuple[Label[bool], Label[bool], Label[bool]]:
+    user_id = user_of(principal)
+    whole = true() if user_id is None else literal(project_id).in_(read_whole_by(user_id))
+    return (
+        claim_locked(principal, slide_id).label("claim_locked"),
+        confidence_locked(principal, slide_id).label("confidence_locked"),
+        whole.label("reads_whole"),
+    )
+
+
+def ai_shown_in(locks: Any) -> AiShown:
+    return AiShown(
+        claim=locks.reads_whole or not locks.claim_locked,
+        confidence=locks.reads_whole or not locks.confidence_locked,
+        claim_kept_back=locks.claim_locked,
+    )
+
+
+async def ai_shown_on(
+    connection: AsyncConnection,
+    principal: Principal,
+    project_id: uuid.UUID,
+    slide_id: uuid.UUID,
+) -> AiShown:
+    if not isinstance(principal, MemberPrincipal):
+        return ALL_SHOWN
+    locks = await connection.execute(select(*ai_locks(principal, project_id, slide_id)))
+    return ai_shown_in(locks.one())
 
 
 async def confidence_hidden_on(
@@ -146,11 +241,16 @@ async def confidence_hidden_on(
     project_id: uuid.UUID,
     slide_id: uuid.UUID,
 ) -> bool:
-    if not isinstance(principal, MemberPrincipal):
-        return False
-    if not await connection.scalar(select(confidence_locked(principal, slide_id))):
-        return False
-    return not await sees_whole(connection, principal, project_id)
+    return not (await ai_shown_on(connection, principal, project_id, slide_id)).confidence
+
+
+async def claim_hidden_on(
+    connection: AsyncConnection,
+    principal: Principal,
+    project_id: uuid.UUID,
+    slide_id: uuid.UUID,
+) -> bool:
+    return not (await ai_shown_on(connection, principal, project_id, slide_id)).claim
 
 
 async def require_ai_shown(
@@ -216,15 +316,27 @@ async def require_judging_allowed(
     slide_id: uuid.UUID,
     sent_back: tuple[str, int] | None = None,
 ) -> None:
-    submitted = await connection.scalar(
-        select(review_assignments.c.submitted_at).where(
-            review_assignments.c.task_id == task_id,
-            review_assignments.c.slide_id == slide_id,
-            review_assignments.c.user_id == user_of(principal),
+    mine = (
+        await connection.execute(
+            select(
+                review_assignments.c.submitted_at,
+                and_(
+                    review_tasks.c.decision_style.not_in(HIDES_CLAIM),
+                    claim_locked(principal, slide_id),
+                ).label("claim_elsewhere"),
+            )
+            .join(review_tasks, review_tasks.c.id == review_assignments.c.task_id)
+            .where(
+                review_assignments.c.task_id == task_id,
+                review_assignments.c.slide_id == slide_id,
+                review_assignments.c.user_id == user_of(principal),
+            )
         )
-    )
-    if submitted is not None and not await was_sent_back(
-        connection, principal, task_id, slide_id, sent_back
+    ).one_or_none()
+    if (
+        mine is not None
+        and mine.submitted_at is not None
+        and not await was_sent_back(connection, principal, task_id, slide_id, sent_back)
     ):
         raise SlideSubmittedError
     if await first_read_open(connection, principal, task_id, slide_id) or await ai_hidden_on(
@@ -233,6 +345,12 @@ async def require_judging_allowed(
         if await drawn_only(connection, task_id):
             raise DrawnFirstReadOpenError
         raise FirstReadOpenError
+    if (
+        mine is not None
+        and mine.claim_elsewhere
+        and not await sees_whole(connection, principal, project_id)
+    ):
+        raise ClaimHiddenElsewhereError
 
 
 async def sees_reviewer(

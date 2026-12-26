@@ -70,6 +70,7 @@ const decisionStroke: Record<Decision, string> = {
   agree: "var(--decision-agree)",
   disagree: "var(--decision-disagree)",
   unsure: "var(--decision-unsure)",
+  answered: "var(--fg-dim)",
   open: "var(--decision-open)",
 };
 
@@ -93,7 +94,9 @@ function ProgressRing({ split, size = 40, label, className, ...props }: Progress
       role="img"
       aria-label={
         label ??
-        t`${percent}% done: ${split.agree} agree, ${split.disagree} disagree, ${split.unsure} not sure, ${split.open} open`
+        (split.answered === undefined
+          ? t`${percent}% done: ${split.agree} agree, ${split.disagree} disagree, ${split.unsure} not sure, ${split.open} open`
+          : t`${percent}% done: ${split.answered} answered, ${split.unsure} not sure, ${split.open} open`)
       }
       className={cn("relative inline-grid shrink-0 place-items-center align-middle", className)}
       style={{ width: size, height: size }}
@@ -143,7 +146,7 @@ function ProgressRing({ split, size = 40, label, className, ...props }: Progress
 }
 
 type StackedBarProps = Omit<React.ComponentProps<"div">, "children"> & {
-  split: Omit<DecisionSplit, "open">;
+  split: Omit<DecisionSplit, "open" | "answered">;
   emptyText?: string;
 };
 

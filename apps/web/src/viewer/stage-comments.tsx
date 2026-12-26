@@ -8,7 +8,7 @@ import { useLayerNames } from "../annotations/comment-bus.ts";
 import { threadScope } from "../annotations/thread-home.ts";
 import { usePeople } from "../screens/people.ts";
 import { okData } from "../screens/placeholder.tsx";
-import { countWord, reasonText } from "../screens/review/decision-style.ts";
+import { countOf, countWord, reasonText } from "../screens/review/decision-style.ts";
 import { formatStamp } from "../screens/review/object-comments.tsx";
 import { useReviewSession } from "../screens/review/review-data.ts";
 import { anchorKind, anchorLabel } from "../screens/review/threads-tab.tsx";
@@ -42,7 +42,7 @@ export function useDecisionNoteCards(taskId: string, slideId: string): DecisionN
       {
         id: item.object,
         anchor: item.object,
-        decision: countWord[decision.value],
+        decision: countWord[countOf(decision)],
         author: person(session.meId),
         text,
       },
