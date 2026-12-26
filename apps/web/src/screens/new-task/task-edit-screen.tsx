@@ -4,6 +4,7 @@ import {
   getGetTaskEvaluationQueryKey,
   getListReviewTasksQueryKey,
   type ReviewTaskDetail,
+  setProjectMember,
   type TaskChange,
   useAddTaskReviewer,
   useAddTaskSlides,
@@ -36,6 +37,7 @@ import { okData } from "../placeholder.tsx";
 import { recountText } from "../project/task-settings-model.ts";
 import { decisionSettings } from "../review/decision-style.ts";
 import { checkPresetOf } from "./annotate-draft.ts";
+import { JoiningNote } from "./joining-note.tsx";
 import { AddSlidesModal } from "./modals.tsx";
 import {
   type AnnotatePresetKey,
@@ -52,6 +54,7 @@ import { SlideOrderList } from "./slide-order-list.tsx";
 import { styleOf } from "./steps.tsx";
 import { RulesTab, useRules } from "./task-edit-rules.tsx";
 import { styleKeyOf, TypeTab, typeLockOf } from "./task-edit-type.tsx";
+import { joiningPeople } from "./task-scope.ts";
 import { useTaskData } from "./use-task-data.ts";
 
 type EditPage = "details" | "slides" | "reviewers";
@@ -209,6 +212,9 @@ function TaskEditFlow({
         });
       }
       for (const id of reviewers.filter((who) => !keptReviewers.includes(who))) {
+        if (joiningPeople([id], data).length > 0) {
+          await setProjectMember(task.project_id, id, { role: "reviewer" });
+        }
         await addReviewer.mutateAsync({ taskId: task.id, data: { user_id: id } });
       }
       for (const id of keptReviewers.filter((who) => !reviewers.includes(who))) {
@@ -475,6 +481,7 @@ function TaskEditFlow({
             error={reviewers.length === 0 ? t`Keep at least one reviewer` : undefined}
             help={t`Reviewers who started stay, and nobody can be left without slides.`}
           />
+          <JoiningNote reviewers={reviewers} data={data} />
         </Zone>
         <section aria-label={t`Rules`} className={sectionClass}>
           <RulesTab task={task} rules={rules} resetting={typeChanged} />

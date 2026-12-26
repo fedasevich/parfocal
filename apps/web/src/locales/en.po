@@ -404,6 +404,11 @@ msgstr "{0, plural, one {Signed out of # other device at {at}. They ask for a si
 
 #. placeholder {0}: summary.reviews.slides
 #: src/screens/sign-off/sign-off-screen.tsx
+msgid "{0, plural, one {The slide was reviewed by all its reviewers} other {All # slides reviewed by all their reviewers}}"
+msgstr "{0, plural, one {The slide was reviewed by all its reviewers} other {All # slides reviewed by all their reviewers}}"
+
+#. placeholder {0}: summary.reviews.slides
+#: src/screens/sign-off/sign-off-screen.tsx
 msgid "{0, plural, one {The slide was reviewed by both reviewers} other {All # slides reviewed by both reviewers}}"
 msgstr "{0, plural, one {The slide was reviewed by both reviewers} other {All # slides reviewed by both reviewers}}"
 
@@ -1495,12 +1500,6 @@ msgstr "{0} slides selected"
 msgid "{0} slides with AI results, made for trying things out"
 msgstr "{0} slides with AI results, made for trying things out"
 
-#. placeholder {0}: sum.all
-#. placeholder {1}: slidesWithResult(draft, data).length
-#: src/screens/new-task/send-step.tsx
-msgid "{0} slides, {1} with {short}"
-msgstr "{0} slides, {1} with {short}"
-
 #. placeholder {0}: preview.task.slides
 #. placeholder {1}: preview.task.hours
 #: src/screens/onboarding/invite-screen.tsx
@@ -1737,6 +1736,12 @@ msgstr "{0}, {1} of {2}"
 #: src/screens/review/viewer-frame.tsx
 msgid "{0}, {1} to {2}"
 msgstr "{0}, {1} to {2}"
+
+#. placeholder {0}: plural(sum.all, "slide")
+#. placeholder {1}: slidesWithResult(draft, data).length
+#: src/screens/new-task/send-step.tsx
+msgid "{0}, {1} with {short}"
+msgstr "{0}, {1} with {short}"
 
 #. placeholder {0}: offered.code
 #. placeholder {1}: offered.name
@@ -1991,10 +1996,6 @@ msgstr "{code} {name} is back in every list."
 #: src/screens/new-task/send-step.tsx
 msgid "{code} is out"
 msgstr "{code} is out"
-
-#: ../../packages/ui/src/components/new-forms.tsx
-msgid "{code} when created"
-msgstr "{code} when created"
 
 #: src/screens/review/ai-claim.tsx
 msgid "{code}, {size} across"
@@ -2262,6 +2263,11 @@ msgstr "{name} is merged into {0}."
 msgid "{name} is split into {parts}."
 msgstr "{name} is split into {parts}."
 
+#. placeholder {0}: data.projectCode
+#: src/screens/new-task/joining-note.tsx
+msgid "{names} are not reviewers in {0} yet. Sending the task adds them to the project as reviewers."
+msgstr "{names} are not reviewers in {0} yet. Sending the task adds them to the project as reviewers."
+
 #: src/screens/project/task-details-drawer.tsx
 msgid "{names} changed {changes}"
 msgstr "{names} changed {changes}"
@@ -2277,6 +2283,11 @@ msgstr "{names} commented on slide {only}"
 #: src/screens/project/task-details-drawer.tsx
 msgid "{names} created the task"
 msgstr "{names} created the task"
+
+#. placeholder {0}: data.projectCode
+#: src/screens/new-task/joining-note.tsx
+msgid "{names} is not a reviewer in {0} yet. Sending the task adds them to the project as a reviewer."
+msgstr "{names} is not a reviewer in {0} yet. Sending the task adds them to the project as a reviewer."
 
 #. placeholder {0}: line.count
 #: src/screens/project/task-details-drawer.tsx
@@ -2783,6 +2794,12 @@ msgstr "<0>·</0>due {0}"
 #: src/screens/upload/progress-step.tsx
 msgid "<0>{0} stopped answering at {1}.</0> {2} of {3} slides wait. The others keep going."
 msgstr "<0>{0} stopped answering at {1}.</0> {2} of {3} slides wait. The others keep going."
+
+#. placeholder {0}: file.file
+#. placeholder {1}: file.slide_label
+#: src/screens/project/waiting-import.tsx
+msgid "<0>{0} waits for your answer.</0> Nothing is added to slide {1} until then."
+msgstr "<0>{0} waits for your answer.</0> Nothing is added to slide {1} until then."
 
 #. placeholder {0}: failure.file
 #. placeholder {1}: failure.objects
@@ -3659,10 +3676,6 @@ msgstr "Add another result set to {0}"
 msgid "Add as reviewer"
 msgstr "Add as reviewer"
 
-#: src/screens/upload/live-wizard.tsx
-msgid "Add at least one slide to go on. Results go with a slide."
-msgstr "Add at least one slide to go on. Results go with a slide."
-
 #: src/screens/project/add-class-modal.tsx
 msgid "Add class"
 msgstr "Add class"
@@ -3738,6 +3751,10 @@ msgstr "Add the run"
 #: src/viewer/annotate-task-panel.tsx
 msgid "Add the run {0}"
 msgstr "Add the run {0}"
+
+#: src/screens/upload/live-wizard.tsx
+msgid "Add the slide of each result to go on, or add the results on the slide itself."
+msgstr "Add the slide of each result to go on, or add the results on the slide itself."
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Add them to the viewer address, for example <0>?lab&renderer=viv&nuclei=100k</0>"
@@ -4385,6 +4402,7 @@ msgid "Another specialty"
 msgstr "Another specialty"
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
+#: src/screens/project/waiting-import.tsx
 msgid "Answer"
 msgstr "Answer"
 
@@ -6119,6 +6137,32 @@ msgstr "Color"
 msgid "Color by"
 msgstr "Color by"
 
+#. placeholder {0}: set.name
+#: src/results/result-set-layers.tsx
+msgid "Color map of {0}"
+msgstr "Color map of {0}"
+
+#: src/results/view-map-layer.tsx
+msgid "Color more of the slide"
+msgstr "Color more of the slide"
+
+#. placeholder {0}: row.name
+#: ../../packages/ui/src/components/viewer-tools.tsx
+msgid "Color of {0}"
+msgstr "Color of {0}"
+
+#: src/annotations/layers-tree.tsx
+msgid "Color of {name}"
+msgstr "Color of {name}"
+
+#: src/viewer/stage-display.tsx
+msgid "Color the tissue by AI score, or paint your own map."
+msgstr "Color the tissue by AI score, or paint your own map."
+
+#: src/results/view-map-layer.tsx
+msgid "Color tumor in this view"
+msgstr "Color tumor in this view"
+
 #: src/screens/settings/settings-screen.tsx
 #: src/viewer/stage-display.tsx
 msgid "Color-blind safe"
@@ -6128,35 +6172,9 @@ msgstr "Color-blind safe"
 msgid "Colormap"
 msgstr "Colormap"
 
-#. placeholder {0}: set.name
-#: src/results/result-set-layers.tsx
-msgid "Colour map of {0}"
-msgstr "Colour map of {0}"
-
 #: src/results/view-map-layer.tsx
-msgid "Colour more of the slide"
-msgstr "Colour more of the slide"
-
-#. placeholder {0}: row.name
-#: ../../packages/ui/src/components/viewer-tools.tsx
-msgid "Colour of {0}"
-msgstr "Colour of {0}"
-
-#: src/annotations/layers-tree.tsx
-msgid "Colour of {name}"
-msgstr "Colour of {name}"
-
-#: src/viewer/stage-display.tsx
-msgid "Colour the tissue by AI score, or paint your own map."
-msgstr "Colour the tissue by AI score, or paint your own map."
-
-#: src/results/view-map-layer.tsx
-msgid "Colour tumor in this view"
-msgstr "Colour tumor in this view"
-
-#: src/results/view-map-layer.tsx
-msgid "Colours the tissue in view by how likely the AI thinks it is tumor"
-msgstr "Colours the tissue in view by how likely the AI thinks it is tumor"
+msgid "Colors the tissue in view by how likely the AI thinks it is tumor"
+msgstr "Colors the tissue in view by how likely the AI thinks it is tumor"
 
 #: src/screens/settings/settings-screen.tsx
 msgid "Comes from your sign-in"
@@ -7399,6 +7417,7 @@ msgstr "Does not line up"
 #: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/new-task/modals.tsx
 #: src/screens/onboarding/setup-screen.tsx
+#: src/screens/project/waiting-import.tsx
 #: src/screens/upload/files-step.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/overlays.tsx
@@ -8661,6 +8680,11 @@ msgstr "Finish"
 msgid "Finish outline"
 msgstr "Finish outline"
 
+#. placeholder {0}: file.file
+#: src/screens/project/waiting-import.tsx
+msgid "Finish the import of {0}"
+msgstr "Finish the import of {0}"
+
 #: src/flow-map/prototype-bar.tsx
 msgid "Finish the walkthrough"
 msgstr "Finish the walkthrough"
@@ -9116,6 +9140,10 @@ msgstr "GeoJSON or a QuPath export"
 msgid "Get ready: {0}"
 msgstr "Get ready: {0}"
 
+#: ../../packages/ui/src/components/new-forms.tsx
+msgid "Gets its number when created"
+msgstr "Gets its number when created"
+
 #: src/screens/home/home-screen.tsx
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Getting started"
@@ -9498,6 +9526,7 @@ msgstr "Hide the panel"
 msgid "Hide the side panel"
 msgstr "Hide the side panel"
 
+#: src/screens/admin/admin-shell.tsx
 #: src/shell/global-shell.tsx
 #: src/shell/sidebar-toggle.tsx
 msgid "Hide the sidebar"
@@ -10082,6 +10111,10 @@ msgstr "Invites show on your home and in the bell. The sample project is there m
 #: src/screens/upload/progress-step.tsx
 msgid "is"
 msgstr "is"
+
+#: src/screens/upload/live-wizard.tsx
+msgid "Is the slide already in the project? Open it there, choose Annotate and press Add a result set in the Display tab."
+msgstr "Is the slide already in the project? Open it there, choose Annotate and press Add a result set in the Display tab."
 
 #: src/screens/new-task/modals.tsx
 msgid "Is this tumor?"
@@ -12255,6 +12288,10 @@ msgstr "No deleted projects"
 #: src/screens/project/deleted-slides-dialog.tsx
 msgid "No deleted slides."
 msgstr "No deleted slides."
+
+#: src/screens/evaluation/report-pages.tsx
+msgid "No disagreements are listed yet."
+msgstr "No disagreements are listed yet."
 
 #: ../../packages/ui/src/components/team.tsx
 #: src/screens/new-task/task-edit-screen.tsx
@@ -17672,6 +17709,7 @@ msgstr "Show the side panel"
 msgid "Show the side panel,"
 msgstr "Show the side panel,"
 
+#: src/screens/admin/admin-shell.tsx
 #: src/shell/global-shell.tsx
 #: src/shell/sidebar-toggle.tsx
 msgid "Show the sidebar"
@@ -18430,6 +18468,10 @@ msgstr "Someone who is not on the task sees the slide read only, with a notice t
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Someone with admin rights there gets your request and answers by email, usually within a day"
 msgstr "Someone with admin rights there gets your request and answers by email, usually within a day"
+
+#: src/screens/refusals.ts
+msgid "Someone you picked does not review in this project. Add them as a reviewer first."
+msgstr "Someone you picked does not review in this project. Add them as a reviewer first."
 
 #: src/study/study-copy.ts
 msgid "Something did not work as I expected"
@@ -20325,6 +20367,10 @@ msgstr "The reviewer has {0} open again with your note. It comes back here when 
 #: src/screens/admin/decision-preset.tsx
 msgid "The reviewer picks the class without seeing the AI's, then Parfocal compares."
 msgstr "The reviewer picks the class without seeing the AI's, then Parfocal compares."
+
+#: src/screens/new-task/new-task-screen.tsx
+msgid "The reviewers could not be added to the project, so no task was sent. Try again."
+msgstr "The reviewers could not be added to the project, so no task was sent. Try again."
 
 #. placeholder {0}: row.object
 #: src/screens/disagreements/queue-screen.tsx
@@ -22299,6 +22345,7 @@ msgid "viewer"
 msgstr "viewer"
 
 #: src/screens/onboarding/setup-screen.tsx
+#: src/screens/project/settings-tab.tsx
 msgid "Viewer"
 msgstr "Viewer"
 

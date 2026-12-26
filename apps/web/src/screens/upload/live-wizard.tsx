@@ -254,7 +254,7 @@ export function LiveWizard({
           items.length === 0
             ? t`Add slides, result files or both to go on.`
             : model.slides.length === 0
-              ? t`Add at least one slide to go on. Results go with a slide.`
+              ? t`Add the slide of each result to go on, or add the results on the slide itself.`
               : model.unplaced.length > 0
                 ? t`${plural(model.unplaced.length, "result file")} wait${model.unplaced.length === 1 ? "s" : ""} in Not matched yet. With no slide ${model.unplaced.length === 1 ? "it stays" : "they stay"} out of the upload.`
                 : t`Every result found its slide.`
@@ -778,6 +778,12 @@ function FilesStep({
           end={<Hint>{plural(model.unplaced.length, "file")}</Hint>}
           data-testid="not-matched"
         >
+          <Hint>
+            <Trans>
+              Is the slide already in the project? Open it there, choose Annotate and press Add a
+              result set in the Display tab.
+            </Trans>
+          </Hint>
           <FileList>
             {model.unplaced.map((result) => (
               <FileRow
@@ -786,12 +792,14 @@ function FilesStep({
                 name={result.item.path}
                 detail={`${formatBytes(result.item.size)} · ${result.how}`}
                 end={
-                  <LiveSlidePicker
-                    slides={model.slides}
-                    onPick={(slide) =>
-                      set({ placed: { ...state.placed, [result.item.path]: slide.path } })
-                    }
-                  />
+                  model.slides.length === 0 ? undefined : (
+                    <LiveSlidePicker
+                      slides={model.slides}
+                      onPick={(slide) =>
+                        set({ placed: { ...state.placed, [result.item.path]: slide.path } })
+                      }
+                    />
+                  )
                 }
               />
             ))}

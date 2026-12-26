@@ -6,6 +6,7 @@ import {
   getListProjectClassesQueryKey,
   type Project,
   type ProjectClass,
+  type ProjectRole,
   useGetMe,
   useGetOpinionForm,
   useGetProjectImports,
@@ -107,6 +108,12 @@ function ClassRow({
 }
 
 export const automaticImportsId = "automatic-imports";
+
+const roleText: Record<ProjectRole, string> = lazyText(() => ({
+  owner: t`Owner`,
+  reviewer: t`Reviewer`,
+  viewer: t`Viewer`,
+}));
 
 export function SettingsTab({
   project,
@@ -437,13 +444,13 @@ export function SettingsTab({
             ) : null
           }
         >
-          <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,180px),1fr))] gap-x-4 gap-y-3">
             {project.members.map((member) => (
               <Person
                 key={member.user_id}
                 person={people.byId(member.user_id)}
                 size={28}
-                sub={member.user_id === owner?.user_id ? t`Owner` : t`Reviewer`}
+                sub={roleText[member.role]}
               />
             ))}
           </div>

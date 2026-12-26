@@ -65,6 +65,13 @@ test("a failed mutation toasts unless its caller handles it or it is a field err
   });
   assert.equal(toastsMutationError(locked, false), false);
   assert.equal(toastsMutationError(new ApiError("unauthenticated", 401), false), true);
+  const stale = new ApiError("forbidden", 403, {
+    type: "about:blank",
+    title: "Sign in again",
+    status: 403,
+    code: "fresh-sign-in-needed",
+  });
+  assert.equal(toastsMutationError(stale, false), false);
 });
 
 test("the query client hands an unhandled mutation failure to the toast", async () => {

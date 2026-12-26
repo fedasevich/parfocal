@@ -21,13 +21,14 @@ from parfocal_api.projects import audit, row_of, visible
 from parfocal_api.review_order import tile
 from parfocal_api.review_states import State
 from parfocal_api.review_tasks import code_of as task_code
+from parfocal_api.slide_counts import MODEL_SET, reviewed
 from parfocal_api.tables import (
     AnnotationKind,
     NotificationKind,
     ProjectRole,
     ResultObjectKind,
-    ResultSource,
     ResultStatus,
+    UploadStatus,
     annotations,
     audit_events,
     audit_people,
@@ -48,7 +49,6 @@ from parfocal_common.result_imports import CHECK_PROBLEMS, UploadKind
 BYTES_PER_GB = 1_000_000_000
 DEFAULT_DUE_DAYS = 14
 DEFAULT_REMINDER_DAYS = [2, 1]
-REVIEWED = {State.SUBMITTED, State.DISAGREEMENT_QUEUE, State.SIGNED_OFF, State.EXPORTED}
 NEEDS_REVIEW = {State.IMPORTED, State.READY, State.ASSIGNED, State.IN_REVIEW}
 
 
@@ -72,6 +72,7 @@ class ProjectStorage(BaseModel):
 
 
 class ImportFailure(BaseModel):
+    upload_id: uuid.UUID
     file: str
     slide_label: str
     objects: int = Field(gt=0)
@@ -189,11 +190,7 @@ def live_slides(project_id: uuid.UUID) -> Any:
 
 
 def live_sets(project_id: uuid.UUID) -> Any:
-    return and_(
-        result_sets.c.project_id == project_id,
-        result_sets.c.deleted_at.is_(None),
-        result_sets.c.source != ResultSource.DRAWN,
-    )
+    return and_(result_sets.c.project_id == project_id, MODEL_SET)
 
 
 async def slide_states(connection: AsyncConnection, project_id: uuid.UUID) -> list[State]:
@@ -223,11 +220,13 @@ async def import_failure(
     connection: AsyncConnection, project_id: uuid.UUID
 ) -> ImportFailure | None:
     rows = await connection.execute(
-        select(uploads.c.file_name, uploads.c.import_problems, slides.c.label)
+        select(uploads.c.id, uploads.c.file_name, uploads.c.import_problems, slides.c.label)
         .outerjoin(slides, slides.c.id == uploads.c.slide_id)
         .where(
             uploads.c.project_id == project_id,
             uploads.c.kind == UploadKind.RESULT,
+            uploads.c.status == UploadStatus.COMPLETED,
+            uploads.c.result_set_id.is_(None),
             uploads.c.import_problems.is_not(None),
             uploads.c.import_choices.is_(None),
         )
@@ -241,6 +240,7 @@ async def import_failure(
         if count > 0:
             code = str(problems[0]["code"])
             return ImportFailure(
+                upload_id=row.id,
                 file=row.file_name,
                 slide_label=row.label or "",
                 objects=count,
@@ -300,15 +300,20 @@ async def get_project_overview(
         .order_by(slides.c.created_at, slides.c.id)
     )
     states = await slide_states(connection, project_id)
-    reviewed = sum(1 for state in states if state in REVIEWED)
+    reviewed_slides = await connection.scalar(
+        select(func.count())
+        .select_from(slides)
+        .where(live_slides(project_id), reviewed(slides.c.id))
+    )
+    done = reviewed_slides or 0
     return ProjectOverview(
         project_id=project_id,
         folders=folder_count or 0,
         slides=len(states),
         result_sets=set_count or 0,
         objects=int(object_count or 0),
-        reviewed_percent=round(100 * reviewed / len(states), 1) if states else 0,
-        reviewed_slides=reviewed,
+        reviewed_percent=round(100 * done / len(states), 1) if states else 0,
+        reviewed_slides=done,
         needs_review=sum(1 for state in states if state in NEEDS_REVIEW),
         no_results=sum(1 for state in states if state is State.UPLOADED),
         folder_groups=[

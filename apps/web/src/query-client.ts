@@ -18,6 +18,7 @@ import {
 } from "@parfocal/api-client";
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { isSessionLocked, needsSecondFactor } from "./session/lock-rules.ts";
+import { needsFreshSignIn } from "./session/signature-sign-in.ts";
 import { isMaintenanceError } from "./shell/maintenance-notice.ts";
 
 const maxRetries = 3;
@@ -57,7 +58,8 @@ export function toastsMutationError(error: unknown, handledByCaller: boolean): e
     error instanceof ApiError &&
     error.kind !== "validation" &&
     !isSessionLocked(error) &&
-    !needsSecondFactor(error)
+    !needsSecondFactor(error) &&
+    !needsFreshSignIn(error)
   );
 }
 

@@ -93,7 +93,7 @@ export function SendStep({ draft, data, update, goTo }: StepProps) {
           "slides",
           t`Slides`,
           sum.all
-            ? t`${sum.all} slides, ${slidesWithResult(draft, data).length} with ${short}`
+            ? t`${plural(sum.all, "slide")}, ${slidesWithResult(draft, data).length} with ${short}`
             : "",
         ],
         ["text", t`Task name`, draft.name.trim()],

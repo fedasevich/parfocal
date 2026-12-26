@@ -27,7 +27,7 @@ function HeatmapControls({ set, heatmaps }: { set: ResultSet; heatmaps: HeatmapC
   return (
     <div className="flex items-center gap-2" data-testid="heatmap-controls">
       <SegmentedControl
-        aria-label={t`Colour map of ${set.name}`}
+        aria-label={t`Color map of ${set.name}`}
         value={choice.colormap}
         onValueChange={(value) => {
           if (isHeatmapColormap(value)) heatmaps.change(set.id, { colormap: value });

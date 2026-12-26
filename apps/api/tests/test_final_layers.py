@@ -1,6 +1,8 @@
 import io
 import json
+import uuid
 import zipfile
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
@@ -10,6 +12,10 @@ from test_outline_disagreements import square
 from test_reviewed_layer import Review, ai_snapshot, edit, review
 from test_settled_outlines import same_shape
 from workspace_support import owner
+
+from parfocal_api.final_layers import FinalState, outcome_of
+from parfocal_api.outlines_in_force import Facts
+from parfocal_common import evaluation as engine
 
 pytestmark = pytest.mark.db
 
@@ -414,3 +420,27 @@ def test_a_signed_off_task_keeps_its_scope_and_a_late_edit_is_in_the_next_freeze
     assert (after["build"], after["current"]) == (3, True)
     _, features = exported(api, r)
     assert "C3" in features
+
+
+@pytest.mark.parametrize(
+    ("value", "consensus", "state"),
+    [
+        (engine.AGREE, engine.Consensus.AGREE, FinalState.CONFIRMED),
+        (engine.DISAGREE, engine.Consensus.DISAGREE, FinalState.EDITED),
+    ],
+)
+def test_a_queue_answer_that_names_the_class_of_the_ai_edits_nothing(
+    value: str, consensus: engine.Consensus, state: FinalState
+) -> None:
+    ruling = SimpleNamespace(
+        value=value,
+        answer_class_id=uuid.uuid4(),
+        kept_class_id=None,
+        decided_by_user_id=uuid.uuid4(),
+        outline_geojson=None,
+        outline_by_user_id=None,
+        outline_from_user_id=None,
+        outline_parts=None,
+    )
+    facts = Facts(adjudicated={("region", 1): ruling})
+    assert outcome_of(consensus, ("region", 1), facts).state is state

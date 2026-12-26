@@ -1,7 +1,6 @@
 import {
   ApiError,
   type FolderDraft,
-  type Project,
   type ProjectDraft,
   type TaxonomyTemplate,
   type Template,
@@ -12,9 +11,6 @@ const taxonomyNames: Record<TaxonomyTemplate, string> = {
   "sentinel-node": "Sentinel node",
   pannuke: "PanNuke",
 };
-
-export const nextCode = (projects: Pick<Project, "number">[]) =>
-  `P${String(Math.max(0, ...projects.map((project) => project.number)) + 1).padStart(2, "0")}`;
 
 export const taxonomyOptions = (templates: Template[]): TaxonomyOption[] =>
   templates.map((template) => ({

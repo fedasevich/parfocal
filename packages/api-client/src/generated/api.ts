@@ -3817,6 +3817,7 @@ export interface MyTask {
   description?: string | null;
   project: ProjectRef;
   scope: TaskScope;
+  scopes: TaskScope[];
   due_on: string | null;
   blinded: boolean;
   start_mode: StartMode;
@@ -3929,6 +3930,7 @@ export interface ImportChoices {
 }
 
 export interface ImportFailure {
+  upload_id: string;
   file: string;
   slide_label: string;
   /** @exclusiveMinimum 0 */

@@ -260,3 +260,30 @@ def test_imports_and_the_upload_batch_list_the_callers_uploads(api: ApiAs, datab
     assert other.status_code == 200, other.text
     assert other.json()["slides"] == []
     assert api(r.people["first"]).get(f"/api/projects/{r.project}/imports").status_code == 403
+
+
+def test_the_overview_names_the_result_file_that_waits_for_an_answer(
+    api: ApiAs, database: str
+) -> None:
+    r = review(api, database)
+    tenant = tenant_of(database, r)
+    creator = r.people["owner"].user_id
+    problems = '{"problems": [{"code": "result-class-unknown", "count": 1}]}'
+
+    def waiting(name: str, status: str) -> object:
+        return owner(
+            database,
+            "INSERT INTO uploads (id, tenant_id, project_id, file_name, size_bytes, object_key, "
+            "storage_upload_id, part_bytes, part_count, created_by_user_id, kind, slide_id, "
+            "result_format, pairing_rule, pairing_certainty, import_problems, status, closed_at) "
+            f"VALUES (gen_random_uuid(), '{tenant}', '{r.project}', '{name}', 1, "
+            f"'k-{uuid.uuid4().hex}', 'u', 5242880, 1, '{creator}', 'result', '{r.slide}', "
+            f"'geojson', 'picked', 'sure', '{problems}', '{status}', now()) RETURNING id",
+        )[0][0]
+
+    asked = waiting("asked.geojson", "completed")
+    waiting("left-out.geojson", "aborted")
+    failure = (
+        api(r.people["owner"]).get(f"/api/projects/{r.project}/overview").json()["import_failure"]
+    )
+    assert (failure["upload_id"], failure["file"]) == (str(asked), "asked.geojson")

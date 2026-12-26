@@ -36,7 +36,7 @@ import {
   PreviewPanel,
   RowThumb,
   SetChip,
-  scopeWords,
+  scopeText,
   ThreadsValue,
   useOpenThreads,
   useSetLook,
@@ -99,7 +99,7 @@ function SlidePreview({
         ...(task.due_on
           ? [{ icon: "calendar" as const, label: "Due", value: formatDue(task.due_on) }]
           : []),
-        { icon: "target" as const, label: t`To check`, value: scopeWords[task.scope] },
+        { icon: "target" as const, label: t`To check`, value: scopeText(task) },
       ]
     : [
         {

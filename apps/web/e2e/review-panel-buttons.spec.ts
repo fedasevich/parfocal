@@ -54,7 +54,7 @@ test("the map buttons say what they produce and the panel's quiet buttons read a
     timeout: 30_000,
   });
   await page.getByTestId("stage-inspector").getByRole("tab", { name: "Display" }).click();
-  await expect(page.getByTestId("view-map-ask")).toHaveText(/Colour tumor in this view/);
+  await expect(page.getByTestId("view-map-ask")).toHaveText(/Color tumor in this view/);
   await expect(page.getByTestId("painted-map-toggle")).toHaveText(/Brush your own map/);
   await expect(page.getByTestId("view-map-ask")).toHaveAttribute("title", /how likely/);
   await expect(page.getByTestId("painted-map-toggle")).toHaveAttribute("title", /name, save/);

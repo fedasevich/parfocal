@@ -17,6 +17,7 @@ const task = (overrides: Partial<MyTask>): MyTask => ({
   name: "Round 1 · Fake model",
   project: { id: "project-1", code: "P01", name: "Fake project" },
   scope: "random-cells",
+  scopes: ["random-cells"],
   due_on: "2026-10-23",
   blinded: false,
   start_mode: "guided",
@@ -44,7 +45,7 @@ const inProgress = task({
   slides_submitted: 7,
   blinded: true,
 });
-const fresh = task({ id: "task-3", scope: "all-regions", due_on: null });
+const fresh = task({ id: "task-3", scope: "all-regions", scopes: ["all-regions"], due_on: null });
 const finished = task({ id: "task-4", status: "submitted", slides_submitted: 12 });
 
 test("a task in progress shows its project, scope, due date, blinding and progress, and continues at the next object", () => {

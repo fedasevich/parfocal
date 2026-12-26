@@ -13,7 +13,7 @@ import { okData } from "../placeholder.tsx";
 import type { SlideProgress } from "../slide-progress.ts";
 import { SlideThumb } from "../slide-thumb.tsx";
 
-export { scopeWords } from "./to-review-rows.ts";
+export { scopeText } from "./to-review-rows.ts";
 
 export function RowThumb({
   slideId,

@@ -12,6 +12,9 @@ export const scopeWords: Record<TaskScope, string> = {
   "whole-slide": "The whole slide",
 };
 
+export const scopeText = (task: Pick<MyTask, "scopes">) =>
+  task.scopes.map((scope) => scopeWords[scope]).join(", ");
+
 export type ReviewTag = { label: string; tone: "neutral" | "accent" | "warn" };
 
 export type ReviewRowView = {
@@ -67,7 +70,7 @@ export function reviewRow(
   const started = task.slides_submitted > 0 || startedResume(task, resume) !== null;
   const sub = [
     task.project.name,
-    scopeWords[task.scope],
+    scopeText(task),
     ...(task.due_on ? [`due ${formatDue(task.due_on)}`] : []),
   ].join(" · ");
   return {

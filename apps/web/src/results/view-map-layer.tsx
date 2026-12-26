@@ -103,14 +103,14 @@ function ViewMapPanel({ engine, stage, session }: ViewMapPanelProps) {
             size="sm"
             data-testid="view-map-ask"
             variant="secondary"
-            title={t`Colours the tissue in view by how likely the AI thinks it is tumor`}
+            title={t`Colors the tissue in view by how likely the AI thinks it is tumor`}
             disabled={state.phase === "scoring"}
             onClick={ask}
           >
             {state.map.tiles.size === 0 ? (
-              <Trans>Colour tumor in this view</Trans>
+              <Trans>Color tumor in this view</Trans>
             ) : (
-              <Trans>Colour more of the slide</Trans>
+              <Trans>Color more of the slide</Trans>
             )}
           </Button>
         </section>

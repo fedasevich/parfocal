@@ -81,6 +81,12 @@ async def source_of(
     return row
 
 
+async def one_copy_at_a_time(connection: AsyncConnection, project_id: uuid.UUID) -> None:
+    await connection.execute(
+        select(func.pg_advisory_xact_lock(func.hashtextextended(f"slide-copies:{project_id}", 0)))
+    )
+
+
 async def copied_folder(
     connection: AsyncConnection,
     tenant_id: uuid.UUID,
@@ -147,6 +153,7 @@ async def copy_one(
     project_id: uuid.UUID,
     source: Any,
 ) -> SlideCopy:
+    await one_copy_at_a_time(connection, project_id)
     folder_id: uuid.UUID | None = None
     folder_name: str | None = None
     if source.folder_id is not None and source.source_folder_name is not None:

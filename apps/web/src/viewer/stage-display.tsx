@@ -226,7 +226,7 @@ function SlotsOnly({ onSlot }: { onSlot: SlotPlacer }) {
       </Zone>
       <Zone
         title={t`Maps on this view`}
-        sub={t`Colour the tissue by AI score, or paint your own map.`}
+        sub={t`Color the tissue by AI score, or paint your own map.`}
         className="has-[[data-testid=display-ai-extras]:empty]:hidden"
         data-testid="display-maps-group"
       >

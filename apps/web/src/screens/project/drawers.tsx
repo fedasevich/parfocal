@@ -13,13 +13,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { failedToLoad } from "../load-failed.tsx";
 import { LoadFailedModal } from "../load-failed-modal.tsx";
 import { okData } from "../placeholder.tsx";
-import {
-  failureText,
-  folderDraft,
-  nextCode,
-  projectDraft,
-  taxonomyOptions,
-} from "./new-forms-model.ts";
+import { failureText, folderDraft, projectDraft, taxonomyOptions } from "./new-forms-model.ts";
 
 export function NewProjectDrawer({
   onClose,
@@ -50,7 +44,6 @@ export function NewProjectDrawer({
   }
   return (
     <NewProjectForm
-      code={nextCode(projects)}
       taxonomies={taxonomies}
       workspaceTaxonomy={taxonomies.find((option) => option.id === labClasses)?.id}
       pending={busy}

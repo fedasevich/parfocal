@@ -27,6 +27,7 @@ import {
   detailOfChoice,
   isAnnotate,
   isRetired,
+  nameForKind,
   pickedSlides,
   type StepKey,
   slideLine,
@@ -72,7 +73,11 @@ export function KindStep({ draft, update }: StepProps) {
           legend={t`What the experts do`}
           value={draft.kind}
           onValueChange={(kind) =>
-            update((current) => ({ ...current, kind: kind as Draft["kind"] }))
+            update((current) => {
+              const next = kind as Draft["kind"];
+              const name = current.nameSet ? current.name : nameForKind(current.name, next);
+              return { ...current, kind: next, name };
+            })
           }
           choices={[
             {
@@ -267,7 +272,9 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
                   const next = {
                     ...current,
                     resultSetId: value,
-                    name: current.nameSet ? current.name : (data.names[value] ?? current.name),
+                    name: current.nameSet
+                      ? current.name
+                      : nameForKind(data.names[value] ?? current.name, current.kind),
                     touched: { ...current.touched, rset: true },
                   };
                   return fitting && fitting.id !== current.templateId

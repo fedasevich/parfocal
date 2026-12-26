@@ -39,6 +39,7 @@ function watchErrors(page: Page) {
 }
 
 test("every project scene opens on fake data", async ({ page }) => {
+  await signInAs(page, "DH");
   const errors = watchErrors(page);
   for (const scene of projectScenes) {
     await page.goto(`/projects/${p07}?scene=${scene}`);
@@ -55,6 +56,7 @@ test("every project scene opens on fake data", async ({ page }) => {
 });
 
 test("the slides tab folds a folder open and shows a slide's result sets", async ({ page }) => {
+  await signInAs(page, "DH");
   await page.goto(`/projects/${p07}`);
   const rows = page.getByTestId("slide-row");
   await expect(rows.first()).toContainText("A1 · H&E");
@@ -66,12 +68,12 @@ test("the slides tab folds a folder open and shows a slide's result sets", async
   await expect(page).toHaveURL(/sets=/);
   await expect(page.getByTestId("result-sets")).toContainText("PathoSAM + HoVer-NeXt");
   const caseRow = page.getByRole("row", { name: /Folder S26-04769/ });
-  const toggle = caseRow.getByRole("button", { expanded: true });
+  const toggle = caseRow.getByRole("button", { name: /^Folder/, expanded: true });
   await expect(toggle).toBeVisible();
   await caseRow.click();
-  await expect(caseRow.getByRole("button", { expanded: false })).toBeVisible();
+  await expect(caseRow.getByRole("button", { name: /^Folder/, expanded: false })).toBeVisible();
   await caseRow.click();
-  await expect(caseRow.getByRole("button", { expanded: true })).toBeVisible();
+  await expect(caseRow.getByRole("button", { name: /^Folder/, expanded: true })).toBeVisible();
 });
 
 test("Add a class checks the name and key and adds the class", async ({ page }) => {
@@ -93,7 +95,9 @@ test("new project opens as a drawer and New folder as a dialog over the project"
 }) => {
   const errors = watchErrors(page);
   await page.goto("/projects/new");
-  await expect(page.getByRole("dialog", { name: "New project" })).toContainText("P12 when created");
+  await expect(page.getByRole("dialog", { name: "New project" })).toContainText(
+    "Gets its number when created",
+  );
   for (const project of [p07, p03]) {
     await page.goto(`/projects/${project}${project === p07 ? "?as=DH" : ""}`);
     await page.getByRole("button", { name: "New folder" }).click();

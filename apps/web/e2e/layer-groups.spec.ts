@@ -84,7 +84,7 @@ test("groups are saved, renamed, recoloured, filled, ungrouped, deleted and rest
   await page.keyboard.press("Enter");
   await expect(rowOf(page, "Margin cells")).toHaveCount(1);
 
-  await page.getByLabel("Colour of Margin cells").fill("#00ff00");
+  await page.getByLabel("Color of Margin cells").fill("#00ff00");
   await expect(rowOf(page, "Margin cells").locator("i").first()).toHaveCSS(
     "background-color",
     "rgb(0, 255, 0)",
