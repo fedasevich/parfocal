@@ -96,6 +96,8 @@ node scripts/release.ts >"$LOGS/release.log" 2>&1 || { say "STOP the release scr
 NEW="$(git describe --tags --abbrev=0)"
 [ "$NEW" != "$TAG" ] || { say "STOP no new tag"; exit 1; }
 git push -q --follow-tags origin main 2>&1 | grep -iE "error|reject" && { say "STOP the push failed"; exit 1; }
+gh run list --workflow ci.yml --branch main --commit "$COMMIT" --json databaseId,status -q '.[] | select(.status != "completed") | .databaseId' 2>/dev/null |
+  while read -r doubled; do gh run cancel "$doubled" >/dev/null 2>&1 || true; done
 say "pushed $NEW, ci runs every test now"
 bash scripts/lead/deploy.sh "$NEW" 2>&1 | tail -3
 say "done"
