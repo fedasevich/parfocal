@@ -17,21 +17,28 @@ const sameRing = (left: Ring, right: Ring) =>
   left.length === right.length &&
   left.every((point, index) => point[0] === right[index]?.[0] && point[1] === right[index]?.[1]);
 
-export const startOutline = (object: string, ring: Ring, original: Ring = ring): OutlineDraft => ({
+export const startOutline = (
+  object: string,
+  ring: Ring,
+  original: Ring = ring,
+  whole?: Whole,
+): OutlineDraft => ({
   object,
   base: ring,
   original,
   steps: [ring],
   cursor: 0,
   selected: null,
+  ...(whole === undefined ? {} : { whole }),
 });
 
 export const outlineRing = (draft: OutlineDraft): Ring => draft.steps[draft.cursor] ?? draft.base;
 
-export const outlineShape = (draft: OutlineDraft, whole = draft.whole) =>
-  whole === undefined
-    ? areaGeometryOf(outlineRing(draft))
-    : reshapedWhole(whole, draft.base, outlineRing(draft));
+export const redrawnShape = (whole: Whole | undefined, from: Ring, to: Ring) =>
+  whole === undefined ? areaGeometryOf(to) : reshapedWhole(whole, from, to);
+
+export const outlineShape = (draft: OutlineDraft) =>
+  redrawnShape(draft.whole, draft.base, outlineRing(draft));
 
 export const outlineChanged = (draft: OutlineDraft): boolean =>
   !sameRing(outlineRing(draft), draft.base);
@@ -66,8 +73,12 @@ export function removeOutlinePoint(draft: OutlineDraft, index = draft.selected):
   return selectOutlinePoint(next === null ? draft : pushOutline(draft, next), null);
 }
 
-export const copyOutline = (object: string, ring: Ring, original: Ring = ring): OutlineDraft =>
-  startOutline(object, simplifyRing(ring), simplifyRing(original));
+export const copyOutline = (
+  object: string,
+  ring: Ring,
+  original: Ring = ring,
+  whole?: Whole,
+): OutlineDraft => startOutline(object, simplifyRing(ring), simplifyRing(original), whole);
 
 export const outlineIsOriginal = (draft: OutlineDraft): boolean =>
   sameRing(outlineRing(draft), draft.original);

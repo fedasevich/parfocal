@@ -12,7 +12,6 @@ import { ArrowLayer } from "../annotations/arrow-layer.tsx";
 import { AutoLayer } from "../annotations/auto-layer.tsx";
 import { BrushLayer } from "../annotations/brush-layer.tsx";
 import { maxClassKeys } from "../annotations/classes.ts";
-import { closeOutline } from "../annotations/close-outline.ts";
 import { contextBarOf } from "../annotations/context-bar.ts";
 import { ContextBarView } from "../annotations/context-bar.tsx";
 import { ContextExtrasHost } from "../annotations/context-extras.tsx";
@@ -34,6 +33,7 @@ import { SmartLayer, type SmartQueueControl } from "../annotations/smart-layer.t
 import { CellTyping, useCellTyping } from "../annotations/smart-typing.tsx";
 import { type TextControl, TextLayer } from "../annotations/text-layer.tsx";
 import { useAiBridge } from "../annotations/use-ai-bridge.ts";
+import { useCloseShape } from "../annotations/use-close-shape.ts";
 import { useLiveGuardFeed } from "../annotations/use-live-guard.ts";
 import {
   idleGuard,
@@ -69,7 +69,6 @@ import { useMagnificationLabel } from "../shell/magnification-label-setting.ts";
 import { useSavedOutlineTier } from "../shell/outline-tier-setting.ts";
 import { useResolvedSettings } from "../shell/resolved-settings.ts";
 import { useToolsLayout } from "../shell/tools-layout.ts";
-import { showUndoToast } from "../shell/undo-toasts.tsx";
 import { isRecordedWindow } from "../study/recorded-window.ts";
 import { appFrameReporter } from "../telemetry/frame-monitor.ts";
 import { useFrameMonitor } from "../telemetry/use-frame-monitor.ts";
@@ -465,15 +464,7 @@ function OpenedSlide({
     [escRegistry],
   );
   useProposalEnter(proposalNow, draftControl);
-  const closeShape = useCallback(
-    (points: Float32Array) =>
-      closeOutline(
-        points,
-        (outline) => saved.savePolygon(outline, activeClass),
-        () => showUndoToast({ message: t`The outline crosses itself and could not be cleaned.` }),
-      ),
-    [saved.savePolygon, activeClass, t],
-  );
+  const closeShape = useCloseShape(saved.savePolygon, activeClass);
   const colourOf = useCallback(
     (classKey: string | null) =>
       classes.find((item) => item.id === classKey)?.colour ?? "var(--color-accent)",

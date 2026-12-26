@@ -149,7 +149,7 @@ describe("an adjudicator who redraws a region", () => {
   before(loadClipper);
 
   test("keeps its hole and parts, also when the outline is put back", () => {
-    const started = { ...copyOutline("T1", ringOf(twoParts)), whole: twoParts };
+    const started = copyOutline("T1", ringOf(twoParts), undefined, twoParts);
     const redrawn = outlineShape(pushOutline(started, box(0, 0, 150, 100)));
     assert.equal(redrawn.type, "MultiPolygon");
     close(areaOf(redrawn), 15000);

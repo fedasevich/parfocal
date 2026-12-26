@@ -44,7 +44,6 @@ import {
   cellsOf,
   changeOf,
   chipsOf,
-  geometryOf,
   idleAiBridge,
   maxBatchCells,
   narrow,

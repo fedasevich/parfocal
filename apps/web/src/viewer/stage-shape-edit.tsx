@@ -1,15 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
-import type { EditDraft } from "@parfocal/api-client";
 import { InlineError } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { useEffect, useMemo, useRef } from "react";
-import {
-  type AiCell,
-  boundsOf,
-  geometryOf,
-  type PickMode,
-  type Ring,
-} from "../annotations/ai-edit.ts";
+import { type AiCell, boundsOf, type PickMode, type Ring } from "../annotations/ai-edit.ts";
 import { AiLayer } from "../annotations/ai-layer.tsx";
 import { mapOf } from "../annotations/brush.ts";
 import { BrushLayer } from "../annotations/brush-layer.tsx";

@@ -21,7 +21,7 @@ For 13 saved shapes (a hole, several parts, the slide edge, half a pixel, x 180,
 
 ### Serious, fixed
 
-1. A region with a hole or several parts lost them when a person changed it. Repeat it by retyping, deleting, moving, merging or splitting such an AI region in an annotate task, or by redrawing, merging or splitting it in a review task. The app sent only the first outer ring. Accepting a region was never affected, because the server copies the stored geometry.
+1. A region with a hole or several parts lost them when a person changed it. Repeat it by retyping, deleting, moving, merging or splitting such an AI region in an annotate task, or by redrawing, merging or splitting it in a review task, also when the person leaves the changed outline for the next object. The app sent only the first outer ring. Accepting a region was never affected, because the server copies the stored geometry.
 2. The same loss happened when an owner or adjudicator redrew a region in the disagreement queue, and when they pressed Undo after settling a new outline.
 3. Undoing a merge or a split in a review task deleted the types and outlines the reviewer gave before it.
 4. The author or an owner could change or delete a shape of an annotate task through `/api/slides/{slide}/annotations/{id}`, also on a signed-off slide, with no reason and no log line. The dataset changed silently. The route now answers 403.

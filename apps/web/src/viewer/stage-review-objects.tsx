@@ -6,7 +6,7 @@ import { loadClipper } from "../annotations/brush.ts";
 import { crossingEdges } from "../annotations/reshape.ts";
 import { keeperOf, mergeRings } from "../annotations/split-merge.ts";
 import { slideAt } from "../annotations/stage-pointer.ts";
-import { mergedWhole, reshapedWhole, splitWholes, wholeOf } from "../annotations/whole-shape.ts";
+import { mergedWhole, splitWholes } from "../annotations/whole-shape.ts";
 import { isTyping } from "../keys/registry.ts";
 import { useAnswerKeys } from "../screens/review/answer-keys.ts";
 import { rawFor } from "../screens/review/decision-mapping.ts";
@@ -55,6 +55,7 @@ import {
   landingPower,
   stageCalmView,
 } from "./calm-camera.ts";
+import { useCurrentShape, wholeOfItem } from "./current-shape.ts";
 import { onSlideAs, reviewObjectOf } from "./focus-object.ts";
 import { DockCard } from "./inspector-slots.tsx";
 import { flyAtOpening } from "./kept-place.ts";
@@ -65,6 +66,8 @@ import {
   outlineChanged,
   outlineIsOriginal,
   outlineRing,
+  outlineShape,
+  redrawnShape,
   type Sketch,
   sketchPoints,
   startOutline,
@@ -440,24 +443,7 @@ export function StageReviewObjects({
     void engine.flyToArea(currentArea, guidedZoomLimit);
   }, [settings.zoom, guided, ready, done, current, currentArea, engine]);
   const currentFix = current === null ? undefined : fixes.fixed.get(current);
-  const originalRing = useMemo(() => ringOfOutline(currentOutline), [currentOutline]);
-  const currentRing = useMemo(() => {
-    const fixedRing = ringOfFix(currentFix);
-    return fixedRing === null ? originalRing : ringOfOutline(fixedRing);
-  }, [currentFix, originalRing]);
-  const currentWhole = useMemo(
-    () =>
-      ringOfFix(currentFix) === null ? wholeOf(currentItem?.whole) : wholeOf(currentFix?.geometry),
-    [currentFix, currentItem],
-  );
-  const hasWhole = currentWhole !== undefined;
-  useEffect(() => {
-    if (hasWhole) loadClipper().catch(() => undefined);
-  }, [hasWhole]);
-  const drawnShape = (draft: OutlineDraft) =>
-    currentWhole === undefined || draft.object !== current
-      ? areaGeometryOf(outlineRing(draft))
-      : reshapedWhole(currentWhole, draft.base, outlineRing(draft));
+  const { originalRing, currentRing, currentWhole } = useCurrentShape(currentItem, currentFix);
   const currentFate = current === null ? undefined : fixes.fates.get(current);
   const canSplit = currentItem?.kind === "region";
   const canDraw =
@@ -475,7 +461,7 @@ export function StageReviewObjects({
         const fix = fixes.fixed.get(item.object);
         if (fix?.deleted) return [];
         const ring: Ring = ringOfOutline(ringOfFix(fix) ?? item.outline);
-        const whole = ringOfFix(fix) === null ? wholeOf(item.whole) : wholeOf(fix?.geometry);
+        const whole = wholeOfItem(item, fix);
         return ring.length >= 3 ? [{ object: item.object, ring, whole }] : [];
       }),
     [objects, fixes.fates, fixes.fixed],
@@ -500,7 +486,6 @@ export function StageReviewObjects({
     if (current === null) return;
     const chosen = merging.includes(current) ? merging : [current, ...merging];
     const picked = chosen.flatMap((id) => candidates.find((item) => item.object === id) ?? []);
-    const rings = picked.map((item) => item.ring);
     const notMerged = () =>
       showUndoToast({ message: t`The regions could not be merged. Nothing was changed.` });
     const clipped = await loadClipper().then(
@@ -508,7 +493,8 @@ export function StageReviewObjects({
       () => false,
     );
     if (!clipped) return notMerged();
-    const outline = rings.length === chosen.length ? mergeRings(rings) : null;
+    const outline =
+      picked.length === chosen.length ? mergeRings(picked.map(({ ring }) => ring)) : null;
     const keeper = keeperOf(chosen);
     if (outline === null || keeper === null) {
       showUndoToast({ message: t`Only regions that touch or overlap can be merged.` });
@@ -543,7 +529,7 @@ export function StageReviewObjects({
     shapeTool === "handles" && current !== null
       ? outline?.object === current
         ? outline
-        : startOutline(current, currentRing, originalRing)
+        : startOutline(current, currentRing, originalRing, currentWhole)
       : null;
   const sketchNow =
     outlineNow === null
@@ -572,7 +558,7 @@ export function StageReviewObjects({
     if (current === null || !(draw ? canDraw : canShape)) return;
     setMerging([]);
     setLeaving(null);
-    setOutline(copyOutline(current, currentRing, originalRing));
+    setOutline(copyOutline(current, currentRing, originalRing, currentWhole));
     setSketch(draw ? startSketch(true) : null);
     setShaping({ object: current, tool: "handles" });
   };
@@ -582,7 +568,7 @@ export function StageReviewObjects({
     const back = outlineIsOriginal(outlineNow);
     const before = currentFix;
     if (back && !before?.classId) fixes.restore(object, undefined);
-    else fixes.change(object, { geometry: back ? null : drawnShape(outlineNow) });
+    else fixes.change(object, { geometry: back ? null : outlineShape(outlineNow) });
     dropOutline();
     if (asFix) setFixing({ object, step: "reasons" });
     showUndoToast({
@@ -625,7 +611,7 @@ export function StageReviewObjects({
     setSketch(null);
     setLeaving(null);
     if (outlineChanged(outline) && crossingEdges(outlineRing(outline)).length === 0) {
-      fixes.change(outline.object, { geometry: areaGeometryOf(outlineRing(outline)) });
+      fixes.change(outline.object, { geometry: outlineShape(outline) });
     }
   }, [outline, shapeTool, current, fixes]);
   const shapeEntry = canShape && fixStep === null && shapeTool === null;
@@ -957,12 +943,7 @@ export function StageReviewObjects({
           merging={merging}
           onMerging={setMerging}
           onSave={(ring) =>
-            fixes.change(current, {
-              geometry:
-                currentWhole === undefined
-                  ? areaGeometryOf(ring)
-                  : reshapedWhole(currentWhole, currentRing, ring),
-            })
+            fixes.change(current, { geometry: redrawnShape(currentWhole, currentRing, ring) })
           }
           {...(canSplit ? { onSplit: splitCurrent } : {})}
           onClose={() => setShaping(null)}

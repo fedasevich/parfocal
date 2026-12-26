@@ -61,10 +61,7 @@ function ObjectDraw({
     const from = source ?? original;
     const whole = wholeOf(from?.whole);
     if (whole !== undefined) loadClipper().catch(() => undefined);
-    const outline = {
-      ...copyOutline(object, ringOfOutline(from?.outline), first),
-      ...(whole === undefined ? {} : { whole }),
-    };
+    const outline = copyOutline(object, ringOfOutline(from?.outline), first, whole);
     const empty = outline.base.length < minimumVertices;
     onWork.current({ outline, sketch: fromScratch || empty ? startSketch(true) : null });
   }, [work, object, original, source, fromScratch]);
