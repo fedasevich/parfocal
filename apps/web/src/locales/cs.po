@@ -20986,6 +20986,7 @@ msgid "This task is signed off, so the overlap is locked."
 msgstr ""
 
 #: src/screens/evaluation/report-pages.tsx
+#: src/screens/shared-report/shared-report-screen.tsx
 msgid "This task reviews drawn outlines, so no AI result is scored."
 msgstr ""
 
