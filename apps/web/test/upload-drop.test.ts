@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createLiveModel, freshLiveState } from "../src/screens/upload/live-model.ts";
-import { kindOf, pairResult, readDropped, sortDrop } from "../src/upload/drop.ts";
+import { createLiveModel, freshLiveState, withTaken } from "../src/screens/upload/live-model.ts";
+import { type DroppedItem, kindOf, pairResult, readDropped, sortDrop } from "../src/upload/drop.ts";
+import { dropStore } from "../src/upload/drop-store.ts";
 
 const at = (path: string, size = 10) => ({ path, size });
 
@@ -242,4 +243,21 @@ test("a slide with nothing in it cannot be read and waits until it is removed", 
   assert.equal(model.uploadSlides.length, 1);
   const removed = createLiveModel(files, { ...freshLiveState(), removed: { "B/bad.svs": true } });
   assert.equal(removed.problems, 0);
+});
+
+test("a file taken out and chosen again is back in the upload", () => {
+  const removed = { "a.svs": true, "b.svs": true } as const;
+  const state = withTaken({ ...freshLiveState(), removed }, ["a.svs"]);
+  assert.deepEqual(state.removed, { "b.svs": true });
+});
+
+test("a whole copy of an empty file takes its place", () => {
+  const item = (path: string, size: number) => ({ path, size }) as DroppedItem;
+  dropStore.add("p", [item("a.svs", 0), item("b.svs", 5)]);
+  dropStore.add("p", [item("a.svs", 9), item("b.svs", 7)]);
+  assert.deepEqual(
+    dropStore.get().items.map(({ path, size }) => `${path}:${size}`),
+    ["b.svs:5", "a.svs:9", "b.svs:7"],
+  );
+  dropStore.clear();
 });

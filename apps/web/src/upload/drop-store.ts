@@ -28,7 +28,9 @@ export const dropStore = {
     const base = snapshot.projectId === projectId ? snapshot : { ...empty, projectId };
     const known = new Set(base.items.map((item) => `${item.path}:${item.size}`));
     const fresh = items.filter((item) => !known.has(`${item.path}:${item.size}`));
-    publish({ ...base, items: [...base.items, ...fresh] });
+    const chosen = new Set(fresh.map((item) => item.path));
+    const kept = base.items.filter((item) => item.size > 0 || !chosen.has(item.path));
+    publish({ ...base, items: [...kept, ...fresh] });
   },
   begin: (projectId: string): void => {
     if (snapshot.projectId !== projectId) publish({ ...empty, projectId });

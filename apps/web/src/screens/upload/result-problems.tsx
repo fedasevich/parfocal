@@ -99,13 +99,22 @@ const fixedText = (problem: ImportProblem, choices: Choices, classes: readonly P
   const className = (id: string | null) => classes.find((item) => item.id === id)?.name ?? "";
   if (problem.code === known.noClass) return t`Put in ${className(choices.classId)}`;
   if (problem.code === known.unknownClasses)
-    return `${plural(problem.names.length, "class")} mapped`;
+    return `${plural(problem.names.length, "class", "classes")} mapped`;
   if (problem.code === known.noScore)
     return choices.score === ScoreDefault.one ? t`Counted as 1.0` : t`Kept with no score`;
   if (problem.code === known.outside) return t`Left out of the import`;
   if (asksForScale(problem)) return t`Placed at the guessed level`;
   return t`Left out of the import`;
 };
+
+const problemTag = (problem: ImportProblem) => {
+  if (problem.count <= 0 || asksForScale(problem)) return t`To check`;
+  return problem.code === known.unknownClasses
+    ? plural(problem.count, "class", "classes")
+    : plural(problem.count, "object");
+};
+
+const shortScale = (guess: HeatmapGuess) => Number(guess.downsample.toFixed(3));
 
 const isFixed = (problem: ImportProblem, choices: Choices) => {
   if (problem.code === known.noClass) return choices.classId !== null;
@@ -138,15 +147,15 @@ function GuessPicker({
   const label = (guess: HeatmapGuess) => {
     if (mask)
       return guess.level === null
-        ? t`Scaled by ${guess.downsample}`
-        : t`Level ${guess.level}, scaled by ${guess.downsample}`;
+        ? t`Scaled by ${shortScale(guess)}`
+        : t`Level ${guess.level}, scaled by ${shortScale(guess)}`;
     const share =
       guess.tissue_share === null
         ? t`no tissue mask`
         : t`${Math.round(guess.tissue_share * 100)}% on tissue`;
     return guess.level === null
-      ? t`Scaled by ${guess.downsample}, ${share}`
-      : t`Level ${guess.level}, scaled by ${guess.downsample}, ${share}`;
+      ? t`Scaled by ${shortScale(guess)}, ${share}`
+      : t`Level ${guess.level}, scaled by ${shortScale(guess)}, ${share}`;
   };
   return (
     <div className="grid gap-1" data-testid="heatmap-guesses">
@@ -260,7 +269,7 @@ function ProblemFix({
     ) : asksForScale(problem) && guess !== null ? (
       <span className="text-body-sm text-fg-dim">
         <Trans>
-          Guess: level {guess.level ?? t`unknown`}, scaled by {guess.downsample}
+          Guess: level {guess.level ?? t`unknown`}, scaled by {shortScale(guess)}
         </Trans>
       </span>
     ) : null;
@@ -268,7 +277,7 @@ function ProblemFix({
   return (
     <ProblemZone
       icon={problem.code === known.unreadable ? "x-circle" : "warn"}
-      tag={problem.count > 0 ? plural(problem.count, "object") : t`To check`}
+      tag={problemTag(problem)}
       tone={problem.code === known.unreadable ? "bad" : "warn"}
       title={problem.message}
       file={name}

@@ -148,12 +148,14 @@ function UploadFlow({
   const drawer = formats ? (
     <Suspense fallback={null}>
       <FormatsDrawer
-        batch={batch}
-        checking={formats === "check"}
-        onCheck={() => openFormats("check")}
-        onClear={() => openFormats("help")}
+        sample={{
+          batch,
+          checking: formats === "check",
+          onCheck: () => openFormats("check"),
+          onClear: () => openFormats("help"),
+          toast: toast.show,
+        }}
         onClose={closeFormats}
-        toast={toast.show}
       />
     </Suspense>
   ) : null;
