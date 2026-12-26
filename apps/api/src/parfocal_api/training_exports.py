@@ -465,6 +465,8 @@ async def annotate_rows(connection: AsyncConnection, slide: Any) -> list[LayerRo
 
 
 async def zone_count(connection: AsyncConnection, set_id: uuid.UUID | None) -> int:
+    if set_id is None:
+        return 0
     found = await connection.scalar(
         select(func.count())
         .select_from(result_objects)
