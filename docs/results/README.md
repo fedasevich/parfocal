@@ -307,3 +307,4 @@ One file per measured run, named `YYYY-MM-DD-short-topic.md`. Copy [_template.md
 | 2026-12-26 | [Every export compared with the database and read back by our own import, with sixteen faults fixed](2026-12-26-exports-against-the-database.md) | PILOT-144 | check |
 | 2026-12-26 | [The evaluation opens about a quarter faster, the viewer about a tenth, and the project page loads half a megabyte less](2026-12-26-page-speed.md) | PILOT-146 | benchmark |
 | 2026-12-26 | [Time to measure 100,000 cells per region](2026-12-26-region-measurements.md) | PILOT-155 | benchmark |
+| 2026-12-26 | [The deployed app opens in 0.8 to 2.2 s when warm and in 6 to 7 s after a pause, and where Modal places the server decides the database time](2026-12-26-deployed-app-speed.md) | PILOT-151 | production measurement |

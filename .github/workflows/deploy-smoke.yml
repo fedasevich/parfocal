@@ -40,6 +40,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
         with:
           cache-key: deploy-smoke
@@ -49,6 +50,9 @@ jobs:
         if: ${{ !cancelled() }}
       - if: ${{ env.PARFOCAL_SMOKE_EMAIL == '' || env.PARFOCAL_SMOKE_PASSWORD == '' }}
         run: echo "The signed-in smoke was skipped because the smoke account is not set up yet" >> "$GITHUB_STEP_SUMMARY"
+      - name: Ask the GPU only when its code changed since the last release
+        if: ${{ !cancelled() && inputs.ref }}
+        run: echo "PARFOCAL_SMOKE_GPU=$(bash scripts/gpu-smoke-due.sh HEAD)" >> "$GITHUB_ENV"
       - run: pnpm --filter @parfocal/web run smoke
         if: ${{ !cancelled() }}
       - if: always()

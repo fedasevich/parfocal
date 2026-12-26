@@ -1,3 +1,4 @@
+import asyncio
 import time
 import uuid
 from collections.abc import AsyncGenerator, Callable
@@ -162,6 +163,15 @@ def create_engine(url: str) -> AsyncEngine:
     event.listen(pool, "checkout", ping_when_idle(engine))
     time_queries(engine.sync_engine)
     return engine
+
+
+async def open_connections(engine: AsyncEngine, count: int) -> None:
+    opened = await asyncio.gather(
+        *(engine.connect().start() for _ in range(count)), return_exceptions=True
+    )
+    for connection in opened:
+        if isinstance(connection, AsyncConnection):
+            await connection.close()
 
 
 async def require_row_security(engine: AsyncEngine) -> None:

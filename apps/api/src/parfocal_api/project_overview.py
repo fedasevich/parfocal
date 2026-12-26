@@ -261,52 +261,52 @@ async def get_project_overview(
     settings: Settings,
 ) -> ProjectOverview:
     project = await whole_project(connection, principal, project_id)
-    folder_count = await connection.scalar(
-        select(func.count())
-        .select_from(folders)
-        .where(folders.c.project_id == project_id, folders.c.deleted_at.is_(None))
-    )
-    set_count = await connection.scalar(
-        select(func.count()).select_from(result_sets).where(live_sets(project_id))
-    )
-    object_count = await connection.scalar(
-        select(
-            func.coalesce(
-                func.sum(
-                    result_sets.c.region_count + result_sets.c.cell_count + result_sets.c.zone_count
-                ),
-                0,
-            )
-        ).where(live_sets(project_id), result_sets.c.status == ResultStatus.READY)
-    )
-    used_bytes = await connection.scalar(
-        select(func.coalesce(func.sum(slides.c.file_bytes), 0)).where(live_slides(project_id))
-    )
-    groups = await connection.execute(
-        select(
-            folders.c.id,
-            folders.c.name,
-            folders.c.starts_collapsed,
-            func.count(slides.c.id).label("slide_count"),
+    sets = (
+        await connection.execute(
+            select(
+                func.count().label("total"),
+                func.coalesce(
+                    func.sum(
+                        result_sets.c.region_count
+                        + result_sets.c.cell_count
+                        + result_sets.c.zone_count
+                    ).filter(result_sets.c.status == ResultStatus.READY),
+                    0,
+                ).label("objects"),
+            ).where(live_sets(project_id))
         )
-        .outerjoin(slides, and_(slides.c.folder_id == folders.c.id, slides.c.deleted_at.is_(None)))
-        .where(folders.c.project_id == project_id, folders.c.deleted_at.is_(None))
-        .group_by(folders.c.id, folders.c.name, folders.c.starts_collapsed, folders.c.position)
-        .order_by(folders.c.position, folders.c.name_lower, folders.c.id)
-    )
-    files = await connection.execute(
-        select(slides.c.id, slides.c.label, slides.c.stain)
-        .where(live_slides(project_id))
-        .order_by(slides.c.created_at, slides.c.id)
-    )
+    ).one()
+    groups = (
+        await connection.execute(
+            select(
+                folders.c.id,
+                folders.c.name,
+                folders.c.starts_collapsed,
+                func.count(slides.c.id).label("slide_count"),
+            )
+            .outerjoin(
+                slides, and_(slides.c.folder_id == folders.c.id, slides.c.deleted_at.is_(None))
+            )
+            .where(folders.c.project_id == project_id, folders.c.deleted_at.is_(None))
+            .group_by(folders.c.id, folders.c.name, folders.c.starts_collapsed, folders.c.position)
+            .order_by(folders.c.position, folders.c.name_lower, folders.c.id)
+        )
+    ).all()
+    files = (
+        await connection.execute(
+            select(slides.c.id, slides.c.label, slides.c.stain, slides.c.file_bytes)
+            .where(live_slides(project_id))
+            .order_by(slides.c.created_at, slides.c.id)
+        )
+    ).all()
     states = await slide_states(connection, project_id)
     reviewed = sum(1 for state in states if state in REVIEWED)
     return ProjectOverview(
         project_id=project_id,
-        folders=folder_count or 0,
+        folders=len(groups),
         slides=len(states),
-        result_sets=set_count or 0,
-        objects=int(object_count or 0),
+        result_sets=sets.total,
+        objects=int(sets.objects),
         reviewed_percent=round(100 * reviewed / len(states), 1) if states else 0,
         reviewed_slides=reviewed,
         needs_review=sum(1 for state in states if state in NEEDS_REVIEW),
@@ -331,7 +331,7 @@ async def get_project_overview(
         ],
         study_template_id=project.study_template_id,
         storage=ProjectStorage(
-            used_gb=round(int(used_bytes or 0) / BYTES_PER_GB, 2),
+            used_gb=round(sum(row.file_bytes or 0 for row in files) / BYTES_PER_GB, 2),
             allowance_gb=allowance_gb_of(settings.project_storage_allowance_bytes),
         ),
         import_failure=await import_failure(connection, project_id),

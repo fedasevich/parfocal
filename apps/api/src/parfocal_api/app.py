@@ -1,9 +1,11 @@
+import asyncio
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 import httpx2
 from fastapi import FastAPI
 from pydantic import BaseModel
+from starlette.types import Scope
 
 from parfocal_api import (
     account_deletions,
@@ -162,7 +164,7 @@ from parfocal_api.request_logging import RequestLogging
 from parfocal_api.settings import ApiSettings
 from parfocal_api.zitadel_login import login_client
 from parfocal_common.clients import Clients, ProductionFactories, select_clients
-from parfocal_common.db import create_engine, require_row_security
+from parfocal_common.db import create_engine, open_connections, require_row_security
 from parfocal_common.envelope import MasterKeyring
 from parfocal_common.object_store import ObjectStore
 from parfocal_common.otlp import otlp_exporter
@@ -205,10 +207,12 @@ def public_origin(settings: ApiSettings) -> str:
 @asynccontextmanager
 async def checked_role_then_closed_clients(app: FastAPI) -> AsyncGenerator[None]:
     state: auth.AuthState = app.state.auth
+    ahead = asyncio.create_task(open_connections(state.engine, app.state.connections_ahead))
     try:
         await require_row_security(state.engine)
         yield
     finally:
+        await ahead
         await app.state.sli.settle()
         await app.state.sli.flush()
         await state.identity.http.aclose()
@@ -221,17 +225,25 @@ async def checked_role_then_closed_clients(app: FastAPI) -> AsyncGenerator[None]
 
 
 class ParfocalApi(FastAPI):
-    def __init__(self, settings: ApiSettings, clients: Clients, identity: OidcClient) -> None:
+    settings: ApiSettings
+    clients: Clients
+    results: ResultStore
+    keyring: MasterKeyring
+
+    def __init__(self) -> None:
         super().__init__(
             title="Parfocal API",
             version="0.0.0",
             responses=PROBLEM_RESPONSES,
             lifespan=checked_role_then_closed_clients,
         )
+        self.state.connections_ahead = 0
+
+    def connect(self, settings: ApiSettings, clients: Clients, identity: OidcClient) -> None:
         self.settings = settings
         self.clients = clients
         self.state.storage = ObjectStore(settings.storage(), httpx2.AsyncClient(timeout=30))
-        self.results: ResultStore = ObjectResultStore(self.state.storage)
+        self.results = ObjectResultStore(self.state.storage)
         self.keyring = MasterKeyring.from_setting(settings.master_keys.get_secret_value())
         self.state.engine = create_engine(str(settings.database_url))
         self.state.maintenance = maintenance.MaintenanceState(self.state.engine)
@@ -255,22 +267,8 @@ class ParfocalApi(FastAPI):
         )
 
 
-def create_app(
-    settings: ApiSettings | None = None,
-    production: ProductionFactories = PRODUCTION_FACTORIES,
-    identity: OidcClient | None = None,
-) -> ParfocalApi:
-    resolved = settings or load_settings(ApiSettings)
-    app = ParfocalApi(
-        resolved, select_clients(resolved, production), identity or zitadel_client(resolved)
-    )
-    install_problem_handlers(app, app.clients.errors)
-    configure_logging("api", resolved.app_env)
-    app.add_middleware(maintenance.MaintenanceGate, state=app.state.maintenance)
-    app.add_middleware(OriginCheck, origin=public_origin(resolved))
-    app.add_middleware(RequestLogging)
-    app.add_middleware(SliMiddleware, emitter=app.state.sli)
-    app.add_middleware(PrivateByDefault)
+def assembled_app() -> ParfocalApi:
+    app = ParfocalApi()
 
     @app.get("/api/health", operation_id="getHealth")
     async def health() -> Health:
@@ -459,4 +457,33 @@ def create_app(
     app.include_router(outline_types.router)
     app.include_router(slide_areas.router)
 
+    return app
+
+
+def prepared_app() -> ParfocalApi:
+    app = assembled_app()
+    unknown: Scope = {"type": "http", "method": "GET", "path": "/", "root_path": "", "headers": []}
+    for route in app.router.routes:
+        route.matches(dict(unknown))
+    return app
+
+
+def create_app(
+    settings: ApiSettings | None = None,
+    production: ProductionFactories = PRODUCTION_FACTORIES,
+    identity: OidcClient | None = None,
+    prepared: ParfocalApi | None = None,
+) -> ParfocalApi:
+    resolved = settings or load_settings(ApiSettings)
+    app = prepared or assembled_app()
+    app.connect(
+        resolved, select_clients(resolved, production), identity or zitadel_client(resolved)
+    )
+    install_problem_handlers(app, app.clients.errors)
+    configure_logging("api", resolved.app_env)
+    app.add_middleware(maintenance.MaintenanceGate, state=app.state.maintenance)
+    app.add_middleware(OriginCheck, origin=public_origin(resolved))
+    app.add_middleware(RequestLogging)
+    app.add_middleware(SliMiddleware, emitter=app.state.sli)
+    app.add_middleware(PrivateByDefault)
     return app
