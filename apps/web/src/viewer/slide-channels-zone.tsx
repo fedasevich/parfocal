@@ -133,7 +133,6 @@ function ChannelRow({
   const numbers = new Intl.NumberFormat(i18n.locale);
   const low = numbers.format(Math.round(range[0]));
   const high = numbers.format(Math.round(range[1]));
-  const rangeText = t`${low} to ${high}`;
   return (
     <li className="grid min-w-0 gap-0.5" data-testid="slide-channel" data-visible={visible}>
       <div className="flex min-w-0 items-center gap-2">
@@ -146,9 +145,6 @@ function ChannelRow({
           )}
         >
           {name}
-        </span>
-        <span className="shrink-0 font-mono text-caption text-fg-dim @max-[230px]:hidden">
-          {rangeText}
         </span>
         <IconButton
           icon={visible ? "eye" : "eye-off"}
@@ -173,12 +169,7 @@ function ChannelRow({
           if (from < to) onChange({ range: [from, to] });
         }}
       />
-      <span
-        aria-hidden="true"
-        className="hidden font-mono text-caption text-fg-dim @max-[230px]:block"
-      >
-        {rangeText}
-      </span>
+      <small className="text-caption text-fg-dim">{t`Range ${low} to ${high}`}</small>
     </li>
   );
 }
@@ -227,7 +218,7 @@ export function SlideChannels({
           ))}
         </ul>
         <Hint>
-          {t`Move the right end left to make a weak stain brighter. Move the left end right to darken haze.`}
+          {t`The range is how much light the slide gave, from black to full color. Move the right end left to make a weak stain brighter, the left end right to darken haze.`}
         </Hint>
       </LookZone>
     </DockCard>

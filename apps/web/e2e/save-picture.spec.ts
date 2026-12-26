@@ -37,9 +37,13 @@ async function stageShot(page: Page) {
   await page.addStyleTag({
     content: `[data-testid="slide-stage"] > :not([data-testid="slide-host"]):not([data-in-picture]):not([data-testid="slide-checker"]), [data-testid="slide-stage"] > :not([data-testid="slide-host"]):not([data-in-picture]):not([data-testid="slide-checker"]) * { visibility: hidden !important; }`,
   });
-  const box = await page.getByTestId("slide-host").boundingBox();
-  if (box === null) throw new Error("No stage");
-  return decodePng(await page.screenshot({ clip: box }));
+  const box = await page.getByTestId("slide-checker").boundingBox();
+  if (box === null) throw new Error("No slide");
+  const x = Math.ceil(box.x);
+  const y = Math.ceil(box.y);
+  const width = Math.floor(box.x + box.width) - x;
+  const height = Math.floor(box.y + box.height) - y;
+  return decodePng(await page.screenshot({ clip: { x, y, width, height } }));
 }
 
 function farPixels(a: Frame, b: Frame, share: { top: number; bottom: number }): number {
@@ -73,6 +77,15 @@ test("the saved picture is the view with its outlines, a scale bar and no name",
   const shown = await stageShot(page);
   expect([picture.width, picture.height]).toEqual([shown.width, shown.height]);
   expect(farPixels(shown, picture, { top: 0, bottom: 0.85 })).toBeLessThan(0.005);
+
+  const greys = (y: number) =>
+    Array.from({ length: picture.width }, (_, x) => (y * picture.width + x) * 4).filter(
+      (at) =>
+        Math.abs((picture.data[at] ?? 0) - (picture.data[at + 1] ?? 0)) < 4 &&
+        Math.abs((picture.data[at] ?? 0) - (picture.data[at + 2] ?? 0)) < 4,
+    ).length;
+  expect(greys(0)).toBeLessThan(picture.width * 0.2);
+  expect(greys(picture.height - 1)).toBeLessThan(picture.width * 0.2);
 
   const row = picture.height - 16 - 42 + 10 + 5;
   let run = 0;

@@ -61,6 +61,7 @@ function SidePanel({
         <TabsList
           variant={variant}
           className={cn(
+            "max-sm:px-0 max-sm:[&>*]:px-1!",
             dense && "px-1 [&_[data-slot=tabs-trigger]]:gap-1! [&_[data-slot=tabs-trigger]]:px-1!",
           )}
         >

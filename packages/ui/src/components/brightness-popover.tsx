@@ -68,10 +68,10 @@ function LookRow({
       }
     >
       {() => (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 @max-[230px]:flex-wrap @max-[230px]:justify-between">
           <Button
             size="icon-sm"
-            className="@max-[230px]:hidden"
+            className="@max-[230px]:size-11"
             aria-label={less}
             disabled={value <= min}
             onClick={() => step(-buttonStep)}
@@ -79,7 +79,7 @@ function LookRow({
             −
           </Button>
           <Slider
-            className="min-w-0 flex-1"
+            className="min-w-0 flex-1 @max-[230px]:order-3 @max-[230px]:basis-full"
             min={min}
             max={max}
             step={sliderStep}
@@ -91,14 +91,16 @@ function LookRow({
           />
           <Button
             size="icon-sm"
-            className="@max-[230px]:hidden"
+            className="@max-[230px]:order-2 @max-[230px]:size-11"
             aria-label={more}
             disabled={value >= max}
             onClick={() => step(buttonStep)}
           >
             +
           </Button>
-          <span className="min-w-10 text-right font-mono text-body-sm">{value}%</span>
+          <span className="min-w-10 text-right font-mono text-body-sm @max-[230px]:order-1">
+            {value}%
+          </span>
         </div>
       )}
     </ControlRow>
@@ -176,19 +178,19 @@ function BrightnessPopover({ look, open, onOpenChange, defaultOpen }: Brightness
           <Button
             size="sm"
             variant="ghost"
+            aria-label={t`Reset slide light`}
             onClick={() => resetSlideLook(look)}
             disabled={!slideLookChanged(look)}
           >
-            <Trans>Reset to 100%</Trans>
+            <Trans>Reset</Trans>
           </Button>
         </div>
         <SlideLookRows look={look} />
         <p className="m-0 text-caption leading-[1.45] text-fg-dim">
+          {t`Changes how slides look to you on this device, never the file.`}{" "}
           <Trans>
-            Like the light dial on a microscope. Changes the slide only, never the interface or the
-            monitor's calibration. Remembered on this computer. <Keycap keys="⌥↑" />{" "}
-            <Keycap keys="⌥↓" /> <Keycap keys="⌥0" /> for brightness, with <Keycap keys="⇧" /> for
-            contrast.
+            <Keycap keys="⌥↑" /> <Keycap keys="⌥↓" /> <Keycap keys="⌥0" /> for brightness, with{" "}
+            <Keycap keys="⇧" /> for contrast.
           </Trans>
         </p>
       </PopoverContent>

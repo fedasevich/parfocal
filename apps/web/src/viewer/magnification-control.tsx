@@ -30,9 +30,8 @@ type MagnificationControlProps = {
   look: SlideLook;
   onOpenChange?: (open: boolean) => void;
   labelAs?: MagnificationLabel;
+  scaleMaxPx?: number;
 };
-
-export const scaleBarMaxPx = 96;
 
 const lookKeyIds = [...brightnessKeyIds, ...contrastKeyIds];
 
@@ -64,6 +63,7 @@ export function MagnificationControl({
   look,
   onOpenChange,
   labelAs = "objective",
+  scaleMaxPx = 96,
 }: MagnificationControlProps) {
   const camera = useSyncExternalStore(engine.subscribeCamera, engine.getCamera);
   const altHeld = useAltDigitHeld();
@@ -117,7 +117,7 @@ export function MagnificationControl({
   const bar = units.scaleBar({
     zoom: camera.zoom,
     micronsPerPixel: spacing,
-    maxWidthPx: scaleBarMaxPx,
+    maxWidthPx: scaleMaxPx,
   });
   if (spacing === null || magnification === null || bar === null) return null;
   const readout = units.magnificationReadout(camera.zoom, spacing);
@@ -142,6 +142,7 @@ export function MagnificationControl({
 const sideButtons = '[data-testid="whole-slide-button"]';
 
 const chipMinPx = 260;
+const besideScalePx = 76;
 
 function useWidth(frame: RefObject<HTMLElement | null>): number {
   const [width, setWidth] = useState(0);
@@ -171,7 +172,10 @@ export function StageMagnification(props: MagnificationControlProps) {
       className={`pointer-events-none absolute inset-x-4 px-(--bar-room) ${squeezed ? "bottom-16" : "bottom-3"}`}
       style={room > 0 && !squeezed ? ({ "--bar-room": `${room}px` } as CSSProperties) : undefined}
     >
-      <MagnificationControl {...props} />
+      <MagnificationControl
+        {...props}
+        scaleMaxPx={width > 0 ? Math.min(96, Math.max(24, width - 32 - besideScalePx)) : 96}
+      />
     </div>
   );
 }
