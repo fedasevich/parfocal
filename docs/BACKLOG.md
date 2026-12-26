@@ -5755,6 +5755,11 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Every goal of the current study plan is done as a participant, by link and from the console, with the recording, the replay, the results table and the backup checked after it, and the study and telemetry code is read once for faults.
   Done when a result file lists each goal with what was tried and what was fixed, and each fault has a test.
   Depends on PILOT-142. Size: M.
+- [ ] PILOT-146 · The pages people use most open and react fast, measured before and after
+  Lead 2026-12-26, under the owner's standing wish to go on improving code and performance. The viewer has budgets, the pages around it were last measured one by one.
+  Home, My work, a project with 200 slides, a review task, the viewer from click to first tiles, the evaluation with its report, the dataset page and the admin lists are measured on the production build with a slowed CPU and a 40 ms round trip, both the time to useful content and the number and size of requests. The slowest three are made faster.
+  Done when a result file holds the numbers before and after, taken the same way at least five times, and a budget or a test keeps each gain.
+  Depends on PILOT-142. Size: M.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
