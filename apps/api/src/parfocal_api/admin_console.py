@@ -241,7 +241,9 @@ async def get_admin_overview(connection: TenantConnection) -> AdminOverview:
                 func.count().filter(memberships.c.role == Role.RESEARCHER),
                 func.count().filter(memberships.c.role == Role.REVIEWER),
                 func.count().filter(memberships.c.admin_rights),
-            ).where(memberships.c.tenant_id == IN_THIS_TENANT)
+            ).where(
+                memberships.c.tenant_id == IN_THIS_TENANT, memberships.c.deactivated_at.is_(None)
+            )
         )
     ).one()
     live_projects = await connection.scalar(

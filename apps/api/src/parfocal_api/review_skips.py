@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Iterable
 from datetime import datetime
 from typing import Any
 
@@ -6,11 +7,18 @@ from fastapi import APIRouter, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert as upsert
+from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction
-from parfocal_api.blinding import require_judging_allowed, require_seeing_reviewer, user_of
+from parfocal_api.blinding import (
+    confidence_hidden_on,
+    require_judging_allowed,
+    require_seeing_reviewer,
+    user_of,
+)
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Permission, require
+from parfocal_api.principals import Principal
 from parfocal_api.problems import BadRequestError, ConflictError
 from parfocal_api.result_membership import require_ai_object
 from parfocal_api.review_decisions import (
@@ -63,6 +71,15 @@ def skip_of(row: Any) -> Skip:
         ai_score=row.ai_score,
         updated_at=row.updated_at,
     )
+
+
+async def shown_skips(
+    connection: AsyncConnection, principal: Principal, slide: Any, rows: Iterable[Any]
+) -> list[Skip]:
+    found = [skip_of(row) for row in rows]
+    if await confidence_hidden_on(connection, principal, slide.project_id, slide.slide_id):
+        return [item.model_copy(update={"ai_score": None}) for item in found]
+    return found
 
 
 @router.put("/{object_id}", operation_id="skipObject", **require(Permission.REVIEW, write=True))
@@ -127,7 +144,8 @@ async def skip_object(
             )
         )
     ).one()
-    return skip_of(saved)
+    [shown] = await shown_skips(connection, principal, row, [saved])
+    return shown
 
 
 @router.delete(
@@ -191,4 +209,4 @@ async def list_skips(
         )
         .order_by(review_skips.c.kind, review_skips.c.number)
     )
-    return [skip_of(item) for item in rows]
+    return await shown_skips(connection, principal, row, rows)

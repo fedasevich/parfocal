@@ -10,7 +10,9 @@ from sqlalchemy import (
     Column,
     LargeBinary,
     Table,
+    case,
     delete,
+    func,
     or_,
     select,
     update,
@@ -19,7 +21,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, forget, record
-from parfocal_api.auth import AUTH_SCOPE, session_of_any
+from parfocal_api.auth import AUTH_SCOPE, auth_state, session_of_any
 from parfocal_api.context import (
     CurrentPrincipal,
     PlatformConnection,
@@ -28,9 +30,11 @@ from parfocal_api.context import (
 )
 from parfocal_api.problems import NotFoundError
 from parfocal_api.realtime import RealtimeClient
+from parfocal_api.sessions_api import revoke_all
 from parfocal_api.tables import (
     audit_events,
     audit_people,
+    invitations,
     linked_subjects,
     memberships,
     sessions,
@@ -61,6 +65,15 @@ NOT_EXPORTED = {
     "study_trace_parts": "usability study traces under an anonymous code that names no user",
     "study_links": "one-use study join links that live a day under an anonymous code",
 }
+
+NAMED_IN_ANOTHERS_RECORD = {"disagreement_decisions": {"outline_from_user_id"}}
+ABOUT_SOMEBODY_ELSE = {
+    "review_decisions": {"ai_class_id", "ai_score"},
+    "review_skips": {"ai_class_id", "ai_score"},
+    "evaluation_versions": {"evaluation", "snapshot"},
+    "final_layers": {"objects"},
+}
+ERASED_EMAIL = "former-member@erased.invalid"
 
 
 class WorkspaceData(BaseModel):
@@ -96,13 +109,9 @@ platform_router = APIRouter(prefix="/api/platform/users", tags=["platform"])
 def person_columns() -> dict[str, list[str]]:
     found: dict[str, list[str]] = {}
     for table in metadata.sorted_tables:
-        if table.name in GLOBAL_PERSON_TABLES or "tenant_id" not in table.c:
+        if table.name in GLOBAL_PERSON_TABLES | set(NOT_EXPORTED) or "tenant_id" not in table.c:
             continue
-        named = [
-            column.name
-            for column in table.c
-            if column.name == "user_id" or column.name.endswith("_user_id")
-        ]
+        named = [column.name for column in table.c if names_a_person(column)]
         if named:
             found[table.name] = named
     return found
@@ -112,16 +121,31 @@ def plain(row: Any) -> dict[str, Any]:
     return jsonable_encoder(dict(row._mapping))
 
 
+def names_a_person(column: Column[Any]) -> bool:
+    return column.name == "user_id" or column.name.endswith("_user_id")
+
+
 def exported(column: Column[Any]) -> bool:
-    return column.info is not SECRET and not isinstance(column.type, Geometry | LargeBinary)
+    return (
+        column.info is not SECRET
+        and not isinstance(column.type, Geometry | LargeBinary)
+        and column.name not in ABOUT_SOMEBODY_ELSE.get(column.table.name, ())
+    )
 
 
 async def rows_about(
     connection: AsyncConnection, table: Table, columns: list[str], user_id: uuid.UUID
 ) -> list[dict[str, Any]]:
-    shown = [column for column in table.c if exported(column)]
+    shown = [
+        case((column == user_id, column)).label(column.name) if names_a_person(column) else column
+        for column in table.c
+        if exported(column)
+    ]
+    others = NAMED_IN_ANOTHERS_RECORD.get(table.name, set())
     rows = await connection.execute(
-        select(*shown).where(or_(*(table.c[name] == user_id for name in columns)))
+        select(*shown).where(
+            or_(*(table.c[name] == user_id for name in columns if name not in others))
+        )
     )
     return [plain(row) for row in rows]
 
@@ -160,6 +184,7 @@ async def export_my_personal_data(
                 users.c.display_name,
                 users.c.initials,
                 users.c.title,
+                users.c.specialties,
             ).where(users.c.id == person.user_id)
         )
     ).one()
@@ -228,9 +253,14 @@ async def erase_person(
     background: BackgroundTasks,
     live: RealtimeClient,
 ) -> ErasedPerson:
-    subject = await connection.scalar(select(users.c.subject).where(users.c.id == user_id))
-    if subject is None:
+    known = (
+        await connection.execute(
+            select(users.c.subject, users.c.email).where(users.c.id == user_id)
+        )
+    ).one_or_none()
+    if known is None:
         raise PersonNotFoundError
+    subject = known.subject
     erased = f"erased:{uuid.uuid4()}"
     await connection.execute(
         update(users)
@@ -241,11 +271,25 @@ async def erase_person(
             display_name=FORMER_NAME,
             initials=FORMER_INITIALS,
             title=None,
+            specialties=[],
         )
     )
+    if known.email is not None:
+        await connection.execute(
+            update(invitations)
+            .where(func.lower(invitations.c.email) == known.email.lower())
+            .values(
+                email=ERASED_EMAIL, revoked_at=func.coalesce(invitations.c.revoked_at, func.now())
+            )
+        )
     await connection.execute(delete(linked_subjects).where(linked_subjects.c.user_id == user_id))
     await connection.execute(
-        update(memberships).where(memberships.c.user_id == user_id).values(availability_note=None)
+        update(memberships)
+        .where(memberships.c.user_id == user_id)
+        .values(
+            availability_note=None,
+            deactivated_at=func.coalesce(memberships.c.deactivated_at, func.now()),
+        )
     )
     removed = kept = 0
     workspaces = list(
@@ -275,10 +319,15 @@ async def erase_person(
         details={"memberships_removed": removed, "memberships_kept": kept},
     )
     async with scoped_transaction(engine_of(request), AUTH_SCOPE) as auth:
-        ended = await auth.execute(delete(sessions).where(session_of_any([subject])))
+        ended = list(
+            await auth.scalars(
+                delete(sessions).where(session_of_any([subject])).returning(sessions.c.tokens)
+            )
+        )
+    await revoke_all(auth_state(request), ended)
     return ErasedPerson(
         user_id=user_id,
-        sessions_ended=ended.rowcount,
+        sessions_ended=len(ended),
         memberships_removed=removed,
         memberships_kept=kept,
     )

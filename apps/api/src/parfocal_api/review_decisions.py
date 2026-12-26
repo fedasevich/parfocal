@@ -1,5 +1,5 @@
 import uuid
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from datetime import datetime
 from types import SimpleNamespace
 from typing import Annotated, Any
@@ -12,7 +12,12 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.annotations import check_classes
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
-from parfocal_api.blinding import require_judging_allowed, require_seeing_reviewer, user_of
+from parfocal_api.blinding import (
+    confidence_hidden_on,
+    require_judging_allowed,
+    require_seeing_reviewer,
+    user_of,
+)
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.decision_notes import checked_note_mentions, tell_mentioned
 from parfocal_api.decision_styles import answer_in_style, counted
@@ -177,6 +182,15 @@ def review_decision_of(row: Any) -> ReviewDecision:
         ai_class_id=row.ai_class_id,
         ai_score=row.ai_score,
     )
+
+
+async def shown_decisions(
+    connection: AsyncConnection, principal: Principal, slide: Any, rows: Iterable[Any]
+) -> list[ReviewDecision]:
+    found = [review_decision_of(row) for row in rows]
+    if await confidence_hidden_on(connection, principal, slide.project_id, slide.slide_id):
+        return [item.model_copy(update={"ai_score": None}) for item in found]
+    return found
 
 
 def check_reasons(
@@ -571,7 +585,8 @@ async def save_decision(
         },
     )
     await tell_mentioned(connection, row, saved)
-    return review_decision_of(saved)
+    [shown] = await shown_decisions(connection, principal, row, [saved])
+    return shown
 
 
 @router.delete(
@@ -637,4 +652,4 @@ async def list_decisions(
         )
         .order_by(review_decisions.c.kind, review_decisions.c.number)
     )
-    return [review_decision_of(item) for item in rows]
+    return await shown_decisions(connection, principal, row, rows)

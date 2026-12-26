@@ -43,6 +43,10 @@ def test_every_personal_column_is_exported_or_has_a_reason() -> None:
     assert {"review_decisions", "opinions", "review_edits", "annotations"} <= set(person_columns())
 
 
+def test_a_table_left_out_of_the_export_is_left_out() -> None:
+    assert set(person_columns()) & set(NOT_EXPORTED) == set()
+
+
 @pytest.mark.db
 def test_a_person_exports_their_own_data_and_nobody_elses(api: ApiAs, database: str) -> None:
     s = study(database)
@@ -53,6 +57,7 @@ def test_a_person_exports_their_own_data_and_nobody_elses(api: ApiAs, database: 
     judge(database, s, round_one["id"], "second", 2)
     data = export(api, s.people["first"])
     assert data["profile"]["id"] == s.user("first")
+    assert data["profile"]["specialties"] == []
     [workspace] = data["workspaces"]
     assert workspace["tenant_id"] == str(s.tenant_id)
     records = workspace["records"]
@@ -81,10 +86,23 @@ def test_an_erased_person_keeps_their_work_under_a_former_member(api: ApiAs, dat
     owner(
         database,
         "INSERT INTO sessions (id_hash, subject, tokens, access_expires_at, expires_at) "
-        f"VALUES (decode(md5(random()::text), 'hex'), '{first.subject}', '\\x00', "
+        f"VALUES (decode(md5(random()::text), 'hex'), '{first.subject}', "
+        f"decode('{'00' * 40}', 'hex'), "
         "now() + interval '1 hour', now() + interval '1 day')",
     )
     owner(database, f"INSERT INTO audit_people (subject) VALUES ('{first.subject}')")
+    email = f"Erased.{first.user_id.hex[:12]}@example.test"
+    owner(
+        database,
+        f"UPDATE users SET email = '{email}', specialties = '{{Breast}}' "
+        f"WHERE id = '{first.user_id}'",
+    )
+    owner(
+        database,
+        "INSERT INTO invitations (tenant_id, email, role, token_hash, expires_at) VALUES "
+        f"('{s.tenant_id}', '{email.lower()}', 'reviewer', "
+        "decode(md5(random()::text), 'hex'), now() + interval '1 day')",
+    )
     owner(
         database,
         "INSERT INTO linked_subjects (subject, user_id, sso_tenant_id) "
@@ -104,6 +122,15 @@ def test_an_erased_person_keeps_their_work_under_a_former_member(api: ApiAs, dat
         f"SELECT display_name, initials, email, subject FROM users WHERE id = '{first.user_id}'",
     )
     assert (name, initials, email) == ("Former member", "FM", None)
+    assert owner(database, f"SELECT specialties FROM users WHERE id = '{first.user_id}'") == [([],)]
+    assert owner(
+        database,
+        f"SELECT email, revoked_at IS NOT NULL FROM invitations WHERE tenant_id = '{s.tenant_id}'",
+    ) == [("former-member@erased.invalid", True)]
+    assert owner(
+        database,
+        f"SELECT deactivated_at IS NOT NULL FROM memberships WHERE user_id = '{first.user_id}'",
+    ) == [(True,)]
     assert str(subject).startswith("erased:")
     assert owner(
         database, f"SELECT count(*) FROM linked_subjects WHERE user_id = '{first.user_id}'"

@@ -207,6 +207,7 @@ def test_mark_all_read_takes_kinds_and_a_time_limit(api: ApiAs, database: str) -
     for body in (
         {},
         {"all": True, "ids": [str(uuid.uuid4())]},
+        {"all": True, "up_to": "2026-12-01T10:00:00"},
         {"ids": [str(uuid.uuid4())], "kinds": ["reply"]},
         {"ids": [str(uuid.uuid4()) for _ in range(201)]},
     ):

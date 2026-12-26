@@ -34,6 +34,12 @@ def test_the_overview_counts_people_projects_invites_and_stored_slides(
     assert overview["capacity_tb"] == WORKSPACE_CAPACITY_TB == 1.0
     assert (overview["webhook_calls_today"], overview["webhook_rejected_today"]) == (0, 0)
     assert api(s.people["first"]).get("/api/tenant/overview").status_code == 403
+    owner(
+        database,
+        f"UPDATE memberships SET deactivated_at = now() WHERE user_id = '{s.user('first')}'",
+    )
+    left = ok(api(s.people["admin"]).get("/api/tenant/overview"))
+    assert (left["people"], left["researchers"], left["reviewers"]) == (6, 4, 2)
 
 
 def source_in(database: str, tenant: uuid.UUID, name: str) -> uuid.UUID:

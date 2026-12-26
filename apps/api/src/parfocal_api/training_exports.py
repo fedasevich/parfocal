@@ -168,17 +168,12 @@ def applied_filters(filters: DatasetFilters | None, options: CheckOptions) -> Ap
     )
 
 
-async def with_classes_in_use(
-    connection: AsyncConnection,
-    task: Any,
-    snapshot: list[ProjectClass],
-    used: set[uuid.UUID | None],
+def with_classes_in_use(
+    snapshot: list[ProjectClass], live: list[ProjectClass], used: set[uuid.UUID]
 ) -> list[ProjectClass]:
-    known = {item.id for item in snapshot}
-    missing = {class_id for class_id in used if class_id is not None and class_id not in known}
+    missing = used - {item.id for item in snapshot}
     if not missing:
         return snapshot
-    live = await classes_of(connection, task.project_id)
     return sorted(
         [*snapshot, *(item for item in live if item.id in missing)], key=lambda item: item.key
     )
@@ -619,6 +614,44 @@ def encoded(value: Any) -> bytes:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()
 
 
+@dataclass(frozen=True)
+class CutSlide:
+    objects: Counter[DatasetOrigin]
+    classes: Counter[str]
+    class_ids: set[uuid.UUID]
+    annotators: set[str]
+    undecided: Counter[str]
+    left_out: int
+    filtered_out: int
+    marks: int
+
+
+def cut_slide(
+    found: SlideObjects,
+    applied: AppliedFilters,
+    where: tuple[str, str | None, str],
+    classes: dict[uuid.UUID, ProjectClass],
+) -> tuple[bytes, CutSlide]:
+    shapes = [shape for shape in found.shapes if kept(shape, applied)]
+    content = encoded(
+        {
+            "type": "FeatureCollection",
+            "features": [qupath_feature(shape, where, classes) for shape in shapes],
+        }
+    )
+    named = {shape.author for shape in shapes} | {shape.changed_by for shape in shapes}
+    return content, CutSlide(
+        objects=Counter(shape.origin for shape in shapes),
+        classes=Counter(class_key(shape.class_id) for shape in shapes),
+        class_ids={shape.class_id for shape in shapes if shape.class_id is not None},
+        annotators={letter for letter in named if letter is not None},
+        undecided=found.undecided,
+        left_out=found.left_out,
+        filtered_out=len(found.shapes) - len(shapes),
+        marks=found.marks,
+    )
+
+
 async def dataset(
     connection: AsyncConnection,
     task: Any,
@@ -644,19 +677,8 @@ async def dataset(
         else [ProjectClass.model_validate(item) for item in stored]
     )
     letters = Letters(await reviewers_of(connection, task.id))
-    cut: list[tuple[Any, Any, list[Shape]]] = []
-    for slide in chosen:
-        if task.kind == TaskKind.REVIEW and slide.slide_id not in finals:
-            continue
-        found = await slide_objects(
-            connection, store, slide, letters, unchecked, finals.get(slide.slide_id)
-        )
-        cut.append((slide, found, [shape for shape in found.shapes if kept(shape, applied)]))
-    if task.kind != TaskKind.REVIEW:
-        snapshot = await with_classes_in_use(
-            connection, task, snapshot, {shape.class_id for _, _, shapes in cut for shape in shapes}
-        )
-    classes = {item.id: item for item in snapshot}
+    live = [] if task.kind == TaskKind.REVIEW else await classes_of(connection, task.project_id)
+    classes = {item.id: item for item in [*live, *snapshot]}
     groups = split_groups(
         PlacedSlide(row.id, row.folder_id, row.sha256)
         for row in await connection.execute(
@@ -666,25 +688,33 @@ async def dataset(
         )
     )
     files: dict[str, bytes] = {}
-    entries: list[ManifestSlide] = []
-    for slide, found, shapes in cut:
-        where = await path_parts(connection, slide.slide_id)
-        content = encoded(
-            {
-                "type": "FeatureCollection",
-                "features": [qupath_feature(shape, where, classes) for shape in shapes],
-            }
-        )
+    cut: list[tuple[Any, CutSlide]] = []
+    for slide in chosen:
+        if task.kind == TaskKind.REVIEW and slide.slide_id not in finals:
+            continue
         path = f"slides/{slide.slide_id}.geojson"
-        files[path] = content
-        counts = Counter(shape.origin for shape in shapes)
-        by_class = Counter(class_key(shape.class_id) for shape in shapes)
-        authors = {shape.author for shape in shapes} | {shape.changed_by for shape in shapes}
+        files[path], facts = cut_slide(
+            await slide_objects(
+                connection, store, slide, letters, unchecked, finals.get(slide.slide_id)
+            ),
+            applied,
+            await path_parts(connection, slide.slide_id),
+            classes,
+        )
+        cut.append((slide, facts))
+    if task.kind != TaskKind.REVIEW:
+        used = {class_id for _, facts in cut for class_id in facts.class_ids}
+        snapshot = with_classes_in_use(snapshot, live, used)
+    entries: list[ManifestSlide] = []
+    for slide, facts in cut:
+        path = f"slides/{slide.slide_id}.geojson"
         entries.append(
             ManifestSlide(
                 slide_id=slide.slide_id,
                 file=ManifestFile(
-                    path=path, sha256=hashlib.sha256(content).hexdigest(), bytes=len(content)
+                    path=path,
+                    sha256=hashlib.sha256(files[path]).hexdigest(),
+                    bytes=len(files[path]),
                 ),
                 mpp_x=slide.mpp_x,
                 mpp_y=slide.mpp_y,
@@ -699,17 +729,14 @@ async def dataset(
                     signed_off_at=slide.signed_off_at,
                     signed_off_by=letters.of(slide.signed_off_by_user_id),
                 ),
-                annotators=sorted(
-                    (author for author in authors if author is not None),
-                    key=lambda letter: (len(letter), letter),
-                ),
-                objects={origin: counts[origin] for origin in DatasetOrigin},
-                classes=dict(sorted(by_class.items())),
-                unchecked_left_out=found.left_out,
-                unsure_left_out=found.undecided[FinalState.UNSURE],
-                open_left_out=found.undecided[FinalState.OPEN],
-                filtered_out=len(found.shapes) - len(shapes),
-                marks_left_out=found.marks,
+                annotators=sorted(facts.annotators, key=lambda letter: (len(letter), letter)),
+                objects={origin: facts.objects[origin] for origin in DatasetOrigin},
+                classes=dict(sorted(facts.classes.items())),
+                unchecked_left_out=facts.left_out,
+                unsure_left_out=facts.undecided[FinalState.UNSURE],
+                open_left_out=facts.undecided[FinalState.OPEN],
+                filtered_out=facts.filtered_out,
+                marks_left_out=facts.marks,
                 split=side_of(task.tenant_id, groups[slide.slide_id]),
             )
         )

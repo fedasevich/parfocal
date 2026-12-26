@@ -22,7 +22,7 @@ from parfocal_api.review_decisions import (
     Score,
     ai_details,
     preset_in_force,
-    review_decision_of,
+    shown_decisions,
     undo_retype,
 )
 from parfocal_api.review_order import Results
@@ -333,7 +333,7 @@ async def save_decision_batch(
             for item in saved
         ],
     )
-    return [review_decision_of(item) for item in saved]
+    return await shown_decisions(connection, principal, row, saved)
 
 
 @router.post(

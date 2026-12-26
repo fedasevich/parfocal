@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Annotated, Any, Self
 
 from fastapi import APIRouter, Query
-from pydantic import BaseModel, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, Field, model_validator
 from sqlalchemy import ColumnElement, delete, func, or_, select, tuple_, update
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
@@ -66,7 +66,7 @@ class MarkRead(BaseModel):
     ids: Annotated[list[uuid.UUID], Field(max_length=MAX_IDS)] = []
     all: bool = False
     kinds: Annotated[list[NotificationKind], Field(max_length=20)] = []
-    up_to: datetime | None = None
+    up_to: AwareDatetime | None = None
 
     @model_validator(mode="after")
     def check(self) -> Self:

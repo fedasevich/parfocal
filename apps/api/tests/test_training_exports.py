@@ -2,6 +2,7 @@ import hashlib
 import io
 import json
 import uuid
+import weakref
 import zipfile
 from dataclasses import replace
 from pathlib import Path
@@ -10,11 +11,13 @@ from typing import Any
 import pytest
 from db_support import ApiAs
 from order_support import run_orders
+from test_annotate_sign_off import on_slide, post, two_slides
 from test_annotations import make_slide
 from test_check_options import made
 from test_review_order import Ordered, ordered
 from workspace_support import owner
 
+from parfocal_api import training_exports
 from parfocal_api.adjudications import letter_at
 from parfocal_api.annotate_import import candidates, drafts_of
 from parfocal_api.training_exports import Manifest, rgb_of
@@ -347,3 +350,29 @@ def test_a_class_added_mid_task_exports_with_its_shapes_and_the_class(
     assert ("region", 2, "Polygon") in found
     assert ("cell", 1, "Point") in found
     assert ("roi", None, "Polygon") in found
+
+
+def test_a_dataset_holds_the_shapes_of_one_slide_at_a_time(
+    api: ApiAs, database: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    o = ordered(database, api)
+    task = two_slides(api, o)
+    for number in (0, 1):
+        slide = on_slide(o, task, number)
+        for who in ("first", "second"):
+            ok(post(api, o, who, f"{slide}/check"))
+        ok(post(api, o, "owner", f"{slide}/sign-off"))
+    held: list[weakref.ref[training_exports.SlideObjects]] = []
+    alive: list[int] = []
+    real = training_exports.slide_objects
+
+    async def watched(*given: Any) -> training_exports.SlideObjects:
+        alive.append(sum(one() is not None for one in held))
+        found = await real(*given)
+        held.append(weakref.ref(found))
+        return found
+
+    monkeypatch.setattr(training_exports, "slide_objects", watched)
+    manifest, _ = exported(api, o, task)
+    assert len(manifest["slides"]) == 2
+    assert alive == [0, 0]

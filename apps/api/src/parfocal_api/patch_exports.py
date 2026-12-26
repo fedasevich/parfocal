@@ -1,11 +1,11 @@
 import uuid
-from collections.abc import Mapping
+from collections.abc import AsyncIterator, Mapping
 from datetime import datetime
 from enum import StrEnum
 from typing import Any, Literal
 
 from fastapi import APIRouter
-from fastapi.responses import Response
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncConnection
@@ -32,6 +32,7 @@ SMALLEST_TILE = 64
 LARGEST_TILE = 2048
 DEFAULT_TILE = 512
 DEEPEST_LEVEL = 16
+DOWNLOAD_PIECE_BYTES = 8 * 1024 * 1024
 
 
 class PatchExportNotReadyError(ConflictError):
@@ -243,10 +244,15 @@ async def get_patch_export_status(
     return PatchExportStatus(job_id=job_id, state=state)
 
 
+async def in_pieces(store: Store, key: str, size: int) -> AsyncIterator[bytes]:
+    for start in range(0, size, DOWNLOAD_PIECE_BYTES):
+        yield await store.get_range(key, start, min(DOWNLOAD_PIECE_BYTES, size - start))
+
+
 @router.get(
     "/{job_id}",
     operation_id="downloadPatchExport",
-    response_class=Response,
+    response_class=StreamingResponse,
     responses={
         200: {
             "description": "A zip of tiles, label masks, the GeoJSON they came from and an index",
@@ -261,7 +267,7 @@ async def download_patch_export(
     principal: CurrentPrincipal,
     connection: TenantConnection,
     store: Store,
-) -> Response:
+) -> StreamingResponse:
     task, whole = await readable_task(connection, principal, task_id)
     if not whole:
         raise DatasetHiddenError
@@ -270,11 +276,15 @@ async def download_patch_export(
         raise PatchExportFailedError
     if state is PatchExportState.CUTTING:
         raise PatchExportNotReadyError
-    content = await store.get_object(patch_export_key(task.tenant_id, job_id))
-    return Response(
-        content,
+    key = patch_export_key(task.tenant_id, job_id)
+    size = await store.head_object(key)
+    if size is None:
+        raise PatchExportFailedError
+    return StreamingResponse(
+        in_pieces(store, key, size),
         media_type="application/zip",
         headers={
+            "Content-Length": str(size),
             "Content-Disposition": (
                 f'attachment; filename="parfocal-{code_of(task.number)}-patches.zip"'
             ),

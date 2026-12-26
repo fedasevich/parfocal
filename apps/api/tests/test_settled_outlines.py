@@ -1,3 +1,4 @@
+import json
 from typing import Any
 
 import pytest
@@ -210,6 +211,17 @@ def test_the_adjudicator_gets_letters_for_redraws_without_answers(
     assert [entry["reviewer"] for entry in shown["outlines"]] == ["A", "B"]
     picked = api(r.people["third"]).put(adjudication_url(r, "C1"), json={"reviewer": "A"})
     assert picked.status_code == 200, picked.text
+    chosen = {str(r.people[who].user_id) for who in ("first", "second")}
+    exports = {
+        who: api(r.people[who]).get("/api/me/personal-data").json()["workspaces"][0]["records"]
+        for who in ("first", "second", "third")
+    }
+    [ruled] = exports["third"]["disagreement_decisions"]
+    assert ruled["outline_by_user_id"] == str(r.people["third"].user_id)
+    assert ruled["outline_from_user_id"] is None
+    assert not any(person in json.dumps(exports["third"]) for person in chosen)
+    for who in ("first", "second"):
+        assert "disagreement_decisions" not in exports[who]
     broken = api(r.people["third"]).put(
         adjudication_url(r, "C1"),
         json={"geometry": {"type": "Polygon", "coordinates": [[[0, 0], [1, 1], [0, 0]]]}},

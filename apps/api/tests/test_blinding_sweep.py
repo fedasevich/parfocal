@@ -119,6 +119,38 @@ def test_nothing_shown_before_the_first_read_depends_on_what_the_ai_found(
     assert changed(owner_before, everything_shown_to(api, s, "owner")) != set()
 
 
+def test_a_reviewers_own_answers_do_not_name_a_confidence_the_task_hides(
+    api: ApiAs, database: str
+) -> None:
+    s = study(api, database, blinded=True, hidden=False)
+    first = api(s.people["first"])
+    owner(database, f"UPDATE result_objects SET score = 201 WHERE result_set_id = '{s.result_set}'")
+
+    def scores() -> list[object]:
+        skipped = ok(first.put(f"{s.base}/skips/T2", json={})).json()
+        listed = [
+            *ok(first.get(f"{s.base}/decisions")).json(),
+            *ok(first.get(f"{s.base}/skips")).json(),
+        ]
+        decided = ok(first.put(f"{s.base}/decisions/T1", json={"value": "agree"})).json()
+        return [item["ai_score"] for item in (skipped, decided, *listed)]
+
+    ok(first.put(f"{s.base}/decisions/T1", json={"value": "agree"}))
+    assert 201 in scores()
+    owner(
+        database,
+        'UPDATE review_tasks SET display = \'{"defaults": {"confidence": "hidden"}, '
+        f'"locks": {{"confidence": "hidden"}}}}\' WHERE id = \'{s.task}\'',
+    )
+    assert set(scores()) == {None}
+    ok(first.delete(f"{s.base}/skips/T2"))
+    batch = {"decisions": [{"object": "T2", "answer": "agree"}]}
+    batched = ok(first.post(f"{s.base}/decisions/batch", json=batch)).json()
+    assert [item["ai_score"] for item in batched] == [None]
+    for who in ("first", "second"):
+        assert "ai_score" not in ok(api(s.people[who]).get("/api/me/personal-data")).text
+
+
 def test_nothing_shown_depends_on_a_confidence_the_task_hides(api: ApiAs, database: str) -> None:
     s = study(api, database, blinded=True, hidden=False)
     owner(
