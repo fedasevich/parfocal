@@ -1060,12 +1060,21 @@ export function reviewHandlers(): RequestHandler[] {
       if (kept === undefined) throw new Error("merge was not kept");
       return kept;
     }),
-    getClearReviewEditMockHandler(({ params }) => {
-      const { versions } = rememberEdit(
+    getClearReviewEditMockHandler(({ params, request }) => {
+      const [taskId, slideId, objectId] = [
         String(params["taskId"]),
         String(params["slideId"]),
         String(params["objectId"]),
-        null,
+      ];
+      const keeps = new URL(request.url).searchParams.get("keep_class") === "true";
+      const classId = keeps
+        ? reviewedLayerFor(taskId, slideId).edits.find((edit) => edit.object === objectId)?.class_id
+        : null;
+      const { versions } = rememberEdit(
+        taskId,
+        slideId,
+        objectId,
+        classId ? { class_id: classId } : null,
       );
       return { versions };
     }),

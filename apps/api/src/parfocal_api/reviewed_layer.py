@@ -69,6 +69,10 @@ BASED_ON = (
     "`versions` for the object and for every part it was split into. Left out, it counts as 0, "
     "so the change is refused once the reviewer has changed the object before."
 )
+KEEP_CLASS = (
+    "Leaves the class as it is saved now, for a change of the outline alone. A decision that sets "
+    "a class does not count as a version, so the page may not know that class yet."
+)
 VERSIONS = "How many times the reviewer changed each object, also when the change is undone"
 
 KINDS = {Letter.REGION: AnnotationKind.REGION, Letter.CELL: AnnotationKind.CELL}
@@ -78,10 +82,13 @@ class EditDraft(BaseModel):
     class_id: uuid.UUID | None = None
     geometry: Geometry | None = None
     deleted: bool = False
+    keep_class: bool = Field(default=False, description=KEEP_CLASS)
     version: int | None = Field(default=None, ge=0, description=BASED_ON)
 
     @model_validator(mode="after")
     def changes_something(self) -> EditDraft:
+        if self.keep_class and (self.geometry is None or self.class_id is not None):
+            raise ValueError("Only a new outline without a class can keep the saved class")
         if self.geometry is not None:
             checked(self.geometry)
         if not self.deleted and self.class_id is None and self.geometry is None:
@@ -657,7 +664,9 @@ async def save_review_edit(
     geometry = None if draft.geometry is None else await outline(connection, kind, draft.geometry)
     if draft.class_id is not None:
         await check_classes(connection, row.project_id, {draft.class_id})
-    values: dict[str, Any] = {"class_id": draft.class_id, "deleted": draft.deleted}
+    values: dict[str, Any] = {"deleted": draft.deleted}
+    if not draft.keep_class:
+        values["class_id"] = draft.class_id
     if geometry is not None or not found.split:
         values["geometry"] = geometry
     if geometry is not None and not found.split:
@@ -731,6 +740,30 @@ async def restore(
             await connection.execute(delete(review_edits).where(*where))
 
 
+async def clear_outline(
+    connection: AsyncConnection,
+    row: Any,
+    user_id: uuid.UUID | None,
+    kind: AnnotationKind,
+    key: Key,
+) -> bool:
+    cleared = await connection.execute(
+        update(review_edits)
+        .where(
+            *mine(row.task_id, row.slide_id, user_id),
+            *same(kind, key),
+            review_edits.c.class_id.is_not(None),
+            review_edits.c.retired.is_(None),
+        )
+        .values(geometry=None, deleted=False, updated_at=func.now())
+        .returning(review_edits.c.number)
+    )
+    if cleared.first() is None:
+        return False
+    await remember(connection, row, user_id, kind, key, ReviewEditChange.EDITED)
+    return True
+
+
 async def before_regrouping(
     connection: AsyncConnection, row: Any, user_id: uuid.UUID | None, kind: AnnotationKind, key: Key
 ) -> Any | None:
@@ -777,6 +810,7 @@ async def clear_review_edit(
     principal: CurrentPrincipal,
     connection: TenantConnection,
     version: Annotated[int | None, Query(ge=0, description=BASED_ON)] = None,
+    keep_class: Annotated[bool, Query(description=KEEP_CLASS)] = False,
 ) -> ClearedReviewEdit:
     row = await assigned_slide(connection, principal, task_id, slide_id, changing=True)
     await require_judging_allowed(connection, principal, row.project_id, task_id, slide_id)
@@ -794,6 +828,12 @@ async def clear_review_edit(
     if found.split and fate.retired is None:
         raise SplitPartError(f"Undo the split of {text_of(found.letter, (found.number, ''))}")
     await require_current(connection, row, user_id, found.letter, {found: version})
+    if keep_class and await clear_outline(connection, row, user_id, kind, key):
+        details = {"object": found.text(ascii=True), "changes": ["outline-restored"]}
+        await audit(connection, principal, AuditAction.REVIEW_OBJECT_EDITED, row, details)
+        return ClearedReviewEdit(
+            versions=await saved_versions(connection, row, user_id, found.letter, [key])
+        )
     fates = lineage(rows)
     earlier = None if found.split else await before_regrouping(connection, row, user_id, kind, key)
     gone = descendants(fates, key) if fate.retired == Retired.SPLIT else []

@@ -23,7 +23,11 @@ export type LayerFacts = {
 
 export type ReviewEditServer = {
   readonly save: (object: string, draft: EditDraft) => Promise<Pick<SavedReviewEdit, "versions">>;
-  readonly clear: (object: string, version: number) => Promise<ClearedReviewEdit>;
+  readonly clear: (
+    object: string,
+    version: number,
+    keepClass: boolean,
+  ) => Promise<ClearedReviewEdit>;
   readonly split: (
     object: string,
     parts: readonly Whole[],
@@ -38,6 +42,7 @@ export type ReviewEditServer = {
   readonly originalOf: (object: string) => Ring;
   readonly refresh: (objects: readonly string[]) => void;
   readonly refused: (object: string, error: unknown, what: "save" | "restore") => void;
+  readonly held: (object: string) => void;
 };
 
 export type Regrouped = "saved" | "refused" | "dropped";
@@ -48,8 +53,15 @@ export type ReviewWork =
       readonly object: string;
       readonly fix: ReviewFix;
       readonly behind: number;
+      readonly keepClass: boolean;
     }
-  | { readonly kind: "clear"; readonly object: string; readonly behind: number }
+  | {
+      readonly kind: "clear";
+      readonly object: string;
+      readonly fix: ReviewFix | null;
+      readonly behind: number;
+      readonly keepClass: boolean;
+    }
   | {
       readonly kind: "split";
       readonly object: string;
@@ -126,9 +138,21 @@ const alreadySaved = (work: ReviewWork, { edit }: ReviewEditState): boolean =>
   work.kind === "put" &&
   edit !== null &&
   edit.retired === null &&
-  edit.class_id === work.fix.classId &&
+  (work.keepClass || edit.class_id === work.fix.classId) &&
   edit.deleted === work.fix.deleted &&
   sameShape(edit.geometry, work.fix.geometry);
+
+function withClassOf(earlier: ReviewWork, later: ReviewWork): ReviewWork {
+  if (earlier.object !== later.object) return later;
+  if (earlier.kind !== "put" && earlier.kind !== "clear") return later;
+  if (later.kind !== "put" && later.kind !== "clear") return later;
+  if (earlier.keepClass || !later.keepClass) return later;
+  const classId = earlier.fix?.classId ?? null;
+  if (later.kind === "put") return { ...later, fix: { ...later.fix, classId }, keepClass: false };
+  if (earlier.fix === null || classId === null) return { ...later, fix: null, keepClass: false };
+  const fix = { ...earlier.fix, geometry: null, deleted: false };
+  return { ...later, kind: "put", fix, keepClass: false };
+}
 
 export type ReviewEditSaves = ReturnType<typeof createReviewEditSaves>;
 
@@ -196,9 +220,10 @@ export function createReviewEditSaves(server: () => ReviewEditServer) {
     switch (work.kind) {
       case "put":
         return server().save(work.object, {
-          class_id: work.fix.classId,
+          class_id: work.keepClass ? null : work.fix.classId,
           geometry: work.fix.geometry ?? null,
           deleted: work.fix.deleted,
+          keep_class: work.keepClass,
           version,
         });
       case "split":
@@ -210,8 +235,9 @@ export function createReviewEditSaves(server: () => ReviewEditServer) {
           Object.fromEntries(work.objects.map((object) => [object, versionOf(object, known)])),
         );
       case "clear":
+        return server().clear(work.object, version, work.keepClass);
       case "unsplit":
-        return server().clear(work.object, version);
+        return server().clear(work.object, version, false);
     }
   };
 
@@ -224,7 +250,7 @@ export function createReviewEditSaves(server: () => ReviewEditServer) {
         later.object === mine.object && (later.kind === "put" || later.kind === "clear");
       if (replaces) {
         settleWork(mine, "refused");
-        mine = later;
+        mine = withClassOf(mine, later);
       } else {
         settleWork(later, "refused");
       }
@@ -232,6 +258,8 @@ export function createReviewEditSaves(server: () => ReviewEditServer) {
     });
     const original = server().originalOf(theirs.object);
     conflicts = [...conflicts, { work: mine, theirs, original }];
+    if (mine.kind === "put" || mine.kind === "clear") show(mine);
+    for (const object of objectsOf(mine)) server().held(object);
   };
 
   const run = async (work: ReviewWork) => {
@@ -252,9 +280,9 @@ export function createReviewEditSaves(server: () => ReviewEditServer) {
         const roots = rootsOf(work);
         forget(work);
         for (const name of [...known.keys()]) if (roots.has(parentOf(name))) known.delete(name);
-        for (const later of queue)
-          if (later.kind === "put" && later.object === work.object)
-            local.set(later.object, later.fix);
+        const next = queue.findIndex((later) => later.object === work.object);
+        queue = queue.map((later, index) => (index === next ? withClassOf(work, later) : later));
+        for (const later of queue) if (later.object === work.object) show(later);
         settleWork(work, "refused");
         if (work.kind === "put") server().refused(work.object, error, "save");
         if (work.kind === "clear") server().refused(work.object, error, "restore");
@@ -279,8 +307,7 @@ export function createReviewEditSaves(server: () => ReviewEditServer) {
   };
 
   const show = (work: ReviewWork) => {
-    if (work.kind === "put") local.set(work.object, work.fix);
-    if (work.kind === "clear") local.set(work.object, null);
+    if (work.kind === "put" || work.kind === "clear") local.set(work.object, work.fix);
   };
 
   const push = (work: ReviewWork) => {
@@ -300,8 +327,10 @@ export function createReviewEditSaves(server: () => ReviewEditServer) {
       return;
     }
     settleWork(open.work, "refused");
-    conflicts = conflicts.map((item) => (item === open ? { ...open, work } : item));
-    show(work);
+    const mine = withClassOf(open.work, work);
+    conflicts = conflicts.map((item) => (item === open ? { ...open, work: mine } : item));
+    show(mine);
+    server().held(mine.object);
     publish();
   };
 
@@ -349,10 +378,27 @@ export function createReviewEditSaves(server: () => ReviewEditServer) {
       publish();
     },
     mark,
+    holds: (object: string) =>
+      conflicts.some(({ work }) => touches(work, new Set([parentOf(object)]))),
     put: (object: string, fix: ReviewFix, since?: number) =>
-      push({ kind: "put", object, fix, behind: behindOf(object, since) }),
+      push({ kind: "put", object, fix, behind: behindOf(object, since), keepClass: false }),
     clear: (object: string, since?: number) =>
-      push({ kind: "clear", object, behind: behindOf(object, since) }),
+      push({
+        kind: "clear",
+        object,
+        fix: null,
+        behind: behindOf(object, since),
+        keepClass: false,
+      }),
+    reshape: (object: string, fix: ReviewFix | null, since?: number) => {
+      const behind = behindOf(object, since);
+      if (fix?.deleted) push({ kind: "put", object, fix, behind, keepClass: false });
+      else if (fix?.geometry) push({ kind: "put", object, fix, behind, keepClass: true });
+      else {
+        const left = fix?.classId ? fix : null;
+        push({ kind: "clear", object, fix: left, behind, keepClass: true });
+      }
+    },
     split: (object: string, parts: readonly Whole[], outline: Ring) =>
       regroup((settle) => ({ kind: "split", object, outline, parts, settle })),
     merge: (objects: readonly string[], outline: Whole) =>

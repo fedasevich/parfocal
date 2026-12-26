@@ -372,7 +372,7 @@ export const rememberEdit = (
     }
   } else {
     kept[object] = editFrom(object, {
-      class_id: draft.class_id ?? null,
+      class_id: draft.keep_class ? (before[object]?.class_id ?? null) : (draft.class_id ?? null),
       geometry: (draft.geometry as ReviewEdit["geometry"]) ?? null,
       deleted: draft.deleted ?? false,
     });

@@ -42,6 +42,7 @@ function fakeServer() {
   const edits = new Map<string, ReviewEdit>();
   const sent: string[] = [];
   const refused: string[] = [];
+  const held: string[] = [];
   let broken = false;
   let losesAnswer = false;
   const versions = () => Object.fromEntries(counts);
@@ -87,18 +88,25 @@ function fakeServer() {
       edits.set(
         object,
         editOf(object, {
-          class_id: draft.class_id ?? null,
+          class_id: draft.keep_class
+            ? (edits.get(object)?.class_id ?? null)
+            : (draft.class_id ?? null),
           geometry: (draft.geometry ?? null) as ReviewEdit["geometry"],
           deleted: draft.deleted ?? false,
         }),
       );
       return bump([object]);
     },
-    clear: async (object, version) => {
+    clear: async (object, version, keepClass) => {
       sent.push(`clear ${object} ${version}`);
       await Promise.resolve();
       if (!edits.has(object)) return { versions: { [object]: counts.get(object) ?? 0 } };
       check(object, version);
+      const classId = edits.get(object)?.class_id ?? null;
+      if (keepClass && classId !== null) {
+        edits.set(object, editOf(object, { class_id: classId }));
+        return bump([object]);
+      }
       const gone = [object, ...partsOf(object)];
       const back = [...edits.values()].filter((edit) => edit.merged_into === object);
       for (const name of [...gone, ...back.map((edit) => edit.object)]) edits.delete(name);
@@ -127,13 +135,17 @@ function fakeServer() {
     originalOf: () => [],
     refresh: () => undefined,
     refused: (object, _error, what) => refused.push(`${what} ${object}`),
+    held: (object) => held.push(object),
   };
   return {
     server,
     sent,
     refused,
+    held,
     layer,
     edits,
+    decideClass: (object: string, classId: string | null) =>
+      edits.set(object, { ...(edits.get(object) ?? editOf(object, {})), class_id: classId }),
     breakNow: (on: boolean) => {
       broken = on;
     },
@@ -322,4 +334,66 @@ test("the same edit sent again after a lost answer is not a conflict", async () 
   await rest();
   assert.deepEqual(here.status().conflicts, []);
   assert.equal(here.status().waiting, 0);
+});
+
+test("an outline and its undo keep a class that a decision set in another tab", async () => {
+  const { api, here } = twoTabs();
+  api.decideClass("C1", "stroma");
+  here.reshape("C1", fixOf(1));
+  await rest();
+  assert.equal(api.edits.get("C1")?.class_id, "stroma");
+  assert.deepEqual(coordinatesOf(api.edits.get("C1")), square(1).coordinates);
+  here.reshape("C1", null);
+  await rest();
+  assert.equal(api.edits.get("C1")?.class_id, "stroma");
+  assert.equal(api.edits.get("C1")?.geometry, null);
+  assert.deepEqual(here.status().conflicts, []);
+});
+
+test("a class picked here and then an outline are both saved after keep mine", async () => {
+  const { api, here, there } = twoTabs();
+  there.put("T1", fixOf(1, "necrosis"));
+  await rest();
+  here.put("T1", { ...fixOf(1), classId: "stroma", geometry: null });
+  here.reshape("T1", fixOf(2, "stroma"));
+  await rest();
+  const [conflict] = here.status().conflicts;
+  assert.ok(conflict);
+  assert.deepEqual(api.held, ["T1"]);
+  assert.ok(here.holds("T1"));
+  here.reshape("T1", fixOf(3, "stroma"));
+  const [latest] = here.status().conflicts;
+  assert.ok(latest);
+  here.resolve(latest, "mine");
+  await rest();
+  assert.equal(api.edits.get("T1")?.class_id, "stroma");
+  assert.deepEqual(coordinatesOf(api.edits.get("T1")), square(3).coordinates);
+  assert.ok(!here.holds("T1"));
+});
+
+test("an outline waiting behind a class save that failed still brings the class", async () => {
+  const { api, here } = twoTabs();
+  api.breakNow(true);
+  here.put("T1", { ...fixOf(1), classId: "stroma", geometry: null });
+  here.reshape("T1", fixOf(2, "stroma"));
+  await Promise.resolve();
+  await Promise.resolve();
+  api.breakNow(false);
+  await rest();
+  assert.deepEqual(api.refused, ["save T1"]);
+  assert.equal(api.edits.get("T1")?.class_id, "stroma");
+  assert.deepEqual(coordinatesOf(api.edits.get("T1")), square(2).coordinates);
+});
+
+test("taking back an outline behind a class save that failed keeps only the class", async () => {
+  const { api, here } = twoTabs();
+  api.breakNow(true);
+  here.put("T1", { ...fixOf(1), classId: "stroma" });
+  here.reshape("T1", { ...fixOf(1), classId: "stroma", geometry: null });
+  await Promise.resolve();
+  await Promise.resolve();
+  api.breakNow(false);
+  await rest();
+  assert.equal(api.edits.get("T1")?.class_id, "stroma");
+  assert.equal(api.edits.get("T1")?.geometry, null);
 });
