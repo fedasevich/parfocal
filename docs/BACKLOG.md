@@ -5770,7 +5770,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   A reset of the deployed app skips files younger than 7 days, because the bucket locks them, so the files of removed workspaces stay for good (1.09 GB on 2026-12-26). The run lists and erases those too, as a group of their own.
   Done when a dry run lists slides, files and bytes, the real run erases exactly that list, writes an audit entry, can stop and go on, and tests cover holds, shared files, copies and a slide restored on day 29.
   Depends on PILOT-132. Size: M.
-- [ ] PILOT-149 · Erasing a person deletes their sign-in account too
+- [x] PILOT-149 · Erasing a person deletes their sign-in account too
   Owner 2026-12-26, passed on from a side chat: delete the Zitadel account too, so one action erases everything.
   Done when erasing a person also deletes the account at Zitadel, a failure there is retried and shown instead of lost, an account still used in another workspace is kept until it is erased there too, the confirmation says it cannot be undone, and a test on the local Zitadel covers it.
   Depends on PILOT-133. Size: M.
