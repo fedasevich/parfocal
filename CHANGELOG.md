@@ -2,6 +2,34 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.141.1 (2026-12-26)
+
+### Fixes
+
+- PILOT-142: Name what is missing, still loading or stuck on the pages the walks left
+- PILOT-140: Keep the AI's class and agreement on the server until the slide is submitted
+- PILOT-141: Say when an import waits and ship no unused language
+
+### Docs
+
+- PILOT-138: Note v0.140.2
+- PILOT-143: Write down the owner's order to cut what brings no value
+- PILOT-143: Keep devices, models and internal pages
+- PILOT-143: Keep watched cloud folders and company sign-in
+- PILOT-143: Record that every reviewed feature stays
+- PILOT-141: Note v0.141.0
+- PILOT-142: Add the parts the two walks left to their results
+- PILOT-142: Log the rest of the walks
+- PILOT-140: Log the class hidden on the server
+
+### Tests
+
+- TEST-065: Give the release clone its own packages
+
+### Other
+
+- PILOT-142: Regenerate the texts
+
 ## v0.141.0 (2026-12-26)
 
 ### Features
