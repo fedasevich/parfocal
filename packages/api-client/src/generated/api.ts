@@ -6761,6 +6761,8 @@ export const ReviewObjectKind = {
   cell: "cell",
 } as const;
 
+export type ReviewObjectWhole = { [key: string]: unknown } | null;
+
 export interface ReviewObject {
   object: string;
   kind: ReviewObjectKind;
@@ -6773,6 +6775,7 @@ export interface ReviewObject {
   detector_score?: number | null;
   foreground?: number | null;
   outline?: number[] | null;
+  whole?: ReviewObjectWhole;
   drawn?: boolean;
   drawn_by_user_id?: string | null;
   tool?: DrawingTool | null;

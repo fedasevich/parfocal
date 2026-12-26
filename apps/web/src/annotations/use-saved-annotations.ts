@@ -77,6 +77,7 @@ import {
 } from "./saved-groups.ts";
 import { draftOf, inDrawnOrder, sameBody, shapeOf } from "./saved-shapes.ts";
 import type { GroupId, Shape, ShapeId } from "./shapes.ts";
+import { warnWhileUnsaved } from "./unsaved-warning.ts";
 
 export type SaveState = QueuePhase;
 
@@ -246,7 +247,6 @@ export function useSavedAnnotations(
   );
   const status = useSyncExternalStore(queue.subscribe, queue.status);
   const conflicts = useSyncExternalStore(queue.subscribe, queue.conflicts);
-  const hasUnsaved = status.waiting > 0;
 
   const batch = useMemo(
     () =>
@@ -270,11 +270,12 @@ export function useSavedAnnotations(
           return held;
         },
         apply: (changes) => {
-          const next = applyLiveChanges(current.current, remotes.current, changes);
-          if (next === current.current) return;
+          const before = current.current;
+          const next = applyLiveChanges(before, remotes.current, changes);
+          if (next === before) return;
           current.current = next;
           setDocumentState(next);
-          log.current = createHistory();
+          log.current = carryServerChanges(log.current, before, next);
           setHistoryState(log.current);
         },
       }),
@@ -319,14 +320,7 @@ export function useSavedAnnotations(
     };
   }, [queue]);
 
-  useEffect(() => {
-    if (!hasUnsaved) return;
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [hasUnsaved]);
+  useEffect(() => warnWhileUnsaved(queue), [queue]);
 
   const setDocument = useCallback((next: AnnotationDocument) => {
     const kept = withoutUnseen(next);

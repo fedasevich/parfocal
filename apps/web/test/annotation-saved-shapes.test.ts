@@ -219,3 +219,44 @@ test("saved shapes load in the order they were drawn, so M numbers stay put", ()
     ["r", "a", "b"],
   );
 });
+
+describe("areas that came from a file or a split", () => {
+  const outer = [
+    [0, 0],
+    [40, 0],
+    [40, 40],
+    [0, 40],
+    [0, 0],
+  ];
+  const hole = [
+    [10, 10],
+    [10, 20],
+    [20, 20],
+    [20, 10],
+    [10, 10],
+  ];
+
+  test("a region with a hole is shown and saved with its hole", () => {
+    const input = shapeOf({
+      kind: "region",
+      geometry: { type: "Polygon", coordinates: [outer, hole] },
+      class_id: "tumour",
+    });
+    assert.ok(input);
+    const saved = bodyOf(made(input).shape);
+    assert.equal(saved.kind, "region");
+    assert.deepEqual(saved.geometry, { type: "MultiPolygon", coordinates: [[outer, hole]] });
+  });
+
+  test("a cell with an outline is shown and stays a cell", () => {
+    const geometry = { type: "Polygon", coordinates: [outer] };
+    const kind = "cell";
+    const input = shapeOf({ kind, geometry, class_id: null });
+    assert.ok(input);
+    const { doc, shape } = made(input);
+    assert.equal(bodyOf(shape).kind, kind);
+    assert.deepEqual(bodyOf(shape).geometry, geometry);
+    const retyped = updateShape(doc, shape.id, { classKey: "stroma" }).shape;
+    assert.equal(bodyOf(retyped).kind, kind);
+  });
+});

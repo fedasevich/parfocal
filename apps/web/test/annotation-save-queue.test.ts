@@ -8,6 +8,7 @@ import {
   type Timers,
   type Transport,
 } from "../src/annotations/save-queue.ts";
+import { warnWhileUnsaved } from "../src/annotations/unsaved-warning.ts";
 
 type Scheduled = { run: () => void; ms: number; live: boolean };
 
@@ -226,6 +227,7 @@ describe("status classes", () => {
     assert.equal(classifyStatus(503), "retry");
     assert.equal(classifyStatus(429), "retry");
     assert.equal(classifyStatus(408), "retry");
+    assert.equal(classifyStatus(401), "retry");
     assert.equal(classifyStatus(422), "rejected");
     assert.equal(classifyStatus(409), "rejected");
   });
@@ -241,5 +243,65 @@ describe("status classes", () => {
     server.setDown(true);
     queue.enqueueCreate({ id: null, version: 1 }, "b");
     assert.equal(await queue.settled(), false);
+  });
+});
+
+describe("edits of one shape around a conflict", () => {
+  const theirs = { version: 5, deleted: false, geometry: {}, classId: null, changedBy: "anna" };
+
+  test("an edit made while the refused one was on its way is the one kept", async () => {
+    const { timers, fire } = manualTimers();
+    let answer: (outcome: Outcome<{ version: number }>) => void = () => undefined;
+    const sent: string[] = [];
+    const queue = createSaveQueue<string>(
+      {
+        create: () => Promise.resolve({ kind: "rejected" }),
+        update: (_id, version, body) => {
+          sent.push(`${version}:${body}`);
+          return new Promise((resolve) => {
+            answer = resolve;
+          });
+        },
+        remove: () => Promise.resolve({ kind: "done", value: null }),
+      },
+      { timers },
+    );
+    const remote: Remote = { id: "a", version: 1 };
+    queue.enqueueUpdate(remote, "older");
+    await fire();
+    queue.enqueueUpdate(remote, "newer");
+    answer({ kind: "conflict", theirs });
+    await settle();
+    assert.equal(queue.conflicts().length, 1);
+    const [conflict] = queue.conflicts();
+    assert.ok(conflict);
+    assert.equal(conflict.mine, "newer");
+    queue.resolve(conflict, "mine");
+    await fire();
+    assert.deepEqual(sent, ["1:older", "5:newer"]);
+  });
+});
+
+describe("the warning before a page with unsaved work closes", () => {
+  test("it stays after the slide was left and ends with the last save", async () => {
+    const { timers, fire } = manualTimers();
+    const server = fakeServer();
+    server.setDown(true);
+    const queue = createSaveQueue(server.transport, { timers });
+    const heard = new Set<unknown>();
+    const page = {
+      addEventListener: (_name: string, listener: unknown) => heard.add(listener),
+      removeEventListener: (_name: string, listener: unknown) => heard.delete(listener),
+    } as unknown as Window;
+    const leave = warnWhileUnsaved(queue, page);
+    assert.equal(heard.size, 0);
+    queue.enqueueCreate({ id: null, version: 1 }, "a");
+    await fire();
+    assert.equal(heard.size, 1);
+    leave();
+    assert.equal(heard.size, 1);
+    server.setDown(false);
+    await fire();
+    assert.equal(heard.size, 0);
   });
 });

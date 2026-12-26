@@ -6,6 +6,7 @@ import { loadClipper } from "../annotations/brush.ts";
 import { crossingEdges } from "../annotations/reshape.ts";
 import { keeperOf, mergeRings } from "../annotations/split-merge.ts";
 import { slideAt } from "../annotations/stage-pointer.ts";
+import { mergedWhole, reshapedWhole, splitWholes, wholeOf } from "../annotations/whole-shape.ts";
 import { isTyping } from "../keys/registry.ts";
 import { useAnswerKeys } from "../screens/review/answer-keys.ts";
 import { rawFor } from "../screens/review/decision-mapping.ts";
@@ -444,6 +445,19 @@ export function StageReviewObjects({
     const fixedRing = ringOfFix(currentFix);
     return fixedRing === null ? originalRing : ringOfOutline(fixedRing);
   }, [currentFix, originalRing]);
+  const currentWhole = useMemo(
+    () =>
+      ringOfFix(currentFix) === null ? wholeOf(currentItem?.whole) : wholeOf(currentFix?.geometry),
+    [currentFix, currentItem],
+  );
+  const hasWhole = currentWhole !== undefined;
+  useEffect(() => {
+    if (hasWhole) loadClipper().catch(() => undefined);
+  }, [hasWhole]);
+  const drawnShape = (draft: OutlineDraft) =>
+    currentWhole === undefined || draft.object !== current
+      ? geometryOf(outlineRing(draft))
+      : reshapedWhole(currentWhole, draft.base, outlineRing(draft));
   const currentFate = current === null ? undefined : fixes.fates.get(current);
   const canSplit = currentItem?.kind === "region";
   const canDraw =
@@ -461,7 +475,8 @@ export function StageReviewObjects({
         const fix = fixes.fixed.get(item.object);
         if (fix?.deleted) return [];
         const ring: Ring = ringOfOutline(ringOfFix(fix) ?? item.outline);
-        return ring.length >= 3 ? [{ object: item.object, ring }] : [];
+        const whole = ringOfFix(fix) === null ? wholeOf(item.whole) : wholeOf(fix?.geometry);
+        return ring.length >= 3 ? [{ object: item.object, ring, whole }] : [];
       }),
     [objects, fixes.fates, fixes.fixed],
   );
@@ -470,7 +485,7 @@ export function StageReviewObjects({
     const parent = current;
     const count = parts.length;
     setShaping(null);
-    void fixes.split(parent, parts).then((saved) => {
+    void fixes.split(parent, splitWholes(currentWhole, parts)).then((saved) => {
       if (!saved) {
         showUndoToast({ message: t`${parent} could not be split. Nothing was changed.` });
         return;
@@ -484,10 +499,8 @@ export function StageReviewObjects({
   const mergeCurrent = async () => {
     if (current === null) return;
     const chosen = merging.includes(current) ? merging : [current, ...merging];
-    const rings = chosen.flatMap((id) => {
-      const ring = candidates.find((item) => item.object === id)?.ring;
-      return ring === undefined ? [] : [ring];
-    });
+    const picked = chosen.flatMap((id) => candidates.find((item) => item.object === id) ?? []);
+    const rings = picked.map((item) => item.ring);
     const notMerged = () =>
       showUndoToast({ message: t`The regions could not be merged. Nothing was changed.` });
     const clipped = await loadClipper().then(
@@ -503,7 +516,7 @@ export function StageReviewObjects({
     }
     setShaping(null);
     setMerging([]);
-    const saved = await fixes.merge(chosen, outline);
+    const saved = await fixes.merge(chosen, mergedWhole(picked) ?? geometryOf(outline));
     if (!saved) return notMerged();
     const count = chosen.length;
     showUndoToast({
@@ -569,7 +582,7 @@ export function StageReviewObjects({
     const back = outlineIsOriginal(outlineNow);
     const before = currentFix;
     if (back && !before?.classId) fixes.restore(object, undefined);
-    else fixes.change(object, { geometry: back ? null : geometryOf(outlineRing(outlineNow)) });
+    else fixes.change(object, { geometry: back ? null : drawnShape(outlineNow) });
     dropOutline();
     if (asFix) setFixing({ object, step: "reasons" });
     showUndoToast({
@@ -943,7 +956,14 @@ export function StageReviewObjects({
           candidates={candidates}
           merging={merging}
           onMerging={setMerging}
-          onSave={(geometry) => fixes.change(current, { geometry })}
+          onSave={(ring) =>
+            fixes.change(current, {
+              geometry:
+                currentWhole === undefined
+                  ? geometryOf(ring)
+                  : reshapedWhole(currentWhole, currentRing, ring),
+            })
+          }
           {...(canSplit ? { onSplit: splitCurrent } : {})}
           onClose={() => setShaping(null)}
           onStep={(delta) => (delta === 1 ? stepNext() : stepPrevious())}

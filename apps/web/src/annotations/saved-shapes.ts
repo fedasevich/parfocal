@@ -15,7 +15,7 @@ import {
   segmentPointsOf,
   segmentToGeoJson,
 } from "./geojson.ts";
-import { at, type Shape } from "./shapes.ts";
+import { at, type SavedKind, type Shape } from "./shapes.ts";
 
 export type SavedRecord = {
   readonly kind: string;
@@ -33,7 +33,7 @@ export function draftOf(shape: Shape): AnnotationDraft | null {
   switch (shape.kind) {
     case "polygon":
       return {
-        kind: savedPolygonKind,
+        kind: shape.savedKind ?? savedPolygonKind,
         geometry: polygonToGeoJson(shape.points),
         class_id: shape.classKey,
         tool: toolOf(shape),
@@ -50,7 +50,7 @@ export function draftOf(shape: Shape): AnnotationDraft | null {
         : { kind: savedTextKind, geometry: spot(shape), text: shape.text };
     case "brush":
       return {
-        kind: savedPolygonKind,
+        kind: shape.savedKind ?? savedPolygonKind,
         geometry: brushToGeoJson(shape.points, shape.ringStarts),
         class_id: shape.classKey,
         tool: toolOf(shape),
@@ -82,21 +82,26 @@ export function inDrawnOrder<T extends { readonly created_at?: string }>(
   });
 }
 
+function areaOf(record: SavedRecord, savedKind?: SavedKind): NewShape | null {
+  const saved = {
+    classKey: record.class_id ?? null,
+    ...(savedKind === undefined ? {} : { savedKind }),
+  };
+  const points = polygonPointsOf(record);
+  if (points !== null) return { kind: "polygon", points, ...saved };
+  const rings = brushGeometryOf(record);
+  return rings === null ? null : { kind: "brush", ...rings, ...saved };
+}
+
 export function shapeOf(record: SavedRecord): NewShape | null {
   switch (record.kind) {
-    case savedPolygonKind: {
-      const brush = brushGeometryOf(record);
-      if (brush !== null) {
-        return { kind: "brush", ...brush, classKey: record.class_id ?? null };
-      }
-      const points = polygonPointsOf(record);
-      return points === null
-        ? null
-        : { kind: "polygon", points, classKey: record.class_id ?? null };
-    }
+    case savedPolygonKind:
+      return areaOf(record);
     case savedMarkerKind: {
       const points = pointOf(record);
-      return points === null ? null : { kind: "point", points, classKey: record.class_id ?? null };
+      return points === null
+        ? areaOf(record, savedMarkerKind)
+        : { kind: "point", points, classKey: record.class_id ?? null };
     }
     case savedRulerKind:
     case savedArrowKind: {

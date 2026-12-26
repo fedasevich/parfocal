@@ -84463,6 +84463,18 @@
             ],
             "title": "Outline"
           },
+          "whole": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whole"
+          },
           "drawn": {
             "type": "boolean",
             "title": "Drawn",

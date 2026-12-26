@@ -20,3 +20,13 @@ def outline_of(shape: str | None) -> list[float] | None:
 
 def rings_of(shapes: Iterable[str]) -> list[list[float]]:
     return [ring for shape in shapes if (ring := outline_of(shape)) is not None]
+
+
+def whole_of(shape: str | None) -> dict[str, Any] | None:
+    if not shape:
+        return None
+    geometry: dict[str, Any] = json.loads(shape)
+    parts: list[Any] = geometry.get("coordinates") or []
+    if geometry.get("type") == "Polygon":
+        parts = [parts]
+    return geometry if len(parts) > 1 or any(len(rings) > 1 for rings in parts) else None

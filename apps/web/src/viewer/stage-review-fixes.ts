@@ -13,7 +13,7 @@ import {
 } from "@parfocal/api-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
-import { geometryOf, type Ring } from "../annotations/ai-edit.ts";
+import type { Whole } from "../annotations/whole-shape.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { ringOfFix } from "./ring-of-fix.ts";
 
@@ -36,8 +36,8 @@ export type ReviewFixes = {
   readonly fates: ReadonlyMap<string, ReviewFate>;
   readonly change: (objectId: string, change: Partial<ReviewFix>) => ReviewFix | undefined;
   readonly restore: (objectId: string, before: ReviewFix | undefined) => void;
-  readonly split: (objectId: string, parts: readonly Ring[]) => Promise<boolean>;
-  readonly merge: (objects: readonly string[], outline: Ring) => Promise<boolean>;
+  readonly split: (objectId: string, parts: readonly Whole[]) => Promise<boolean>;
+  readonly merge: (objects: readonly string[], outline: Whole) => Promise<boolean>;
   readonly unsplit: (objectId: string) => Promise<boolean>;
 };
 
@@ -193,15 +193,15 @@ export function useReviewFixes(
       for (const objectId of objectIds) refresh(objectId);
     }
   };
-  const split = (objectId: string, parts: readonly Ring[]) =>
+  const split = (objectId: string, parts: readonly Whole[]) =>
     settled([objectId], () =>
       splitReviewObject(taskId, slideId, objectId, {
-        parts: parts.map((ring) => ({ geometry: geometryOf(ring) })),
+        parts: parts.map((geometry) => ({ geometry })),
       }),
     );
-  const merge = (objects: readonly string[], outline: Ring) =>
+  const merge = (objects: readonly string[], outline: Whole) =>
     settled(objects, () =>
-      mergeReviewObjects(taskId, slideId, { objects: [...objects], geometry: geometryOf(outline) }),
+      mergeReviewObjects(taskId, slideId, { objects: [...objects], geometry: outline }),
     );
   const unsplit = (objectId: string) =>
     settled([objectId], () => clearReviewEdit(taskId, slideId, objectId));

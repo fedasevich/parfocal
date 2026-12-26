@@ -80,7 +80,7 @@ export const defaultRetryMs: readonly number[] = [1000, 2000, 4000, 8000];
 
 export const classifyStatus = (status: number): "done" | "retry" | "rejected" => {
   if (status >= 200 && status < 300) return "done";
-  if (status === 408 || status === 429 || status >= 500) return "retry";
+  if (status === 401 || status === 408 || status === 429 || status >= 500) return "retry";
   return "rejected";
 };
 
@@ -198,13 +198,20 @@ export function createSaveQueue<Body>(
         refused += 1;
       }
       if (result.kind === "conflict" && operation.kind !== "create") {
+        const later = pending.filter((item) => item.remote === operation.remote);
+        if (later.some((item) => item.kind === "remove")) {
+          operation.remote.version = result.theirs.version;
+          continue;
+        }
+        const newest = later.findLast((item) => item.kind === "update");
+        for (const item of later) pending.splice(pending.indexOf(item), 1);
         open = [
           ...open,
           {
             remote: operation.remote,
             action: operation.kind,
             theirs: result.theirs,
-            mine: operation.kind === "update" ? operation.body : null,
+            mine: newest?.body ?? (operation.kind === "update" ? operation.body : null),
           },
         ];
       }

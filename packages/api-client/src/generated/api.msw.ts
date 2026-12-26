@@ -8302,6 +8302,7 @@ export const getListReviewObjectsResponseMock = (
         ),
         null,
       ]),
+      whole: faker.helpers.arrayElement([null]),
       drawn: faker.datatype.boolean(),
       drawn_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       tool: faker.helpers.arrayElement([

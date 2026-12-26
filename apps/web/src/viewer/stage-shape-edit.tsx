@@ -15,13 +15,18 @@ import { mapOf } from "../annotations/brush.ts";
 import { BrushLayer } from "../annotations/brush-layer.tsx";
 import { type AnnotationDocument, addShape, createDocument } from "../annotations/document.ts";
 import { partsOf, ringsOfGeometry } from "../annotations/split-merge.ts";
+import type { Whole } from "../annotations/whole-shape.ts";
 import { useEscRegistry } from "../keys/esc-owner.tsx";
 import { OutlineToolButtons, type OutlineWork } from "./stage-outline-tools.tsx";
 import type { ViewerEngine } from "./viewer-engine.ts";
 
 export type ShapeTool = "handles" | "brush" | "cut" | "merge";
 
-export type MergeCandidate = { readonly object: string; readonly ring: Ring };
+export type MergeCandidate = {
+  readonly object: string;
+  readonly ring: Ring;
+  readonly whole?: Whole | undefined;
+};
 
 export const ringOfOutline = (outline: readonly number[] | null | undefined): Ring => {
   const ring: [number, number][] = [];
@@ -96,7 +101,7 @@ export function StageShapeEdit({
   candidates?: readonly MergeCandidate[];
   merging?: readonly string[];
   onMerging?: (objects: readonly string[]) => void;
-  onSave: (geometry: EditDraft["geometry"]) => void;
+  onSave: (ring: Ring) => void;
   onSplit?: (parts: readonly Ring[]) => void;
   onClose: () => void;
   onStep: (delta: 1 | -1) => void;
@@ -137,7 +142,7 @@ export function StageShapeEdit({
           }
           const kept = parts[0];
           if (tool === "cut" || kept === undefined || sameRing(kept, ring)) return;
-          onSave(geometryOf(kept));
+          onSave(kept);
         }}
       />
     );

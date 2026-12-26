@@ -108,6 +108,7 @@ import {
 import { keeperOf, mergeRings, partsOf, ringsOfGeometry } from "../annotations/split-merge.ts";
 import { interruptMotion } from "../annotations/stage-pointer.ts";
 import type { SaveState } from "../annotations/use-saved-annotations.ts";
+import { mergedWhole, reshapedWhole, splitWholes, wholeOf } from "../annotations/whole-shape.ts";
 import { useBindings } from "../keys/personal-keys.ts";
 import type { Fired } from "../keys/registry.ts";
 import { useHotkeys } from "../keys/use-hotkeys.ts";
@@ -459,6 +460,11 @@ export function AnnotateTaskPanel({
   );
   useHotkeys(guideBindings, onGuideKey);
 
+  const hasWholes = cells.some((cell) => cell.whole !== undefined);
+  useEffect(() => {
+    if (hasWholes) loadClipper().catch(() => undefined);
+  }, [hasWholes]);
+
   const live = useRef({ cells, seenCells, selection, aiHistory, locked, lookOnly });
   live.current = { cells, seenCells, selection, aiHistory, locked, lookOnly };
 
@@ -530,7 +536,11 @@ export function AnnotateTaskPanel({
   const reshape = useCallback(
     (object: string, ring: Ring) => {
       const cell = live.current.cells.find((item) => item.object === object);
-      if (cell !== undefined) edit([{ ...stateOf(cell), ring }], "Reshape");
+      if (cell === undefined) return;
+      const state = { ...stateOf(cell), ring };
+      const whole =
+        cell.whole === undefined ? undefined : reshapedWhole(cell.whole, cell.ring, ring);
+      edit([whole === undefined ? state : { ...state, whole }], "Reshape");
     },
     [edit],
   );
@@ -551,15 +561,16 @@ export function AnnotateTaskPanel({
         setRefusal(sentenceOf(now.lookOnly ? "not-assigned" : "slide-signed-off"));
         return;
       }
-      const added: AnnotationDraft[] = rest.map((ring) => ({
+      const [keptWhole, ...wholes] = splitWholes(cell.whole, parts);
+      const added: AnnotationDraft[] = wholes.map((geometry) => ({
         kind: kindOfObject(object),
-        geometry: geometryOf(ring),
+        geometry,
         class_id: cell.classId,
       }));
       const entry: AiEntry = {
         label: "Split",
         before: [stateOf(cell)],
-        after: [{ ...stateOf(cell), ring: kept }],
+        after: [{ ...stateOf(cell), ring: kept, whole: wholeOf(keptWhole) }],
         added,
       };
       setRefusal(null);
@@ -591,7 +602,9 @@ export function AnnotateTaskPanel({
     }
     edit(
       picked.map((cell) =>
-        cell.object === keeper ? { ...stateOf(cell), ring } : { ...stateOf(cell), deleted: true },
+        cell.object === keeper
+          ? { ...stateOf(cell), ring, whole: mergedWhole(picked) }
+          : { ...stateOf(cell), deleted: true },
       ),
       "Merge",
       (count) => `${count} objects merged into ${keeper}`,
