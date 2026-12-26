@@ -2,6 +2,17 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.141.0 (2026-12-26)
+
+### Features
+
+- PILOT-141: Ask how to read scores and probabilities outside 0 to 1
+
+### Docs
+
+- TEST-065: Log the first fast release
+- PILOT-141: Log percent scores and pick worker tests too
+
 ## v0.140.2 (2026-12-26)
 
 ### Fixes
