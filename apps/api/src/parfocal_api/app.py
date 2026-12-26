@@ -171,8 +171,19 @@ from parfocal_common.structured_logging import configure_logging
 PRODUCTION_FACTORIES = ProductionFactories(telemetry=otlp_exporter)
 
 
+IDENTITY_CONNECT_SECONDS = 3
+IDENTITY_CONNECT_RETRIES = 2
+
+
 class Health(BaseModel):
     status: str
+
+
+def identity_http() -> httpx2.AsyncClient:
+    return httpx2.AsyncClient(
+        timeout=httpx2.Timeout(10, connect=IDENTITY_CONNECT_SECONDS),
+        transport=httpx2.AsyncHTTPTransport(retries=IDENTITY_CONNECT_RETRIES),
+    )
 
 
 def zitadel_client(settings: ApiSettings) -> OidcClient:
@@ -181,7 +192,7 @@ def zitadel_client(settings: ApiSettings) -> OidcClient:
         client_id=settings.zitadel_client_id,
         client_secret=settings.zitadel_client_secret.get_secret_value(),
         redirect_uri=f"{public_origin(settings)}/api/auth/callback",
-        http=httpx2.AsyncClient(timeout=10),
+        http=identity_http(),
     )
 
 

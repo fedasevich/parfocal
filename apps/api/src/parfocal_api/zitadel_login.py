@@ -1,3 +1,4 @@
+import logging
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import parse_qs, urlparse
@@ -5,6 +6,8 @@ from urllib.parse import parse_qs, urlparse
 import httpx2
 
 from parfocal_api.settings import ApiSettings
+
+logger = logging.getLogger("parfocal.api.auth")
 
 LOGIN_CLIENT_HEADER = "x-zitadel-login-client"
 SESSION_LIFETIME = "1800s"
@@ -86,6 +89,10 @@ def zitadel_message(response: httpx2.Response) -> str:
     return str(body.get("message", ""))
 
 
+def unanswered(step: str, error: httpx2.HTTPError) -> None:
+    logger.warning("sign-in service gave no answer to %s: %s", step, type(error).__name__)
+
+
 @dataclass(frozen=True)
 class ZitadelLogin:
     base_url: str
@@ -105,6 +112,7 @@ class ZitadelLogin:
                 method, f"{self.base_url}{path}", json=body, headers=self.headers()
             )
         except httpx2.HTTPError as error:
+            unanswered("/".join(path.split("/")[:3]), error)
             raise LoginClientError from error
 
     async def ok(self, method: str, path: str, body: dict[str, Any]) -> dict[str, Any]:
@@ -316,6 +324,7 @@ class ZitadelLogin:
                 follow_redirects=False,
             )
         except httpx2.HTTPError as error:
+            unanswered("authorize", error)
             raise LoginClientError from error
         location = response.headers.get("location", "")
         found = parse_qs(urlparse(location).query).get("authRequest")
