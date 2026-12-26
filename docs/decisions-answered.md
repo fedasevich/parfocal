@@ -2,6 +2,10 @@
 
 Every decision the owner has answered, newest first. Open ones are in [decisions.md](decisions.md).
 
+### The Zitadel key for deleting accounts is stored (2026-12-26)
+
+PILOT-149 (erasing a person deletes the sign-in account too). The owner made the token in a side chat, which reported it to the lead. The service account `parfocal-account-deletion` holds only the instance role `IAM_USER_MANAGER`, and its token is `ZITADEL_ACCOUNT_TOKEN` in the Modal secret `parfocal-api-login` in `main`. Whether the token expires is not known. The app reads it from the next deploy on.
+
 ### The erasure of long deleted slide files stays off (2026-12-26)
 
 PILOT-148 (the files of slides deleted more than 30 days ago are erased). The owner said "Keep it off" in the lead's session, after seeing that the first run would erase nothing. The run every 6 hours only counts. Nobody switches it on without a new yes from the owner.
