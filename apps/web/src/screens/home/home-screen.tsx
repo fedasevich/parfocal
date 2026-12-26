@@ -73,6 +73,7 @@ import {
   type SideBlock,
   sideBlocks,
 } from "./home-layout.ts";
+import { ReviewedMark } from "./reviewed-mark.tsx";
 
 const shortName = (task: { task_name?: string; name?: string }) =>
   (task.task_name ?? task.name ?? "").split(" · ")[0] ?? "";
@@ -274,9 +275,7 @@ function ProjectCard({ project, members }: { project: HomeProject; members: Proj
               file={slide.label}
               className="absolute inset-0 size-full"
             />
-            <i
-              className={`absolute right-1.25 bottom-1.25 size-2.25 rounded-full shadow-[0_0_0_2px_rgba(255,255,255,.9)] ${slide.reviewed ? "bg-decision-agree" : "bg-[rgba(120,120,120,.85)]"}`}
-            />
+            {slide.reviewed ? <ReviewedMark slide={slide} /> : null}
           </span>
         ))}
         {more > 0 ? (

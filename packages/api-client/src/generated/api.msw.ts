@@ -10091,6 +10091,13 @@ export const getGetMyHomeResponseMock = (
           id: faker.string.uuid(),
           label: faker.string.alpha({ length: { min: 10, max: 20 } }),
           reviewed: faker.datatype.boolean(),
+          reviews: Array.from(
+            { length: faker.number.int({ min: 1, max: 10 }) },
+            (_, i) => i + 1,
+          ).map(() => ({
+            user_id: faker.string.uuid(),
+            submitted_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+          })),
         }),
       ),
     }),

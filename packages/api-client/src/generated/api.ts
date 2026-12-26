@@ -3922,10 +3922,16 @@ export const ProjectRole = {
   viewer: "viewer",
 } as const;
 
+export interface StripReview {
+  user_id: string;
+  submitted_at: string;
+}
+
 export interface StripSlide {
   id: string;
   label: string;
   reviewed: boolean;
+  reviews: StripReview[];
 }
 
 export interface HomeProject {

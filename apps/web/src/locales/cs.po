@@ -3342,6 +3342,7 @@ msgid "A review task made from this template starts with these. The researcher c
 msgstr ""
 
 #: src/screens/disagreements/queue-screen.tsx
+#: src/screens/home/reviewed-mark.tsx
 msgid "A reviewer"
 msgstr ""
 
@@ -16561,6 +16562,10 @@ msgstr ""
 
 #: src/screens/evaluation/task-outputs.tsx
 msgid "Reviewed annotations, Parfocal JSON"
+msgstr ""
+
+#: src/screens/home/reviewed-mark.tsx
+msgid "Reviewed by"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx

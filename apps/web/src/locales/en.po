@@ -3344,6 +3344,7 @@ msgid "A review task made from this template starts with these. The researcher c
 msgstr "A review task made from this template starts with these. The researcher can change each one in the task, and the report keeps the template."
 
 #: src/screens/disagreements/queue-screen.tsx
+#: src/screens/home/reviewed-mark.tsx
 msgid "A reviewer"
 msgstr "A reviewer"
 
@@ -16571,6 +16572,10 @@ msgstr "Reviewed annotations, GeoJSON"
 #: src/screens/evaluation/task-outputs.tsx
 msgid "Reviewed annotations, Parfocal JSON"
 msgstr "Reviewed annotations, Parfocal JSON"
+
+#: src/screens/home/reviewed-mark.tsx
+msgid "Reviewed by"
+msgstr "Reviewed by"
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Reviewed layer"

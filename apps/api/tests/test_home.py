@@ -170,6 +170,28 @@ def test_project_cards_show_what_each_member_may_read(api: ApiAs, database: str)
     assert home(api, s, "outsider")["projects"] == []
 
 
+def test_a_reviewed_slide_names_everyone_who_finished_it(api: ApiAs, database: str) -> None:
+    s = study(database)
+    where_to = {"slide_ids": [str(s.slides[1])], "folder_ids": []}
+    pair = [s.user("first"), s.user("second")]
+    round_one = task(api, s, name="Round 1", reviewer_ids=pair, **where_to)
+    round_two = task(api, s, name="Round 2", reviewer_ids=[*pair, s.user("third")], **where_to)
+
+    def loose_one() -> tuple[bool, list[str]]:
+        [card] = home(api, s, "owner")["projects"]
+        [entry] = [entry for entry in card["strip"] if entry["label"] == "loose-1"]
+        return entry["reviewed"], [review["user_id"] for review in entry["reviews"]]
+
+    submit(api, s, "third", round_two["id"], s.slides[1])
+    submit(api, s, "second", round_one["id"], s.slides[1])
+    assert loose_one() == (False, [])
+    submit(api, s, "first", round_one["id"], s.slides[1])
+    assert loose_one() == (True, [s.user("second"), s.user("first")])
+    submit(api, s, "second", round_two["id"], s.slides[1])
+    submit(api, s, "first", round_two["id"], s.slides[1])
+    assert loose_one() == (True, [s.user("third"), s.user("second"), s.user("first")])
+
+
 def test_every_member_gets_a_home_with_the_announcements(api: ApiAs, database: str) -> None:
     s = study(database)
     posted = api(s.people["admin"]).post(
