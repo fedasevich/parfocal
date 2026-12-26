@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- PILOT-160 Owner 2026-12-26: do not worry much about the mobile version, the app is mainly for the desktop. Phone parts of open tasks shrink to: nothing breaks and nothing is lost. Existing phone support and tests stay.
 - PILOT-159 Agent, second round: a thick blue and white outline and a Commenting on T5 label mark the object, the list shows about 5 rows, the phone has one header row and its tools fold into one button, loose text is in blocks, disabled buttons pass 4.5 to 1 across the app, Object table and Region table sit on top of the list. A second look approved it. Not tried: a real phone, very dark tissue. Small leftovers: T5 stands twice in the guided object card, and the tab order differs in Guided.
 - PILOT-162 Agent: the whole box of a text label selects, moves, nudges and edits by mouse and touch, and a locked label says why it stays. Points got a selected look too. Another person's label was read in code only, not tried.
 - PILOT-159 Agent: comments follow the clicked object, drafts survive closing, threads open from slide and tab, all viewer tabs use the same blocks, phones get a half-height sheet, one read-only notice, percent in both places. An independent look asked for a second round: the commented object is marked too weakly, the object list is crushed to one row, the phone hint covers the slide.
