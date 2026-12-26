@@ -10,6 +10,7 @@ import { useState } from "react";
 import { downloadResultSet } from "../../results/result-set-download.tsx";
 import { destinations } from "../../shell/destinations.ts";
 import { showUndoToast } from "../../shell/undo-toasts.tsx";
+import { tellFailure } from "../tell-failure.ts";
 
 export function useAiRunActions() {
   const queryClient = useQueryClient();
@@ -19,6 +20,8 @@ export function useAiRunActions() {
     setPending(key);
     try {
       await work();
+    } catch (error) {
+      tellFailure(error);
     } finally {
       setPending(null);
     }
@@ -27,12 +30,14 @@ export function useAiRunActions() {
   const retryKey = (slides: AiRunSlide[]) => `retry:${slides.map((slide) => slide.run_id).join()}`;
   const retry = (projectId: string, slides: AiRunSlide[]) =>
     track(retryKey(slides), async () => {
-      await Promise.all(
+      const answers = await Promise.allSettled(
         slides.flatMap((slide) =>
           slide.run_id === null ? [] : [retryModelRun(projectId, slide.run_id)],
         ),
       );
       await refresh();
+      const refused = answers.find((answer) => answer.status === "rejected");
+      if (refused) throw refused.reason;
     });
   const runAgain = (launch: AiLaunch) =>
     void navigate({

@@ -1,9 +1,10 @@
 import uuid
 from collections.abc import Sequence
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import AfterValidator, StringConstraints
-from sqlalchemy import delete, select
+from sqlalchemy import ColumnElement, Uuid, any_, cast, delete, select
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
@@ -28,6 +29,10 @@ class RenamingRunNotAllowedError(ForbiddenError):
     title = "Only the person who started a run and the project's owners rename it"
 
 
+def among(column: Any, ids: Sequence[uuid.UUID]) -> ColumnElement[bool]:
+    return column == any_(cast(list(ids), ARRAY(Uuid[uuid.UUID]())))
+
+
 async def names_of(
     connection: AsyncConnection, launch_ids: Sequence[uuid.UUID]
 ) -> dict[uuid.UUID, str]:
@@ -35,7 +40,7 @@ async def names_of(
         return {}
     rows = await connection.execute(
         select(ai_run_names.c.launch_id, ai_run_names.c.name).where(
-            ai_run_names.c.launch_id.in_(list(launch_ids))
+            among(ai_run_names.c.launch_id, launch_ids)
         )
     )
     return {row.launch_id: row.name for row in rows}

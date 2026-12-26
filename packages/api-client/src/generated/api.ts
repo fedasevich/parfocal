@@ -9239,6 +9239,7 @@ export type ListAiRunsParams = {
   since?: string | null;
   until?: string | null;
   q?: string | null;
+  launch_id?: string | null;
   /**
    * @minimum 0
    */

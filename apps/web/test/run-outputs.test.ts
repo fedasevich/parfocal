@@ -5,6 +5,7 @@ import {
   areaBlockers,
   cellModels,
   colonTypers,
+  newSetsText,
   outputBlockers,
   plannedRuns,
   qualityModels,
@@ -13,6 +14,7 @@ import {
   takesTumorAreas,
   tissueModels,
   toggled,
+  tooManySlides,
   tumorModels,
 } from "../src/screens/jobs/run-outputs.ts";
 
@@ -334,4 +336,18 @@ test("picked map outputs start one region map run each and a colon run types wit
     [],
   );
   assert.equal(toggled(only, "tissue", true).tissue, true);
+});
+
+test("the count of jobs is the count of runs that start", () => {
+  assert.equal(newSetsText(1), "A new result set on each slide");
+  assert.equal(newSetsText(2), "Two jobs and two new result sets on each slide");
+  assert.equal(newSetsText(4), "Four jobs and four new result sets on each slide");
+});
+
+test("more slides than one run takes are named before the run is sent", () => {
+  assert.deepEqual(tooManySlides(200), []);
+  assert.equal(
+    tooManySlides(203)[0]?.text,
+    "One run takes 200 slides at most. Take out 3 and run them after this one.",
+  );
 });

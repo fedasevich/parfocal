@@ -43,7 +43,10 @@ export function paramsOf(filters: AiRunFilters, now: Date): ListAiRunsParams {
   if (filters.project) params.project_id = [filters.project];
   if (filters.model) params.model = [filters.model];
   if (filters.status)
-    params.status = [filters.status as NonNullable<ListAiRunsParams["status"]>[0]];
+    params.status =
+      filters.status === "running"
+        ? ["running", "queued"]
+        : [filters.status as NonNullable<ListAiRunsParams["status"]>[0]];
   if (filters.by) params.started_by = [filters.by];
   if (filters.folder) params.folder = filters.folder;
   if (filters.source)
@@ -120,6 +123,8 @@ export const modelText = (launch: AiLaunch): string =>
     .filter(Boolean)
     .join(" ");
 
+export const runsText = (count: number) => `${count} ${count === 1 ? "run" : "runs"}`;
+
 export const slidesText = (count: number) => `${count} ${count === 1 ? "slide" : "slides"}`;
 
 export function leadText(launch: AiLaunch): string | null {
@@ -150,6 +155,16 @@ export type RunStatusLook = { text: string; tone: "accent" | "ok" | "warn" | "ne
 
 export const isGoing = (launch: AiLaunch) =>
   launch.status === "running" || launch.status === "queued";
+
+export const goingPollMs = 10_000;
+
+export const runsPollMs = (launches: readonly AiLaunch[]): number | false =>
+  launches.some(isGoing) ? goingPollMs : false;
+
+export function eachOnce(launches: readonly AiLaunch[]): AiLaunch[] {
+  const seen = new Set<string>();
+  return launches.filter((launch) => !seen.has(launch.id) && seen.add(launch.id));
+}
 
 export function launchStatusLook(launch: AiLaunch): RunStatusLook {
   const total = launch.slides.length;
@@ -193,6 +208,18 @@ export function launchFound(launch: AiLaunch): string {
 export const hasResults = (launch: AiLaunch) =>
   launch.kind !== "view-embedding" && launch.result_set_ids.length > 0;
 
+const launchStatuses: Record<string, AiLaunch["status"]> = {
+  queued: "queued",
+  running: "running",
+  cancelling: "running",
+  paused: "paused",
+  failed: "failed",
+  cancelled: "cancelled",
+  done: "done",
+};
+
+const shareOf = (total: number | null, count: number) => (total === null ? null : total / count);
+
 export const ungroup = (launches: AiLaunch[]): AiLaunch[] =>
   launches.flatMap((launch) =>
     launch.slides.length <= 1
@@ -200,7 +227,7 @@ export const ungroup = (launches: AiLaunch[]): AiLaunch[] =>
       : launch.slides.map((slide) => ({
           ...launch,
           slides: [{ ...slide, position: 1 }],
-          status: slide.status as AiLaunch["status"],
+          status: launchStatuses[slide.status] ?? "imported",
           done: slide.status === "done" ? 1 : 0,
           failed: slide.status === "failed" ? 1 : 0,
           finished_at: slide.finished_at,
@@ -208,6 +235,10 @@ export const ungroup = (launches: AiLaunch[]): AiLaunch[] =>
           gpu_seconds: slide.gpu_seconds,
           tiles: slide.tiles,
           cost_dollars: slide.cost_dollars,
+          external_estimate_dollars: shareOf(
+            launch.external_estimate_dollars,
+            launch.slides.length,
+          ),
           cells: slide.cells ?? 0,
           regions: slide.regions ?? 0,
           classes: [],
@@ -248,9 +279,9 @@ export function metaLine(
   days: number,
 ) {
   const period = days > 0 ? `in the last ${days} days` : "in all time";
-  return `${totals.launches} ${totals.launches === 1 ? "run" : "runs"} · ${totals.slides} ${
-    totals.slides === 1 ? "slide" : "slides"
-  } · ${formatCompute(totals.gpu_seconds)} of compute ${period}`;
+  return `${runsText(totals.launches)} · ${slidesText(totals.slides)} · ${formatCompute(
+    totals.gpu_seconds,
+  )} of compute ${period}`;
 }
 
 export type ColumnStore = Pick<Storage, "getItem" | "setItem">;

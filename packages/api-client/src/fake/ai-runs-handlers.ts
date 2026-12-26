@@ -359,6 +359,7 @@ function filtered(url: URL): AiLaunch[] {
       keep("status", launch.status) &&
       keep("started_by", launch.started_by_user_id ?? "") &&
       keep("source", launch.source) &&
+      keep("launch_id", launch.id) &&
       keep("gpu", launch.gpus) &&
       (!folder || launch.slides.some((row) => row.folder === folder)) &&
       (!slide || launch.slides.some((row) => row.slide_id === slide)) &&

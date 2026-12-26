@@ -26,6 +26,8 @@ from parfocal_api.tables import (
 from parfocal_common.jobs import JobStatus
 from parfocal_common.model_runs import NUCLEI_DETECTORS
 
+DEFAULT_SLIDES = 200
+
 LAB_TILES_AT_ONCE = 4
 LAB_HEALTH_CHECK_MINUTES = 5
 ACTIVE_RUN = (JobStatus.QUEUED, JobStatus.RUNNING)
@@ -136,6 +138,7 @@ async def get_model_run_defaults(
             readable_slide(principal, slides.c.project_id, slides.c.id),
         )
         .order_by(slides.c.created_at, slides.c.id)
+        .limit(DEFAULT_SLIDES)
     )
     hidden = await hidden_names(connection)
     shown = [

@@ -7,6 +7,7 @@ import {
   computeText,
   costText,
   defaultColumns,
+  eachOnce,
   exportQuery,
   formatCompute,
   foundText,
@@ -19,8 +20,11 @@ import {
   originText,
   paramsOf,
   readColumns,
+  runsPollMs,
+  runsText,
   saveColumns,
   slideName,
+  slidesText,
   titleOf,
   ungroup,
 } from "../src/screens/ai-runs/ai-runs-model.ts";
@@ -213,4 +217,49 @@ test("a stopped slide is told apart by its case and keeps GPU in capitals", () =
     }),
   );
   assert.equal(lines.at(-1)?.text, "S26-04820 A1 stopped, out of GPU memory");
+});
+
+test("the list asks again only while a run is going", () => {
+  assert.equal(runsPollMs([]), false);
+  assert.equal(runsPollMs([launch({ status: "done" }), launch({ status: "paused" })]), false);
+  assert.equal(runsPollMs([launch({ status: "done" }), launch({ status: "queued" })]), 10_000);
+});
+
+test("a run that moved to the next page is listed once", () => {
+  const moved = launch({ id: "b" });
+  assert.deepEqual(
+    eachOnce([launch({ id: "a" }), moved, moved]).map((item) => item.id),
+    ["a", "b"],
+  );
+});
+
+test("one run and one slide read as one", () => {
+  assert.deepEqual([runsText(1), runsText(2)], ["1 run", "2 runs"]);
+  assert.deepEqual([slidesText(1), slidesText(2)], ["1 slide", "2 slides"]);
+});
+
+test("the Running filter also finds runs that wait for their first slide", () => {
+  assert.deepEqual(paramsOf({ status: "running", days: 0 }, new Date(0)).status, [
+    "running",
+    "queued",
+  ]);
+  assert.deepEqual(paramsOf({ status: "paused", days: 0 }, new Date(0)).status, ["paused"]);
+});
+
+test("ungrouped slides have a status the list knows and only their share of the estimate", () => {
+  const rows = ungroup([
+    launch({
+      source: "lab",
+      external_estimate_dollars: 1,
+      slides: [slide({ status: "cancelling" }), slide({ status: "importing" })],
+    }),
+  ]);
+  assert.deepEqual(
+    rows.map((row) => launchStatusLook(row).text),
+    ["Running, 0 of 1", "Imported"],
+  );
+  assert.deepEqual(
+    rows.map((row) => row.external_estimate_dollars),
+    [0.5, 0.5],
+  );
 });

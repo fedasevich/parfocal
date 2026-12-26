@@ -1,6 +1,13 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { getExportAiRunsUrl, useGetMe, useListAiRuns, useListProjects } from "@parfocal/api-client";
+import {
+  getExportAiRunsUrl,
+  getListAiRunsQueryKey,
+  listAiRuns,
+  useGetMe,
+  useListAiRuns,
+  useListProjects,
+} from "@parfocal/api-client";
 import { Banner } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import {
@@ -27,7 +34,7 @@ import {
 } from "@parfocal/ui/components/table";
 import { TableCard } from "@parfocal/ui/components/table-card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@parfocal/ui/components/tooltip";
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { saveResponse } from "../../annotations/slide-export.ts";
 import { now } from "../../clock.ts";
@@ -38,6 +45,7 @@ import {
   type AiRunColumns,
   type AiRunFilters,
   DEFAULT_DAYS,
+  eachOnce,
   exportQuery,
   formatCompute,
   formatDollars,
@@ -46,7 +54,10 @@ import {
   modelLabel,
   paramsOf,
   readColumns,
+  runsPollMs,
+  runsText,
   saveColumns,
+  slidesText,
   ungroup,
 } from "./ai-runs-model.ts";
 import { useColumnsThatFit } from "./columns-that-fit.ts";
@@ -83,22 +94,50 @@ export function AiRunsScreen({
   const [exporting, setExporting] = useState(false);
   const [exportFailed, setExportFailed] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const [limit, setLimit] = useState(25);
   const params = useMemo(() => paramsOf(filters, now()), [filters]);
-  const runs = useListAiRuns(
-    { ...params, limit },
-    { query: { placeholderData: keepPreviousData } },
-  );
-  const page = okData(runs.data);
+  const runs = useInfiniteQuery({
+    queryKey: [...getListAiRunsQueryKey(params), "pages"],
+    queryFn: ({ pageParam, signal }) => listAiRuns({ ...params, offset: pageParam }, { signal }),
+    initialPageParam: 0,
+    getNextPageParam: (last) => okData(last)?.next_offset,
+    placeholderData: keepPreviousData,
+    refetchInterval: (query) =>
+      runsPollMs(query.state.data?.pages.flatMap((found) => okData(found)?.launches ?? []) ?? []),
+  });
+  const pages = runs.data?.pages.flatMap((found) => okData(found) ?? []) ?? [];
+  const page = pages[0];
+  const loaded = {
+    isPending: runs.isPending,
+    isFetching: runs.isFetching,
+    isPaused: runs.isPaused,
+    errorUpdateCount: runs.errorUpdateCount,
+    data: runs.data?.pages[0],
+    refetch: runs.refetch,
+  };
+  const listedLaunches = eachOnce(pages.flatMap((found) => found.launches));
   const loading = runs.isPending;
   const change = (next: Partial<AiRunFilters>) => setFilters((before) => ({ ...before, ...next }));
-  const launches = page ? (shownColumns.grouped ? page.launches : ungroup(page.launches)) : [];
+  const launches = shownColumns.grouped ? listedLaunches : ungroup(listedLaunches);
   const days = filters.days ?? DEFAULT_DAYS;
   const filtered = hasFilters(filters);
   const fit = useColumnsThatFit();
   const columns = { ...shownColumns, fit };
   const span = columnCount(columns);
-  const drawerLaunch = page?.launches.find((launch) => launch.id === openRun);
+  const inList = listedLaunches.find((launch) => launch.id === openRun);
+  const linked = useListAiRuns(
+    { launch_id: openRun ?? "" },
+    {
+      query: {
+        enabled: openRun !== undefined && page !== undefined && inList === undefined,
+        refetchInterval: (query) => runsPollMs(okData(query.state.data)?.launches ?? []),
+      },
+    },
+  );
+  const drawerLaunch =
+    inList ??
+    (openRun === undefined || page === undefined
+      ? undefined
+      : okData(linked.data)?.launches.find((launch) => launch.id === openRun));
   const options = page?.options;
   const exportCsv = async () => {
     setExporting(true);
@@ -331,12 +370,17 @@ export function AiRunsScreen({
           >
             <span>
               {page
-                ? t`${page.totals.launches} runs, ${page.totals.slides} slides, only from the projects you can see`
+                ? t`${runsText(page.totals.launches)}, ${slidesText(page.totals.slides)}, only from the projects you can see`
                 : null}
             </span>
             <span className="flex items-center gap-3">
-              {page?.next_offset ? (
-                <Button size="xs" variant="ghost" onClick={() => setLimit((before) => before + 25)}>
+              {runs.hasNextPage ? (
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  busy={runs.isFetchingNextPage}
+                  onClick={() => void runs.fetchNextPage()}
+                >
                   <Trans>Show more runs</Trans>
                 </Button>
               ) : null}
@@ -374,10 +418,10 @@ export function AiRunsScreen({
             {loading ? (
               <SkeletonTableRows label={t`Loading AI runs`} rows={5} columns={span} />
             ) : null}
-            {failedToLoad(runs) ? (
+            {failedToLoad(loaded) ? (
               <TableRow>
                 <TableCell colSpan={span}>
-                  <LoadFailed title={<Trans>AI runs could not load</Trans>} queries={[runs]} />
+                  <LoadFailed title={<Trans>AI runs could not load</Trans>} queries={[loaded]} />
                 </TableCell>
               </TableRow>
             ) : null}

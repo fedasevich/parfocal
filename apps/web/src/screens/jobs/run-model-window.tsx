@@ -34,6 +34,8 @@ import {
   type CellArea,
   cellModels,
   colonTypers,
+  mostSlidesInARun,
+  newSetsText,
   outputBlockers,
   type PlannedRun,
   plannedRuns,
@@ -42,6 +44,7 @@ import {
   startingPicks,
   takesTumorAreas,
   tissueModels,
+  tooManySlides,
   tumorModels,
 } from "./run-outputs.ts";
 import { RunOutputsZone } from "./run-outputs-zone.tsx";
@@ -142,7 +145,15 @@ function useRunEstimate(
       projectId,
       projected?.name ?? "",
       { slide_id: picked, area },
-      { query: { enabled: wanted && projected !== undefined && picked.length > 0 } },
+      {
+        query: {
+          enabled:
+            wanted &&
+            projected !== undefined &&
+            picked.length > 0 &&
+            picked.length <= mostSlidesInARun,
+        },
+      },
     ).data,
   );
   const estimate = model
@@ -267,6 +278,7 @@ function RunModelForm({
   const wholeEstimate = useRunEstimate(projectId, cells, slides, picked, picks.outlines).estimate;
   const cellEstimate = area === "tumor-areas" ? tumorAreas.estimate : wholeEstimate;
   const blockers = [
+    ...tooManySlides(picked.length),
     ...outputBlockers(picked.length, picks, tumor, cells, maps),
     ...areaBlockers(area, picks, tumorAreas.gaps),
   ];
@@ -395,11 +407,7 @@ function RunModelForm({
           {planned.length ? (
             <OutcomeRow
               icon="layers"
-              title={
-                planned.length === 1
-                  ? t`A new result set on each slide`
-                  : t`Two jobs and two new result sets on each slide`
-              }
+              title={newSetsText(planned.length)}
               detail={t`Called ${names} · ${formatDayMonth(now())}. Result sets you already have stay as they are.`}
             />
           ) : null}
