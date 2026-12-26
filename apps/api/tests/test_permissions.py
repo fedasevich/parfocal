@@ -3348,6 +3348,13 @@ def send(api: ApiAs, principal: Principal, call: Call) -> int:
     return response.status_code
 
 
+def with_saved_version(api: ApiAs, principal: Principal, call: Call) -> Call:
+    layer = api(principal).get(call.path.replace("/edits/T2/split", "/layer")).json()
+    return replace(
+        call, body=(call.body or {}) | {"version": layer.get("versions", {}).get("T2", 0)}
+    )
+
+
 GUARDED_CASES = [(operation, seat) for operation in sorted(GUARDED_CALLS) for seat in SEATS]
 
 
@@ -3374,6 +3381,8 @@ def test_every_guarded_endpoint_follows_the_matrix_for_every_role(
     call = GUARDED_CALLS[operation](workspace)
     if operation == "orderFolders":
         call = with_live_folders(api, principal, call)
+    if operation == "splitReviewObject":
+        call = with_saved_version(api, principal, call)
     status = send(api, principal, call)
     grant = grant_for(seat.role, permission, admin_rights=seat.admin_rights)
     if (

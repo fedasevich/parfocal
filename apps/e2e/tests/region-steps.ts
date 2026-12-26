@@ -86,6 +86,10 @@ async function handlesNow(page: Page): Promise<Point[]> {
 
 export async function editOutline(page: Page, object: string): Promise<Point[]> {
   await page.keyboard.press("Enter");
+  return restedPoints(page, object);
+}
+
+export async function restedPoints(page: Page, object: string): Promise<Point[]> {
   await expect(page.getByTestId("outline-editor")).toHaveAttribute("data-editing", object);
   let last = "";
   await expect

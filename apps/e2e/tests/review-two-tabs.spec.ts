@@ -1,7 +1,16 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./harness.ts";
 import { bounds, guided, projectWithSlide } from "./path-steps.ts";
-import { box, cornerOf, drag, editOutline, openRegion, regionReview } from "./region-steps.ts";
+import {
+  box,
+  cornerOf,
+  drag,
+  editOutline,
+  openRegion,
+  type Point,
+  regionReview,
+  restedPoints,
+} from "./region-steps.ts";
 import { call } from "./support.ts";
 
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -30,12 +39,15 @@ test("two tabs of one reviewer never overwrite each other's outline without aski
     const ring = edits.find((edit) => edit.object === object)?.geometry?.coordinates[0];
     return ring === undefined ? null : bounds(ring);
   };
-  const pull = async (tab: Page, object: string, by: number) => {
-    await tab.bringToFront();
-    const corner = cornerOf(await editOutline(tab, object));
+  const pullCorner = async (tab: Page, points: Point[], by: number) => {
+    const corner = cornerOf(points);
     await drag(tab, corner, { x: corner.x + by, y: corner.y + by });
     await guided(tab).getByTestId("shape-edit-bar").getByRole("button", { name: "Done" }).click();
     await expect(tab.getByTestId("outline-editor")).toHaveCount(0);
+  };
+  const pull = async (tab: Page, object: string, by: number) => {
+    await tab.bringToFront();
+    await pullCorner(tab, await editOutline(tab, object), by);
   };
   const right = async (object: string) => (await savedBox(object))?.[2] ?? 0;
   const banner = (tab: Page) => tab.getByTestId("conflict-notice");
@@ -61,7 +73,9 @@ test("two tabs of one reviewer never overwrite each other's outline without aski
       await expect.poll(() => right(object)).toBeLessThan(first?.[2] ?? 0);
     } else {
       expect(await savedBox(object)).toEqual(first);
-      await pull(other, object, 20);
+      const edit = guided(other).getByRole("button", { name: /^(Edit shape|Adjust the outline)$/ });
+      await edit.first().click();
+      await pullCorner(other, await restedPoints(other, object), 20);
       await expect.poll(() => right(object)).toBeGreaterThan(first?.[2] ?? 0);
       await expect(banner(other)).toHaveCount(0);
     }
