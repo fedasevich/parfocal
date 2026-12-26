@@ -19,7 +19,7 @@ The case has three reviewers and three slides after a fourth was deleted. It has
 | `decisions.csv` and `objects.csv` | Equal, and no cell starts a formula |
 | Shared link | Dice over all slides was missing, see below. The rest is equal |
 
-The headline Dice of the case is 0.389. The shared page would have shown 0.000, the Dice of the first class. Rounding is half up in the documents, as the screen does. An empty value is "n/a", names are escaped in the web page and printed as text in Word and PDF, and the deleted slide is in no file.
+The headline Dice of the case is 0.389. The shared page would have shown 0.000 or 0.833, the Dice of whichever class came first. Rounding is half up in the documents, as the screen does. An empty value is "n/a", names are escaped in the web page and printed as text in Word and PDF, and the deleted slide is in no file.
 
 ## Fixed
 
@@ -60,4 +60,4 @@ The feedback of a person erased before this change is deleted by running the era
 
 ## Files not read
 
-`evaluation_versions.py` after line 330, `report_preview.py`, `report_style.py` with the Typst layout, `report-pages.tsx` apart from searches, `evaluation_past_versions.py`, and the code in `apps/web/src/telemetry` that measures the times. No deployed page was opened.
+`evaluation_versions.py` after line 330, `report_preview.py`, `report_style.py` with the Typst layout, `report-pages.tsx` apart from searches, `evaluation_past_versions.py`, and the code in `apps/web/src/telemetry` that measures the times. No deployed page was opened. The shared page for drawn outlines is checked by a unit test of its headline numbers and the type check, not in a browser.
