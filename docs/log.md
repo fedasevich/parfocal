@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- PILOT-156 Agent, second round: full width sliders of 44 pixels on the phone with minus and plus for brightness and contrast, stain ranges are labelled, one word for Reset, the cut Comments tab and zoom chip (older) are whole, the saved picture stops at the slide edge and its scale bar has a backing. Lead: a second look approved the picture and confirmed all but slide light on the phone, which was not in the sheet.
+- PILOT-159 Lead: an independent look at the phone found that an open panel leaves the slide about a third of the width, with empty space above and below. Older than PILOT-156 (contrast and stains). Take it into the panel layout here.
 - PILOT-162 Owner, in a side chat with a screenshot: "there is also no visual for the text thing when it is selected and we can't move it around". Written down as PILOT-162 (a text label on the slide can be seen as selected and moved), to fix later.
 - PILOT-156 Agent: contrast beside brightness, visibility, colour and range per stain for fluorescence slides, and with PILOT-157 (save the view as a picture) a PNG with outlines and scale bar without names. Lead: the task form can lock slide light with brightness, contrast and a reason, tested from the form to the request. An independent look refused the phone layout, so a second round runs. Only synthetic fluorescence files were available. The limit of all code went from 3,783,000 to 3,821,000 gzip bytes, the page limits did not move.
 - PILOT-161 Owner, in a side chat with a screenshot of eight equal rows for T3: "edit history could look better somehow". Written down as PILOT-161 (the edit history of an object says what really changed), to fix later.
