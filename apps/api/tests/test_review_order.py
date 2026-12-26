@@ -457,8 +457,9 @@ CRASHING_CROPS = Workflow(CELL_CROPS.kind, [Step(CELL_CROPS.steps[0].name, crash
 
 
 def test_a_crashing_older_job_does_not_keep_a_new_order_from_being_built(
-    api: ApiAs, database: str
+    api: ApiAs, database: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr("parfocal_common.jobs.CRASH_BACKOFF_SECONDS", 3.0)
     o = ordered(database, api)
     assert crop_jobs_of(database, o.slides[0]) == [("queued",)]
     task = made(api, o, {"kind": "inside-rois"})
@@ -467,10 +468,11 @@ def test_a_crashing_older_job_does_not_keep_a_new_order_from_being_built(
     assert [status for _, status, _ in order_jobs_of(database, task)] == ["done"]
     crashed = owner(
         database,
-        "SELECT DISTINCT status, claimed_by, lease_until > clock_timestamp() FROM jobs "
-        f"WHERE kind = 'cell-crops' AND tenant_id = '{o.tenant}'",
+        "SELECT DISTINCT crops.status, crops.error_code, crops.finished_at > built.finished_at "
+        f"FROM jobs crops JOIN jobs built ON built.id = '{order_jobs_of(database, task)[0][0]}' "
+        f"WHERE crops.kind = 'cell-crops' AND crops.tenant_id = '{o.tenant}'",
     )
-    assert crashed == [("running", None, True)]
+    assert crashed == [("failed", "too-many-claims", True)]
 
 
 def test_a_failed_order_job_retried_leaves_one_order_per_slide(api: ApiAs, database: str) -> None:
