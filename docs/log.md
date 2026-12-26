@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- PILOT-144 Lead: v0.141.3 is live. Live round trip: a run with scores 0.8706, 0.1255 and 0 exported as GeoJSON and as Parfocal JSON and imported again gives the same classes and scores. 17 evaluations answer 200, the header test passes, the test project is deleted.
 - PILOT-145 Lead: merged. PILOT-145 (the usability study works from the first to the last goal): all ten goals are completed by link in study-round5.spec.ts, two parts of about a minute, and lost measures and answers on reload, Back and closed tabs are fixed. The test is scripted and runs on the fake API, so it does not show that a person finds the way.
 - PILOT-144 Lead: merged the first part. PILOT-144 (exports against the database): every export compared field by field, 14 faults fixed, and a round trip test covers Parfocal JSON, both GeoJSON files, CSV, TSV, heatmap PNG and masks. Not opened in QuPath. The agent goes on with the scale and offset of an import into an annotation task and with the zones a dataset version leaves out.
 - TEST-065 Lead: approved 18 new UI pictures on purpose, the evaluation report (three stories) and the review top bar (six), in dark and light, after PILOT-137 and PILOT-138. Taken from the failed shard of ci run 51938279574, looked at once, stored in parfocal-dev-eu under their hashes, nothing overwritten. No cost beyond 18 small files.
