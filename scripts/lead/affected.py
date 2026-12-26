@@ -19,6 +19,12 @@ SOURCES = (
     "packages/api-client/src/fake/",
 )
 
+BOOT_SOURCES = ("apps/web/src/session/", "apps/web/src/query-client.ts", "apps/web/src/main.tsx")
+BOOT_SPECS = tuple(
+    f"e2e/{name}.spec.ts"
+    for name in ("quiet-calls", "reviewer-task-menu", "session-lock", "signed-out-boot")
+)
+
 
 def changed_files(base: str, head: str) -> list[str]:
     done = subprocess.run(
@@ -40,6 +46,8 @@ def specs_for(root: Path, changed: list[str], limit: int = SPEC_LIMIT) -> list[s
     folder = root / "apps/web/e2e"
     texts = {f"e2e/{path.name}": path.read_text() for path in sorted(folder.glob("*.spec.ts"))}
     own = [name for name in texts if f"apps/web/{name}" in changed]
+    if any(file.startswith(BOOT_SOURCES) for file in changed):
+        own += [name for name in BOOT_SPECS if name in texts]
     names: set[str] = set()
     for file in changed:
         if file.startswith(SOURCES) and file.endswith((".ts", ".tsx")):
