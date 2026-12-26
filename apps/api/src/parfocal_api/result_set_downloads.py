@@ -21,6 +21,7 @@ from parfocal_api.annotation_exports import (
     RunNotReadyError,
     chunk_rows,
     confidence_of,
+    measured,
     probabilities_of,
 )
 from parfocal_api.audit import AuditAction
@@ -197,8 +198,7 @@ def classification(classes: dict[int, SetClass], index: int | None) -> dict[str,
 
 
 def measurements(score: int | None) -> dict[str, Any]:
-    confidence = confidence_of(score)
-    return {} if confidence is None else {"measurements": {"Confidence": confidence}}
+    return measured(confidence_of(score))
 
 
 def shares(stored: Sequence[int] | None, classes: dict[int, SetClass]) -> dict[str, Any]:

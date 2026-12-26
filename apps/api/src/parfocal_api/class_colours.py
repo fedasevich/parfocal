@@ -53,8 +53,7 @@ def rgb_of(colour: str) -> list[int]:
 def classification_in(name: str | None, colours: dict[str, str] | None) -> dict[str, Any]:
     if not name:
         return {}
-    painted = {} if colours is None else {"color": rgb_of(colour_of(name, colours))}
-    return {"classification": {"name": name, **painted}}
+    return {"classification": {"name": name, "color": rgb_of(colour_of(name, colours or {}))}}
 
 
 async def project_colours(connection: AsyncConnection, project_id: uuid.UUID) -> dict[str, str]:

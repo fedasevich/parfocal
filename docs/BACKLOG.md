@@ -5787,9 +5787,9 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner 2026-12-26: "do both autmation fix and walking app why not?". The last walks were before the dataset choices, the clearer import page, the faster opening and the erasure.
   Done when a researcher's path from upload to a frozen dataset, a reviewer's path from invitation to a submitted slide, an annotator's path and the admin pages were each walked on the deployed app on a desktop and a phone size, each finding is fixed with a test or stands in the result file with its reason, and the test data is deleted.
   Depends on PILOT-147, PILOT-150. Size: M.
-- [ ] PILOT-153 · Exported files show names and scores in QuPath
+- [x] PILOT-153 · Exported files show names and scores in QuPath
   Owner 2026-12-26, passed on from a side chat: a live export opened in QuPath 0.7.0 has the right places, sizes, holes, classes and types, but QuPath ignores our score and object number.
-  Done when the slide export, the result set download, the reviewed export and the training export carry a name and the score as a measurement, each was read by the real QuPath with the same names, scores and classes, and importing such a file back keeps score and class in a test.
+  Done when the slide export, the result set download, the reviewed export and the training export carry a name, and the score as a measurement where the export holds scores, each was read by the real QuPath with the same names, scores and classes, and importing such a file back keeps score and class in a test.
   Depends on PILOT-144. Size: S.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.

@@ -513,6 +513,7 @@ def as_geojson(
                 "geometry": entry["geometry"],
                 "properties": {
                     "objectType": OBJECT_TYPES[entry["kind"]],
+                    "name": entry["id"],
                     **classification_in(entry["class"], colours),
                     "parfocal": entry["parfocal"],
                 },

@@ -134,6 +134,10 @@ def properties_of(feature: Feature, where: tuple[str, str | None, str]) -> dict[
     return details
 
 
+def measured(confidence: float | None) -> dict[str, Any]:
+    return {} if confidence is None else {"measurements": {"Confidence": confidence}}
+
+
 def scored(feature: Feature) -> dict[str, Any]:
     return {
         **({} if feature.score is None else {"score": feature.score}),
@@ -152,7 +156,9 @@ def geojson_feature(
         "geometry": feature.geometry,
         "properties": {
             "objectType": "cell" if feature.kind == "cell" else "annotation",
+            "name": feature.object_id.text(ascii=True),
             **classification_in(feature.class_name, colours),
+            **measured(feature.score),
             **scored(feature),
             "parfocal": properties_of(feature, where),
         },

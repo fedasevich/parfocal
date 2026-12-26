@@ -15,6 +15,7 @@ On Python 3.14 the annotations of a class are evaluated lazily, and msgspec 0.19
 - `classification` holds `name` and `color` as an RGB array. Older files may have a packed integer, which the reader also accepts.
 - `measurements` is an object of name and value pairs in 0.7. Older exports use a list of `{name, value}`, which the reader also accepts.
 - Coordinates are level-0 pixels, not microns.
+- QuPath shows an object's `name` and `measurements` and ignores our `score` and the feature `id`, so exports write the number as `name` and the score as `Confidence`, the measurement our own import reads back. A `classification` without a `color` makes QuPath 0.7.0 refuse the whole file. Source: PILOT-153 (exported files show names and scores in QuPath).
 
 ## Masks are traced per label, never as one binary image
 

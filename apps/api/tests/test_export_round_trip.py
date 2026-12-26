@@ -424,3 +424,43 @@ def test_the_result_set_geojson_has_the_fields_qupath_reads(api: ApiAs, stored: 
         ("detection", other, {"Confidence": 0.0039}),
         ("detection", other, {"Confidence": 1.0}),
     ]
+
+
+def test_the_slide_geojson_shows_names_and_scores_in_qupath(api: ApiAs, stored: Stored) -> None:
+    ours = json.loads(slide_file(api, stored, "geojson"))
+    read = [
+        (item["id"], item["properties"]["name"], item["properties"].get("measurements"))
+        for item in ours["features"]
+        if item["properties"]["parfocal"]["origin"] == "ai"
+    ]
+    assert all(number == name for number, name, _ in read)
+    assert [measured for _, _, measured in read] == [
+        {"Confidence": 0.902},
+        {"Confidence": 0.502},
+        None,
+        {"Confidence": 0.8},
+        {"Confidence": 0.0039},
+        {"Confidence": 1.0},
+    ]
+
+
+def test_a_file_saved_again_by_qupath_keeps_scores_and_classes(
+    api: ApiAs, stored: Stored, tmp_path: Path
+) -> None:
+    ours = json.loads(slide_file(api, stored, "geojson"))
+    kept = {"objectType", "name", "classification", "measurements"}
+    features = [
+        {
+            **item,
+            "id": str(uuid.uuid4()),
+            "properties": {k: v for k, v in item["properties"].items() if k in kept},
+        }
+        for item in ours["features"]
+        if "measurements" in item["properties"]
+    ]
+    path = tmp_path / "export"
+    path.write_text(json.dumps({"type": "FeatureCollection", "features": features}))
+    parsed, _ = read_checked(path, "geojson", FRAME)
+    assert [seen[:3] for seen in seen_in(parsed)] == [
+        seen[:3] for seen in in_the_database() if seen[2] is not None
+    ]
