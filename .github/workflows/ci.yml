@@ -159,6 +159,11 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    name: db (${{ matrix.shard }})
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-workspace
@@ -172,10 +177,13 @@ jobs:
           key: fixtures-small-${{ steps.fixtures.outputs.key }}
       - run: pnpm fixtures small
       - run: docker compose up -d --wait
-      - run: uv run pytest -m "db and budget" --durations=5
+      - if: matrix.shard == 0
+        run: uv run pytest -m "db and budget" --durations=5
         env:
           PARFOCAL_REQUIRE_FIXTURES: small
-      - run: uv run pytest -m "db and not budget" -n 4 --dist loadfile --durations=25
+      - run: |
+          files=$(git ls-files '*/tests/test_*.py' 'scripts/test_*.py' | awk "NR % 4 == ${{ matrix.shard }}")
+          uv run pytest -m "db and not budget" -n 4 --dist loadfile --durations=25 $files
         if: success() || failure()
         env:
           PARFOCAL_REQUIRE_FIXTURES: small
@@ -294,17 +302,38 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [ui, viewer-engine, golden-images, latency-proxy]
+        package: [viewer-engine, golden-images, latency-proxy]
         include:
+          - package: ui
+            shard: 1
+            shards: 4
+          - package: ui
+            shard: 2
+            shards: 4
+          - package: ui
+            shard: 3
+            shards: 4
+          - package: ui
+            shard: 4
+            shards: 4
           - package: web
             shard: 1
-            shards: 3
+            shards: 6
           - package: web
             shard: 2
-            shards: 3
+            shards: 6
           - package: web
             shard: 3
-            shards: 3
+            shards: 6
+          - package: web
+            shard: 4
+            shards: 6
+          - package: web
+            shard: 5
+            shards: 6
+          - package: web
+            shard: 6
+            shards: 6
     name: browser (${{ matrix.package }}${{ matrix.shard && format(' {0}/{1}', matrix.shard, matrix.shards) || '' }})
     steps:
       - uses: actions/checkout@v7
@@ -354,12 +383,12 @@ jobs:
       - if: ${{ failure() && github.event_name != 'workflow_dispatch' && matrix.package == 'ui' }}
         uses: actions/upload-artifact@v7
         with:
-          name: ui-visual-diff
+          name: ui-visual-diff-${{ matrix.shard }}
           path: packages/ui/test-results/visual/*.png
           retention-days: 14
           if-no-files-found: ignore
       - if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_goldens && matrix.package == 'ui' }}
-        run: pnpm turbo run test:browser --filter=@parfocal/ui -- e2e/visual.spec.ts
+        run: pnpm turbo run test:browser --filter=@parfocal/ui -- e2e/visual.spec.ts --shard=${{ matrix.shard }}/${{ matrix.shards }}
         env:
           GOLDEN_UPDATE: "1"
       - if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_goldens && matrix.package == 'ui' }}
@@ -367,7 +396,7 @@ jobs:
       - if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_goldens && matrix.package == 'ui' }}
         uses: actions/upload-artifact@v7
         with:
-          name: ui-visual-baselines
+          name: ui-visual-baselines-${{ matrix.shard }}
           path: |
             packages/ui/visual/*.png
             packages/ui/visual/visual-baselines.json

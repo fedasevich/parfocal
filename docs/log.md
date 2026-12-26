@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- TEST-065 Lead: ci splits the database tests into 4 jobs, the component tests into 4 and the web tests into 6, because the longest job took 51 minutes. The repository is public, so runner minutes are free. Every test file still runs.
 - TEST-065 Lead: a release now checks only what changed. scripts/lead/affected.py picks the browser files by the test IDs of the changed components and the database files by the modules they import, and scripts/lead/ship.sh runs them beside verify-changed.sh, releases and deploys. For the two walks that is 45 of 447 browser files. Each database test file also copies a ready database instead of replaying 187 migrations. CI still runs everything after the push. The full local check took 65 to 100 minutes.
 - TEST-065 Owner 2026-12-26: run only the tests of modules that changed, because verification takes too much time and there is too little progress. All memory and processor of the Mac may be used, as long as the system and the disk space survive. Do something smart to deliver more, faster.
 - PILOT-137 Lead: v0.140.1 is live (run 51926308147) with PILOT-136 (review edits in two tabs, point cells, outline tool) and PILOT-137 (the report reread). All 32 real server tests passed, the new two-tab test among them. On app.parfocal.eu the import, the redraw of a region with a hole and the exports work, no answer was 400 or above, the header test passes and the test project is deleted.
