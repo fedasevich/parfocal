@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- TEST-065 Lead: ci run 51916202127 failed on the cancelled passkey test. The trace shows that the sign-in page asks for a passkey by itself when it loads, and the virtual authenticator accepted before the test had set it to refuse. The refusal is now set before the page opens. The count of five green main runs starts again, after three.
 - PILOT-138 Lead: merged. PILOT-138: walked the researcher's half on the fake API. Report rows name their slide, service account signatures print, double presses create once, missing jobs and stopped uploads explain themselves, and dialogs return the focus. Not walked: adding a result set in the viewer, the class questions after an upload, loading and failed states by hand.
 - PILOT-136 Lead: the release check of the review edits stopped on two outdated tests and no fault. The permission matrix split a region without its version after a merge, and the new two-tab test pressed Enter where the review asks for a reason. Both are corrected, and 1,095 browser and 3,129 database tests passed before.
 - PILOT-138 Lead: added PILOT-138 (the researcher's walk) and PILOT-139 (the reviewer's, annotator's and adjudicator's walk), because the last walk over the whole app was 14 releases ago.

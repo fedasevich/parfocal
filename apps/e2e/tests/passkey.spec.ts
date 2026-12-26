@@ -151,10 +151,10 @@ test("a cancelled passkey window leaves the sign-in page usable", async ({
     await enrolPasskey(page, user);
     await signOut(page);
     const origins = originsVisited(page);
+    await authenticator.verifies(false);
     await page.goto("/sign-in?return_to=%2F");
     const email = page.getByLabel("Work email");
     await email.fill(username);
-    await authenticator.verifies(false);
     const passkey = page.getByRole("button", { name: "Sign in with a passkey" });
     const finished = page.waitForRequest(
       (request) => new URL(request.url()).pathname === "/api/auth/passkey-sign-in/finish",
