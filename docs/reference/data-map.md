@@ -15,7 +15,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `phi` | 30 |
 | `personal` | 113 |
 | `secret` | 17 |
-| `operational` | 932 |
+| `operational` | 934 |
 | `public` | 0 |
 
 ## account_deletions
@@ -1111,6 +1111,8 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `scope_seed` | operational |
 | `scope_score` | operational |
 | `extra_scopes` | operational |
+| `scope_zones` | operational |
+| `scope_inside` | operational |
 | `opinion_form_version` | operational |
 | `blinded` | operational |
 | `ai_hidden_first_read` | operational |
