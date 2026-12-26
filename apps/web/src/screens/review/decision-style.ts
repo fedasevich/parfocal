@@ -1,4 +1,4 @@
-import type { ReviewObject } from "@parfocal/api-client";
+import type { ReviewDecision, ReviewObject } from "@parfocal/api-client";
 import type { AiCertainty } from "@parfocal/ui/lib/ai-call";
 import {
   answersFor,
@@ -7,12 +7,14 @@ import {
 } from "@parfocal/ui/lib/decision-answers";
 import { formatMillimetres } from "../../measure/length-units.ts";
 import { confidenceChip, type ReviewConfidence } from "./ai-wording.ts";
-import { type Count, countsAs, type ReviewStyle } from "./decision-mapping.ts";
+import { type Count, countOf, countsAs, type ReviewStyle } from "./decision-mapping.ts";
 
 export * from "./decision-mapping.ts";
 
-export const showsClaim = (style: ReviewStyle) =>
-  style.kind === "agree" || style.kind === "certainty";
+export const showsClaim = (style: ReviewStyle) => !style.claimHidden;
+
+export const asksAboutClaim = (style: ReviewStyle) =>
+  showsClaim(style) && (style.kind === "agree" || style.kind === "certainty");
 
 export function answersOf(
   style: ReviewStyle,
@@ -33,7 +35,9 @@ export function answerCount(
 ): Count | undefined {
   const option = answersOf(style, classes, object).find((entry) => entry.raw === raw);
   if (option === undefined) return undefined;
-  return option.countsAs ?? countsAs(style, raw, object);
+  return style.claimHidden
+    ? countsAs(style, raw, object)
+    : (option.countsAs ?? countsAs(style, raw, object));
 }
 
 export function rawLabel(style: ReviewStyle, raw: string, classes: ProjectClass[]): string {
@@ -46,6 +50,7 @@ export const countWord: Record<Count, string> = {
   agree: "Agree",
   disagree: "Disagree",
   unsure: "Not sure",
+  answered: "Answered",
 };
 
 const anA = (word: string) => (/^[aeiou]/i.test(word) ? "an" : "a");
@@ -143,8 +148,15 @@ export function cardText(
   confidence: ReviewConfidence,
 ): CardText {
   if (object.drawn) return drawnCardText(style, object);
+  const claim = style.claimHidden ? null : aiClaimOf(object, confidence);
   const cls = object.class_name.toLowerCase();
   const cell = object.kind === "cell";
+  if (style.claimHidden && (style.kind === "certainty" || style.kind === "agree")) {
+    return {
+      ...plainText(`What the AI says about ${object.object} is hidden.`),
+      hiddenNote: "Another task asks you about this slide first. Submit the slide there",
+    };
+  }
   if (style.kind === "certainty" || style.kind === "agree") {
     const asks = style.kind === "agree" ? "Do you agree that" : "How sure are you that";
     const what = cell ? `this is ${anA(cls)} ${cls} cell` : `${object.object} is ${cls}`;
@@ -156,12 +168,14 @@ export function cardText(
   if (style.kind === "yesno") {
     return {
       ...plainText(style.question ?? "Is this tumor?"),
-      hiddenNote: "The AI's claim is hidden in this task",
+      claim,
+      hiddenNote: style.claimHidden ? "The AI's claim is hidden until you submit" : null,
     };
   }
   return {
     ...plainText(cell ? "What is this cell?" : `What is ${object.object}?`),
-    hiddenNote: "The AI's class is hidden in this task",
+    claim,
+    hiddenNote: style.claimHidden ? "The AI's class is hidden until you submit" : null,
   };
 }
 
@@ -188,8 +202,16 @@ export const reasonText: Record<string, string> = {
 };
 
 export const countIn = (
-  decisions: ReadonlyMap<string, { readonly value: Count }>,
+  decisions: ReadonlyMap<string, Pick<ReviewDecision, "value">>,
   pending: ReadonlyMap<string, Count>,
   object: string | null,
-): Count | undefined =>
-  object === null ? undefined : (pending.get(object) ?? decisions.get(object)?.value);
+): Count | undefined => {
+  if (object === null) return undefined;
+  const saved = decisions.get(object);
+  return pending.get(object) ?? (saved && countOf(saved));
+};
+
+export const savedCountIn = (
+  decisions: ReadonlyMap<string, Pick<ReviewDecision, "value">>,
+  object: string,
+) => countIn(decisions, new Map(), object);

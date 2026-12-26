@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.blinding import user_of
+from parfocal_api.blinding import claim_hidden, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.model_catalogue import (
     BAND_CUTOFFS,
@@ -210,6 +210,7 @@ async def track_record_of(
             review_decisions.c.kind == AnnotationKind.CELL,
             review_decisions.c.value.in_([DecisionValue.AGREE, DecisionValue.DISAGREE]),
             review_decisions.c.ai_score.is_not(None),
+            ~claim_hidden(user_id, review_decisions.c.project_id, review_decisions.c.slide_id),
         )
         .group_by(typer, version, views, review_decisions.c.ai_score, kept)
     )

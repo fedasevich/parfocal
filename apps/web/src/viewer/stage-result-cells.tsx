@@ -7,6 +7,7 @@ import {
   useGetResultSet,
   useGetReviewTask,
   useListResultSetRegions,
+  useListReviewObjects,
   useListSlideResultSets,
 } from "@parfocal/api-client";
 import { InspectorCard } from "@parfocal/ui/components/inspector";
@@ -1087,7 +1088,8 @@ function ReviewResultSets({
   );
   const choice = useDisplayChoice({ taskId, display, myDisplay });
   const confidence = useReviewConfidence();
-  const hover = { hidden: !showsClaim(toReviewStyle(task?.decision)), confidence };
+  const told = okData(useListReviewObjects(taskId, slideId).data)?.claim_hidden;
+  const hover = { hidden: told ?? !showsClaim(toReviewStyle(task?.decision)), confidence };
   const taskSetId = task?.slides.find((item) => item.slide_id === slideId)?.result_set_id;
   const drawable = drawableSets(okData(useListSlideResultSets(slideId).data) ?? [], false);
   const others = drawable.filter((set) => set.id !== taskSetId);
@@ -1141,6 +1143,20 @@ function ReviewResultSets({
   );
 }
 
+function useOpenings(told: boolean | undefined): number {
+  const [seen, setSeen] = useState({ told, openings: 0 });
+  if (told !== undefined && told !== seen.told) {
+    const opened = seen.told === true && !told;
+    setSeen({ told, openings: seen.openings + (opened ? 1 : 0) });
+  }
+  return seen.openings;
+}
+
+function TaskResultSets(props: SetsProps & { taskId: string }) {
+  const told = okData(useListReviewObjects(props.taskId, props.slideId).data)?.claim_hidden;
+  return <ReviewResultSets key={useOpenings(told)} {...props} />;
+}
+
 export function StageResultCells({
   reviewTaskId,
   ...props
@@ -1151,7 +1167,7 @@ export function StageResultCells({
       {reviewTaskId === undefined ? (
         <SlideResultSets {...props} />
       ) : (
-        <ReviewResultSets {...props} taskId={reviewTaskId} />
+        <TaskResultSets {...props} taskId={reviewTaskId} />
       )}
     </>
   );

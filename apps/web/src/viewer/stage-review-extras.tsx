@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { lazy, Suspense, useState } from "react";
-import { showsClaim } from "../screens/review/decision-style.ts";
+import { asksAboutClaim } from "../screens/review/decision-style.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { correctionsBeforeLearning, typeLabelsOf } from "./learner-offer.ts";
 
@@ -58,7 +58,7 @@ export function StageReviewExtras({
   const taught = typeLabelsOf(session);
   const learning =
     recordOf !== null && teachable && taught.corrections >= correctionsBeforeLearning;
-  const tableOffered = !guided && showsClaim(session.style);
+  const tableOffered = !guided && asksAboutClaim(session.style);
   return (
     <>
       {recordOf === null ? null : (

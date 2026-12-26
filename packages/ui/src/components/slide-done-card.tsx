@@ -31,6 +31,7 @@ type SlideDoneCounts = {
   disagree: number;
   unsure: number;
   open: number;
+  answered?: number;
   added?: number;
 };
 
@@ -39,6 +40,9 @@ function doneLine(counts: SlideDoneCounts) {
   const head = decided === counts.total ? `${counts.total}` : t`${decided} of ${counts.total}`;
   const added = counts.added ? ` ${counts.added} added.` : "";
   const noun = plural(counts.total, { one: "object", other: "objects" });
+  if (counts.answered !== undefined) {
+    return t`${head} ${noun} checked: ${counts.answered} answered, ${counts.unsure} not sure.${added}`;
+  }
   return t`${head} ${noun} checked: ${counts.agree} agree, ${counts.disagree} disagree, ${counts.unsure} not sure.${added}`;
 }
 
@@ -229,15 +233,7 @@ function SlideDoneCard({
               <Icon name="check" size="md" />
             </span>
           ) : (
-            <ProgressRing
-              split={{
-                agree: counts.agree,
-                disagree: counts.disagree,
-                unsure: counts.unsure,
-                open: counts.open,
-              }}
-              size={40}
-            />
+            <ProgressRing split={counts} size={40} />
           )}
           <h2 className={cn("m-0 font-semibold", panel ? "text-body" : "text-title-sm")}>
             {done

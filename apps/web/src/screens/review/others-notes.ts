@@ -1,11 +1,12 @@
 import { type DecisionNote, useListDecisionNotes } from "@parfocal/api-client";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
+import { countOf } from "./decision-mapping.ts";
 import { fromMentionTokens } from "./mention-picking.ts";
 import type { Answer } from "./review-state.ts";
 
 export const answerOfNote = (note: DecisionNote): Answer => ({
-  value: note.value,
+  value: countOf(note),
   raw: note.answer,
   reasons: note.reasons,
   note: note.note,

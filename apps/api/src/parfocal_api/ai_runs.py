@@ -21,7 +21,7 @@ from parfocal_api.ai_run_names import (
     names_of,
     save_name,
 )
-from parfocal_api.blinding import ai_hidden, sees_whole, user_of
+from parfocal_api.blinding import ai_hidden, claim_hidden, sees_whole, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.csv_safe import cell_safe
 from parfocal_api.model_catalogue import BY_NAME
@@ -577,7 +577,7 @@ async def tasks_using(
 
 
 async def classes_of(
-    connection: AsyncConnection, result_set_ids: Sequence[uuid.UUID]
+    connection: AsyncConnection, principal: Principal, result_set_ids: Sequence[uuid.UUID]
 ) -> dict[uuid.UUID, list[AiRunClass]]:
     if not result_set_ids:
         return {}
@@ -586,7 +586,12 @@ async def classes_of(
             result_set_classes.c.result_set_id,
             result_set_classes.c.source_name,
             result_set_classes.c.object_count,
-        ).where(among(result_set_classes.c.result_set_id, result_set_ids))
+        )
+        .join(result_sets, result_sets.c.id == result_set_classes.c.result_set_id)
+        .where(
+            among(result_set_classes.c.result_set_id, result_set_ids),
+            ~claim_hidden(user_of(principal), result_sets.c.project_id, result_sets.c.slide_id),
+        )
     )
     found: dict[uuid.UUID, list[AiRunClass]] = defaultdict(list)
     for row in rows:
@@ -773,7 +778,7 @@ async def launches_for(
     }
     result_set_ids = [row.result_set_id for row in rows if row.result_set_id is not None]
     tasks = await tasks_using(connection, principal, result_set_ids)
-    classes = await classes_of(connection, result_set_ids)
+    classes = await classes_of(connection, principal, result_set_ids)
     every = [launch_of(group, blinded, controls, tasks, classes) for group in grouped.values()]
     names = await names_of(connection, [launch.id for launch in every])
     runs_models = grant_of(principal, Permission.RUN_MODELS) is Grant.ALL

@@ -18,10 +18,12 @@ import { useState } from "react";
 import { type Count, countWord } from "../review/decision-style.ts";
 import { columnTitle, type TableRowItem, tableColumns } from "./object-table-rows.ts";
 
-const tone = { agree: "ok", disagree: "bad", unsure: "warn" } as const satisfies Record<
-  Count,
-  string
->;
+const tone = {
+  agree: "ok",
+  disagree: "bad",
+  unsure: "warn",
+  answered: "neutral",
+} as const satisfies Record<Count, string>;
 
 type ObjectTablePanelProps = {
   slideLabel: string;

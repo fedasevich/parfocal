@@ -2,6 +2,7 @@ import type { ReviewObject } from "@parfocal/api-client";
 import type { Format } from "@parfocal/ui/lib/format";
 import { csvCell } from "../../csv-cell.ts";
 import { defaultFormat } from "../../format.ts";
+import { takesReasons } from "../review/decision-mapping.ts";
 import { countWord } from "../review/decision-style.ts";
 import type { Answer } from "../review/review-state.ts";
 
@@ -53,7 +54,7 @@ export function tableRows(
     .filter((item) => item.kind === "cell")
     .filter((item) => {
       const decided = answer(item.object);
-      return decided?.note || decided?.value === "disagree";
+      return decided?.note || takesReasons(decided?.value, decided?.raw);
     });
   const noteOf = (decided: Answer | undefined) =>
     (decided?.reasons[0] ?? decided?.note ?? "").toLowerCase();

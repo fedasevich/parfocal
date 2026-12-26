@@ -3,12 +3,13 @@ from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.blinding import sees_reviewer, user_of
+from parfocal_api.blinding import ai_locks, ai_shown_in, sees_reviewer, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.decision_styles import OWN_VALUE, told_decision
 from parfocal_api.mentions import MAX_MENTIONS, BadMentionError, mentioned_in
 from parfocal_api.notification_catalogue import TargetKind
 from parfocal_api.notifications import notify
@@ -33,7 +34,7 @@ from parfocal_common.object_ids import Letter, ObjectId
 class DecisionNote(BaseModel):
     object: str
     author_id: uuid.UUID
-    value: DecisionValue
+    value: DecisionValue | None = Field(description=OWN_VALUE)
     answer: str
     reasons: list[DecisionReason]
     note: str
@@ -51,13 +52,14 @@ def object_text(kind: str, number: int) -> str:
     return ObjectId(letter, number).text(ascii=True)
 
 
-def note_of(row: Any) -> DecisionNote:
+def note_of(row: Any, *, claim_shown: bool) -> DecisionNote:
+    told = told_decision(row.value, row.answer, claim_shown=claim_shown)
     return DecisionNote(
         object=object_text(row.kind, row.number),
         author_id=row.user_id,
-        value=DecisionValue(row.value),
+        value=told.value,
         answer=row.answer,
-        reasons=[DecisionReason(code) for code in row.reasons],
+        reasons=[DecisionReason(code) for code in row.reasons] if told.reasons else [],
         note=row.note,
         mentions=mentioned_in(row.note),
         updated_at=row.updated_at,
@@ -185,7 +187,7 @@ async def list_decision_notes(
 ) -> list[DecisionNote]:
     place = await review_slide(connection, principal, task_id, slide_id)
     rows = await connection.execute(
-        select(review_decisions)
+        select(review_decisions, *ai_locks(principal, place.project_id, slide_id))
         .where(
             review_decisions.c.task_id == task_id,
             review_decisions.c.slide_id == slide_id,
@@ -194,12 +196,15 @@ async def list_decision_notes(
         .order_by(review_decisions.c.kind, review_decisions.c.number, review_decisions.c.updated_at)
     )
     seen: dict[uuid.UUID, bool] = {}
-    found: list[DecisionNote] = []
+    found: list[Any] = []
     for row in rows.all():
         if row.user_id not in seen:
             seen[row.user_id] = await sees_reviewer(
                 connection, principal, place.project_id, task_id, slide_id, row.user_id
             )
         if seen[row.user_id]:
-            found.append(note_of(row))
-    return found
+            found.append(row)
+    if not found:
+        return []
+    shown = ai_shown_in(found[0])
+    return [note_of(row, claim_shown=shown.claim) for row in found]

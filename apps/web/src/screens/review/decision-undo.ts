@@ -3,6 +3,7 @@ import type { ProjectClass } from "@parfocal/ui/components/decision-buttons";
 import { nextEditOrder } from "../../annotations/edit-order.ts";
 import {
   apiStyleOf,
+  countOf,
   decisionBody,
   type ReviewStyle,
   rawOfDecision,
@@ -79,7 +80,12 @@ export function draftOfDecision(
   const asGiven = style.kind !== "agree" && decision.style === apiStyleOf[style.kind];
   const answer: ReviewDecisionDraft = asGiven
     ? { answer: decision.answer }
-    : decisionBody(style, rawOfDecision(style, decision, classes, item), classes, decision.value);
+    : decisionBody(
+        style,
+        rawOfDecision(style, decision, classes, item),
+        classes,
+        countOf(decision),
+      );
   return {
     ...answer,
     ...(asGiven && decision.answer_class_id ? { answer_class_id: decision.answer_class_id } : {}),

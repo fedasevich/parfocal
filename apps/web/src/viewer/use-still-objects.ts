@@ -5,7 +5,7 @@ import { regionShapes } from "../screens/review/slide-geometry.ts";
 import type { StillObject } from "./still-engine.tsx";
 import { overviewFrame, ringOfPath, type StillFrame } from "./still-frame.ts";
 
-type Decision = "agree" | "disagree" | "unsure";
+type Decision = "agree" | "disagree" | "unsure" | "answered";
 
 const rings = new Map<string, Float32Array>();
 

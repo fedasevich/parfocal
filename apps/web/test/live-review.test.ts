@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { agreeWithTheAi } from "../src/screens/review/decision-mapping.ts";
 import type { ReviewSession } from "../src/screens/review/review-data.ts";
 import { liveReview, submitReason } from "../src/viewer/live-review.ts";
 
@@ -29,6 +30,7 @@ const session = (over: Partial<ReviewSession>): ReviewSession =>
       ["T2", { value: "unsure" }],
     ]),
     task: undefined,
+    style: agreeWithTheAi,
     opinion: {
       questions: [
         { key: "quality", label: "Quality", kind: "scale", required: true },

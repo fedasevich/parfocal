@@ -109,6 +109,13 @@ async def require_reading(
     raise NotFoundError(missing)
 
 
+def read_whole_by(user_id: uuid.UUID) -> Select[tuple[uuid.UUID]]:
+    return select(project_members.c.project_id).where(
+        project_members.c.user_id == user_id,
+        project_members.c.role.in_(READERS),
+    )
+
+
 def readable(principal: Principal, project_column: ColumnElement[uuid.UUID]) -> ColumnElement[bool]:
     live = project_column.in_(LIVE_PROJECTS)
     if isinstance(principal, ServicePrincipal):
@@ -116,12 +123,7 @@ def readable(principal: Principal, project_column: ColumnElement[uuid.UUID]) -> 
     assert isinstance(principal, MemberPrincipal)
     return and_(
         live,
-        project_column.in_(
-            select(project_members.c.project_id).where(
-                project_members.c.user_id == principal.user_id,
-                project_members.c.role.in_(READERS),
-            )
-        ),
+        project_column.in_(read_whole_by(principal.user_id)),
     )
 
 

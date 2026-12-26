@@ -14,12 +14,14 @@ import { rawFor } from "../screens/review/decision-mapping.ts";
 import {
   answerCount,
   answersOf,
+  asksAboutClaim,
   type Count,
   countIn,
   countWord,
   rawLabel,
+  savedCountIn,
   shownCode,
-  showsClaim,
+  takesReasons,
 } from "../screens/review/decision-style.ts";
 import {
   disagreeOptions,
@@ -263,7 +265,10 @@ export function StageReviewObjects({
     (guided || focus !== null ? (nextOpenObject(order, decided, null) ?? order[0] ?? null) : null);
   const places = useSampledPlaces(session, current);
   const canFix = guided && focus === null && !readOnly && answersOff === undefined;
-  const disagreed = countIn(session.decisions, pending, current) === "disagree";
+  const disagreed = takesReasons(
+    countIn(session.decisions, pending, current),
+    current === null ? undefined : session.decisions.get(current)?.answer,
+  );
   const fixStep = canFix && disagreed && fixing?.object === current ? fixing.step : null;
   useNoteKey(() => {
     if (current !== null && decided.has(current)) onNote?.(current);
@@ -408,7 +413,7 @@ export function StageReviewObjects({
           : rawLabel(session.style, raw, session.classes);
       tellDecided(order, item, word);
     }
-    if (canFix && session.style.kind !== "blind" && value === "disagree") {
+    if (canFix && session.style.kind !== "blind" && takesReasons(value, raw)) {
       openReasons(item);
       return;
     }
@@ -884,7 +889,7 @@ export function StageReviewObjects({
   });
   const resultSetId = session.task?.slides.find((item) => item.slide_id === slideId)?.result_set_id;
   const recordOf =
-    ready && !session.task?.drawn && !scoreHidden && showsClaim(session.style)
+    ready && !session.task?.drawn && !scoreHidden && asksAboutClaim(session.style)
       ? (resultSetId ?? null)
       : null;
   const retypeSimilar = (id: string, typeId: string, next: string | null) => {
@@ -964,10 +969,8 @@ export function StageReviewObjects({
         <StageSlideMarks
           engine={engine}
           objects={objects}
-          decisionOf={(id) => session.decisions.get(id)?.value}
-          showScore={
-            !scoreHidden && session.style.kind !== "yesno" && session.style.kind !== "blind"
-          }
+          decisionOf={(id) => savedCountIn(session.decisions, id)}
+          showScore={!scoreHidden && !session.style.claimHidden}
           sample={sample}
           collapsed={collapsed}
           current={current}
@@ -1002,7 +1005,7 @@ export function StageReviewObjects({
           readOnly={readOnly}
           onMarked={offerUndo}
           onNotNucleus={
-            answersOff === undefined && showsClaim(session.style) ? markNotNucleus : undefined
+            answersOff === undefined && asksAboutClaim(session.style) ? markNotNucleus : undefined
           }
           onPick={pickInStrip}
           onStep={stepTo}

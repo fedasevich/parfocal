@@ -68965,7 +68965,15 @@
             "title": "Author Id"
           },
           "value": {
-            "$ref": "#/components/schemas/DecisionValue"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the answer counts as. Empty while the AI's class is hidden from the reader, because agree or disagree would tell it. Not sure is always told."
           },
           "answer": {
             "type": "string",
@@ -84157,7 +84165,15 @@
             "title": "Answer Class Id"
           },
           "value": {
-            "$ref": "#/components/schemas/DecisionValue"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the answer counts as. Empty while the AI's class is hidden from the reader, because agree or disagree would tell it. Not sure is always told."
           },
           "reasons": {
             "items": {
@@ -84345,7 +84361,7 @@
               }
             ],
             "title": "Ai Class Id",
-            "description": "The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region the API reads it from the result set and ignores this field."
+            "description": "The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region, and in a task that hides the AI's class, the API reads it from the result set and ignores this field."
           },
           "ai_score": {
             "anyOf": [
@@ -84356,7 +84372,7 @@
                 "type": "null"
               }
             ],
-            "description": "The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region the API reads it from the result set and ignores this field."
+            "description": "The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region, and in a task that hides the AI's class, the API reads it from the result set and ignores this field."
           }
         },
         "type": "object",
@@ -84784,6 +84800,12 @@
               }
             ],
             "title": "Ready In Seconds"
+          },
+          "claim_hidden": {
+            "type": "boolean",
+            "title": "Claim Hidden",
+            "description": "The AI's class stays hidden from this reviewer until they submit the slide. Each object then has an empty class name and no score, except for a person who reads the whole project.",
+            "default": false
           }
         },
         "type": "object",
@@ -88542,7 +88564,7 @@
               }
             ],
             "title": "Ai Class Id",
-            "description": "The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region the API reads it from the result set and ignores this field."
+            "description": "The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region, and in a task that hides the AI's class, the API reads it from the result set and ignores this field."
           },
           "ai_score": {
             "anyOf": [
@@ -88554,7 +88576,7 @@
               }
             ],
             "title": "Ai Score",
-            "description": "The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region the API reads it from the result set and ignores this field."
+            "description": "The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region, and in a task that hides the AI's class, the API reads it from the result set and ignores this field."
           },
           "updated_at": {
             "type": "string",
@@ -88586,7 +88608,7 @@
               }
             ],
             "title": "Ai Class Id",
-            "description": "The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region the API reads it from the result set and ignores this field."
+            "description": "The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region, and in a task that hides the AI's class, the API reads it from the result set and ignores this field."
           },
           "ai_score": {
             "anyOf": [
@@ -88597,7 +88619,7 @@
                 "type": "null"
               }
             ],
-            "description": "The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region the API reads it from the result set and ignores this field."
+            "description": "The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region, and in a task that hides the AI's class, the API reads it from the result set and ignores this field."
           }
         },
         "type": "object",

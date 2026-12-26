@@ -13,12 +13,14 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.blinding import (
     OtherReviewerError,
+    claim_hidden_on,
     require_ai_shown,
     require_seeing_reviewer,
     user_of,
 )
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.csv_safe import safe_row
+from parfocal_api.decision_styles import told_decision
 from parfocal_api.evaluation import (
     UNCLASSIFIED,
     ai_objects,
@@ -147,9 +149,11 @@ async def layer_items(
     row: Any,
     reviewer: uuid.UUID,
     names: dict[uuid.UUID, str],
+    *,
+    claim_shown: bool,
 ) -> list[dict[str, Any]]:
     where = await path_parts(connection, row.slide_id)
-    classes = await region_classes(connection, row.task_id, names)
+    classes = await region_classes(connection, row.task_id, names) if claim_shown else {}
     rows = (
         await connection.execute(
             select(
@@ -196,8 +200,13 @@ async def layer_items(
         decision = given.get(("region", region.number))
         ai_class = (
             classes.get((row.slide_id, region.number))
-            if decision is None
+            if decision is None or not claim_shown
             else called_class(decision.ai_class_id, region.source_name, names)
+        )
+        told = (
+            told_decision(decision.value, decision.answer, claim_shown=claim_shown)
+            if decision
+            else None
         )
         changed: list[str] = []
         if edit is not None and edit.class_id is not None:
@@ -214,8 +223,8 @@ async def layer_items(
                 {
                     "ai_class": ai_class,
                     "changed": changed,
-                    "decision": decision.value if decision else None,
-                    "reasons": list(decision.reasons) if decision else [],
+                    "decision": told.value if told else None,
+                    "reasons": list(decision.reasons) if decision and told and told.reasons else [],
                     "aliases": aliases.get((region.number, ""), []),
                 },
             )
@@ -252,7 +261,7 @@ async def layer_items(
         geometry = shape(edit.geojson) if edit.geojson else (claim.place if claim else None)
         if geometry is None:
             continue
-        ai_class = claim.class_name if claim else None
+        ai_class = claim.class_name if claim and claim_shown else None
         out.append(
             item(
                 "cell",
@@ -587,7 +596,8 @@ async def export_reviewed_layer(
             connection, principal, row.project_id, task_id, slide_id, reviewer
         )
         await require_ai_shown(connection, principal, row.project_id, slide_id)
-        items = await layer_items(connection, results, row, reviewer, names)
+        hidden = await claim_hidden_on(connection, principal, row.project_id, slide_id)
+        items = await layer_items(connection, results, row, reviewer, names, claim_shown=not hidden)
         model = f"{set_name} reviewed"
     if format is ExportFormat.CSV:
         return Response(

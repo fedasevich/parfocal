@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import type { listDecisionsResponse, ReviewDecision } from "@parfocal/api-client";
 import { QueryClient } from "@tanstack/react-query";
-import { agreeWithTheAi } from "../src/screens/review/decision-mapping.ts";
+import { agreeWithTheAi, countOf } from "../src/screens/review/decision-mapping.ts";
 import {
   createDecisionQueue,
   type DecisionSender,
@@ -20,8 +20,8 @@ const decision = (object: string, value: ReviewDecision["value"]): ReviewDecisio
     { kind: object.startsWith("C") ? "cell" : "region", number: Number(object.slice(1)) },
     undefined,
     agreeWithTheAi,
-    value,
-    value,
+    value ?? "",
+    countOf({ value }),
     { value },
   );
 
@@ -60,7 +60,7 @@ function manualSender() {
 function cached(client: QueryClient): Record<string, string> {
   const data = client.getQueryData<listDecisionsResponse>(key);
   if (data?.status !== 200) return {};
-  return Object.fromEntries(data.data.map((item) => [item.object, item.value]));
+  return Object.fromEntries(data.data.map((item) => [item.object, item.value ?? ""]));
 }
 
 function clientWith(decisions: ReviewDecision[]) {

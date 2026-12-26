@@ -5,7 +5,8 @@ import type { ShownAlpha } from "@parfocal/viewer-engine";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Whole } from "../annotations/whole-shape.ts";
 import { currentType, type Retype, retypesKey, retypesOf } from "../screens/review/current-type.ts";
-import { showsClaim } from "../screens/review/decision-style.ts";
+import { withoutClaim } from "../screens/review/decision-mapping.ts";
+import { type Count, countOf, showsClaim } from "../screens/review/decision-style.ts";
 import { reviewedSetKey, shownSetsOf } from "../screens/review/display-model.ts";
 import { drawChoicesOf } from "../screens/review/display-tab.tsx";
 import type { ReviewSession } from "../screens/review/review-data.ts";
@@ -34,16 +35,11 @@ const overlayId = "review-objects";
 
 const dimmedShare = 0.35;
 
-const decisionNames = new Set(["agree", "disagree", "unsure"]);
+const decisionNames = new Set(["agree", "disagree", "unsure", "answered"]);
 
 function decisionNameOf(value: string | undefined) {
-  return value !== undefined && decisionNames.has(value)
-    ? (value as "agree" | "disagree" | "unsure")
-    : null;
+  return value !== undefined && decisionNames.has(value) ? (value as Count) : null;
 }
-
-const withoutClaim = (objects: readonly ReviewObject[]): readonly ReviewObject[] =>
-  objects.map((item) => ({ ...item, class_name: "", score: null }));
 
 type Placed = ReturnType<typeof placedObjects>;
 
@@ -169,7 +165,10 @@ export function ObjectOutlines({
 }) {
   const { classes, decisions } = session;
   const claimHidden = !showsClaim(session.style);
-  const objects = useMemo(() => (claimHidden ? withoutClaim(given) : given), [claimHidden, given]);
+  const objects = useMemo(
+    () => (claimHidden ? given.map(withoutClaim) : given),
+    [claimHidden, given],
+  );
   const own = shownSetsOf(session.myDisplay?.settings)[reviewedSetKey] ?? true;
   const hidden = useHiddenClasses(engine);
   const defaults = useDisplayDefaults();
@@ -185,7 +184,7 @@ export function ObjectOutlines({
   );
   const decisionKey =
     settings.colorBy === "decision"
-      ? JSON.stringify([...decisions].map(([id, decision]) => [id, decision.value]))
+      ? JSON.stringify([...decisions].map(([id, decision]) => [id, countOf(decision)]))
       : "";
   const uncollapsed = useCallback(
     (items: readonly ReviewObject[]) =>

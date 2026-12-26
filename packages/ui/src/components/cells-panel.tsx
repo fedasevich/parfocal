@@ -4,6 +4,7 @@ import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { type DecisionSplit, ProgressRing } from "@parfocal/ui/components/progress-meter";
 import { useListStop } from "@parfocal/ui/hooks/use-list-stop";
+import { splitTotal } from "@parfocal/ui/lib/decision-split";
 import { cn } from "@parfocal/ui/lib/utils";
 import * as React from "react";
 
@@ -217,7 +218,7 @@ type CellClusterProps = React.ComponentProps<"button"> & { split: DecisionSplit 
 function CellCluster({ split, className, ...props }: CellClusterProps) {
   const { t } = useLingui();
 
-  const total = split.agree + split.disagree + split.unsure + split.open;
+  const total = splitTotal(split);
   return (
     <button
       type="button"

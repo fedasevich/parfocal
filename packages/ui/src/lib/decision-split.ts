@@ -1,13 +1,19 @@
-type DecisionSplit = { agree: number; disagree: number; unsure: number; open: number };
+type DecisionSplit = {
+  agree: number;
+  disagree: number;
+  unsure: number;
+  open: number;
+  answered?: number;
+};
 
-type Decision = keyof DecisionSplit;
+type Decision = "agree" | "disagree" | "unsure" | "answered" | "open";
 
-const decisionOrder: readonly Decision[] = ["agree", "disagree", "unsure", "open"];
+const decisionOrder: readonly Decision[] = ["agree", "disagree", "answered", "unsure", "open"];
 
 type RingArc = { decision: Decision; length: number; offset: number };
 
 function splitTotal(split: DecisionSplit): number {
-  return decisionOrder.reduce((sum, key) => sum + split[key], 0);
+  return decisionOrder.reduce((sum, key) => sum + (split[key] ?? 0), 0);
 }
 
 function donePercent(split: DecisionSplit): number {
@@ -20,9 +26,9 @@ function ringArcs(split: DecisionSplit, circumference: number): RingArc[] {
   if (total === 0) return [];
   let offset = 0;
   return decisionOrder
-    .filter((decision) => split[decision] > 0)
+    .filter((decision) => (split[decision] ?? 0) > 0)
     .map((decision) => {
-      const length = (split[decision] / total) * circumference;
+      const length = ((split[decision] ?? 0) / total) * circumference;
       const arc = { decision, length, offset };
       offset += length;
       return arc;
@@ -35,7 +41,7 @@ const stackedOrder: readonly StackedDecision[] = ["agree", "unsure", "disagree"]
 
 type StackedPart = { decision: StackedDecision; count: number; share: number };
 
-function stackedParts(split: Omit<DecisionSplit, "open">): StackedPart[] {
+function stackedParts(split: Omit<DecisionSplit, "open" | "answered">): StackedPart[] {
   const total = split.agree + split.unsure + split.disagree;
   return stackedOrder.map((decision) => ({
     decision,

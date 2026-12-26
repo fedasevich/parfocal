@@ -144,6 +144,7 @@ export const regionColours: Record<Count, string> = {
   agree: "var(--decision-agree)",
   disagree: "var(--decision-disagree)",
   unsure: "var(--decision-unsure)",
+  answered: "var(--fg-dim)",
 };
 
 type SlideStillProps = {

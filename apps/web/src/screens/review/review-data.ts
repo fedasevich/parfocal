@@ -23,6 +23,7 @@ import { formatDue } from "../format.ts";
 import type { Loaded } from "../load-failed.tsx";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
+import { withoutClaim } from "./decision-mapping.ts";
 import { type ReviewStyle, toReviewStyle } from "./decision-style.ts";
 import { type TaskDisplayView, taskDisplayView } from "./display-model.ts";
 import { fromMentionTokensOrNull } from "./mention-picking.ts";
@@ -62,6 +63,11 @@ export const onSlideOrMerged = (objects: readonly ReviewObject[] = []) => ({
   objects: objects.filter((item) => !item.merged_into),
   mergedAway: objects.filter((item) => item.merged_into),
 });
+
+const asAnswered = (decision: ReviewDecision): ReviewDecision =>
+  decision.value === "unsure"
+    ? decision
+    : { ...decision, value: null, ai_class_id: null, ai_score: null };
 
 export type ReviewSession = {
   taskId: string;
@@ -120,7 +126,12 @@ export function useReviewSession(
   const reviewObjects = order === "preparing" ? undefined : answered;
   if (order !== heldOrder) holdOrder(order);
   const listedObjects = reviewObjects?.objects;
-  const { objects, mergedAway } = useMemo(() => onSlideOrMerged(listedObjects), [listedObjects]);
+  const taskStyle = toReviewStyle(task?.decision);
+  const claimHidden = reviewObjects?.claim_hidden ?? taskStyle.claimHidden;
+  const { objects, mergedAway } = useMemo(
+    () => onSlideOrMerged(claimHidden ? listedObjects?.map(withoutClaim) : listedObjects),
+    [listedObjects, claimHidden],
+  );
   const decisionsQuery = useListDecisions(taskId, slideId);
   const decisions = okData(decisionsQuery.data) ?? [];
   const person = usePeople();
@@ -156,10 +167,13 @@ export function useReviewSession(
     decisions: new Map(
       decisions.map((decision) => [
         decision.object,
-        { ...decision, note: fromMentionTokensOrNull(decision.note, nameOf) },
+        {
+          ...(claimHidden ? asAnswered(decision) : decision),
+          note: fromMentionTokensOrNull(decision.note, nameOf),
+        },
       ]),
     ),
-    style: toReviewStyle(task?.decision),
+    style: { ...taskStyle, claimHidden },
     classes: (classes ?? []).map((item) => ({ id: item.id, name: item.name, color: item.colour })),
     display: myDisplay ? taskDisplayView(myDisplay, task?.code ?? "") : undefined,
     myDisplay,

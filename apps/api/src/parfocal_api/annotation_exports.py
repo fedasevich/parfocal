@@ -14,7 +14,7 @@ from parfocal_api.annotate_layer import readable_layer
 from parfocal_api.annotations import LETTERS as ANNOTATION_LETTERS
 from parfocal_api.annotations import PERSON_MADE_AI_KINDS
 from parfocal_api.blind_first import seen_by
-from parfocal_api.blinding import confidence_hidden_on, require_ai_shown, user_of
+from parfocal_api.blinding import ai_shown_on, claim_hidden_on, require_ai_shown, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.evaluation import class_names
 from parfocal_api.outlines import cell_shape
@@ -308,13 +308,16 @@ async def task_annotation_rows(
             *await annotation_rows(connection, slide_id, names, task_id, mine),
         ]
     layer = await readable_layer(connection, principal, task_id, slide_id)
+    ai = None if layer.result_set_id is None else AiSet(layer.result_set_id, store)
+    if ai is not None and await claim_hidden_on(connection, principal, layer.project_id, slide_id):
+        ai = None
     return await annotation_rows(
         connection,
         slide_id,
         names,
         task_id,
         seen_by(layer.blind_first, principal),
-        None if layer.result_set_id is None else AiSet(layer.result_set_id, store),
+        ai,
     )
 
 
@@ -388,10 +391,10 @@ async def plan_of(
     if found.status != ResultStatus.READY:
         raise RunNotReadyError
     await require_ai_shown(connection, principal, found.project_id, slide_id)
-    classes = await set_classes(connection, result_set_id, names)
+    shown = await ai_shown_on(connection, principal, found.project_id, slide_id)
+    classes = await set_classes(connection, result_set_id, names) if shown.claim else {}
     ai = await ai_rows(connection, result_set_id, classes)
-    unscored = await confidence_hidden_on(connection, principal, found.project_id, slide_id)
-    if unscored:
+    if not shown.confidence:
         ai = [replace(item, score=None) for item in ai]
     chunks = await chunk_rows(connection, result_set_id)
     name = await connection.scalar(
@@ -404,7 +407,7 @@ async def plan_of(
         [*ai, *rows],
         [chunk.object_key for chunk in chunks],
         classes,
-        unscored,
+        not shown.confidence,
     )
 
 

@@ -1,5 +1,6 @@
 import type { DecisionReason, ReviewObject } from "@parfocal/api-client";
 import type { ProjectClass } from "@parfocal/ui/components/decision-buttons";
+import { takesReasons } from "./decision-mapping.ts";
 import { reasonText } from "./decision-style.ts";
 import {
   disagreeOptions,
@@ -62,8 +63,9 @@ export function reasonBody(
   value: Answer["value"],
   object: ReviewObject,
   classes: ProjectClass[],
+  raw?: string,
 ): ReasonBody {
-  if (value === "disagree") {
+  if (takesReasons(value, raw)) {
     return reasonDraft(labels, disagreeOptions(object.kind, object.class_name, classes));
   }
   if (value === "unsure") {

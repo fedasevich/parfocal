@@ -62,3 +62,15 @@ Every style has a Not sure path, because Not sure counts as decided. After Not s
 - GUIDE-002 (guided review) asks in the task's style, TASK-005 (new review task stepper) gains the decision question with the Counts as line, and GUIDE-007 becomes the Slide done card with the opinion form.
 - TASK-008 (submit a slide review) builds the gating in the API and on screen.
 - Hiding the AI for a first read ([ADR 0118](0118-blinding-and-a-kept-first-read.md) (blinding and a kept first read)) with a style that shows the claim makes the first read use Pick the class blind, and the mock warns about it in the New review task flow. Only the screen switches. Once the New review task warning is built, the API refuses a style that shows the claim together with a hidden first read (the owner's answer to decision 19c on 2026-11-02).
+
+## Note of 2026-12-26, the server keeps the claim back too
+
+A task whose style is Yes or no or Pick the class blind hides the AI's claim on the server as well as on the screen, until the reviewer submits the slide (PILOT-140, a task that hides the AI's class hides it on the server too). One rule in `blinding.py` decides it for every route, next to the rules for hidden confidence and a hidden AI.
+
+- Until the submit the API sends that reviewer no class, score, probability, count per class, agree or disagree for the slide, through any route, and also when the slide is opened without the task. The reviewer reads their own raw answer, and the marks, the ring and the list say "Answered". Not sure is still told, because it says nothing about the AI.
+- The decision itself is stored with its three-way value as before, so the metrics, the disagreement queue and the report do not change.
+- After the submit everything is told. A reopened slide stays told, for the reason ADR 0118 (blinding and a kept first read) gives for a first read: what was seen cannot be hidden again. `review_assignments.first_submitted_at` keeps the first submit.
+- A class picked blind takes no reasons before the submit, because asking for the reasons of a disagreement would name it. "No" in a Yes or no task keeps its reasons, because the reviewer already said what they reject and every "No" is asked the same.
+- The rule holds for a slide, not only for one task. While a task hides the claim, the same reviewer cannot answer the same slide in another task that shows it, and the API refuses with `claim-hidden-elsewhere`.
+- A project owner or a viewer of the whole project who also reviews still receives the claim, as with hidden confidence, because their other pages need it. The screen of their own review hides it.
+- The order "least sure first" still follows the scores, so the place of an object in the list hints at how sure the AI was, never at its class.

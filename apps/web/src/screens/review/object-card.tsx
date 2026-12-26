@@ -25,6 +25,7 @@ import {
   useState,
 } from "react";
 import { AiClaimAnswer, ObjectFacts } from "./ai-claim.tsx";
+import { takesReasons } from "./decision-mapping.ts";
 import {
   type CardText,
   type Count,
@@ -444,10 +445,10 @@ export function ObjectCard({
             <p className="m-0 text-lead text-fg">{text.question}</p>
           ) : null}
           <DecisionRow
-            value="disagree"
+            value={answer?.value ?? "disagree"}
             label={answer ? answerLabel(style, answer, classes) : countWord.disagree}
             detail={
-              object.drawn ? (
+              style.claimHidden ? null : object.drawn ? (
                 <Trans>You disagree with the drawn outline {shownCode(object)}</Trans>
               ) : (
                 <Trans>You disagree with the AI on {object.object}</Trans>
@@ -681,8 +682,9 @@ export function noteReasonsFor(
   object: ReviewObject,
   value: Count | undefined,
   classes: ProjectClass[],
+  raw?: string,
 ) {
-  if (value === "disagree") {
+  if (takesReasons(value, raw)) {
     return disagreeOptions(object.kind, object.class_name, classes).map((option) => option.label);
   }
   if (value === "unsure") return unsureReasons;

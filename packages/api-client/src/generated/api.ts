@@ -2136,7 +2136,8 @@ export interface DecisionDraft {
 export interface DecisionNote {
   object: string;
   author_id: string;
-  value: DecisionValue;
+  /** What the answer counts as. Empty while the AI's class is hidden from the reader, because agree or disagree would tell it. Not sure is always told. */
+  value: DecisionValue | null;
   answer: string;
   reasons: DecisionReason[];
   note: string;
@@ -6754,7 +6755,8 @@ export interface ReviewDecision {
   style: DecisionStyle;
   answer: string;
   answer_class_id: string | null;
-  value: DecisionValue;
+  /** What the answer counts as. Empty while the AI's class is hidden from the reader, because agree or disagree would tell it. Not sure is always told. */
+  value: DecisionValue | null;
   reasons: DecisionReason[];
   reason_class_id: string | null;
   note: string | null;
@@ -6780,9 +6782,9 @@ export interface ReviewDecisionDraft {
   reasons?: DecisionReason[];
   reason_class_id?: string | null;
   note?: ParfocalApiReviewDecisionsNote | null;
-  /** The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region the API reads it from the result set and ignores this field. */
+  /** The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region, and in a task that hides the AI's class, the API reads it from the result set and ignores this field. */
   ai_class_id?: string | null;
-  /** The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region the API reads it from the result set and ignores this field. */
+  /** The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region, and in a task that hides the AI's class, the API reads it from the result set and ignores this field. */
   ai_score?: Score | null;
 }
 
@@ -6879,6 +6881,8 @@ export interface ReviewObjects {
   added: AddedObject[];
   order?: ReviewObjectsOrder;
   ready_in_seconds?: number | null;
+  /** The AI's class stays hidden from this reviewer until they submit the slide. Each object then has an empty class name and no score, except for a person who reads the whole project. */
+  claim_hidden?: boolean;
 }
 
 export interface ReviewOrder {
@@ -7491,17 +7495,17 @@ export interface Skip {
   object: string;
   kind: AnnotationKind;
   number: number;
-  /** The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region the API reads it from the result set and ignores this field. */
+  /** The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region, and in a task that hides the AI's class, the API reads it from the result set and ignores this field. */
   ai_class_id: string | null;
-  /** The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region the API reads it from the result set and ignores this field. */
+  /** The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region, and in a task that hides the AI's class, the API reads it from the result set and ignores this field. */
   ai_score: number | null;
   updated_at: string;
 }
 
 export interface SkipDraft {
-  /** The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region the API reads it from the result set and ignores this field. */
+  /** The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region, and in a task that hides the AI's class, the API reads it from the result set and ignores this field. */
   ai_class_id?: string | null;
-  /** The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region the API reads it from the result set and ignores this field. */
+  /** The AI call shown when deciding. For a cell the reviewer's client reports it and the API checks only that the class is one the result set uses, because cell calls live in the result chunks. For a region, and in a task that hides the AI's class, the API reads it from the result set and ignores this field. */
   ai_score?: Score | null;
 }
 

@@ -1,3 +1,8 @@
+import {
+  addToSplit,
+  countOf as countOfDecision,
+  emptySplit,
+} from "../screens/review/decision-mapping.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import type { LiveDecisionSplit } from "./live-slides.ts";
 
@@ -19,12 +24,12 @@ export function submitReason(openObjects: readonly string[]): string | undefined
 export function liveReview(session: ReviewSession): LiveReview | undefined {
   if (!session.ready || session.decisionsReady === false) return undefined;
   if (session.order !== undefined && session.order !== "ready") return undefined;
-  const split = { agree: 0, disagree: 0, unsure: 0, open: 0 };
+  const split = emptySplit(session.style);
   const openObjects: string[] = [];
   for (const object of session.objects) {
-    const value = session.decisions.get(object.object)?.value;
-    if (value === "agree" || value === "disagree" || value === "unsure") split[value] += 1;
-    else openObjects.push(object.object);
+    const decision = session.decisions.get(object.object);
+    addToSplit(split, decision && countOfDecision(decision));
+    if (decision === undefined) openObjects.push(object.object);
   }
   return {
     slideName: session.slideName,

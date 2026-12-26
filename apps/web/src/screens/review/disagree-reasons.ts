@@ -26,7 +26,11 @@ export function disagreeOptions(
 ): ReasonOption[] {
   if (kind === "region") {
     return [
-      { code: "not_class", label: `Not ${aiClass.toLowerCase()}`, classId: null },
+      {
+        code: "not_class",
+        label: aiClass ? `Not ${aiClass.toLowerCase()}` : "Something else",
+        classId: null,
+      },
       { code: "boundary_off", label: "Boundary is off", classId: null },
       { code: "two_regions", label: "Two regions, not one", classId: null },
       { code: "artefact", label: "Artefact or fold", classId: null },

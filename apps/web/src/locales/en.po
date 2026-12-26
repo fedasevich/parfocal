@@ -641,6 +641,13 @@ msgstr "{0} AI result sets"
 msgid "{0} and {1}"
 msgstr "{0} and {1}"
 
+#. placeholder {0}: progress.answered
+#. placeholder {1}: progress.unsure
+#. placeholder {2}: progress.open
+#: src/screens/my-work/parts.tsx
+msgid "{0} answered, {1} not sure, {2} open"
+msgstr "{0} answered, {1} not sure, {2} open"
+
 #. placeholder {0}: resume.task_code
 #. placeholder {1}: resume.object_id ?? t`the first object`
 #: src/routes/prototype.tsx
@@ -2151,6 +2158,12 @@ msgstr "{from} About {left} min left."
 msgid "{head} {noun} checked: {0} agree, {1} disagree, {2} not sure.{added}"
 msgstr "{head} {noun} checked: {0} agree, {1} disagree, {2} not sure.{added}"
 
+#. placeholder {0}: counts.answered
+#. placeholder {1}: counts.unsure
+#: ../../packages/ui/src/components/slide-done-card.tsx
+msgid "{head} {noun} checked: {0} answered, {1} not sure.{added}"
+msgstr "{head} {noun} checked: {0} answered, {1} not sure.{added}"
+
 #: src/screens/admin/overview.tsx
 msgid "{inPlace} more read in place"
 msgstr "{inPlace} more read in place"
@@ -2382,6 +2395,13 @@ msgstr "{percent}% · {0} of {1}{left}"
 #: ../../packages/ui/src/components/progress-meter.tsx
 msgid "{percent}% done: {0} agree, {1} disagree, {2} not sure, {3} open"
 msgstr "{percent}% done: {0} agree, {1} disagree, {2} not sure, {3} open"
+
+#. placeholder {0}: split.answered
+#. placeholder {1}: split.unsure
+#. placeholder {2}: split.open
+#: ../../packages/ui/src/components/progress-meter.tsx
+msgid "{percent}% done: {0} answered, {1} not sure, {2} open"
+msgstr "{percent}% done: {0} answered, {1} not sure, {2} open"
 
 #: src/viewer/live-progress.tsx
 msgid "{percent}% of the tissue seen"
@@ -4361,6 +4381,7 @@ msgstr "Answer it"
 msgid "Answer with one of the buttons, or press {keyList}."
 msgstr "Answer with one of the buttons, or press {keyList}."
 
+#: ../../packages/ui/src/components/review-popovers.tsx
 #: src/study/study-screen.tsx
 msgid "Answered"
 msgstr "Answered"

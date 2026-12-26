@@ -14,10 +14,13 @@ type GalleryTileState = "to-check" | "current" | "done";
 
 type GalleryTileSize = 40 | 92 | 120;
 
-const dotColors: Record<Decision, string> = {
+type GalleryDecision = Decision | "answered";
+
+const dotColors: Record<GalleryDecision, string> = {
   agree: "bg-decision-agree",
   disagree: "bg-decision-disagree",
   unsure: "bg-decision-unsure",
+  answered: "bg-fg-dim",
   open: "bg-chrome shadow-[0_0_0_2px_var(--chrome),inset_0_0_0_1.5px_var(--fg-faint)]",
 };
 
@@ -39,7 +42,7 @@ type GalleryTileProps = Omit<React.ComponentProps<"button">, "children"> & {
   label: string;
   size?: GalleryTileSize;
   state?: GalleryTileState;
-  decision?: Decision;
+  decision?: GalleryDecision;
   dimmed?: boolean;
   ringed?: boolean;
   imagePosition?: string | undefined;

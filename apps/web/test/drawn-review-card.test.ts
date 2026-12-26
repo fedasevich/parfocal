@@ -96,7 +96,7 @@ test("the question follows the answer style and a hidden claim leaves nothing of
     other: null,
   });
   for (const kind of ["blind", "yesno"] as const) {
-    const text = cardText({ ...agreeWithTheAi, kind }, cell, "number");
+    const text = cardText({ ...agreeWithTheAi, kind, claimHidden: true }, cell, "number");
     assert.equal(text.claim, null);
     assert.doesNotMatch(JSON.stringify(text), /immune|%/i);
   }

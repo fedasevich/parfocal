@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.annotation_exports import RunNotReadyError, chunk_rows
 from parfocal_api.audit import AuditAction
-from parfocal_api.blinding import confidence_hidden_on, require_ai_shown
+from parfocal_api.blinding import ai_shown_on, require_ai_shown
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.csv_safe import cell_safe
 from parfocal_api.outlines import cell_shape
@@ -184,18 +184,18 @@ async def download_of(
         "coordinates": COORDINATES,
     }
     regions = await region_rows(connection, set_id)
-    unscored = await confidence_hidden_on(connection, principal, row.project_id, row.slide_id)
-    if unscored:
+    shown = await ai_shown_on(connection, principal, row.project_id, row.slide_id)
+    if not shown.confidence:
         regions = [replace(region, score=None) for region in regions]
     chunks = await chunk_rows(connection, set_id)
     return row, Download(
         about,
         stem_of(label, row.name, row.model_version),
-        await set_classes(connection, set_id),
+        await set_classes(connection, set_id) if shown.claim else {},
         regions,
         [chunk.object_key for chunk in chunks],
         len(regions) + sum(chunk.cell_count for chunk in chunks),
-        unscored,
+        not shown.confidence,
     )
 
 

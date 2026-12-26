@@ -24,6 +24,7 @@ from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.announcements import Announcement, current_announcements
+from parfocal_api.blinding import claim_hidden
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.disagreements import open_disagreements as count_open_disagreements
 from parfocal_api.my_work import Assigned, MyStatus, MyTask, ProjectRef, my_review_tasks_with_slides
@@ -461,6 +462,7 @@ async def projects_of(
 
 
 async def week_of(connection: AsyncConnection, me: uuid.UUID, adjudicated: list[uuid.UUID]) -> Week:
+    told = ~claim_hidden(me, review_decisions.c.project_id, review_decisions.c.slide_id)
     since_column = (func.now() - WEEK).label("since")
     rows = (
         await connection.execute(
@@ -468,8 +470,9 @@ async def week_of(connection: AsyncConnection, me: uuid.UUID, adjudicated: list[
                 since_column,
                 review_decisions.c.task_id,
                 func.count().label("checked"),
+                func.count().filter(told).label("told"),
                 func.count()
-                .filter(review_decisions.c.value == DecisionValue.AGREE)
+                .filter(review_decisions.c.value == DecisionValue.AGREE, told)
                 .label("agreed"),
                 func.max(review_decisions.c.updated_at).label("latest"),
                 func.grouping(review_decisions.c.task_id).label("total"),
@@ -500,7 +503,7 @@ async def week_of(connection: AsyncConnection, me: uuid.UUID, adjudicated: list[
         since=since,
         objects_checked=checked,
         agreed=agreed,
-        agree_share=agreed / checked if checked else None,
+        agree_share=agreed / total.told if total.told else None,
         open_disagreements=open_disagreements,
         checked_task_id=busiest.task_id if busiest else None,
         disagreements_task_id=disagreements_task_id,

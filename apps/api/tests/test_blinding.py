@@ -62,7 +62,14 @@ def make_result_set(database: str, tenant: uuid.UUID, project: uuid.UUID, slide:
     return str(result_set)
 
 
-def study(api: ApiAs, database: str, *, blinded: bool, hidden: bool) -> Study:
+SURE: dict[str, dict[str, str]] = {
+    "agree": {"value": "agree"},
+    "yes-no": {"answer": "yes"},
+    "blind": {"answer": "class"},
+}
+
+
+def study(api: ApiAs, database: str, *, blinded: bool, hidden: bool, style: str = "agree") -> Study:
     workspace = make_workspace(
         database,
         {
@@ -82,7 +89,7 @@ def study(api: ApiAs, database: str, *, blinded: bool, hidden: bool) -> Study:
     for label in ("first", "second", "third"):
         join_project(database, project, people[label], "reviewer")
     slide = make_slide(database, tenant, project)
-    make_class(database, tenant, project)
+    tumor = make_class(database, tenant, project)
     result_set = make_result_set(database, tenant, project, slide)
     owner(
         database,
@@ -101,7 +108,7 @@ def study(api: ApiAs, database: str, *, blinded: bool, hidden: bool) -> Study:
                 "scope": {"kind": "all-regions"},
                 "blinded": blinded,
                 "ai_hidden_first_read": hidden,
-                "decision": {"style": "agree"},
+                "decision": {"style": style},
             },
         )
     ).json()["id"]
@@ -111,7 +118,8 @@ def study(api: ApiAs, database: str, *, blinded: bool, hidden: bool) -> Study:
     added = ok(api(second).post(f"{base}/added", json={"kind": "region", "geometry": SQUARE}))
     if hidden:
         ok(api(second).post(f"{base}/first-read"))
-    ok(api(second).put(f"{base}/decisions/T1", json={"value": "agree"}))
+    named = {"answer_class_id": str(tumor)} if style == "blind" else {}
+    ok(api(second).put(f"{base}/decisions/T1", json={**SURE[style], **named}))
     ok(api(second).put(f"{base}/edits/T2", json={"deleted": True}))
     ok(finished_submit(api(second), f"{base}"))
     return Study(
@@ -198,7 +206,7 @@ def test_each_role_sees_other_reviewers_work_before_and_after_submit(
     api: ApiAs, database: str, kind: str
 ) -> None:
     settings, phases = BLINDING[kind]
-    s = study(api, database, **settings)
+    s = study(api, database, blinded=settings["blinded"], hidden=settings["hidden"])
     for phase, first_sees in phases.items():
         step_to(api, s, phase)
         for who in ROLES:

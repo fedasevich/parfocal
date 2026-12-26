@@ -41,7 +41,12 @@ BLINDING_CHECKS = {
     for name in (
         "ai_hidden",
         "ai_hidden_on",
+        "ai_locks",
+        "ai_shown_on",
         "blinded_on",
+        "claim_hidden",
+        "claim_hidden_on",
+        "claim_locked",
         "confidence_hidden_on",
         "confidence_locked",
         "first_read_open",

@@ -13,8 +13,11 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import Actor, AuditAction, AuditTarget, actor_of, record
 from parfocal_api.blinding import (
+    AiShown,
     ai_hidden,
     ai_hidden_on,
+    ai_shown_on,
+    claim_hidden_on,
     confidence_hidden_on,
     require_ai_shown,
 )
@@ -44,7 +47,7 @@ from parfocal_api.tables import (
     slides,
 )
 from parfocal_api.taxonomy import resolve_names
-from parfocal_common.cell_chunks import without_scores
+from parfocal_common.cell_chunks import without_classes, without_scores
 from parfocal_common.chunk_store import ChunkEntry, chunk_key, packed, summary_key
 from parfocal_common.object_ids import Letter
 from parfocal_common.result_imports import HEATMAP_FACTS, HEATMAP_GRID, result_set_prefix
@@ -536,6 +539,8 @@ async def get_result_set(
 ) -> ResultSetDetail:
     row = await set_row(connection, principal, result_set_id)
     await require_ai_shown(connection, principal, row.project_id, row.slide_id)
+    if await claim_hidden_on(connection, principal, row.project_id, row.slide_id):
+        return ResultSetDetail(**result_set_of(row).model_dump(), classes=[])
     return await detail_of(connection, row)
 
 
@@ -548,10 +553,11 @@ SUMMARY_RESPONSE: dict[int | str, dict[str, Any]] = {
 }
 
 
-async def cell_file(body: bytes, media_type: str, tag: str, *, scores_hidden: bool) -> Response:
+async def cell_file(body: bytes, media_type: str, tag: str, shown: AiShown) -> Response:
     headers = {"Content-Encoding": "gzip", "X-Content-Type-Options": "nosniff"}
-    if scores_hidden:
-        blank = await asyncio.to_thread(lambda: packed(without_scores(body)))
+    if not shown.confidence:
+        blanked = without_scores if shown.claim else without_classes
+        blank = await asyncio.to_thread(lambda: packed(blanked(body)))
         return Response(
             blank, media_type=media_type, headers={**headers, "Cache-Control": "no-store"}
         )
@@ -590,9 +596,7 @@ async def get_cell_summary(
         body,
         CELL_SUMMARY_TYPE,
         str(result_set_id),
-        scores_hidden=await confidence_hidden_on(
-            connection, principal, row.project_id, row.slide_id
-        ),
+        await ai_shown_on(connection, principal, row.project_id, row.slide_id),
     )
 
 
@@ -644,9 +648,7 @@ async def get_cell_chunk(
         body,
         CELL_CHUNK_TYPE,
         f"{result_set_id}-{chunk}",
-        scores_hidden=await confidence_hidden_on(
-            connection, principal, row.project_id, row.slide_id
-        ),
+        await ai_shown_on(connection, principal, row.project_id, row.slide_id),
     )
 
 
@@ -684,7 +686,7 @@ async def list_result_set_regions(
 ) -> SetRegions:
     row = await set_row(connection, principal, result_set_id)
     await require_ai_shown(connection, principal, row.project_id, row.slide_id)
-    unscored = await confidence_hidden_on(connection, principal, row.project_id, row.slide_id)
+    shown = await ai_shown_on(connection, principal, row.project_id, row.slide_id)
     query = select(
         result_objects.c.number,
         result_objects.c.kind,
@@ -705,8 +707,8 @@ async def list_result_set_regions(
         SetRegion(
             number=item.number,
             kind=item.kind,
-            class_index=item.class_index,
-            score=None if unscored or item.score is None else item.score / 255,
+            class_index=item.class_index if shown.claim else None,
+            score=item.score / 255 if shown.confidence and item.score is not None else None,
             outline=outline,
             whole=whole_of(item.shape),
         )

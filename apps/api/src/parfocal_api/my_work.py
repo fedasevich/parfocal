@@ -10,6 +10,7 @@ from pydantic import BaseModel
 from sqlalchemy import Select, case, exists, func, or_, select, tuple_, union
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from parfocal_api.blinding import claim_hidden
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.disagreements import queue_of
 from parfocal_api.notifications import member_of
@@ -639,6 +640,7 @@ async def list_my_finished_tasks(
             .where(
                 review_decisions.c.user_id == me,
                 review_decisions.c.task_id.in_([row.id for row in page]),
+                ~claim_hidden(me, review_decisions.c.project_id, review_decisions.c.slide_id),
             )
             .group_by(review_decisions.c.task_id, review_decisions.c.value)
         ):

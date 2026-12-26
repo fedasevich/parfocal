@@ -74,19 +74,22 @@ export type LiveDecisionSplit = {
   readonly disagree: number;
   readonly unsure: number;
   readonly open: number;
+  readonly answered?: number;
 };
 
 export function liveDecisionSplit(
-  decisions: readonly { readonly value: string }[],
+  decisions: readonly { readonly value: string | null }[],
   objectTotal: number,
 ): LiveDecisionSplit & { readonly decided: number; readonly total: number } {
-  const count = (value: string) => decisions.filter((item) => item.value === value).length;
+  const count = (value: string | null) => decisions.filter((item) => item.value === value).length;
   const agree = count("agree");
   const disagree = count("disagree");
   const unsure = count("unsure");
-  const decided = agree + disagree + unsure;
+  const answered = count(null);
+  const decided = agree + disagree + unsure + answered;
   const total = Math.max(objectTotal, decided);
-  return { agree, disagree, unsure, open: total - decided, decided, total };
+  const split = { agree, disagree, unsure, open: total - decided, decided, total };
+  return answered > 0 ? { ...split, answered } : split;
 }
 
 export function reviewStateOf(

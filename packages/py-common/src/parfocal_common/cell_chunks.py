@@ -144,17 +144,40 @@ def decode(data: bytes) -> tuple[dict[str, Any], dict[str, memoryview]]:
 
 
 def without_scores(data: bytes) -> bytes:
+    return blanked(data, classes_too=False)
+
+
+def without_classes(data: bytes) -> bytes:
+    return blanked(data, classes_too=True)
+
+
+def unclassified_entry(entry: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        **entry,
+        "class_counts": [0] * len(entry["class_counts"]),
+        "unclassified": entry["count"],
+    }
+
+
+def blanked(data: bytes, *, classes_too: bool) -> bytes:
     header, arrays = decode(data)
     kinds = {item["name"]: item["type"] for item in header["fields"]}
     kept: list[Field] = []
     for name, values in arrays.items():
         if name in {"probs", "alt_class"}:
             continue
+        if classes_too and name == "class":
+            kept.append(Field(name, kinds[name], bytes([UNCLASSIFIED]) * values.nbytes))
+            continue
         blank = name in {"score", "flags"}
         kept.append(Field(name, kinds[name], bytes(values.nbytes) if blank else values.tobytes()))
     told = {key: value for key, value in header.items() if key != "fields"}
     if "chunks" in told:
         told["chunks"] = [{**entry, "unsure": 0} for entry in told["chunks"]]
+        if classes_too:
+            told["chunks"] = [unclassified_entry(entry) for entry in told["chunks"]]
+    if classes_too:
+        told["classes_hidden"] = True
     return encode({**told, "scores_hidden": True}, kept)
 
 

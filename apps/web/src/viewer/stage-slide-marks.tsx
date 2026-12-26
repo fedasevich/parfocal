@@ -2,6 +2,7 @@ import type { ReviewObject } from "@parfocal/api-client";
 import { CellCluster } from "@parfocal/ui/components/cells-panel";
 import { memo, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { isPlaced } from "../annotations/shape-parts.ts";
+import { addToSplit, type Count, emptySplit } from "../screens/review/decision-mapping.ts";
 import { reviewedSetKey, shownSetsOf } from "../screens/review/display-model.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { smallestJudgedPx } from "./calm-camera.ts";
@@ -162,14 +163,14 @@ export function StageSlideMarks({
 }: {
   engine: ViewerEngine;
   objects: readonly ReviewObject[];
-  decisionOf: (id: string) => string | undefined;
+  decisionOf: (id: string) => Count | undefined;
   showScore: boolean;
   sample: SampleCells | null;
   collapsed: boolean;
   current: string | null;
   guided: boolean;
   ids?: boolean;
-  session?: Pick<ReviewSession, "added" | "myDisplay"> | undefined;
+  session?: Pick<ReviewSession, "added" | "myDisplay" | "style"> | undefined;
   onWholeSlide: (() => void) | null;
 }) {
   const frame = useRef<HTMLDivElement>(null);
@@ -259,11 +260,9 @@ export function StageSlideMarks({
       stop();
     };
   }, [engine, place]);
-  const split = { agree: 0, disagree: 0, unsure: 0, open: 0 };
+  const split = emptySplit(session?.style ?? { claimHidden: false });
   for (const id of sample?.ids ?? []) {
-    const value = decisionOf(id);
-    if (value === "agree" || value === "disagree" || value === "unsure") split[value] += 1;
-    else split.open += 1;
+    addToSplit(split, decisionOf(id));
   }
   const flyToSample = () => {
     if (sample === null) return;

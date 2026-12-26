@@ -3,6 +3,7 @@ import type { ReviewDecision } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { useEffect, useState } from "react";
 import { usePeople } from "../screens/people.ts";
+import { countOf } from "../screens/review/decision-mapping.ts";
 import { disagreeOptions } from "../screens/review/disagree-reasons.ts";
 import { fromMentionTokens } from "../screens/review/mention-picking.ts";
 import {
@@ -25,7 +26,7 @@ import { type Answer, reasonLabelsOf } from "../screens/review/review-state.ts";
 import { useDecisionSaves } from "../screens/review/use-decision-saves.ts";
 
 export const answerOfDecision = (decision: ReviewDecision): Answer => ({
-  value: decision.value,
+  value: countOf(decision),
   raw: decision.answer,
   reasons: decision.reasons,
   note: decision.note,

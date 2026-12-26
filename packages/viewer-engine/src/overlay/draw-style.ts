@@ -36,7 +36,7 @@ export const colourModes = ["class", "score", "decision"] as const;
 
 export type ColourMode = (typeof colourModes)[number];
 
-export type DecisionName = "agree" | "disagree" | "unsure";
+export type DecisionName = "agree" | "disagree" | "unsure" | "answered";
 
 export { belowCutoffAlpha, belowCutoffDash, filledAlpha };
 
@@ -48,6 +48,7 @@ export const decisionColours: Readonly<Record<DecisionName | "open", Rgba>> = {
   agree: [74, 222, 128, 255],
   disagree: [248, 113, 113, 255],
   unsure: [251, 191, 36, 255],
+  answered: [225, 225, 225, 255],
   open: [190, 190, 190, 255],
 };
 

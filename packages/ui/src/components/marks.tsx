@@ -5,12 +5,14 @@ import { decisionGlyph } from "@parfocal/ui/lib/decision-glyph";
 import { cn } from "@parfocal/ui/lib/utils";
 import type * as React from "react";
 
-type DecisionMark = Decision | "added";
+type DecisionMark = Decision | "added" | "answered";
+type BadgeMark = CountsAs | "answered";
 
 const dotTones: Record<DecisionMark, string> = {
   agree: "bg-decision-agree",
   disagree: "bg-decision-disagree",
   unsure: "bg-decision-unsure",
+  answered: "bg-fg-dim",
   open: "bg-transparent shadow-[inset_0_0_0_1.5px_var(--line-strong)]",
   added: "bg-(--accent)",
 };
@@ -37,17 +39,18 @@ function DecisionDot({ decision, size = "md", className, ...props }: DecisionDot
   );
 }
 
-const badgeTones: Record<CountsAs, string> = {
+const badgeTones: Record<BadgeMark, string> = {
   agree: "bg-decision-agree text-black",
   disagree: "bg-decision-disagree text-black",
   unsure: "bg-decision-unsure text-black",
+  answered: "bg-fg-dim text-chrome",
 };
 
 const badgeLook = "grid shrink-0 place-items-center rounded-full border-0 p-0 text-label font-bold";
 
 const openRing = "bg-transparent shadow-[inset_0_0_0_1.5px_var(--fg-dim)]";
 
-function BadgeGlyph({ decision }: { decision: CountsAs | undefined }) {
+function BadgeGlyph({ decision }: { decision: BadgeMark | undefined }) {
   if (decision === undefined) return null;
   const glyph = decisionGlyph[decision];
   if (glyph === "question") return "?";
@@ -55,7 +58,7 @@ function BadgeGlyph({ decision }: { decision: CountsAs | undefined }) {
 }
 
 type DecisionBadgeProps = Omit<React.ComponentProps<"span">, "children"> & {
-  decision: CountsAs | undefined;
+  decision: BadgeMark | undefined;
   size?: "sm" | "md";
 };
 
@@ -80,7 +83,7 @@ function DecisionBadge({ decision, size = "md", className, ...props }: DecisionB
 }
 
 type DecisionBadgeButtonProps = Omit<React.ComponentProps<"button">, "children"> & {
-  decision: CountsAs | undefined;
+  decision: BadgeMark | undefined;
   skipped?: boolean;
 };
 

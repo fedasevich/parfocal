@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query, Response
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
-from parfocal_api.blinding import ai_hidden_on
+from parfocal_api.blinding import ClaimHiddenError, ai_hidden_on, claim_hidden_on
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.gpu_calls import (
     GpuCalls,
@@ -95,6 +95,8 @@ async def score_view_map_tile(
     slide = await readable_slide(connection, principal, slide_id)
     if await ai_hidden_on(connection, principal, slide.project_id, slide_id):
         raise NotFoundError("Slide not found")
+    if await claim_hidden_on(connection, principal, slide.project_id, slide_id):
+        raise ClaimHiddenError
     await refuse_hidden(connection, {MODEL})
     if slide.width is None or slide.height is None:
         raise ViewTileOutsideError

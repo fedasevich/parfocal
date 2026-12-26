@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.annotations import check_classes
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record_each
-from parfocal_api.blinding import require_judging_allowed, user_of
+from parfocal_api.blinding import HIDES_CLAIM, ai_locks, require_judging_allowed, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.decision_styles import answer_in_style, counted
 from parfocal_api.permissions import Permission, require
@@ -115,9 +115,9 @@ async def lock_objects(
 
 async def cell_classes(
     connection: AsyncConnection, store: ResultStore, result_set_id: uuid.UUID, numbers: set[int]
-) -> dict[int, int]:
+) -> dict[int, tuple[int, int]]:
     left = set(numbers)
-    found: dict[int, int] = {}
+    found: dict[int, tuple[int, int]] = {}
     if not left:
         return found
     keys = await connection.scalars(
@@ -127,9 +127,9 @@ async def cell_classes(
     )
     for object_key in list(keys):
         chunk = await read_cell_chunk(store, object_key)
-        for number, position in zip(chunk.numbers, chunk.classes, strict=True):
+        for number, position, score in zip(chunk.numbers, chunk.classes, chunk.scores, strict=True):
             if number in left:
-                found[number] = position
+                found[number] = (position, score)
                 left.discard(number)
         if not left:
             break
@@ -172,17 +172,19 @@ class AiCalls:
     def __init__(
         self,
         classes: dict[int, uuid.UUID],
-        cells: dict[int, int],
+        cells: dict[int, tuple[int, int]],
         regions: dict[int, tuple[int | None, int | None]],
+        *,
+        stored: bool = False,
     ) -> None:
         self.classes = classes
         self.cells = cells
         self.regions = regions
+        self.stored = stored
 
     def ai_class(self, kind: AnnotationKind, number: int) -> uuid.UUID | None:
-        position = (
-            self.cells.get(number) if kind is AnnotationKind.CELL else self.regions[number][0]
-        )
+        calls = self.cells if kind is AnnotationKind.CELL else self.regions
+        position = calls.get(number, (None, None))[0]
         return self.classes.get(position) if position is not None else None
 
     def call(
@@ -190,6 +192,8 @@ class AiCalls:
     ) -> tuple[uuid.UUID | None, int | None]:
         if kind is AnnotationKind.REGION:
             return self.ai_class(kind, number), self.regions[number][1]
+        if self.stored:
+            return self.ai_class(kind, number), self.cells.get(number, (None, None))[1]
         if draft.ai_class_id is not None and draft.ai_class_id not in self.classes.values():
             raise NotASetClassError
         return draft.ai_class_id, draft.ai_score
@@ -215,6 +219,7 @@ async def ai_calls(
         await set_classes(connection, row.result_set_id),
         await cell_classes(connection, store, row.result_set_id, numbers[Letter.CELL]),
         await region_calls(connection, row.result_set_id, numbers[Letter.REGION]),
+        stored=DecisionStyle(row.decision_style) in HIDES_CLAIM,
     )
 
 
@@ -297,7 +302,7 @@ async def save_decision_batch(
                     review_decisions.c.number,
                 ]
             )
-            .returning(review_decisions)
+            .returning(review_decisions, *ai_locks(principal, row.project_id, slide_id))
         )
         saved.extend(inserted.all())
     saved.sort(key=lambda item: (item.kind, item.number))
@@ -333,7 +338,7 @@ async def save_decision_batch(
             for item in saved
         ],
     )
-    return await shown_decisions(connection, principal, row, saved)
+    return shown_decisions(saved)
 
 
 @router.post(
