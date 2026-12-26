@@ -1,14 +1,15 @@
 import asyncio
+import json
 import statistics
 import uuid
+from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import Any
 
 from fastapi import APIRouter
 from pydantic import BaseModel
-from sqlalchemy import bindparam, func, select, text
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncConnection
-from sqlalchemy.types import Integer, Text, Uuid
 
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.disagreements import choice_value
@@ -439,23 +440,52 @@ async def added_objects(
 
 
 AREAS = text(
+    "SELECT asked.place, one.ai, one.consensus, one.overlap "
+    "FROM jsonb_to_recordset(CAST(:asked AS jsonb)) AS asked(place integer, set_id uuid, "
+    "ai_numbers integer[], whole_numbers integer[], shapes text[], added_ids uuid[]) "
+    "CROSS JOIN LATERAL ("
     "WITH ai AS (SELECT ST_Union(geometry) AS g FROM result_objects "
-    "WHERE result_set_id = :set_id AND kind = 'region' AND number = ANY(:ai_numbers)), "
+    "WHERE result_set_id = asked.set_id AND kind = 'region' "
+    "AND number = ANY(asked.ai_numbers)), "
     "agreed AS (SELECT geometry AS g FROM result_objects "
-    "WHERE result_set_id = :set_id AND kind = 'region' AND number = ANY(:whole_numbers) "
+    "WHERE result_set_id = asked.set_id AND kind = 'region' "
+    "AND number = ANY(asked.whole_numbers) "
     "UNION ALL SELECT ST_SetSRID(ST_GeomFromGeoJSON(drawn.shape), 0) "
-    "FROM unnest(:shapes) AS drawn(shape)), "
-    "added AS (SELECT geometry AS g FROM annotations WHERE id = ANY(:added_ids)), "
+    "FROM unnest(asked.shapes) AS drawn(shape)), "
+    "added AS (SELECT geometry AS g FROM annotations WHERE id = ANY(asked.added_ids)), "
     "consensus AS (SELECT ST_Union(g) AS g FROM (SELECT g FROM agreed UNION ALL "
     "SELECT g FROM added) AS parts) "
     "SELECT COALESCE(ST_Area(ai.g), 0) AS ai, COALESCE(ST_Area(consensus.g), 0) AS consensus, "
     "COALESCE(ST_Area(ST_Intersection(ai.g, consensus.g)), 0) AS overlap FROM ai, consensus"
-).bindparams(
-    bindparam("ai_numbers", type_=ARRAY(Integer)),
-    bindparam("whole_numbers", type_=ARRAY(Integer)),
-    bindparam("shapes", type_=ARRAY(Text())),
-    bindparam("added_ids", type_=ARRAY(Uuid())),
+    ") AS one"
 )
+
+
+@dataclass(frozen=True)
+class AreaParts:
+    set_id: uuid.UUID | None
+    ai_numbers: Sequence[int]
+    whole_numbers: Sequence[int]
+    shapes: Sequence[str]
+    added_ids: Sequence[uuid.UUID]
+
+
+async def measured_areas(connection: AsyncConnection, asked: Sequence[AreaParts]) -> list[Any]:
+    if not asked:
+        return []
+    listed = [
+        {
+            "place": place,
+            "set_id": None if parts.set_id is None else str(parts.set_id),
+            "ai_numbers": list(parts.ai_numbers),
+            "whole_numbers": list(parts.whole_numbers),
+            "shapes": list(parts.shapes),
+            "added_ids": [str(added) for added in parts.added_ids],
+        }
+        for place, parts in enumerate(asked)
+    ]
+    rows = await connection.execute(AREAS, {"asked": json.dumps(listed)})
+    return sorted(rows, key=lambda row: int(row.place))
 
 
 async def agreed_outlines(
@@ -527,23 +557,27 @@ async def region_areas(
         connection, task_id, classes, agreed, names, rulings
     )
     keys = {(slide, name) for (slide, _), name in classes.items()} | {*added_regions, *shapes}
-    found: list[engine.Areas] = []
-    for slide_id, name in sorted(keys, key=str):
-        ai_numbers = [n for (s, n), c in classes.items() if s == slide_id and c == name]
-        row = (
-            await connection.execute(
-                AREAS,
-                {
-                    "set_id": sets[slide_id],
-                    "ai_numbers": ai_numbers,
-                    "whole_numbers": whole_numbers.get((slide_id, name), []),
-                    "shapes": shapes.get((slide_id, name), []),
-                    "added_ids": added_regions.get((slide_id, name), []),
-                },
+    listed = sorted(keys, key=str)
+    ai_numbers: dict[tuple[uuid.UUID, str], list[int]] = {}
+    for (slide_id, number), name in classes.items():
+        ai_numbers.setdefault((slide_id, name), []).append(number)
+    rows = await measured_areas(
+        connection,
+        [
+            AreaParts(
+                sets[key[0]],
+                ai_numbers.get(key, []),
+                whole_numbers.get(key, []),
+                shapes.get(key, []),
+                added_regions.get(key, []),
             )
-        ).one()
-        found.append(engine.Areas(str(slide_id), name, row.ai, row.consensus, row.overlap))
-    return found
+            for key in listed
+        ],
+    )
+    return [
+        engine.Areas(str(slide_id), name, row.ai, row.consensus, row.overlap)
+        for (slide_id, name), row in zip(listed, rows, strict=True)
+    ]
 
 
 async def opinion_summaries(

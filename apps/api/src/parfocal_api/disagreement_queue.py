@@ -32,13 +32,13 @@ from parfocal_api.disagreements import (
     owner_outline_object,
     queue_of,
 )
-from parfocal_api.drawn_sources import Drawer, drawers_of, reviews_ai
+from parfocal_api.drawn_sources import Drawer, drawers_by_set, reviews_ai
 from parfocal_api.outline_settling import clear_outline, settle_outline
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import BadRequestError, NotFoundError
 from parfocal_api.regroupings import Regrouping
 from parfocal_api.review_locks import hold_task
-from parfocal_api.review_objects import UNKNOWN, AiClaim, ai_claims, kind_of
+from parfocal_api.review_objects import UNKNOWN, AiClaim, AskedSlide, ai_claims_of_slides, kind_of
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import readable_task, task_row
 from parfocal_api.reviewed_layer import ai_object
@@ -339,21 +339,22 @@ async def claims_of(
     }
     claims: dict[Key, AiClaim] = {}
     drawn: dict[Key, Drawer] = {}
-    for slide_id in {item.slide_id for item in queue}:
-        on_slide = [item for item in queue if item.slide_id == slide_id]
-        drawers = await drawers_of(connection, sets.get(slide_id))
-        for item in on_slide:
-            if item.drawn and item.number in drawers:
-                drawn[key_of(item)] = drawers[item.number]
-        found = await ai_claims(
-            connection,
-            store,
-            sets.get(slide_id),
-            slide_id,
-            [(letter_of(item), item.number) for item in on_slide],
-        )
-        for item in on_slide:
-            claims[key_of(item)] = found.get((letter_of(item), item.number), UNKNOWN)
+    asked: dict[uuid.UUID, AskedSlide] = {}
+    for item in queue:
+        set_id = sets.get(item.slide_id)
+        if set_id is None:
+            continue
+        on_slide = asked.setdefault(item.slide_id, AskedSlide(item.slide_id, set_id, []))
+        on_slide.keys.append((letter_of(item), item.number))
+    drawers = await drawers_by_set(connection, [each.set_id for each in asked.values()])
+    found = await ai_claims_of_slides(connection, store, asked.values())
+    for item in queue:
+        set_id = sets.get(item.slide_id)
+        drawer = None if set_id is None else drawers.get(set_id, {}).get(item.number)
+        if item.drawn and drawer is not None:
+            drawn[key_of(item)] = drawer
+        on_this_slide = found.get(item.slide_id, {})
+        claims[key_of(item)] = on_this_slide.get((letter_of(item), item.number), UNKNOWN)
     return claims, drawn
 
 

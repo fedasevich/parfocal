@@ -93,6 +93,7 @@ import type { SlideAreaEntry } from "./slide-areas.ts";
 import { readSlideBrightness, subscribeToSlideBrightness } from "./slide-brightness.ts";
 import { useSlideCoverage } from "./slide-coverage.ts";
 import { clippingRoutes } from "./slide-maps.ts";
+import { takeOpening } from "./slide-opening.ts";
 import { StageBrightMagnification } from "./stage-bright-magnification.tsx";
 import type { CompareToggle } from "./stage-compare.tsx";
 import { StageDisplay } from "./stage-display.tsx";
@@ -110,7 +111,7 @@ import { StageTips } from "./stage-tips.tsx";
 import { stageToolOf } from "./stage-tools.ts";
 import { ViewerKeys } from "./stage-viewer-keys.tsx";
 import { ThreadFocus } from "./thread-focus.tsx";
-import { firstGrant, type Grant, grantFor, type SlideStorageNote } from "./tile-grant.ts";
+import type { SlideStorageNote } from "./tile-grant.ts";
 import { FailedTilePlaceholders, SlideChecker, TileHintChip } from "./tile-loading.tsx";
 import { idleDecisionUndo } from "./use-decision-undo.ts";
 import { useObjectFocus } from "./use-object-focus.ts";
@@ -499,26 +500,12 @@ function OpenedSlide({
     const fail = (error: unknown) => {
       if (!disposed) setPhase({ state: "failed", failure: describeOpenFailure(error) });
     };
-    let early: Promise<Grant> | null = firstGrant(slideId);
-    early.catch(() => {});
     void loadViewerEngine().then((engine) => {
       if (disposed) return;
-      const access = engine.createSlideAccess(async (previous) => {
-        const pending = previous === null ? early : null;
-        early = null;
-        const grant = await (pending ?? grantFor(slideId, previous));
-        if (!disposed) storageNote.current?.({ storage: grant.storage, offline: grant.offline });
-        return grant;
+      const opening = takeOpening(engine, slideId);
+      opening.onGrant((note) => {
+        if (!disposed) storageNote.current?.(note);
       });
-      const open = async () => {
-        const grant = await access.grant();
-        return engine.signedOpenRequest({
-          access: access.access,
-          basePath: grant.basePath,
-          original: grant.original,
-          identifiedFormat: grant.format ?? null,
-        });
-      };
       let picker: RoutePicker | null = null;
       const alternateError = (error: Error) => {
         const live = viewport.liveRoute() as { failure?: () => Error | null } | null;
@@ -546,7 +533,7 @@ function OpenedSlide({
             return { zoom: viewport.engine.getZoomGoal(), micronsPerPixel };
           },
         },
-        resolve: open,
+        resolve: opening.request,
       });
       applyMainCalibration(viewport.engine);
       const followNavigation = () => {
@@ -618,7 +605,7 @@ function OpenedSlide({
             engine: viewport.engine,
             module: engine,
             overview: viewport.overview,
-            open,
+            open: opening.request,
             route: viewport.route(),
             shownRoute: viewport.shownRoute(),
           });

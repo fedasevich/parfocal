@@ -27,6 +27,10 @@ export function primeGrant(slideId: string, ask: Asker = grantFor, now = Date.no
   primed = { slideId, at: now, grant };
 }
 
+export function holdsPrimedGrant(slideId: string, now = Date.now()): boolean {
+  return primed !== null && primed.slideId === slideId && now - primed.at <= primedGrantLifetimeMs;
+}
+
 export function firstGrant(
   slideId: string,
   ask: Asker = grantFor,

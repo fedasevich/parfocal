@@ -8,8 +8,9 @@ import { useEffect, useRef } from "react";
 import { okData } from "../screens/placeholder.tsx";
 import { resultSetNote } from "../screens/viewer/result-set-name.ts";
 import { heatmapColormaps, isHeatmapColormap } from "../viewer/viewer-engine.ts";
-import { type HeatmapChoices, useSetHeatmap } from "./heatmap-layer.tsx";
+import type { HeatmapChoices } from "./heatmap-layer.tsx";
 import { ResultSetDownloadMenu } from "./result-set-download.tsx";
+import { useSetHeatmap } from "./stored-heatmap.ts";
 
 type ResultSetLayersProps = {
   slideId: string;

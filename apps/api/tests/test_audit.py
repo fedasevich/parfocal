@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 from db_support import APP_URL, OWNER_URL, ApiAs, query, with_database
 from idp_support import Browser
-from sqlalchemy import text
+from sqlalchemy import event, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 
@@ -18,6 +18,7 @@ from parfocal_api.audit import (
     actor_of,
     chain_breaks,
     forget,
+    pseudonym_of,
     record,
 )
 from parfocal_api.principals import MemberPrincipal, PlatformOperator, ServicePrincipal
@@ -382,3 +383,30 @@ def test_service_accounts_are_named_by_their_account_id(api: ApiAs, database: st
         account_id,
         None,
     )
+
+
+def test_a_pseudonym_is_read_once_per_transaction_and_never_outlives_it(database: str) -> None:
+    subject = f"seldom-{uuid.uuid4().hex}"
+
+    async def run() -> None:
+        engine = create_async_engine(async_database_url(with_database(OWNER_URL, database)))
+        seen: list[str] = []
+
+        def executed(_connection: Any, _cursor: Any, statement: str, *_: Any) -> None:
+            seen.append(statement)
+
+        event.listen(engine.sync_engine, "before_cursor_execute", executed)
+        async with engine.connect() as connection:
+            undone = await pseudonym_of(connection, subject)
+            await connection.rollback()
+            first = await pseudonym_of(connection, subject)
+            assert first != undone
+            seen.clear()
+            assert await pseudonym_of(connection, subject) == first
+            assert seen == []
+            assert await forget(connection, subject)
+            assert await pseudonym_of(connection, subject) != first
+            await connection.rollback()
+        await engine.dispose()
+
+    asyncio.run(run())

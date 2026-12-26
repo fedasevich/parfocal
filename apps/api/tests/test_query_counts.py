@@ -6,7 +6,7 @@ from db_support import ApiAs
 from test_home import judge
 from test_my_work import submit, task
 from test_review_tasks import MODEL, Study, add_set, insert_id, study
-from workspace_support import join_project, make_project
+from workspace_support import join_project, make_project, owner
 
 pytestmark = pytest.mark.db
 
@@ -60,7 +60,7 @@ def test_home_and_my_lists_read_a_handful_of_queries_however_much_work_there_is(
     assert all(found <= LIMITS[route] for (_, route), found in large.items()), large
 
 
-def many_slides(database: str, s: Study, count: int) -> list[uuid.UUID]:
+def many_slides(database: str, s: Study, count: int, status: str = "ready") -> list[uuid.UUID]:
     made = [
         insert_id(
             database,
@@ -70,7 +70,7 @@ def many_slides(database: str, s: Study, count: int) -> list[uuid.UUID]:
         for index in range(count)
     ]
     for slide in made:
-        add_set(database, s.tenant_id, s.project, slide, MODEL, "ready")
+        add_set(database, s.tenant_id, s.project, slide, MODEL, status)
     return made
 
 
@@ -126,3 +126,43 @@ def test_neighbours_of_all_slides_reads_a_fixed_number_of_queries_however_many_s
     many = queries(api, s, "owner", route)
     assert many == few
     assert many <= NEIGHBOURS
+
+
+REPORT_ROUTES = ("evaluation", "disagreement-queue")
+
+
+def test_a_report_reads_a_fixed_number_of_queries_however_many_slides_the_task_has(
+    api: ApiAs, database: str
+) -> None:
+    s = study(database)
+    both = [s.user("first"), s.user("second")]
+
+    def disputed(name: str, chosen: list[uuid.UUID]) -> str:
+        slide_ids = [str(slide) for slide in chosen]
+        made = task(api, s, name=name, slide_ids=slide_ids, folder_ids=[], reviewer_ids=both)
+        for slide in chosen:
+            judge(database, s, made["id"], "first", slide, 1, "agree")
+            judge(database, s, made["id"], "second", slide, 1, "disagree")
+            judge(database, s, made["id"], "first", slide, 2, "agree")
+            judge(database, s, made["id"], "second", slide, 2, "agree")
+            submit(api, s, "first", made["id"], slide)
+            submit(api, s, "second", made["id"], slide)
+        return str(made["id"])
+
+    made = many_slides(database, s, 8, "importing")
+    owner(
+        database,
+        "INSERT INTO result_objects (tenant_id, result_set_id, kind, number, geometry, score) "
+        "SELECT tenant_id, id, 'region', number, "
+        "ST_GeomFromText('POLYGON((0 0,100 0,100 50,0 50,0 0))', 0), 200 "
+        "FROM result_sets, generate_series(1, 2) AS number WHERE status = 'importing'",
+    )
+    owner(database, "UPDATE result_sets SET status = 'ready' WHERE status = 'importing'")
+    few, many = disputed("Few", made[:2]), disputed("Many", made[2:])
+    for route in REPORT_ROUTES:
+        small = queries(api, s, "owner", f"/api/review-tasks/{few}/{route}")
+        large = queries(api, s, "owner", f"/api/review-tasks/{many}/{route}")
+        assert large == small, route
+        assert large <= 32, route
+    queue = api(s.people["owner"]).get(f"/api/review-tasks/{many}/disagreement-queue").json()
+    assert len(queue["rows"]) == 6

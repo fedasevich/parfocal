@@ -14,7 +14,7 @@ import {
 import { Icon } from "@parfocal/ui/components/icon";
 import { saveResponse } from "../annotations/slide-export.ts";
 import { showUndoToast } from "../shell/undo-toasts.tsx";
-import { useSetHasHeatmap } from "./heatmap-layer.tsx";
+import { useSetHasHeatmap } from "./stored-heatmap.ts";
 
 type DownloadFormat = (typeof ResultSetDownloadFormat)[keyof typeof ResultSetDownloadFormat];
 

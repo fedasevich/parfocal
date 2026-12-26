@@ -15,6 +15,19 @@
       "result": "docs/results/2026-11-02-performance-budgets.md"
     },
     {
+      "id": "web.project-page-gzip-bytes",
+      "measures": "Every JavaScript chunk the project page loads before it can draw, first page included, gzip",
+      "kind": "bytes",
+      "unit": "bytes",
+      "baseline": 487918,
+      "limit": 492800,
+      "headroomReason": "Added on 2026-12-26 with PILOT-146: the project page no longer loads the viewer engine. The limit is about 1 percent above the local measure, so growth is seen early.",
+      "environment": "Production Vite build of apps/web, default gzip level of node:zlib",
+      "check": "apps/web/test/route-chunks.test.ts",
+      "adr": "docs/adr/0048-routing.md",
+      "result": "docs/results/2026-12-26-page-speed.md"
+    },
+    {
       "id": "web.viewer-engine-gzip-bytes",
       "measures": "The lazy viewer engine chunk, gzip",
       "kind": "bytes",
