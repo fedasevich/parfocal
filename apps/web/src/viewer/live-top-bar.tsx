@@ -18,6 +18,7 @@ import { ViewingNow } from "../presence/viewing-now.tsx";
 import { formatDue } from "../screens/format.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { useReviewSession } from "../screens/review/review-data.ts";
+import { useNarrowScreen } from "../screens/review/use-narrow-screen.ts";
 import { slideThumbUrl } from "../screens/slide-thumb-url.ts";
 import { AccountMenu } from "../shell/account-menu.tsx";
 import { personOf } from "../shell/global-shell.tsx";
@@ -332,6 +333,8 @@ function TopBar({
       setHalo(true);
     }
   }, [slideId, openCount, submitState?.submitted]);
+  const narrow = useNarrowScreen();
+  const [moreOpen, setMoreOpen] = useState(false);
   const directSending = submitState?.sending === true && submitState.dialogOpen !== true;
   const directFailed =
     submitState?.failed === true && submitState.dialogOpen !== true && !directSending;
@@ -350,12 +353,44 @@ function TopBar({
         onPick={onOpenSlide}
       />
     ) : null;
+  const tools = (
+    <>
+      {showsExport ? (
+        <SlideExportMenu slideId={slideId} taskId={task?.id} slideOnly={reviewTask} />
+      ) : guided ? null : (
+        <SavePictureButton slideId={slideId} />
+      )}
+      {choices.length < 2 ? null : (
+        <SegmentedControl
+          aria-label={t`Mode`}
+          data-testid="mode-switch"
+          data-tour="mode-switch"
+          className="shrink-0"
+          {...(guided ? { size: "lg" as const } : {})}
+          value={choice}
+          onValueChange={(next: string) => {
+            const picked = choices.find((value) => value === next);
+            if (picked === undefined) return;
+            setMoreOpen(false);
+            onMode(picked);
+          }}
+          options={choices.map((value) => ({ value, label: choiceLabels[value] }))}
+        />
+      )}
+      <StartTaskWithSlide
+        projectId={projectId}
+        slideId={slideId}
+        resultSetId={resultSetOnScreen(load?.resultSets ?? [], resultSetId, shownSetIds)}
+        inTask={task !== undefined}
+      />
+    </>
+  );
   return (
     <>
       <header
         data-testid="live-top-bar"
         data-guided={guided || undefined}
-        className={`flex shrink-0 items-center gap-3 border-line border-b bg-chrome px-3 text-body-sm max-md:h-auto max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-1 max-md:px-2 max-md:py-1.5 ${guided ? "h-16" : "h-11"}`}
+        className={`flex shrink-0 items-center gap-3 border-line border-b bg-chrome px-3 text-body-sm max-md:h-auto max-md:gap-1.5 max-md:px-2 max-md:py-1.5 ${guided ? "h-16" : "h-11"}`}
       >
         <a
           href={back.href}
@@ -436,35 +471,29 @@ function TopBar({
           />
         </span>
         {storage}
-        <span className="flex-1 max-md:h-0 max-md:basis-full" />
+        <span className="flex-1 max-md:hidden" />
         <span ref={statusRef} data-slot="live-save-status" className="min-w-0" />
-        {showsExport ? (
-          <SlideExportMenu slideId={slideId} taskId={task?.id} slideOnly={reviewTask} />
-        ) : guided ? null : (
-          <SavePictureButton slideId={slideId} />
+        {narrow ? (
+          <Popover open={moreOpen} onOpenChange={setMoreOpen}>
+            <PopoverTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t`More for this slide`}
+                  title={t`More for this slide`}
+                />
+              }
+            >
+              <Icon name="more" />
+            </PopoverTrigger>
+            <PopoverContent align="end" className="grid w-auto justify-items-start gap-2 p-3">
+              {tools}
+            </PopoverContent>
+          </Popover>
+        ) : (
+          tools
         )}
-        {choices.length < 2 ? null : (
-          <SegmentedControl
-            aria-label={t`Mode`}
-            data-testid="mode-switch"
-            data-tour="mode-switch"
-            className="shrink-0"
-            {...(guided ? { size: "lg" as const } : {})}
-            value={choice}
-            onValueChange={(next: string) => {
-              const picked = choices.find((value) => value === next);
-              if (picked !== undefined) onMode(picked);
-            }}
-            options={choices.map((value) => ({ value, label: choiceLabels[value] }))}
-          />
-        )}
-        <StartTaskWithSlide
-          projectId={projectId}
-          slideId={slideId}
-          resultSetId={resultSetOnScreen(load?.resultSets ?? [], resultSetId, shownSetIds)}
-          inTask={task !== undefined}
-          iconWhenNarrow
-        />
         {onSubmit && reviewTask && directFailed ? (
           <InlineError data-testid="top-submit-failed" className="shrink-0">
             <Trans>The slide was not submitted. Nothing was lost.</Trans>

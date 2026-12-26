@@ -1,9 +1,11 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import type { ReviewDecision } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePeople } from "../screens/people.ts";
+import { currentType } from "../screens/review/current-type.ts";
 import { countOf } from "../screens/review/decision-mapping.ts";
+import { showsClaim } from "../screens/review/decision-style.ts";
 import { disagreeOptions } from "../screens/review/disagree-reasons.ts";
 import { fromMentionTokens } from "../screens/review/mention-picking.ts";
 import {
@@ -66,6 +68,7 @@ export function StageObjectNotes({
   reveal?: number;
   onAllComments: () => void;
 }) {
+  const { t } = useLingui();
   const session = useReviewSession(taskId, slideId);
   const saves = useDecisionSaves(session, session.style);
   const othersOn = useOthersNotes(taskId, slideId, session.meId);
@@ -78,6 +81,20 @@ export function StageObjectNotes({
   const item = session.objects.find((entry) => entry.object === object);
   const decision = session.decisions.get(object);
   const kept = decision ? answerOfDecision(decision) : undefined;
+  const type =
+    item !== undefined && showsClaim(session.style)
+      ? currentType(item, session.classes, decision)
+      : null;
+  const about =
+    item === undefined
+      ? undefined
+      : item.kind === "cell"
+        ? type === null
+          ? t`Cell`
+          : t`${type} cell`
+        : type === null
+          ? t`Region`
+          : t`${type} region`;
   const shown = kept
     ? {
         ...kept,
@@ -180,6 +197,7 @@ export function StageObjectNotes({
         taskId={taskId}
         slideId={slideId}
         object={object}
+        about={about}
         decisionNotes={notes}
         threads={session.threads}
         meId={session.meId}

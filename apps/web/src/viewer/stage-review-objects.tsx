@@ -151,6 +151,7 @@ export function StageReviewObjects({
   answersOff: answersOffHere,
   readOnly: lookOnly = false,
   told = false,
+  commenting = false,
   recordedOpinionReason,
   onOpenSubmit,
   submitBusy = false,
@@ -179,6 +180,7 @@ export function StageReviewObjects({
   answersOff?: string | undefined;
   readOnly?: boolean;
   told?: boolean;
+  commenting?: boolean;
   recordedOpinionReason?: string | undefined;
   onOpenSubmit?: (() => void) | undefined;
   submitBusy?: boolean;
@@ -969,6 +971,8 @@ export function StageReviewObjects({
           sample={sample}
           collapsed={collapsed}
           current={current}
+          ring={shapeTool === null ? currentRing : null}
+          commenting={commenting}
           guided={guided}
           ids={settings.ids}
           session={session}
@@ -1151,6 +1155,20 @@ export function StageReviewObjects({
           ) : null}
           {!guided && ready ? (
             <StageObjectsPanel
+              tables={
+                focus === null && asksAboutClaim(session.style) ? (
+                  <StageTables
+                    engine={engine}
+                    session={session}
+                    recordOf={recordOf}
+                    current={current}
+                    cutoff={settings.cutoff}
+                    showScore={!scoreHidden}
+                    onPick={pick}
+                    onPoint={setPointed}
+                  />
+                ) : null
+              }
               places={places.zones.length === 0 ? undefined : places}
               zoneRest={zoneRest}
               answersOff={answersOff}
@@ -1170,18 +1188,6 @@ export function StageReviewObjects({
           {recordedOpinionReason === undefined ? null : (
             <RecordedOpinion session={session} readOnly={recordedOpinionReason} />
           )}
-          {ready && focus === null && !guided && asksAboutClaim(session.style) ? (
-            <StageTables
-              engine={engine}
-              session={session}
-              recordOf={recordOf}
-              current={current}
-              cutoff={settings.cutoff}
-              showScore={!scoreHidden}
-              onPick={pick}
-              onPoint={setPointed}
-            />
-          ) : null}
         </section>
       </DockCard>
     </>

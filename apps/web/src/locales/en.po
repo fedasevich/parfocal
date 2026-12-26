@@ -2730,6 +2730,14 @@ msgstr "{total}. Choose this file again to continue where it stopped"
 msgid "{trimmed} is already a member here."
 msgstr "{trimmed} is already a member here."
 
+#: src/viewer/stage-object-notes.tsx
+msgid "{type} cell"
+msgstr "{type} cell"
+
+#: src/viewer/stage-object-notes.tsx
+msgid "{type} region"
+msgstr "{type} region"
+
 #: src/screens/review/cells-grid.tsx
 msgid "{typeName} cell"
 msgstr "{typeName} cell"
@@ -5453,6 +5461,10 @@ msgstr "Cannot change the category"
 msgid "cell"
 msgstr "cell"
 
+#: src/viewer/stage-object-notes.tsx
+msgid "Cell"
+msgstr "Cell"
+
 #. placeholder {0}: cell.number
 #. placeholder {0}: cell.object
 #. placeholder {0}: selection.id
@@ -6204,6 +6216,10 @@ msgstr "Close the replay"
 msgid "Close the thread"
 msgstr "Close the thread"
 
+#: src/viewer/stage-rail.tsx
+msgid "Close the tools"
+msgstr "Close the tools"
+
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "Close the whole slide"
 msgstr "Close the whole slide"
@@ -6379,6 +6395,10 @@ msgstr "Comment on the slide <0/>"
 msgid "Comment on this layer"
 msgstr "Comment on this layer"
 
+#: src/viewer/current-mark.tsx
+msgid "Commenting on {object}"
+msgstr "Commenting on {object}"
+
 #: src/shell/page-title-names.ts
 #: src/viewer/live-top-bar.tsx
 #: src/viewer/stage-inspector.tsx
@@ -6390,8 +6410,8 @@ msgid "Comments could not load"
 msgstr "Comments could not load"
 
 #: src/screens/review/object-comments.tsx
-msgid "Comments on this object"
-msgstr "Comments on this object"
+msgid "Comments on <0>{object}</0>"
+msgstr "Comments on <0>{object}</0>"
 
 #: src/screens/settings/settings-screen.tsx
 msgid "Compact"
@@ -11934,6 +11954,10 @@ msgstr "More filters"
 msgid "More for {0}"
 msgstr "More for {0}"
 
+#: src/viewer/live-top-bar.tsx
+msgid "More for this slide"
+msgstr "More for this slide"
+
 #: src/screens/project/project-page.tsx
 msgid "More project actions"
 msgstr "More project actions"
@@ -14578,6 +14602,7 @@ msgid "Pair results by"
 msgstr "Pair results by"
 
 #: ../../packages/ui/src/components/icon.tsx
+#: src/viewer/stage-rail.tsx
 msgid "Pan"
 msgstr "Pan"
 
@@ -15808,6 +15833,7 @@ msgstr "region"
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/measurements/region-table.tsx
 #: src/screens/review/viewer-frame.tsx
+#: src/viewer/stage-object-notes.tsx
 msgid "Region"
 msgstr "Region"
 
@@ -19653,10 +19679,6 @@ msgstr "T regions, C cells"
 msgid "T2 on A1 · {name}"
 msgstr "T2 on A1 · {name}"
 
-#: ../../packages/ui/src/components/icon.tsx
-msgid "Table"
-msgstr "Table"
-
 #: src/viewer/stage-review-extras.tsx
 msgid "Tables under the slide"
 msgstr "Tables under the slide"
@@ -22086,6 +22108,10 @@ msgstr "Tools"
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Tools for {0}"
 msgstr "Tools for {0}"
+
+#: src/viewer/stage-rail.tsx
+msgid "Tools, {name} is on"
+msgstr "Tools, {name} is on"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Top left"

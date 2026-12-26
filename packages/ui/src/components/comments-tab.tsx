@@ -97,14 +97,6 @@ function ThreadCardRow({
           ) : (
             <b className="min-w-0 flex-1 truncate text-body-sm font-semibold">{thread.kind}</b>
           )}
-          {thread.scope ? (
-            <span
-              data-slot="thread-scope"
-              className="max-w-28 shrink-0 truncate rounded-ctl border border-line px-1.5 text-caption text-fg-dim"
-            >
-              {thread.scope}
-            </span>
-          ) : null}
           {thread.resolved ? (
             <span className="inline-flex items-center gap-1 text-caption text-ok">
               <Icon name="check" size="xs" />
@@ -113,6 +105,11 @@ function ThreadCardRow({
           ) : null}
         </span>
         {linked || body ? null : <span className="text-body-sm text-fg">{thread.title}</span>}
+        {thread.scope ? (
+          <span data-slot="thread-scope" className="text-caption break-words text-fg-dim">
+            {thread.scope}
+          </span>
+        ) : null}
         {body ? null : (
           <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-caption text-fg-dim">
             {thread.author ? <Person person={thread.author} size={20} /> : null}

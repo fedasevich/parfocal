@@ -183,6 +183,7 @@ export function ObjectThread({
 
 type ObjectCommentsProps = Omit<ThreadBodyProps, "thread"> & {
   threads: SlideThread[];
+  about?: string | undefined;
   decisionNotes?: ReactNode;
   onClose: () => void;
 };
@@ -190,6 +191,7 @@ type ObjectCommentsProps = Omit<ThreadBodyProps, "thread"> & {
 export function ObjectComments({
   object,
   threads,
+  about,
   decisionNotes = null,
   onClose,
   ...props
@@ -200,17 +202,21 @@ export function ObjectComments({
     <>
       <Zone
         highlight
-        title={t`Comments on this object`}
-        end={
-          <span className="flex shrink-0 items-center gap-1">
-            <ObjectIdTag size="lg">{object}</ObjectIdTag>
-            <IconButton
-              icon="close"
-              size="sm"
-              label={t`All comments on this slide`}
-              onClick={onClose}
-            />
+        title={
+          <span className="inline-flex flex-wrap items-center gap-1.5">
+            <Trans>
+              Comments on <ObjectIdTag size="lg">{object}</ObjectIdTag>
+            </Trans>
           </span>
+        }
+        sub={about}
+        end={
+          <IconButton
+            icon="close"
+            size="sm"
+            label={t`All comments on this slide`}
+            onClick={onClose}
+          />
         }
       >
         <ObjectThread key={object} object={object} thread={thread} {...props} />

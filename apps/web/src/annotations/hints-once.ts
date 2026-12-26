@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toolHintId, useHintsSeen } from "../hints/hints-seen.ts";
+import { isNarrowScreen } from "../screens/review/use-narrow-screen.ts";
 import { railToolOf } from "../viewer/stage-tools.ts";
+
+const smallScreenHintMs = 5000;
 
 export type ContextBarNeed = {
   readonly classStrip: boolean;
@@ -43,5 +46,11 @@ export function useHintsOnce(tool: string, wanted: boolean): HintsOnce {
     shownRef.current = null;
     setShown(null);
   }, [rail]);
-  return { shown: wanted && shown === rail, dismiss };
+  const showing = wanted && shown === rail;
+  useEffect(() => {
+    if (!showing || !isNarrowScreen()) return;
+    const timer = setTimeout(dismiss, smallScreenHintMs);
+    return () => clearTimeout(timer);
+  }, [showing, dismiss]);
+  return { shown: showing, dismiss };
 }

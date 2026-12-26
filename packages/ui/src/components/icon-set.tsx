@@ -724,15 +724,6 @@ export const iconSet = {
       </>
     ),
   },
-  table: {
-    svg: { fill: "none", stroke: "currentColor", strokeWidth: 1.75, strokeLinejoin: "round" },
-    body: (
-      <>
-        <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
-        <path d="M3.5 9.5h17M9.5 9.5v10" />
-      </>
-    ),
-  },
   parfocal: {
     svg: { fill: "none", stroke: "currentColor", strokeWidth: 1.75 },
     body: (

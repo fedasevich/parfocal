@@ -9,10 +9,17 @@
   --sheet-room: max(40dvh, min(400px, 50dvh));
 }
 
-@media (pointer: coarse) and (max-width: 767px) {
+@media (max-width: 767px) {
   [data-slot="viewer-body"] [data-slot="tool-rail"]:not([data-layout="dock"]) {
+    position: absolute;
     top: 8px;
     left: 8px;
+    z-index: 11;
+    width: auto;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-pop);
     max-height: calc(100% - 16px - var(--sheet-room, 0px));
     overflow-y: auto;
     scrollbar-width: none;
@@ -25,7 +32,7 @@
 
   [data-slot="viewer-body"]:has([data-slot="tool-rail"]:not([data-layout="dock"]))
     [data-slot="top-stack"] {
-    left: 76px;
+    left: 68px;
     right: 8px;
   }
 }
@@ -50,9 +57,4 @@
   flex: 1;
   min-height: 0;
   border-left-width: 0;
-}
-
-[data-slot="sheet-panel"] [data-slot="side-panel-foot"] {
-  max-height: 60%;
-  overflow-y: auto;
 }

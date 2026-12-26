@@ -30,7 +30,6 @@ export function LookZone({
           <Button
             size="sm"
             variant="ghost"
-            className="disabled:opacity-70"
             aria-label={resetLabel}
             disabled={!changed}
             onClick={onReset}

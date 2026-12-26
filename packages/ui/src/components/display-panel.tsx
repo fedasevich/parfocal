@@ -359,6 +359,7 @@ type DisplayPanelProps = React.ComponentProps<"div"> & {
   locks?: Partial<Record<keyof DisplaySettings, Lock>>;
   folded?: Array<"draw" | "ai" | "move">;
   preset?: PresetMenuProps;
+  intro?: React.ReactNode;
   viewer?: boolean;
   resultSets?: React.ReactNode;
   aiExtras?: React.ReactNode;
@@ -374,6 +375,7 @@ function DisplayPanel({
   locks = {},
   folded = [],
   preset = { current: t`Task default`, presets: [{ name: "Tumor first", key: "⇧2" }] },
+  intro,
   viewer = false,
   resultSets,
   aiExtras,
@@ -390,6 +392,7 @@ function DisplayPanel({
   return (
     <Zones data-slot="display-panel" className={cn("gap-3", className)} {...props}>
       <Zone>
+        {intro ? <p className="m-0 text-body-sm text-fg-dim">{intro}</p> : null}
         <PresetMenu {...preset} />
       </Zone>
       <FoldingZone

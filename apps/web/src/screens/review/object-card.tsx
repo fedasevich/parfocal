@@ -614,8 +614,6 @@ export function ObjectCard({
   );
 }
 
-const openParts = new Set(["where", "moving"]);
-
 export function CardPart({
   part,
   className,
@@ -625,7 +623,7 @@ export function CardPart({
     <ZonePart
       data-part={part}
       className={cn(
-        openParts.has(part)
+        part === "moving"
           ? "px-1"
           : "rounded-zone border border-surf-edge bg-surf-section px-3.5 py-3",
         className,
