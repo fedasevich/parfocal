@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- HOME-002 (launchpad home): the reviewer lookup added a query to Home, which failed test_query_counts.py and stopped another session's release. The reviews now come inside the project card query. Run scripts/lead/affected.py database for an API change, because verify-changed.sh leaves the database tests out.
 - HOME-002 (launchpad home): the new checkmark tooltip test was flaky once on a loaded Mac, because the page still moved under one single hover. It now repeats the hover until the tooltip opens and passed 12 of 12 runs. The tooltip carries one new text only, because the project page was 10 bytes over its size budget.
 - HOME-002 (launchpad home): slides on a project card carry a checkmark once reviewed and nothing before that, in place of the green and grey dots. Hovering the checkmark names the reviewers and the day each submitted, from the new reviews list in the Home answer. The names follow the same rule as the mark, finished in slide_counts.py: every reviewer of a task has submitted. Who submitted is not blinded (ADR 0118, blinding and a kept first read).
 - HOME-002 (launchpad home): the owner asked what the green and grey dots on the project card slides mean, saw drafts, and chose a checkmark on reviewed slides with a tooltip that names the reviewers and dates, shown only on hover over the checkmark itself.

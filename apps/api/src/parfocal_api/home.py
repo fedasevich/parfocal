@@ -19,7 +19,7 @@ from sqlalchemy import (
     select,
     union_all,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, aggregate_order_by
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
@@ -367,22 +367,21 @@ async def resume_of(
     )
 
 
-async def strip_reviews(
-    connection: AsyncConnection, slide_ids: list[uuid.UUID]
-) -> dict[uuid.UUID, list[StripReview]]:
+def reviews_of(slide_column: Any) -> Any:
     submitted = review_assignments.alias("submitted")
-    latest = func.max(submitted.c.submitted_at)
-    rows = await connection.execute(
-        select(submitted.c.slide_id, submitted.c.user_id, latest.label("submitted_at"))
-        .where(submitted.c.slide_id.in_(slide_ids), finished(submitted))
-        .group_by(submitted.c.slide_id, submitted.c.user_id)
-        .order_by(latest, submitted.c.user_id)
+    latest = func.max(submitted.c.submitted_at).label("submitted_at")
+    each = (
+        select(submitted.c.user_id, latest)
+        .where(submitted.c.slide_id == slide_column, finished(submitted))
+        .group_by(submitted.c.user_id)
+        .correlate_except(submitted)
+        .subquery()
+        .lateral()
     )
-    found: dict[uuid.UUID, list[StripReview]] = {}
-    for row in rows:
-        review = StripReview(user_id=row.user_id, submitted_at=row.submitted_at)
-        found.setdefault(row.slide_id, []).append(review)
-    return found
+    review = func.jsonb_build_object("user_id", each.c.user_id, "submitted_at", each.c.submitted_at)
+    return select(
+        func.jsonb_agg(aggregate_order_by(review, each.c.submitted_at, each.c.user_id))
+    ).scalar_subquery()
 
 
 async def projects_of(
@@ -451,10 +450,11 @@ async def projects_of(
     )
     rows = (
         await connection.execute(
-            select(ranked).where(ranked.c.place <= STRIP).order_by(ranked.c.number, ranked.c.place)
+            select(ranked, reviews_of(ranked.c.slide_id).label("reviews"))
+            .where(ranked.c.place <= STRIP)
+            .order_by(ranked.c.number, ranked.c.place)
         )
     ).all()
-    reviews = await strip_reviews(connection, [row.slide_id for row in rows if row.slide_reviewed])
     found: dict[uuid.UUID, HomeProject] = {}
     for row in rows:
         project = found.get(row.id)
@@ -472,12 +472,13 @@ async def projects_of(
                 strip=[],
             )
         if row.slide_id is not None:
+            reviews: list[Any] = row.reviews or []
             project.strip.append(
                 StripSlide(
                     id=row.slide_id,
                     label=row.slide_label,
                     reviewed=row.slide_reviewed,
-                    reviews=reviews.get(row.slide_id, []),
+                    reviews=[StripReview.model_validate(review) for review in reviews],
                 )
             )
     without_results = sum(row.without_results for row in {row.id: row for row in rows}.values())
