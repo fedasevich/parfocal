@@ -31,7 +31,7 @@ say "since $TAG, without what already passed: $(wc -w <<<"$SPECS" | xargs) brows
 
 verify() {
   TURBO_CONCURRENCY=4 bash scripts/verify-changed.sh "$(base_of verify)" || return 1
-  if git diff --name-only "$TAG" "$COMMIT" | grep -q '^scripts/'; then
+  if git diff --name-only "$TAG" "$COMMIT" | grep -qE '^(scripts|apps/web/src/routes)/'; then
     python3 -m unittest discover -s scripts -p "test_*.py"
   fi
 }

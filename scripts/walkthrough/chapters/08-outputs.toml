@@ -42,6 +42,15 @@ api = ["/api/review-tasks/{task:Every outcome review}/evaluation-report", "/api/
 
 [[chapter.step]]
 role = "owner"
+title = "Measurements per region"
+url = "/tasks/{task:Every outcome review}/regions"
+click = "Sort by a column, then download the CSV."
+expect = "One table per slide with every region of the AI result, its area, its cells per class and the cells per square millimetre, with a total below."
+why = "These are the numbers a researcher takes into their own statistics."
+api = ["/api/review-tasks/{task:Every outcome review}/region-measurements"]
+
+[[chapter.step]]
+role = "owner"
 title = "Changes after sign off"
 url = "/tasks/{task:Every outcome review}/evaluation"
 click = "Scroll to the change table, or Switch to another version."
