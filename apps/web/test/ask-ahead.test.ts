@@ -19,6 +19,11 @@ const project = "602d5961-0879-4b08-8571-e9c6faacad5f";
 const slide = "ff18d819-7483-4fa1-ac97-23c12f8cadee";
 const task = "85c4b2fd-9120-4dba-a2ea-c3cf0534eeec";
 
+const known = {
+  person: "someone",
+  pages: [`/api/projects/${project}/overview`, `/api/review-tasks/${task}/evaluation`],
+};
+
 const realFetch = globalThis.fetch;
 let asked: string[] = [];
 let status = 200;
@@ -35,7 +40,8 @@ beforeEach(() => {
   };
 });
 
-afterEach(() => {
+afterEach(async () => {
+  await settled();
   globalThis.fetch = realFetch;
   for (const client of clients) client.clear();
   clients = [];
@@ -53,7 +59,7 @@ const settled = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 const askedAt = (pathname: string, search = "") => {
   asked = [];
-  askAhead(newClient(), { pathname, search });
+  askAhead(newClient(), { pathname, search }, known);
   return [...asked].sort();
 };
 
@@ -103,7 +109,7 @@ test("other pages ask only who is signed in, and public pages ask nothing", () =
 
 test("a page that opens uses the answer asked ahead and does not ask again", async () => {
   const client = newClient();
-  askAhead(client, { pathname: `/tasks/${task}`, search: "" });
+  askAhead(client, { pathname: `/tasks/${task}`, search: "" }, known);
   await settled();
   const before = asked.length;
   await myTasksAskedAhead();
@@ -120,7 +126,7 @@ test("the project page does not ask for an overview again that it got a moment a
   );
   assert.match(page, /useGetProjectOverview\(projectId, \{\s*query: \{ staleTime: justAskedMs/);
   const client = newClient();
-  askAhead(client, { pathname: `/projects/${project}`, search: "" });
+  askAhead(client, { pathname: `/projects/${project}`, search: "" }, known);
   await settled();
   const before = asked.length;
   const stop = new QueryObserver(client, {
@@ -133,13 +139,13 @@ test("the project page does not ask for an overview again that it got a moment a
 });
 
 test("an old or refused answer about my tasks is asked for again", async () => {
-  askAhead(newClient(), { pathname: `/tasks/${task}`, search: "" });
+  askAhead(newClient(), { pathname: `/tasks/${task}`, search: "" }, known);
   await settled();
   const before = asked.length;
   await myTasksAskedAhead(undefined, Date.now() + aheadLifetimeMs + 1);
   assert.equal(asked.length, before + 1);
   status = 403;
-  askAhead(newClient(), { pathname: `/tasks/${task}`, search: "" });
+  askAhead(newClient(), { pathname: `/tasks/${task}`, search: "" }, known);
   await settled();
   status = 200;
   assert.equal((await myTasksAskedAhead()).status, 200);
@@ -149,7 +155,7 @@ test("only the question who is signed in reports a refusal, until a page shows t
   status = 401;
   const reported: unknown[] = [];
   const client = newClient(undefined, (_error, queryKey) => reported.push(queryKey?.[0]));
-  askAhead(client, { pathname: `/tasks/${task}/evaluation`, search: "" });
+  askAhead(client, { pathname: `/tasks/${task}/evaluation`, search: "" }, known);
   await settled();
   assert.deepEqual(reported, ["/api/me"]);
   const observer = new QueryObserver(client, {
@@ -167,4 +173,20 @@ test("the app asks ahead before it draws", () => {
   const ahead = main.indexOf("askAhead(queryClient, window.location)");
   assert.ok(ahead > 0);
   assert.ok(ahead < main.indexOf("createRoot(container"));
+});
+
+test("a device nobody signed in on asks only who is signed in", () => {
+  askAhead(newClient(), { pathname: "/", search: "" }, { person: "", pages: [] });
+  assert.deepEqual(asked, ["/api/me"]);
+});
+
+test("a page that was never answered to this person is not asked ahead", () => {
+  const stranger = { person: "someone", pages: [] };
+  askAhead(newClient(), { pathname: `/projects/${project}`, search: "" }, stranger);
+  askAhead(newClient(), { pathname: `/tasks/${task}/evaluation`, search: "" }, stranger);
+  assert.ok(asked.includes("/api/me"));
+  assert.deepEqual(
+    asked.filter((path) => /\/(overview|evaluation)$/.test(path)),
+    [],
+  );
 });

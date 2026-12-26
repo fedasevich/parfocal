@@ -18,6 +18,7 @@ import {
 } from "@parfocal/api-client";
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { isSessionLocked, needsSecondFactor } from "./session/lock-rules.ts";
+import { rememberAnswer, rememberRefusal } from "./session/seen-before.ts";
 import { needsFreshSignIn } from "./session/signature-sign-in.ts";
 import { isMaintenanceError } from "./shell/maintenance-notice.ts";
 
@@ -69,7 +70,9 @@ export function createQueryClient(
 ): QueryClient {
   const client: QueryClient = new QueryClient({
     queryCache: new QueryCache({
+      onSuccess: (answer, query) => rememberAnswer(query.queryKey[0], answer),
       onError: (error, query) => {
+        rememberRefusal(query.queryKey[0], error instanceof ApiError ? error.kind : null);
         if (query.meta?.["askedAhead"] !== true) onAnyError?.(error, query.queryKey);
       },
     }),

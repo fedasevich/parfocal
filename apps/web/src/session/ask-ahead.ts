@@ -20,6 +20,7 @@ import {
 } from "@parfocal/api-client";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import { locksAt } from "./lock-rules.ts";
+import { type SeenBefore, seenBefore } from "./seen-before.ts";
 
 type Ask = (client: QueryClient) => Promise<unknown>;
 type Askable = { readonly queryKey: QueryKey; readonly queryFn?: unknown };
@@ -62,7 +63,7 @@ export function myTasksAskedAhead(
   return taken.answer.catch(ask);
 }
 
-export function questionsOf({ pathname, search }: Place): Ask[] {
+export function questionsOf({ pathname, search }: Place, pages: SeenBefore["pages"]): Ask[] {
   if (pathname === "/") {
     return [
       asking(getGetMyHomeQueryOptions()),
@@ -75,7 +76,9 @@ export function questionsOf({ pathname, search }: Place): Ask[] {
   if (project !== undefined) {
     return [
       asking(getGetProjectQueryOptions(project)),
-      asking(getGetProjectOverviewQueryOptions(project)),
+      ...(pages.includes(`/api/projects/${project}/overview`)
+        ? [asking(getGetProjectOverviewQueryOptions(project))]
+        : []),
       asking(getListMySlidesQueryOptions({ project_id: project })),
       asking(getListProjectSlidesQueryOptions(project)),
     ];
@@ -84,6 +87,9 @@ export function questionsOf({ pathname, search }: Place): Ask[] {
   if (reviewed !== undefined) return [asking(getGetReviewTaskQueryOptions(reviewed)), askMyTasks()];
   const evaluated = evaluationPath.exec(pathname)?.[1];
   if (evaluated !== undefined) {
+    if (!pages.includes(`/api/review-tasks/${evaluated}/evaluation`)) {
+      return [asking(getGetReviewTaskQueryOptions(evaluated))];
+    }
     return [
       asking(getGetEvaluationReportQueryOptions(evaluated)),
       asking(getGetTaskReportLayoutQueryOptions(evaluated)),
@@ -103,8 +109,9 @@ export function questionsOf({ pathname, search }: Place): Ask[] {
   ];
 }
 
-export function askAhead(client: QueryClient, place: Place): void {
+export function askAhead(client: QueryClient, place: Place, seen: SeenBefore = seenBefore()): void {
   if (!locksAt(place.pathname)) return;
   client.query(getGetMeQueryOptions()).catch(() => {});
-  for (const ask of questionsOf(place)) ask(client).catch(() => {});
+  if (seen.person === "") return;
+  for (const ask of questionsOf(place, seen.pages)) ask(client).catch(() => {});
 }
