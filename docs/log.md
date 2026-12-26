@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- PILOT-134 Lead: the full release check of efc59c71 passed except three database tests, which still expected an AI cell that somebody confirmed to be exported without a class. They now expect the class of the AI object, read from the shared layer of AI objects.
+- PILOT-135 Lead: the Linux run of the golden images gives the same picture of the ring and the two-part region as the Mac, pixel for pixel. The web browser jobs of such a run are skipped, so the web specs run in the release check.
 - PILOT-136 Lead: added PILOT-136 (two tabs of one reviewer, point cells and the outline tool in review) and PILOT-137 (the report documents, KPI numbers and edge files reread, feedback follows its sender) from the gaps the rereads left, under the owner's order to go on. PILOT-135 (the slide shows holes and parts) is merged and its golden image is being checked on Linux.
 - PILOT-134 (the annotation path reread): eight serious and eight medium faults fixed, among them lost holes and parts, lost large painted maps and self-crossing outlines, edits around a sign-off, and point cells that broke the AI list. All export formats match PostGIS. No migration. app.parfocal.eu holds 751 AI regions, and the only two with holes are the lead's own test rings, so no saved work lost a hole there. New task PILOT-135 (the slide shows holes and all parts). One question in decisions.md.
 - test_password_login.py and test_passkeys.py share a database, so the sign-ins of one used up the request limit of the other when both ran within a minute on one worker (5 of 47 failed). Each test now starts with an empty count.

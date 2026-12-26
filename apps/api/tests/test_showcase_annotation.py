@@ -11,7 +11,12 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from test_showcase import RESULTS, EmptyStore
 
 from parfocal_api.annotate_import import LayerImport, import_shared_objects
-from parfocal_api.annotate_layer import get_shared_layer, list_shared_object_history
+from parfocal_api.annotate_layer import (
+    MAX_AI_PAGE,
+    get_shared_layer,
+    list_shared_ai_objects,
+    list_shared_object_history,
+)
 from parfocal_api.annotate_sign_off import (
     get_annotate_slide_status,
 )
@@ -201,6 +206,22 @@ async def test_each_export_downloads_and_imports_back_cleanly(
         live = [item for item in layer.objects if item.deleted_at is None]
         data, count = await downloaded(connection, principal, task_id, slide_id, format)
         assert count == len(live)
+        shown = await list_shared_ai_objects(
+            task_id,
+            slide_id,
+            principal,
+            connection,
+            RESULTS,  # type: ignore[arg-type]
+            offset=0,
+            limit=MAX_AI_PAGE,
+        )
+        assert len(shown.objects) == shown.total
+        ai_classes = {item.object: item.class_id for item in shown.objects}
+        kept = {
+            item.id: ai_classes[item.source] if item.class_id is None and item.source else None
+            for item in live
+        }
+        assert any(kept.values())
         content = feature_list(format, data)
         savepoint = await connection.begin_nested()
         imported = await import_shared_objects(
@@ -218,7 +239,7 @@ async def test_each_export_downloads_and_imports_back_cleanly(
         assert imported.unknown_classes == []
         assert sorted(
             (item.kind, str(item.class_id), item.text) for item in imported.objects
-        ) == sorted((item.kind, str(item.class_id), item.text) for item in live)
+        ) == sorted((item.kind, str(item.class_id or kept[item.id]), item.text) for item in live)
 
 
 class RolledBackError(Exception):
