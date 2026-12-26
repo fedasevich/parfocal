@@ -1,5 +1,6 @@
 import asyncio
 import uuid
+from collections.abc import Iterator
 from typing import Any
 
 import pytest
@@ -17,6 +18,12 @@ pytestmark = pytest.mark.db
 @pytest.fixture
 def lab(api: ApiAs, database: str) -> Lab:
     return make_lab(api, database)
+
+
+@pytest.fixture
+def runs_table(database: str) -> Iterator[None]:
+    yield
+    owner(database, "DROP TABLE IF EXISTS many_runs")
 
 
 def many_runs(database: str, lab: Lab, launches: int) -> None:
@@ -44,6 +51,7 @@ def listed(api: ApiAs, lab: Lab, query: str) -> Any:
     return ok(api(lab.people["owner"]).get(f"/api/ai-runs?source=parfocal&{query}"))
 
 
+@pytest.mark.usefixtures("runs_table")
 def test_the_totals_and_an_old_run_do_not_stop_at_the_newest_five_thousand_slides(
     api: ApiAs, database: str, lab: Lab
 ) -> None:
