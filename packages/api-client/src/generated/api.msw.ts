@@ -11,6 +11,7 @@ import type {
   AbortedUpload,
   AcceptedInvitation,
   AccountCodeSent,
+  AccountDeletion,
   AdjudicatedObject,
   AdjudicationObject,
   AdminOverview,
@@ -292,6 +293,7 @@ import type {
 } from "./api.ts";
 import {
   AccessRequestStatus,
+  AccountState,
   ActivityKind,
   ActorKind,
   AgreementPart,
@@ -9871,8 +9873,43 @@ export const getErasePersonResponseMock = (
   sessions_ended: faker.number.int(),
   memberships_removed: faker.number.int(),
   memberships_kept: faker.number.int(),
+  account: faker.helpers.arrayElement(Object.values(AccountState)),
   ...overrideResponse,
 });
+
+export const getListAccountDeletionsResponseMock = (): AccountDeletion[] =>
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.string.uuid(),
+    subject: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    requested_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+    attempts: faker.number.int(),
+    last_attempt_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    last_error: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    lasting_failure: faker.datatype.boolean(),
+  }));
+
+export const getRetryAccountDeletionResponseMock = (): AccountDeletion[] =>
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.string.uuid(),
+    subject: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    requested_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+    attempts: faker.number.int(),
+    last_attempt_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    last_error: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    lasting_failure: faker.datatype.boolean(),
+  }));
 
 export const getGetSlideNeighboursResponseMock = (
   overrideResponse: Partial<Extract<Neighbours, object>> = {},
@@ -28020,6 +28057,54 @@ export const getErasePersonMockHandler = (
   );
 };
 
+export const getListAccountDeletionsMockHandler = (
+  overrideResponse?:
+    | AccountDeletion[]
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<AccountDeletion[]> | AccountDeletion[]),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/platform/account-deletions",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListAccountDeletionsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getRetryAccountDeletionMockHandler = (
+  overrideResponse?:
+    | AccountDeletion[]
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<AccountDeletion[]> | AccountDeletion[]),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/api/platform/account-deletions/:deletionId/retry",
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getRetryAccountDeletionResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getGetSlideNeighboursMockHandler = (
   overrideResponse?:
     | Neighbours
@@ -33164,6 +33249,8 @@ export const getParfocalAPIMock = () => [
   getReleaseLegalHoldMockHandler(),
   getExportMyPersonalDataMockHandler(),
   getErasePersonMockHandler(),
+  getListAccountDeletionsMockHandler(),
+  getRetryAccountDeletionMockHandler(),
   getGetSlideNeighboursMockHandler(),
   getGetTileAccessMockHandler(),
   getGetRoomAccessMockHandler(),

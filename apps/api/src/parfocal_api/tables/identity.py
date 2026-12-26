@@ -9,6 +9,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     LargeBinary,
     SmallInteger,
     String,
@@ -110,6 +111,29 @@ tenants = Table(
     one_of("plan", Plan),
     one_of("status", TenantStatus),
     CheckConstraint("(status = 'suspended') = (suspended_at IS NOT NULL)", name="suspended_at"),
+)
+
+account_deletions = Table(
+    "account_deletions",
+    metadata,
+    Column(
+        "id",
+        Uuid[uuid.UUID](),
+        primary_key=True,
+        server_default=func.gen_random_uuid(),
+        info=OPERATIONAL,
+    ),
+    Column("subject", String(200), nullable=False, unique=True, info=PERSONAL),
+    Column(
+        "requested_at",
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        info=OPERATIONAL,
+    ),
+    Column("attempts", Integer, nullable=False, server_default="0", info=OPERATIONAL),
+    Column("last_attempt_at", DateTime(timezone=True), nullable=True, info=OPERATIONAL),
+    Column("last_error", String(60), nullable=True, info=OPERATIONAL),
 )
 
 platform_operators = Table(

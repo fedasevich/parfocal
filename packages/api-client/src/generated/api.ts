@@ -92,11 +92,29 @@ export interface AccountCodeSent {
   resend_seconds: number;
 }
 
+export interface AccountDeletion {
+  id: string;
+  subject: string;
+  requested_at: string;
+  attempts: number;
+  last_attempt_at: string | null;
+  last_error: string | null;
+  lasting_failure: boolean;
+}
+
 /**
  * @minLength 1
  * @maxLength 100
  */
 export type AccountName = string;
+
+export type AccountState = (typeof AccountState)[keyof typeof AccountState];
+
+export const AccountState = {
+  waiting: "waiting",
+  kept: "kept",
+  none: "none",
+} as const;
 
 export type ActivityKind = (typeof ActivityKind)[keyof typeof ActivityKind];
 
@@ -2618,6 +2636,12 @@ export interface ErasedPerson {
   sessions_ended: number;
   memberships_removed: number;
   memberships_kept: number;
+  account: AccountState;
+}
+
+export interface Erasure {
+  confirm?: boolean;
+  tenant_id?: string | null;
 }
 
 export type EstimateArea = (typeof EstimateArea)[keyof typeof EstimateArea];
@@ -56424,11 +56448,33 @@ export const getErasePersonUrl = (userId: string) => {
  */
 export const erasePerson = async (
   userId: string,
+  erasure?: Erasure,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<erasePersonResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
   return apiFetch<erasePersonResponse>(getErasePersonUrl(userId), {
     ...options,
     method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(erasure),
   });
 };
 
@@ -56459,18 +56505,18 @@ export const getErasePersonMutationOptions = <TError = Problem, TContext = unkno
     Awaited<ReturnType<typeof erasePerson>>,
     ErasePersonMutationVariables
   > = (props) => {
-    const { userId } = props ?? {};
+    const { userId, data } = props ?? {};
 
-    return erasePerson(userId, requestOptions);
+    return erasePerson(userId, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type ErasePersonMutationResult = NonNullable<Awaited<ReturnType<typeof erasePerson>>>;
-
+export type ErasePersonMutationBody = Erasure | undefined;
 export type ErasePersonMutationError = Problem;
-export type ErasePersonMutationVariables = { userId: string };
+export type ErasePersonMutationVariables = { userId: string; data?: Erasure };
 
 /**
  * @summary Erase Person
@@ -56493,6 +56539,344 @@ export const useErasePerson = <TError = Problem, TContext = unknown>(
   TContext
 > => {
   return useMutation(getErasePersonMutationOptions(options), queryClient);
+};
+
+export type listAccountDeletionsResponse200 = {
+  data: AccountDeletion[];
+  status: 200;
+};
+
+export type listAccountDeletionsResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type listAccountDeletionsResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type listAccountDeletionsResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type listAccountDeletionsResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type listAccountDeletionsResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type listAccountDeletionsResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type listAccountDeletionsResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type listAccountDeletionsResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type listAccountDeletionsResponseSuccess = listAccountDeletionsResponse200 & {
+  headers: Headers;
+};
+export type listAccountDeletionsResponseError = (
+  | listAccountDeletionsResponse400
+  | listAccountDeletionsResponse401
+  | listAccountDeletionsResponse403
+  | listAccountDeletionsResponse404
+  | listAccountDeletionsResponse409
+  | listAccountDeletionsResponse422
+  | listAccountDeletionsResponse429
+  | listAccountDeletionsResponse500
+) & {
+  headers: Headers;
+};
+
+export type listAccountDeletionsResponse =
+  | listAccountDeletionsResponseSuccess
+  | listAccountDeletionsResponseError;
+
+export const getListAccountDeletionsUrl = () => {
+  return `/api/platform/account-deletions`;
+};
+
+/**
+ * @summary List Account Deletions
+ */
+export const listAccountDeletions = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<listAccountDeletionsResponse> => {
+  return apiFetch<listAccountDeletionsResponse>(getListAccountDeletionsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListAccountDeletionsQueryKey = () => {
+  return [`/api/platform/account-deletions`] as const;
+};
+
+export const getListAccountDeletionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listAccountDeletions>>,
+  TError = Problem,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAccountDeletions>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListAccountDeletionsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listAccountDeletions>>> = ({ signal }) =>
+    listAccountDeletions({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listAccountDeletions>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListAccountDeletionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listAccountDeletions>>
+>;
+export type ListAccountDeletionsQueryError = Problem;
+
+export function useListAccountDeletions<
+  TData = Awaited<ReturnType<typeof listAccountDeletions>>,
+  TError = Problem,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAccountDeletions>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAccountDeletions>>,
+          TError,
+          Awaited<ReturnType<typeof listAccountDeletions>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListAccountDeletions<
+  TData = Awaited<ReturnType<typeof listAccountDeletions>>,
+  TError = Problem,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAccountDeletions>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAccountDeletions>>,
+          TError,
+          Awaited<ReturnType<typeof listAccountDeletions>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListAccountDeletions<
+  TData = Awaited<ReturnType<typeof listAccountDeletions>>,
+  TError = Problem,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAccountDeletions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Account Deletions
+ */
+
+export function useListAccountDeletions<
+  TData = Awaited<ReturnType<typeof listAccountDeletions>>,
+  TError = Problem,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAccountDeletions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListAccountDeletionsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type retryAccountDeletionResponse200 = {
+  data: AccountDeletion[];
+  status: 200;
+};
+
+export type retryAccountDeletionResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type retryAccountDeletionResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type retryAccountDeletionResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type retryAccountDeletionResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type retryAccountDeletionResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type retryAccountDeletionResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type retryAccountDeletionResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type retryAccountDeletionResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type retryAccountDeletionResponseSuccess = retryAccountDeletionResponse200 & {
+  headers: Headers;
+};
+export type retryAccountDeletionResponseError = (
+  | retryAccountDeletionResponse400
+  | retryAccountDeletionResponse401
+  | retryAccountDeletionResponse403
+  | retryAccountDeletionResponse404
+  | retryAccountDeletionResponse409
+  | retryAccountDeletionResponse422
+  | retryAccountDeletionResponse429
+  | retryAccountDeletionResponse500
+) & {
+  headers: Headers;
+};
+
+export type retryAccountDeletionResponse =
+  | retryAccountDeletionResponseSuccess
+  | retryAccountDeletionResponseError;
+
+export const getRetryAccountDeletionUrl = (deletionId: string) => {
+  return `/api/platform/account-deletions/${deletionId}/retry`;
+};
+
+/**
+ * @summary Retry Account Deletion
+ */
+export const retryAccountDeletion = async (
+  deletionId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<retryAccountDeletionResponse> => {
+  return apiFetch<retryAccountDeletionResponse>(getRetryAccountDeletionUrl(deletionId), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getRetryAccountDeletionMutationKey = () => ["retryAccountDeletion"] as const;
+
+export const getRetryAccountDeletionMutationOptions = <
+  TError = Problem,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof retryAccountDeletion>>,
+    TError,
+    RetryAccountDeletionMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof retryAccountDeletion>>,
+  TError,
+  RetryAccountDeletionMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRetryAccountDeletionMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof retryAccountDeletion>>,
+    RetryAccountDeletionMutationVariables
+  > = (props) => {
+    const { deletionId } = props ?? {};
+
+    return retryAccountDeletion(deletionId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RetryAccountDeletionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof retryAccountDeletion>>
+>;
+
+export type RetryAccountDeletionMutationError = Problem;
+export type RetryAccountDeletionMutationVariables = { deletionId: string };
+
+/**
+ * @summary Retry Account Deletion
+ */
+export const useRetryAccountDeletion = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof retryAccountDeletion>>,
+      TError,
+      RetryAccountDeletionMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof retryAccountDeletion>>,
+  TError,
+  RetryAccountDeletionMutationVariables,
+  TContext
+> => {
+  return useMutation(getRetryAccountDeletionMutationOptions(options), queryClient);
 };
 
 export type getSlideNeighboursResponse200 = {

@@ -61,3 +61,4 @@ def test_the_config_secret_never_carries_the_tour_switch() -> None:
     asked = LOCAL | {"TOUR_ROLE_SWITCH": "on"}
     assert "TOUR_ROLE_SWITCH" not in config_values(environment("production"), OUTPUTS, asked)
     assert ApiSettings.model_fields["tour_role_switch"].default is False
+    assert ApiSettings.model_fields["erase_deleted_files"].default is False

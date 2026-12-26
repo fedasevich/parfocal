@@ -32,12 +32,13 @@ KEYS_SECRET = "parfocal-api-keys"
 CONFIG_SECRET = "parfocal-api-config"
 LOGIN_SECRET = "parfocal-api-login"
 TOUR_SECRET = "parfocal-api-tour"
+ERASURE_SECRET = "parfocal-file-erasure"
 SEED_SECRET = "parfocal-api-seed"
 SECRETS = (KEYS_SECRET, CONFIG_SECRET, LOGIN_SECRET)
 FUNCTION_SECRETS: dict[str, tuple[str, ...]] = {
     WEB_FUNCTION: (*SECRETS, TOUR_SECRET),
+    EVENTS_FUNCTION: (*SECRETS, ERASURE_SECRET),
     INGEST_FUNCTION: SECRETS,
-    EVENTS_FUNCTION: SECRETS,
     BACKFILL_FUNCTION: SECRETS,
     CROPS_BACKFILL_FUNCTION: SECRETS,
     LEVELS_BACKFILL_FUNCTION: SECRETS,
@@ -335,6 +336,26 @@ def abort_stale_uploads() -> None:
     asyncio.run(run_once(load_settings(ApiSettings)))
 
 
+def sweep_deleted_files() -> None:
+    import asyncio
+
+    from parfocal_api.file_erasure import run_once
+    from parfocal_api.settings import ApiSettings
+    from parfocal_common.settings import load_settings
+
+    asyncio.run(run_once(load_settings(ApiSettings)))
+
+
+def delete_erased_accounts() -> None:
+    import asyncio
+
+    from parfocal_api.account_deletions import run_once
+    from parfocal_api.settings import ApiSettings
+    from parfocal_common.settings import load_settings
+
+    asyncio.run(run_once(load_settings(ApiSettings)))
+
+
 def wake_waiting_pools() -> None:
     import asyncio
 
@@ -391,6 +412,8 @@ def run_events(linger_minutes: int = 0) -> None:
             ("caches", sweep_remote_caches),
             ("study", back_up_study),
             ("sweeps", run_scheduled_sweeps),
+            ("accounts", delete_erased_accounts),
+            ("erasure", sweep_deleted_files),
         )
         if not finished_part(name, part)
     ]

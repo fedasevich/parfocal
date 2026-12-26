@@ -13,10 +13,21 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | Class | Columns |
 |---|---|
 | `phi` | 30 |
-| `personal` | 112 |
+| `personal` | 113 |
 | `secret` | 17 |
-| `operational` | 926 |
+| `operational` | 932 |
 | `public` | 0 |
+
+## account_deletions
+
+| Column | Class |
+|---|---|
+| `id` | operational |
+| `subject` | personal |
+| `requested_at` | operational |
+| `attempts` | operational |
+| `last_attempt_at` | operational |
+| `last_error` | operational |
 
 ## adjudication_objects
 
@@ -1237,6 +1248,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `sha256` | operational |
 | `original_key` | operational |
 | `published_at` | operational |
+| `files_erased_at` | operational |
 | `storage` | operational |
 | `source_id` | operational |
 | `remote_path` | phi |

@@ -11,6 +11,7 @@ from smoke_site import secured_page_headers
 from parfocal_deploy import neon, preview
 from parfocal_deploy.modal_app import (
     CONFIG_SECRET,
+    ERASURE_SECRET,
     KEYS_SECRET,
     LOGIN_SECRET,
     SEED_SECRET,
@@ -245,6 +246,7 @@ def test_a_new_preview_gets_a_branch_environment_secrets_deploy_and_seed() -> No
         KEYS_SECRET,
         CONFIG_SECRET,
         LOGIN_SECRET,
+        ERASURE_SECRET,
         TOUR_SECRET,
         SEED_SECRET,
     }

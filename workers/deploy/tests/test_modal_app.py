@@ -21,6 +21,7 @@ from parfocal_deploy.modal_app import (
     BACKFILL_FUNCTION,
     CROPS_BACKFILL_FUNCTION,
     DATABASE_CONNECTION_BUDGET,
+    ERASURE_SECRET,
     EVENTS_FUNCTION,
     EVENTS_LINGER_MINUTES,
     EVENTS_OPTIONS,
@@ -219,10 +220,11 @@ def test_secrets_are_attached_per_function_and_not_to_the_app(
     assert sorted(FUNCTION_SECRETS) == sorted(FUNCTIONS)
     assert FUNCTION_SECRETS[WEB_FUNCTION] == (*SECRETS, TOUR_SECRET)
     assert FUNCTION_SECRETS[SEED_FUNCTION] == (*SECRETS, SEED_SECRET)
+    assert FUNCTION_SECRETS[EVENTS_FUNCTION] == (*SECRETS, ERASURE_SECRET)
     assert all(
         FUNCTION_SECRETS[name] == SECRETS
         for name in FUNCTIONS
-        if name not in {WEB_FUNCTION, SEED_FUNCTION}
+        if name not in {WEB_FUNCTION, SEED_FUNCTION, EVENTS_FUNCTION}
     )
     monkeypatch.setattr(modal, "App", recording_app)
     try:
@@ -469,6 +471,8 @@ def test_the_hourly_event_run_also_sweeps_the_remote_tile_caches(
     monkeypatch.setattr(modal_app, "sweep_remote_caches", lambda: calls.append("caches"))
     monkeypatch.setattr(modal_app, "back_up_study", lambda: calls.append("study"))
     monkeypatch.setattr(modal_app, "run_scheduled_sweeps", lambda: calls.append("sweeps"))
+    monkeypatch.setattr(modal_app, "delete_erased_accounts", lambda: calls.append("accounts"))
+    monkeypatch.setattr(modal_app, "sweep_deleted_files", lambda: calls.append("erasure"))
     modal_app.run_events()
     modal_app.run_events(EVENTS_LINGER_MINUTES)
     assert calls == [
@@ -479,6 +483,8 @@ def test_the_hourly_event_run_also_sweeps_the_remote_tile_caches(
         "caches",
         "study",
         "sweeps",
+        "accounts",
+        "erasure",
         f"events {EVENTS_LINGER_MINUTES}",
     ]
 
@@ -501,6 +507,8 @@ def test_a_scheduled_part_that_fails_does_not_stop_the_later_ones(
         "sweep_remote_caches",
         "back_up_study",
         "run_scheduled_sweeps",
+        "delete_erased_accounts",
+        "sweep_deleted_files",
     ):
         monkeypatch.setattr(modal_app, name, lambda name=name: calls.append(name))
     with pytest.raises(modal_app.ScheduledPartsFailedError, match="ingest"):
@@ -512,6 +520,8 @@ def test_a_scheduled_part_that_fails_does_not_stop_the_later_ones(
         "sweep_remote_caches",
         "back_up_study",
         "run_scheduled_sweeps",
+        "delete_erased_accounts",
+        "sweep_deleted_files",
     ]
 
 

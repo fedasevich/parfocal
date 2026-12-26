@@ -55,6 +55,7 @@ umask 077
   echo "ZITADEL_LOGIN_CLIENT_ID=$login_client_id"
   echo "ZITADEL_LOGIN_TOKEN=$login_token"
   echo "ZITADEL_ADMIN_TOKEN=$TF_VAR_zitadel_access_token"
+  echo "ZITADEL_ACCOUNT_TOKEN=$TF_VAR_zitadel_access_token"
   echo "ZITADEL_TEST_USERNAME=e2e-pathologist@parfocal.test"
   echo "ZITADEL_TEST_PASSWORD=$TF_VAR_test_user_password"
   echo "ZITADEL_ADJUDICATOR_USERNAME=e2e-adjudicator@parfocal.test"

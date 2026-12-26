@@ -207,6 +207,7 @@ class AuditAction(StrEnum):
     AUDIT_PURGED = "audit.purged"
     PERSONAL_DATA_EXPORTED = "person.data-exported"
     PERSON_ERASED = "person.erased"
+    ACCOUNT_DELETED = "person.account-deleted"
     TASK_COUNTS_AS_CHANGED = "task.counts-as-changed"
     TASK_DISPLAY_CHANGED = "task.display-changed"
     TASK_REPORT_LAYOUT_CHANGED = "task.report-layout-changed"

@@ -129,13 +129,16 @@ def test_an_erased_person_keeps_their_work_under_a_former_member(api: ApiAs, dat
         f"SELECT 'sso-{first.user_id}', '{first.user_id}', tenant_id FROM memberships "
         f"WHERE user_id = '{first.user_id}' LIMIT 1",
     )
-    erased = api(OPERATOR).post(f"/api/platform/users/{first.user_id}/erase")
+    erased = api(OPERATOR).post(
+        f"/api/platform/users/{first.user_id}/erase", json={"confirm": True}
+    )
     assert erased.status_code == 200, erased.text
     assert erased.json() == {
         "user_id": str(first.user_id),
         "sessions_ended": 1,
         "memberships_removed": 0,
         "memberships_kept": 1,
+        "account": "waiting",
     }
     [(name, initials, email, subject)] = owner(
         database,
@@ -164,7 +167,7 @@ def test_an_erased_person_keeps_their_work_under_a_former_member(api: ApiAs, dat
     third = s.people["third"]
     assert (
         api(OPERATOR)
-        .post(f"/api/platform/users/{third.user_id}/erase")
+        .post(f"/api/platform/users/{third.user_id}/erase", json={"confirm": True})
         .json()["memberships_removed"]
         == 1
     )

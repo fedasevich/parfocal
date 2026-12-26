@@ -157,9 +157,9 @@ def test_erasing_a_person_deletes_the_feedback_they_sent(api: ApiAs, database: s
         return sorted(json.loads(read_object(key))["text"] for key in keys)
 
     erase = f"/api/platform/users/{reader.user_id}/erase"
-    assert api(PlatformOperator("eraser")).post(erase).status_code == 200
+    assert api(PlatformOperator("eraser")).post(erase, json={"confirm": True}).status_code == 200
     assert left() == ["new and theirs", "old and theirs"]
     assert len(stored_keys(f"feedback/{tenant}/")) == 4
     store_the_old_way(w, "reader", "kept by an erasure before this one")
-    assert api(PlatformOperator("eraser")).post(erase).status_code == 200
+    assert api(PlatformOperator("eraser")).post(erase, json={"confirm": True}).status_code == 200
     assert left() == ["new and theirs", "old and theirs"]
