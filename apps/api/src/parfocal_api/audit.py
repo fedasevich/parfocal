@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
+from weakref import WeakKeyDictionary
 
 from pydantic import BaseModel
 from sqlalchemy import bindparam, delete, insert, select, text
@@ -302,7 +303,21 @@ def canonical(details: dict[str, Any]) -> str:
     return json.dumps(details, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
+_pseudonyms: WeakKeyDictionary[object, dict[str, uuid.UUID]] = WeakKeyDictionary()
+
+
+def pseudonyms_in(connection: AsyncConnection) -> dict[str, uuid.UUID]:
+    current = connection.sync_connection
+    if current is None:
+        return {}
+    transaction = current.get_nested_transaction() or current.get_transaction()
+    return {} if transaction is None else _pseudonyms.setdefault(transaction, {})
+
+
 async def pseudonym_of(connection: AsyncConnection, subject: str) -> uuid.UUID:
+    read_before = pseudonyms_in(connection).get(subject)
+    if read_before is not None:
+        return read_before
     known = select(audit_people.c.id).where(audit_people.c.subject == subject)
     pseudonym = await connection.scalar(known)
     if pseudonym is None:
@@ -313,10 +328,12 @@ async def pseudonym_of(connection: AsyncConnection, subject: str) -> uuid.UUID:
         )
         pseudonym = await connection.scalar(known)
     assert isinstance(pseudonym, uuid.UUID)
+    pseudonyms_in(connection)[subject] = pseudonym
     return pseudonym
 
 
 async def forget(connection: AsyncConnection, subject: str) -> bool:
+    pseudonyms_in(connection).pop(subject, None)
     forgotten = await connection.scalar(
         delete(audit_people).where(audit_people.c.subject == subject).returning(audit_people.c.id)
     )
