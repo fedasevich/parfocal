@@ -5,6 +5,7 @@ export interface SyntheticRequest {
   readonly camera: { readonly x: number; readonly y: number; readonly zoom: number };
   readonly interpolation: InterpolationRule;
   readonly brightness?: number;
+  readonly contrast?: number;
   readonly brightnessBy?: "engine" | "css-filter";
   readonly annotations?: boolean;
   readonly outlineMode?: OutlineMode;
@@ -33,6 +34,7 @@ export interface SyntheticHarness {
   fadeTo(elapsedMs: number): Promise<void>;
   moveTo(camera: SyntheticRequest["camera"]): Promise<void>;
   loadState(): { pending: number; waitingMs: number; answerMs: number | null };
+  picture(): string | null;
   reset(): void;
 }
 

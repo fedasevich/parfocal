@@ -1,3 +1,4 @@
+import type { SlideLook } from "@parfocal/ui/components/brightness-popover";
 import { MagnificationBar } from "@parfocal/ui/components/magnification-bar";
 import type { MagnificationLabel } from "@parfocal/ui/lib/magnification-bar";
 import {
@@ -14,6 +15,7 @@ import { useHotkeys } from "../keys/use-hotkeys.ts";
 import { jumpToScreenScale } from "./jump-to-zoom.ts";
 import type { loadViewerEngine } from "./load-engine.ts";
 import { brightnessAfterKey, brightnessKeyIds } from "./slide-brightness.ts";
+import { contrastAfterKey, contrastKeyIds } from "./slide-contrast.ts";
 import { useStageBlocks } from "./stage-minimap.tsx";
 import type { ViewerEngine } from "./viewer-engine.ts";
 
@@ -25,13 +27,14 @@ type MagnificationControlProps = {
     ViewerModule,
     "effectiveMagnification" | "magnificationReadout" | "micronsPerScreenPixel" | "scaleBar"
   >;
-  brightness: number;
-  onBrightnessChange: (value: number) => void;
+  look: SlideLook;
   onOpenChange?: (open: boolean) => void;
   labelAs?: MagnificationLabel;
 };
 
-const scaleBarMaxPx = 96;
+export const scaleBarMaxPx = 96;
+
+const lookKeyIds = [...brightnessKeyIds, ...contrastKeyIds];
 
 function useAltDigitHeld(): boolean {
   const [held, setHeld] = useState(false);
@@ -58,8 +61,7 @@ function useAltDigitHeld(): boolean {
 export function MagnificationControl({
   engine,
   units,
-  brightness,
-  onBrightnessChange,
+  look,
   onOpenChange,
   labelAs = "objective",
 }: MagnificationControlProps) {
@@ -73,7 +75,7 @@ export function MagnificationControl({
     setZoomStamp((stamp) => stamp + 1);
   }, [camera.zoom]);
 
-  const bindings = useBindings(["viewer"], brightnessKeyIds);
+  const bindings = useBindings(["viewer"], lookKeyIds);
   const jumpTo = useCallback(
     (preset: number) => {
       if (engine.getSlide()?.micronsPerPixel == null) jumpToScreenScale(engine, preset);
@@ -84,10 +86,15 @@ export function MagnificationControl({
   const onFire = useCallback(
     ({ action, phase }: { action: string; phase: string }) => {
       if (phase !== "press") return;
-      const next = brightnessAfterKey(action, brightness);
-      if (next !== brightness) onBrightnessChange(next);
+      const { brightness, contrast, locked } = look;
+      const nextBrightness = brightnessAfterKey(action, brightness);
+      const nextContrast = contrastAfterKey(action, contrast);
+      if (nextBrightness !== brightness && !locked?.brightness) {
+        look.onBrightnessChange(nextBrightness);
+      }
+      if (nextContrast !== contrast && !locked?.contrast) look.onContrastChange(nextContrast);
     },
-    [brightness, onBrightnessChange],
+    [look],
   );
   useHotkeys(bindings, onFire);
 
@@ -102,8 +109,7 @@ export function MagnificationControl({
         zoomStamp={zoomStamp}
         altHeld={altHeld}
         onPreset={jumpTo}
-        brightness={brightness}
-        onBrightnessChange={onBrightnessChange}
+        look={look}
         {...(onOpenChange ? { onOpenChange } : {})}
       />
     );
@@ -127,8 +133,7 @@ export function MagnificationControl({
       altHeld={altHeld}
       zoomStamp={zoomStamp}
       onPreset={jumpTo}
-      brightness={brightness}
-      onBrightnessChange={onBrightnessChange}
+      look={look}
       {...(onOpenChange ? { onOpenChange } : {})}
     />
   );

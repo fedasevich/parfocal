@@ -6064,6 +6064,14 @@ export const getCreateReviewTaskResponseMock = (
       [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
     },
     add_missed: faker.datatype.boolean(),
+    slide_look: faker.helpers.arrayElement([
+      {
+        brightness: faker.helpers.arrayElement([faker.number.int({ min: 20, max: 140 }), null]),
+        contrast: faker.helpers.arrayElement([faker.number.int({ min: 50, max: 200 }), null]),
+        reason: faker.string.alpha({ length: { min: 5, max: 120 } }),
+      },
+      null,
+    ]),
   },
   check: faker.helpers.arrayElement([
     {
@@ -6224,6 +6232,14 @@ export const getListReviewTasksResponseMock = (): ReviewTask[] =>
         [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
       },
       add_missed: faker.datatype.boolean(),
+      slide_look: faker.helpers.arrayElement([
+        {
+          brightness: faker.helpers.arrayElement([faker.number.int({ min: 20, max: 140 }), null]),
+          contrast: faker.helpers.arrayElement([faker.number.int({ min: 50, max: 200 }), null]),
+          reason: faker.string.alpha({ length: { min: 5, max: 120 } }),
+        },
+        null,
+      ]),
     },
     check: faker.helpers.arrayElement([
       {
@@ -6363,6 +6379,14 @@ export const getGetReviewTaskResponseMock = (
       [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
     },
     add_missed: faker.datatype.boolean(),
+    slide_look: faker.helpers.arrayElement([
+      {
+        brightness: faker.helpers.arrayElement([faker.number.int({ min: 20, max: 140 }), null]),
+        contrast: faker.helpers.arrayElement([faker.number.int({ min: 50, max: 200 }), null]),
+        reason: faker.string.alpha({ length: { min: 5, max: 120 } }),
+      },
+      null,
+    ]),
   },
   check: faker.helpers.arrayElement([
     {
@@ -6523,6 +6547,14 @@ export const getChangeReviewTaskResponseMock = (
       [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
     },
     add_missed: faker.datatype.boolean(),
+    slide_look: faker.helpers.arrayElement([
+      {
+        brightness: faker.helpers.arrayElement([faker.number.int({ min: 20, max: 140 }), null]),
+        contrast: faker.helpers.arrayElement([faker.number.int({ min: 50, max: 200 }), null]),
+        reason: faker.string.alpha({ length: { min: 5, max: 120 } }),
+      },
+      null,
+    ]),
   },
   check: faker.helpers.arrayElement([
     {
@@ -6713,6 +6745,14 @@ export const getAddTaskReviewerResponseMock = (
       [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
     },
     add_missed: faker.datatype.boolean(),
+    slide_look: faker.helpers.arrayElement([
+      {
+        brightness: faker.helpers.arrayElement([faker.number.int({ min: 20, max: 140 }), null]),
+        contrast: faker.helpers.arrayElement([faker.number.int({ min: 50, max: 200 }), null]),
+        reason: faker.string.alpha({ length: { min: 5, max: 120 } }),
+      },
+      null,
+    ]),
   },
   check: faker.helpers.arrayElement([
     {
@@ -6882,6 +6922,14 @@ export const getRemoveTaskReviewerResponseMock = (
       [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
     },
     add_missed: faker.datatype.boolean(),
+    slide_look: faker.helpers.arrayElement([
+      {
+        brightness: faker.helpers.arrayElement([faker.number.int({ min: 20, max: 140 }), null]),
+        contrast: faker.helpers.arrayElement([faker.number.int({ min: 50, max: 200 }), null]),
+        reason: faker.string.alpha({ length: { min: 5, max: 120 } }),
+      },
+      null,
+    ]),
   },
   check: faker.helpers.arrayElement([
     {
@@ -7042,6 +7090,14 @@ export const getAddTaskSlidesResponseMock = (
       [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
     },
     add_missed: faker.datatype.boolean(),
+    slide_look: faker.helpers.arrayElement([
+      {
+        brightness: faker.helpers.arrayElement([faker.number.int({ min: 20, max: 140 }), null]),
+        contrast: faker.helpers.arrayElement([faker.number.int({ min: 50, max: 200 }), null]),
+        reason: faker.string.alpha({ length: { min: 5, max: 120 } }),
+      },
+      null,
+    ]),
   },
   check: faker.helpers.arrayElement([
     {
@@ -7202,6 +7258,14 @@ export const getRemoveTaskSlideResponseMock = (
       [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
     },
     add_missed: faker.datatype.boolean(),
+    slide_look: faker.helpers.arrayElement([
+      {
+        brightness: faker.helpers.arrayElement([faker.number.int({ min: 20, max: 140 }), null]),
+        contrast: faker.helpers.arrayElement([faker.number.int({ min: 50, max: 200 }), null]),
+        reason: faker.string.alpha({ length: { min: 5, max: 120 } }),
+      },
+      null,
+    ]),
   },
   check: faker.helpers.arrayElement([
     {
@@ -7362,6 +7426,14 @@ export const getReorderTaskSlidesResponseMock = (
       [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
     },
     add_missed: faker.datatype.boolean(),
+    slide_look: faker.helpers.arrayElement([
+      {
+        brightness: faker.helpers.arrayElement([faker.number.int({ min: 20, max: 140 }), null]),
+        contrast: faker.helpers.arrayElement([faker.number.int({ min: 50, max: 200 }), null]),
+        reason: faker.string.alpha({ length: { min: 5, max: 120 } }),
+      },
+      null,
+    ]),
   },
   check: faker.helpers.arrayElement([
     {
@@ -7522,6 +7594,14 @@ export const getWithdrawReviewTaskResponseMock = (
       [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
     },
     add_missed: faker.datatype.boolean(),
+    slide_look: faker.helpers.arrayElement([
+      {
+        brightness: faker.helpers.arrayElement([faker.number.int({ min: 20, max: 140 }), null]),
+        contrast: faker.helpers.arrayElement([faker.number.int({ min: 50, max: 200 }), null]),
+        reason: faker.string.alpha({ length: { min: 5, max: 120 } }),
+      },
+      null,
+    ]),
   },
   check: faker.helpers.arrayElement([
     {
@@ -7682,6 +7762,14 @@ export const getRestoreReviewTaskResponseMock = (
       [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
     },
     add_missed: faker.datatype.boolean(),
+    slide_look: faker.helpers.arrayElement([
+      {
+        brightness: faker.helpers.arrayElement([faker.number.int({ min: 20, max: 140 }), null]),
+        contrast: faker.helpers.arrayElement([faker.number.int({ min: 50, max: 200 }), null]),
+        reason: faker.string.alpha({ length: { min: 5, max: 120 } }),
+      },
+      null,
+    ]),
   },
   check: faker.helpers.arrayElement([
     {
@@ -10644,6 +10732,14 @@ export const getGetMyDisplayResponseMock = (
       [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
     },
     add_missed: faker.datatype.boolean(),
+    slide_look: faker.helpers.arrayElement([
+      {
+        brightness: faker.helpers.arrayElement([faker.number.int({ min: 20, max: 140 }), null]),
+        contrast: faker.helpers.arrayElement([faker.number.int({ min: 50, max: 200 }), null]),
+        reason: faker.string.alpha({ length: { min: 5, max: 120 } }),
+      },
+      null,
+    ]),
   },
   preset_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   preset: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -10733,6 +10829,14 @@ export const getChooseMyDisplayResponseMock = (
       [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
     },
     add_missed: faker.datatype.boolean(),
+    slide_look: faker.helpers.arrayElement([
+      {
+        brightness: faker.helpers.arrayElement([faker.number.int({ min: 20, max: 140 }), null]),
+        contrast: faker.helpers.arrayElement([faker.number.int({ min: 50, max: 200 }), null]),
+        reason: faker.string.alpha({ length: { min: 5, max: 120 } }),
+      },
+      null,
+    ]),
   },
   preset_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
   preset: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -13905,6 +14009,14 @@ export const getGetTaskEvaluationResponseMock = (
       [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
     },
     add_missed: faker.datatype.boolean(),
+    slide_look: faker.helpers.arrayElement([
+      {
+        brightness: faker.helpers.arrayElement([faker.number.int({ min: 20, max: 140 }), null]),
+        contrast: faker.helpers.arrayElement([faker.number.int({ min: 50, max: 200 }), null]),
+        reason: faker.string.alpha({ length: { min: 5, max: 120 } }),
+      },
+      null,
+    ]),
   },
   presets: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
@@ -16556,6 +16668,14 @@ export const getGetEvaluationVersionResponseMock = (
       [faker.string.alphanumeric(5)]: faker.string.alpha({ length: { min: 5, max: 120 } }),
     },
     add_missed: faker.datatype.boolean(),
+    slide_look: faker.helpers.arrayElement([
+      {
+        brightness: faker.helpers.arrayElement([faker.number.int({ min: 20, max: 140 }), null]),
+        contrast: faker.helpers.arrayElement([faker.number.int({ min: 50, max: 200 }), null]),
+        reason: faker.string.alpha({ length: { min: 5, max: 120 } }),
+      },
+      null,
+    ]),
   },
   presets: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({

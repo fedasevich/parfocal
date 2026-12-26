@@ -11,6 +11,7 @@ export type CompareAlignment = {
 export type SettingValues = {
   theme: "system" | "light" | "dark";
   slide_brightness: number;
+  slide_contrast: number;
   density: "comfortable" | "compact";
   length_unit: "auto" | "um";
   language: "en" | "cs";
@@ -94,6 +95,15 @@ export const catalogue: Record<SettingKey, SettingEntry> = {
     ],
     "minimum": 20,
     "maximum": 140
+  },
+  "slide_contrast": {
+    "kind": "whole",
+    "default": 100,
+    "layers": [
+      "device"
+    ],
+    "minimum": 50,
+    "maximum": 200
   },
   "density": {
     "kind": "choice",

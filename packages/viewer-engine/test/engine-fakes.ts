@@ -157,6 +157,7 @@ export class FakeRoute implements RendererRoute<FakeSlide> {
   overlays: readonly OverlayLayer[] = [];
   invalidated: string[] = [];
   brightness: number[] = [];
+  contrast: number[] = [];
   destroyed = false;
   readonly container: EngineContainer;
 
@@ -183,6 +184,14 @@ export class FakeRoute implements RendererRoute<FakeSlide> {
 
   setSlideBrightness(factor: number): void {
     this.brightness.push(factor);
+  }
+
+  setSlideContrast(factor: number): void {
+    this.contrast.push(factor);
+  }
+
+  picture(): null {
+    return null;
   }
 
   whenIdle(): Promise<void> {

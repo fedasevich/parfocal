@@ -2746,10 +2746,17 @@ export const Lockable = {
  */
 export type LockReason = string;
 
+export interface SlideLookLock {
+  brightness?: number | null;
+  contrast?: number | null;
+  reason: LockReason;
+}
+
 export interface TaskDisplaySettings {
   defaults?: DisplaySettings;
   locks?: Partial<Record<Lockable, LockReason>>;
   add_missed?: boolean;
+  slide_look?: SlideLookLock | null;
 }
 
 export interface PresetUse {
@@ -9070,7 +9077,7 @@ export interface WorkspaceDraft {
 
 export interface WorkspaceSettingsChange {
   values: Values;
-  /** @maxItems 51 */
+  /** @maxItems 52 */
   locked?: string[];
 }
 

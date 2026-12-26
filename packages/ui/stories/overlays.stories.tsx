@@ -512,9 +512,18 @@ export const PreviewOverlayOpen: Story = {
 
 function BrightnessStage({ start }: { start: number }) {
   const [value, setValue] = useState(start);
+  const [contrast, setContrast] = useState(100);
   return (
     <div className="flex h-60 w-90 justify-end">
-      <BrightnessPopover defaultOpen value={value} onValueChange={setValue} />
+      <BrightnessPopover
+        defaultOpen
+        look={{
+          brightness: value,
+          contrast,
+          onBrightnessChange: setValue,
+          onContrastChange: setContrast,
+        }}
+      />
     </div>
   );
 }

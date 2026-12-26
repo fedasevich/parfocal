@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from "react";
-
-const storageKey = "parfocal.slide-brightness";
+import { createDeviceNumber } from "./device-number.ts";
 
 export const minBrightness = 20;
 export const maxBrightness = 140;
@@ -15,45 +14,16 @@ export function brightnessAfterKey(action: string, value: number): number {
   return value;
 }
 
-function remembered(): number {
-  try {
-    const stored = Number(window.localStorage.getItem(storageKey));
-    return Number.isFinite(stored) && stored >= minBrightness && stored <= maxBrightness
-      ? stored
-      : 100;
-  } catch {
-    return 100;
-  }
-}
+const store = createDeviceNumber("parfocal.slide-brightness", {
+  min: minBrightness,
+  max: maxBrightness,
+  standard: 100,
+});
 
-const listeners = new Set<() => void>();
-let current = remembered();
-
-const notify = () => {
-  for (const listener of listeners) listener();
-};
-
-export function setSlideBrightness(next: number): void {
-  current = next;
-  try {
-    window.localStorage.setItem(storageKey, String(next));
-  } catch {
-    return;
-  } finally {
-    notify();
-  }
-}
-
-export const subscribeToSlideBrightness = (listener: () => void) => {
-  listeners.add(listener);
-  return () => void listeners.delete(listener);
-};
-
-export const readSlideBrightness = () => current;
+export const setSlideBrightness = store.set;
+export const readSlideBrightness = store.read;
+export const subscribeToSlideBrightness = store.subscribe;
 
 export function useSlideBrightness(): [number, (value: number) => void] {
-  return [
-    useSyncExternalStore(subscribeToSlideBrightness, readSlideBrightness),
-    setSlideBrightness,
-  ];
+  return [useSyncExternalStore(store.subscribe, store.read), store.set];
 }

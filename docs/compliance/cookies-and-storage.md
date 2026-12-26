@@ -43,6 +43,8 @@ All are set by the web app for features the user uses, hold no name or contact d
 | `parfocal.viewer-return` | sessionStorage | The address of the last page a slide was opened from, such as My work, a project or the disagreements queue, without any search text | Lets the viewer's back link return to that page. Cleared when the tab closes |
 | `parfocal.pinned-slide-strip` | localStorage | On or off | Keeps the slide strip pinned in the viewer |
 | `parfocal.slide-brightness` | localStorage | A number | Keeps the viewer's brightness setting |
+| `parfocal.slide-contrast` | localStorage | A number | Keeps the viewer's contrast setting |
+| `parfocal.slide-channels` | localStorage | For the last 20 fluorescence slides you changed, the slide id with the chosen visibility, color and range of each channel | Shows the stains of a slide the way you left them |
 | `parfocal.outline-mode` | localStorage | One of fade, mark-unsure or bands | Keeps how the review viewer shows AI confidence on outlines |
 | `parfocal.length-units` | localStorage | `auto` or `um` | Keeps whether lengths switch to mm automatically or always show in µm |
 | `parfocal.smart-hover-preview` | localStorage | `on` or `off` | Keeps whether smart select previews the outline under the pointer |

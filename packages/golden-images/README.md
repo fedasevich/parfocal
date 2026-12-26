@@ -61,7 +61,7 @@ Regenerate only the three digital zoom goldens, never with `pnpm golden:update`,
 
 ## Slide brightness
 
-`render/viv-brightness.spec.ts` renders the synthetic slide at 2x with the human annotation fixture at 100, 20, 60 and 140 percent slide brightness. Pixels the overlay does not touch must equal the 100 percent pixel times the factor within 1, and opaque outline pixels must keep their exact class colour. A CSS filter on the viewer must fail the outline check. It needs no fixture download. [ADR 0195](../../docs/adr/0195-slide-brightness-as-a-slide-layer-tint.md) has the design.
+`render/viv-brightness.spec.ts` renders the synthetic slide at 2x with the human annotation fixture at 100, 20, 60 and 140 percent slide brightness. Pixels the overlay does not touch must equal the 100 percent pixel times the factor within 1, and opaque outline pixels must keep their exact class colour. A CSS filter on the viewer must fail the outline check. Contrast at 50, 150 and 200 percent and both together are checked the same way, and so is the copy that the saved picture is made from. It needs no fixture download. [ADR 0195](../../docs/adr/0195-slide-brightness-as-a-slide-layer-tint.md) has the design.
 
 ## Outline display modes
 

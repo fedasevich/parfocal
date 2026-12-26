@@ -1,3 +1,4 @@
+import type { SlideLook } from "../engine/contrast.ts";
 import type { Rgba } from "../overlay/batch-types.ts";
 
 export interface FrameView {
@@ -79,7 +80,7 @@ export interface FrameState {
   readonly tiles: ArrayBuffer;
   readonly tileCount: number;
   readonly nearest: boolean;
-  readonly tint: number;
+  readonly look: SlideLook;
   readonly view: FrameView;
   readonly layers: readonly LayerDraw[];
 }

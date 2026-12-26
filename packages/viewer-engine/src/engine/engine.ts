@@ -22,6 +22,7 @@ import {
   defaultSlideBrightness,
   slideBrightnessFactor,
 } from "./brightness.ts";
+import { clampSlideContrast, defaultSlideContrast, slideContrastFactor } from "./contrast.ts";
 import {
   animationFrames,
   observeElementResize,
@@ -147,6 +148,7 @@ export function createViewerEngine<Slide extends EngineSlide>(
     { pointer: new Set(), slide: new Set() };
   const overlays = new Map<string, OverlayLayer>();
   let brightness = defaultSlideBrightness;
+  let contrast = defaultSlideContrast;
 
   const currentBounds = (): CameraBounds => {
     if (bounds === null) {
@@ -374,6 +376,7 @@ export function createViewerEngine<Slide extends EngineSlide>(
   const replay = (route: RendererRoute<Slide>) => {
     route.setOverlays(sortedOverlays());
     route.setSlideBrightness(slideBrightnessFactor(brightness));
+    route.setSlideContrast(slideContrastFactor(contrast));
     route.showSlide(slide);
     route.setCamera(camera);
   };
@@ -626,6 +629,14 @@ export function createViewerEngine<Slide extends EngineSlide>(
       if (next === brightness) return;
       brightness = next;
       mounted?.route.setSlideBrightness(slideBrightnessFactor(brightness));
+    },
+    getSlideContrast: () => contrast,
+    setSlideContrast: (percent) => {
+      assertAlive();
+      const next = clampSlideContrast(percent);
+      if (next === contrast) return;
+      contrast = next;
+      mounted?.route.setSlideContrast(slideContrastFactor(contrast));
     },
     dispose,
   };

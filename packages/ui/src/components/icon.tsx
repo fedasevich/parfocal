@@ -22,6 +22,7 @@ const iconLabels = {
   brush: msg`Brush`,
   slides: msg`Slides`,
   sun: msg`Brightness`,
+  contrast: msg`Contrast`,
   sliders: msg`Adjustments`,
   gear: msg`Settings`,
   help: msg`Help`,

@@ -13,7 +13,8 @@ import {
   disposingOnThrow,
   type WorkerRegionReader,
 } from "../decode/worker-reader.ts";
-import { slideTint } from "../engine/brightness.ts";
+import { slideLookOf } from "../engine/contrast.ts";
+import { copyCanvas } from "../engine/copy-canvas.ts";
 import { animationFrames, systemClock } from "../engine/environment.ts";
 import { createGuardedFrames } from "../engine/guarded-frames.ts";
 import {
@@ -36,6 +37,7 @@ import {
   usesNearestMagnification,
 } from "../viv/interpolation.ts";
 import type { PixelSlide } from "../viv/pixel-slide.ts";
+import { installSlideLook, slideLookProp } from "../viv/slide-look.ts";
 import { createTileFade, installTileFade, tileFadeProp } from "../viv/tile-fade.ts";
 import type { TileLoadState } from "../viv/tile-wait.ts";
 import { createVivLevels, type VivLevels, vivSignalAborted } from "../viv/viv-levels.ts";
@@ -173,6 +175,7 @@ export function createDeckWebGpuRoute(
 ): DeckWebGpuRoute {
   const host = hostElement(container);
   installTileFade(BitmapLayer);
+  installSlideLook(BitmapLayer);
   const tileFade = createTileFade(
     options.tileFade?.now ?? systemClock,
     options.tileFade?.durationMs ?? 0,
@@ -194,6 +197,7 @@ export function createDeckWebGpuRoute(
   let overlayLayers: Layer[] = [];
   let overlayLod = "";
   let brightness = 1;
+  let contrast = 1;
   const overlayBuilder = createOverlayLayerBuilder();
   const reportedLimits = new Set<string>();
   let overlayTextures = new Map<ImageData, Texture>();
@@ -420,7 +424,7 @@ export function createDeckWebGpuRoute(
   const slideLayer = (current: Pick<Shown, "slide" | "levels" | "textures">): Layer => {
     const { levels, textures } = current;
     const [finest] = levels.ladder;
-    const tint = slideTint(brightness);
+    const look = slideLookOf(brightness, contrast);
     return new TileLayer<TileContent | null>({
       id: `slide-${current.slide.id}`,
       pickable: false,
@@ -430,7 +434,7 @@ export function createDeckWebGpuRoute(
       maxZoom: 0,
       maxRequests: deckWebGpuTileRequests,
       refinementStrategy: "best-available",
-      updateTriggers: { renderSubLayers: [brightness] },
+      updateTriggers: { renderSubLayers: [brightness, contrast] },
       getTileData: async ({ index, signal }) => {
         const level = levels.levels[Math.round(-index.z)];
         if (level === undefined) return null;
@@ -471,7 +475,7 @@ export function createDeckWebGpuRoute(
             data: undefined,
             image: data.texture,
             bounds: [left, top + data.height * scale, left + data.width * scale, top],
-            tintColor: tint,
+            [slideLookProp]: look,
             tileId: tile.index,
             [tileFadeProp]: tileFade,
             pickable: false,
@@ -633,6 +637,17 @@ export function createDeckWebGpuRoute(
       brightness = factor;
       if (shown) shown = { ...shown, layer: slideLayer(shown) };
       applyLayers();
+    },
+    setSlideContrast: (factor) => {
+      if (factor === contrast) return;
+      contrast = factor;
+      if (shown) shown = { ...shown, layer: slideLayer(shown) };
+      applyLayers();
+    },
+    picture: () => {
+      if (failure !== null || destroyed) return null;
+      deck.redraw("parfocal picture");
+      return copyCanvas(canvas);
     },
     invalidateOverlay: (id) => {
       if (!overlays.some((overlay) => overlay.id === id)) return;

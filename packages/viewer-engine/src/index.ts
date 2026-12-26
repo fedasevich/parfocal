@@ -201,6 +201,15 @@ export {
   slideBrightnessFactor,
 } from "./engine/brightness.ts";
 export {
+  clampSlideContrast,
+  defaultSlideContrast,
+  maxSlideContrast,
+  minSlideContrast,
+  type SlideLook,
+  slideContrastFactor,
+  slideLookOf,
+} from "./engine/contrast.ts";
+export {
   createViewerEngine,
   EngineDisposedError,
   SlideOpenSupersededError,

@@ -2,7 +2,15 @@ import uuid
 from enum import StrEnum
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StringConstraints, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 from parfocal_api.problems import ConflictError
 
@@ -103,12 +111,27 @@ type LockReason = Annotated[
 ]
 
 
+class SlideLookLock(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    brightness: Annotated[int, Field(ge=20, le=140)] | None = None
+    contrast: Annotated[int, Field(ge=50, le=200)] | None = None
+    reason: LockReason
+
+    @model_validator(mode="after")
+    def locks_something(self) -> SlideLookLock:
+        if self.brightness is None and self.contrast is None:
+            raise ValueError("Lock the brightness, the contrast or both")
+        return self
+
+
 class TaskDisplaySettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     defaults: DisplaySettings = DisplaySettings()
     locks: dict[Lockable, LockReason] = {}
     add_missed: StrictBool = True
+    slide_look: SlideLookLock | None = None
 
 
 class DisplaySettingLockedError(ConflictError):
@@ -139,6 +162,28 @@ def require_unlocked(task: TaskDisplaySettings, settings: DisplaySettings) -> No
         raise DisplaySettingLockedError(f"The task locks {named}: {task.locks[changed[0]]}")
 
 
+def with_unsent_kept(before: TaskDisplaySettings, sent: TaskDisplaySettings) -> TaskDisplaySettings:
+    unsent = {"add_missed", "slide_look"} - sent.model_fields_set
+    return sent.model_copy(update={name: getattr(before, name) for name in unsent})
+
+
+def locked_names(task: TaskDisplaySettings) -> list[str]:
+    look = task.slide_look
+    slide = (
+        []
+        if look is None
+        else [
+            name
+            for name, value in (
+                ("slide-brightness", look.brightness),
+                ("slide-contrast", look.contrast),
+            )
+            if value is not None
+        ]
+    )
+    return sorted([*task.locks, *slide])
+
+
 def lock_details(old: TaskDisplaySettings, after: TaskDisplaySettings) -> dict[str, Any]:
     changed = [
         key
@@ -147,6 +192,6 @@ def lock_details(old: TaskDisplaySettings, after: TaskDisplaySettings) -> dict[s
     ]
     return {
         "defaults_changed": sorted(changed),
-        "locked": sorted(after.locks),
-        "unlocked": sorted(set(old.locks) - set(after.locks)),
+        "locked": locked_names(after),
+        "unlocked": sorted(set(locked_names(old)) - set(locked_names(after))),
     }

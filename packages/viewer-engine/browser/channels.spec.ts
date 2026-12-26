@@ -122,3 +122,56 @@ test("the route draws the 16-bit fixture through worker channel reads and change
   expect(halved[2] / full[2]).toBeGreaterThan(1.9);
   expect(halved[2] / full[2]).toBeLessThan(2.1);
 });
+
+for (const file of [
+  "synthetic-channels-uint16.ome.tiff",
+  "synthetic-channels-uint8.ome.tiff",
+  "synthetic-mxif-uint16-be.ome.tiff",
+]) {
+  test(`brightness and contrast change the joined colours of ${file} without a new read`, async ({
+    page,
+  }) => {
+    await page.goto(harnessUrl("/app/channels.html"));
+    await page.waitForFunction(() => window.channelsHarness !== undefined);
+    await page.evaluate(
+      (url) => window.channelsHarness.openRoute(url, "ome-tiff"),
+      harnessUrl(`/synthetic/${file}`),
+    );
+    const fitted = await page.evaluate(() => window.channelsHarness.fitRoute([]));
+    expect(fitted.errors).toEqual([]);
+    const plain = await captureScreenshot(page.locator("#viewer canvas"));
+    const looks = [
+      [0.6, 1],
+      [1, 1.5],
+      [1.2, 0.5],
+    ] as const;
+    for (const [brightness, contrast] of looks) {
+      const timing = await page.evaluate(([b, c]) => window.channelsHarness.changeLook(b, c), [
+        brightness,
+        contrast,
+      ] as const);
+      expect(timing.errors).toEqual([]);
+      expect(timing.workerReads).toBe(0);
+      const seen = await captureScreenshot(page.locator("#viewer canvas"));
+      const centre = { x: Math.round(plain.width / 2), y: Math.round(plain.height / 2) };
+      let wrong = 0;
+      let checked = 0;
+      for (let dy = -60; dy < 60; dy += 3) {
+        for (let dx = -60; dx < 60; dx += 3) {
+          const at = ((centre.y + dy) * plain.width + centre.x + dx) * 4;
+          for (const channel of [0, 1, 2]) {
+            const before = plain.data[at + channel] ?? 0;
+            const wanted = before * brightness * contrast + 127.5 * (1 - contrast);
+            const off = Math.abs(
+              Math.min(255, Math.max(0, wanted)) - (seen.data[at + channel] ?? 0),
+            );
+            checked += 1;
+            if (off > 1.5) wrong += 1;
+          }
+        }
+      }
+      expect(checked).toBe(4800);
+      expect(wrong).toBe(0);
+    }
+  });
+}

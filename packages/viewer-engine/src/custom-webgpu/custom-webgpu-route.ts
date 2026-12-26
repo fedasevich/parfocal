@@ -10,6 +10,8 @@ import {
   disposingOnThrow,
   type WorkerRegionReader,
 } from "../decode/worker-reader.ts";
+import { slideLookOf } from "../engine/contrast.ts";
+import { copyCanvas } from "../engine/copy-canvas.ts";
 import { prefersReducedMotion, systemClock } from "../engine/environment.ts";
 import type { EngineContainer, OverlayLayer, RendererRoute } from "../engine/types.ts";
 import { cameraViewRect } from "../overlay/cull-grid.ts";
@@ -258,6 +260,7 @@ export function createCustomWebGpuRoute(
   let pinAtlasSent = false;
   let glyphLayout: GlyphLayout | null = null;
   let brightness = 1;
+  let contrast = 1;
   let loading = 0;
   let frameCounter = 0;
   let sentFrame = 0;
@@ -737,7 +740,7 @@ export function createCustomWebGpuRoute(
           nearest:
             interpolationRule === "finest-nearest" &&
             magnifiesFinestLevel(level, camera.zoom, pixelRatio()),
-          tint: brightness,
+          look: slideLookOf(brightness, contrast),
           view: { x: camera.x, y: camera.y, scale: 2 ** camera.zoom, ...view },
           layers: drawnLayers(),
         },
@@ -947,6 +950,12 @@ export function createCustomWebGpuRoute(
       brightness = factor;
       changed();
     },
+    setSlideContrast: (factor) => {
+      if (factor === contrast) return;
+      contrast = factor;
+      changed();
+    },
+    picture: () => copyCanvas(canvas),
     invalidateOverlay: (id) => {
       if (!overlays.some((overlay) => overlay.id === id)) return;
       syncOverlays(id);

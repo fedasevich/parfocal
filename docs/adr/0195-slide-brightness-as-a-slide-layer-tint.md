@@ -27,3 +27,9 @@ The settings catalogue range of `slide_brightness` changes from 50 to 150 to 20 
 - Translucent fills show the dimmed slide through them, which is correct, because only the slide under them changed.
 - The tint multiplies sRGB values like the CSS filter did, so 140 percent clips highlights at white. A curve that spares highlights is a later choice.
 - Viv's multichannel path draws through `XRLayer`, which has no `tintColor`. The Viv route opens RGB slides only today, so the dial covers every slide it draws. A fluorescence route must add its own.
+
+## Changed on 2026-12-26 with PILOT-156 (contrast and channels)
+
+- The tint is replaced by one small shader module, `packages/viewer-engine/src/viv/slide-look.ts`, that draws `colour * gain + offset`. Brightness is a factor and contrast, from 50 to 200 percent, turns around middle grey, with brightness applied first. At 100 and 100 percent every pixel stays as it was.
+- The module is also installed on Viv's `XRLayer`, so the dial now covers fluorescence slides and works on the joined colours of all channels.
+- `setSlideContrast(factor)` is part of the renderer interface, and all three routes carry it.

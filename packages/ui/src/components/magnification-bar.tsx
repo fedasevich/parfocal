@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { BrightnessPopover } from "@parfocal/ui/components/brightness-popover";
+import { BrightnessPopover, type SlideLook } from "@parfocal/ui/components/brightness-popover";
 import { keyText } from "@parfocal/ui/lib/key-text";
 import {
   type BarSignals,
@@ -32,8 +32,7 @@ type MagnificationBarProps = Omit<React.ComponentProps<"div">, "onChange"> & {
   altHeld?: boolean;
   zoomStamp?: number;
   onPreset?: (preset: MagnificationPreset) => void;
-  brightness?: number;
-  onBrightnessChange?: (value: number) => void;
+  look?: SlideLook;
 };
 
 const nearestPreset = nearestMagnificationPreset;
@@ -106,8 +105,7 @@ function MagnificationBar({
   altHeld,
   zoomStamp,
   onPreset,
-  brightness = 100,
-  onBrightnessChange,
+  look,
   className,
   onPointerEnter,
   onPointerLeave,
@@ -135,7 +133,8 @@ function MagnificationBar({
     : labelAs === "microns-per-pixel"
       ? `${micronsPerPixel.toFixed(2)} µm/px`
       : formatMagnification(magnification, labelAs);
-  const brightnessChanged = brightness !== 100;
+  const brightnessChanged =
+    look !== undefined && (look.brightness !== 100 || look.contrast !== 100);
   const showBrightness = shown || brightnessChanged;
   return (
     <div
@@ -247,21 +246,20 @@ function MagnificationBar({
             </span>
           </span>
         )}
-        {onBrightnessChange ? (
+        {look ? (
           <span
             data-part="brightness"
             inert={!showBrightness}
             className={cn(
               slide,
               "[&>button]:h-7",
-              brightnessChanged ? undefined : "@max-[340px]:hidden",
-              showBrightness ? "max-w-[120px] opacity-100" : "max-w-0 opacity-0",
+              brightnessChanged ? "@max-[200px]:hidden" : "@max-[340px]:hidden",
+              showBrightness ? "max-w-[190px] opacity-100" : "max-w-0 opacity-0",
             )}
           >
             <span aria-hidden="true" className="ml-2.5 h-6 w-px shrink-0 bg-line" />
             <BrightnessPopover
-              value={brightness}
-              onValueChange={onBrightnessChange}
+              look={look}
               onOpenChange={(popoverOpen) => patch({ brightnessOpen: popoverOpen })}
             />
           </span>

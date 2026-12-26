@@ -90864,6 +90864,45 @@
         ],
         "title": "SlideInPlace"
       },
+      "SlideLookLock": {
+        "properties": {
+          "brightness": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 140.0,
+                "minimum": 20.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brightness"
+          },
+          "contrast": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200.0,
+                "minimum": 50.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contrast"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/LockReason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "SlideLookLock"
+      },
       "SlideMeasurements": {
         "properties": {
           "slide_id": {
@@ -93909,6 +93948,16 @@
             "type": "boolean",
             "title": "Add Missed",
             "default": true
+          },
+          "slide_look": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SlideLookLock"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -97047,7 +97096,7 @@
       "Values": {
         "additionalProperties": true,
         "type": "object",
-        "maxProperties": 51
+        "maxProperties": 52
       },
       "VersionCheck": {
         "properties": {
@@ -97644,7 +97693,7 @@
               "type": "string"
             },
             "type": "array",
-            "maxItems": 51,
+            "maxItems": 52,
             "title": "Locked",
             "default": []
           }

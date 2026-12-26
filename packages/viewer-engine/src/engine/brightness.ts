@@ -10,8 +10,3 @@ export function clampSlideBrightness(percent: number): number {
 export function slideBrightnessFactor(percent: number): number {
   return clampSlideBrightness(percent) / 100;
 }
-
-export function slideTint(factor: number): [number, number, number] {
-  const channel = 255 * factor;
-  return [channel, channel, channel];
-}

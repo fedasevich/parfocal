@@ -46,6 +46,7 @@ const sentDisplayKey = "parfocal.fake.sent-task-display";
 type SentDisplay = {
   defaults: TaskDisplaySettings["defaults"] | undefined;
   locks: TaskDisplaySettings["locks"] | undefined;
+  slide_look?: TaskDisplaySettings["slide_look"];
 };
 
 let sentDisplayMemory: Record<string, SentDisplay> = {};
@@ -58,7 +59,11 @@ const sentDisplays = (): Record<string, SentDisplay> => {
 export const setSentDisplay = (code: string, display: TaskDisplaySettings) => {
   sentDisplayMemory = {
     ...sentDisplays(),
-    [code]: { defaults: display.defaults, locks: display.locks },
+    [code]: {
+      defaults: display.defaults,
+      locks: display.locks,
+      ...(display.slide_look ? { slide_look: display.slide_look } : {}),
+    },
   };
   addMissedStore()?.setItem(sentDisplayKey, JSON.stringify(sentDisplayMemory));
 };
@@ -71,4 +76,5 @@ export const taskDisplayFor = (code: string): TaskDisplaySettings => ({
   },
   locks: sentDisplays()[code]?.locks ?? locks[code] ?? {},
   add_missed: !addMissedOff().includes(code),
+  slide_look: sentDisplays()[code]?.slide_look ?? null,
 });

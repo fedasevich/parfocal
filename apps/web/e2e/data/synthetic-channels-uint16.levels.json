@@ -1,0 +1,109 @@
+{
+  "reader": "tifffile",
+  "levels": [
+    {
+      "index": 0,
+      "downsample": 1,
+      "width": 1024,
+      "height": 768,
+      "stored": {
+        "width": 1024,
+        "height": 768,
+        "tile_width": 256,
+        "tile_height": 256,
+        "compression": "deflate",
+        "photometric": "grey"
+      },
+      "page": 0,
+      "subIfd": null,
+      "ifdOffset": 8,
+      "ifdBytes": 198,
+      "valueRanges": [[324, 234, 48], [325, 282, 48]],
+      "siblings": [
+        {
+          "page": 1,
+          "subIfd": null,
+          "ifdOffset": 14770,
+          "ifdBytes": 174,
+          "valueRanges": [[324, 14960, 48], [325, 15008, 48]]
+        },
+        {
+          "page": 2,
+          "subIfd": null,
+          "ifdOffset": 23856,
+          "ifdBytes": 174,
+          "valueRanges": [[324, 24046, 48], [325, 24094, 48]]
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "downsample": 2,
+      "width": 512,
+      "height": 384,
+      "stored": {
+        "width": 512,
+        "height": 384,
+        "tile_width": 256,
+        "tile_height": 256,
+        "compression": "deflate",
+        "photometric": "grey"
+      },
+      "page": 0,
+      "subIfd": 0,
+      "ifdOffset": 36594,
+      "ifdBytes": 186,
+      "valueRanges": [[324, 36808, 16], [325, 36824, 16]],
+      "siblings": [
+        {
+          "page": 1,
+          "subIfd": 0,
+          "ifdOffset": 41154,
+          "ifdBytes": 174,
+          "valueRanges": [[324, 41344, 16], [325, 41360, 16]]
+        },
+        {
+          "page": 2,
+          "subIfd": 0,
+          "ifdOffset": 44210,
+          "ifdBytes": 174,
+          "valueRanges": [[324, 44400, 16], [325, 44416, 16]]
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "downsample": 4,
+      "width": 256,
+      "height": 192,
+      "stored": {
+        "width": 256,
+        "height": 192,
+        "tile_width": 256,
+        "tile_height": 256,
+        "compression": "deflate",
+        "photometric": "grey"
+      },
+      "page": 0,
+      "subIfd": 1,
+      "ifdOffset": 49794,
+      "ifdBytes": 186,
+      "valueRanges": [],
+      "siblings": [
+        { "page": 1, "subIfd": 1, "ifdOffset": 51140, "ifdBytes": 174, "valueRanges": [] },
+        { "page": 2, "subIfd": 1, "ifdOffset": 52280, "ifdBytes": 174, "valueRanges": [] }
+      ]
+    }
+  ],
+  "scale": {
+    "mpp_x": 0.5,
+    "mpp_y": 0.5,
+    "objective_power": 20.0,
+    "notices": ["objective-estimated"],
+    "mpp_source": "stated"
+  },
+  "planes": 1,
+  "notices": ["objective-estimated"],
+  "littleEndian": true,
+  "bigTiff": false
+}

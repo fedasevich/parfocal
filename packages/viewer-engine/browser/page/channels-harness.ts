@@ -41,6 +41,7 @@ export interface ChannelsHarness {
   openRoute(url: string, formatId: SlideFormatId): Promise<ChannelsOpened>;
   fitRoute(display: readonly ChannelDisplay[]): Promise<ContrastTiming>;
   changeContrast(display: readonly ChannelDisplay[]): Promise<ContrastTiming>;
+  changeLook(brightness: number, contrast: number): Promise<ContrastTiming>;
   open(url: string, formatId: SlideFormatId): Promise<ChannelsOpened>;
   show(display: readonly ChannelDisplay[]): Promise<ChannelsShown>;
 }
@@ -245,4 +246,14 @@ async function changeContrast(display: readonly ChannelDisplay[]): Promise<Contr
   return routeTiming(route, frames, performance.now() - startedAt, readsBefore);
 }
 
-window.channelsHarness = { open, show, openRoute, fitRoute, changeContrast };
+async function changeLook(brightness: number, contrast: number): Promise<ContrastTiming> {
+  if (route === null) throw new Error("No route is open");
+  const readsBefore = route.decodeStats()?.dispatched ?? 0;
+  const startedAt = performance.now();
+  route.setSlideBrightness(brightness);
+  route.setSlideContrast(contrast);
+  const frames = await untilSettled(route, 5000);
+  return routeTiming(route, frames, performance.now() - startedAt, readsBefore);
+}
+
+window.channelsHarness = { open, show, openRoute, fitRoute, changeContrast, changeLook };

@@ -61,6 +61,8 @@ const stillRoute: RendererRoute = {
   setOverlays: () => {},
   invalidateOverlay: () => {},
   setSlideBrightness: () => {},
+  setSlideContrast: () => {},
+  picture: () => null,
   whenIdle: () => Promise.resolve(),
   destroy: () => {},
 };

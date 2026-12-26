@@ -1,6 +1,6 @@
 export const tileShader = `
 struct Frame {
-  tint: vec4f,
+  look: vec4f,
 };
 
 @group(0) @binding(0) var<uniform> frame: Frame;
@@ -37,7 +37,8 @@ fn fs(in: TileOut) -> @location(0) vec4f {
   let half = 0.5 / vec2f(textureDimensions(atlas));
   let uv = clamp(in.uv, half, in.uvMax - half);
   let texel = textureSampleLevel(atlas, tileSampler, uv, in.layer, 0.0);
-  return vec4f(texel.rgb * frame.tint.rgb * in.alpha, in.alpha);
+  let color = clamp(texel.rgb * frame.look.x + frame.look.y, vec3f(0.0), vec3f(1.0));
+  return vec4f(color * in.alpha, in.alpha);
 }
 `;
 

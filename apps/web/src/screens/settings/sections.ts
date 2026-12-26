@@ -24,6 +24,7 @@ export const settingsSections: { key: SettingsSection; title: string; icon: Icon
 export type RowKey =
   | "theme"
   | "brightness"
+  | "contrast"
   | "density"
   | "motion"
   | "textSize"
@@ -100,6 +101,12 @@ export const sectionRows: Record<Exclude<SettingsSection, "shortcuts">, SettingR
       keyText(
         "Changes the slide only, never the interface or the monitor. ⌥↑ and ⌥↓ do the same on the slide.",
       ),
+    ),
+    row(
+      "contrast",
+      "Slide contrast",
+      "device",
+      keyText("Makes light and dark parts differ more or less. ⌥⇧↑ and ⌥⇧↓ do the same."),
     ),
     row("density", "Density", "personal", "Compact fits more rows on a laptop screen."),
     row(

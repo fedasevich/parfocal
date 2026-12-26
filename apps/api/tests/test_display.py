@@ -325,3 +325,29 @@ def test_another_workspace_sees_no_presets_or_display(api: ApiAs, database: str)
     )
     tenant = owner(database, f"SELECT tenant_id FROM projects WHERE id = '{r.project}'")
     assert rows == tenant
+
+
+def test_a_task_locks_the_brightness_and_the_contrast_of_the_slide(
+    api: ApiAs, database: str
+) -> None:
+    r = review(api, database)
+    path = f"/api/review-tasks/{r.task}"
+    look = {"contrast": 120, "reason": REASON}
+    locked = api(r.people["owner"]).patch(path, json={"display": {"slide_look": look}})
+    assert locked.status_code == 200, locked.text
+    assert locked.json()["display"]["slide_look"] == {"brightness": None, **look}
+    shown = api(r.people["first"]).get(display_path(r))
+    assert shown.json()["task"]["slide_look"]["contrast"] == 120
+    kept = choose(api, r, "first", {"width": 3})
+    assert kept.status_code == 200, kept.text
+    details = owner(
+        database, f"SELECT details FROM audit_events WHERE target_id = '{r.task}' ORDER BY seq"
+    )
+    assert "slide-contrast" in str(details[-1][0])
+    for refused_look in ({"reason": REASON}, {"contrast": 20, "reason": REASON}, {"contrast": 120}):
+        answer = api(r.people["owner"]).patch(path, json={"display": {"slide_look": refused_look}})
+        assert answer.status_code == 422, answer.text
+    other = api(r.people["owner"]).patch(path, json={"display": {"defaults": {"width": 3}}})
+    assert other.json()["display"]["slide_look"]["contrast"] == 120
+    freed = api(r.people["owner"]).patch(path, json={"display": {"slide_look": None}})
+    assert freed.json()["display"]["slide_look"] is None
