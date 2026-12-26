@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from parfocal_api import (
+    account_deletions,
     adjudications,
     admin_console,
     ai_changes,
@@ -213,6 +214,8 @@ async def checked_role_then_closed_clients(app: FastAPI) -> AsyncGenerator[None]
         storage: ObjectStore = app.state.storage
         await storage.http.aclose()
         await app.state.realtime_http.aclose()
+        if app.state.account_directory is not None:
+            await app.state.account_directory.http.aclose()
         await state.engine.dispose()
 
 
@@ -231,6 +234,9 @@ class ParfocalApi(FastAPI):
         self.keyring = MasterKeyring.from_setting(settings.master_keys.get_secret_value())
         self.state.engine = create_engine(str(settings.database_url))
         self.state.maintenance = maintenance.MaintenanceState(self.state.engine)
+        self.state.account_directory = account_deletions.directory_for(
+            settings, httpx2.AsyncClient(timeout=account_deletions.TIMEOUT_SECONDS)
+        )
         self.state.realtime_http = httpx2.AsyncClient(timeout=REALTIME_TIMEOUT_SECONDS)
         self.state.sli = sli_emitter(settings, clients, self.state.storage)
         self.state.realtime = realtime_for(settings, self.state.realtime_http, self.state.sli)
@@ -362,6 +368,7 @@ def create_app(
     app.include_router(retention.router)
     app.include_router(personal_data.me_router)
     app.include_router(personal_data.platform_router)
+    app.include_router(account_deletions.router)
     app.include_router(neighbours.router)
     app.include_router(tile_access.router)
     app.include_router(room_access.router)

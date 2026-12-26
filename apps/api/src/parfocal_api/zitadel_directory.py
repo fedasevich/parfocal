@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
+from urllib.parse import quote
 
 import httpx2
 
@@ -10,6 +11,10 @@ POST_AUTHENTICATION = 1
 
 
 class DirectoryError(Exception):
+    pass
+
+
+class NotAPersonError(DirectoryError):
     pass
 
 
@@ -78,6 +83,20 @@ class ZitadelDirectory:
         response = await self.call("DELETE", f"/v2/organizations/{organisation_id}", None)
         if response.status_code not in {200, 404}:
             raise self.refuse(response, "delete an organisation")
+
+    async def remove_person(self, user_id: str) -> None:
+        path = f"/v2/users/{quote(user_id, safe='')}"
+        found = await self.call("GET", path, None)
+        if found.status_code == 404:
+            return
+        if found.status_code != 200:
+            raise self.refuse(found, "read an account")
+        account = found.json().get("user", {})
+        if "human" not in account or "machine" in account:
+            raise NotAPersonError("only the account of a person is deleted")
+        response = await self.call("DELETE", path, None)
+        if response.status_code not in {200, 404}:
+            raise self.refuse(response, "delete an account")
 
     async def org_call(
         self, method: str, path: str, organisation_id: str, body: dict[str, Any] | None

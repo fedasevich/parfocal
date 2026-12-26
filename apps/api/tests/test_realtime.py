@@ -366,7 +366,7 @@ def test_erasing_a_person_closes_their_sockets_in_every_workspace(database: str,
     leaver = make_workspace(database, {"leaver": Role.RESEARCHER}).people["leaver"]
     lab.live.revoked.clear()
     erased = lab.api(PlatformOperator(subject="operator-realtime")).post(
-        f"/api/platform/users/{leaver.user_id}/erase"
+        f"/api/platform/users/{leaver.user_id}/erase", json={"confirm": True}
     )
     assert erased.status_code == 200, erased.text
     assert lab.live.revoked == [(leaver.tenant_id, leaver.user_id, None)]

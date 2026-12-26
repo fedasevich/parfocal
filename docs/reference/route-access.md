@@ -89,6 +89,8 @@ The checks and tables are every one the code of a route can reach through the fu
 | GET | `/api/model-registry` | listRegisteredModels | member |  |  | registered_models |
 | GET | `/api/model-registry/{name}/{version}` | getRegisteredModel | member |  |  | registered_models |
 | GET | `/api/opinion-form-template` | getOpinionFormTemplate | member |  |  |  |
+| GET | `/api/platform/account-deletions` | listAccountDeletions | platform operator |  |  | account_deletions |
+| POST | `/api/platform/account-deletions/{deletion_id}/retry` | retryAccountDeletion | platform operator |  |  | account_deletions, audit_events, audit_people, linked_subjects, memberships, users |
 | POST | `/api/platform/drills/synthetic-error` | raiseSyntheticError | platform operator |  |  |  |
 | DELETE | `/api/platform/maintenance` | endMaintenance | platform operator |  |  | audit_events, audit_people, maintenance |
 | PUT | `/api/platform/maintenance` | startMaintenance | platform operator |  |  | audit_events, audit_people, maintenance |
@@ -104,7 +106,7 @@ The checks and tables are every one the code of a route can reach through the fu
 | POST | `/api/platform/tenants/{tenant_id}/members` | addMember | platform operator |  |  | audit_events, audit_people, memberships, tenants, users |
 | POST | `/api/platform/tenants/{tenant_id}/reactivate` | reactivateTenant | platform operator |  |  | audit_events, audit_people, tenants |
 | POST | `/api/platform/tenants/{tenant_id}/suspend` | suspendTenant | platform operator |  |  | audit_events, audit_people, tenants |
-| POST | `/api/platform/users/{user_id}/erase` | erasePerson | platform operator |  |  | audit_events, audit_people, invitations, linked_subjects, memberships, sessions, users |
+| POST | `/api/platform/users/{user_id}/erase` | erasePerson | platform operator |  |  | account_deletions, audit_events, audit_people, invitations, linked_subjects, memberships, platform_operators, sessions, users |
 | GET | `/api/projects` | listProjects | member with see-slides (read) |  |  | project_members, projects |
 | POST | `/api/projects` | createProject | member with edit-projects (change, not study participants) |  |  | audit_events, audit_people, opinion_forms, project_classes, project_members, projects |
 | GET | `/api/projects/deleted` | listDeletedProjects | member with edit-projects (read) |  |  | project_members, projects |

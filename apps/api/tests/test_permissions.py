@@ -229,6 +229,8 @@ OPEN_OPERATIONS = {
     "getMyEmailSchedule": "signed-in",
     "setMyEmailSchedule": "signed-in",
     "erasePerson": "platform",
+    "listAccountDeletions": "platform",
+    "retryAccountDeletion": "platform",
     "getMyAvailability": "member",
     "setMyAvailability": "member",
     "sendFeedback": "member",

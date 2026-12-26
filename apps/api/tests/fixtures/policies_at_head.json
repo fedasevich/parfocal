@@ -91,6 +91,15 @@
   ],
   "other": [
     [
+      "account_deletions",
+      "platform_only",
+      "*",
+      true,
+      "(COALESCE(current_setting('app.platform'::text, true), ''::text) = 'on'::text)",
+      "(COALESCE(current_setting('app.platform'::text, true), ''::text) = 'on'::text)",
+      []
+    ],
+    [
       "api_tokens",
       "auth_read",
       "r",

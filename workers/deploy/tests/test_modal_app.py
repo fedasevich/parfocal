@@ -471,6 +471,7 @@ def test_the_hourly_event_run_also_sweeps_the_remote_tile_caches(
     monkeypatch.setattr(modal_app, "sweep_remote_caches", lambda: calls.append("caches"))
     monkeypatch.setattr(modal_app, "back_up_study", lambda: calls.append("study"))
     monkeypatch.setattr(modal_app, "run_scheduled_sweeps", lambda: calls.append("sweeps"))
+    monkeypatch.setattr(modal_app, "delete_erased_accounts", lambda: calls.append("accounts"))
     monkeypatch.setattr(modal_app, "sweep_deleted_files", lambda: calls.append("erasure"))
     modal_app.run_events()
     modal_app.run_events(EVENTS_LINGER_MINUTES)
@@ -482,6 +483,7 @@ def test_the_hourly_event_run_also_sweeps_the_remote_tile_caches(
         "caches",
         "study",
         "sweeps",
+        "accounts",
         "erasure",
         f"events {EVENTS_LINGER_MINUTES}",
     ]
@@ -505,6 +507,7 @@ def test_a_scheduled_part_that_fails_does_not_stop_the_later_ones(
         "sweep_remote_caches",
         "back_up_study",
         "run_scheduled_sweeps",
+        "delete_erased_accounts",
         "sweep_deleted_files",
     ):
         monkeypatch.setattr(modal_app, name, lambda name=name: calls.append(name))
@@ -517,6 +520,7 @@ def test_a_scheduled_part_that_fails_does_not_stop_the_later_ones(
         "sweep_remote_caches",
         "back_up_study",
         "run_scheduled_sweeps",
+        "delete_erased_accounts",
         "sweep_deleted_files",
     ]
 

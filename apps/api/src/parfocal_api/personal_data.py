@@ -1,11 +1,12 @@
 import uuid
 from datetime import datetime
-from typing import Any
+from enum import StrEnum
+from typing import Annotated, Any
 
-from fastapi import APIRouter, BackgroundTasks, Request, status
+from fastapi import APIRouter, BackgroundTasks, Body, Request, status
 from fastapi.encoders import jsonable_encoder
 from geoalchemy2 import Geometry
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy import (
     Column,
     ColumnElement,
@@ -21,6 +22,11 @@ from sqlalchemy import (
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from parfocal_api.account_deletions import (
+    AccountDirectory,
+    ask_for_deletion,
+    delete_waiting_accounts,
+)
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, forget, record
 from parfocal_api.auth import AUTH_SCOPE, auth_state, session_of_any
 from parfocal_api.blinding import claim_hidden
@@ -31,8 +37,9 @@ from parfocal_api.context import (
     UserConnection,
     engine_of,
 )
+from parfocal_api.deactivation import end_sessions
 from parfocal_api.feedback import erase_feedback, exported_feedback
-from parfocal_api.problems import NotFoundError
+from parfocal_api.problems import ConflictError, NotFoundError
 from parfocal_api.realtime import RealtimeClient
 from parfocal_api.sessions_api import revoke_all
 from parfocal_api.tables import (
@@ -41,6 +48,7 @@ from parfocal_api.tables import (
     invitations,
     linked_subjects,
     memberships,
+    platform_operators,
     review_decisions,
     sessions,
     users,
@@ -63,6 +71,7 @@ EXPORTED_ELSEWHERE = {
     "workspace_settings": "the workspace security contact, which admins see in the settings",
 }
 NOT_EXPORTED = {
+    "account_deletions": "sign-in account ids of erased people, deleted with the account",
     "platform_operators": "operators are Parfocal staff accounts outside any workspace",
     "rate_counters": "counters live for five minutes and hold only an id",
     "linked_subjects": "identity provider ids that sign in as the same person, deleted on erasure",
@@ -78,6 +87,7 @@ ABOUT_SOMEBODY_ELSE = {
     "evaluation_versions": {"evaluation", "snapshot"},
     "final_layers": {"objects"},
 }
+ERASED_SUBJECT = "erased:"
 ERASED_EMAIL = "former-member@erased.invalid"
 
 
@@ -100,6 +110,35 @@ class ErasedPerson(BaseModel):
     sessions_ended: int
     memberships_removed: int
     memberships_kept: int
+    account: AccountState
+
+
+class AccountState(StrEnum):
+    WAITING = "waiting"
+    KEPT = "kept"
+    NONE = "none"
+
+
+class Erasure(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    confirm: bool = False
+    tenant_id: uuid.UUID | None = None
+
+
+class ErasureNotConfirmedError(ConflictError):
+    code = "erasure-not-confirmed"
+    title = "Confirm this erasure. It cannot be undone"
+
+
+class SeveralWorkspacesError(ConflictError):
+    code = "person-in-several-workspaces"
+    title = "This person belongs to several workspaces. Erase them in one workspace at a time"
+
+
+class LastOperatorError(ConflictError):
+    code = "last-operator"
+    title = "This is the last platform operator. Add another one first"
 
 
 class PersonNotFoundError(NotFoundError):
@@ -259,6 +298,52 @@ async def export_my_personal_data(
     )
 
 
+async def last_operator(auth: AsyncConnection, subjects: list[str]) -> bool:
+    operators = set(await auth.scalars(select(platform_operators.c.subject).with_for_update()))
+    return bool(operators & set(subjects)) and operators <= set(subjects)
+
+
+async def remove_memberships(
+    connection: AsyncConnection, user_id: uuid.UUID, workspaces: list[uuid.UUID]
+) -> tuple[int, int]:
+    await connection.execute(
+        update(memberships)
+        .where(memberships.c.user_id == user_id, memberships.c.tenant_id.in_(workspaces))
+        .values(
+            availability_note=None,
+            deactivated_at=func.coalesce(memberships.c.deactivated_at, func.now()),
+        )
+    )
+    removed = 0
+    for tenant_id in workspaces:
+        try:
+            async with connection.begin_nested():
+                await connection.execute(
+                    delete(memberships).where(
+                        memberships.c.user_id == user_id, memberships.c.tenant_id == tenant_id
+                    )
+                )
+            removed += 1
+        except IntegrityError:
+            continue
+    return removed, len(workspaces) - removed
+
+
+async def erase_invitations(
+    connection: AsyncConnection, email: str | None, tenant_id: uuid.UUID | None = None
+) -> None:
+    if email is None:
+        return
+    statement = update(invitations).where(func.lower(invitations.c.email) == email.lower())
+    if tenant_id is not None:
+        statement = statement.where(invitations.c.tenant_id == tenant_id)
+    await connection.execute(
+        statement.values(
+            email=ERASED_EMAIL, revoked_at=func.coalesce(invitations.c.revoked_at, func.now())
+        )
+    )
+
+
 @platform_router.post(
     "/{user_id}/erase", operation_id="erasePerson", status_code=status.HTTP_200_OK
 )
@@ -270,17 +355,77 @@ async def erase_person(
     background: BackgroundTasks,
     live: RealtimeClient,
     store: Store,
+    directory: AccountDirectory,
+    erasure: Annotated[Erasure, Body(default_factory=Erasure)],
 ) -> ErasedPerson:
     known = (
         await connection.execute(
-            select(users.c.subject, users.c.email).where(users.c.id == user_id)
+            select(users.c.subject, users.c.email).where(users.c.id == user_id).with_for_update()
         )
     ).one_or_none()
     if known is None:
         raise PersonNotFoundError
-    await erase_feedback(store, user_id)
     subject = known.subject
-    erased = f"erased:{uuid.uuid4()}"
+    linked = await connection.scalars(
+        select(linked_subjects.c.subject).where(linked_subjects.c.user_id == user_id)
+    )
+    subjects = [subject, *linked]
+    accounts = [each for each in subjects if not each.startswith(ERASED_SUBJECT)]
+    held = (
+        await connection.execute(
+            select(memberships.c.tenant_id, memberships.c.deactivated_at)
+            .where(memberships.c.user_id == user_id)
+            .order_by(memberships.c.tenant_id)
+            .with_for_update()
+        )
+    ).all()
+    everywhere = [row.tenant_id for row in held]
+    active = {row.tenant_id for row in held if row.deactivated_at is None}
+    if erasure.tenant_id is not None and erasure.tenant_id not in everywhere:
+        raise PersonNotFoundError
+    if erasure.tenant_id is None and len(active) > 1:
+        error = SeveralWorkspacesError()
+        error.current = {"tenant_ids": [str(tenant_id) for tenant_id in sorted(active)]}
+        raise error
+    elsewhere = active - {erasure.tenant_id} if erasure.tenant_id is not None else set[uuid.UUID]()
+    engine = engine_of(request)
+    if not elsewhere:
+        async with scoped_transaction(engine, AUTH_SCOPE) as auth:
+            if await last_operator(auth, subjects):
+                raise LastOperatorError
+    if not erasure.confirm:
+        raise ErasureNotConfirmedError(
+            "This erases the person in this workspace and cannot be undone. Their sign-in account "
+            "is kept, because another workspace still has them."
+            if elsewhere
+            else "This erases the person and deletes their sign-in account for good. "
+            "It cannot be undone."
+        )
+    if erasure.tenant_id is not None and elsewhere:
+        tenant_id = erasure.tenant_id
+        await erase_invitations(connection, known.email, tenant_id)
+        removed, kept = await remove_memberships(connection, user_id, [tenant_id])
+        await record(
+            connection,
+            actor_of(principal),
+            AuditAction.PERSON_ERASED,
+            AuditTarget.PERSON,
+            person=subject,
+            tenant_id=tenant_id,
+            details={"memberships_removed": removed, "memberships_kept": kept, "account": "kept"},
+        )
+        ended = await end_sessions(engine, subjects, tenant_id)
+        await revoke_all(auth_state(request), ended)
+        background.add_task(live.revoke, tenant_id, user_id, None)
+        return ErasedPerson(
+            user_id=user_id,
+            sessions_ended=len(ended),
+            memberships_removed=removed,
+            memberships_kept=kept,
+            account=AccountState.KEPT,
+        )
+    await erase_feedback(store, user_id)
+    erased = f"{ERASED_SUBJECT}{uuid.uuid4()}"
     await connection.execute(
         update(users)
         .where(users.c.id == user_id)
@@ -293,42 +438,14 @@ async def erase_person(
             specialties=[],
         )
     )
-    if known.email is not None:
-        await connection.execute(
-            update(invitations)
-            .where(func.lower(invitations.c.email) == known.email.lower())
-            .values(
-                email=ERASED_EMAIL, revoked_at=func.coalesce(invitations.c.revoked_at, func.now())
-            )
-        )
+    await erase_invitations(connection, known.email)
     await connection.execute(delete(linked_subjects).where(linked_subjects.c.user_id == user_id))
-    await connection.execute(
-        update(memberships)
-        .where(memberships.c.user_id == user_id)
-        .values(
-            availability_note=None,
-            deactivated_at=func.coalesce(memberships.c.deactivated_at, func.now()),
-        )
-    )
-    removed = kept = 0
-    workspaces = list(
-        await connection.scalars(
-            select(memberships.c.tenant_id).where(memberships.c.user_id == user_id)
-        )
-    )
-    for tenant_id in workspaces:
+    removed, kept = await remove_memberships(connection, user_id, everywhere)
+    for tenant_id in everywhere:
         background.add_task(live.revoke, tenant_id, user_id, None)
-        try:
-            async with connection.begin_nested():
-                await connection.execute(
-                    delete(memberships).where(
-                        memberships.c.user_id == user_id, memberships.c.tenant_id == tenant_id
-                    )
-                )
-            removed += 1
-        except IntegrityError:
-            kept += 1
     await forget(connection, subject)
+    if accounts:
+        await ask_for_deletion(connection, accounts)
     await record(
         connection,
         actor_of(principal),
@@ -337,16 +454,23 @@ async def erase_person(
         person=erased,
         details={"memberships_removed": removed, "memberships_kept": kept},
     )
-    async with scoped_transaction(engine_of(request), AUTH_SCOPE) as auth:
+    async with scoped_transaction(engine, AUTH_SCOPE) as auth:
+        if await last_operator(auth, subjects):
+            raise LastOperatorError
+        await auth.execute(
+            delete(platform_operators).where(platform_operators.c.subject.in_(subjects))
+        )
         ended = list(
             await auth.scalars(
-                delete(sessions).where(session_of_any([subject])).returning(sessions.c.tokens)
+                delete(sessions).where(session_of_any(subjects)).returning(sessions.c.tokens)
             )
         )
     await revoke_all(auth_state(request), ended)
+    background.add_task(delete_waiting_accounts, engine, directory, accounts)
     return ErasedPerson(
         user_id=user_id,
         sessions_ended=len(ended),
         memberships_removed=removed,
         memberships_kept=kept,
+        account=AccountState.WAITING if accounts else AccountState.NONE,
     )

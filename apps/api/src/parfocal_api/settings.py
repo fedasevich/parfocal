@@ -44,6 +44,7 @@ class ApiSettings(StorageSettings):
     zitadel_login_client_id: str | None = None
     zitadel_login_token: SecretStr | None = None
     zitadel_organization_id: str | None = None
+    zitadel_account_token: SecretStr | None = None
     tile_token_key: SecretStr | None = None
     room_token_key: SecretStr | None = None
     realtime_internal_url: AnyHttpUrl | None = None

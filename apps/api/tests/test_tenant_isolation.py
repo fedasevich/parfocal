@@ -289,6 +289,7 @@ CASE_TABLES = {
     "tenant_keys",
     "slides",
 }
+PLATFORM_TABLES = {"account_deletions"}
 AUTH_TABLES = {
     "platform_operators",
     "auth_logins",
@@ -1964,6 +1965,7 @@ GET_ROUTES = {
         Exposure.TENANT, lambda a: f"/api/study-templates/{a.ids['study_template']}/versions/1"
     ),
     "listOrganisations": Route(Exposure.PLATFORM, lambda _: "/api/platform/organisations"),
+    "listAccountDeletions": Route(Exposure.PLATFORM, lambda _: "/api/platform/account-deletions"),
     "listTenants": Route(Exposure.PLATFORM, lambda _: "/api/platform/tenants"),
     "getTenant": Route(Exposure.PLATFORM, lambda a: f"/api/platform/tenants/{a.tenant_id}"),
     "getCurrentTenant": Route(Exposure.TENANT, lambda _: "/api/tenant"),
@@ -2627,7 +2629,7 @@ def test_every_table_is_seeded_by_the_suite(database: str) -> None:
         with_database(OWNER_URL, database),
         "SELECT tablename FROM pg_tables WHERE schemaname = 'public'",
     )
-    known = BASE_TABLES | AUTH_TABLES | CASE_TABLES | set(SEEDERS)
+    known = BASE_TABLES | AUTH_TABLES | PLATFORM_TABLES | CASE_TABLES | set(SEEDERS)
     assert {str(row[0]) for row in rows} - UNOWNED_TABLES == known
 
 

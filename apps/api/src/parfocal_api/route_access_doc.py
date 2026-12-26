@@ -105,7 +105,7 @@ def functions_of(value: object) -> Iterator[FunctionType]:
     if isinstance(value, FunctionType) and is_ours(value):
         yield value
     elif isinstance(value, type) and is_ours(value):
-        for member in vars(value).values():
+        for member in list(vars(value).values()):
             plain = getattr(member, "__func__", member)
             if isinstance(plain, FunctionType):
                 yield plain

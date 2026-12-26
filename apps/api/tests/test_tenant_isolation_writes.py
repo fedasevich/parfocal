@@ -616,6 +616,7 @@ WRITE_ROUTES: dict[str, Write] = {
     "reactivateTenant": Write(admin_rights=True, refused=403, owner=None),
     "suspendTenant": Write(admin_rights=True, refused=403, owner=None),
     "erasePerson": Write(admin_rights=True, refused=403, owner=None),
+    "retryAccountDeletion": Write(admin_rights=True, refused=403, owner=None),
     "deleteResultSet": Write(query=constant_query(confirm="true")),
     "editStudyTemplate": Write(body=template, admin_rights=True),
     "restoreStudyTemplate": Write(admin_rights=True),
