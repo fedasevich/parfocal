@@ -11189,6 +11189,10 @@ msgstr ""
 msgid "Loading the server details"
 msgstr ""
 
+#: src/screens/project/project-page.tsx
+msgid "Loading the settings"
+msgstr ""
+
 #: src/routes/tasks.$taskId.comments.tsx
 #: src/screens/review/comments-on-ids.tsx
 #: src/screens/viewer-tools/tool-session.tsx

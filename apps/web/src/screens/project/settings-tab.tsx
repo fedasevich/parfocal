@@ -35,7 +35,7 @@ import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { AddClassModal } from "./add-class-modal.tsx";
 import { AddPersonDialog } from "./add-person-dialog.tsx";
-import type { NewClass } from "./model.ts";
+import { automaticImportsId, type NewClass } from "./model.ts";
 import { usePeople } from "./people.ts";
 import { ProjectDeleteDialog } from "./project-delete-dialog.tsx";
 import { ProtocolZone } from "./protocol-zone.tsx";
@@ -106,8 +106,6 @@ function ClassRow({
     </div>
   );
 }
-
-export const automaticImportsId = "automatic-imports";
 
 const roleText: Record<ProjectRole, string> = lazyText(() => ({
   owner: t`Owner`,

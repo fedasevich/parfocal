@@ -23,7 +23,7 @@ import { IconButton } from "@parfocal/ui/components/icon-button";
 import { PageTitle } from "@parfocal/ui/components/page-header";
 import { AvatarStack } from "@parfocal/ui/components/person";
 import { Skeleton, SkeletonLine } from "@parfocal/ui/components/skeleton";
-import { SkeletonTableRows } from "@parfocal/ui/components/skeleton-layouts";
+import { SkeletonTableRows, SkeletonZones } from "@parfocal/ui/components/skeleton-layouts";
 import { Table, TableBody } from "@parfocal/ui/components/table";
 import { TableCard } from "@parfocal/ui/components/table-card";
 import { TabCount, Tabs, TabsList, TabsTrigger } from "@parfocal/ui/components/tabs";
@@ -32,6 +32,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { useFormat } from "../../format.ts";
 import { justAskedMs } from "../../session/ask-ahead.ts";
+import { lazyPart } from "../../shell/lazy-part.ts";
 import { usePageTitleDetail } from "../../shell/page-title.ts";
 import { readDropped } from "../../upload/drop.ts";
 import { dropStore } from "../../upload/drop-store.ts";
@@ -45,11 +46,11 @@ import { markTried } from "../home/getting-started.ts";
 import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { NewFolderDialog } from "./drawers.tsx";
+import { automaticImportsId } from "./model.ts";
 import { usePeople } from "./people.ts";
 import { ProjectNoAccess } from "./project-no-access.tsx";
 import { reviewedShare, reviewedShareText } from "./reviewed-share.ts";
 import { useScreenToast } from "./screen-toast.tsx";
-import { automaticImportsId, SettingsTab } from "./settings-tab.tsx";
 import { SlidesTab } from "./slides-tab.tsx";
 import { TasksTab } from "./tasks-tab.tsx";
 
@@ -73,6 +74,10 @@ const isNotFound = (error: unknown) => error instanceof ApiError && error.kind =
 
 const plural = (count: number, one: string, many = `${one}s`) =>
   `${count} ${count === 1 ? one : many}`;
+
+const settingsTab = () => import("./settings-tab.tsx");
+const fetchSettings = () => void settingsTab().catch(() => {});
+const SettingsTab = lazyPart(async () => ({ default: (await settingsTab()).SettingsTab }));
 
 export function ProjectPage({
   projectId,
@@ -382,7 +387,7 @@ export function ProjectPage({
               <Trans>Review tasks</Trans>
               {failedToLoad(tasksQuery) ? null : <TabCount>{tasks.length}</TabCount>}
             </TabsTrigger>
-            <TabsTrigger value="settings">
+            <TabsTrigger value="settings" onPointerEnter={fetchSettings} onFocus={fetchSettings}>
               <Trans>Settings</Trans>
             </TabsTrigger>
           </TabsList>
@@ -405,12 +410,14 @@ export function ProjectPage({
               toast={toast.show}
             />
           ) : (
-            <SettingsTab
-              project={project}
-              addClass={view.addClass ?? false}
-              addPerson={view.addPerson}
-              toast={toast.show}
-            />
+            <Suspense fallback={<SkeletonZones label={t`Loading the settings`} />}>
+              <SettingsTab
+                project={project}
+                addClass={view.addClass ?? false}
+                addPerson={view.addPerson}
+                toast={toast.show}
+              />
+            </Suspense>
           )}
         </div>
       </div>

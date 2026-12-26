@@ -1,5 +1,7 @@
 import type { TaskStates } from "@parfocal/api-client";
 
+export const automaticImportsId = "automatic-imports";
+
 export type NewClass = { name: string; colour: string; key: number };
 
 export function classErrors(
