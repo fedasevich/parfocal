@@ -46,6 +46,22 @@ const failureTexts: Record<string, string> = {
   "model-not-served": "this model has no worker yet",
   "too-many-claims": "the worker stopped three times",
   "run-objects-lost": "the model found objects but none were stored",
+  "model-run-no-scale":
+    "the slide does not say how large a pixel is, so this model cannot run on it",
+  "lab-model-no-scale":
+    "the slide does not say how large a pixel is, so this model cannot run on it",
+  "region-map-no-scale":
+    "the slide does not say how large a pixel is, so this model cannot run on it",
+  "model-run-no-area": "the chosen area holds no tissue, so draw another area",
+  "model-run-no-tumor-area": "the tumor map marks nothing here, so run the whole slide",
+  "model-run-no-tumor-map": "the tumor map is gone, so run tumor regions first",
+  "run-result-set-closed": "its result was deleted, so start a new run",
+  "run-result-set-missing": "its result was deleted, so start a new run",
+  "run-tile-missing": "a stored part is missing, so start a new run",
+  "run-tile-unreadable": "a stored part is damaged, so start a new run",
+  "tumor-map-slide-missing": "the slide file is not in storage, so upload it again",
+  "tumor-map-unreadable-slide": "this model cannot read the slide's file format",
+  "tumor-map-too-large": "the slide holds more tissue than this model takes",
 };
 
 export const failureText = (code: string | null) =>

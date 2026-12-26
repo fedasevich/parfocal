@@ -25,7 +25,13 @@ from parfocal_common.ingest import (
     restricted_ranges_key,
     slide_prefix,
 )
-from parfocal_common.jobs import Step, StepFailedError, StepRun, Workflow
+from parfocal_common.jobs import (
+    JobStoppedError,
+    Step,
+    StepFailedError,
+    StepRun,
+    Workflow,
+)
 from parfocal_common.object_store import ObjectStore, StorageLocation
 from parfocal_common.settings import load_settings
 from parfocal_ingest.identify import Format, Refusal
@@ -76,7 +82,7 @@ class Resources:
     store_class: type[ObjectStore] = ObjectStore
     link_trusted_origins: tuple[str, ...] = ()
     link_read_seconds: float = 30.0
-    link_fetch_seconds: float = 3600.0
+    link_fetch_seconds: float = 2400.0
     keyring: MasterKeyring | None = None
     parse_limits: ParseLimits = field(default_factory=ParseLimits)
     parse_tokens: JobTokens = field(default_factory=JobTokens)
@@ -462,6 +468,8 @@ def guarded(name: str, body: StepBody, resources: Callable[[], Resources]) -> St
                 except READER_ERRORS as error:
                     raise StepFailedError(Refusal.UNREADABLE) from error
             except StepFailedError as failure:
+                if await step.should_stop():
+                    raise JobStoppedError from failure
                 await refuse(context, failure.code)
                 raise
 

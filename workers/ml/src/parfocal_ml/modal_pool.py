@@ -9,6 +9,7 @@ from functools import cache
 import modal
 
 from parfocal_common.repository import repository_root
+from parfocal_common.warm_gate import ModalPools
 from parfocal_ml.gpu_pool import (
     POOLS,
     Family,
@@ -38,6 +39,7 @@ LOCKED_INSTALL_OPTIONS = "--require-hashes --no-deps"
 MAX_PROBE_SECONDS = 30.0
 CARD_QUERY = ("nvidia-smi", "--query-gpu=name", "--format=csv,noheader")
 CARD_QUERY_SECONDS = 10
+LEFT_WAITING = "left_waiting"
 
 
 @cache
@@ -169,8 +171,14 @@ def default_runners(pool: PoolLimits) -> dict[str, Runner]:
     return {}
 
 
+def spawn_again(function_name: str, call: dict[str, object]) -> None:
+    ModalPools(APP_NAME).spawn(function_name, call)
+
+
 def pool_entry(
-    pool: PoolLimits, runners: Mapping[str, Runner] | None = None
+    pool: PoolLimits,
+    runners: Mapping[str, Runner] | None = None,
+    again: Callable[[str, dict[str, object]], None] = spawn_again,
 ) -> Callable[[dict[str, object]], dict[str, object]]:
     family = pool.family.value
     chosen = default_runners(pool) if runners is None else runners
@@ -182,7 +190,10 @@ def pool_entry(
             return {"family": family, "warm": True, "gpu": running_card(pool), **probe(0.0)}
         if kind in chosen:
             print(placement_line(pool, kind), flush=True)
-            return {"family": family, "kind": kind, **chosen[kind](call)}
+            answer = chosen[kind](call)
+            if answer.get(LEFT_WAITING):
+                again(pool.function_name, call)
+            return {"family": family, "kind": kind, **answer}
         if kind != Kind.PROBE:
             raise ValueError(f"{family} has no runner for {kind!r} yet")
         seconds = call.get("seconds", 0.0)

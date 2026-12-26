@@ -222,7 +222,7 @@ def test_a_nuclei_run_finishes_its_result_set_with_every_cell_typed_and_numbered
     assert {item["class_name"].casefold() for item in objects} == {"tumor"}
 
 
-class WorkerDiedError(RuntimeError):
+class WorkerDiedError(BaseException):
     pass
 
 

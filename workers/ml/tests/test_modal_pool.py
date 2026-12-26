@@ -97,6 +97,20 @@ def test_a_tumor_map_call_goes_to_its_runner_with_the_call() -> None:
     assert calls == [{"kind": "tumor-map", "idle_exit_seconds": 1}]
 
 
+def test_a_drain_out_of_time_starts_its_own_pool_again_only_while_runs_wait() -> None:
+    pool = next(pool for pool in POOLS if pool.family is POOL_FAMILY)
+    again: list[tuple[str, dict[str, object]]] = []
+    answers: list[Mapping[str, object]] = [{"finished": 3, "left_waiting": True}, {"finished": 1}]
+    entry = pool_entry(
+        cpu_stand_in(pool, max_containers=1),
+        {Kind.TUMOR_MAP: lambda call: answers.pop(0)},
+        lambda name, call: again.append((name, call)),
+    )
+    entry({"kind": "tumor-map"})
+    entry({"kind": "tumor-map"})
+    assert again == [("detector_good", {"kind": "tumor-map"})]
+
+
 def test_a_drain_call_reads_its_idle_exit_poll_and_tenant() -> None:
     tenant = uuid.uuid4()
     call = {"idle_exit_seconds": 2, "poll_seconds": 0.5, "tenant_id": str(tenant)}

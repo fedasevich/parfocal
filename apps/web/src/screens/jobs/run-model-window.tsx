@@ -5,13 +5,13 @@ import {
   getListMyJobsQueryKey,
   type ProjectModel,
   type ProjectSlide,
+  startModelRuns,
   useEstimateModelRun,
   useGetModelRunDefaults,
   useGetProject,
   useListProjectModels,
   useListProjectResultSets,
   useListProjectSlides,
-  useStartModelRuns,
 } from "@parfocal/api-client";
 import { FormField, TextFieldInput } from "@parfocal/ui/components/form-field";
 import { Icon } from "@parfocal/ui/components/icon";
@@ -20,7 +20,7 @@ import { RadioGroup, RadioRow } from "@parfocal/ui/components/radio-group";
 import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal";
 import { TokenField } from "@parfocal/ui/components/token-field";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { now } from "../../clock.ts";
 import { RUN_NAME_MAX } from "../ai-runs/ai-runs-model.ts";
 import { formatDayMonth } from "../format.ts";
@@ -45,6 +45,7 @@ import {
   tumorModels,
 } from "./run-outputs.ts";
 import { RunOutputsZone } from "./run-outputs-zone.tsx";
+import { type RunKeys, startPlanned } from "./start-planned.ts";
 
 export type RunModelScene = "pick" | "menu" | "lab";
 
@@ -238,7 +239,8 @@ function RunModelForm({
   const [name, setName] = useState("");
   const [chosenArea, setArea] = useState<CellArea>("tumor-areas");
   const queryClient = useQueryClient();
-  const start = useStartModelRuns();
+  const [sending, setSending] = useState<"idle" | "busy" | "failed">("idle");
+  const keys = useRef<RunKeys>(new Map());
   const tumor = tumorModels(models).find((item) => item.id === tumorId);
   const cells = cellModels(models).find((item) => item.id === cellId);
   const maps = {
@@ -279,13 +281,18 @@ function RunModelForm({
           : qualityEstimate.estimate;
   const named = name.trim() ? { name: name.trim() } : {};
   const run = async () => {
-    if (blockers.length > 0 || planned.length === 0) return;
-    for (const item of planned) {
-      await start.mutateAsync({ projectId, data: { ...item.draft, ...named } });
-    }
+    if (blockers.length > 0 || planned.length === 0 || sending === "busy") return;
+    setSending("busy");
+    const started = await startPlanned(
+      planned.map((item) => item.draft),
+      named,
+      keys.current,
+      (draft, key) => startModelRuns(projectId, draft, { headers: { "Idempotency-Key": key } }),
+    );
     await queryClient.invalidateQueries({ queryKey: getListMyJobsQueryKey() });
     await queryClient.invalidateQueries({ queryKey: getListModelRunsQueryKey(projectId) });
-    onStarted();
+    setSending(started ? "idle" : "failed");
+    if (started) onStarted();
   };
   const names = planned.map((item) => item.model.title).join(" and ");
   return (
@@ -297,7 +304,12 @@ function RunModelForm({
       subtitle={projectLabel}
       hint={t`You can close this window. Jobs in the top bar shows how far it is.`}
       blockers={blockers}
-      primaryBusy={start.isPending}
+      primaryBusy={sending === "busy"}
+      error={
+        sending === "failed"
+          ? t`Not every run started. Press Run again to start the rest. A run that already started is not started or paid twice.`
+          : undefined
+      }
       primaryLabel={
         <>
           <Icon name="smart" />

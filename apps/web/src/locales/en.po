@@ -12588,6 +12588,10 @@ msgstr "not decided yet"
 msgid "Not decided yet"
 msgstr "Not decided yet"
 
+#: src/screens/jobs/run-model-window.tsx
+msgid "Not every run started. Press Run again to start the rest. A run that already started is not started or paid twice."
+msgstr "Not every run started. Press Run again to start the rest. A run that already started is not started or paid twice."
+
 #: src/screens/my-work/all-slides-tab.tsx
 msgid "Not in a review task"
 msgstr "Not in a review task"

@@ -2,6 +2,7 @@ import asyncio
 import logging
 import os
 import tempfile
+import threading
 import time
 import uuid
 from collections.abc import Awaitable, Callable, Mapping, Sequence
@@ -17,7 +18,7 @@ from parfocal_common.chunk_store import Cell
 from parfocal_common.db import create_engine
 from parfocal_common.gpu_usage import report_gpu_seconds
 from parfocal_common.ingest import folder_of
-from parfocal_common.jobs import StepFailedError, StepFunction, StepRun, Workflow
+from parfocal_common.jobs import StepFailedError, StepFunction, StepRun, Workflow, worker_name
 from parfocal_common.model_artifacts import ModelArtifacts
 from parfocal_common.model_runs import (
     INSTANSEG_DETECTOR,
@@ -29,9 +30,7 @@ from parfocal_common.model_runs import (
     ModelTier,
     RunScopeKind,
     RunSettings,
-    claim_model_run,
     model_runs,
-    run_model_run,
     run_prefix,
     settings_of,
     workflow,
@@ -53,7 +52,13 @@ from parfocal_ml.run_result_set import result_set_stages
 from parfocal_ml.sam_contract import GRAPHS
 from parfocal_ml.stored_slides import StoredSlides
 from parfocal_ml.tumor_map_job import SlideImage
-from parfocal_ml.tumor_map_worker import Drain, drain_of, refuse_cpu_on_a_gpu, worker_name
+from parfocal_ml.tumor_map_worker import (
+    Drain,
+    answer_of,
+    drain_model_runs,
+    drain_of,
+    refuse_cpu_on_a_gpu,
+)
 from parfocal_ml.typer import Model as TyperModel
 from parfocal_ml.typer import TypedNucleus
 from parfocal_ml.whole_slide import (
@@ -289,21 +294,11 @@ async def drain_nuclei_runs(
     worker: str,
     drain: Drain,
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+    on_left_waiting: Callable[[], None] | None = None,
 ) -> int:
-    finished = 0
-    idle = 0.0
-    while idle < drain.idle_exit_seconds:
-        claimed = await claim_model_run(
-            engine, worker, plan, drain.tenant_id, detectors=Detectors.PARFOCAL
-        )
-        if claimed is None:
-            await sleep(drain.poll_seconds)
-            idle += drain.poll_seconds
-            continue
-        await run_model_run(engine, claimed, worker)
-        finished += 1
-        idle = 0.0
-    return finished
+    return await drain_model_runs(
+        engine, plan, worker, drain, Detectors.PARFOCAL, sleep, on_left_waiting
+    )
 
 
 async def fetched_weights(storage: ObjectStore, folder: Path) -> Path:
@@ -342,7 +337,9 @@ async def loaded_instanseg(storage: ObjectStore, folder: Path) -> OnnxInstanSeg 
         return None
 
 
-async def drained_from_environment(call: Mapping[str, object], gpu: str | None) -> int:
+async def drained_from_environment(
+    call: Mapping[str, object], gpu: str | None, on_left_waiting: Callable[[], None] | None = None
+) -> int:
     location = load_settings(StorageSettings).storage()
     engine = create_engine(os.environ["DATABASE_URL"])
     try:
@@ -363,7 +360,13 @@ async def drained_from_environment(call: Mapping[str, object], gpu: str | None) 
                     plan = nuclei_run_workflow(
                         slides.open, model, results, gpu, typer, instanseg, colon_typer
                     )
-                    return await drain_nuclei_runs(engine, plan, worker_name(), drain_of(call))
+                    return await drain_nuclei_runs(
+                        engine,
+                        plan,
+                        worker_name(),
+                        drain_of(call),
+                        on_left_waiting=on_left_waiting,
+                    )
                 finally:
                     slides.close()
     finally:
@@ -371,4 +374,5 @@ async def drained_from_environment(call: Mapping[str, object], gpu: str | None) 
 
 
 def run_nuclei_runs(call: Mapping[str, object], gpu: str | None = None) -> dict[str, Any]:
-    return {"finished": asyncio.run(drained_from_environment(call, gpu))}
+    left = threading.Event()
+    return answer_of(asyncio.run(drained_from_environment(call, gpu, left.set)), left)

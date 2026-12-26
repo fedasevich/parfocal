@@ -155,6 +155,8 @@ class Failure(StrEnum):
     CHECK_STOPPED = "check-stopped"
     PARSE_TOO_LARGE = "parse-too-large"
     PARSE_TOO_SLOW = "parse-too-slow"
+    TOO_MANY_CLAIMS = "too-many-claims"
+    SLIDE_DELETED = "slide-deleted"
 
 
 FAILURES: Mapping[str, str] = {
@@ -177,6 +179,13 @@ FAILURES: Mapping[str, str] = {
         "Reading this file took longer than Parfocal allows, so the check was stopped. "
         "The file may be damaged."
     ),
+    Failure.TOO_MANY_CLAIMS: (
+        "Checking this file stopped three times before it finished. Upload it again. If it stops "
+        "again, export the slide again from the scanner software."
+    ),
+    Failure.SLIDE_DELETED: (
+        "The slide from this upload was deleted. An owner can restore it for 30 days."
+    ),
     **IMPORT_FAILURES,
     **LINK_IMPORT_FAILURES,
 }
@@ -195,6 +204,7 @@ TRANSIENT_FAILURES = frozenset(
         Failure.UPLOAD_ABORTED,
         Failure.UPLOAD_EXPIRED,
         Failure.CHECK_STOPPED,
+        Failure.TOO_MANY_CLAIMS,
         Refusal.TRUNCATED,
     }
 )

@@ -76,6 +76,29 @@ async def open_row(step: StepRun) -> Any:
     return row
 
 
+async def already_fetched(step: StepRun) -> Any:
+    try:
+        upload_id = uuid.UUID(str(step.input["upload_id"]))
+    except KeyError, ValueError:
+        return None
+    async with step.transaction() as connection:
+        row = await upload_of(connection, upload_id)
+    return row if row is not None and row.status == UploadStatus.COMPLETED else None
+
+
+async def close_fetched(step: StepRun, row: Any, etag: str | None) -> bool:
+    async with step.transaction() as connection:
+        current = (
+            await connection.execute(
+                select(uploads).where(uploads.c.id == row.id).with_for_update()
+            )
+        ).one()
+        if current.status == UploadStatus.OPEN:
+            await close_upload(connection, current, etag)
+            return True
+        return current.status == UploadStatus.COMPLETED
+
+
 @dataclass(frozen=True)
 class Source:
     address: str
@@ -167,6 +190,10 @@ async def refuse(step: StepRun, store: ObjectStore, row: Any, code: str) -> None
 
 
 async def fetch(step: StepRun, resources: Resources, store: ObjectStore) -> Mapping[str, Any]:
+    done = await already_fetched(step)
+    if done is not None:
+        await store.delete_object(source_key(done.tenant_id, done.id))
+        return {"bytes": done.size_bytes}
     row = await open_row(step)
     source = await source_of(store, row)
     try:
@@ -182,10 +209,11 @@ async def fetch(step: StepRun, resources: Resources, store: ObjectStore) -> Mapp
     completed = await store.complete_multipart_upload(
         row.object_key, parts.storage_upload_id, parts.stored
     )
-    async with step.transaction() as connection:
-        current = await upload_of(connection, row.id)
-        await close_upload(connection, current, completed.etag or None)
+    kept = await close_fetched(step, row, completed.etag or None)
     await store.delete_object(source_key(row.tenant_id, row.id))
+    if not kept:
+        await store.delete_object(row.object_key)
+        raise StepFailedError(Failure.UPLOAD_ABORTED)
     return {"bytes": parts.total, "sha256": sha256}
 
 

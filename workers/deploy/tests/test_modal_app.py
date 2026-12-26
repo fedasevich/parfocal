@@ -464,19 +464,84 @@ def test_the_hourly_event_run_also_sweeps_the_remote_tile_caches(
         parfocal_api.event_delivery, "main", lambda argv: calls.append(f"events {argv[-1]}")
     )
     monkeypatch.setattr(modal_app, "drain_ingest", lambda: calls.append("ingest"))
+    monkeypatch.setattr(modal_app, "wake_waiting_pools", lambda: calls.append("pools"))
+    monkeypatch.setattr(modal_app, "abort_stale_uploads", lambda: calls.append("uploads"))
     monkeypatch.setattr(modal_app, "sweep_remote_caches", lambda: calls.append("caches"))
     monkeypatch.setattr(modal_app, "back_up_study", lambda: calls.append("study"))
     monkeypatch.setattr(modal_app, "run_scheduled_sweeps", lambda: calls.append("sweeps"))
     modal_app.run_events()
     modal_app.run_events(EVENTS_LINGER_MINUTES)
     assert calls == [
-        "events 0",
         "ingest",
+        "pools",
+        "events 0",
+        "uploads",
         "caches",
         "study",
         "sweeps",
         f"events {EVENTS_LINGER_MINUTES}",
     ]
+
+
+def test_a_scheduled_part_that_fails_does_not_stop_the_later_ones(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import parfocal_api.event_delivery
+
+    calls: list[str] = []
+
+    def broken() -> None:
+        raise RuntimeError("storage is down")
+
+    monkeypatch.setattr(parfocal_api.event_delivery, "main", lambda argv: calls.append("events"))
+    monkeypatch.setattr(modal_app, "drain_ingest", broken)
+    for name in (
+        "wake_waiting_pools",
+        "abort_stale_uploads",
+        "sweep_remote_caches",
+        "back_up_study",
+        "run_scheduled_sweeps",
+    ):
+        monkeypatch.setattr(modal_app, name, lambda name=name: calls.append(name))
+    with pytest.raises(modal_app.ScheduledPartsFailedError, match="ingest"):
+        modal_app.run_events()
+    assert calls == [
+        "wake_waiting_pools",
+        "events",
+        "abort_stale_uploads",
+        "sweep_remote_caches",
+        "back_up_study",
+        "run_scheduled_sweeps",
+    ]
+
+
+@pytest.mark.parametrize("left", [True, False])
+def test_an_ingest_container_out_of_time_starts_the_next_one(
+    monkeypatch: pytest.MonkeyPatch, left: bool
+) -> None:
+    import sys
+
+    import parfocal_ingest.__main__
+
+    spawned: list[str] = []
+
+    async def drained() -> bool:
+        return left
+
+    monkeypatch.setattr(sys, "argv", ["modal"])
+    monkeypatch.setenv("INGEST_PARSE_LAUNCHER", "kept")
+    monkeypatch.setattr(parfocal_ingest.__main__, "main", drained)
+    monkeypatch.setattr(modal_app, "drain_ingest", lambda: spawned.append("ingest"))
+    modal_app.run_ingest()
+    assert spawned == (["ingest"] if left else [])
+    assert sys.argv[-2:] == ["--claim-for", str(modal_app.INGEST_CLAIM_SECONDS)]
+
+
+def test_the_longest_link_fetch_ends_before_modal_stops_the_container() -> None:
+    from parfocal_common.settings import StorageSettings
+
+    longest = StorageSettings.model_fields["link_fetch_seconds"].default
+    assert modal_app.INGEST_CLAIM_SECONDS + longest < modal_app.INGEST_OPTIONS["timeout"]
 
 
 def test_the_study_backup_runs_once_with_its_own_settings(
