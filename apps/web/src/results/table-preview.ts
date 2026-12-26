@@ -4,8 +4,26 @@ export type Delimiter = "," | "\t" | ";";
 
 const delimiters: readonly Delimiter[] = [",", "\t", ";"];
 
-const xNames = ["x", "centroid_x", "centroid x", "centroid x µm", "cx", "x_px", "pos_x"];
-const yNames = ["y", "centroid_y", "centroid y", "centroid y µm", "cy", "y_px", "pos_y"];
+const xNames = [
+  "x",
+  "centroid_x",
+  "centroid x",
+  "centroid x µm",
+  "centroid x μm",
+  "cx",
+  "x_px",
+  "pos_x",
+];
+const yNames = [
+  "y",
+  "centroid_y",
+  "centroid y",
+  "centroid y µm",
+  "centroid y μm",
+  "cy",
+  "y_px",
+  "pos_y",
+];
 
 const countOf = (line: string, delimiter: Delimiter) => splitRow(line, delimiter).length - 1;
 
@@ -68,6 +86,16 @@ const numberIn = (cells: readonly string[], at: number) => {
   if (text === "") return null;
   const value = Number(text);
   return Number.isFinite(value) ? value : null;
+};
+
+const micronColumn = /[µμ]m\W*$/iu;
+
+export const isInMicrons = (text: string) => {
+  const line = text.replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0] ?? "";
+  const columns = tableColumnsOf(line);
+  if (columns === null) return false;
+  const header = splitRow(line, columns.delimiter);
+  return [columns.x, columns.y].some((at) => micronColumn.test(header[at]?.trim() ?? ""));
 };
 
 export const tablePreview = (text: string): ParsedResults | null => {

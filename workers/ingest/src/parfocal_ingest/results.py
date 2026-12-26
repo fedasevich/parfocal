@@ -1,5 +1,7 @@
 import csv
 import io
+import math
+import re
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -14,7 +16,7 @@ import tifffile
 from numpy.typing import NDArray
 from PIL import Image
 from scipy import ndimage
-from shapely.geometry import Point, Polygon, shape
+from shapely.geometry import LineString, Point, Polygon, shape
 from shapely.geometry.base import BaseGeometry
 
 from parfocal_ingest.json_stream import BLOCK_BYTES, JsonArray, Phase
@@ -26,9 +28,11 @@ NOT_GEOJSON = "This is not GeoJSON: expected a FeatureCollection, a feature or a
 GEOMETRY_TYPES = frozenset({"Point", "Polygon", "MultiPolygon"})
 CELL_TYPES = frozenset({"cell", "detection"})
 REGION_TYPES = frozenset({"annotation", "region"})
+MICRONS = re.compile(r"[µμ]m\W*$", re.IGNORECASE)
+PIXELS = (1.0, 1.0)
 COLUMN_GUESSES = {
-    "x": ("x", "centroid_x", "centroid x", "centroid x µm", "cx", "x_px", "pos_x"),
-    "y": ("y", "centroid_y", "centroid y", "centroid y µm", "cy", "y_px", "pos_y"),
+    "x": ("x", "centroid_x", "centroid x", "centroid x µm", "centroid x μm", "cx", "x_px", "pos_x"),
+    "y": ("y", "centroid_y", "centroid y", "centroid y µm", "centroid y μm", "cy", "y_px", "pos_y"),
     "class_name": ("class", "label", "type", "classification", "cell_type", "class_name"),
     "score": ("score", "confidence", "probability", "prob"),
     "polygon": ("polygon", "wkt", "geometry", "outline"),
@@ -157,9 +161,17 @@ def kind_of(properties: dict[str, Any], geometry: BaseGeometry) -> ObjectKind:
 
 def number_or_none(value: Any) -> float | None:
     try:
-        return None if value is None or value == "" else float(value)
+        found = float(value)
     except TypeError, ValueError:
         return None
+    return found if math.isfinite(found) else None
+
+
+def probabilities_in(value: Any) -> dict[str, float] | None:
+    if not isinstance(value, dict):
+        return None
+    numbers = {str(name): number_or_none(share) for name, share in value.items()}
+    return {name: share for name, share in numbers.items() if share is not None}
 
 
 type Shaped = BaseGeometry | ValueError | TypeError | msgspec.ValidationError
@@ -247,18 +259,13 @@ def feature_objects(
         except (ValueError, TypeError, msgspec.ValidationError) as error:
             result.problems.append(Problem(where, str(error)))
             continue
-        probabilities = properties.get("probabilities")
         result.objects.append(
             ResultObject(
                 kind=kind,
                 geometry=geometry,
                 class_name=classification_of(properties),
                 score=number_or_none(properties.get("score")),
-                probabilities=(
-                    {str(k): float(v) for k, v in probabilities.items()}
-                    if isinstance(probabilities, dict)
-                    else None
-                ),
+                probabilities=probabilities_in(properties.get("probabilities")),
                 source_id=None if feature.id is None else str(feature.id),
                 parent=properties.get("parent"),
                 nucleus=nucleus,
@@ -452,7 +459,17 @@ def mapping_problem(mapping: ColumnMapping) -> Problem | None:
     return None
 
 
-def row_object(row: dict[str, Any], line: int, mapping: ColumnMapping, result: ReadResult) -> None:
+def in_microns(column: str | None) -> bool:
+    return column is not None and MICRONS.search(column.strip()) is not None
+
+
+def row_object(
+    row: dict[str, Any],
+    line: int,
+    mapping: ColumnMapping,
+    result: ReadResult,
+    scale: tuple[float, float] = PIXELS,
+) -> None:
     try:
         if mapping.polygon is not None and row.get(mapping.polygon):
             geometry = shapely.from_wkt(row[mapping.polygon])
@@ -465,7 +482,7 @@ def row_object(row: dict[str, Any], line: int, mapping: ColumnMapping, result: R
             )
             if x is None or y is None:
                 raise ValueError("x and y must be numbers")
-            geometry = Point(x, y)
+            geometry = Point(x * scale[0], y * scale[1])
     except (ValueError, shapely.errors.GEOSException) as error:
         result.problems.append(Problem(f"row {line}", str(error)))
         return
@@ -516,6 +533,7 @@ def stream_table(
     dialect: type[csv.Dialect] | csv.Dialect,
     *,
     batch_rows: int = BATCH_ROWS,
+    scale: tuple[float, float] = PIXELS,
 ) -> Iterator[ReadResult]:
     problem = mapping_problem(mapping)
     if problem is not None:
@@ -524,7 +542,7 @@ def stream_table(
     result = ReadResult()
     try:
         for line, row in enumerate(csv.DictReader(handle, dialect=dialect), start=2):
-            row_object(row, line, mapping, result)
+            row_object(row, line, mapping, result, scale)
             if len(result.objects) + len(result.problems) >= batch_rows:
                 yield result
                 result = ReadResult()
@@ -534,22 +552,39 @@ def stream_table(
     yield result
 
 
+def centre_shape(ring: NDArray[Any], holes: Sequence[NDArray[Any]]) -> BaseGeometry:
+    if len(ring) == 1:
+        return Point(ring[0])
+    if len(ring) < 3:
+        return LineString(ring)
+    found = Polygon(ring, [hole for hole in holes if len(hole) >= 3])
+    return found if found.is_valid else shapely.make_valid(found)
+
+
 def traced(mask: NDArray[np.bool_], top: int, left: int, downsample: float) -> BaseGeometry | None:
-    contours, _ = cv2.findContours(
-        mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
+    contours, hierarchy = cv2.findContours(
+        mask.astype(np.uint8), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE
     )
-    polygons = [
-        Polygon(
-            [((left + x + 0.5) * downsample, (top + y + 0.5) * downsample) for [[x, y]] in contour]
-        )
-        for contour in contours
-        if len(contour) >= 3
-    ]
-    shapes = [polygon if polygon.is_valid else shapely.make_valid(polygon) for polygon in polygons]
-    shapes = [item for item in shapes if not item.is_empty and item.area > 0]
-    if not shapes:
+    if not contours:
         return None
-    return shapes[0] if len(shapes) == 1 else shapely.union_all(shapes)
+    parents = hierarchy[0][:, 3].tolist()
+    rings = [
+        (contour[:, 0, :] + (left + 0.5, top + 0.5)) * float(downsample) for contour in contours
+    ]
+    centres = [
+        centre_shape(
+            ring, [hole for hole, owner in zip(rings, parents, strict=True) if owner == index]
+        )
+        for index, ring in enumerate(rings)
+        if parents[index] < 0
+    ]
+    shapes = shapely.buffer(centres, downsample / 2, cap_style="square", join_style="mitre")
+    height, width = mask.shape
+    window = shapely.box(left, top, left + width, top + height)
+    return shapely.intersection(
+        shapes[0] if len(shapes) == 1 else shapely.union_all(shapes),
+        shapely.transform(window, lambda corners: corners * downsample),
+    )
 
 
 def labelled_objects(labels: NDArray[Any], downsample: float) -> Iterable[tuple[int, BaseGeometry]]:

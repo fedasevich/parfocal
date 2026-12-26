@@ -59,6 +59,8 @@ class ImportFailure(StrEnum):
     HEATMAP_UNPLACED = "result-heatmap-unplaced"
     MASK_EMPTY = "result-mask-empty"
     MASK_UNPLACED = "result-mask-unplaced"
+    SCALE_MISSING = "result-scale-missing"
+    SLIDE_SCALE_MISSING = "result-slide-scale-missing"
 
 
 IMPORT_FAILURES: Mapping[str, str] = {
@@ -88,6 +90,15 @@ IMPORT_FAILURES: Mapping[str, str] = {
     ImportFailure.MASK_UNPLACED: (
         "Parfocal could not place this mask on its slide, because its shape matches no level "
         "of the slide."
+    ),
+    ImportFailure.SCALE_MISSING: (
+        "This file says its positions are not on level 0 but gives no scale. Add "
+        "coordinates.scale, the number of level 0 pixels per unit of the file, and upload it again."
+    ),
+    ImportFailure.SLIDE_SCALE_MISSING: (
+        "This table gives its positions in micrometres, but its slide has no pixel size to place "
+        "them with. Upload the table again with positions in level 0 pixels, in columns named "
+        "x and y."
     ),
 }
 

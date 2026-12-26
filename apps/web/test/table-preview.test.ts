@@ -122,3 +122,42 @@ test("TIFF, oversized and unknown files get no preview", async () => {
   const csv = await readFilePreview(new File(["x,y\n3,4"], "cells.csv"));
   assert.equal(csv.kind === "shapes" && csv.total, 1);
 });
+
+test("a table in micrometres is not drawn as pixels", () => {
+  for (const unit of ["µm", "μm"]) {
+    const text = `\uFEFFCentroid X ${unit},Centroid Y ${unit}\n10,20`;
+    assert.deepEqual(previewOfText("cells.csv", text), { kind: "none", why: "microns" });
+  }
+});
+
+test("a Parfocal JSON preview follows the positions the file states", () => {
+  const drawn = (coordinates: unknown) =>
+    parseResults(
+      JSON.stringify({
+        format: "parfocal-results",
+        coordinates,
+        objects: [
+          { geometry: { type: "Point", coordinates: [5, 6] } },
+          {
+            geometry: {
+              type: "Polygon",
+              coordinates: [
+                [
+                  [0, 0],
+                  [10, 0],
+                  [10, 10],
+                ],
+              ],
+            },
+          },
+        ],
+      }),
+    )?.shapes;
+  assert.deepEqual(drawn({ level: 2, scale: 4, offset: [100, -8] }), [
+    { id: 0, kind: "point", x: 120, y: 16 },
+    { id: 1, kind: "ring", points: [100, -8, 140, -8, 140, 32] },
+  ]);
+  assert.deepEqual(drawn({})?.[0], { id: 0, kind: "point", x: 5, y: 6 });
+  assert.equal(drawn({ level: 2 }), undefined);
+  assert.equal(drawn({ scale: 0 }), undefined);
+});

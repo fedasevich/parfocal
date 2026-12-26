@@ -116,6 +116,13 @@ function PreviewNote({ preview }: { preview: FilePreview }) {
       return <Trans>A TIFF has no preview here. It is checked after Save.</Trans>;
     if (preview.why === "large")
       return <Trans>Too large to preview, it is checked after Save.</Trans>;
+    if (preview.why === "microns")
+      return (
+        <Trans>
+          The positions are in micrometres. They are placed by the pixel size of the slide after
+          Save.
+        </Trans>
+      );
     return <Trans>Parfocal cannot draw this file here. It is checked after Save.</Trans>;
   }
   const total = preview.total;
