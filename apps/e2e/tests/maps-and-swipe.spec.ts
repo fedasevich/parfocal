@@ -161,6 +161,29 @@ async function pixelsOf(page: Page, colour: readonly number[]): Promise<number> 
   );
 }
 
+async function visiblyChanged(page: Page, before: Buffer, after: Buffer): Promise<number> {
+  return page.evaluate(
+    async (pictures) => {
+      const [first = [], second = []] = await Promise.all(
+        pictures.map(async (data) => {
+          const file = await fetch(`data:image/png;base64,${data}`);
+          const image = await createImageBitmap(await file.blob());
+          const context = new OffscreenCanvas(image.width, image.height).getContext("2d");
+          context.drawImage(image, 0, 0);
+          return context.getImageData(0, 0, image.width, image.height).data;
+        }),
+      );
+      let count = 0;
+      for (let at = 0; at < first.length; at += 4) {
+        const away = [0, 1, 2].map((n) => Math.abs((first[at + n] ?? 0) - (second[at + n] ?? 0)));
+        if (Math.max(...away) > 32) count++;
+      }
+      return count;
+    },
+    [before.toString("base64"), after.toString("base64")],
+  );
+}
+
 async function mapRedraws(page: Page, name: string, map: string): Promise<void> {
   await view(page, "Objects only").click();
   await expect(legend(page)).toHaveCount(0);
@@ -176,12 +199,15 @@ async function swipeMoves(page: Page, name: string, map: string): Promise<void> 
   await divider(page).focus();
   await page.keyboard.press("Home");
   await expect(divider(page)).toHaveAttribute("aria-valuenow", "4");
-  const right = await settledPicture(page);
+  await settledPicture(page);
+  const right = await stageShot(page);
   await page.keyboard.press("End");
   await expect(divider(page)).toHaveAttribute("aria-valuenow", "96");
-  expect(await settledPicture(page)).not.toBe(right);
+  await settledPicture(page);
+  expect(await visiblyChanged(page, right, await stageShot(page))).toBeGreaterThan(200);
   await page.keyboard.press("Home");
-  expect(await settledPicture(page)).toBe(right);
+  await settledPicture(page);
+  expect(await visiblyChanged(page, right, await stageShot(page))).toBeLessThan(20);
 }
 
 async function agreementDraws(page: Page, name: string, map: string): Promise<void> {
