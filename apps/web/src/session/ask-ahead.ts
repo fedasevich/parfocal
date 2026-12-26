@@ -63,7 +63,8 @@ export function myTasksAskedAhead(
   return taken.answer.catch(ask);
 }
 
-export function questionsOf({ pathname, search }: Place, pages: SeenBefore["pages"]): Ask[] {
+export function questionsOf({ pathname, search }: Place, pages: readonly string[]): Ask[] {
+  const opened = (whole: string) => pages.some((page) => page.includes(whole));
   if (pathname === "/") {
     return [
       asking(getGetMyHomeQueryOptions()),
@@ -76,9 +77,7 @@ export function questionsOf({ pathname, search }: Place, pages: SeenBefore["page
   if (project !== undefined) {
     return [
       asking(getGetProjectQueryOptions(project)),
-      ...(pages.includes(`/api/projects/${project}/overview`)
-        ? [asking(getGetProjectOverviewQueryOptions(project))]
-        : []),
+      ...(opened(project) ? [asking(getGetProjectOverviewQueryOptions(project))] : []),
       asking(getListMySlidesQueryOptions({ project_id: project })),
       asking(getListProjectSlidesQueryOptions(project)),
     ];
@@ -86,10 +85,7 @@ export function questionsOf({ pathname, search }: Place, pages: SeenBefore["page
   const reviewed = taskPath.exec(pathname)?.[1];
   if (reviewed !== undefined) return [asking(getGetReviewTaskQueryOptions(reviewed)), askMyTasks()];
   const evaluated = evaluationPath.exec(pathname)?.[1];
-  if (evaluated !== undefined) {
-    if (!pages.includes(`/api/review-tasks/${evaluated}/evaluation`)) {
-      return [asking(getGetReviewTaskQueryOptions(evaluated))];
-    }
+  if (evaluated !== undefined && opened(evaluated)) {
     return [
       asking(getGetEvaluationReportQueryOptions(evaluated)),
       asking(getGetTaskReportLayoutQueryOptions(evaluated)),
@@ -112,6 +108,7 @@ export function questionsOf({ pathname, search }: Place, pages: SeenBefore["page
 export function askAhead(client: QueryClient, place: Place, seen: SeenBefore = seenBefore()): void {
   if (!locksAt(place.pathname)) return;
   client.query(getGetMeQueryOptions()).catch(() => {});
-  if (seen.person === "") return;
-  for (const ask of questionsOf(place, seen.pages)) ask(client).catch(() => {});
+  const [person, ...pages] = seen;
+  if (!person) return;
+  for (const ask of questionsOf(place, pages)) ask(client).catch(() => {});
 }

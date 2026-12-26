@@ -14,15 +14,17 @@ import {
   justAskedMs,
   myTasksAskedAhead,
 } from "../src/session/ask-ahead.ts";
+import type { SeenBefore } from "../src/session/seen-before.ts";
 
 const project = "602d5961-0879-4b08-8571-e9c6faacad5f";
 const slide = "ff18d819-7483-4fa1-ac97-23c12f8cadee";
 const task = "85c4b2fd-9120-4dba-a2ea-c3cf0534eeec";
 
-const known = {
-  person: "someone",
-  pages: [`/api/projects/${project}/overview`, `/api/review-tasks/${task}/evaluation`],
-};
+const known: SeenBefore = [
+  "someone",
+  `/api/projects/${project}/overview`,
+  `/api/review-tasks/${task}/evaluation`,
+];
 
 const realFetch = globalThis.fetch;
 let asked: string[] = [];
@@ -176,12 +178,12 @@ test("the app asks ahead before it draws", () => {
 });
 
 test("a device nobody signed in on asks only who is signed in", () => {
-  askAhead(newClient(), { pathname: "/", search: "" }, { person: "", pages: [] });
+  askAhead(newClient(), { pathname: "/", search: "" }, [""]);
   assert.deepEqual(asked, ["/api/me"]);
 });
 
 test("a page that was never answered to this person is not asked ahead", () => {
-  const stranger = { person: "someone", pages: [] };
+  const stranger: SeenBefore = ["someone"];
   askAhead(newClient(), { pathname: `/projects/${project}`, search: "" }, stranger);
   askAhead(newClient(), { pathname: `/tasks/${task}/evaluation`, search: "" }, stranger);
   assert.ok(asked.includes("/api/me"));
