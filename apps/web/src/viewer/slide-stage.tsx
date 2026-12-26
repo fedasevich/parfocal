@@ -33,6 +33,7 @@ import { SmartLayer, type SmartQueueControl } from "../annotations/smart-layer.t
 import { CellTyping, useCellTyping } from "../annotations/smart-typing.tsx";
 import { type TextControl, TextLayer } from "../annotations/text-layer.tsx";
 import { useAiBridge } from "../annotations/use-ai-bridge.ts";
+import { useCloseShape } from "../annotations/use-close-shape.ts";
 import { useLiveGuardFeed } from "../annotations/use-live-guard.ts";
 import {
   idleGuard,
@@ -463,10 +464,7 @@ function OpenedSlide({
     [escRegistry],
   );
   useProposalEnter(proposalNow, draftControl);
-  const closeShape = useCallback(
-    (points: Float32Array) => saved.savePolygon(points, activeClass),
-    [saved.savePolygon, activeClass],
-  );
+  const closeShape = useCloseShape(saved.savePolygon, activeClass);
   const colourOf = useCallback(
     (classKey: string | null) =>
       classes.find((item) => item.id === classKey)?.colour ?? "var(--color-accent)",

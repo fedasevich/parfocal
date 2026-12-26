@@ -98,9 +98,11 @@ const margin = 3;
 
 export function areaAround(geometry: AiOutline): Area | null {
   const rings =
-    geometry.type === "Polygon"
-      ? [geometry.coordinates[0] ?? []]
-      : geometry.coordinates.map((polygon) => polygon[0] ?? []);
+    geometry.type === "Point"
+      ? [[geometry.coordinates]]
+      : geometry.type === "Polygon"
+        ? [geometry.coordinates[0] ?? []]
+        : geometry.coordinates.map((polygon) => polygon[0] ?? []);
   const points = rings.flat();
   if (points.length === 0) return null;
   const xs = points.map(([x]) => x);

@@ -30,7 +30,6 @@ import { ObjectIdTag, StatusTag } from "@parfocal/ui/components/tag";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { polygonToGeoJson } from "../../annotations/geojson.ts";
 import { AccountMenu } from "../../shell/account-menu.tsx";
 import { destinations } from "../../shell/destinations.ts";
 import { personOf } from "../../shell/global-shell.tsx";
@@ -57,11 +56,16 @@ import {
 } from "./adjudicator-card.ts";
 import { DisagreementStage } from "./disagreement-stage.tsx";
 import { NotSavedBanner, signOffReadsOf, useOptimisticQueue } from "./optimistic-saves.tsx";
-import { useOutlineDrawing } from "./outline-drawing.ts";
+import { type SettledShape, useOutlineDrawing } from "./outline-drawing.ts";
 import { OutlineSettle } from "./outline-settle.tsx";
 import { adjudicationCleared, adjudicationDecided, adjudicationSettled } from "./queue-patches.ts";
 import { RegroupedLines } from "./regrouped-lines.tsx";
-import { type LetterOutline, letterOutlines, settledStageOutline } from "./reviewer-outlines.ts";
+import {
+  type LetterOutline,
+  letterOutlines,
+  settledShape,
+  settledStageOutline,
+} from "./reviewer-outlines.ts";
 import { countOf } from "./text.ts";
 
 const noStageOutlines: readonly LetterOutline[] = [];
@@ -139,7 +143,7 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
       target,
       before.from_reviewer
         ? { reviewer: before.from_reviewer }
-        : { geometry: polygonToGeoJson(Float32Array.from(before.outline)) },
+        : { geometry: settledShape(before) },
     );
   };
   const settle = (target: AdjudicationObject, data: AdjudicatorOutlineDraft, message: string) => {
@@ -147,12 +151,8 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
     settleSave(target, data);
     toast.show(message, () => restoreOutline(target, before));
   };
-  const settleDrawn = (target: AdjudicationObject) => (points: Float32Array) =>
-    settle(
-      target,
-      { geometry: polygonToGeoJson(points) },
-      t`New outline settled for ${target.object}`,
-    );
+  const settleDrawn = (target: AdjudicationObject) => (geometry: SettledShape) =>
+    settle(target, { geometry }, t`New outline settled for ${target.object}`);
   const objects = adjudication?.objects ?? [];
   const decided = objects.filter((object) => object.decision !== null);
   const counted = decidedRows(decided, look);
@@ -475,11 +475,7 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
               outlines={shown === current ? stageOutlines : noStageOutlines}
               draw={
                 current && shown === current
-                  ? drawing.stageDraw(
-                      current.key,
-                      current.settled_outline?.outline,
-                      settleDrawn(current),
-                    )
+                  ? drawing.stageDraw(current.key, current.settled_outline, settleDrawn(current))
                   : null
               }
             />

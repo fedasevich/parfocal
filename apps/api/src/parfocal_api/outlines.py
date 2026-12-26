@@ -27,3 +27,13 @@ def cell_shape(ring: Sequence[float]) -> dict[str, Any]:
     if len(points) < 3:
         return {"type": "Point", "coordinates": points[0]}
     return {"type": "Polygon", "coordinates": [[*points, points[0]]]}
+
+
+def whole_of(shape: str | None) -> dict[str, Any] | None:
+    if not shape:
+        return None
+    geometry: dict[str, Any] = json.loads(shape)
+    parts: list[Any] = geometry.get("coordinates") or []
+    if geometry.get("type") == "Polygon":
+        parts = [parts]
+    return geometry if len(parts) > 1 or any(len(rings) > 1 for rings in parts) else None

@@ -21,6 +21,7 @@ from parfocal_api.principals import MemberPrincipal, Principal, database_scope
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from parfocal_api.project_access import project_grant, require_slide_reading, reviews_slide
 from parfocal_api.projects import ProjectArchivedError
+from parfocal_api.review_locks import hold_task
 from parfocal_api.shape_keys import hold_keys, shape_id_for
 from parfocal_api.tables import (
     AnnotationChange,
@@ -39,7 +40,7 @@ from parfocal_common.object_ids import Letter, ObjectId
 
 MAX_BULK = 10_000
 DRAWS = frozenset({Grant.ALL, Grant.ASSIGNED})
-MAX_VERTICES = 20_000
+MAX_VERTICES = 100_000
 LETTERS = {
     AnnotationKind.ROI: Letter.ROI,
     AnnotationKind.MEASUREMENT: Letter.MEASUREMENT,
@@ -518,8 +519,10 @@ async def require_open_review(connection: AsyncConnection, task_id: uuid.UUID) -
             ).where(review_tasks.c.id == task_id)
         )
     ).one_or_none()
-    if task is None or task.kind != TaskKind.REVIEW:
+    if task is None:
         return
+    if task.kind != TaskKind.REVIEW:
+        raise AnnotatingNotAllowedError("A shape of an annotate task changes on its shared layer")
     if task.signed_off_at is not None:
         raise TaskSignedOffError
     if task.withdrawn_at is not None:
@@ -531,6 +534,7 @@ async def changeable(
 ) -> Annotation:
     current = await one_annotation(connection, slide.id, annotation_id)
     if current.task_id is not None:
+        await hold_task(connection, current.task_id)
         await require_open_review(connection, current.task_id)
     if current.task_id is None or current.created_by_user_id == author_of(principal):
         return current

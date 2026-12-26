@@ -77,6 +77,7 @@ test("an expert splits an AI cell along a drawn line in one batch and undo bring
   expect(sent.changes.map((change) => change.object)).toEqual(["C1"]);
   expect(sent.added?.map((part) => part.kind)).toEqual(["cell"]);
   await expect(page.getByTestId("ai-notice")).toContainText("C1 is split into 2 parts");
+  await expect(page.getByTestId("polygon-shape")).toHaveCount(1);
   await expect
     .poll(async () => (await boxOf(cell(page, "C1"))).width)
     .toBeLessThan(before.width * 0.7);
@@ -89,6 +90,7 @@ test("an expert splits an AI cell along a drawn line in one batch and undo bring
   await expect
     .poll(async () => (await boxOf(cell(page, "C1"))).width)
     .toBeGreaterThan(before.width * 0.95);
+  await expect(page.getByTestId("polygon-shape")).toHaveCount(0);
 });
 
 async function readyToMerge(page: Page) {

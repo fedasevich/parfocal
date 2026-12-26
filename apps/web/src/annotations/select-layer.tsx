@@ -1,8 +1,10 @@
+import { useLingui } from "@lingui/react/macro";
 import type { PointerInput } from "@parfocal/viewer-engine";
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { fingerSelectStep, type PointerStepType } from "../devices/pen-touch.ts";
 import { useEscRegistry } from "../keys/esc-owner.tsx";
 import { isTyping } from "../keys/registry.ts";
+import { showUndoToast } from "../shell/undo-toasts.tsx";
 import type { ViewerEngine } from "../viewer/viewer-engine.ts";
 import { screenScale, slideToScreen } from "../viewer/viewer-engine.ts";
 import { controlOwnsKey } from "./control-focus.ts";
@@ -120,8 +122,10 @@ export function useSelectTool(
   onEditText?: SelectLayerProps["onEditText"],
   pinRegistry?: PinRegistry,
 ): SelectTool {
-  const latest = useRef({ doc, onDocumentChange, onCommit, onEditText });
-  latest.current = { doc, onDocumentChange, onCommit, onEditText };
+  const { t } = useLingui();
+  const crossed = t`An outline cannot cross itself, so the point went back.`;
+  const latest = useRef({ doc, onDocumentChange, onCommit, onEditText, crossed });
+  latest.current = { doc, onDocumentChange, onCommit, onEditText, crossed };
   return useMemo(
     () =>
       createSelectTool({
@@ -134,6 +138,7 @@ export function useSelectTool(
         pixelSize: () => 1 / screenScale(engine.getCamera()),
         commit: (before, after, label) => latest.current.onCommit?.(before, after, label),
         editText: (id) => latest.current.onEditText?.(id),
+        crossed: () => showUndoToast({ message: latest.current.crossed }),
         ...(pinRegistry
           ? {
               pins: {

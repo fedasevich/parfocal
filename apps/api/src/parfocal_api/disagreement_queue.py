@@ -197,6 +197,7 @@ class AnonymousOutline(BaseModel):
     reviewer: ReviewerLetter
     outline: list[float]
     parts: list[list[float]] = []
+    whole: dict[str, Any] | None = None
 
 
 class AnonymousRegrouping(BaseModel):
@@ -208,6 +209,7 @@ class AnonymousRegrouping(BaseModel):
 class AnonymousSettledOutline(BaseModel):
     outline: list[float]
     parts: list[list[float]] = []
+    whole: dict[str, Any] | None = None
     from_reviewer: ReviewerLetter | None
     at: datetime
 
@@ -696,7 +698,10 @@ def anonymous_outlines(
     outlines = sorted(
         (
             AnonymousOutline(
-                reviewer=letters[drawn.user_id], outline=drawn.outline, parts=drawn.parts
+                reviewer=letters[drawn.user_id],
+                outline=drawn.outline,
+                parts=drawn.parts,
+                whole=drawn.whole,
             )
             for drawn in item.outlines
         ),
@@ -708,6 +713,7 @@ def anonymous_outlines(
     return outlines, AnonymousSettledOutline(
         outline=settled.outline,
         parts=settled.parts,
+        whole=settled.whole,
         from_reviewer=letters.get(settled.from_user_id) if settled.from_user_id else None,
         at=settled.at,
     )

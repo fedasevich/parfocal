@@ -50,6 +50,8 @@ export interface Geometry {
   readonly ringStarts: Uint32Array;
 }
 
+export type SavedKind = "region" | "cell";
+
 export interface Shape extends Geometry {
   readonly id: ShapeId;
   readonly kind: ShapeKind;
@@ -60,6 +62,7 @@ export interface Shape extends Geometry {
   readonly reviewState: ReviewState;
   readonly threadIds: readonly string[];
   readonly bounds: Extent;
+  readonly savedKind?: SavedKind;
 }
 
 export interface GeometryRule {

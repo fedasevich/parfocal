@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, BackgroundTasks, Query, Response
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, TypeAdapter, model_validator
 from sqlalchemy import ColumnElement, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection
@@ -19,6 +19,7 @@ from parfocal_api.annotations import (
     AnnotationVersion,
     Geometry,
     MultiPolygonGeometry,
+    PointGeometry,
     PolygonGeometry,
     add_once,
     author_of,
@@ -33,6 +34,7 @@ from parfocal_api.blind_first import held_by, seen_by
 from parfocal_api.blinding import confidence_hidden_on, require_ai_shown
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.numbering import reserve
+from parfocal_api.outlines import cell_shape
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal, database_scope
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
@@ -172,7 +174,11 @@ class SharedLayer(BaseModel):
     objects: list[LayerObject]
 
 
-type AiOutline = Annotated[PolygonGeometry | MultiPolygonGeometry, Field(discriminator="type")]
+type AiOutline = Annotated[
+    PointGeometry | PolygonGeometry | MultiPolygonGeometry, Field(discriminator="type")
+]
+
+AI_OUTLINE: TypeAdapter[AiOutline] = TypeAdapter(AiOutline)
 
 
 class ClassProbability(BaseModel):
@@ -1005,9 +1011,8 @@ def class_probabilities(
     ]
 
 
-def cell_outline(ring: Sequence[float]) -> PolygonGeometry:
-    points = [(ring[i], ring[i + 1]) for i in range(0, len(ring), 2)]
-    return PolygonGeometry(type="Polygon", coordinates=[[*points, points[0]]])
+def cell_outline(ring: Sequence[float]) -> AiOutline:
+    return AI_OUTLINE.validate_python(cell_shape(ring))
 
 
 async def ai_counts(connection: AsyncConnection, set_id: uuid.UUID) -> tuple[int, int]:

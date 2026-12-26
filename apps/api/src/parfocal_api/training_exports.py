@@ -27,6 +27,7 @@ from parfocal_api.final_layers import (
     layer_classes,
     layer_rows,
 )
+from parfocal_api.outlines import cell_shape
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import ConflictError, ForbiddenError
 from parfocal_api.review_order import CheckState, Results, state_of
@@ -373,12 +374,11 @@ async def ai_shapes(
         )
     for chunk in await chunk_rows(connection, set_id):
         for cell in await read_chunk(store, chunk.object_key):
-            points = [[cell.ring[i], cell.ring[i + 1]] for i in range(0, len(cell.ring), 2)]
             class_id, name = classes.get(cell.class_index, (None, None))
             found[(AnnotationKind.CELL, cell.number)] = AiShape(
                 AnnotationKind.CELL,
                 ObjectId(Letter.CELL, cell.number, region=cell.region or None),
-                {"type": "Polygon", "coordinates": [[*points, points[0]]]},
+                cell_shape(cell.ring),
                 class_id,
                 name,
             )

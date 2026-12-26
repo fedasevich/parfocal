@@ -15,7 +15,7 @@ from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.display import reviewed_task, usable_on
 from parfocal_api.display_settings import FIELD_OF, display_of
 from parfocal_api.drawn_sources import drawers_of
-from parfocal_api.outlines import outline_of
+from parfocal_api.outlines import cell_shape, outline_of, whole_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
 from parfocal_api.result_membership import stored_cells
@@ -75,6 +75,7 @@ class ReviewObject(BaseModel):
     detector_score: float | None = None
     foreground: float | None = None
     outline: list[float] | None = None
+    whole: dict[str, Any] | None = None
     drawn: bool = False
     drawn_by_user_id: uuid.UUID | None = None
     tool: DrawingTool | None = None
@@ -132,6 +133,8 @@ class AiClaim:
     other_class: str | None = None
     outline: list[float] | None = None
     probabilities: list[ClassShare] | None = None
+    whole: dict[str, Any] | None = None
+    place: dict[str, Any] | None = None
 
 
 UNKNOWN = AiClaim(class_name="", score=0.0)
@@ -223,6 +226,7 @@ async def region_claims(
             size_mm=None if mm is None else round(float(row.across) * mm, 3),
             other_class=None if other is None else names.get(other),
             outline=outline_of(row.shape),
+            whole=whole_of(row.shape),
             probabilities=class_shares(row.probabilities, names, temperature),
         )
     return claims
@@ -258,6 +262,7 @@ async def cell_claims(
                 other_class=None if other is None else names.get(other),
                 outline=list(cell.ring) if len(cell.ring) >= 6 else None,
                 probabilities=class_shares(cell.probs, names, temperature),
+                place=cell_shape(cell.ring),
             )
         if len(claims) == len(wanted):
             break
@@ -425,6 +430,7 @@ async def list_review_objects(
                 other_class=claim.other_class,
                 probabilities=None if unscored else claim.probabilities,
                 outline=claim.outline,
+                whole=claim.whole,
                 drawn=drawer is not None,
                 drawn_by_user_id=None if drawer is None else drawer.user_id,
                 tool=None if drawer is None or drawer.tool is None else DrawingTool(drawer.tool),

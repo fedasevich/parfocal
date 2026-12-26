@@ -53,6 +53,23 @@ async function openSlide(page: import("@playwright/test").Page) {
   return stage;
 }
 
+test("a stroke that crosses itself is saved as outlines that do not", async ({ page }) => {
+  const stage = await openSlide(page);
+  const box = (await stage.boundingBox()) ?? { x: 0, y: 0 };
+  await page.mouse.move(box.x + 300, box.y + 250);
+  await page.mouse.down();
+  for (const [x, y] of [
+    [500, 450],
+    [500, 250],
+    [300, 450],
+  ] as const) {
+    await page.mouse.move(box.x + x, box.y + y, { steps: 10 });
+  }
+  await page.mouse.up();
+  await expect(page.getByTestId("polygon-shape")).toHaveCount(2);
+  await expect(stage).toHaveAttribute("data-save-state", "saved");
+});
+
 test("a cancelled pointer drops the stroke and later moves do not extend it", async ({ page }) => {
   const stage = await openSlide(page);
   const box = (await stage.boundingBox()) ?? { x: 0, y: 0 };

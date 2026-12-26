@@ -279,6 +279,22 @@ const writeEdits = (store: EditStore) => {
 
 const noReviewer = "00000000-0000-4000-8000-000000000000";
 
+const editFrom = (
+  object: string,
+  state: Pick<ReviewEdit, "class_id" | "geometry" | "deleted">,
+): ReviewEdit => ({
+  object,
+  kind: object.includes("C") ? "cell" : "region",
+  number: Number(object.replace(/\D/g, "").slice(-3)) || 0,
+  split: "train",
+  class_id: state.class_id,
+  geometry: state.geometry,
+  deleted: state.deleted,
+  retired: null,
+  merged_into: null,
+  updated_at: "2026-10-15T10:53:00+02:00",
+});
+
 export const rememberEdit = (
   taskId: string,
   slideId: string,
@@ -289,24 +305,26 @@ export const rememberEdit = (
   const store = readEdits();
   const kept = { ...store[key] };
   if (draft === null) {
+    const regrouped = new Set<string>();
     delete kept[object];
     for (const [name, edit] of Object.entries(kept)) {
       const part = name !== object && name.replace(/[a-z]+$/, "") === object;
-      if (part || edit.merged_into === object) delete kept[name];
+      if (!part && edit.merged_into !== object) continue;
+      delete kept[name];
+      regrouped.add(object);
+      if (!part) regrouped.add(name);
+    }
+    for (const name of regrouped) {
+      const last = readHistory()[`${key}:${name}`]?.at(-1);
+      if (last?.change !== "edited" && last?.change !== "restored") continue;
+      kept[name] = editFrom(name, last);
     }
   } else {
-    kept[object] = {
-      object,
-      kind: object.includes("C") ? "cell" : "region",
-      number: Number(object.replace(/\D/g, "").slice(-3)) || 0,
-      split: "train",
+    kept[object] = editFrom(object, {
       class_id: draft.class_id ?? null,
       geometry: (draft.geometry as ReviewEdit["geometry"]) ?? null,
       deleted: draft.deleted ?? false,
-      retired: null,
-      merged_into: null,
-      updated_at: "2026-10-15T10:53:00+02:00",
-    };
+    });
   }
   writeEdits({ ...store, [key]: kept });
   const saved = kept[object];
@@ -318,7 +336,7 @@ export const rememberEdit = (
       ...(versions[versionKey] ?? []),
       {
         object,
-        change: draft === null ? "cleared" : "edited",
+        change: draft !== null ? "edited" : saved === undefined ? "cleared" : "restored",
         class_id: saved?.class_id ?? null,
         class_name: null,
         geometry: saved?.geometry ?? null,

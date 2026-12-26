@@ -26,6 +26,7 @@ import {
   moveHandle,
   moveVertices,
   neighbourOf,
+  nowCrosses,
   removeVertex,
   removeVertices,
 } from "./reshape.ts";
@@ -72,6 +73,7 @@ export interface SelectHost {
   readonly pixelSize: () => number;
   readonly commit?: (before: AnnotationDocument, after: AnnotationDocument, label: string) => void;
   readonly editText?: (id: ShapeId) => void;
+  readonly crossed?: () => void;
 }
 
 export type SelectInput = PointerInput | DoubleClickInput;
@@ -425,6 +427,7 @@ export function createSelectTool(host: SelectHost): SelectTool {
             classKey: original.classKey,
             groupId: original.groupId,
             text: original.text,
+            ...(original.savedKind === undefined ? {} : { savedKind: original.savedKind }),
           },
         ];
       }),
@@ -597,6 +600,15 @@ export function createSelectTool(host: SelectHost): SelectTool {
     set({ gesture: "idle", marquee: null });
     if (current.moved && current.kind !== "empty") {
       const after = host.document();
+      if (current.kind === "vertex" || current.kind === "edge") {
+        const [was, is] = [current.base, after].map((doc) => doc.shapes.get(current.shapeId));
+        if (was !== undefined && is !== undefined && nowCrosses(was, is)) {
+          host.setDocument(current.base);
+          set({ vertices: labelOf(current) === "Add point" ? [] : current.baseVertices });
+          host.crossed?.();
+          return true;
+        }
+      }
       commit(current.base, after, labelOf(current));
     }
     return true;
@@ -638,12 +650,7 @@ export function createSelectTool(host: SelectHost): SelectTool {
       const handle = handleAt(shape, at);
       if (handle) {
         if (canRemoveVertex(shape)) {
-          apply(
-            host.document(),
-            updateShape(host.document(), shape.id, { geometry: removeVertex(shape, handle.id) })
-              .document,
-            "Remove point",
-          );
+          applyGeometry(shape, removeVertex(shape, handle.id), "Remove point");
           set({ vertices: [] });
         }
         return true;
@@ -674,6 +681,10 @@ export function createSelectTool(host: SelectHost): SelectTool {
 
   const applyGeometry = (shape: Shape, geometry: Geometry, label: string) => {
     const before = host.document();
+    if (nowCrosses(shape, geometry)) {
+      host.crossed?.();
+      return;
+    }
     apply(before, updateShape(before, shape.id, { geometry }).document, label);
   };
 

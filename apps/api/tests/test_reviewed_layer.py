@@ -346,6 +346,29 @@ def test_undoing_a_split_or_a_merge_brings_the_ai_objects_back(api: ApiAs, datab
     assert current(api, r, "T2") == ["T2"]
 
 
+def own_edits(api: ApiAs, r: Review) -> dict[str, tuple[str | None, Any]]:
+    edits = api(r.people["first"]).get(f"{r.base}/layer").json()["edits"]
+    return {item["object"]: (item["class_id"], item["geometry"]) for item in edits}
+
+
+@pytest.mark.parametrize("regroup", ["merge", "split"])
+def test_undoing_a_merge_or_split_keeps_the_types_and_outlines_given_before_it(
+    api: ApiAs, database: str, regroup: str
+) -> None:
+    r = review(api, database)
+    tumor = str(r.tumor)
+    for name, body in (("T1", {"geometry": LEFT, "class_id": tumor}), ("T2", {"class_id": tumor})):
+        assert edit(api, r, "first", name, body).status_code == 200
+    before = own_edits(api, r)
+    done = merge(api, r, "T1", "T2") if regroup == "merge" else split(api, r, "T1", LEFT, RIGHT)
+    assert done.status_code == 201, done.text
+    assert api(r.people["first"]).delete(f"{r.base}/edits/T1").status_code == 204
+    assert own_edits(api, r) == before == {"T1": (tumor, LEFT), "T2": (tumor, None)}
+    assert (current(api, r, "T1"), current(api, r, "T2")) == (["T1"], ["T2"])
+    assert api(r.people["first"]).delete(f"{r.base}/edits/T1").status_code == 204
+    assert own_edits(api, r) == {"T2": (tumor, None)}
+
+
 def test_a_merged_part_comes_back_when_its_keeper_is_undone(api: ApiAs, database: str) -> None:
     r = review(api, database)
     split(api, r, "T2", LEFT, RIGHT)

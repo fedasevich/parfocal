@@ -7,6 +7,7 @@ import {
   removeShape,
   updateShape,
 } from "./document.ts";
+import { simplifyPath } from "./freehand.ts";
 import type { Point } from "./polygon-draft.ts";
 import { at, type Geometry, ringCount, ringOf, type Shape } from "./shapes.ts";
 
@@ -15,7 +16,10 @@ export const brushMaxSize = 160;
 export const brushDefaultSize = 24;
 export const brushSizeStep = 1.25;
 
-export const fixedScale = 100;
+export const fixedScale = 64;
+const centreToleranceShare = 0.02;
+const arcToleranceShare = 0.01;
+const miterLimit = 2;
 const circleSegments = 48;
 
 type Clipper = typeof import("clipper2-ts");
@@ -25,6 +29,8 @@ let clipper: Clipper | null = null;
 export async function loadClipper(): Promise<void> {
   clipper ??= await import("clipper2-ts");
 }
+
+export const clipperReady = () => clipper !== null;
 
 export function engine(): Clipper {
   if (clipper === null) throw new Error("Clipper2 is not loaded yet, await loadClipper first");
@@ -96,12 +102,19 @@ function distinct(points: readonly Point[]): Point[] {
 
 export function strokeRegion(points: readonly Point[], diameter: number): Paths64 {
   const radius = diameter / 2;
-  const path = distinct(points);
+  const path = simplifyPath(distinct(points), radius * centreToleranceShare);
   const first = path[0];
   if (first === undefined) return [];
   if (path.length === 1) return [circle(first, radius)];
   const { EndType, FillRule, inflatePaths, JoinType, union } = engine();
-  const swept = inflatePaths([toPath(path)], radius * fixedScale, JoinType.Round, EndType.Round);
+  const swept = inflatePaths(
+    [toPath(path)],
+    radius * fixedScale,
+    JoinType.Round,
+    EndType.Round,
+    miterLimit,
+    Math.max(0.25, radius * fixedScale * arcToleranceShare),
+  );
   return union(swept, FillRule.NonZero);
 }
 
@@ -122,8 +135,62 @@ function pathsOf(geometry: Geometry | null): Paths64 {
   return paths;
 }
 
+function firstFrom(sorted: Path64, x: number): number {
+  let [low, high] = [0, sorted.length];
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if ((sorted[middle]?.x ?? 0) < x) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+function withPointsOnEdges(path: Path64): Path64 {
+  const sorted = [...path].sort((a, b) => a.x - b.x);
+  return path.flatMap((from, index) => {
+    const to = path[(index + 1) % path.length] ?? from;
+    const [left, right] = [Math.min(from.x, to.x), Math.max(from.x, to.x)];
+    const [top, bottom] = [Math.min(from.y, to.y), Math.max(from.y, to.y)];
+    const touching: Path64 = [];
+    for (let near = firstFrom(sorted, left); near < sorted.length; near += 1) {
+      const point = sorted[near];
+      if (point === undefined || point.x > right) break;
+      if (point.y < top || point.y > bottom) continue;
+      if (point.x === from.x && point.y === from.y) continue;
+      if (point.x === to.x && point.y === to.y) continue;
+      const side = (to.x - from.x) * (point.y - from.y) - (to.y - from.y) * (point.x - from.x);
+      if (side === 0) touching.push(point);
+    }
+    const away = (point: { x: number; y: number }) =>
+      Math.abs(point.x - from.x) + Math.abs(point.y - from.y);
+    return [from, ...touching.sort((a, b) => away(a) - away(b))];
+  });
+}
+
+export function withoutTouches(ring: Path64): Paths64 {
+  const path = withPointsOnEdges(ring);
+  const loops: Paths64 = [];
+  const open: Path64 = [];
+  const seen = new Map<string, number>();
+  for (const point of path) {
+    const key = `${point.x},${point.y}`;
+    const from = seen.get(key);
+    if (from === undefined) {
+      seen.set(key, open.length);
+      open.push(point);
+      continue;
+    }
+    const loop = open.splice(from);
+    for (const left of loop) seen.delete(`${left.x},${left.y}`);
+    loops.push(loop);
+    seen.set(key, open.length);
+    open.push(point);
+  }
+  return [...loops, open].filter((loop) => loop.length >= 3);
+}
+
 function geometryOf(paths: Paths64): Geometry | null {
-  const kept = paths.filter((path) => path.length >= 3);
+  const kept = paths.flatMap(withoutTouches);
   if (kept.length === 0) return null;
   const total = kept.reduce((sum, path) => sum + path.length, 0);
   const points = new Float32Array(total * 2);

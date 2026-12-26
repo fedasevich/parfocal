@@ -1,6 +1,8 @@
 import type { ReviewObject } from "@parfocal/api-client";
 import { useEffect, useMemo, useRef } from "react";
+import { loadClipper } from "../annotations/brush.ts";
 import { minimumVertices } from "../annotations/polygon-draft.ts";
+import { wholeOf } from "../annotations/whole-shape.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { copyOutline, startSketch } from "./outline-draft.ts";
 import { SlideStage } from "./slide-stage.tsx";
@@ -21,10 +23,15 @@ export type StageOutline = {
   readonly colour: readonly [number, number, number, number];
 };
 
+export type OutlineSource = {
+  readonly outline?: readonly number[] | null | undefined;
+  readonly whole?: unknown;
+};
+
 export type StageDraw = {
   readonly work: OutlineWork | null;
   readonly fromScratch: boolean;
-  readonly source: readonly number[] | null;
+  readonly source: OutlineSource | null;
   readonly onWork: (work: OutlineWork) => void;
   readonly onCommit: () => void;
   readonly onCancel: () => void;
@@ -42,7 +49,7 @@ function ObjectDraw({
   engine: ViewerEngine;
   stage: HTMLElement;
   object: string;
-  original: readonly number[] | null | undefined;
+  original: OutlineSource | null | undefined;
   draw: StageDraw;
 }) {
   const { work, fromScratch, source } = draw;
@@ -50,8 +57,11 @@ function ObjectDraw({
   onWork.current = draw.onWork;
   useEffect(() => {
     if (work !== null) return;
-    const first = ringOfOutline(original);
-    const outline = copyOutline(object, source === null ? first : ringOfOutline(source), first);
+    const first = ringOfOutline(original?.outline);
+    const from = source ?? original;
+    const whole = wholeOf(from?.whole);
+    if (whole !== undefined) loadClipper().catch(() => undefined);
+    const outline = copyOutline(object, ringOfOutline(from?.outline), first, whole);
     const empty = outline.base.length < minimumVertices;
     onWork.current({ outline, sketch: fromScratch || empty ? startSketch(true) : null });
   }, [work, object, original, source, fromScratch]);
@@ -137,7 +147,7 @@ function ObjectFrame({
           engine={engine}
           stage={stage}
           object={objectId}
-          original={claimHidden ? null : outline}
+          original={claimHidden ? null : object}
           draw={draw}
         />
       ) : null}

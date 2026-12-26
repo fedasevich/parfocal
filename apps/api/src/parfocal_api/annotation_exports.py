@@ -201,20 +201,56 @@ async def body(plan: Plan, format: ExportFormat, store: ResultStore) -> AsyncIte
         yield b"]}"
 
 
+@dataclass(frozen=True)
+class AiSet:
+    id: uuid.UUID
+    store: ResultStore
+
+
+async def ai_class_names(
+    connection: AsyncConnection,
+    ai: AiSet,
+    names: dict[uuid.UUID, str],
+    wanted: set[tuple[str, int]],
+) -> dict[tuple[str, int], str]:
+    if not wanted:
+        return {}
+    classes = await set_classes(connection, ai.id, names)
+    regions = await connection.execute(
+        select(result_objects.c.number, result_objects.c.class_index).where(
+            result_objects.c.result_set_id == ai.id,
+            result_objects.c.kind == "region",
+            result_objects.c.number.in_([number for kind, number in wanted if kind == "region"]),
+        )
+    )
+    found = {("region", row.number): classes.get(row.class_index) for row in regions}
+    cells = {number for kind, number in wanted if kind == "cell"}
+    for chunk in await chunk_rows(connection, ai.id) if cells else ():
+        if not cells:
+            break
+        for cell in await read_chunk(ai.store, chunk.object_key):
+            if cell.number in cells:
+                cells.discard(cell.number)
+                found["cell", cell.number] = classes.get(cell.class_index)
+    return {key: name for key, name in found.items() if name is not None}
+
+
 async def annotation_rows(
     connection: AsyncConnection,
     slide_id: uuid.UUID,
     names: dict[uuid.UUID, str],
     task_id: uuid.UUID | None = None,
     seen: Sequence[ColumnElement[bool]] = (),
+    ai: AiSet | None = None,
 ) -> list[Feature]:
-    rows = await connection.execute(
+    found = await connection.execute(
         select(
             annotations.c.kind,
             annotations.c.number,
             annotations.c.class_id,
             annotations.c.text,
             annotations.c.origin,
+            annotations.c.source_number,
             func.ST_AsGeoJSON(annotations.c.geometry).label("geojson"),
         )
         .where(
@@ -227,6 +263,13 @@ async def annotation_rows(
         )
         .order_by(annotations.c.kind, annotations.c.number)
     )
+    rows = found.all()
+    unnamed = {
+        (str(row.kind), int(row.source_number))
+        for row in rows
+        if row.class_id is None and row.source_number is not None
+    }
+    from_ai = {} if ai is None else await ai_class_names(connection, ai, names, unnamed)
     return [
         Feature(
             row.kind,
@@ -236,7 +279,9 @@ async def annotation_rows(
                 person=AnnotationKind(row.kind) in PERSON_MADE_AI_KINDS,
             ),
             json.loads(row.geojson),
-            names.get(row.class_id) if row.class_id else None,
+            names.get(row.class_id)
+            if row.class_id
+            else from_ai.get((str(row.kind), row.source_number)),
             str(row.origin),
             None,
             row.text,
@@ -251,6 +296,7 @@ async def task_annotation_rows(
     slide_id: uuid.UUID,
     names: dict[uuid.UUID, str],
     task_id: uuid.UUID | None,
+    store: ResultStore,
 ) -> list[Feature]:
     if task_id is None:
         return await annotation_rows(connection, slide_id, names)
@@ -263,7 +309,12 @@ async def task_annotation_rows(
         ]
     layer = await readable_layer(connection, principal, task_id, slide_id)
     return await annotation_rows(
-        connection, slide_id, names, task_id, seen_by(layer.blind_first, principal)
+        connection,
+        slide_id,
+        names,
+        task_id,
+        seen_by(layer.blind_first, principal),
+        None if layer.result_set_id is None else AiSet(layer.result_set_id, store),
     )
 
 
@@ -322,12 +373,13 @@ async def plan_of(
     principal: CurrentPrincipal,
     slide_id: uuid.UUID,
     result_set_id: uuid.UUID | None,
-    task_id: uuid.UUID | None = None,
+    task_id: uuid.UUID | None,
+    store: ResultStore,
 ) -> Plan:
     slide = await slide_row(connection, principal, slide_id)
     names = await class_names(connection, slide.project_id)
     where = await path_parts(connection, slide_id)
-    rows = await task_annotation_rows(connection, principal, slide_id, names, task_id)
+    rows = await task_annotation_rows(connection, principal, slide_id, names, task_id, store)
     if result_set_id is None:
         return Plan(where, "Annotations", len(rows), rows, [], {})
     found = await set_row(connection, principal, result_set_id)
@@ -380,7 +432,7 @@ async def export_slide_objects(
     result_set_id: uuid.UUID | None = None,
     task_id: uuid.UUID | None = None,
 ) -> StreamingResponse:
-    plan = await plan_of(connection, principal, slide_id, result_set_id, task_id)
+    plan = await plan_of(connection, principal, slide_id, result_set_id, task_id, results)
     return StreamingResponse(
         body(plan, format, results),
         media_type=MEDIA_TYPES[format],

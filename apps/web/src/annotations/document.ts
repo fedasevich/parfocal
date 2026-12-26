@@ -9,6 +9,7 @@ import {
   type Provenance,
   type ReviewState,
   type RunId,
+  type SavedKind,
   type Shape,
   type ShapeId,
   type ShapeKind,
@@ -65,6 +66,7 @@ export interface NewShape {
   readonly groupId?: GroupId | null;
   readonly text?: string | null;
   readonly reviewState?: ReviewState;
+  readonly savedKind?: SavedKind;
 }
 
 export interface ShapePatch {
@@ -174,6 +176,7 @@ function buildShape(
     reviewState: input.reviewState ?? "unreviewed",
     threadIds,
     bounds: boundsOf(geometry.points),
+    ...(input.savedKind === undefined ? {} : { savedKind: input.savedKind }),
   };
 }
 

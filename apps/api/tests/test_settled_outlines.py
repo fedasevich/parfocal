@@ -227,3 +227,19 @@ def test_the_adjudicator_gets_letters_for_redraws_without_answers(
         json={"geometry": {"type": "Polygon", "coordinates": [[[0, 0], [1, 1], [0, 0]]]}},
     )
     assert broken.status_code in (400, 422), broken.text
+
+
+def test_a_settled_outline_and_a_reviewers_outline_come_back_with_their_holes(
+    api: ApiAs, database: str
+) -> None:
+    hole = [[70, 20], [80, 20], [80, 30], [70, 30], [70, 20]]
+    holed = {"type": "Polygon", "coordinates": [*FAR["coordinates"], hole]}
+    r = redrawn(api, database, "T1", REGION, holed)
+    second = str(r.people["second"].user_id)
+    shown = {entry["user_id"]: entry["whole"] for entry in queue_row(api, r, "T1")["outlines"]}
+    assert same_shape(shown.pop(second), holed)
+    assert list(shown.values()) == [None]
+    as_owner = api(r.people["owner"])
+    for draft in ({"from_user_id": second}, {"geometry": holed}):
+        settled = as_owner.put(outline_url(r, "T1"), json=draft).json()["settled_outline"]
+        assert same_shape(settled["whole"], holed)

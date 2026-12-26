@@ -1021,3 +1021,33 @@ describe("select tool under a moving camera", () => {
     assert.equal(r.tool.state().gesture, "idle");
   });
 });
+
+describe("a drag that would make an outline cross itself", () => {
+  test("puts the point back and says so, and a clean drag still lands", () => {
+    let doc = twoSquares(createDocument());
+    const [id] = [...doc.shapes.keys()];
+    assert.ok(id !== undefined);
+    const commits: string[] = [];
+    let crossed = 0;
+    const tool = createSelectTool({
+      document: () => doc,
+      setDocument: (next) => {
+        doc = next;
+      },
+      toSlide: (point) => ({ x: point.clientX, y: point.clientY }),
+      pixelSize: () => 1,
+      commit: (_before, _after, label) => commits.push(label),
+      crossed: () => {
+        crossed += 1;
+      },
+    });
+    tool.handle(viewerInput(doubleClick(200, 200)));
+    const before = pointsOf(doc, id);
+    for (const event of drag([100, 100], [400, 250])) tool.handle(viewerInput(event));
+    assert.deepEqual(pointsOf(doc, id), before);
+    assert.deepEqual([crossed, commits], [1, []]);
+    for (const event of drag([100, 100], [80, 90])) tool.handle(viewerInput(event));
+    assert.notDeepEqual(pointsOf(doc, id), before);
+    assert.deepEqual([crossed, commits.length], [1, 1]);
+  });
+});

@@ -3,6 +3,7 @@ import type { CheckedAiObject } from "./annotate-task.ts";
 import { nextEditOrder } from "./edit-order.ts";
 import type { Point } from "./polygon-draft.ts";
 import type { Extent } from "./shapes.ts";
+import { type Whole, wholeOf } from "./whole-shape.ts";
 
 export type Ring = readonly (readonly [number, number])[];
 
@@ -11,6 +12,7 @@ export type AiState = {
   readonly classId: string | null;
   readonly ring: Ring;
   readonly deleted: boolean;
+  readonly whole?: Whole | undefined;
 };
 
 export type AiCell = AiState & {
@@ -19,7 +21,11 @@ export type AiCell = AiState & {
   readonly edited: boolean;
   readonly version: number | null;
   readonly score: number | null;
-  readonly original: { readonly classId: string | null; readonly ring: Ring };
+  readonly original: {
+    readonly classId: string | null;
+    readonly ring: Ring;
+    readonly whole?: Whole | undefined;
+  };
 };
 
 export type PickMode = "replace" | "add" | "toggle";
@@ -51,6 +57,7 @@ export function ringOf(geometry: unknown): Ring {
   if (typeof geometry !== "object" || geometry === null) return [];
   const { type, coordinates } = geometry as { type?: unknown; coordinates?: unknown };
   if (!Array.isArray(coordinates)) return [];
+  if (type === "Point") return isPair(coordinates) ? [coordinates] : [];
   const rings: unknown[] = coordinates;
   const first: unknown = rings[0];
   const nested: unknown = Array.isArray(first) ? (first as unknown[])[0] : undefined;
@@ -63,12 +70,17 @@ export function ringOf(geometry: unknown): Ring {
   return closed && start[0] === end[0] && start[1] === end[1] ? points.slice(0, -1) : points;
 }
 
+export const areaGeometryOf = (ring: Ring) => ({
+  type: "Polygon" as const,
+  coordinates: [[...ring, ring[0] ?? [0, 0]].map(([x, y]): [number, number] => [x, y])],
+});
+
 export function geometryOf(ring: Ring) {
   const first = ring[0] ?? [0, 0];
-  return {
-    type: "Polygon" as const,
-    coordinates: [[...ring, first].map(([x, y]): [number, number] => [x, y])],
-  };
+  if (ring.length < 3) {
+    return { type: "Point" as const, coordinates: [first[0], first[1]] as [number, number] };
+  }
+  return areaGeometryOf(ring);
 }
 
 export function boundsOf(ring: Ring): Extent {
@@ -90,16 +102,24 @@ export function boundsOf(ring: Ring): Extent {
 const copyIsEdit = (object: CheckedAiObject) =>
   object.copy !== undefined && (object.check === "edited" || object.check === "deleted");
 
+const withWhole = (whole: Whole | undefined) => (whole === undefined ? {} : { whole });
+
 export function cellOf(object: CheckedAiObject, pending?: AiState): AiCell {
-  const original = { classId: object.class_id, ring: ringOf(object.geometry) };
+  const original = {
+    classId: object.class_id,
+    ring: ringOf(object.geometry),
+    ...withWhole(wholeOf(object.geometry)),
+  };
   const copy = object.copy;
   const copied = copy !== undefined && object.check !== "unchecked";
   const copyRing = copied ? ringOf(copy.geometry) : [];
+  const ownShape = copyRing.length >= Math.min(3, Math.max(1, original.ring.length));
   const saved: AiState = {
     object: object.object,
     classId: (copied ? copy.class_id : null) ?? original.classId,
-    ring: copyRing.length >= 3 ? copyRing : original.ring,
+    ring: ownShape ? copyRing : original.ring,
     deleted: object.check === "deleted",
+    ...withWhole(ownShape ? wholeOf(copy?.geometry) : original.whole),
   };
   const state = pending ?? saved;
   const bounds = boundsOf(state.ring);
@@ -294,11 +314,12 @@ export const movedRing = (ring: Ring, dx: number, dy: number): Ring =>
 export const withVertex = (ring: Ring, index: number, at: Point): Ring =>
   ring.map((point, position) => (position === index ? ([at.x, at.y] as const) : point));
 
-export const stateOf = ({ object, classId, ring, deleted }: AiState): AiState => ({
+export const stateOf = ({ object, classId, ring, deleted, whole }: AiState): AiState => ({
   object,
   classId,
   ring,
   deleted,
+  ...withWhole(whole),
 });
 
 export const originalOf = (cell: AiCell): AiState => ({
@@ -306,9 +327,10 @@ export const originalOf = (cell: AiCell): AiState => ({
   classId: cell.original.classId,
   ring: cell.original.ring,
   deleted: false,
+  ...withWhole(cell.original.whole),
 });
 
-const sameRing = (left: Ring, right: Ring) =>
+export const sameRing = (left: Ring, right: Ring) =>
   left.length === right.length &&
   left.every((point, index) => point[0] === right[index]?.[0] && point[1] === right[index]?.[1]);
 
@@ -320,7 +342,7 @@ export const sameState = (left: AiState, right: AiState) =>
 export function changeOf(state: AiState, version: number | null): AiObjectChange {
   return {
     object: state.object,
-    geometry: geometryOf(state.ring),
+    geometry: state.whole ?? geometryOf(state.ring),
     class_id: state.classId,
     deleted: state.deleted,
     ...(version === null ? {} : { version }),
@@ -410,12 +432,16 @@ export function replaceAi(history: AiHistory, entry: AiEntry, next: AiEntry): Ai
   return { ...history, entries: history.entries.map((item) => (item === entry ? next : item)) };
 }
 
-export const shiftedState = (state: AiState, from: AiState, to: AiState): AiState => ({
-  object: state.object,
-  classId: state.classId === from.classId ? to.classId : state.classId,
-  deleted: state.deleted === from.deleted ? to.deleted : state.deleted,
-  ring: sameRing(state.ring, from.ring) ? to.ring : state.ring,
-});
+export const shiftedState = (state: AiState, from: AiState, to: AiState): AiState => {
+  const shape = sameRing(state.ring, from.ring) ? to : state;
+  return {
+    object: state.object,
+    classId: state.classId === from.classId ? to.classId : state.classId,
+    deleted: state.deleted === from.deleted ? to.deleted : state.deleted,
+    ring: shape.ring,
+    ...withWhole(shape.whole),
+  };
+};
 
 export function retypedLine(count: number, className: string): string {
   return count === 1 ? `1 cell is now ${className}` : `${count} cells are now ${className}`;

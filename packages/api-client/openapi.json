@@ -64812,6 +64812,9 @@
       "AiOutline": {
         "oneOf": [
           {
+            "$ref": "#/components/schemas/PointGeometry"
+          },
+          {
             "$ref": "#/components/schemas/PolygonGeometry"
           },
           {
@@ -64822,6 +64825,7 @@
           "propertyName": "type",
           "mapping": {
             "MultiPolygon": "#/components/schemas/MultiPolygonGeometry",
+            "Point": "#/components/schemas/PointGeometry",
             "Polygon": "#/components/schemas/PolygonGeometry"
           }
         }
@@ -66233,6 +66237,18 @@
             "type": "array",
             "title": "Parts",
             "default": []
+          },
+          "whole": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whole"
           }
         },
         "type": "object",
@@ -66286,6 +66302,18 @@
             "type": "array",
             "title": "Parts",
             "default": []
+          },
+          "whole": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whole"
           },
           "from_reviewer": {
             "anyOf": [
@@ -84463,6 +84491,18 @@
             ],
             "title": "Outline"
           },
+          "whole": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whole"
+          },
           "drawn": {
             "type": "boolean",
             "title": "Drawn",
@@ -85493,6 +85533,18 @@
             "type": "array",
             "title": "Parts",
             "default": []
+          },
+          "whole": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whole"
           }
         },
         "type": "object",
@@ -87276,6 +87328,18 @@
             "type": "array",
             "title": "Parts",
             "default": []
+          },
+          "whole": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whole"
           },
           "from_user_id": {
             "anyOf": [

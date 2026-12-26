@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { crossingEdges } from "../../annotations/reshape.ts";
-import type { StageDraw } from "../../viewer/object-stage.tsx";
-import { outlineChanged, outlineRing } from "../../viewer/outline-draft.ts";
+import type { OutlineSource, StageDraw } from "../../viewer/object-stage.tsx";
+import { outlineChanged, outlineRing, outlineShape } from "../../viewer/outline-draft.ts";
 import type { OutlineWork } from "../../viewer/stage-outline-tools.tsx";
 
-type Settle = (points: Float32Array) => void;
+export type SettledShape = ReturnType<typeof outlineShape>;
+
+type Settle = (geometry: SettledShape) => void;
 
 export type OutlineDrawing = {
   readonly drawingKey: string | null;
@@ -16,7 +18,7 @@ export type OutlineDrawing = {
   readonly commit: (onSettle: Settle) => void;
   readonly stageDraw: (
     key: string,
-    source: readonly number[] | undefined,
+    source: OutlineSource | null | undefined,
     onSettle: Settle,
   ) => StageDraw | null;
 };
@@ -44,7 +46,7 @@ export function useOutlineDrawing(): OutlineDrawing {
     if (crossing || (work !== null && work.sketch !== null)) return;
     stop();
     if (outline !== null && outlineChanged(outline)) {
-      onSettle(Float32Array.from(outlineRing(outline).flat()));
+      onSettle(outlineShape(outline));
     }
   };
   return {

@@ -146,10 +146,13 @@ export function brushGeometryOf(
   annotation: WithGeometry,
 ): { points: Float32Array; ringStarts: Uint32Array } | null {
   const { geometry } = annotation;
-  if (geometry["type"] !== "MultiPolygon") return null;
-  const polygons = geometry["coordinates"];
+  const kind = geometry["type"];
+  if (kind !== "MultiPolygon" && kind !== "Polygon") return null;
+  const rings = geometry["coordinates"];
+  if (kind === "Polygon" && Array.isArray(rings) && rings.length < 2) return null;
+  const polygons = kind === "Polygon" ? [rings] : rings;
   if (!Array.isArray(polygons)) return null;
-  const rings: Position[][] = [];
+  const upright: Position[][] = [];
   for (const polygon of polygons) {
     if (!Array.isArray(polygon)) return null;
     for (const [index, ring] of polygon.entries()) {
@@ -161,13 +164,13 @@ export function brushGeometryOf(
       const open = same ? ring.slice(0, -1) : ring;
       if (open.length < 3) continue;
       const outer = index === 0;
-      rings.push(signedArea(open) >= 0 === outer ? open : open.toReversed());
+      upright.push(signedArea(open) >= 0 === outer ? open : open.toReversed());
     }
   }
-  if (rings.length === 0) return null;
-  const ringStarts = new Uint32Array(rings.length + 1);
+  if (upright.length === 0) return null;
+  const ringStarts = new Uint32Array(upright.length + 1);
   const flat: number[] = [];
-  rings.forEach((ring, r) => {
+  upright.forEach((ring, r) => {
     for (const p of ring) flat.push(p[0], p[1]);
     ringStarts[r + 1] = (ringStarts[r] ?? 0) + ring.length;
   });

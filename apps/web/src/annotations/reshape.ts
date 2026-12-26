@@ -223,6 +223,20 @@ export function crossingEdges(ring: PointRing): number[] {
   return [...crossing].sort((x, y) => x - y);
 }
 
+export const pointsCross = (points: Float32Array): boolean => {
+  const ring = Array.from(
+    { length: points.length >> 1 },
+    (_, index) => [at(points, index * 2), at(points, index * 2 + 1)] as const,
+  );
+  return crossingEdges(ring).length > 0;
+};
+
+export const nowCrosses = (before: Shape, after: Geometry): boolean =>
+  isClosedKind(before.kind) &&
+  vertexKinds.has(before.kind) &&
+  pointsCross(after.points) &&
+  !pointsCross(before.points);
+
 export function canRemoveVertices(shape: Shape, ids: readonly number[]): boolean {
   const doomed = new Set(ids.filter((id) => id >= 0 && id < vertexCount(shape)));
   if (doomed.size === 0 || !vertexKinds.has(shape.kind) || !isReshapable(shape)) return false;

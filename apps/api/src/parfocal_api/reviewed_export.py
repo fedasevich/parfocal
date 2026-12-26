@@ -249,9 +249,7 @@ async def layer_items(
     )
     for number, edit in cells.items():
         claim = claims.get((Letter.CELL, number))
-        geometry = (
-            shape(edit.geojson) if edit.geojson else ring_shape(claim.outline if claim else None)
-        )
+        geometry = shape(edit.geojson) if edit.geojson else (claim.place if claim else None)
         if geometry is None:
             continue
         ai_class = claim.class_name if claim else None
@@ -459,7 +457,7 @@ async def consensus_items(
         key = ("cell", number)
         claim = claims.get((Letter.CELL, number))
         found, changed = drawn_as(key)
-        geometry = shape(found) if found else ring_shape(claim.outline if claim else None)
+        geometry = shape(found) if found else (claim.place if claim else None)
         if geometry is None:
             continue
         ai_class = (claim.class_name if claim else "") or UNCLASSIFIED
@@ -487,13 +485,6 @@ async def consensus_items(
         for added in whole.added.get(row.slide_id, [])
     )
     return out
-
-
-def ring_shape(ring: list[float] | None) -> dict[str, Any] | None:
-    if not ring or len(ring) < 6:
-        return None
-    points = [[ring[index], ring[index + 1]] for index in range(0, len(ring) - 1, 2)]
-    return {"type": "Polygon", "coordinates": [[*points, points[0]]]}
 
 
 def as_geojson(items: list[dict[str, Any]]) -> dict[str, Any]:

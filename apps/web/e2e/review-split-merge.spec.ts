@@ -6,6 +6,8 @@ const a1 = "00000000-0000-4000-8005-000000000001";
 
 type Point = { x: number; y: number };
 
+type Listed = { object: string; outline: number[]; whole?: unknown };
+
 test.use({ viewport: { width: 1440, height: 900 } });
 
 async function openOn(page: Page, object: string) {
@@ -94,6 +96,57 @@ test("a reviewer splits a region along a drawn line and undoing the split brings
   await expect(fate).toHaveCount(0);
 });
 
+for (const [way, key] of [
+  ["finished", "Enter"],
+  ["left for the next region", "j"],
+] as const) {
+  test(`a new outline of a region with a hole keeps the hole when it is ${way}`, async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await page.addInitScript(() => {
+      const original = window.fetch.bind(window);
+      window.fetch = async (input, init) => {
+        const url = input instanceof Request ? input.url : String(input);
+        const response = await original(input, init);
+        if (!/\/slides\/[^/]+\/objects(\?|$)/.test(url)) return response;
+        const body = (await response.json()) as { objects: Listed[] };
+        for (const item of body.objects) {
+          if (item.object !== "T3") continue;
+          const xs = item.outline.filter((_, index) => index % 2 === 0);
+          const ys = item.outline.filter((_, index) => index % 2 === 1);
+          const middle = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
+          const [x, y] = [middle(xs), middle(ys)];
+          const outer = xs.map((left, index) => [left, ys[index] ?? 0]);
+          const hole = [
+            [x, y],
+            [x, y + 4],
+            [x + 4, y + 4],
+            [x + 4, y],
+            [x, y],
+          ];
+          item.whole = { type: "Polygon", coordinates: [[...outer, outer[0] ?? []], hole] };
+        }
+        return new Response(JSON.stringify(body), {
+          status: response.status,
+          headers: response.headers,
+        });
+      };
+    });
+    await openOn(page, "T3");
+    const points = await handles(page);
+    const corner = points.reduce((best, point) =>
+      point.x + point.y > best.x + best.y ? point : best,
+    );
+    const saved = posted(page, "PUT", "/edits/T3");
+    await drag(page, corner, { x: corner.x + 12, y: corner.y + 12 });
+    await page.keyboard.press(key);
+    const body = (await saved).postDataJSON() as { geometry: { coordinates: unknown[][] } };
+    expect(body.geometry.coordinates).toHaveLength(2);
+    expect(body.geometry.coordinates[1]).toHaveLength(5);
+  });
+}
+
 const openNow = async (submit: Locator) =>
   Number(/(\d+) objects are still open/.exec((await submit.getAttribute("title")) ?? "")?.[1]);
 
@@ -152,7 +205,7 @@ test("a reviewer merges two touching regions and undoing the merge brings both b
   const cleared = posted(page, "DELETE", "/edits/T3");
   await fate.getByRole("button", { name: "Undo the merge" }).click();
   await cleared;
-  await expect(outlines).toHaveAttribute("data-reviewed", "");
+  await expect(outlines).toHaveAttribute("data-reviewed", "T4");
   await expect(fate).toHaveCount(0);
 });
 

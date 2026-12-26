@@ -7960,6 +7960,19 @@ export const getListSharedObjectHistoryResponseMock = (): AnnotationVersion[] =>
     ]),
   }));
 
+export const getListSharedAiObjectsResponsePointGeometryMock = (
+  overrideResponse: Partial<PointGeometry> = {},
+): PointGeometry => ({
+  ...{
+    type: faker.helpers.arrayElement(["Point"] as const),
+    coordinates: [
+      faker.number.float({ min: -10000000, max: 10000000, fractionDigits: 2 }),
+      faker.number.float({ min: -10000000, max: 10000000, fractionDigits: 2 }),
+    ],
+  },
+  ...overrideResponse,
+});
+
 export const getListSharedAiObjectsResponsePolygonGeometryMock = (
   overrideResponse: Partial<PolygonGeometry> = {},
 ): PolygonGeometry => ({
@@ -8022,6 +8035,7 @@ export const getListSharedAiObjectsResponseMock = (
         null,
       ]),
       geometry: faker.helpers.arrayElement([
+        { ...getListSharedAiObjectsResponsePointGeometryMock() },
         { ...getListSharedAiObjectsResponsePolygonGeometryMock() },
         { ...getListSharedAiObjectsResponseMultiPolygonGeometryMock() },
       ]),
@@ -8302,6 +8316,7 @@ export const getListReviewObjectsResponseMock = (
         ),
         null,
       ]),
+      whole: faker.helpers.arrayElement([null]),
       drawn: faker.datatype.boolean(),
       drawn_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       tool: faker.helpers.arrayElement([
@@ -8616,6 +8631,7 @@ export const getGetDisagreementQueueResponseMock = (
               faker.number.float({ fractionDigits: 2 }),
             ),
         ),
+        whole: faker.helpers.arrayElement([null]),
       }),
     ),
     regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -8639,6 +8655,7 @@ export const getGetDisagreementQueueResponseMock = (
               faker.number.float({ fractionDigits: 2 }),
             ),
         ),
+        whole: faker.helpers.arrayElement([null]),
         from_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
         by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
         at: faker.date.past().toISOString().slice(0, 19) + "Z",
@@ -8733,6 +8750,7 @@ export const getUpdateQueuedObjectResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
     }),
   ),
   regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -8756,6 +8774,7 @@ export const getUpdateQueuedObjectResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
       from_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       at: faker.date.past().toISOString().slice(0, 19) + "Z",
@@ -8845,6 +8864,7 @@ export const getSettleQueuedOutlineResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
     }),
   ),
   regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -8868,6 +8888,7 @@ export const getSettleQueuedOutlineResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
       from_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       at: faker.date.past().toISOString().slice(0, 19) + "Z",
@@ -8957,6 +8978,7 @@ export const getClearQueuedOutlineResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
     }),
   ),
   regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -8980,6 +9002,7 @@ export const getClearQueuedOutlineResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
       from_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       at: faker.date.past().toISOString().slice(0, 19) + "Z",
@@ -9045,6 +9068,7 @@ export const getGetMyAdjudicationResponseMock = (
                 () => faker.number.float({ fractionDigits: 2 }),
               ),
           ),
+          whole: faker.helpers.arrayElement([null]),
         }),
       ),
       regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -9069,6 +9093,7 @@ export const getGetMyAdjudicationResponseMock = (
                 () => faker.number.float({ fractionDigits: 2 }),
               ),
           ),
+          whole: faker.helpers.arrayElement([null]),
           from_reviewer: faker.helpers.arrayElement([
             faker.helpers.fromRegExp("^[A-Z]{1,2}$"),
             null,
@@ -9130,6 +9155,7 @@ export const getDecideAdjudicationResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
     }),
   ),
   regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -9153,6 +9179,7 @@ export const getDecideAdjudicationResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
       from_reviewer: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[A-Z]{1,2}$"), null]),
       at: faker.date.past().toISOString().slice(0, 19) + "Z",
     },
@@ -9209,6 +9236,7 @@ export const getSettleAdjudicationOutlineResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
     }),
   ),
   regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -9232,6 +9260,7 @@ export const getSettleAdjudicationOutlineResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
       from_reviewer: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[A-Z]{1,2}$"), null]),
       at: faker.date.past().toISOString().slice(0, 19) + "Z",
     },
@@ -9288,6 +9317,7 @@ export const getClearAdjudicationOutlineResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
     }),
   ),
   regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -9311,6 +9341,7 @@ export const getClearAdjudicationOutlineResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
       from_reviewer: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[A-Z]{1,2}$"), null]),
       at: faker.date.past().toISOString().slice(0, 19) + "Z",
     },
@@ -12334,6 +12365,7 @@ export const getListDisagreementsResponseMock = (): QueuedObject[] =>
               faker.number.float({ fractionDigits: 2 }),
             ),
         ),
+        whole: faker.helpers.arrayElement([null]),
       }),
     ),
     regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -12357,6 +12389,7 @@ export const getListDisagreementsResponseMock = (): QueuedObject[] =>
               faker.number.float({ fractionDigits: 2 }),
             ),
         ),
+        whole: faker.helpers.arrayElement([null]),
         from_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
         by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
         at: faker.date.past().toISOString().slice(0, 19) + "Z",
@@ -12445,6 +12478,7 @@ export const getDecideDisagreementResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
     }),
   ),
   regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -12468,6 +12502,7 @@ export const getDecideDisagreementResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
       from_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       at: faker.date.past().toISOString().slice(0, 19) + "Z",
@@ -12557,6 +12592,7 @@ export const getKeepReviewerTypeResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
     }),
   ),
   regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -12580,6 +12616,7 @@ export const getKeepReviewerTypeResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
       from_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       at: faker.date.past().toISOString().slice(0, 19) + "Z",
@@ -12669,6 +12706,7 @@ export const getLeaveDisagreementOpenResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
     }),
   ),
   regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -12692,6 +12730,7 @@ export const getLeaveDisagreementOpenResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
       from_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       at: faker.date.past().toISOString().slice(0, 19) + "Z",
@@ -12781,6 +12820,7 @@ export const getAskReviewersToLookAgainResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
     }),
   ),
   regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -12804,6 +12844,7 @@ export const getAskReviewersToLookAgainResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
       from_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       at: faker.date.past().toISOString().slice(0, 19) + "Z",
@@ -12893,6 +12934,7 @@ export const getKeepReviewerDecisionsResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
     }),
   ),
   regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -12916,6 +12958,7 @@ export const getKeepReviewerDecisionsResponseMock = (
             faker.number.float({ fractionDigits: 2 }),
           ),
       ),
+      whole: faker.helpers.arrayElement([null]),
       from_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
       at: faker.date.past().toISOString().slice(0, 19) + "Z",
@@ -13012,6 +13055,7 @@ export const getSendToAdjudicatorResponseMock = (): QueuedObject[] =>
               faker.number.float({ fractionDigits: 2 }),
             ),
         ),
+        whole: faker.helpers.arrayElement([null]),
       }),
     ),
     regrouped: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -13035,6 +13079,7 @@ export const getSendToAdjudicatorResponseMock = (): QueuedObject[] =>
               faker.number.float({ fractionDigits: 2 }),
             ),
         ),
+        whole: faker.helpers.arrayElement([null]),
         from_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
         by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
         at: faker.date.past().toISOString().slice(0, 19) + "Z",

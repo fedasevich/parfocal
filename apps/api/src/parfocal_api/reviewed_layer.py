@@ -573,6 +573,12 @@ async def save_review_edit(
     return await saved_edit(connection, task_id, slide_id, user_id, kind, key_of(found))
 
 
+REGROUPED = frozenset(
+    {ReviewEditChange.SPLIT, ReviewEditChange.MERGED, ReviewEditChange.MERGED_INTO}
+)
+STARTS_AFRESH = frozenset({ReviewEditChange.CLEARED, ReviewEditChange.RESTORED})
+
+
 async def restore(
     connection: AsyncConnection,
     task_id: uuid.UUID,
@@ -583,14 +589,53 @@ async def restore(
 ) -> None:
     for number, split in keys:
         where = [*mine(task_id, slide_id, user_id), *same(kind, (number, split))]
-        if split:
-            await connection.execute(
-                update(review_edits)
-                .where(*where)
-                .values(retired=None, merged_into_number=None, merged_into_split=None)
-            )
-        else:
+        changed = (
+            review_edits.c.class_id.is_not(None)
+            | review_edits.c.geometry.is_not(None)
+            | review_edits.c.deleted
+        )
+        kept = await connection.execute(
+            update(review_edits)
+            .where(*where, *(() if split else (changed,)))
+            .values(retired=None, merged_into_number=None, merged_into_split=None)
+            .returning(review_edits.c.number)
+        )
+        if kept.first() is None:
             await connection.execute(delete(review_edits).where(*where))
+
+
+async def before_regrouping(
+    connection: AsyncConnection, row: Any, user_id: uuid.UUID | None, kind: AnnotationKind, key: Key
+) -> Any | None:
+    versions = await connection.execute(
+        select(
+            review_edit_versions.c.change,
+            review_edit_versions.c.class_id,
+            review_edit_versions.c.geometry,
+            review_edit_versions.c.deleted,
+        )
+        .where(
+            review_edit_versions.c.task_id == row.task_id,
+            review_edit_versions.c.slide_id == row.slide_id,
+            review_edit_versions.c.user_id == user_id,
+            review_edit_versions.c.kind == kind,
+            review_edit_versions.c.number == key[0],
+            review_edit_versions.c.split == key[1],
+        )
+        .order_by(review_edit_versions.c.sequence)
+    )
+    state: Any | None = None
+    regrouped = False
+    for version in versions:
+        if version.change in REGROUPED:
+            regrouped = True
+        elif version.change in STARTS_AFRESH or not regrouped:
+            regrouped = False
+            state = version
+    if not regrouped or state is None:
+        return None
+    changed = state.class_id is not None or state.geometry is not None or state.deleted
+    return state if changed else None
 
 
 @router.delete(
@@ -619,6 +664,7 @@ async def clear_review_edit(
     if found.split and fate.retired is None:
         raise SplitPartError(f"Undo the split of {text_of(found.letter, (found.number, ''))}")
     fates = lineage(rows)
+    earlier = None if found.split else await before_regrouping(connection, row, user_id, kind, key)
     gone = descendants(fates, key) if fate.retired == Retired.SPLIT else []
     if not found.split:
         gone.append(key)
@@ -635,6 +681,24 @@ async def clear_review_edit(
         )
     restored = [alias for alias in aliases if alias not in gone] + ([key] if found.split else [])
     await restore(connection, task_id, slide_id, user_id, kind, restored)
+    if earlier is not None:
+        await connection.execute(
+            upsert(review_edits).values(
+                tenant_id=row.tenant_id,
+                project_id=row.project_id,
+                task_id=task_id,
+                slide_id=slide_id,
+                user_id=user_id,
+                kind=kind,
+                number=key[0],
+                split=key[1],
+                class_id=earlier.class_id,
+                geometry=earlier.geometry,
+                deleted=earlier.deleted,
+            )
+        )
+        gone.remove(key)
+        restored.append(key)
     cleared = [found.text(ascii=True)]
     for each in gone:
         await remember(connection, row, user_id, kind, each, ReviewEditChange.CLEARED, cleared)
