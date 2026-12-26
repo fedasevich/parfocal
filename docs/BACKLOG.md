@@ -5814,7 +5814,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Found by PILOT-152 (the walk of the live app after v0.143.0): the task form shows "Only inside" ROIs and single unsure zones, but the choice is never sent, so the reviewer gets more than was picked. It needs a change of the API.
   Done when a task for one ROI or one unsure zone holds only its objects in the review, the counts, the evaluation and the exports, an older task is unchanged, and a test covers an object on the edge. The project settings also get a way to add a member, if none exists on the project page.
   Depends on PILOT-152. Size: M.
-- [ ] PILOT-159 · Comments follow what is clicked, and the viewer panel is laid out in clear groups
+- [x] PILOT-159 · Comments follow what is clicked, and the viewer panel is laid out in clear groups
   Owner 2026-12-26, with four screenshots of a review task (Argos-1.avs, slide 2 of 4), to fix later.
   Clicking an object does not show that it is the one a comment goes to. In the screenshot T4 is outlined in white on the slide while the Comments tab still says "Comments on this object T2". The slide, the tab and the comment box must always name and mark the same object.
   The comment box on the slide ("Comment on T2") stays open after another tool is picked or something else is clicked. It closes on a click away, on a tool change and on Escape, as in Figma. Proposed: typed text is kept as a draft for that object, so a click away loses nothing.
@@ -5839,7 +5839,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Use the frontend-design skill and the blocks of PILOT-159 (clear groups in the viewer panel).
   Done when a browser test covers grouping, opening a group, the outline shown on the slide, a class change, a split and a blind task, it works with the keyboard and on a phone, and the owner has seen before and after pictures.
   Depends on PILOT-159. Size: M.
-- [ ] PILOT-162 · A text label on the slide can be seen as selected and moved
+- [x] PILOT-162 · A text label on the slide can be seen as selected and moved
   Owner 2026-12-26, with a screenshot of the label "test": nothing shows that a text label is selected, and it cannot be moved around. To fix later.
   Read in the code, not tried out: text-layer.tsx draws every label the same whether it is selected or not, and hit-test.ts finds a label only near its anchor point at the left edge, so a press on the word itself may miss it.
   The whole box of the label takes the press at every zoom. Pointing at it shows a hover state and the move cursor, a selected label has the same selection look as other shapes, dragging moves it, the arrow keys nudge it, a double click or Enter edits the text, Delete removes it, and each step can be undone. A locked label or one of another person says why it does not move. Check point marks, arrows and rulers for the same two faults.
