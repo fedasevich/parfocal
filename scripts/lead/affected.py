@@ -5,8 +5,8 @@ import sys
 from collections.abc import Iterable
 from pathlib import Path
 
-SPEC_LIMIT = 30
-DATABASE_LIMIT = 30
+SPEC_LIMIT = 25
+DATABASE_LIMIT = 25
 DATABASE_TESTS = ("apps/api/tests/test_*.py", "workers/*/tests/test_*.py")
 TEST_ID = re.compile(
     r"""(?:data-testid|testId|getByTestId\()["'=:{\s(]*([a-z][a-z0-9]*(?:-[a-z0-9]+)+)"""
@@ -39,7 +39,7 @@ def changed_files(base: str, head: str) -> list[str]:
 def ranked(first: Iterable[str], scores: dict[str, float], limit: int) -> list[str]:
     chosen = sorted(set(first))
     rest = sorted((name for name in scores if name not in chosen), key=lambda n: (-scores[n], n))
-    return chosen + rest[: max(0, limit - len(chosen))]
+    return chosen + rest[:limit]
 
 
 def specs_for(root: Path, changed: list[str], limit: int = SPEC_LIMIT) -> list[str]:

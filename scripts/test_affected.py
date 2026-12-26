@@ -51,9 +51,9 @@ class AffectedTest(unittest.TestCase):
         found = database_tests_for(self.root, ["apps/api/tests/links_support.py"])
         self.assertEqual(found, ["apps/api/tests/test_support.py"])
 
-    def test_changed_tests_always_run_and_the_best_others_fill_the_limit(self) -> None:
-        self.assertEqual(ranked(["a", "b"], {"c": 1, "d": 2}, 3), ["a", "b", "d"])
-        self.assertEqual(ranked(["a", "b"], {"c": 1}, 1), ["a", "b"])
+    def test_changed_tests_always_run_and_take_no_place_from_the_best_others(self) -> None:
+        self.assertEqual(ranked(["a", "b"], {"c": 1, "d": 2}, 1), ["a", "b", "d"])
+        self.assertEqual(ranked(["a", "b"], {"b": 3, "c": 1}, 0), ["a", "b"])
 
 
 if __name__ == "__main__":
