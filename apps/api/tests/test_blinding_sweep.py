@@ -14,6 +14,7 @@ pytestmark = pytest.mark.db
 SIGNED_ANEW_EACH_TIME = {"getTileAccess", "getRoomAccess", "exportMyPersonalData"}
 PROGRESS_IS_NOT_BLINDED = {"getMyHome", "listReviewerWorkload"}
 TIMESTAMP = re.compile(rb"\d{4}-\d\d-\d\dT[\d:.]+(Z|\+00:00)?")
+SHARED_QUEUE = re.compile(rb'"queue_minutes":\d+')
 ABOUT_A_PERSON = ("reviewer_id", "user_id")
 
 Answers = dict[str, tuple[int, bytes]]
@@ -55,7 +56,10 @@ def everything_shown_to(api: ApiAs, s: Study, who: str) -> Answers:
     answers: Answers = {}
     for name, path in questions(s):
         response = api(s.people[who]).get(path)
-        answers[name] = (response.status_code, TIMESTAMP.sub(b"", response.content))
+        answers[name] = (
+            response.status_code,
+            SHARED_QUEUE.sub(b"", TIMESTAMP.sub(b"", response.content)),
+        )
     return answers
 
 
