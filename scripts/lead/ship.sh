@@ -14,12 +14,23 @@ git checkout -q --detach "$COMMIT"
 pnpm install --frozen-lockfile --prefer-offline >"$LOGS/install.log" 2>&1 || { say "STOP pnpm install failed"; exit 1; }
 uv sync -q --all-packages --all-groups --all-extras >>"$LOGS/install.log" 2>&1 || { say "STOP uv sync failed"; exit 1; }
 TAG="$(git describe --tags --abbrev=0)"
-SPECS="$(python3 "$LEAD/scripts/lead/affected.py" specs "$TAG" "$COMMIT")"
-TESTS="$(python3 "$LEAD/scripts/lead/affected.py" database "$TAG" "$COMMIT")"
-say "since $TAG: $(wc -w <<<"$SPECS" | xargs) browser files, $(wc -w <<<"$TESTS" | xargs) database files, logs in $LOGS"
+PASSED="$(git rev-parse --path-format=absolute --git-dir)/ship-passed"
+mkdir -p "$PASSED"
+base_of() {
+  local passed
+  passed="$(cat "$PASSED/$1" 2>/dev/null)"
+  if [ -n "$passed" ] && git merge-base --is-ancestor "$TAG" "$passed" 2>/dev/null && git merge-base --is-ancestor "$passed" "$COMMIT"; then
+    echo "$passed"
+  else
+    echo "$TAG"
+  fi
+}
+SPECS="$(python3 "$LEAD/scripts/lead/affected.py" specs "$(base_of browser)" "$COMMIT")"
+TESTS="$(python3 "$LEAD/scripts/lead/affected.py" database "$(base_of database)" "$COMMIT")"
+say "since $TAG, without what already passed: $(wc -w <<<"$SPECS" | xargs) browser files, $(wc -w <<<"$TESTS" | xargs) database files, logs in $LOGS"
 
 verify() {
-  TURBO_CONCURRENCY=4 bash scripts/verify-changed.sh "$TAG" || return 1
+  TURBO_CONCURRENCY=4 bash scripts/verify-changed.sh "$(base_of verify)" || return 1
   if git diff --name-only "$TAG" "$COMMIT" | grep -q '^scripts/'; then
     python3 -m unittest discover -s scripts -p "test_*.py"
   fi
@@ -38,6 +49,7 @@ part() {
   ) >"$LOGS/$1.log" 2>&1
   local code=$?
   say "$1 exit $code"
+  [ $code -eq 0 ] && echo "$COMMIT" >"$PASSED/$1"
   if [ $code -ne 0 ]; then
     grep -E "^(FAILED|ERROR)|^ +[0-9]+\) |✖ |error TS|FAILED|over the limit" "$LOGS/$1.log" | sort -u | head -15 | cut -c1-200
   fi
@@ -49,7 +61,7 @@ part database & D=$!
 FAILED=0
 for job in $V $B $D; do wait "$job" || FAILED=1; done
 [ $FAILED -eq 0 ] || { say "STOP not released"; exit 1; }
-grep -E "^ +[0-9]+ (passed|flaky|skipped)" "$LOGS/browser.log" | xargs
+grep -hE "^ +[0-9]+ (passed|flaky|skipped)" "$LOGS/browser.log" | xargs
 tail -1 "$LOGS/database.log"
 [ "${2:-}" = "--check-only" ] && { say "CHECKED $COMMIT"; exit 0; }
 
