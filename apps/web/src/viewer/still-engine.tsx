@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { Shaped } from "../annotations/shape-parts.ts";
 import { loadViewerEngine } from "./load-engine.ts";
 import { engineCameraOf, engineRing, type StillCamera } from "./still-frame.ts";
 import { runStillEngine, type StillLink, type StillOpened } from "./still-lifecycle.ts";
@@ -10,6 +11,7 @@ export type { StillLink };
 export type StillObject = {
   readonly id: string;
   readonly ring: ArrayLike<number>;
+  readonly parts?: Shaped["parts"];
   readonly inSlide: boolean;
   readonly className: string;
   readonly score: number;
@@ -147,6 +149,7 @@ export function StillEngine({
             ring: object.inSlide
               ? Float32Array.from(object.ring)
               : engineRing(object.ring, live.frame),
+            parts: object.inSlide ? object.parts : undefined,
             className: classOf(object.className),
             score: object.score,
             decision: object.decision ?? null,

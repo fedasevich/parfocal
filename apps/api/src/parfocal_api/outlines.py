@@ -22,6 +22,10 @@ def rings_of(shapes: Iterable[str]) -> list[list[float]]:
     return [ring for shape in shapes if (ring := outline_of(shape)) is not None]
 
 
+def wholes_of(shapes: Iterable[str]) -> list[dict[str, Any] | None]:
+    return [whole_of(shape) for shape in shapes if outline_of(shape) is not None]
+
+
 def cell_shape(ring: Sequence[float]) -> dict[str, Any]:
     points = [[ring[index], ring[index + 1]] for index in range(0, len(ring) - 1, 2)]
     if len(points) < 3:

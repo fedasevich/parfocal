@@ -17,6 +17,7 @@ import { isLowCertainty } from "@parfocal/ui/lib/ai-call";
 import { type ReactNode, useEffect, useState } from "react";
 import { OutlineShape } from "../../annotations/outline-shape.tsx";
 import { thumbPathOfRing } from "../../annotations/outline-thumb.ts";
+import { shapePartsOf } from "../../annotations/shape-parts.ts";
 import { useBindings } from "../../keys/personal-keys.ts";
 import { useHotkeys } from "../../keys/use-hotkeys.ts";
 import { formatMillimetres, useLengthUnits } from "../../measure/length-units.ts";
@@ -409,8 +410,8 @@ type ObjectListProps = {
   measurements?: MeasurementRow[];
 };
 
-function RegionShape({ outline }: { outline: readonly number[] | null | undefined }) {
-  const shape = thumbPathOfRing(outline);
+function RegionShape({ item }: { item: ReviewObject }) {
+  const shape = thumbPathOfRing(item.outline, shapePartsOf(item.whole));
   if (shape === null) return null;
   return <OutlineShape path={shape} className="size-4 text-fg-dim" testId="object-row-outline" />;
 }
@@ -510,7 +511,7 @@ export function ObjectList({
                 <ObjectIdTag>{item.object}</ObjectIdTag>
                 <span className="grid">
                   <span className="inline-flex items-center gap-1.5">
-                    <RegionShape outline={item.outline} />
+                    <RegionShape item={item} />
                     <Trans>Tumor region</Trans>
                   </span>
                   <small className="inline-flex items-center gap-1.5 text-caption text-fg-dim">

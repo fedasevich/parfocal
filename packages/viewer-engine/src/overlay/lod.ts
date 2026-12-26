@@ -113,7 +113,9 @@ export function smallShapeCentres(batch: PolygonBatch, stats: LodStats): PointBa
   const positions = new Float32Array(stats.smallCount * 2);
   const colors = new Uint8Array(stats.smallCount * 4);
   const { large } = stats;
+  const { holeStarts } = batch;
   let nextLarge = 0;
+  let nextHole = 0;
   let cursor = 0;
   for (let shape = 0; shape < batch.count; shape++) {
     if (large[nextLarge] === shape) {
@@ -121,7 +123,9 @@ export function smallShapeCentres(batch: PolygonBatch, stats: LodStats): PointBa
       continue;
     }
     const from = batch.starts[shape] ?? 0;
-    const to = batch.starts[shape + 1] ?? 0;
+    let to = batch.starts[shape + 1] ?? 0;
+    while (nextHole < holeStarts.length && (holeStarts[nextHole] ?? 0) <= from) nextHole++;
+    to = Math.min(to, holeStarts[nextHole] ?? to);
     let sumX = 0;
     let sumY = 0;
     for (let vertex = from; vertex < to; vertex++) {

@@ -63,3 +63,18 @@ test("colours differ between kinds", () => {
   });
   assert.equal(new Set(colours).size, 3);
 });
+
+test("an agreement object with parts draws every part and counts once", () => {
+  const ring = [0, 0, 40, 0, 40, 40, 0, 40];
+  const parts = [
+    { ring, holes: [[10, 10, 10, 20, 20, 20, 20, 10]] },
+    { ring: ring.map((value) => value + 100) },
+  ];
+  const drawn = agreementOverlays({
+    id: "map",
+    objects: [{ id: "T1", ring, parts, agreement: "both" }],
+  });
+  assert.equal(drawn.counts.both, 1);
+  assert.equal(drawn.overlays[0]?.shapes.polygons?.count, 2);
+  assert.deepEqual([...(drawn.overlays[0]?.shapes.polygons?.holeStarts ?? [])], [4]);
+});

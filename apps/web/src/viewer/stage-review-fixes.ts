@@ -1,11 +1,9 @@
 import {
   clearReviewEdit,
-  type EditDraft,
   getGetReviewedLayerQueryKey,
   getListReviewEditHistoryQueryKey,
   getListReviewObjectsQueryKey,
   mergeReviewObjects,
-  type ReviewEdit,
   splitReviewObject,
   useClearReviewEdit,
   useGetReviewedLayer,
@@ -15,20 +13,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import type { Whole } from "../annotations/whole-shape.ts";
 import { okData } from "../screens/placeholder.tsx";
-import { ringOfFix } from "./ring-of-fix.ts";
+import { fatesOf, fixOfEdit, type ReviewFate, type ReviewFix } from "./review-fates.ts";
 
-export type ReviewFix = {
-  readonly classId: string | null;
-  readonly geometry: EditDraft["geometry"];
-  readonly deleted: boolean;
-  readonly at: string;
-};
-
-export type ReviewPart = { readonly object: string; readonly outline: number[] };
-
-export type ReviewFate =
-  | { readonly kind: "split"; readonly parts: readonly ReviewPart[] }
-  | { readonly kind: "merged"; readonly into: string };
+export type { ReviewFate, ReviewFix };
 
 export type ReviewFixes = {
   readonly fixOf: (objectId: string) => ReviewFix | undefined;
@@ -40,33 +27,6 @@ export type ReviewFixes = {
   readonly merge: (objects: readonly string[], outline: Whole) => Promise<boolean>;
   readonly unsplit: (objectId: string) => Promise<boolean>;
 };
-
-const parentOf = (object: string) => object.replace(/[a-z]+$/, "");
-
-export function fatesOf(edits: readonly ReviewEdit[]): Map<string, ReviewFate> {
-  const fates = new Map<string, ReviewFate>();
-  for (const edit of edits) {
-    if (edit.merged_into !== null)
-      fates.set(edit.object, { kind: "merged", into: edit.merged_into });
-  }
-  for (const edit of edits) {
-    const parent = parentOf(edit.object);
-    if (parent === edit.object || edit.retired !== null || edit.merged_into !== null) continue;
-    const outline = ringOfFix(fixOfEdit(edit));
-    if (outline === null) continue;
-    const now = fates.get(parent);
-    const parts = now?.kind === "split" ? now.parts : [];
-    fates.set(parent, { kind: "split", parts: [...parts, { object: edit.object, outline }] });
-  }
-  return fates;
-}
-
-const fixOfEdit = (edit: ReviewEdit): ReviewFix => ({
-  classId: edit.class_id,
-  geometry: edit.geometry as EditDraft["geometry"],
-  deleted: edit.deleted,
-  at: edit.updated_at,
-});
 
 export function useReviewFixes(
   taskId: string,

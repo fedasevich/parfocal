@@ -18,7 +18,7 @@ test("an engine camera maps back to the still camera it came from", () => {
 });
 
 test("a slide ring becomes a still path whose box lands back on the slide ring", () => {
-  const shape = stillShapeOf([100, 50, 300, 50, 300, 250], frame);
+  const shape = stillShapeOf({ ring: [100, 50, 300, 50, 300, 250] }, frame);
   const [x0, y0, x1, y1] = shape.box;
   assert.ok(Math.abs(x0 * frame.scale + frame.offsetX - 100) < 1e-6);
   assert.ok(Math.abs(y0 * frame.scale + frame.offsetY - 50) < 1e-6);

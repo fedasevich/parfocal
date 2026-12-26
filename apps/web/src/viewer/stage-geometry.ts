@@ -1,3 +1,4 @@
+import { withParts } from "../annotations/shape-parts.ts";
 import { tissueOrder } from "../screens/review/strip-order.ts";
 import type { ClassPalette } from "../shell/display-defaults.ts";
 import { type ClassPaint, paintFor } from "./class-paint.ts";
@@ -50,7 +51,7 @@ export function framedArea(area: StageArea | null, zoom: string): StageArea | nu
 }
 
 export function outlineArea(
-  outline: readonly number[] | null | undefined,
+  outline: ArrayLike<number> | null | undefined,
   minSide = 0,
 ): StageArea | null {
   if (!outline || outline.length < 4) return null;
@@ -143,6 +144,7 @@ type SetRegionRow = {
   readonly class_index?: number | null;
   readonly score?: number | null;
   readonly outline: number[];
+  readonly whole?: unknown;
 };
 
 export function setRegions(
@@ -157,6 +159,7 @@ export function setRegions(
       id: `${setId}:region:${region.number}`,
       kind: "region" as const,
       ring: region.outline,
+      ...withParts(region.whole),
       ...painted(paintOf(paints, region.class_index)),
       score: region.score ?? 1,
     }));
@@ -168,6 +171,7 @@ type Placeable = {
   readonly class_name: string;
   readonly score: number | null;
   readonly outline?: number[] | null;
+  readonly whole?: unknown;
 };
 
 export function outlineCentre(
@@ -202,6 +206,7 @@ export function placedObjects(
             id: item.object,
             kind: item.kind === "cell" ? ("cell" as const) : ("region" as const),
             ring: item.outline,
+            ...withParts(item.whole),
             ...painted(paintFor(item.class_name, projectClasses, null, palette)),
             score: item.score ?? 1,
           },

@@ -21,7 +21,7 @@ from parfocal_api.blinding import (
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.event_emit import emit
 from parfocal_api.numbering import cover
-from parfocal_api.outlines import outline_of
+from parfocal_api.outlines import outline_of, whole_of
 from parfocal_api.permissions import Grant, Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal, database_scope
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
@@ -659,6 +659,7 @@ class SetRegion(BaseModel):
     class_index: int | None
     score: float | None
     outline: list[float]
+    whole: dict[str, Any] | None = None
 
 
 class SetRegions(BaseModel):
@@ -707,6 +708,7 @@ async def list_result_set_regions(
             class_index=item.class_index,
             score=None if unscored or item.score is None else item.score / 255,
             outline=outline,
+            whole=whole_of(item.shape),
         )
         for item in rows[:limit]
         if (outline := outline_of(item.shape)) is not None

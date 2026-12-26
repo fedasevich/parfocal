@@ -4,6 +4,7 @@ import type { SlideFormat } from "../src/tolerances.ts";
 
 export const translucentOutlineKinds: readonly OverlayKind[] = ["nuclei", "human-annotations"];
 export const translucentOutlineOpacity = 0.5;
+export const wholeShapesGolden = "viv-overlay-whole-shapes";
 export const translucentOutlineGolden = "viv-overlay-translucent-outlines";
 
 export interface VivGoldenScene {

@@ -146,3 +146,29 @@ def test_the_adjudicator_sees_the_merge_under_a_letter(api: ApiAs, database: str
     assert str(r.people["first"].user_id) not in str(item)
     settled = third.put(f"{task}/adjudication/{r.slide}/T1/outline", json={"ai": True})
     assert good(settled).json()["settled_outline"]["from_reviewer"] is None
+
+
+def test_the_parts_of_a_split_come_with_their_own_holes(api: ApiAs, database: str) -> None:
+    r = review(api, database)
+    hole = [[60, 10], [80, 10], [80, 30], [60, 30], [60, 10]]
+    holed = {
+        "type": "Polygon",
+        "coordinates": [*rectangle(50, 0, 50, 50)["coordinates"], hole],
+    }
+    parts = [HALVES[0], {"geometry": holed}]
+    first = api(r.people["first"])
+    good(first.post(f"{r.base}/edits/T1/split", json={"parts": parts}), 201)
+    answered(api, r)
+    [item] = queue(api, r)
+    [shown] = [entry for entry in item["outlines"] if entry["parts"]]
+    assert len(shown["parts"]) == 2
+    plain, kept = shown["whole_parts"]
+    assert plain is None
+    assert [len(ring) for ring in kept["coordinates"]] == [5, 5]
+    settled = api(r.people["owner"]).put(
+        f"/api/review-tasks/{r.task}/disagreement-queue/{r.slide}/T1/outline",
+        json={"from_user_id": str(r.people["first"].user_id)},
+    )
+    [bare, again] = good(settled).json()["settled_outline"]["whole_parts"]
+    assert bare is None
+    assert [len(ring) for ring in again["coordinates"]] == [5, 5]

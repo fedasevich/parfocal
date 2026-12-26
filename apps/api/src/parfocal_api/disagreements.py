@@ -17,7 +17,7 @@ from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.decision_styles import answer_in_style, counted
 from parfocal_api.drawn_sources import drawn_task_slides
 from parfocal_api.outline_gaps import FINAL_OUTLINE, OPEN_OUTLINE_GAPS, OUTLINE_GAPS
-from parfocal_api.outlines import outline_of, rings_of, whole_of
+from parfocal_api.outlines import outline_of, rings_of, whole_of, wholes_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
@@ -101,12 +101,14 @@ class ReviewerOutline(BaseModel):
     outline: list[float]
     parts: list[list[float]] = []
     whole: dict[str, Any] | None = None
+    whole_parts: list[dict[str, Any] | None] = []
 
 
 class SettledOutline(BaseModel):
     outline: list[float]
     parts: list[list[float]] = []
     whole: dict[str, Any] | None = None
+    whole_parts: list[dict[str, Any] | None] = []
     from_user_id: uuid.UUID | None
     by_user_id: uuid.UUID | None
     at: datetime
@@ -300,9 +302,11 @@ def settled_of(row: Any) -> SettledOutline | None:
     ring = outline_of(row.outline_shape)
     if ring is None:
         return None
+    shapes = [json.dumps(part["geometry"]) for part in row.outline_parts or ()]
     return SettledOutline(
         outline=ring,
-        parts=rings_of(json.dumps(part["geometry"]) for part in row.outline_parts or ()),
+        parts=rings_of(shapes),
+        whole_parts=wholes_of(shapes),
         whole=whole_of(row.outline_shape),
         from_user_id=row.outline_from_user_id,
         by_user_id=row.outline_by_user_id,
@@ -551,6 +555,7 @@ async def queues_of(
                     user_id=row.user_id,
                     outline=outline_of(row.whole) or [],
                     parts=rings_of(row.parts),
+                    whole_parts=wholes_of(row.parts),
                     whole=whole_of(row.whole),
                 )
             )

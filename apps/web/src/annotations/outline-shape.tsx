@@ -21,6 +21,7 @@ export function OutlineShape({
     >
       <path
         d={path}
+        fillRule="evenodd"
         fill={colour}
         fillOpacity={0.28}
         stroke={colour}

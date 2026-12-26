@@ -26,6 +26,7 @@ import {
 import { clickSlopScreenPixels } from "../annotations/click-press.ts";
 import { OutlineShape } from "../annotations/outline-shape.tsx";
 import { thumbPathOfRing } from "../annotations/outline-thumb.ts";
+import type { Shaped } from "../annotations/shape-parts.ts";
 import { slideAt } from "../annotations/stage-pointer.ts";
 import { ResultSetDownloadMenu } from "../results/result-set-download.tsx";
 import { okData } from "../screens/placeholder.tsx";
@@ -440,8 +441,8 @@ export type PickPlace = {
   readonly inTask: boolean;
 };
 
-function PickedShape({ ring, testId }: { ring: readonly number[]; testId: string }) {
-  const shape = thumbPathOfRing(ring);
+function PickedShape({ ring, parts, testId }: Shaped & { testId: string }) {
+  const shape = thumbPathOfRing(ring, parts);
   if (shape === null) return null;
   return <OutlineShape path={shape} className="size-6 text-fg-dim" testId={testId} />;
 }
@@ -476,7 +477,7 @@ function PickedRegionCard({
   const card = (
     <Zone dense data-testid="picked-region" data-region={region.id}>
       <h3 className="flex items-center gap-2 font-medium text-fg">
-        <PickedShape ring={region.ring} testId="picked-region-outline" />
+        <PickedShape ring={region.ring} parts={region.parts} testId="picked-region-outline" />
         <span className="truncate">
           <Trans>Region {region.number}</Trans>
         </span>

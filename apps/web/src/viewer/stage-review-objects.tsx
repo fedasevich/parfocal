@@ -1,9 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
 import { ApiError, type ReviewObject } from "@parfocal/api-client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { areaGeometryOf, inRing, type Ring } from "../annotations/ai-edit.ts";
+import { areaGeometryOf, type Ring } from "../annotations/ai-edit.ts";
 import { loadClipper } from "../annotations/brush.ts";
 import { crossingEdges } from "../annotations/reshape.ts";
+import { outlinePoints } from "../annotations/shape-parts.ts";
 import { keeperOf, mergeRings } from "../annotations/split-merge.ts";
 import { slideAt } from "../annotations/stage-pointer.ts";
 import { mergedWhole, splitWholes } from "../annotations/whole-shape.ts";
@@ -55,7 +56,7 @@ import {
   landingPower,
   stageCalmView,
 } from "./calm-camera.ts";
-import { useCurrentShape, wholeOfItem } from "./current-shape.ts";
+import { areaOfObject, insideCurrent, useCurrentShape, wholeOfItem } from "./current-shape.ts";
 import { onSlideAs, reviewObjectOf } from "./focus-object.ts";
 import { DockCard } from "./inspector-slots.tsx";
 import { flyAtOpening } from "./kept-place.ts";
@@ -277,7 +278,7 @@ export function StageReviewObjects({
   const flyTo = (id: string | null) => {
     const area = framedArea(
       outlineArea(
-        objects.find((item) => item.object === id)?.outline ??
+        outlinePoints(objects.find((item) => item.object === id)) ??
           rulers.find((item) => item.label === id)?.points,
         reviewMinSide,
       ),
@@ -291,7 +292,7 @@ export function StageReviewObjects({
     const wasFitted = fitted.current;
     fitted.current = false;
     if (!settings.keepZoom || wasFitted) return false;
-    const area = outlineArea(objects.find((item) => item.object === id)?.outline);
+    const area = areaOfObject(objects, id);
     const view = stageCalmView();
     const flying = engine.getMotion() === "flying";
     const from = flying ? keptGoal.current : engine.getCamera();
@@ -321,10 +322,7 @@ export function StageReviewObjects({
     focusedObject.current = wanted;
     setDone(false);
     setCurrent(wanted);
-    const area = framedArea(
-      outlineArea(objects.find((item) => item.object === wanted)?.outline, reviewMinSide),
-      settings.zoom,
-    );
+    const area = framedArea(areaOfObject(objects, wanted, reviewMinSide), settings.zoom);
     flyAtOpening(engine, object, area);
   }, [wanted, object, objects, engine, settings.zoom]);
   const stepGoal = useRef<CalmCamera | null>(null);
@@ -382,10 +380,7 @@ export function StageReviewObjects({
       setDone(true);
       return;
     }
-    const area = framedArea(
-      outlineArea(objects.find((item) => item.object === current)?.outline, reviewMinSide),
-      settings.zoom,
-    );
+    const area = framedArea(areaOfObject(objects, current, reviewMinSide), settings.zoom);
     flyAtOpening(engine, object, area);
   }, [ready, object, objects, engine, current, opensOnOpinion, settings.zoom]);
   useEffect(() => {
@@ -428,8 +423,8 @@ export function StageReviewObjects({
   const currentItem = objects.find((item) => item.object === current);
   useCellTiming(currentItem?.object, !readOnly && currentItem?.kind === "cell");
   const currentArea = useMemo(
-    () => framedArea(outlineArea(currentItem?.outline, reviewMinSide), settings.zoom),
-    [currentItem?.outline, settings.zoom],
+    () => framedArea(areaOfObject(objects, current, reviewMinSide), settings.zoom),
+    [objects, current, settings.zoom],
   );
   const previousZoom = useRef(settings.zoom);
   useEffect(() => {
@@ -626,7 +621,7 @@ export function StageReviewObjects({
     };
     const doubleClick = (event: MouseEvent) => {
       if (!(event.target instanceof Node) || !stage.contains(event.target)) return;
-      if (!inRing(currentRing, slideAt(engine, stage, event))) return;
+      if (!insideCurrent(currentRing, currentWhole, slideAt(engine, stage, event))) return;
       event.stopPropagation();
       event.preventDefault();
       open();
@@ -638,7 +633,7 @@ export function StageReviewObjects({
       window.removeEventListener("keydown", key);
       page.removeEventListener("dblclick", doubleClick, true);
     };
-  }, [shapeEntry, stage, current, currentRing, engine]);
+  }, [shapeEntry, stage, current, currentRing, currentWhole, engine]);
   const clickPicks = ready && !busy && !done && focus === null && stage !== null;
   useReviewCellHover(session, fixes.fixed, fixes.fates, ready && !busy, engine);
   const isCell = (id: string) => objects.find((item) => item.object === id)?.kind === "cell";

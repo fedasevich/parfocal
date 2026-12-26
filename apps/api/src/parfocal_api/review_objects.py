@@ -86,6 +86,7 @@ class AddedObject(BaseModel):
     object: str
     note: str | None
     outline: list[float] | None = None
+    whole: dict[str, Any] | None = None
 
 
 class ReviewObjects(BaseModel):
@@ -374,6 +375,7 @@ async def added_objects(
             object=added_code(AnnotationKind(row.kind), row.number),
             note=row.text or None,
             outline=outline_of(row.shape),
+            whole=whole_of(row.shape),
         )
         for row in rows
     ]

@@ -1,4 +1,5 @@
 import { handleIndices, type Ring } from "./ai-edit.ts";
+import { ringsOfShape, type Shaped } from "./shape-parts.ts";
 import { at, isClosedKind, outlineOf, type Shape } from "./shapes.ts";
 
 export const thumbBoxPx = 20;
@@ -32,7 +33,10 @@ export function fitRing(ring: Ring, box = thumbBoxPx, padding = thumbPaddingPx):
 export function thumbPath(ring: Ring, limit = thumbPointLimit): string {
   const kept = handleIndices(ring, limit).map((index) => ring[index] ?? ([0, 0] as const));
   const fitted = fitRing(kept);
-  if (fitted.length < 3) return "";
+  return fitted.length < 3 ? "" : closedPath(fitted);
+}
+
+function closedPath(fitted: Ring): string {
   const round = (value: number) => Math.round(value * 100) / 100;
   const steps = fitted.map(([x, y], index) => `${index === 0 ? "M" : "L"}${round(x)} ${round(y)}`);
   return `${steps.join("")}Z`;
@@ -71,12 +75,31 @@ export function sampledRing(flat: ArrayLike<number>, limit = thumbSampleLimit): 
 
 const flatCache = new WeakMap<object, string>();
 
-export function thumbPathOfRing(flat: ArrayLike<number> | null | undefined): string | null {
+function thumbPathOfRings(rings: readonly Ring[]): string {
+  const kept = rings.map((ring) =>
+    handleIndices(ring, thumbPointLimit).map((index) => ring[index] ?? ([0, 0] as const)),
+  );
+  const fitted = fitRing(kept.flat());
+  let from = 0;
+  return kept
+    .map((ring) => {
+      const placed = fitted.slice(from, from + ring.length);
+      from += ring.length;
+      return placed.length < 3 ? "" : closedPath(placed);
+    })
+    .join("");
+}
+
+export function thumbPathOfRing(
+  flat: ArrayLike<number> | null | undefined,
+  parts?: Shaped["parts"],
+): string | null {
   if (!flat || flat.length < 6) return null;
-  const key = flat as object;
+  const key = (parts ?? flat) as object;
   const cached = flatCache.get(key);
   if (cached !== undefined) return cached === "" ? null : cached;
-  const path = thumbPath(sampledRing(flat));
+  const rings = ringsOfShape({ ring: flat, parts });
+  const path = thumbPathOfRings(rings.map((ring) => sampledRing(ring)));
   flatCache.set(key, path);
   return path === "" ? null : path;
 }

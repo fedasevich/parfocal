@@ -193,3 +193,38 @@ test("flat batches reject hole starts outside their polygon", () => {
   assert.throws(() => createPolygonBatch({ ...base, holeStarts: Uint32Array.of(4) }), RangeError);
   assert.throws(() => createPolygonBatch({ ...base, holeStarts: Uint32Array.of(0) }), RangeError);
 });
+
+function ringArea(ring: readonly number[]): number {
+  let twice = 0;
+  for (let at = 0; at < ring.length; at += 2) {
+    const next = (at + 2) % ring.length;
+    twice += (ring[at] ?? 0) * (ring[next + 1] ?? 0) - (ring[next] ?? 0) * (ring[at + 1] ?? 0);
+  }
+  return Math.abs(twice) / 2;
+}
+
+function wobbly(x: number, y: number, radius: number, sides: number): number[] {
+  return Array.from({ length: sides }, (_, side) => {
+    const angle = (side / sides) * Math.PI * 2;
+    const reach = radius * (1 + 0.2 * Math.sin(side * 2.3));
+    return [Math.round(x + Math.cos(angle) * reach), Math.round(y + Math.sin(angle) * reach)];
+  }).flat();
+}
+
+test("the triangles of uneven shapes cover the outer rings less their holes", () => {
+  const parts = [
+    {
+      ring: wobbly(500, 500, 400, 61),
+      holes: [wobbly(400, 500, 90, 23), wobbly(680, 520, 60, 17)],
+    },
+    { ring: wobbly(1500, 500, 300, 41) },
+    { ring: wobbly(2500, 500, 300, 47), holes: [wobbly(2500, 500, 200, 31)] },
+  ];
+  const batch = polygonBatchFromRings(parts.map((part) => ({ ...part, color: red })));
+  const expected = parts.reduce(
+    (sum, { ring, holes = [] }) =>
+      sum + ringArea(ring) - holes.reduce((lost, each) => lost + ringArea(each), 0),
+    0,
+  );
+  assert.ok(Math.abs(trianglesArea(batch) - expected) < 1e-6 * expected);
+});

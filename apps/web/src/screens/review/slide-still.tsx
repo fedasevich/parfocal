@@ -45,7 +45,7 @@ const nearCamera = (a: Camera, b: Camera) =>
 function shapesOf(outlines: SlideOutlines, frame: StillFrame | undefined): Shapes {
   if (frame === undefined) return noShapes;
   return Object.fromEntries(
-    [...outlines].map(([object, ring]) => [shapeKey(object), stillShapeOf(ring, frame)]),
+    [...outlines].map(([object, shape]) => [shapeKey(object), stillShapeOf(shape, frame)]),
   );
 }
 
@@ -409,6 +409,7 @@ export function SlideStill({
                 <g key={id}>
                   <path
                     d={shape.path}
+                    fillRule="evenodd"
                     fill={current ? "rgb(255 255 255 / 0.08)" : (custom?.fill ?? "none")}
                     stroke={stroke}
                     strokeWidth={current ? 3 : doubled ? 6 : (custom?.width ?? 1.5)}

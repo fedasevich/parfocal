@@ -51,8 +51,8 @@ import {
   publishWantedResults,
   type ResultObject,
   resultAt,
+  resultExtent,
   resultFor,
-  ringExtent,
   useCurrentResult,
   useResultObjects,
 } from "./result-objects.ts";
@@ -118,7 +118,7 @@ const resultTarget = (item: ResultObject): CommentTarget => ({
   kind: "object",
   objectId: item.id,
   shapes: [],
-  extent: ringExtent(item.ring) ?? undefined,
+  extent: resultExtent(item) ?? undefined,
   resultSet: item.set,
 });
 

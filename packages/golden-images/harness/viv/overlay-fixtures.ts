@@ -5,6 +5,8 @@ import {
   createPinOverlay,
   createRasterOverlay,
   createVectorOverlay,
+  defaultDrawSettings,
+  drawObjectOverlays,
   type HeatmapLook,
   type LabelAnchor,
   type LabelPlacement,
@@ -17,6 +19,7 @@ import {
   pointBatchFromPoints,
   polygonBatchFromRings,
   type Rgba,
+  type ShapePart,
   type TypedOutline,
   white,
 } from "@parfocal/viewer-engine";
@@ -333,6 +336,37 @@ export function overlayFixture(
   heatmapLook?: Partial<HeatmapLook>,
 ): OverlayDescription {
   return builders[kind](geometry, heatmapLook);
+}
+
+export function wholeShapesFixture(geometry: OverlayGeometry): OverlayDescription[] {
+  const shape = (centre: Offset, radius: number, sides: number, seed: number) =>
+    blob(geometry, centre, radius, sides, seed);
+  const ring = { ring: shape([-100, -10], 80, 24, 11), holes: [shape([-100, -10], 38, 13, 12)] };
+  const far = { ring: shape([70, -80], 50, 17, 13), holes: [shape([70, -80], 20, 9, 14)] };
+  const near = { ring: shape([145, -20], 28, 11, 15) };
+  const doubtful = {
+    ring: shape([75, 75], 55, 11, 16),
+    holes: [shape([55, 75], 14, 5, 17), shape([98, 78], 12, 5, 18)],
+  };
+  const region = (id: string, parts: readonly ShapePart[], score: number) => ({
+    id,
+    kind: "region" as const,
+    ring: parts[0]?.ring ?? [],
+    parts,
+    className: "tumor" as const,
+    score,
+  });
+  return drawObjectOverlays({
+    id: "whole-shapes",
+    objects: [
+      region("ring", [ring], 0.9),
+      { ...region("island", [], 0.9), ring: shape([-100, -10], 14, 9, 19), parts: undefined },
+      { ...region("two-parts", [far, near], 0.9), className: "immune" },
+      region("doubtful", [doubtful], 0.2),
+    ],
+    settings: { ...defaultDrawSettings, draw: "fill" },
+    current: { id: "two-parts", tint: null },
+  }).overlays;
 }
 
 const typedClasses = ["tumor", "stroma", "immune", "other"] as const;

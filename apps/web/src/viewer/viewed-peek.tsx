@@ -3,6 +3,13 @@ import { useListDecisions, useListReviewObjects } from "@parfocal/api-client";
 import { PeekArea, PeekHere, WholeSlidePeek } from "@parfocal/ui/components/smart-minimap";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import {
+  insideShape,
+  outerPoints,
+  type Shaped,
+  shapedOf,
+  shapePath,
+} from "../annotations/shape-parts.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { usePictureWidth, useSharpPicture, wantedPictureWidth } from "./peek-picture.ts";
 import { runCells, seenRuns } from "./seen-runs.ts";
@@ -22,35 +29,14 @@ const blankSlide = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 
 type PeekRegion = {
   object: string;
-  outline: readonly number[];
+  shape: Shaped;
   label: string;
   path: string;
   corner: [number, number];
   checked: boolean;
 };
 
-function outlinePath(outline: readonly number[]): string {
-  let path = "";
-  for (let index = 0; index + 1 < outline.length; index += 2) {
-    path += `${index === 0 ? "M" : "L"}${outline[index]} ${outline[index + 1]}`;
-  }
-  return `${path}Z`;
-}
-
-function insideOutline(outline: readonly number[], x: number, y: number): boolean {
-  let inside = false;
-  const points = outline.length >> 1;
-  for (let index = 0, previous = points - 1; index < points; previous = index, index += 1) {
-    const ax = outline[index * 2] ?? 0;
-    const ay = outline[index * 2 + 1] ?? 0;
-    const bx = outline[previous * 2] ?? 0;
-    const by = outline[previous * 2 + 1] ?? 0;
-    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
-  }
-  return inside;
-}
-
-function rightTop(outline: readonly number[]): [number, number] {
+function rightTop(outline: ArrayLike<number>): [number, number] {
   let right = Number.NEGATIVE_INFINITY;
   let top = Number.POSITIVE_INFINITY;
   for (let index = 0; index + 1 < outline.length; index += 2) {
@@ -72,13 +58,13 @@ function usePeekRegions(taskId: string | undefined, slideId: string) {
     const regions: PeekRegion[] = objects.objects
       .filter((item) => item.kind === "region" && item.outline && item.outline.length >= 6)
       .map((item) => {
-        const outline = item.outline ?? [];
+        const shape = shapedOf(item);
         return {
           object: item.object,
-          outline,
+          shape,
           label: String(item.number),
-          path: outlinePath(outline),
-          corner: rightTop(outline),
+          path: shapePath(shape),
+          corner: rightTop(shape.ring),
           checked: decided.has(item.object),
         };
       });
@@ -174,8 +160,8 @@ export function ViewedPeek({
       onClose={onClose}
       onPick={([x, y]) => {
         const size = jumpCells * cell;
-        const region = regions.find((item) => insideOutline(item.outline, x, y));
-        const area = region === undefined ? null : outlineArea(region.outline);
+        const region = regions.find((item) => insideShape(item.shape, x, y));
+        const area = region === undefined ? null : outlineArea(outerPoints(region.shape));
         void engine.flyToArea(
           area ?? { x: x - size / 2, y: y - size / 2, width: size, height: size },
         );

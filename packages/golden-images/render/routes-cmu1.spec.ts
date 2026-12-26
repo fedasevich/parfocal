@@ -43,6 +43,7 @@ import {
   translucentOutlineKinds,
   translucentOutlineOpacity,
   VIV_SCENES,
+  wholeShapesGolden,
 } from "./viv-scenes.ts";
 
 const overlayTolerance: Tolerance = {
@@ -147,6 +148,7 @@ async function renderOverlay(
   kinds: OverlayKind | readonly OverlayKind[],
   route: RendererRouteId,
   opacity?: number,
+  wholeShapes = false,
 ): Promise<{ readonly result: OverlayRenderResult; readonly frame: Frame }> {
   await page.goto(`${harnessUrl(server)}overlays.html`);
   await page.waitForFunction((name) => name in globalThis, overlayHarnessGlobal, {
@@ -178,6 +180,7 @@ async function renderOverlay(
         magnification: 10,
         micronsPerPixel: cmu1MicronsPerPixel,
         route,
+        wholeShapes,
       },
     },
   );
@@ -291,6 +294,26 @@ for (const route of alternateRoutes) {
         testInfo.outputDir,
         overlayTolerance,
       );
+    }
+  });
+
+  test(`a ring and a region of two parts match their golden image on the ${route} route`, async ({
+    page,
+  }, testInfo) => {
+    await skipUnlessRegistered(page, route);
+    if (server === null) throw new Error("The Viv harness server did not start");
+    const { result, frame } = await renderOverlay(page, server, [], route, undefined, true);
+    expect(result.errors).toEqual([]);
+    expect(result.uncapturedGpuErrors).toBe(0);
+    expect(contentProblems(frame)).toEqual([]);
+    const failures = report(
+      `${wholeShapesGolden} on ${route}`,
+      frame,
+      readPng(goldenPath(goldenDirectory, wholeShapesGolden)),
+      overlayTolerance,
+    );
+    if (!hardware && failures.length > 0) {
+      expectGolden(frame, wholeShapesGolden, "svs-jpeg", testInfo.outputDir, overlayTolerance);
     }
   });
 

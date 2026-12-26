@@ -2,6 +2,7 @@ import type { AiObjectChange, AnnotationDraft, ProjectClass } from "@parfocal/ap
 import type { CheckedAiObject } from "./annotate-task.ts";
 import { nextEditOrder } from "./edit-order.ts";
 import type { Point } from "./polygon-draft.ts";
+import { insideShape, shapePartsOf } from "./shape-parts.ts";
 import type { Extent } from "./shapes.ts";
 import { type Whole, wholeOf } from "./whole-shape.ts";
 
@@ -99,6 +100,21 @@ export function boundsOf(ring: Ring): Extent {
   return [left, top, right, bottom];
 }
 
+type RingShape = { readonly ring: Ring; readonly whole?: Whole | undefined };
+
+export function boundsOfShape({ ring, whole }: RingShape): Extent {
+  if (whole === undefined) return boundsOf(ring);
+  const parts = whole.type === "Polygon" ? [whole.coordinates] : whole.coordinates;
+  return boundsOf(parts.flatMap(([outer = []]) => outer.map(([x, y]) => [x, y] as const)));
+}
+
+export function inShape({ ring, whole }: RingShape, point: Point): boolean {
+  const parts = shapePartsOf(whole);
+  return parts === undefined
+    ? inRing(ring, point)
+    : insideShape({ ring: [], parts }, point.x, point.y);
+}
+
 const copyIsEdit = (object: CheckedAiObject) =>
   object.copy !== undefined && (object.check === "edited" || object.check === "deleted");
 
@@ -122,7 +138,7 @@ export function cellOf(object: CheckedAiObject, pending?: AiState): AiCell {
     ...withWhole(ownShape ? wholeOf(copy?.geometry) : original.whole),
   };
   const state = pending ?? saved;
-  const bounds = boundsOf(state.ring);
+  const bounds = boundsOfShape(state);
   return {
     ...state,
     bounds,
@@ -167,7 +183,7 @@ export function hitCell(cells: readonly AiCell[], point: Point, tolerance: numbe
     )
       continue;
     const near = Math.max(right - left, bottom - top) <= tolerance * 2;
-    if (!near && !inRing(cell.ring, point)) continue;
+    if (!near && !inShape(cell, point)) continue;
     if (best === null || areaOf(cell.bounds) < areaOf(best.bounds)) best = cell;
   }
   return best;

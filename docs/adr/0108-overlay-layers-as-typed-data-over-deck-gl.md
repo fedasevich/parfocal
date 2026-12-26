@@ -33,7 +33,7 @@ How visibility and opacity change:
 How polygons are triangulated:
 
 1. Let deck.gl run earcut inside `updateState` every time the data changes. Nothing to build, but it costs 261 ms per update at 1M polygons.
-2. Run earcut once when the batch is built and pass the indices as `data.attributes.indices` with `_normalize: false`. It needs `@math.gl/polygon` as a direct dependency, which was already in the lockfile through deck.gl, and it supports single rings only.
+2. Run earcut once when the batch is built and pass the indices as `data.attributes.indices` with `_normalize: false`. It needs `@math.gl/polygon` as a direct dependency, which was already in the lockfile through deck.gl, and it supported single rings only when this was written (see the note of 2026-12-26 under Consequences).
 
 How the goldens get their slide:
 
@@ -60,7 +60,7 @@ Option 2 for the descriptions, the z-order, the state changes, the triangulation
 - The precomputed polygon indices that VIEW-030 (memory and teardown correctness) left open are built here. The open notes in [ADR 0103](0103-memory-settings-and-test-baseline.md) and in the [memory result](../results/2026-10-23-memory-teardown-swiftshader.md) can be closed when the parent merges.
 - `OverlayRegistration` gains `update`. The engine edit is the `update` method and its type.
 - `@math.gl/polygon` 4.1.0 is a direct dependency of `@parfocal/viewer-engine`. The lockfile changes by one entry.
-- Polygons with holes are not supported yet. A batch is one ring per polygon. TODO: add hole starts to `PolygonBatch` when annotations need them, which changes the triangulation call and the outline loops.
+- Polygons with holes were not supported at first. A batch was one ring per polygon. Note 2026-12-26: this no longer holds. `PolygonBatch` has carried `holeStarts` since VIEW-050 (polygons with holes in overlay batches), and since PILOT-135 (the slide shows the holes and all parts of an AI region) an object may bring `parts`, each a ring with holes. Every part becomes one polygon of the batch in the colour of its object, so the batch format did not change and an object without parts takes the same path as before. The numbers are in [the result](../results/2026-12-26-holes-on-the-slide.md).
 - VIEW-027 (outline casings) draws a second outline layer under the colour layer inside `vectorLayers`, and the dashed proposal style comes with it. VIEW-028 (overlay level of detail) and VIEW-029 (cull grid) change what `createOverlayLayerBuilder` hands deck.gl for a nucleus layer. The builder takes the layer descriptions and could take the camera as a second argument. The descriptions need no change.
 - VIEW-037 (deck.gl 9.4 WebGPU route) can use the same builder, since it only constructs deck.gl layers.
 - A 1M polygon batch takes 273 ms to triangulate on the main thread. Large result sets should triangulate in a worker or ahead of time. TODO: decide where when the nucleus result loading task is planned.

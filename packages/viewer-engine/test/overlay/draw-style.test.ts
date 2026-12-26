@@ -227,3 +227,34 @@ test("an object's own class colour wins over the engine class colour, only by cl
     ...scoreColour(0.9),
   ]);
 });
+
+test("an object with parts draws every part with its holes, also when it is the current one", () => {
+  const hole = square(10, 10, 5);
+  const parts = [{ ring: square(0, 0, 40), holes: [hole] }, { ring: square(60, 0, 20) }];
+  const whole: DrawnObject = {
+    id: "T1",
+    kind: "region",
+    ring: square(0, 0, 40),
+    parts,
+    className: "tumor",
+    score: 0.9,
+  };
+  const result = drawObjectOverlays({
+    id: "objects",
+    objects: [whole],
+    settings: { ...defaultDrawSettings, draw: "fill" },
+    current: { id: "T1", tint: null },
+  });
+  assert.deepEqual(
+    result.overlays.map(({ shapes }) => [
+      shapes.polygons?.count,
+      [...(shapes.polygons?.starts ?? [])],
+      [...(shapes.polygons?.holeStarts ?? [])],
+    ]),
+    [
+      [2, [0, 8, 12], [4]],
+      [2, [0, 8, 12], [4]],
+    ],
+  );
+  assert.deepEqual(result.scope, ["T1"]);
+});

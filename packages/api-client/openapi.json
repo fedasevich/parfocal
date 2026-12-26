@@ -63543,6 +63543,18 @@
               }
             ],
             "title": "Outline"
+          },
+          "whole": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whole"
           }
         },
         "type": "object",
@@ -66249,6 +66261,22 @@
               }
             ],
             "title": "Whole"
+          },
+          "whole_parts": {
+            "items": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Whole Parts",
+            "default": []
           }
         },
         "type": "object",
@@ -66314,6 +66342,22 @@
               }
             ],
             "title": "Whole"
+          },
+          "whole_parts": {
+            "items": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Whole Parts",
+            "default": []
           },
           "from_reviewer": {
             "anyOf": [
@@ -85545,6 +85589,22 @@
               }
             ],
             "title": "Whole"
+          },
+          "whole_parts": {
+            "items": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Whole Parts",
+            "default": []
           }
         },
         "type": "object",
@@ -87263,6 +87323,18 @@
             },
             "type": "array",
             "title": "Outline"
+          },
+          "whole": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whole"
           }
         },
         "type": "object",
@@ -87340,6 +87412,22 @@
               }
             ],
             "title": "Whole"
+          },
+          "whole_parts": {
+            "items": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Whole Parts",
+            "default": []
           },
           "from_user_id": {
             "anyOf": [
