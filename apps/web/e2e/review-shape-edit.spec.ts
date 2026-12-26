@@ -83,7 +83,7 @@ test("a reviewer moves a point and saves it on Done, then paints, erases and res
   await expect(page.getByTestId("outline-editor")).toHaveAttribute("data-editing", object);
   const bar = panel.getByTestId("shape-edit-bar");
   await expect(bar).toHaveAttribute("data-tool", "handles");
-  await expect(bar.getByRole("button", { name: "Restore the AI original" })).toHaveCount(0);
+  await expect(bar.getByRole("button", { name: /^Undo all changes to/ })).toHaveCount(0);
   const outlines = page.getByTestId("review-object-outlines");
 
   const points = await handleBoxes(page);

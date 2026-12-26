@@ -2,6 +2,12 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-27
+
+- TEST-065 Lead: ci run 52019970975 of v0.145.1 confirmed that the 16-bit slide was only slow and that the restart test is fixed. Five specs failed as effects of PILOT-159 (viewer panel) that affected.py had not picked: a real fault at 768 px (New task button lost its short form), two specs that used a 320 or 480 px window where the slide has more room now, and one that expected 0.97 where the list says 97%. All fixed. 68 reference pictures are out of date. Still open: Chrome sometimes needs over 30 seconds to start on this Mac (browser.newContext, Test ended), also without an agent running.
+- PILOT-161 Agent: the history is a timeline, equal changes are one group, area or type before and after, a row shows its outline on the slide, blind tasks name nobody. Lead: a group now has a visible Show each button. Stored versions, audit trail and exports are unchanged.
+- PILOT-160 Agent: tools, one help sentence, bordered actions, then Cancel and Done. The brush saved after each stroke, now one edit is one version, and the browser keeps an unsaved outline per person, task, slide and object and offers it again. Lead: read that store, a refused save keeps the draft. After an independent look the button that undoes every change of an object no longer reads like the reset of the outline, and the merge help names the real button. An outline drawn from scratch is not kept when the window closes, the browser warns before.
+
 ## 2026-12-26
 
 - TEST-065 Lead: the picture run 52018951800 on branch ui-baselines-2026-12-26 was green and its pictures are downloaded. 215 of 1,138 differ from the approved ones and 12 are new, mostly because disabled buttons are darker now (PILOT-159, viewer panel). Next step: take only the stories that fail in run 52019970975 (v0.145.1), look at them, publish them once together with those of PILOT-160 (outline editor) and PILOT-161 (edit history), then delete the branch.

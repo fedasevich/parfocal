@@ -282,10 +282,10 @@ export function StageShapeEditBar({
   const { t } = useLingui();
   const drawing = tool === "handles" && work?.sketch != null;
   const help: Record<ShapeTool, string> = {
-    handles: t`Drag a point to move it, a small dot to add one, or the inside to move the whole outline.`,
+    handles: t`Drag a point to move it, a small dot to add one, or the inside to move the whole outline. Click a point to select it.`,
     brush: t`Paint to add to ${object}, or hold Shift to erase. The [ and ] keys change the size.`,
     cut: t`Draw a line across ${object} to split it into parts.`,
-    merge: t`Click the regions to merge with ${object}, then press Merge.`,
+    merge: t`Click the regions to merge with ${object}, then press Merge regions.`,
   };
   const tools = [
     { value: "handles", label: t`Move points`, icon: <Icon name="poly" /> },
@@ -306,9 +306,9 @@ export function StageShapeEditBar({
     ),
   }));
   const restore = (
-    <Button onClick={onRestore}>
+    <Button onClick={onRestore} title={t`Brings back the first outline and type. Saved at once.`}>
       <Icon name="retry" className="-scale-x-100" />
-      {t`Restore the AI original`}
+      {t`Undo all changes to ${object}`}
     </Button>
   );
   return (
@@ -368,7 +368,7 @@ export function StageShapeEditBar({
           hint={
             answered ? (
               <span data-testid="outline-cancel-note">
-                {t`Cancel keeps your decision and its reasons.`}
+                {t`Cancel drops only the new outline. Your decision stays.`}
               </span>
             ) : (
               t`Nothing is saved before Done.`

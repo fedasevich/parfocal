@@ -46,7 +46,7 @@ for (const [name, choose] of [
     const marks = page.getByTestId("slide-stage").getByText(/^T1( \d+%)?$/);
     await expect(marks.first()).toHaveText(/\d+%/);
     const list = page.getByRole("tabpanel", { name: /Objects/ });
-    await expect(list).toContainText(/0\.\d\d/);
+    await expect(list).toContainText(/agree\d+%/);
     await goWithoutReload(page, `/settings/${choose}`);
     await dialog(page)
       .getByRole("radiogroup", { name })
@@ -54,7 +54,7 @@ for (const [name, choose] of [
       .click();
     await goWithoutReload(page, review);
     await expect(marks.first()).toHaveText("T1");
-    await expect(list).not.toContainText(/0\.\d\d/);
+    await expect(list).not.toContainText(/agree(\d+%|0\.\d\d)/);
   });
 }
 

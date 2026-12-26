@@ -286,9 +286,7 @@ test("a saved Boundary is off reason still offers the outline after a reload, an
   for (const wanted of ["T5", "T4"]) {
     const panel = await openGuided(page, wanted);
     await boundaryIsOff(page, panel);
-    await expect(page.getByTestId("outline-cancel-note")).toContainText(
-      "keeps your decision and its reasons",
-    );
+    await expect(page.getByTestId("outline-cancel-note")).toContainText("Your decision stays");
     await button(page, "Cancel").click();
     await expect(editor(page)).toHaveCount(0);
     const chip = panel.getByRole("button", { name: "Boundary is off" });

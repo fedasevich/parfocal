@@ -244,14 +244,14 @@ export function ObjectEditHistory({
               <ObjectIdTag>{last.version.object}</ObjectIdTag>
             )}
             {folded === undefined ? null : (
-              <Icon
-                name="down"
-                size="xs"
-                className={cn(
-                  "text-fg-dim motion-safe:transition-transform",
-                  folded && "-rotate-90",
-                )}
-              />
+              <span className="inline-flex items-center gap-1 rounded-ctl border border-line-strong bg-chrome px-1.5 text-caption font-medium text-fg">
+                {folded ? t`Show each` : t`Hide`}
+                <Icon
+                  name="down"
+                  size="xs"
+                  className={cn("motion-safe:transition-transform", folded && "-rotate-90")}
+                />
+              </span>
             )}
           </span>
           {detailOf(kind, first, last).map((detail) => (

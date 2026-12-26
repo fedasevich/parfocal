@@ -5341,6 +5341,10 @@ msgstr "Brighter"
 msgid "Brightness"
 msgstr "Brightness"
 
+#: src/viewer/stage-shape-edit.tsx
+msgid "Brings back the first outline and type. Saved at once."
+msgstr "Brings back the first outline and type. Saved at once."
+
 #: src/screens/review/object-edit-history.tsx
 msgid "Brought back"
 msgstr "Brought back"
@@ -5487,8 +5491,8 @@ msgid "Cancel drawing"
 msgstr "Cancel drawing"
 
 #: src/viewer/stage-shape-edit.tsx
-msgid "Cancel keeps your decision and its reasons."
-msgstr "Cancel keeps your decision and its reasons."
+msgid "Cancel drops only the new outline. Your decision stays."
+msgstr "Cancel drops only the new outline. Your decision stays."
 
 #: src/viewer/stage-shape-edit.tsx
 msgid "Cancel leaves the regions as they are."
@@ -6190,8 +6194,8 @@ msgid "Click keeps only this type. Shift and click drops it."
 msgstr "Click keeps only this type. Shift and click drops it."
 
 #: src/viewer/stage-shape-edit.tsx
-msgid "Click the regions to merge with {object}, then press Merge."
-msgstr "Click the regions to merge with {object}, then press Merge."
+msgid "Click the regions to merge with {object}, then press Merge regions."
+msgstr "Click the regions to merge with {object}, then press Merge regions."
 
 #: src/annotations/count-panel.tsx
 msgid "Click to drop a marker. Shift-click removes one."
@@ -7813,8 +7817,8 @@ msgid "DRAFT watermark until signed off"
 msgstr "DRAFT watermark until signed off"
 
 #: src/viewer/stage-shape-edit.tsx
-msgid "Drag a point to move it, a small dot to add one, or the inside to move the whole outline."
-msgstr "Drag a point to move it, a small dot to add one, or the inside to move the whole outline."
+msgid "Drag a point to move it, a small dot to add one, or the inside to move the whole outline. Click a point to select it."
+msgstr "Drag a point to move it, a small dot to add one, or the inside to move the whole outline. Click a point to select it."
 
 #: src/screens/disagreements/outline-settle.tsx
 msgid "Drag a point, or a small dot between two points to add one. To remove a point, select it and use Remove point or Backspace. Done settles the outline, and decision keys wait until then."
@@ -9771,6 +9775,7 @@ msgstr "Hidden with it"
 
 #: ../../packages/ui/src/components/icon.tsx
 #: ../../packages/ui/src/components/viewer-tools.tsx
+#: src/screens/review/object-edit-history.tsx
 #: src/screens/upload/files-step.tsx
 msgid "Hide"
 msgstr "Hide"
@@ -16414,7 +16419,6 @@ msgid "Restore task"
 msgstr "Restore task"
 
 #: src/viewer/annotate-task-panel.tsx
-#: src/viewer/stage-shape-edit.tsx
 msgid "Restore the AI original"
 msgstr "Restore the AI original"
 
@@ -18194,6 +18198,10 @@ msgstr "Show changes"
 #: src/screens/ai-runs/ai-runs-screen.tsx
 msgid "Show columns"
 msgstr "Show columns"
+
+#: src/screens/review/object-edit-history.tsx
+msgid "Show each"
+msgstr "Show each"
 
 #: ../../packages/ui/src/components/jobs.tsx
 msgid "Show every step"
@@ -22627,6 +22635,10 @@ msgstr "Undo"
 #: ../../packages/ui/src/components/findings-panel.tsx
 msgid "Undo all"
 msgstr "Undo all"
+
+#: src/viewer/stage-shape-edit.tsx
+msgid "Undo all changes to {object}"
+msgstr "Undo all changes to {object}"
 
 #: src/screens/new-task/task-edit-screen.tsx
 msgid "Undo removals"

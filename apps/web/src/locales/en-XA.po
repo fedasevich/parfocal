@@ -5339,6 +5339,10 @@ msgstr ""
 msgid "Brightness"
 msgstr ""
 
+#: src/viewer/stage-shape-edit.tsx
+msgid "Brings back the first outline and type. Saved at once."
+msgstr ""
+
 #: src/screens/review/object-edit-history.tsx
 msgid "Brought back"
 msgstr ""
@@ -5485,7 +5489,7 @@ msgid "Cancel drawing"
 msgstr ""
 
 #: src/viewer/stage-shape-edit.tsx
-msgid "Cancel keeps your decision and its reasons."
+msgid "Cancel drops only the new outline. Your decision stays."
 msgstr ""
 
 #: src/viewer/stage-shape-edit.tsx
@@ -6188,7 +6192,7 @@ msgid "Click keeps only this type. Shift and click drops it."
 msgstr ""
 
 #: src/viewer/stage-shape-edit.tsx
-msgid "Click the regions to merge with {object}, then press Merge."
+msgid "Click the regions to merge with {object}, then press Merge regions."
 msgstr ""
 
 #: src/annotations/count-panel.tsx
@@ -7808,7 +7812,7 @@ msgid "DRAFT watermark until signed off"
 msgstr ""
 
 #: src/viewer/stage-shape-edit.tsx
-msgid "Drag a point to move it, a small dot to add one, or the inside to move the whole outline."
+msgid "Drag a point to move it, a small dot to add one, or the inside to move the whole outline. Click a point to select it."
 msgstr ""
 
 #: src/screens/disagreements/outline-settle.tsx
@@ -9766,6 +9770,7 @@ msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
 #: ../../packages/ui/src/components/viewer-tools.tsx
+#: src/screens/review/object-edit-history.tsx
 #: src/screens/upload/files-step.tsx
 msgid "Hide"
 msgstr ""
@@ -16405,7 +16410,6 @@ msgid "Restore task"
 msgstr ""
 
 #: src/viewer/annotate-task-panel.tsx
-#: src/viewer/stage-shape-edit.tsx
 msgid "Restore the AI original"
 msgstr ""
 
@@ -18184,6 +18188,10 @@ msgstr ""
 
 #: src/screens/ai-runs/ai-runs-screen.tsx
 msgid "Show columns"
+msgstr ""
+
+#: src/screens/review/object-edit-history.tsx
+msgid "Show each"
 msgstr ""
 
 #: ../../packages/ui/src/components/jobs.tsx
@@ -22617,6 +22625,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/findings-panel.tsx
 msgid "Undo all"
+msgstr ""
+
+#: src/viewer/stage-shape-edit.tsx
+msgid "Undo all changes to {object}"
 msgstr ""
 
 #: src/screens/new-task/task-edit-screen.tsx

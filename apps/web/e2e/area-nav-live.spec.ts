@@ -2,7 +2,7 @@ import { expect, type Page, test } from "./a11y.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 
-async function openSlide(page: Page, size = { width: 480, height: 640 }) {
+async function openSlide(page: Page, size = { width: 780, height: 480 }) {
   await page.setViewportSize(size);
   await page.goto(`/projects/${p07}?tab=slides`);
   await page
