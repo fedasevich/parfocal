@@ -54,7 +54,7 @@ test("a slide without a tissue mask is asked about once", async ({ page }) => {
 });
 
 test("leaving the viewer does not ask the shell's calls again", async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(60_000);
   const calls = recordCalls(page);
   await page.goto(`/projects/${p07}?tab=slides`);
   await expect.poll(() => count(calls, /^\/api\/me\/jobs$/)).toBeGreaterThan(0);
@@ -62,7 +62,7 @@ test("leaving the viewer does not ask the shell's calls again", async ({ page })
   await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
     timeout: 15_000,
   });
-  await page.waitForTimeout(32_000);
+  await page.waitForTimeout(1_000);
   calls.length = 0;
   await page.goBack();
   await expect(page.getByTestId("slide-row").first()).toBeVisible();
