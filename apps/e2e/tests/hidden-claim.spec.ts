@@ -11,9 +11,11 @@ const telling = new Set(["ai_class_id", "ai_score", "class_index", "score", "pro
 function claimsIn(node: unknown, at = ""): string[] {
   if (Array.isArray(node)) return node.flatMap((item) => claimsIn(item, at));
   if (node === null || typeof node !== "object") return [];
-  return Object.entries(node).flatMap(([key, value]) =>
-    telling.has(key) && value !== null ? [`${at}.${key}`] : claimsIn(value, `${at}.${key}`),
-  );
+  return Object.entries(node).flatMap(([key, value]) => {
+    const named = key === "class_name" && "object" in node && Boolean(value);
+    if (named || (telling.has(key) && value !== null)) return [`${at}.${key}`];
+    return claimsIn(value, `${at}.${key}`);
+  });
 }
 
 function listenTo(page: Page) {
@@ -81,7 +83,7 @@ test("a reviewer of a blind task learns the AI's class only after submitting the
     await dialog.getByTestId("dialog-submit").click();
     await expect
       .poll(async () => claimsIn((await call(reviewer.page, "GET", objects)).json))
-      .toContain(".objects.ai_class_id");
+      .toEqual(expect.arrayContaining([".objects.class_name", ".objects.score"]));
   } finally {
     await reviewer.context.close();
     await deleteZitadelUser(person.userId);
