@@ -8,6 +8,7 @@ import { Loader } from "@parfocal/ui/components/loader";
 import { Person, type PersonInfo } from "@parfocal/ui/components/person";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { ObjectIdTag } from "@parfocal/ui/components/tag";
+import { Zone, Zones } from "@parfocal/ui/components/zone";
 import { useCommentLinker } from "@parfocal/ui/lib/comment-links";
 import {
   countThreads,
@@ -49,6 +50,7 @@ type CommentsTabProps = Omit<React.ComponentProps<"div">, "onSelect"> & {
   onSelect?: (id: string) => void;
   onGoTo?: (id: string) => void;
   onNewComment?: () => void;
+  openBody?: ((id: string) => React.ReactNode) | undefined;
   notes?: DecisionNoteCard[] | undefined;
   onSelectNote?: ((id: string) => void) | undefined;
   slideLabel?: string;
@@ -59,9 +61,11 @@ function ThreadCardRow({
   selected,
   onSelect,
   onGoTo,
+  body,
 }: {
   thread: CommentThreadCard;
   selected: boolean;
+  body: React.ReactNode;
   onSelect: (() => void) | undefined;
   onGoTo: (() => void) | undefined;
 }) {
@@ -82,6 +86,7 @@ function ThreadCardRow({
       <button
         type="button"
         aria-pressed={selected}
+        aria-expanded={body ? true : undefined}
         onClick={onSelect}
         className="grid min-w-0 cursor-pointer gap-1.5 rounded-ctl border-0 bg-transparent p-1.5 text-left text-fg outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent"
       >
@@ -107,17 +112,17 @@ function ThreadCardRow({
             </span>
           ) : null}
         </span>
-        {linked ? null : <span className="text-body-sm text-fg">{thread.title}</span>}
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-caption text-fg-dim">
-          {thread.author ? <Person person={thread.author} size={20} /> : null}
-          <span aria-hidden="true">·</span>
-          <span className="inline-flex shrink-0 items-center gap-1 font-mono">
-            <Icon name="comment" size="xs" />
-            {thread.messages}
+        {linked || body ? null : <span className="text-body-sm text-fg">{thread.title}</span>}
+        {body ? null : (
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-caption text-fg-dim">
+            {thread.author ? <Person person={thread.author} size={20} /> : null}
+            <span className="ml-auto inline-flex shrink-0 items-center gap-1 font-mono">
+              <Icon name="comment" size="xs" />
+              {thread.messages}
+            </span>
+            <span className="whitespace-nowrap">{thread.at}</span>
           </span>
-          <span aria-hidden="true">·</span>
-          <span className="whitespace-nowrap">{thread.at}</span>
-        </span>
+        )}
       </button>
       <Button
         variant="ghost"
@@ -128,7 +133,8 @@ function ThreadCardRow({
       >
         <Icon name="target" />
       </Button>
-      {linked ? (
+      {body ? <div className="col-span-2 px-1.5 pb-1.5">{body}</div> : null}
+      {linked && !body ? (
         <p data-slot="thread-title" className="col-span-2 m-0 px-2.5 pb-1 text-body-sm text-fg">
           <LinkedText text={thread.title} />
         </p>
@@ -177,6 +183,7 @@ function CommentsTab({
   onSelect,
   onGoTo,
   onNewComment,
+  openBody,
   notes = [],
   onSelectNote,
   slideLabel,
@@ -195,85 +202,79 @@ function CommentsTab({
     onFilterChange?.(next);
   };
   return (
-    <div
-      data-slot="comments-tab"
-      className={cn("grid min-w-0 content-start gap-3", className)}
-      {...props}
-    >
-      <div data-slot="comments-head" className="grid min-w-0 gap-2">
-        <span
-          data-slot="comments-title"
-          className="block min-w-0 truncate text-body-sm font-semibold"
-          title={title}
-          data-phi=""
-        >
-          {title}
-        </span>
-        <SegmentedControl
-          fill
-          aria-label={t`Show threads`}
-          value={filter}
-          onValueChange={(next) => change(next === "resolved" ? "resolved" : "open")}
-          options={[
-            { value: "open", label: state === "ready" ? `Open ${counts.open}` : "Open" },
-            {
-              value: "resolved",
-              label: state === "ready" ? `Resolved ${counts.resolved}` : "Resolved",
-            },
-          ]}
-        />
-      </div>
-      {shown.length ? (
-        <ul className="m-0 grid list-none gap-1 p-0">
-          {shown.map((thread) => (
-            <ThreadCardRow
-              key={thread.id}
-              thread={thread}
-              selected={thread.id === selectedId}
-              onSelect={onSelect ? () => onSelect(thread.id) : undefined}
-              onGoTo={onGoTo ? () => onGoTo(thread.id) : undefined}
-            />
-          ))}
-        </ul>
-      ) : state === "loading" ? (
-        <Loader label={t`Loading the comments`} size="inline" className="justify-self-start" />
-      ) : state === "failed" ? null : (
-        <p data-slot="threads-empty" className="m-0 text-body-sm text-fg-dim">
-          {emptyThreadsLine(filter, counts[filter === "open" ? "resolved" : "open"])}
-        </p>
-      )}
-      {state === "failed" ? (
-        <InlineError
-          actions={
-            onRetry === undefined ? undefined : (
-              <Button size="sm" onClick={onRetry}>
-                <Trans>Try again</Trans>
-              </Button>
-            )
-          }
-        >
-          <Trans>The comments could not be loaded.</Trans>
-        </InlineError>
-      ) : null}
-      <Button block onClick={onNewComment}>
-        <Icon name="comment" />
-        <Trans>
-          Comment on the slide <Keycap keys="C" size="sm" />
-        </Trans>
-      </Button>
+    <Zones data-slot="comments-tab" className={cn("gap-3", className)} {...props}>
+      <Zone>
+        <div data-slot="comments-head" className="grid min-w-0 gap-3">
+          <h3
+            data-slot="comments-title"
+            className="m-0 block min-w-0 truncate text-body font-semibold"
+            title={title}
+            data-phi=""
+          >
+            {title}
+          </h3>
+          <SegmentedControl
+            fill
+            aria-label={t`Show threads`}
+            value={filter}
+            onValueChange={(next) => change(next === "resolved" ? "resolved" : "open")}
+            options={[
+              { value: "open", label: state === "ready" ? `Open ${counts.open}` : "Open" },
+              {
+                value: "resolved",
+                label: state === "ready" ? `Resolved ${counts.resolved}` : "Resolved",
+              },
+            ]}
+          />
+        </div>
+        {shown.length ? (
+          <ul className="-mx-2 my-0 grid list-none gap-1 p-0">
+            {shown.map((thread) => (
+              <ThreadCardRow
+                key={thread.id}
+                thread={thread}
+                selected={thread.id === selectedId}
+                body={openBody?.(thread.id)}
+                onSelect={onSelect ? () => onSelect(thread.id) : undefined}
+                onGoTo={onGoTo ? () => onGoTo(thread.id) : undefined}
+              />
+            ))}
+          </ul>
+        ) : state === "loading" ? (
+          <Loader label={t`Loading the comments`} size="inline" className="justify-self-start" />
+        ) : state === "failed" ? null : (
+          <p data-slot="threads-empty" className="m-0 text-body-sm text-fg-dim">
+            {emptyThreadsLine(filter, counts[filter === "open" ? "resolved" : "open"])}
+          </p>
+        )}
+        {state === "failed" ? (
+          <InlineError
+            actions={
+              onRetry === undefined ? undefined : (
+                <Button size="sm" onClick={onRetry}>
+                  <Trans>Try again</Trans>
+                </Button>
+              )
+            }
+          >
+            <Trans>The comments could not be loaded.</Trans>
+          </InlineError>
+        ) : null}
+        <Button block onClick={onNewComment}>
+          <Icon name="comment" />
+          <Trans>
+            Comment on the slide <Keycap keys="C" size="sm" />
+          </Trans>
+        </Button>
+      </Zone>
       {notes.length ? (
-        <section
+        <Zone
           data-slot="decision-notes"
           aria-label={t`Your decision notes`}
-          className="grid gap-1"
+          title={t`Your decision notes`}
+          end={<span className="font-mono text-caption text-fg-dim">{notes.length}</span>}
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-body-sm font-semibold">
-              <Trans>Your decision notes</Trans>
-            </span>
-            <span className="font-mono text-caption text-fg-dim">{notes.length}</span>
-          </div>
-          <ul className="m-0 grid list-none gap-1 p-0">
+          <ul className="-mx-2 my-0 grid list-none gap-1 p-0">
             {notes.map((note) => (
               <DecisionNoteRow
                 key={note.id}
@@ -282,9 +283,9 @@ function CommentsTab({
               />
             ))}
           </ul>
-        </section>
+        </Zone>
       ) : null}
-    </div>
+    </Zones>
   );
 }
 

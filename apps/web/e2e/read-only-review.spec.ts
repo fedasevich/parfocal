@@ -36,10 +36,29 @@ test("someone not assigned opens another reviewer's slide read only, with no ans
     /This slide is assigned to .+, so you can look but not answer\./,
   );
   const foot = await openFirstObject(page);
-  await expect(page.getByTestId("read-only-note")).toHaveText(readOnlyLine);
+  await expect(page.getByTestId("read-only-note")).toHaveCount(0);
   await expect(foot.getByRole("group", { name: /^Your answer on/ })).toHaveCount(0);
   await expect(foot.getByTestId("answers-off")).toHaveText(readOnlyLine);
   await expect(page.getByTestId("viewer-banner").getByTestId("signed-off-notice")).toHaveCount(0);
+});
+
+test("a slide nobody is assigned to says it is read only once", async ({ page }) => {
+  await page.addInitScript((task) => {
+    const real = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const answer = await real(input, init);
+      const url = input instanceof Request ? input.url : String(input);
+      if (!url.endsWith(`/review-tasks/${task}`) || !answer.ok) return answer;
+      const body = (await answer.json()) as { slides: { reviewer_ids: string[] }[] };
+      body.slides = body.slides.map((slide) => ({ ...slide, reviewer_ids: [] }));
+      return new Response(JSON.stringify(body), { status: 200, headers: answer.headers });
+    };
+  }, rt14);
+  await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&as=DH`);
+  await ready(page);
+  await expect(page.getByTestId("read-only-notice")).toContainText("Nobody is assigned");
+  await expect(page.getByTestId("stage-review-objects")).toBeVisible();
+  await expect(page.getByText(/Nobody is assigned to this slide yet/)).toHaveCount(1);
 });
 
 test("the assigned reviewer of the same slide still gets the answer controls", async ({ page }) => {
@@ -58,7 +77,7 @@ test("guided review of another reviewer's task shows the object without answers"
   await ready(page);
   const card = page.getByTestId("stage-review-object");
   await expect(card).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId("read-only-note")).toHaveText(readOnlyLine);
+  await expect(page.getByTestId("read-only-note")).toHaveCount(0);
   await expect(card.getByRole("group", { name: /^Your answer on/ })).toHaveCount(0);
   await expect(card.getByRole("button", { name: /the AI missed/ })).toHaveCount(0);
   await expect(page.getByTestId("read-only-notice")).toBeVisible();

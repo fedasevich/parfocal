@@ -1,8 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ApiError, type Thread, useListThreads, useListThreadsOnSlide } from "@parfocal/api-client";
+import {
+  ApiError,
+  type Thread,
+  useGetMe,
+  useListThreads,
+  useListThreadsOnSlide,
+} from "@parfocal/api-client";
 import { InlineError } from "@parfocal/ui/components/banner";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
-import { sameObjectId } from "@parfocal/ui/lib/object-id";
+import { sameObjectId, shownObjectId } from "@parfocal/ui/lib/object-id";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { fingerPans } from "../devices/pen-touch.ts";
@@ -11,21 +17,33 @@ import { markTried } from "../screens/home/getting-started.ts";
 import { usePeople } from "../screens/people.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { useMentionable } from "../screens/review/use-mentionable.ts";
+import { draftPlace, keepDraft } from "../session/kept-drafts.ts";
 import { showUndoToast } from "../shell/undo-toasts.tsx";
 import type { SlideAreaEntry } from "../viewer/slide-areas.ts";
 import type { ViewerEngine } from "../viewer/viewer-engine.ts";
 import { screenToSlide, slideToScreen } from "../viewer/viewer-engine.ts";
 import { type AnchorPlace, anchorArea, anchorCorner, anchorRowKey } from "./anchor-place.ts";
 import { bindClickPress, clickSlopScreenPixels } from "./click-press.ts";
-import { AnchorMarks, AnchorOutline, SelectionComment } from "./comment-anchors.tsx";
+import { AnchorMarks, AnchorOutline, DraftMark, SelectionComment } from "./comment-anchors.tsx";
 import {
   layerNames,
   onLayerComment,
   onRowThread,
+  openedThread,
   publishLayerNames,
   publishThreadCounts,
+  reachMention,
+  setOpenedThread,
   useLayerNames,
+  useOpenedThread,
 } from "./comment-bus.ts";
+import {
+  type DraftIds,
+  draftIdsOf,
+  draftKeyOf,
+  placeDraft,
+  usePlacedDrafts,
+} from "./comment-drafts.ts";
 import { publishReferences } from "./comment-references.ts";
 import {
   areaOfExtent,
@@ -33,6 +51,7 @@ import {
   type CommentTarget,
   regionTarget,
   targetExtent,
+  targetLabel,
   targetOfShapes,
   targetThread,
 } from "./comment-target.ts";
@@ -69,13 +88,12 @@ import {
   threadKey,
   threadListKey,
 } from "./thread-home.ts";
-import { popoverSpot } from "./thread-popover.ts";
+import { popoverEdge, popoverSpot } from "./thread-popover.ts";
 
 type PinLayerProps = {
   engine: ViewerEngine;
   stage: HTMLElement;
-  active: boolean;
-  selecting?: boolean;
+  tool: string;
   registry?: PinRegistry;
   areas?: readonly SlideAreaEntry[];
   selected?: readonly ShapeId[];
@@ -91,7 +109,7 @@ type PinLayerProps = {
 const onPinOrThread = (event: Event) =>
   event.target instanceof Element &&
   event.target.closest(
-    '[data-slot="comment-pin"], [data-slot="comment-anchor"], [data-testid="pin-thread"], [data-testid="pin-composer"], [data-testid="stage-menu"]',
+    '[data-slot="comment-pin"], [data-slot="comment-anchor"], [data-testid="pin-thread"], [data-testid="pin-composer"], [data-testid="stage-menu"], [data-slot="comment-draft"]',
   ) !== null;
 
 const noPlaceReason = "Open the slide from its project to comment on it";
@@ -99,6 +117,17 @@ const noPlaceReason = "Open the slide from its project to comment on it";
 type Removal = { threadIds: readonly string[]; proceed: () => void };
 
 type Drag = { threadId: string; point: Point; moved: boolean };
+
+const setOpenId = (id: string | null) =>
+  setOpenedThread(id === null ? null : { id, where: "slide" });
+
+const toggleThread = (id: string) => {
+  const now = openedThread();
+  setOpenId(now?.where === "slide" && now.id === id ? null : id);
+};
+
+const selectCommented = (id: string, slideId: string) =>
+  reachMention({ kind: "object", id: shownObjectId(id), still: true }, slideId);
 
 const noAreas: readonly SlideAreaEntry[] = [];
 const noSelection: readonly ShapeId[] = [];
@@ -135,8 +164,7 @@ const openObjectIds = (threads: readonly Thread[]) =>
 export function PinLayer({
   engine,
   stage,
-  active,
-  selecting = false,
+  tool,
   registry,
   areas = noAreas,
   selected = noSelection,
@@ -149,6 +177,8 @@ export function PinLayer({
   onCommit,
 }: PinLayerProps) {
   const { t } = useLingui();
+  const active = tool === "comment";
+  const selecting = tool === "select";
   const someone = t`someone`;
   const camera = useSyncExternalStore(engine.subscribeCamera, engine.getCamera);
   const rect = useStageRect(stage);
@@ -182,7 +212,12 @@ export function PinLayer({
   const [sentDraft, setSentDraft] = useState<CommentDraft | null>(null);
   const [box, setBox] = useState<Box | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const opened = useOpenedThread();
+  const openId = opened?.where === "slide" ? opened.id : null;
+  useEffect(() => () => setOpenedThread(null), []);
+  const me = okData(useGetMe().data)?.user_id;
+  const drafts = draftPlace(slideId, taskId);
+  const placed = usePlacedDrafts(me, drafts);
   const now = {
     doc,
     engine,
@@ -233,17 +268,21 @@ export function PinLayer({
     setDrag(next);
   };
 
-  const openTarget = useCallback((target: CommentTarget, clicked?: Point) => {
-    const { doc: shown, place: where } = latest.current;
-    const area =
-      target.kind === "layer"
-        ? anchorArea({ kind: "layer", layer: target.layer }, where)
-        : areaOfExtent(targetExtent(shown, target));
-    const at = clicked ?? (area === null ? null : { x: area.x + area.width, y: area.y });
-    if (at === null) return;
-    setOpenId(null);
-    setDraft({ target, at, clicked });
-  }, []);
+  const openTarget = useCallback(
+    (target: CommentTarget, clicked?: Point) => {
+      const { doc: shown, place: where } = latest.current;
+      const area =
+        target.kind === "layer"
+          ? anchorArea({ kind: "layer", layer: target.layer }, where)
+          : areaOfExtent(targetExtent(shown, target));
+      const at = clicked ?? (area === null ? null : { x: area.x + area.width, y: area.y });
+      if (at === null) return;
+      setOpenId(null);
+      setDraft({ target, at, clicked });
+      if (target.kind === "object") selectCommented(target.objectId, slideId);
+    },
+    [slideId],
+  );
 
   const commentOnResult = useCallback(
     (item: ResultObject, clicked?: Point) => {
@@ -272,17 +311,13 @@ export function PinLayer({
   }, [openTarget, commentOnResult]);
 
   useEffect(() => {
-    if (!active) {
-      setDraft((current) =>
-        current?.target.kind === "point" || current?.target.kind === "region" ? null : current,
-      );
-      setBox(null);
-      return;
-    }
+    setDraft(null);
+    setBox(null);
+    if (tool !== "comment") return;
     if (latest.current.selected.length > 0 || latest.current.currentResult !== null) {
       commentOnSelection();
     }
-  }, [active, commentOnSelection]);
+  }, [tool, commentOnSelection]);
 
   useEffect(
     () =>
@@ -349,6 +384,24 @@ export function PinLayer({
     });
   }, [active, stage, slideId, openTarget, commentOnResult]);
 
+  const inTask = taskId !== undefined;
+  const existingFor = (on: CommentTarget) =>
+    on.kind === "object" && on.shapes.length === 0
+      ? openThreadOn(threads, on.objectId, on.resultSet)
+      : undefined;
+  const idsOf = (on: CommentTarget) =>
+    draftIdsOf(drafts, draftKeyOf(on, inTask), existingFor(on)?.id);
+  const forget = (sent: CommentDraft, ids: DraftIds) => {
+    if (me === undefined) return;
+    keepDraft(me, ids.id, "");
+    if (ids.earlier !== undefined) keepDraft(me, ids.earlier, "");
+    placeDraft(me, drafts, draftKeyOf(sent.target, inTask), sent, false);
+  };
+  const sending =
+    sentDraft !== null &&
+    draft !== null &&
+    draftKeyOf(sentDraft.target, inTask) === draftKeyOf(draft.target, inTask);
+
   const draftAt = draft ? slideToScreen(camera, rect, draft.at) : null;
   const toleranceNow = () => pinHitScreenPixels / 2 ** latest.current.engine.getCamera().zoom;
 
@@ -357,17 +410,15 @@ export function PinLayer({
     const data = current === null ? null : targetThread(current.target, text, members);
     if (current === null || data === null || startHome === null) return;
     setSentDraft(current);
-    const on = current.target;
-    const existing =
-      on.kind === "object" && on.shapes.length === 0
-        ? openThreadOn(threads, on.objectId, on.resultSet)
-        : undefined;
+    const existing = existingFor(current.target);
+    const ids = idsOf(current.target);
     if (existing !== undefined) {
       answer.mutate(
         { thread: existing, body: data.body },
         {
           onSuccess: (response) => {
             if (response.status >= 300) return;
+            forget(current, ids);
             refreshList(homeOf(existing));
             void queryClient.invalidateQueries({
               queryKey: threadKey(homeOf(existing), existing.id),
@@ -386,6 +437,7 @@ export function PinLayer({
       {
         onSuccess: (response) => {
           if (response.status !== 201) return;
+          forget(current, ids);
           markTried("comment");
           const { doc: before } = latest.current;
           if (point !== null) {
@@ -408,7 +460,7 @@ export function PinLayer({
     if (current === null) return;
     if (!current.moved) {
       setDraft(null);
-      setOpenId((already) => (already === threadId ? null : threadId));
+      toggleThread(threadId);
       return;
     }
     setOpenId(null);
@@ -543,13 +595,15 @@ export function PinLayer({
   useEffect(() => publishReferences(referenceSource, [...drawn, ...anchorReferences(threads)]));
   useEffect(() => () => publishReferences(referenceSource, []), [referenceSource]);
 
-  const pinned = pins.find(({ thread }) => thread.id === openId);
+  const pinned = pins.find(({ thread }) => thread.id === opened?.id);
   const unpinned =
-    pinned || openId === null ? undefined : threads.find((item) => item.id === openId);
+    pinned || opened === null ? undefined : threads.find((item) => item.id === opened.id);
   const unpinnedAt = unpinned ? anchorCorner(unpinned.anchor, place) : null;
-  const opened =
-    pinned ?? (unpinned && unpinnedAt ? { thread: unpinned, point: unpinnedAt } : undefined);
-  const openedAt = opened ? slideToScreen(camera, rect, opened.point) : null;
+  const shown =
+    openId === null
+      ? undefined
+      : (pinned ?? (unpinned && unpinnedAt ? { thread: unpinned, point: unpinnedAt } : undefined));
+  const shownAt = shown ? slideToScreen(camera, rect, shown.point) : null;
   const drafted =
     draft === null || draft.target.kind === "point"
       ? null
@@ -634,7 +688,7 @@ export function PinLayer({
             onClick={(event) => {
               if (event.detail > 0) return;
               setDraft(null);
-              setOpenId((already) => (already === thread.id ? null : thread.id));
+              toggleThread(thread.id);
             }}
           >
             {author?.initials ?? "?"}
@@ -645,14 +699,30 @@ export function PinLayer({
         marks={marks}
         camera={camera}
         rect={rect}
-        selecting={selecting}
+        openId={opened?.id ?? null}
         layerName={layerName}
         initials={(thread) => people(thread.created_by)?.initials ?? "?"}
-        onOpen={(threadId) => {
+        onOpen={(thread) => {
           setDraft(null);
-          setOpenId((already) => (already === threadId ? null : threadId));
+          toggleThread(thread.id);
+          if (thread.anchor.object_id) selectCommented(thread.anchor.object_id, slideId);
         }}
       />
+      {placed.map((item) => (
+        <DraftMark
+          key={item.key}
+          owner={me}
+          ids={idsOf(item.draft.target)}
+          label={targetLabel(item.draft.target)}
+          at={slideToScreen(camera, rect, item.draft.at)}
+          rect={rect}
+          open={draft !== null && draftKeyOf(draft.target, inTask) === item.key}
+          onOpen={() => {
+            setOpenId(null);
+            setDraft(item.draft);
+          }}
+        />
+      ))}
       <AnchorOutline area={outlined} camera={camera} rect={rect} />
       {selecting ? (
         <SelectionComment
@@ -666,13 +736,14 @@ export function PinLayer({
           onComment={commentOnSelection}
         />
       ) : null}
-      {opened && openedAt ? (
+      {shown && shownAt ? (
         <PinThread
-          key={opened.thread.id}
-          thread={opened.thread}
+          key={shown.thread.id}
+          thread={shown.thread}
           document={doc}
           micronsPerPixel={micronsPerPixel}
-          spot={popoverSpot(openedAt, { width: rect.width, height: rect.height })}
+          spot={popoverSpot(shownAt, { width: rect.width, height: rect.height })}
+          maxHeight={rect.height - popoverEdge * 2}
           onClose={closeThread}
         />
       ) : null}
@@ -708,13 +779,19 @@ export function PinLayer({
             />
           ) : null}
           <TargetComposer
-            key={`${draft.target.kind}:${draft.at.x},${draft.at.y}`}
+            key={draftKeyOf(draft.target, inTask)}
             target={draft.target}
             at={draftAt}
             rect={rect}
             offReason={startHome === null ? noPlaceReason : undefined}
-            failed={(create.isError || answer.isError) && sentDraft === draft}
-            busy={(create.isPending || answer.isPending) && sentDraft === draft}
+            failed={(create.isError || answer.isError) && sending}
+            busy={(create.isPending || answer.isPending) && sending}
+            owner={me}
+            draftIds={idsOf(draft.target)}
+            onWritten={(written) => {
+              if (me === undefined) return;
+              placeDraft(me, drafts, draftKeyOf(draft.target, inTask), draft, written);
+            }}
             onSend={send}
             onCancel={() => setDraft(null)}
             onPinInstead={

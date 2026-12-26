@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useReportHighPowerFailure as useReportHighPowerFailureMutation } from "@parfocal/api-client";
 import { Banner } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
+import { cn } from "@parfocal/ui/lib/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useFormat } from "../format.ts";
@@ -111,6 +112,31 @@ export function AccessNotice({ reason, sentence }: { reason: string; sentence: s
       </b>{" "}
       {sentence}
     </Banner>
+  );
+}
+
+export function AnswersOffLines({
+  line,
+  readOnly,
+  ready,
+  told,
+}: {
+  line: string | undefined;
+  readOnly: boolean;
+  ready: boolean;
+  told: boolean;
+}) {
+  if (line === undefined || (readOnly ? told : ready)) return null;
+  return (
+    <p
+      data-testid={readOnly ? "read-only-note" : "answers-off"}
+      className={cn(
+        "m-0 inline-flex items-center gap-2 text-body-sm",
+        readOnly ? "text-fg-dim" : "text-warn",
+      )}
+    >
+      {line}
+    </p>
   );
 }
 

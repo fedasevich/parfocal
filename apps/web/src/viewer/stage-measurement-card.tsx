@@ -39,7 +39,12 @@ export function StageMeasurementCard({
         {...(onRemove === undefined ? {} : { onRemove })}
       />
       {count > 0 && !readOnly ? (
-        <Button size="sm" data-testid="clear-annotations" onClick={() => setAsking(true)}>
+        <Button
+          size="sm"
+          className="mt-2"
+          data-testid="clear-annotations"
+          onClick={() => setAsking(true)}
+        >
           <Trans>Clear all</Trans>
         </Button>
       ) : null}

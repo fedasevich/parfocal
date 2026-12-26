@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import type { ReviewDecision } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePeople } from "../screens/people.ts";
 import { countOf } from "../screens/review/decision-mapping.ts";
 import { disagreeOptions } from "../screens/review/disagree-reasons.ts";
@@ -24,6 +24,7 @@ import { answerOfNote, useOthersNotes } from "../screens/review/others-notes.ts"
 import { useReviewSession } from "../screens/review/review-data.ts";
 import { type Answer, reasonLabelsOf } from "../screens/review/review-state.ts";
 import { useDecisionSaves } from "../screens/review/use-decision-saves.ts";
+import { draftPlace, useKeptDraft } from "../session/kept-drafts.ts";
 
 export const answerOfDecision = (decision: ReviewDecision): Answer => ({
   value: countOf(decision),
@@ -32,6 +33,22 @@ export const answerOfDecision = (decision: ReviewDecision): Answer => ({
   note: decision.note,
 });
 
+function readNote(raw: string): NoteDraft | null {
+  if (raw === "") return null;
+  try {
+    return JSON.parse(raw) as NoteDraft;
+  } catch {
+    return null;
+  }
+}
+
+function useKeptNote(owner: string | undefined, id: string) {
+  const [raw, setRaw] = useKeptDraft(owner, id, "");
+  const draft = useMemo(() => readNote(raw), [raw]);
+  const setDraft = (next: NoteDraft | null) => setRaw(next === null ? "" : JSON.stringify(next));
+  return [draft, setDraft] as const;
+}
+
 export type NoteRequest = { readonly object: string; readonly count: number };
 
 export function StageObjectNotes({
@@ -39,12 +56,14 @@ export function StageObjectNotes({
   slideId,
   object,
   editRequest = 0,
+  reveal = 0,
   onAllComments,
 }: {
   taskId: string;
   slideId: string;
   object: string;
   editRequest?: number;
+  reveal?: number;
   onAllComments: () => void;
 }) {
   const session = useReviewSession(taskId, slideId);
@@ -52,7 +71,10 @@ export function StageObjectNotes({
   const othersOn = useOthersNotes(taskId, slideId, session.meId);
   const person = usePeople();
   const nameOf = (userId: string) => person(userId)?.name;
-  const [draft, setDraft] = useState<NoteDraft | null>(null);
+  const [draft, setDraft] = useKeptNote(
+    session.meId,
+    `note:${draftPlace(slideId, taskId)}#${object}`,
+  );
   const item = session.objects.find((entry) => entry.object === object);
   const decision = session.decisions.get(object);
   const kept = decision ? answerOfDecision(decision) : undefined;
@@ -65,15 +87,29 @@ export function StageObjectNotes({
     : undefined;
   const own = shown && hasNote(kept) ? shown : undefined;
   const others = othersOn(object);
+  const [asked, setAsked] = useState(false);
+  const written =
+    draft !== null &&
+    shown !== undefined &&
+    (asked ||
+      draft.text.trim() !== (shown.note ?? "") ||
+      draft.reasons.join() !== shown.reasons.join());
   const openNote = () => {
+    setAsked(true);
     if (shown) setDraft({ reasons: shown.reasons, text: shown.note ?? "" });
   };
+  const block = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (reveal > 0) block.current?.scrollIntoView({ block: "nearest" });
+  }, [reveal]);
   const [handled, setHandled] = useState(0);
   useEffect(() => {
     if (editRequest <= handled || shown === undefined) return;
     setHandled(editRequest);
+    setAsked(true);
+    if (written) return;
     setDraft({ reasons: shown.reasons, text: shown.note ?? "" });
-  }, [editRequest, handled, shown]);
+  }, [editRequest, handled, shown, written, setDraft]);
   const saveNote = () => {
     if (shown === undefined || item === undefined || draft === null) return;
     const next = withNote(shown, draft);
@@ -87,8 +123,9 @@ export function StageObjectNotes({
     setDraft(null);
   };
   const editor =
-    draft !== null && item !== undefined ? (
+    draft !== null && written && item !== undefined ? (
       <NoteEditor
+        focused={asked}
         object={object}
         reasons={noteReasonsFor(item, kept?.value, session.classes)}
         chosen={draft.reasons}
@@ -138,10 +175,7 @@ export function StageObjectNotes({
       </>
     ) : null;
   return (
-    <div data-testid="stage-object-notes" className="grid gap-3 p-3">
-      <Button size="sm" variant="secondary" className="justify-self-start" onClick={onAllComments}>
-        <Trans>All comments on this slide</Trans>
-      </Button>
+    <div ref={block} data-testid="stage-object-notes" className="grid min-w-0 scroll-mt-3 gap-3">
       <ObjectComments
         taskId={taskId}
         slideId={slideId}
@@ -151,6 +185,7 @@ export function StageObjectNotes({
         meId={session.meId}
         blind={session.task?.blinded ?? false}
         blindReviewers={[]}
+        onClose={onAllComments}
       />
     </div>
   );

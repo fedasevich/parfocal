@@ -1,10 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
 import type { RegionMeasurement } from "@parfocal/api-client";
-import { Button } from "@parfocal/ui/components/button";
+import { Zone, ZonePart } from "@parfocal/ui/components/zone";
 import { lazy, Suspense, useCallback, useState } from "react";
-import { asksAboutClaim } from "../screens/review/decision-style.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { correctionsBeforeLearning, typeLabelsOf } from "./learner-offer.ts";
+import { TableToggle } from "./region-tables.tsx";
 import { guidedZoomLimit } from "./stage-geometry.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
 
@@ -38,54 +38,25 @@ export function StageRecordPart({ recordOf }: { recordOf: string | null }) {
 }
 
 export function StageReviewExtras({
-  engine,
   session,
   recordOf,
-  guided,
   teachable,
   decided,
   current,
-  cutoff,
-  showScore,
   onPick,
-  onPoint,
   onRetype,
 }: {
-  engine: ViewerEngine;
   session: ReviewSession;
   recordOf: string | null;
-  guided: boolean;
   teachable: boolean;
   decided: ReadonlySet<string>;
   current: string | null;
-  cutoff: number;
-  showScore: boolean;
   onPick: (object: string) => void;
-  onPoint: (object: string | null) => void;
   onRetype: (object: string, typeId: string, next: string | null) => void;
 }) {
-  const { t } = useLingui();
-  const [tableOpen, setTableOpen] = useState(false);
-  const [regionsOpen, setRegionsOpen] = useState(false);
-  const [flown, setFlown] = useState<{ number: number; from: string | null } | null>(null);
-  const currentRegion = /^T\d+$/.test(current ?? "") ? Number(current?.slice(1)) : null;
-  const goToRegion = (row: RegionMeasurement) => {
-    if (session.objects.some((item) => item.object === row.object)) {
-      setFlown(null);
-      onPick(row.object);
-      return;
-    }
-    setFlown({ number: row.number, from: current });
-    void engine.flyToArea(row, guidedZoomLimit);
-  };
-  const point = useCallback(
-    (row: RegionMeasurement | null) => onPoint(row?.object ?? null),
-    [onPoint],
-  );
   const taught = typeLabelsOf(session);
   const learning =
     recordOf !== null && teachable && taught.corrections >= correctionsBeforeLearning;
-  const tableOffered = !guided && asksAboutClaim(session.style);
   return (
     <>
       {recordOf === null ? null : (
@@ -105,29 +76,64 @@ export function StageReviewExtras({
           />
         </Suspense>
       ) : null}
-      {tableOffered ? (
-        <Button
-          size="sm"
-          className="w-fit"
-          variant={tableOpen ? "selected" : "secondary"}
-          aria-pressed={tableOpen}
-          onClick={() => setTableOpen((open) => !open)}
-        >
-          {t`Object table`}
-        </Button>
-      ) : null}
-      {tableOffered && recordOf !== null ? (
-        <Button
-          size="sm"
-          className="w-fit"
-          variant={regionsOpen ? "selected" : "secondary"}
-          aria-pressed={regionsOpen}
-          onClick={() => setRegionsOpen((open) => !open)}
-        >
-          {t`Region table`}
-        </Button>
-      ) : null}
-      {tableOffered && recordOf !== null && regionsOpen ? (
+    </>
+  );
+}
+
+export function StageTables({
+  engine,
+  session,
+  recordOf,
+  current,
+  cutoff,
+  showScore,
+  onPick,
+  onPoint,
+}: {
+  engine: ViewerEngine;
+  session: ReviewSession;
+  recordOf: string | null;
+  current: string | null;
+  cutoff: number;
+  showScore: boolean;
+  onPick: (object: string) => void;
+  onPoint: (object: string | null) => void;
+}) {
+  const { t } = useLingui();
+  const [tableOpen, setTableOpen] = useState(false);
+  const [regionsOpen, setRegionsOpen] = useState(false);
+  const [flown, setFlown] = useState<{ number: number; from: string | null } | null>(null);
+  const currentRegion = /^T\d+$/.test(current ?? "") ? Number(current?.slice(1)) : null;
+  const goToRegion = (row: RegionMeasurement) => {
+    if (session.objects.some((item) => item.object === row.object)) {
+      setFlown(null);
+      onPick(row.object);
+      return;
+    }
+    setFlown({ number: row.number, from: current });
+    void engine.flyToArea(row, guidedZoomLimit);
+  };
+  const point = useCallback(
+    (row: RegionMeasurement | null) => onPoint(row?.object ?? null),
+    [onPoint],
+  );
+  return (
+    <>
+      <Zone data-testid="stage-tables" className="px-(--pad-zone) py-3">
+        <ZonePart label={t`Tables under the slide`} className="gap-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-2">
+            <TableToggle open={tableOpen} onToggle={() => setTableOpen((open) => !open)}>
+              {t`Object table`}
+            </TableToggle>
+            {recordOf === null ? null : (
+              <TableToggle open={regionsOpen} onToggle={() => setRegionsOpen((open) => !open)}>
+                {t`Region table`}
+              </TableToggle>
+            )}
+          </div>
+        </ZonePart>
+      </Zone>
+      {recordOf !== null && regionsOpen ? (
         <Suspense fallback={null}>
           <StageRegionTable
             resultSetId={recordOf}
@@ -138,7 +144,7 @@ export function StageReviewExtras({
           />
         </Suspense>
       ) : null}
-      {tableOffered && tableOpen ? (
+      {tableOpen ? (
         <Suspense fallback={null}>
           <StageObjectTable
             session={session}

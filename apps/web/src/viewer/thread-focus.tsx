@@ -4,7 +4,6 @@ import { type AnchorPlace, anchorArea, anchorShapes } from "../annotations/ancho
 import { onReach, type Reach } from "../annotations/comment-bus.ts";
 import type { AnnotationDocument } from "../annotations/document.ts";
 import { useSavedCodes } from "../annotations/drawn-object-ids.ts";
-import type { PinRegistry } from "../annotations/pin-registry.ts";
 import { useResultObjects } from "../annotations/result-objects.ts";
 import type { Extent, ShapeId } from "../annotations/shapes.ts";
 import type { SlideAreaEntry } from "./slide-areas.ts";
@@ -13,7 +12,6 @@ import type { ViewerEngine } from "./viewer-engine.ts";
 export type ThreadFocusRequest = {
   readonly count: number;
   readonly anchor: Thread["anchor"];
-  readonly openThreadId?: string | undefined;
 };
 
 type Pick = (ids: readonly ShapeId[], bounds: Extent | null) => void;
@@ -23,7 +21,7 @@ const anchorOfReach = (target: Reach): Thread["anchor"] | null => {
     case "layer":
       return { kind: "layer", layer: target.key };
     case "object":
-      return { kind: "object", object_id: target.id };
+      return target.still ? null : { kind: "object", object_id: target.id };
     case "anchor":
       return target.anchor;
     case "slide":
@@ -36,7 +34,6 @@ export function ThreadFocus({
   engine,
   areas,
   request,
-  pinRegistry,
   document: doc,
   onPick,
 }: {
@@ -44,7 +41,6 @@ export function ThreadFocus({
   engine: ViewerEngine;
   areas: readonly SlideAreaEntry[];
   request: ThreadFocusRequest | null;
-  pinRegistry?: PinRegistry | undefined;
   document: AnnotationDocument;
   onPick: Pick;
 }) {
@@ -65,8 +61,7 @@ export function ThreadFocus({
   useEffect(() => {
     if (request === null) return;
     reach.current(request.anchor);
-    if (request.openThreadId !== undefined) pinRegistry?.open(request.openThreadId);
-  }, [request, pinRegistry]);
+  }, [request]);
   useEffect(
     () =>
       onReach(slideId, (target) => {

@@ -1,0 +1,46 @@
+[data-slot="viewer-body"]:has([data-slot="bottom-sheet"]) {
+  --sheet-room: 88px;
+  padding-bottom: var(--sheet-room);
+}
+
+[data-slot="viewer-body"]:has(
+  [data-slot="bottom-sheet"]:is([data-height="half"], [data-height="full"])
+) {
+  --sheet-room: max(40dvh, min(400px, 50dvh));
+}
+
+@media (pointer: coarse) and (max-width: 767px) {
+  [data-slot="viewer-body"] [data-slot="tool-rail"]:not([data-layout="dock"]) {
+    top: 8px;
+    left: 8px;
+    max-height: calc(100% - 16px - var(--sheet-room, 0px));
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  [data-slot="viewer-body"] [data-slot="tool-rail-button"] {
+    width: 44px;
+    height: 44px;
+  }
+
+  [data-slot="viewer-body"]:has([data-slot="tool-rail"]:not([data-layout="dock"]))
+    [data-slot="top-stack"] {
+    left: 76px;
+    right: 8px;
+  }
+}
+
+[data-dock-section]:empty {
+  display: none;
+}
+
+[data-slot="sheet-panel"] > aside {
+  flex: 1;
+  min-height: 0;
+  border-left-width: 0;
+}
+
+[data-slot="sheet-panel"] [data-slot="side-panel-foot"] {
+  max-height: 60%;
+  overflow-y: auto;
+}

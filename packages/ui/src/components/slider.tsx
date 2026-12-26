@@ -29,7 +29,7 @@ function Slider({
     >
       <SliderPrimitive.Control
         data-slot="slider-control"
-        className="relative flex min-h-6 @max-[230px]:min-h-11 w-full cursor-pointer touch-none items-center py-1.5 select-none data-disabled:cursor-not-allowed data-disabled:opacity-40 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-40 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col data-[orientation=vertical]:px-1.5 data-[orientation=vertical]:py-0"
+        className="relative flex min-h-6 @max-[230px]:min-h-11 max-sm:min-h-11 w-full cursor-pointer touch-none items-center py-1.5 select-none data-disabled:cursor-not-allowed data-disabled:opacity-40 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-40 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col data-[orientation=vertical]:px-1.5 data-[orientation=vertical]:py-0"
       >
         <SliderPrimitive.Track
           data-slot="slider-track"

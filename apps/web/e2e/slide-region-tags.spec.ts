@@ -60,3 +60,25 @@ test("RT-14 shows five region tags, a T6⁺ tag for the added region and one sam
   await expect(page.getByTestId("sample-chip")).toHaveCount(1);
   await expect(outlines).toHaveAttribute("data-objects", "5");
 });
+
+test("the object list writes the score as the slide does, for each choice of Confidence", async ({
+  page,
+}) => {
+  await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&mode=review&as=LM`);
+  const tag = page.locator('[data-testid="region-tag"][data-object="T1"]');
+  const row = page.locator('[data-testid="object-row"][data-object="T1"]');
+  await expect(tag).toHaveText("T1 97%", { timeout: 60_000 });
+  await expect(row).toContainText("97%");
+  await expect(row).not.toContainText("0.97");
+  const choose = async (name: string) => {
+    await page.getByRole("tab", { name: "Display" }).click();
+    await page.getByRole("radiogroup", { name: "Confidence" }).getByRole("radio", { name }).click();
+    await page.getByRole("tab", { name: /Objects/ }).click();
+  };
+  await choose("Word");
+  const words = ((await tag.textContent()) ?? "").replace("T1 ", "");
+  expect(words).not.toBe("97%");
+  await expect(row).toContainText(words);
+  await choose("Hidden");
+  await expect(tag).toHaveText("T1");
+});

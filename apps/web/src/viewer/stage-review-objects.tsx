@@ -101,12 +101,13 @@ import {
 } from "./stage-geometry.ts";
 import { type GuidedFix, StageGuidedCard } from "./stage-guided-card.tsx";
 import { StageGuidedView } from "./stage-guided-view.tsx";
+import { AnswersOffLines } from "./stage-issue-cards.tsx";
 import { useStageRulers } from "./stage-measurements.tsx";
 import { StageObjectsPanel } from "./stage-objects-panel.tsx";
 import { RecordedOpinion, StageGuidedReadyCard } from "./stage-opinion.tsx";
 import { StageOpinionBack } from "./stage-opinion-back.tsx";
 import { type OutlineWork, StageOutlineTools } from "./stage-outline-tools.tsx";
-import { StageRecordPart, StageReviewExtras } from "./stage-review-extras.tsx";
+import { StageRecordPart, StageReviewExtras, StageTables } from "./stage-review-extras.tsx";
 import { type ReviewFix, useReviewFixes } from "./stage-review-fixes.ts";
 import { ObjectOutlines } from "./stage-review-outlines.tsx";
 import {
@@ -125,8 +126,9 @@ import { useZoneRest } from "./use-agree-rest.ts";
 import { useDecisionUndo } from "./use-decision-undo.ts";
 import { type MissedDrawing, useMissedMode } from "./use-missed-mode.ts";
 import { onControl, useObjectClicks } from "./use-object-clicks.ts";
+import { usePendingAnswers } from "./use-pending-answers.ts";
 import { useReviewCellHover } from "./use-review-cell-hover.ts";
-import { useScoreHidden } from "./use-score-hidden.ts";
+import { useReviewConfidence } from "./use-score-hidden.ts";
 import { useUnselect } from "./use-unselect.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
 
@@ -148,6 +150,7 @@ export function StageReviewObjects({
   drawing,
   answersOff: answersOffHere,
   readOnly: lookOnly = false,
+  told = false,
   recordedOpinionReason,
   onOpenSubmit,
   submitBusy = false,
@@ -162,7 +165,11 @@ export function StageReviewObjects({
   object: string | undefined;
   guided?: boolean;
   cellsGrid?: boolean;
-  jumpRequest?: { readonly id: string; readonly count: number } | null;
+  jumpRequest?: {
+    readonly id: string | null;
+    readonly count: number;
+    readonly still?: boolean;
+  } | null;
   focus?: { onShowUi: () => void } | null;
   doneRequest?: number;
   onComments: (object: string) => void;
@@ -171,6 +178,7 @@ export function StageReviewObjects({
   drawing?: MissedDrawing;
   answersOff?: string | undefined;
   readOnly?: boolean;
+  told?: boolean;
   recordedOpinionReason?: string | undefined;
   onOpenSubmit?: (() => void) | undefined;
   submitBusy?: boolean;
@@ -182,7 +190,8 @@ export function StageReviewObjects({
   const missed = useMissedMode(drawing, stored.added.length);
   const labCutoff = useLabDecisionCutoff();
   const defaults = useDisplayDefaults();
-  const scoreHidden = useScoreHidden();
+  const confidence = useReviewConfidence();
+  const scoreHidden = confidence === "hidden";
   const settings = useMemo(
     () => myDisplaySettings(stored.myDisplay, labCutoff, personalPanelValues(defaults)),
     [stored.myDisplay, labCutoff, defaults],
@@ -196,25 +205,8 @@ export function StageReviewObjects({
   );
   const session = { ...stored, objects };
   const { answersOff, readOnly } = useHandedInLock(stored, answersOffHere, lookOnly);
-  const [pending, setPending] = useState<ReadonlyMap<string, Count>>(new Map());
-  const saves = useDecisionSaves(session, session.style, (object) =>
-    setPending((before) => {
-      if (!before.has(object)) return before;
-      const next = new Map(before);
-      next.delete(object);
-      return next;
-    }),
-  );
-  const hold = (object: string, value: Count) =>
-    setPending((before) => new Map(before).set(object, value));
-  const savedKey = [...session.decisions.keys()].join();
-  useEffect(() => {
-    const saved = savedKey.split(",");
-    setPending((before) => {
-      const kept = [...before].filter(([object]) => !saved.includes(object));
-      return kept.length === before.size ? before : new Map(kept);
-    });
-  }, [savedKey]);
+  const { pending, setPending, hold, letGo } = usePendingAnswers(session.decisions);
+  const saves = useDecisionSaves(session, session.style, letGo);
   const fixes = useReviewFixes(
     taskId,
     slideId,
@@ -818,7 +810,12 @@ export function StageReviewObjects({
   if (jumpRequest !== null && jumpRequest.count !== seenJump) {
     setSeenJump(jumpRequest.count);
     if (jumpRequest.id === "cells") setGridOpen(true);
-    jump(jumpRequest.id);
+    if (jumpRequest.id === null) {
+      if (!guided) setCurrent(null);
+    } else if (jumpRequest.still) {
+      setDone(false);
+      setCurrent(jumpRequest.id);
+    } else jump(jumpRequest.id);
   }
   const toggleReason = (item: ReviewObject, reason: string) => {
     const decision = session.decisions.get(item.object);
@@ -968,7 +965,7 @@ export function StageReviewObjects({
           engine={engine}
           objects={objects}
           decisionOf={(id) => savedCountIn(session.decisions, id)}
-          showScore={!scoreHidden && !session.style.claimHidden}
+          confidence={session.style.claimHidden ? "hidden" : confidence}
           sample={sample}
           collapsed={collapsed}
           current={current}
@@ -1040,7 +1037,7 @@ export function StageReviewObjects({
           data-guided={guided}
           data-current={current ?? ""}
           {...studyMarks(session, places)}
-          className={guided ? "flex flex-col gap-4" : "flex flex-col gap-2"}
+          className="flex flex-col gap-3"
         >
           {guided && done ? (
             <>
@@ -1140,35 +1137,15 @@ export function StageReviewObjects({
             <ShowTypeBarButton onShow={() => setTypeBarHidden(false)} />
           ) : null}
           <StageAiReading slideId={slideId} resultSetId={resultSetId} objects={everyObject} />
-          {readOnly && answersOff !== undefined ? (
-            <p
-              data-testid="read-only-note"
-              className="m-0 inline-flex items-center gap-2 text-body-sm text-fg-dim"
-            >
-              {answersOff}
-            </p>
-          ) : null}
-          {!ready && !readOnly && answersOff !== undefined ? (
-            <p
-              data-testid="answers-off"
-              className="m-0 inline-flex items-center gap-2 text-body-sm text-warn"
-            >
-              {answersOff}
-            </p>
-          ) : null}
+          <AnswersOffLines line={answersOff} readOnly={readOnly} ready={ready} told={told} />
           {ready && focus === null ? (
             <StageReviewExtras
-              engine={engine}
               session={session}
               recordOf={recordOf}
-              guided={guided}
               teachable={!readOnly && answersOff === undefined}
               decided={decided}
               current={current}
-              cutoff={settings.cutoff}
-              showScore={!scoreHidden}
               onPick={pick}
-              onPoint={setPointed}
               onRetype={retypeSimilar}
             />
           ) : null}
@@ -1193,6 +1170,18 @@ export function StageReviewObjects({
           {recordedOpinionReason === undefined ? null : (
             <RecordedOpinion session={session} readOnly={recordedOpinionReason} />
           )}
+          {ready && focus === null && !guided && asksAboutClaim(session.style) ? (
+            <StageTables
+              engine={engine}
+              session={session}
+              recordOf={recordOf}
+              current={current}
+              cutoff={settings.cutoff}
+              showScore={!scoreHidden}
+              onPick={pick}
+              onPoint={setPointed}
+            />
+          ) : null}
         </section>
       </DockCard>
     </>

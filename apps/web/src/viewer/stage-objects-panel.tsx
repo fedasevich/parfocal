@@ -4,6 +4,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { UnsureZoneList } from "@parfocal/ui/components/findings-panel";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { Skeleton } from "@parfocal/ui/components/skeleton";
+import { Zone } from "@parfocal/ui/components/zone";
 import { useState } from "react";
 import { OutlineShape } from "../annotations/outline-shape.tsx";
 import { thumbPathOfRing } from "../annotations/outline-thumb.ts";
@@ -140,6 +141,7 @@ export function StageObjectsPanel({
   answersOff?: string | undefined;
   readOnly?: boolean;
 }) {
+  const { t } = useLingui();
   const person = usePeople();
   const setName = useSetName(session);
   const [filter, setFilter] = useState<ListFilter>("all");
@@ -226,30 +228,32 @@ export function StageObjectsPanel({
           }}
         />
       )}
-      <ObjectList
-        objects={objects}
-        counts={counts}
-        answer={answer}
-        current={current ?? undefined}
-        onPick={onPick}
-        filter={filter}
-        onFilterChange={setFilter}
-        showScore={confidence !== "hidden" && !claimHidden}
-        claimHidden={claimHidden}
-        confidence={confidence}
-        added={session.added.map((item) => ({
-          object: item.object,
-          size: "",
-          note: item.note,
-        }))}
-        {...(hasCells ? { onOpenCells } : {})}
-        measurements={rulers.map((item) => ({
-          object: item.label,
-          mm: 0,
-          across: "",
-          length: item.length,
-        }))}
-      />
+      <Zone aria-label={t`Object list`} className="p-3">
+        <ObjectList
+          objects={objects}
+          counts={counts}
+          answer={answer}
+          current={current ?? undefined}
+          onPick={onPick}
+          filter={filter}
+          onFilterChange={setFilter}
+          showScore={confidence !== "hidden" && !claimHidden}
+          claimHidden={claimHidden}
+          confidence={confidence}
+          added={session.added.map((item) => ({
+            object: item.object,
+            size: "",
+            note: item.note,
+          }))}
+          {...(hasCells ? { onOpenCells } : {})}
+          measurements={rulers.map((item) => ({
+            object: item.label,
+            mm: 0,
+            across: "",
+            length: item.length,
+          }))}
+        />
+      </Zone>
       {foot === null ? null : (
         <DockCard section="foot">
           <div data-testid="objects-foot">{foot}</div>

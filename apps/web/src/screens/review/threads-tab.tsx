@@ -8,6 +8,7 @@ import {
 } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { CommentsTab, type CommentThreadCard } from "@parfocal/ui/components/comments-tab";
+import { Zone } from "@parfocal/ui/components/zone";
 import type { ThreadFilter } from "@parfocal/ui/lib/comment-threads";
 import { useEffect, useState } from "react";
 import { anchorWords } from "../../annotations/anchor-words.ts";
@@ -120,7 +121,7 @@ export function ThreadsTab({
   }
   if (read) {
     return (
-      <div data-testid="thread-reader" data-thread={read.id} className="grid gap-3">
+      <Zone data-testid="thread-reader" data-thread={read.id}>
         <div className="flex items-center justify-between gap-2">
           <span className="text-body text-fg-dim">
             {anchorLabel(read)} · {anchorKind(read)}
@@ -136,7 +137,7 @@ export function ThreadsTab({
           spot={null}
           onClose={() => setReading(null)}
         />
-      </div>
+      </Zone>
     );
   }
   return (

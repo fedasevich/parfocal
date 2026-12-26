@@ -61,7 +61,7 @@ function SidePanel({
         <TabsList
           variant={variant}
           className={cn(
-            "max-sm:px-0 max-sm:[&>*]:px-1!",
+            "max-sm:px-0 max-sm:[&>*]:flex-1 max-sm:[&>*]:px-1!",
             dense && "px-1 [&_[data-slot=tabs-trigger]]:gap-1! [&_[data-slot=tabs-trigger]]:px-1!",
           )}
         >
@@ -77,7 +77,7 @@ function SidePanel({
             <ScrollArea className="min-h-0 flex-1">
               <div
                 data-slot="side-panel-body"
-                className="flex flex-col gap-(--density-panel-gap) p-(--density-panel-pad)"
+                className="flex flex-col gap-3 p-(--density-panel-pad) [--space-zone:12px] max-sm:p-3"
               >
                 {tab.body}
               </div>
