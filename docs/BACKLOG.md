@@ -5696,6 +5696,11 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Half B, people and exports: `link_imports.py`, the evaluation and training exports, `admin_console.py`, `inbox.py`, `personal_data.py`, `models.ts`, `security-headers.ts` and `sli.ts`, and the gaps: study session keys without an owner, a tour session that outlives its admin, a scheduled deactivation that leaves live connections open, adding a passkey without a fresh sign-in, and a webhook call that names a deleted task.
   Done when both result files of 2026-12-26 name no unread file, each gap is closed or has a reason, and each serious or medium finding is fixed with a test that fails without the fix.
   Depends on PILOT-132. Size: L.
+- [ ] PILOT-134 · The path of an annotation from the first stroke to a frozen training dataset is reread line by line
+  Lead 2026-12-26, under the owner's order to go on reading and improving when tasks run out. The results, the access code and the slide path are reread. The annotate path is not, and a silent fault there ends up in a trained model.
+  Read are `annotations.py`, `annotate_layer.py`, `reviewed_layer.py`, `disagreements.py`, `disagreement_queue.py`, `threads.py`, the training and patch exports, and the drawing, editing and dataset screens. An independent second reading compares a dataset with the saved shapes: place, area, holes, class, count, split and what a rejected or merged shape does.
+  Done when a result file lists what was read and found, and each serious or medium finding is fixed with a test that fails without the fix.
+  Depends on PILOT-133. Size: L.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.

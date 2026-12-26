@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- New task PILOT-134 (the path of an annotation to a frozen dataset is reread), under the owner's order to go on when tasks run out.
 - maps-and-swipe.spec.ts compared two pictures byte by byte. The picture of the failed run differs from the normal one in 67 of 107,920 pixels along one outline, by at most 18 of 255 shades, which is edge smoothing. The test now counts pixels that changed by more than 32 shades, over 200 after the move and under 20 after the way back. The swipe itself is right.
 - The release check of 191e7415 (PILOT-133, the unread files of the two rereads) stopped on 3 tests. Fixed: the confidence lock is read with the saved answer, so a save costs no extra query (16,476 statements for the seed, 16,478 before PILOT-133), and the export test reads the pieces. Open: maps-and-swipe.spec.ts saw another picture after the swipe came back, once in 33 real server tests and once in 10 repeats. Every picture kept right after a miss was the same to the byte. ci on c4028adb (51883734611) is green in every job, the first after the red run on 402f9835.
 - ci run 51878947164 on 402f9835 (v0.139.1) failed on one test, test_blinding_sweep. The list of AI models changed between two reads. Making the shared GPU queue move gives the same failure, and that minute count is the only value there that moves with the clock and other workspaces, so no review data leaked. The test now leaves out queue_minutes alone. The count of green runs for TEST-065 starts again.
