@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.adjudications import letter_at, reviewers_of
 from parfocal_api.annotation_exports import chunk_rows, path_of
 from parfocal_api.annotations import LETTERS, PERSON_MADE_AI_KINDS
+from parfocal_api.cell_places import cell_place
 from parfocal_api.check_options import CheckOptions, UncheckedExport, check_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.final_layers import (
@@ -373,12 +374,11 @@ async def ai_shapes(
         )
     for chunk in await chunk_rows(connection, set_id):
         for cell in await read_chunk(store, chunk.object_key):
-            points = [[cell.ring[i], cell.ring[i + 1]] for i in range(0, len(cell.ring), 2)]
             class_id, name = classes.get(cell.class_index, (None, None))
             found[(AnnotationKind.CELL, cell.number)] = AiShape(
                 AnnotationKind.CELL,
                 ObjectId(Letter.CELL, cell.number, region=cell.region or None),
-                {"type": "Polygon", "coordinates": [[*points, points[0]]]},
+                cell_place(cell.ring),
                 class_id,
                 name,
             )

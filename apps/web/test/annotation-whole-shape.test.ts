@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { before, describe, test } from "node:test";
-import { cellOf, changeOf, type Ring, ringOf, stateOf } from "../src/annotations/ai-edit.ts";
+import {
+  cellOf,
+  changeOf,
+  hitCell,
+  type Ring,
+  ringOf,
+  stateOf,
+} from "../src/annotations/ai-edit.ts";
 import {
   loadClipper,
   paintStroke,
@@ -18,7 +25,9 @@ import {
   type Whole,
   wholeOf,
 } from "../src/annotations/whole-shape.ts";
+import { settledShape } from "../src/screens/disagreements/reviewer-outlines.ts";
 import { ringOfGeometry } from "../src/screens/review/outline-coords.ts";
+import { copyOutline, outlineShape, pushOutline } from "../src/viewer/outline-draft.ts";
 
 type Pair = [number, number];
 
@@ -133,6 +142,40 @@ describe("AI regions with holes and several parts", () => {
       parts.map((part) => Math.round(areaOf(part))),
       [4900 - 400 + 400, 4900],
     );
+  });
+});
+
+describe("an adjudicator who redraws a region", () => {
+  before(loadClipper);
+
+  test("keeps its hole and parts, also when the outline is put back", () => {
+    const started = { ...copyOutline("T1", ringOf(twoParts)), whole: twoParts };
+    const redrawn = outlineShape(pushOutline(started, box(0, 0, 150, 100)));
+    assert.equal(redrawn.type, "MultiPolygon");
+    close(areaOf(redrawn), 15000);
+    assert.equal(holeCount(redrawn as Whole), 1);
+    assert.equal(settledShape({ outline: [0, 0, 9, 0, 9, 9], whole: twoParts }), twoParts);
+    assert.equal(settledShape({ outline: [0, 0, 9, 0, 9, 9], whole: null }).type, "Polygon");
+  });
+});
+
+describe("AI cells that are points", () => {
+  test("a point is read, found under the pointer and saved as a point", () => {
+    const geometry = { type: "Point", coordinates: [40, 50] };
+    const object = {
+      object: "C1",
+      kind: "cell",
+      number: 1,
+      class_id: "tumour",
+      score: null,
+      probabilities: null,
+      geometry,
+      check: "unchecked",
+    } as unknown as Parameters<typeof cellOf>[0];
+    const cell = cellOf(object);
+    assert.deepEqual(cell.centre, { x: 40, y: 50 });
+    assert.equal(hitCell([cell], { x: 42, y: 51 }, 4)?.object, "C1");
+    assert.deepEqual(changeOf({ ...stateOf(cell), classId: "stroma" }, null).geometry, geometry);
   });
 });
 

@@ -17,7 +17,7 @@ from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.decision_styles import answer_in_style, counted
 from parfocal_api.drawn_sources import drawn_task_slides
 from parfocal_api.outline_gaps import FINAL_OUTLINE, OPEN_OUTLINE_GAPS, OUTLINE_GAPS
-from parfocal_api.outlines import outline_of, rings_of
+from parfocal_api.outlines import outline_of, rings_of, whole_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
@@ -100,11 +100,13 @@ class ReviewerOutline(BaseModel):
     user_id: uuid.UUID
     outline: list[float]
     parts: list[list[float]] = []
+    whole: dict[str, Any] | None = None
 
 
 class SettledOutline(BaseModel):
     outline: list[float]
     parts: list[list[float]] = []
+    whole: dict[str, Any] | None = None
     from_user_id: uuid.UUID | None
     by_user_id: uuid.UUID | None
     at: datetime
@@ -301,6 +303,7 @@ def settled_of(row: Any) -> SettledOutline | None:
     return SettledOutline(
         outline=ring,
         parts=rings_of(json.dumps(part["geometry"]) for part in row.outline_parts or ()),
+        whole=whole_of(row.outline_shape),
         from_user_id=row.outline_from_user_id,
         by_user_id=row.outline_by_user_id,
         at=row.outline_at,
@@ -368,7 +371,9 @@ async def outlines_of(
         key = (row.task_id, row.slide_id, row.kind, row.number)
         ring = outline_of(row.shape)
         if key in keys and ring is not None:
-            found.setdefault(key, []).append(ReviewerOutline(user_id=row.user_id, outline=ring))
+            found.setdefault(key, []).append(
+                ReviewerOutline(user_id=row.user_id, outline=ring, whole=whole_of(row.shape))
+            )
     return found
 
 
@@ -546,6 +551,7 @@ async def queues_of(
                     user_id=row.user_id,
                     outline=outline_of(row.whole) or [],
                     parts=rings_of(row.parts),
+                    whole=whole_of(row.whole),
                 )
             )
     by_hand = await drawn_task_slides(connection, task_ids)

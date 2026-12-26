@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.annotate_layer import TOP_SCORE
 from parfocal_api.annotations import code_of as added_code
 from parfocal_api.blinding import ai_hidden_on, confidence_hidden_on, sees_reviewer, user_of
+from parfocal_api.cell_places import cell_place
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.display import reviewed_task, usable_on
 from parfocal_api.display_settings import FIELD_OF, display_of
@@ -134,6 +135,7 @@ class AiClaim:
     outline: list[float] | None = None
     probabilities: list[ClassShare] | None = None
     whole: dict[str, Any] | None = None
+    place: dict[str, Any] | None = None
 
 
 UNKNOWN = AiClaim(class_name="", score=0.0)
@@ -261,6 +263,7 @@ async def cell_claims(
                 other_class=None if other is None else names.get(other),
                 outline=list(cell.ring) if len(cell.ring) >= 6 else None,
                 probabilities=class_shares(cell.probs, names, temperature),
+                place=cell_place(cell.ring),
             )
         if len(claims) == len(wanted):
             break

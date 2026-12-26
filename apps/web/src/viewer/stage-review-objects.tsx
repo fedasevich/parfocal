@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { ApiError, type ReviewObject } from "@parfocal/api-client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { geometryOf, inRing, type Ring } from "../annotations/ai-edit.ts";
+import { areaGeometryOf, inRing, type Ring } from "../annotations/ai-edit.ts";
 import { loadClipper } from "../annotations/brush.ts";
 import { crossingEdges } from "../annotations/reshape.ts";
 import { keeperOf, mergeRings } from "../annotations/split-merge.ts";
@@ -456,7 +456,7 @@ export function StageReviewObjects({
   }, [hasWhole]);
   const drawnShape = (draft: OutlineDraft) =>
     currentWhole === undefined || draft.object !== current
-      ? geometryOf(outlineRing(draft))
+      ? areaGeometryOf(outlineRing(draft))
       : reshapedWhole(currentWhole, draft.base, outlineRing(draft));
   const currentFate = current === null ? undefined : fixes.fates.get(current);
   const canSplit = currentItem?.kind === "region";
@@ -516,7 +516,7 @@ export function StageReviewObjects({
     }
     setShaping(null);
     setMerging([]);
-    const saved = await fixes.merge(chosen, mergedWhole(picked) ?? geometryOf(outline));
+    const saved = await fixes.merge(chosen, mergedWhole(picked) ?? areaGeometryOf(outline));
     if (!saved) return notMerged();
     const count = chosen.length;
     showUndoToast({
@@ -625,7 +625,7 @@ export function StageReviewObjects({
     setSketch(null);
     setLeaving(null);
     if (outlineChanged(outline) && crossingEdges(outlineRing(outline)).length === 0) {
-      fixes.change(outline.object, { geometry: geometryOf(outlineRing(outline)) });
+      fixes.change(outline.object, { geometry: areaGeometryOf(outlineRing(outline)) });
     }
   }, [outline, shapeTool, current, fixes]);
   const shapeEntry = canShape && fixStep === null && shapeTool === null;
@@ -960,7 +960,7 @@ export function StageReviewObjects({
             fixes.change(current, {
               geometry:
                 currentWhole === undefined
-                  ? geometryOf(ring)
+                  ? areaGeometryOf(ring)
                   : reshapedWhole(currentWhole, currentRing, ring),
             })
           }

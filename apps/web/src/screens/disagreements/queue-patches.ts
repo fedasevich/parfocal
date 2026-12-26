@@ -8,7 +8,8 @@ import type {
   QueueRow,
   ReviewerLetter,
 } from "@parfocal/api-client";
-import { polygonPointsOf } from "../../annotations/geojson.ts";
+import { wholeOf } from "../../annotations/whole-shape.ts";
+import { ringOfGeometry } from "../review/outline-coords.ts";
 
 type Target = { readonly slideId: string; readonly object: string };
 
@@ -24,11 +25,22 @@ const withRow = (
   rows: queue.rows.map((row) => (same(row, target) ? change(row) : row)),
 });
 
-const ringOfGeometry = (geometry: OutlineDraft["geometry"]): number[] => {
-  if (!geometry) return [];
-  const points = polygonPointsOf({ geometry } as never);
-  return points === null ? [] : Array.from(points);
+type Picked = {
+  readonly outline: number[];
+  readonly parts?: number[][];
+  readonly whole?: { [key: string]: unknown } | null;
 };
+
+const wholeRecord = (geometry: unknown): { [key: string]: unknown } | null => {
+  const whole = wholeOf(geometry);
+  return whole === undefined ? null : { ...whole };
+};
+
+const shapeOfDraft = (picked: Picked | undefined, geometry: OutlineDraft["geometry"]) => ({
+  outline: picked?.outline ?? (ringOfGeometry(geometry) ?? []).flatMap(({ x, y }) => [x, y]),
+  parts: picked?.parts ?? [],
+  whole: picked === undefined ? wholeRecord(geometry) : (picked.whole ?? null),
+});
 
 export function queuedUpdate(
   queue: DisagreementQueue,
@@ -100,8 +112,7 @@ export function queuedSettled(
     return {
       ...row,
       settled_outline: {
-        outline: picked?.outline ?? ringOfGeometry(draft.geometry),
-        parts: picked?.parts ?? [],
+        ...shapeOfDraft(picked, draft.geometry),
         from_user_id: draft.from_user_id ?? null,
         by_user_id: by,
         at: now,
@@ -148,8 +159,7 @@ export function adjudicationSettled(
     return {
       ...object,
       settled_outline: {
-        outline: picked?.outline ?? ringOfGeometry(draft.geometry),
-        parts: picked?.parts ?? [],
+        ...shapeOfDraft(picked, draft.geometry),
         from_reviewer: letter,
         at: now,
       },

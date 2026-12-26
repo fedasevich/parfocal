@@ -1,6 +1,7 @@
-import { aiHistoryLimit, type Ring, simplifyRing } from "../annotations/ai-edit.ts";
+import { aiHistoryLimit, areaGeometryOf, type Ring, simplifyRing } from "../annotations/ai-edit.ts";
 import type { PolygonDraft } from "../annotations/polygon-draft.ts";
 import { minRingPoints, removeRingPoints } from "../annotations/reshape.ts";
+import { reshapedWhole, type Whole } from "../annotations/whole-shape.ts";
 
 export type OutlineDraft = {
   readonly object: string;
@@ -9,6 +10,7 @@ export type OutlineDraft = {
   readonly steps: readonly Ring[];
   readonly cursor: number;
   readonly selected: number | null;
+  readonly whole?: Whole | undefined;
 };
 
 const sameRing = (left: Ring, right: Ring) =>
@@ -25,6 +27,11 @@ export const startOutline = (object: string, ring: Ring, original: Ring = ring):
 });
 
 export const outlineRing = (draft: OutlineDraft): Ring => draft.steps[draft.cursor] ?? draft.base;
+
+export const outlineShape = (draft: OutlineDraft, whole = draft.whole) =>
+  whole === undefined
+    ? areaGeometryOf(outlineRing(draft))
+    : reshapedWhole(whole, draft.base, outlineRing(draft));
 
 export const outlineChanged = (draft: OutlineDraft): boolean =>
   !sameRing(outlineRing(draft), draft.base);

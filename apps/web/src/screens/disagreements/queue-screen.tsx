@@ -44,7 +44,6 @@ import { Textarea } from "@parfocal/ui/components/textarea";
 import { Zone } from "@parfocal/ui/components/zone";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { polygonToGeoJson } from "../../annotations/geojson.ts";
 import { destinations } from "../../shell/destinations.ts";
 import { useRouterLink } from "../../shell/router-link.tsx";
 import { useReviewConfidence } from "../../viewer/use-score-hidden.ts";
@@ -59,11 +58,11 @@ import { fromMentionTokens } from "../review/mention-picking.ts";
 import { ViewerLink } from "../viewer-links.tsx";
 import { DisagreementStage } from "./disagreement-stage.tsx";
 import { NotSavedBanner, signOffReadsOf, useOptimisticQueue } from "./optimistic-saves.tsx";
-import { useOutlineDrawing } from "./outline-drawing.ts";
+import { type SettledShape, useOutlineDrawing } from "./outline-drawing.ts";
 import { OutlineSettle } from "./outline-settle.tsx";
 import { queuedCleared, queuedSent, queuedSettled, queuedUpdate } from "./queue-patches.ts";
 import { RegroupedLines } from "./regrouped-lines.tsx";
-import { reviewerOutlines, settledStageOutline } from "./reviewer-outlines.ts";
+import { reviewerOutlines, settledShape, settledStageOutline } from "./reviewer-outlines.ts";
 import { SendToAdjudicatorModal } from "./send-modal.tsx";
 import {
   allClosed,
@@ -192,7 +191,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
       target,
       before.from_user_id
         ? { from_user_id: before.from_user_id }
-        : { geometry: polygonToGeoJson(Float32Array.from(before.outline)) },
+        : { geometry: settledShape(before) },
     );
   };
 
@@ -202,12 +201,8 @@ export function QueueScreen({ taskId }: { taskId: string }) {
     toast.show(message, () => restoreOutline(target, before));
   };
 
-  const settleDrawn = (target: QueueRow) => (points: Float32Array) =>
-    settle(
-      target,
-      { geometry: polygonToGeoJson(points) },
-      t`New outline settled for ${rowLabel(target)}`,
-    );
+  const settleDrawn = (target: QueueRow) => (geometry: SettledShape) =>
+    settle(target, { geometry }, t`New outline settled for ${rowLabel(target)}`);
 
   const decide = (target: QueueRow, raw: string) => {
     const note = notes[target.key]?.trim() || null;
@@ -493,7 +488,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
                   outlines={stageOutlines}
                   draw={
                     outlineSettles
-                      ? drawing.stageDraw(row.key, row.settled_outline?.outline, settleDrawn(row))
+                      ? drawing.stageDraw(row.key, row.settled_outline, settleDrawn(row))
                       : null
                   }
                   className="h-full"

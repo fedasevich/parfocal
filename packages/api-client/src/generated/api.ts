@@ -384,10 +384,13 @@ export interface AnonymousAnswer {
   note: string | null;
 }
 
+export type AnonymousOutlineWhole = { [key: string]: unknown } | null;
+
 export interface AnonymousOutline {
   reviewer: ReviewerLetter;
   outline: number[];
   parts?: number[][];
+  whole?: AnonymousOutlineWhole;
 }
 
 export interface AnonymousRegrouping {
@@ -396,9 +399,12 @@ export interface AnonymousRegrouping {
   parts: number;
 }
 
+export type AnonymousSettledOutlineWhole = { [key: string]: unknown } | null;
+
 export interface AnonymousSettledOutline {
   outline: number[];
   parts?: number[][];
+  whole?: AnonymousSettledOutlineWhole;
   from_reviewer: ReviewerLetter | null;
   at: string;
 }
@@ -758,7 +764,7 @@ export interface AiObjectEdit {
   deleted?: boolean;
 }
 
-export type AiOutline = PolygonGeometry | MultiPolygonGeometry;
+export type AiOutline = PointGeometry | PolygonGeometry | MultiPolygonGeometry;
 
 /**
  * @maxLength 120
@@ -2210,10 +2216,13 @@ export interface QueueEdit {
   on: string;
 }
 
+export type ReviewerOutlineWhole = { [key: string]: unknown } | null;
+
 export interface ReviewerOutline {
   user_id: string;
   outline: number[];
   parts?: number[][];
+  whole?: ReviewerOutlineWhole;
 }
 
 export interface Regrouping {
@@ -2222,9 +2231,12 @@ export interface Regrouping {
   parts: number;
 }
 
+export type SettledOutlineWhole = { [key: string]: unknown } | null;
+
 export interface SettledOutline {
   outline: number[];
   parts?: number[][];
+  whole?: SettledOutlineWhole;
   from_user_id: string | null;
   by_user_id: string | null;
   at: string;

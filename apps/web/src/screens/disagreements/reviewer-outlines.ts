@@ -1,6 +1,13 @@
 import type { AdjudicationObject, QueueRow } from "@parfocal/api-client";
+import { polygonToGeoJson } from "../../annotations/geojson.ts";
+import { wholeOf } from "../../annotations/whole-shape.ts";
 
 type Rgba = readonly [number, number, number, number];
+
+export const settledShape = (settled: {
+  readonly outline: readonly number[];
+  readonly whole?: unknown;
+}) => wholeOf(settled.whole) ?? polygonToGeoJson(Float32Array.from(settled.outline));
 
 export type ReviewerOutline = {
   readonly id: string;

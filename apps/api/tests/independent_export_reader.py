@@ -26,12 +26,17 @@ def by_name(found: list[Read]) -> dict[str, Read]:
     return {item.name: item for item in found}
 
 
+def class_of(properties: dict[str, Any]) -> str | None:
+    named: dict[str, Any] | None = properties.get("classification")
+    return named["name"] if named else None
+
+
 def read_features(document: dict[str, Any]) -> dict[str, Read]:
     return by_name(
         [
             Read(
                 item["properties"]["parfocal"]["id"],
-                (item["properties"].get("classification") or {}).get("name"),
+                class_of(item["properties"]),
                 item["properties"]["parfocal"]["origin"],
                 shape(item["geometry"]),
             )

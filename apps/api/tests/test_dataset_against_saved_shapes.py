@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Callable
 from typing import Any
 
 import pytest
@@ -55,6 +56,11 @@ def saved(database: str, task: str) -> dict[str, tuple[BaseGeometry, str | None]
     }
 
 
+def holes(geometry: BaseGeometry) -> list[int]:
+    parts = shapely.get_parts(geometry).tolist()
+    return [len(part.interiors) if isinstance(part, shapely.Polygon) else 0 for part in parts]
+
+
 def compare(found: dict[str, Read], stored: dict[str, tuple[BaseGeometry, str | None]]) -> None:
     assert found.keys() == stored.keys()
     for name, (geometry, _) in stored.items():
@@ -62,9 +68,7 @@ def compare(found: dict[str, Read], stored: dict[str, tuple[BaseGeometry, str | 
         assert shown.geom_type == geometry.geom_type, name
         assert shown.symmetric_difference(geometry).area < 1e-6, name
         assert shown.area == pytest.approx(geometry.area, abs=1e-6), name
-        assert shapely.get_num_interior_rings(shapely.get_parts(shown)).tolist() == (
-            shapely.get_num_interior_rings(shapely.get_parts(geometry)).tolist()
-        ), name
+        assert holes(shown) == holes(geometry), name
 
 
 def drawn_slide(api: ApiAs, database: str) -> tuple[Ordered, str, str, uuid.UUID]:
@@ -124,7 +128,7 @@ def test_every_export_holds_the_saved_shapes_and_nothing_else(api: ApiAs, databa
     compare(dataset, stored)
     path = f"/api/slides/{o.slides[1]}/export"
     whole = {"task_id": task}
-    formats = {
+    formats: dict[str, Callable[[Any], dict[str, Read]]] = {
         "geojson": lambda answer: read_features(answer.json()),
         "parfocal": lambda answer: read_own_json(answer.json()),
         "flatgeobuf": lambda answer: read_flatgeobuf(answer.content),
@@ -152,7 +156,7 @@ def test_a_signed_off_shape_cannot_change_around_its_task(api: ApiAs, database: 
     for who in ("first", "owner"):
         person = api(o.people[who])
         changed = person.patch(one, json={"version": version, "geometry": TINY})
-        removed = person.delete(one, params={"version": version})
+        removed = person.delete(one, params={"version": str(version)})
         for answer in (changed, removed):
             assert (answer.status_code, answer.json()["code"]) == (403, "annotating-not-allowed")
     assert saved(database, task) == before

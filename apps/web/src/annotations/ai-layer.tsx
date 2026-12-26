@@ -139,7 +139,8 @@ const CellOutline = memo(function CellOutline({
       fill={picked ? colour : "none"}
       fillOpacity={picked ? 0.18 : undefined}
       stroke={colour}
-      strokeWidth={picked ? 3 : 1.5}
+      strokeWidth={ring.length < 3 ? (picked ? 10 : 7) : picked ? 3 : 1.5}
+      strokeLinecap={ring.length < 3 ? "round" : undefined}
       strokeDasharray={check === "unchecked" && !cell.edited ? "4 3" : undefined}
       vectorEffect="non-scaling-stroke"
     />

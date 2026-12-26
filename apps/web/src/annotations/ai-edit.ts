@@ -57,6 +57,7 @@ export function ringOf(geometry: unknown): Ring {
   if (typeof geometry !== "object" || geometry === null) return [];
   const { type, coordinates } = geometry as { type?: unknown; coordinates?: unknown };
   if (!Array.isArray(coordinates)) return [];
+  if (type === "Point") return isPair(coordinates) ? [coordinates] : [];
   const rings: unknown[] = coordinates;
   const first: unknown = rings[0];
   const nested: unknown = Array.isArray(first) ? (first as unknown[])[0] : undefined;
@@ -69,12 +70,17 @@ export function ringOf(geometry: unknown): Ring {
   return closed && start[0] === end[0] && start[1] === end[1] ? points.slice(0, -1) : points;
 }
 
+export const areaGeometryOf = (ring: Ring) => ({
+  type: "Polygon" as const,
+  coordinates: [[...ring, ring[0] ?? [0, 0]].map(([x, y]): [number, number] => [x, y])],
+});
+
 export function geometryOf(ring: Ring) {
   const first = ring[0] ?? [0, 0];
-  return {
-    type: "Polygon" as const,
-    coordinates: [[...ring, first].map(([x, y]): [number, number] => [x, y])],
-  };
+  if (ring.length < 3) {
+    return { type: "Point" as const, coordinates: [first[0], first[1]] as [number, number] };
+  }
+  return areaGeometryOf(ring);
 }
 
 export function boundsOf(ring: Ring): Extent {
@@ -107,13 +113,13 @@ export function cellOf(object: CheckedAiObject, pending?: AiState): AiCell {
   const copy = object.copy;
   const copied = copy !== undefined && object.check !== "unchecked";
   const copyRing = copied ? ringOf(copy.geometry) : [];
-  const ownShape = copy !== undefined && copyRing.length >= 3;
+  const ownShape = copyRing.length >= Math.min(3, Math.max(1, original.ring.length));
   const saved: AiState = {
     object: object.object,
     classId: (copied ? copy.class_id : null) ?? original.classId,
     ring: ownShape ? copyRing : original.ring,
     deleted: object.check === "deleted",
-    ...withWhole(ownShape ? wholeOf(copy.geometry) : original.whole),
+    ...withWhole(ownShape ? wholeOf(copy?.geometry) : original.whole),
   };
   const state = pending ?? saved;
   const bounds = boundsOf(state.ring);
