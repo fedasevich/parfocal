@@ -72652,6 +72652,26 @@
             "$ref": "#/components/schemas/ScoreDefault",
             "default": "none"
           },
+          "score_scale": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValueScale"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "probability_scale": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValueScale"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "unclassified_class_id": {
             "anyOf": [
               {
@@ -72762,6 +72782,16 @@
             },
             "type": "array",
             "title": "Guesses"
+          },
+          "scale_question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValueScaleQuestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -72772,7 +72802,8 @@
           "places",
           "names",
           "guess",
-          "guesses"
+          "guesses",
+          "scale_question"
         ],
         "title": "ImportProblem"
       },
@@ -95541,6 +95572,77 @@
           "items"
         ],
         "title": "ValidationRun"
+      },
+      "ValueScale": {
+        "type": "string",
+        "enum": [
+          "percent",
+          "unit"
+        ],
+        "title": "ValueScale"
+      },
+      "ValueScaleQuestion": {
+        "properties": {
+          "place": {
+            "type": "string",
+            "title": "Place"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "readings": {
+            "items": {
+              "$ref": "#/components/schemas/ValueScaleReading"
+            },
+            "type": "array",
+            "title": "Readings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "value",
+          "readings"
+        ],
+        "title": "ValueScaleQuestion"
+      },
+      "ValueScaleReading": {
+        "properties": {
+          "scale": {
+            "$ref": "#/components/schemas/ValueScale"
+          },
+          "example": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Example"
+          },
+          "out_of_range": {
+            "type": "integer",
+            "title": "Out Of Range"
+          },
+          "places": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Places"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scale",
+          "example",
+          "out_of_range",
+          "places"
+        ],
+        "title": "ValueScaleReading"
       },
       "Values": {
         "additionalProperties": true,

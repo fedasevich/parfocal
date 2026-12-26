@@ -124,6 +124,8 @@ class CheckProblem(StrEnum):
     UNREADABLE_OBJECTS = "objects-unreadable"
     OBJECTS_WITHOUT_CLASS = "objects-without-class"
     UNKNOWN_CLASSES = "classes-unknown"
+    SCORE_SCALE = "scores-scale"
+    PROBABILITY_SCALE = "probabilities-scale"
     SCORES_MISSING = "scores-missing"
     PARTLY_OUTSIDE = "objects-outside-slide"
     HEATMAP_SCALE = "heatmap-scale"
@@ -134,6 +136,10 @@ CHECK_PROBLEMS: Mapping[str, str] = {
     CheckProblem.UNREADABLE_OBJECTS: "These objects could not be read.",
     CheckProblem.OBJECTS_WITHOUT_CLASS: "These objects have no class.",
     CheckProblem.UNKNOWN_CLASSES: "These classes are not in the project yet. Map them once.",
+    CheckProblem.SCORE_SCALE: "These scores are outside 0 to 1. Choose how to read them.",
+    CheckProblem.PROBABILITY_SCALE: (
+        "These class probabilities are outside 0 to 1. Choose how to read them."
+    ),
     CheckProblem.SCORES_MISSING: "These objects have no score. Count them as no score or as 1.0.",
     CheckProblem.PARTLY_OUTSIDE: "These objects lie outside the slide.",
     CheckProblem.HEATMAP_SCALE: "Parfocal guessed the slide level and scale of this heatmap.",
@@ -148,9 +154,15 @@ class ScoreDefault(StrEnum):
     ONE = "one"
 
 
+class ValueScale(StrEnum):
+    PERCENT = "percent"
+    UNIT = "unit"
+
+
 class ImportNotice(StrEnum):
     PROBABILITIES_DROPPED = "cell-probabilities-dropped"
     OBJECTS_SKIPPED = "objects-skipped"
+    VALUES_OUT_OF_RANGE = "values-out-of-range"
 
 
 IMPORT_NOTICES: Mapping[str, str] = {
@@ -159,6 +171,10 @@ IMPORT_NOTICES: Mapping[str, str] = {
         "of none of them."
     ),
     ImportNotice.OBJECTS_SKIPPED: "Some objects in the file could not be read and were left out.",
+    ImportNotice.VALUES_OUT_OF_RANGE: (
+        "Some scores or class probabilities were out of range, so Parfocal kept their objects "
+        "without them."
+    ),
 }
 
 

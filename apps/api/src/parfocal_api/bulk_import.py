@@ -13,6 +13,7 @@ import httpx2
 
 from parfocal_common.pairing import HEAD_BYTES, FileKind, kind_of
 
+SCALE_NEEDED = "value-scale-needed"
 PUT_ATTEMPTS = 4
 FINISHED = {"ready", "failed", "skipped"}
 UNFINISHED = ("uploading", "processing", "waiting")
@@ -236,7 +237,11 @@ def settled(api: httpx2.Client, item: FileResult, import_as_is: bool) -> bool:
     if item.status != "waiting" or item.reason not in STUCK:
         return False
     if item.reason == "needs-choices" and import_as_is and not item.chosen:
-        answer(api.put(f"/api/uploads/{item.upload_id}/import-choices", json={}))
+        chosen = api.put(f"/api/uploads/{item.upload_id}/import-choices", json={})
+        if chosen.status_code == 400 and chosen.json().get("code") == SCALE_NEEDED:
+            item.message = chosen.json().get("title")
+            return True
+        answer(chosen)
         item.chosen = True
         return False
     return True

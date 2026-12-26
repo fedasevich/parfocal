@@ -1,6 +1,6 @@
 # Decisions waiting for the owner
 
-Last updated: 2026-12-25
+Last updated: 2026-12-26
 
 This file holds only what is open. Everything you have answered is in [decisions-answered.md](decisions-answered.md), newest first.
 
@@ -36,8 +36,6 @@ Nothing waits for you today.
 - **Data export after a person is deactivated** (PILOT-133, the unread files of the two rereads). A deactivated person can no longer download their own data from that workspace. A: keep it so, and an operator sends it on request (recommended, what happens today). B: allow the download for 30 days. C: an admin of the workspace downloads it for them. Your choice:
 
 - **The sign-in account of an erased person** (PILOT-133, the unread files of the two rereads). Erasing a person clears their data in Parfocal and leaves their account at Zitadel, the sign-in service. A: keep that as a step by hand for the operator (what happens today). B: delete the account too, so one action erases everything (recommended). Your choice:
-
-- **Scores given in percent in an imported file** (PILOT-133, the unread files of the two rereads). A score of 87 in a file is cut to 1.0 without a word today, because scores run from 0 to 1. A: read a column that goes up to 100 as percent. B: ask during the check of the import (recommended). C: refuse the file and say why. Your choice:
 
 - **A hole in an AI region that somebody redraws** (PILOT-134, the annotation path reread). The viewer does not draw holes yet, so a person who redraws a region cannot see that it has one. A: keep the hole (recommended, what happens now). B: drop it when the outline is drawn from scratch. C: keep it and say so in a message. Your choice:
 

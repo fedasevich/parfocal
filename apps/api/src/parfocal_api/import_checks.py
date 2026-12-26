@@ -40,8 +40,10 @@ from parfocal_api.uploads import (
 from parfocal_common.jobs import JobStatus
 from parfocal_common.result_imports import (
     CHECK_PROBLEMS,
+    CheckProblem,
     ScoreDefault,
     UploadKind,
+    ValueScale,
     enqueue_result_import,
 )
 
@@ -69,6 +71,19 @@ class HeatmapGuess(BaseModel):
         )
 
 
+class ValueScaleReading(BaseModel):
+    scale: ValueScale
+    example: float | None
+    out_of_range: int
+    places: list[str]
+
+
+class ValueScaleQuestion(BaseModel):
+    place: str
+    value: float
+    readings: list[ValueScaleReading]
+
+
 class ImportProblem(BaseModel):
     code: str
     message: str
@@ -77,6 +92,7 @@ class ImportProblem(BaseModel):
     names: list[str]
     guess: HeatmapGuess | None
     guesses: list[HeatmapGuess]
+    scale_question: ValueScaleQuestion | None
 
 
 class ImportCheck(BaseModel):
@@ -87,6 +103,8 @@ class ImportCheck(BaseModel):
 
 class ImportChoices(BaseModel):
     score_default: ScoreDefault = ScoreDefault.NONE
+    score_scale: ValueScale | None = None
+    probability_scale: ValueScale | None = None
     unclassified_class_id: uuid.UUID | None = None
     heatmap_level: Annotated[int, Field(ge=0, le=40)] | None = None
     class_mappings: Annotated[list[ClassMapping], Field(max_length=200)] = Field(
@@ -97,6 +115,16 @@ class ImportChoices(BaseModel):
 class UnknownHeatmapLevelError(BadRequestError):
     code = "unknown-heatmap-level"
     title = "This heatmap has no scale guess at that level"
+
+
+class ValueScaleNeededError(BadRequestError):
+    code = "value-scale-needed"
+    title = "Some values are outside 0 to 1. Say if they are percent or run from 0 to 1"
+
+
+class ValueScaleNotAskedError(BadRequestError):
+    code = "value-scale-not-asked"
+    title = "These values already run from 0 to 1, so they take no other reading"
 
 
 class NothingToChooseError(ConflictError):
@@ -154,6 +182,7 @@ def problems_of(row: Any) -> ImportCheck:
                     for raw in cast("list[Any]", item.get("guesses") or [])
                     if (guess := HeatmapGuess.stored(raw)) is not None
                 ],
+                scale_question=item.get("scale_question"),
             )
             for item in found
         ],
@@ -169,6 +198,21 @@ async def get_import_problems(
     upload_id: UploadId, principal: CurrentPrincipal, connection: TenantConnection
 ) -> ImportCheck:
     return problems_of(await own_upload(connection, principal, upload_id))
+
+
+READ_AS = {ValueScale.PERCENT: "percent", ValueScale.UNIT: "0 to 1"}
+
+
+def scale_rows(
+    upload_id: uuid.UUID, item: ImportProblem, question: ValueScaleQuestion
+) -> list[list[str]]:
+    rows: list[list[str]] = []
+    for reading in question.readings:
+        message = f"Out of range when read as {READ_AS[reading.scale]}."
+        more = reading.out_of_range - len(reading.places)
+        places = [*reading.places, *([f"and {more} more"] if more > 0 else [])]
+        rows += [[str(upload_id), item.code, cell_safe(place), message] for place in places]
+    return rows
 
 
 @router.get(
@@ -191,6 +235,9 @@ async def download_import_problems(
     writer = csv.writer(text)
     writer.writerow(["upload", "problem", "place", "message"])
     for item in check.problems:
+        if item.scale_question is not None:
+            writer.writerows(scale_rows(check.upload_id, item, item.scale_question))
+            continue
         places = item.places or item.names or [""]
         writer.writerows(
             [check.upload_id, item.code, cell_safe(str(place)), cell_safe(item.message)]
@@ -242,6 +289,18 @@ def require_offered_level(row: Any, level: int | None) -> None:
         raise UnknownHeatmapLevelError
 
 
+def require_asked_scales(row: Any, choices: ImportChoices) -> None:
+    asked = {item.code for item in problems_of(row).problems}
+    for code, picked in (
+        (CheckProblem.SCORE_SCALE, choices.score_scale),
+        (CheckProblem.PROBABILITY_SCALE, choices.probability_scale),
+    ):
+        if code in asked and picked is None:
+            raise ValueScaleNeededError
+        if code not in asked and picked is not None:
+            raise ValueScaleNotAskedError
+
+
 @router.put(
     "/{upload_id}/import-choices",
     operation_id="chooseHowToImport",
@@ -258,6 +317,7 @@ async def choose_how_to_import(
     await waiting_for_choices(connection, row)
     await project_class(connection, row.project_id, choices.unclassified_class_id)
     require_offered_level(row, choices.heatmap_level)
+    require_asked_scales(row, choices)
     if choices.class_mappings:
         await remember_class_mappings(
             row.project_id, MappingChange(mappings=choices.class_mappings), principal, connection

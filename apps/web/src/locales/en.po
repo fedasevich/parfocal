@@ -852,6 +852,19 @@ msgstr "{0} has not answered for {1}. Nothing is lost. The run picks up from the
 msgid "{0} in {1}"
 msgstr "{0} in {1}"
 
+#. placeholder {0}: question.value
+#. placeholder {1}: question.place
+#. placeholder {2}: reading.example
+#: src/screens/upload/result-problems.tsx
+msgid "{0} in {1} becomes {2}"
+msgstr "{0} in {1} becomes {2}"
+
+#. placeholder {0}: question.value
+#. placeholder {1}: question.place
+#: src/screens/upload/result-problems.tsx
+msgid "{0} in {1} is out of range"
+msgstr "{0} in {1} is out of range"
+
 #. placeholder {0}: stats.object_count.toLocaleString("en-US")
 #: src/screens/viewer/object-table.tsx
 msgid "{0} in all · showing the regions, your added region and the cells with a note or a disagreement"
@@ -1315,6 +1328,16 @@ msgstr "{0} open task{1}"
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "{0} or a read-only link"
 msgstr "{0} or a read-only link"
+
+#. placeholder {0}: plural(picked.out_of_range, "object")
+#: src/screens/upload/result-problems.tsx
+msgid "{0} out of range. Regions import with no score, and cells count as 0."
+msgstr "{0} out of range. Regions import with no score, and cells count as 0."
+
+#. placeholder {0}: plural(picked.out_of_range, "object")
+#: src/screens/upload/result-problems.tsx
+msgid "{0} out of range. Regions import without their class probabilities. If any of them is a cell, no cell keeps its probabilities."
+msgstr "{0} out of range. Regions import without their class probabilities. If any of them is a cell, no cell keeps its probabilities."
 
 #. placeholder {0}: scattered.length
 #: ../../packages/ui/src/components/findings-panel.tsx
@@ -2830,6 +2853,10 @@ msgstr "0 0 0 1.5px #ffffff"
 msgid "0 is the sharpest level. Each level up halves the size."
 msgstr "0 is the sharpest level. Each level up halves the size."
 
+#: src/screens/upload/result-problems.tsx
+msgid "0 to 1"
+msgstr "0 to 1"
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "1 change"
 msgstr "1 change"
@@ -4212,6 +4239,10 @@ msgstr "Analysis"
 #: ../../packages/ui/src/components/new-forms.tsx
 msgid "Analysis template"
 msgstr "Analysis template"
+
+#: src/screens/upload/result-problems.tsx
+msgid "and {more} more"
+msgstr "and {more} more"
 
 #: src/viewer/pane-turn.tsx
 msgid "Angle of the {name} pane in degrees"
@@ -8185,6 +8216,10 @@ msgstr "Every stored decision is counted again from the raw answers. The report'
 msgid "Every tumor, cell and region has an ID you can cite"
 msgstr "Every tumor, cell and region has an ID you can cite"
 
+#: src/screens/upload/result-problems.tsx
+msgid "Every value is in range."
+msgstr "Every value is in range."
+
 #: src/screens/admin/audit.tsx
 msgid "Everyone"
 msgstr "Everyone"
@@ -9567,6 +9602,14 @@ msgstr "How the work is split"
 #: src/viewer/stage-display.tsx
 msgid "How things look"
 msgstr "How things look"
+
+#: src/screens/upload/result-problems.tsx
+msgid "How to read the class probabilities"
+msgstr "How to read the class probabilities"
+
+#: src/screens/upload/result-problems.tsx
+msgid "How to read the scores"
+msgstr "How to read the scores"
 
 #: ../../packages/ui/src/components/review-top-bar.tsx
 msgid "How to review"
@@ -14391,6 +14434,7 @@ msgid "Per task"
 msgstr "Per task"
 
 #: src/screens/developer/developer-screen.tsx
+#: src/screens/upload/result-problems.tsx
 msgid "Percent"
 msgstr "Percent"
 
@@ -15056,6 +15100,14 @@ msgstr "Reach each goal your own way. The moderator watches but does not help."
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Read an evaluation report"
 msgstr "Read an evaluation report"
+
+#: src/screens/upload/result-problems.tsx
+msgid "Read as 0 to 1"
+msgstr "Read as 0 to 1"
+
+#: src/screens/upload/result-problems.tsx
+msgid "Read as percent"
+msgstr "Read as percent"
 
 #: src/screens/upload/check-step.tsx
 msgid "Read error"
