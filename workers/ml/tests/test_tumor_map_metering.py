@@ -1,4 +1,5 @@
 import asyncio
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -10,7 +11,7 @@ from parfocal_ml.tumor_map_job import StepProgress
 
 class QuietStep:
     @asynccontextmanager
-    async def transaction(self) -> Any:
+    async def transaction(self) -> AsyncGenerator[None]:
         yield None
 
     async def mark_unit(self, connection: object, unit: int) -> None:
