@@ -8,6 +8,7 @@ import {
   getListMyAdjudicationsQueryKey,
   getListMyReviewTasksQueryKey,
   getListMySlidesQueryKey,
+  getListNotificationPreferencesQueryKey,
   getListProjectsQueryKey,
   getListTenantMembersQueryKey,
   getReopenSlideReviewMutationKey,
@@ -123,6 +124,7 @@ function shellQueryKeys() {
   return [
     getGetMeQueryKey(),
     getListProjectsQueryKey(),
+    getListNotificationPreferencesQueryKey(),
     getGetMyHomeQueryKey(),
     getListMyReviewTasksQueryKey(),
     getListMyAdjudicationsQueryKey(),
