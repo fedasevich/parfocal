@@ -3375,6 +3375,10 @@ msgstr ""
 msgid "A value is not one of the allowed choices."
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "A version an owner freezes is listed here to download."
+msgstr ""
+
 #: src/app-tour/tour-chapters.ts
 msgid "A viewer can look and move around but not draw. Drawing tools and decisions stay off for anyone who is not on a task."
 msgstr ""
@@ -4586,6 +4590,14 @@ msgstr ""
 
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Ask an adjudicator"
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Ask an owner of this project: {owners}. You can still download every frozen version."
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Ask an owner of this project. You can still download every frozen version."
 msgstr ""
 
 #: src/shell/issue-pages.tsx
@@ -13463,12 +13475,20 @@ msgstr ""
 msgid "Only an annotate task counts how the experts changed the AI."
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Only an owner freezes a version"
+msgstr ""
+
 #: src/screens/refusals.ts
 msgid "Only an owner of this project can do that."
 msgstr ""
 
 #: src/screens/project/settings-zones.tsx
 msgid "Only an owner of this project changes its settings."
+msgstr ""
+
+#: src/annotations/task-export.ts
+msgid "Only an owner of this project freezes a dataset version."
 msgstr ""
 
 #: src/screens/review/display-tab.tsx

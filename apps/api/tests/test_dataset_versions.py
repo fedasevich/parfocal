@@ -12,9 +12,11 @@ import pytest
 from db_support import ApiAs
 from storage_support import TEST_STORAGE
 from test_training_exports import exported, ok, worked_slide
+from workspace_support import join_project, person
 from workspace_support import owner as as_owner
 
 from parfocal_api.dataset_versions import dataset_version_key
+from parfocal_api.tables import Role
 from parfocal_api.training_exports import Manifest
 from parfocal_common.object_store import ObjectStore, StorageError
 
@@ -227,3 +229,23 @@ def test_a_manifest_frozen_before_zones_were_counted_still_reads() -> None:
     del old["zones_left_out"], old["slides"][0]["zones_left_out"]
     read = Manifest.model_validate(old)
     assert (read.zones_left_out, read.slides[0].zones_left_out) == (0, 0)
+
+
+@pytest.mark.parametrize("role", ["viewer", "reviewer"])
+def test_only_an_owner_freezes_and_the_others_still_download(
+    api: ApiAs, database: str, role: str
+) -> None:
+    o, task, _, _ = worked_slide(api, database)
+    versions = f"/api/review-tasks/{task}/dataset-versions"
+    frozen_one = ok(api(o.people["owner"]).post(versions, json={}), 201)
+    if role == "viewer":
+        project = as_owner(database, f"SELECT project_id FROM review_tasks WHERE id = '{task}'")
+        watcher = person(database, o.tenant, "watcher", Role.RESEARCHER)
+        join_project(database, uuid.UUID(str(project[0][0])), watcher, role)
+        refused = api(watcher).post(versions, json={})
+        assert api(watcher).get(f"{versions}/1").status_code == 200
+        assert [item["id"] for item in ok(api(watcher).get(versions))] == [frozen_one["id"]]
+    else:
+        refused = api(o.people["first"]).post(versions, json={})
+    assert refused.status_code == 403, refused.text
+    assert len(ok(api(o.people["owner"]).get(versions))) == 1

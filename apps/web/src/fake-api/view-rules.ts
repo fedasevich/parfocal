@@ -26,7 +26,7 @@ export function fakeViewFor(pathname: string, search: Record<string, unknown>): 
   if (/^\/tasks\/[^/]+\/disagreements\/?$/.test(pathname)) {
     return { viewer: "DH", firstWeek: false };
   }
-  if (/^\/tasks\/[^/]+\/(sign-off|evaluation)\/?$/.test(pathname)) {
+  if (/^\/tasks\/[^/]+\/(sign-off|evaluation|dataset)\/?$/.test(pathname)) {
     return { viewer: "DH", firstWeek: false };
   }
   if (/^\/projects\/[^/]+\/(run-model|jobs\/[^/]+)\/?$/.test(pathname)) {

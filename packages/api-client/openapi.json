@@ -47252,7 +47252,7 @@
             "description": "Something went wrong"
           }
         },
-        "x-permission": "see-slides",
+        "x-permission": "edit-projects",
         "x-permission-write": true
       }
     },

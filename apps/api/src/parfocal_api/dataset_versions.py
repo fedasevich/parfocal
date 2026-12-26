@@ -17,6 +17,7 @@ from parfocal_api.final_layers import FinalLayerStatus, build_final_layer, statu
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import ConflictError, NotFoundError
+from parfocal_api.projects import owned
 from parfocal_api.review_locks import claim_task
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import code_of, readable_task
@@ -231,7 +232,7 @@ def frozen_zip(manifest: Manifest, files: dict[str, bytes], number: int) -> byte
     "/dataset-versions",
     operation_id="freezeDatasetVersion",
     status_code=201,
-    **require(Permission.SEE_SLIDES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def freeze_dataset_version(
     task_id: uuid.UUID,
@@ -242,7 +243,8 @@ async def freeze_dataset_version(
     store: Store,
 ) -> DatasetVersion:
     await claim_task(connection, task_id)
-    task = await whole_task(connection, principal, task_id)
+    task, _ = await readable_task(connection, principal, task_id)
+    await owned(connection, principal, task.project_id)
     if task.withdrawn_at is not None:
         raise TaskWithdrawnError
     if task.kind == TaskKind.REVIEW and task.signed_off_at is not None:

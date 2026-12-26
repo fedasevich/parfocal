@@ -45,6 +45,7 @@ import { usePageTitleDetail } from "../../shell/page-title.ts";
 import { useRouterLink } from "../../shell/router-link.tsx";
 import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
+import { usePeople } from "../project/people.ts";
 import { useScreenToast } from "../project/screen-toast.tsx";
 import {
   type CheckedOrigin,
@@ -715,9 +716,17 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
   const [downloading, setDownloading] = useState<string | null>(null);
   const taskQuery = useGetReviewTask(taskId);
   const task = okData(taskQuery.data);
-  const project = okData(
-    useGetProject(task?.project_id ?? "", { query: { enabled: Boolean(task) } }).data,
-  );
+  const projectQuery = useGetProject(task?.project_id ?? "", {
+    query: { enabled: Boolean(task) },
+  });
+  const project = okData(projectQuery.data);
+  const people = usePeople();
+  const mayFreeze = project?.my_role === "owner";
+  const owners = (project?.members ?? [])
+    .filter((member) => member.role === "owner")
+    .map((member) => people.byId(member.user_id)?.name)
+    .filter(Boolean)
+    .join(", ");
   const statesQuery = useGetReviewTaskStates(taskId, {
     query: { enabled: task?.kind === "review" },
   });
@@ -829,6 +838,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
     baseQuery.error.status < 500;
   const needed = [
     taskQuery,
+    projectQuery,
     statesQuery,
     ...(refused || unsignedReview
       ? []
@@ -841,7 +851,9 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
       </main>
     );
   }
-  if (task === undefined) return <Loader label={t`Opening the task`} size="page" />;
+  if (task === undefined || project === undefined) {
+    return <Loader label={t`Opening the task`} size="page" />;
+  }
   return (
     <main
       className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col gap-8 overflow-auto px-7 pt-5 pb-10"
@@ -928,29 +940,49 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
               </Trans>
             }
           >
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surf-panel p-3">
-              <Input
-                id="dataset-note"
-                data-testid="dataset-note"
-                aria-label={t`Note for this version`}
-                maxLength={500}
-                value={note}
-                placeholder={t`Note, such as the model it trains (optional)`}
-                onChange={(event) => setNote(event.target.value)}
-                className="min-w-60 flex-1"
-              />
-              <Button
-                variant="primary"
-                data-testid="dataset-freeze"
-                disabled={totalOf(summary.objects) === 0}
-                busy={freeze.isPending}
-                onClick={freezeNow}
-                className="shrink-0"
+            {mayFreeze ? (
+              <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surf-panel p-3">
+                <Input
+                  id="dataset-note"
+                  data-testid="dataset-note"
+                  aria-label={t`Note for this version`}
+                  maxLength={500}
+                  value={note}
+                  placeholder={t`Note, such as the model it trains (optional)`}
+                  onChange={(event) => setNote(event.target.value)}
+                  className="min-w-60 flex-1"
+                />
+                <Button
+                  variant="primary"
+                  data-testid="dataset-freeze"
+                  disabled={totalOf(summary.objects) === 0}
+                  busy={freeze.isPending}
+                  onClick={freezeNow}
+                  className="shrink-0"
+                >
+                  <Icon name="lock" />
+                  <Trans>
+                    Freeze {objectsLine(totalOf(summary.objects), summary.slides.length)}
+                  </Trans>
+                </Button>
+              </div>
+            ) : (
+              <InlineState
+                title={t`Only an owner freezes a version`}
+                data-testid="dataset-owners-only"
               >
-                <Icon name="lock" />
-                <Trans>Freeze {objectsLine(totalOf(summary.objects), summary.slides.length)}</Trans>
-              </Button>
-            </div>
+                {owners ? (
+                  <Trans>
+                    Ask an owner of this project: {owners}. You can still download every frozen
+                    version.
+                  </Trans>
+                ) : (
+                  <Trans>
+                    Ask an owner of this project. You can still download every frozen version.
+                  </Trans>
+                )}
+              </InlineState>
+            )}
           </Step>
           <Step
             id="dataset-versions"
@@ -971,7 +1003,11 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
               </h3>
               {versions.length === 0 ? (
                 <InlineState title={t`No version is frozen yet`} data-testid="dataset-no-versions">
-                  <Trans>Freeze one above to download it or cut patches.</Trans>
+                  {mayFreeze ? (
+                    <Trans>Freeze one above to download it or cut patches.</Trans>
+                  ) : (
+                    <Trans>A version an owner freezes is listed here to download.</Trans>
+                  )}
                 </InlineState>
               ) : (
                 <ul
