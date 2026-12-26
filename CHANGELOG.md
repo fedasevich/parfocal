@@ -2,6 +2,21 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.141.4 (2026-12-26)
+
+### Fixes
+
+- PILOT-145: Keep study measures and answers across reloads and closed tabs
+- PILOT-145: Complete every study goal in the browser test and keep the dialog click count
+- PILOT-144: Place imported shapes where the file says and count left out zones
+
+### Docs
+
+- PILOT-145: Report the completed study walk
+- PILOT-145: Log the study walk
+- PILOT-144: Note v0.141.3
+- PILOT-144: Log placed imports and counted zones
+
 ## v0.141.3 (2026-12-26)
 
 ### Fixes
