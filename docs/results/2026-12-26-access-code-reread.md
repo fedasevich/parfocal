@@ -22,7 +22,7 @@ Another workspace's ID in the path, the query and the body was already covered f
 
 ## Results
 
-No serious finding. Five medium and seven small ones were fixed, each with a test that was seen to fail without the fix (for mentions of a deactivated person only the mail half has its own test). No migration and no change to the API schema was needed.
+No serious finding. Five medium and seven small ones were fixed, each with a test that was seen to fail without the fix (for mentions of a deactivated person only the mail half has its own test). No migration was needed. The API schema gained one pattern, for the user ID of a password reset.
 
 ### Fixed, medium
 
