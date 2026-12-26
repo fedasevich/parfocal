@@ -14,6 +14,15 @@ interface Built {
   names: string[];
   initial: string[];
   gzipBytes: (name: string) => number;
+  withPage: (page: string) => string[];
+}
+
+const staticImport = /(?:from|import)\s*["']\.\/([^"']+\.js)["']/g;
+
+function everythingBehind(start: string, imports: Map<string, string[]>): string[] {
+  const seen = new Set([start]);
+  for (const name of seen) for (const next of imports.get(name) ?? []) seen.add(next);
+  return [...seen];
 }
 
 async function buildProd(): Promise<{ built: Built; cleanup: () => Promise<void> }> {
@@ -30,11 +39,27 @@ async function buildProd(): Promise<{ built: Built; cleanup: () => Promise<void>
   );
   const names = (await readdir(join(outDir, "assets"))).map((name) => `assets/${name}`);
   const sizes = new Map<string, number>();
+  const imports = new Map<string, string[]>();
   for (const name of names.filter((entry) => /\.(?:js|css)$/.test(entry))) {
-    sizes.set(name, gzipSync(await readFile(join(outDir, name))).length);
+    const content = await readFile(join(outDir, name));
+    sizes.set(name, gzipSync(content).length);
+    const found = [...content.toString("utf8").matchAll(staticImport)];
+    imports.set(
+      name,
+      found.map((match) => `assets/${match[1] ?? ""}`),
+    );
   }
   return {
-    built: { names, initial, gzipBytes: (name) => sizes.get(name) ?? 0 },
+    built: {
+      names,
+      initial,
+      gzipBytes: (name) => sizes.get(name) ?? 0,
+      withPage: (page) => {
+        const starts = [...imports.keys()].filter((name) => name.startsWith(`assets/${page}`));
+        assert.ok(starts.length > 0, `no ${page} chunk exists`);
+        return [...new Set(starts.flatMap((start) => everythingBehind(start, imports)))];
+      },
+    },
     cleanup: () => rm(outDir, { recursive: true, force: true }),
   };
 }
@@ -47,6 +72,16 @@ const splitChunks = [
   "my-work-",
   "settings._section-",
   "home-screen-",
+];
+
+const pagesWithoutViewer = [
+  "home-screen-",
+  "my-work-",
+  "projects._projectId.index-",
+  "tasks._taskId.evaluation-",
+  "tasks._taskId.dataset-",
+  "admin-",
+  "ai-runs-",
 ];
 
 test("the first page loads no viewer engine and no other route, and every bundle stays under its budget", async () => {
@@ -70,6 +105,18 @@ test("the first page loads no viewer engine and no other route, and every bundle
       [],
       "a language nobody can choose is in the production build",
     );
+    for (const page of pagesWithoutViewer) {
+      assert.deepEqual(
+        built.withPage(page).filter((name) => name.includes("viewer-engine-")),
+        [],
+        `${page} loads the viewer engine, which it does not show`,
+      );
+    }
+    const projectPage = built
+      .withPage("projects._projectId.index-")
+      .reduce((sum, name) => sum + built.gzipBytes(name), 0);
+    console.log(`gzip bytes: project page ${projectPage}`);
+    await checkBudget("web.project-page-gzip-bytes", projectPage);
     const firstPage = built.initial.reduce((sum, name) => sum + built.gzipBytes(name), 0);
     const viewerEngine = built.names
       .filter((name) => name.includes("viewer-engine-"))

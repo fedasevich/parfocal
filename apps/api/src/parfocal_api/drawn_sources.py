@@ -216,13 +216,28 @@ async def reviews_ai(connection: AsyncConnection, task_id: uuid.UUID) -> bool:
 async def drawers_of(connection: AsyncConnection, set_id: uuid.UUID | None) -> dict[int, Drawer]:
     if set_id is None:
         return {}
+    return (await drawers_by_set(connection, [set_id])).get(set_id, {})
+
+
+async def drawers_by_set(
+    connection: AsyncConnection, set_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, dict[int, Drawer]]:
     rows = await connection.execute(
-        select(result_objects.c.number, result_objects.c.drawn_by_user_id, result_objects.c.tool)
+        select(
+            result_objects.c.result_set_id,
+            result_objects.c.number,
+            result_objects.c.drawn_by_user_id,
+            result_objects.c.tool,
+        )
         .join(result_sets, result_sets.c.id == result_objects.c.result_set_id)
         .where(
-            result_objects.c.result_set_id == set_id,
+            result_objects.c.result_set_id.in_(set_ids),
             result_objects.c.kind == ResultObjectKind.REGION,
             result_sets.c.source == ResultSource.DRAWN,
         )
     )
-    return {row.number: Drawer(row.drawn_by_user_id, row.tool) for row in rows}
+    found: dict[uuid.UUID, dict[int, Drawer]] = {}
+    for row in rows:
+        drawer = Drawer(row.drawn_by_user_id, row.tool)
+        found.setdefault(row.result_set_id, {})[row.number] = drawer
+    return found

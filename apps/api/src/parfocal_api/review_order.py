@@ -277,21 +277,28 @@ async def inside_cells(
 
 
 async def temperature_of(connection: AsyncConnection, set_id: uuid.UUID) -> float:
-    run = (
-        await connection.execute(
-            select(
-                model_runs.c.detector,
-                model_runs.c.detector_version,
-                model_runs.c.typer,
-                model_runs.c.typer_version,
-                model_runs.c.test_time_views,
-            )
-            .join(result_sets, result_sets.c.job_id == model_runs.c.job_id)
-            .where(result_sets.c.id == set_id)
+    return (await temperatures_of(connection, [set_id])).get(set_id, UNCALIBRATED)
+
+
+async def temperatures_of(
+    connection: AsyncConnection, set_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, float]:
+    runs = await connection.execute(
+        select(
+            result_sets.c.id,
+            model_runs.c.detector,
+            model_runs.c.detector_version,
+            model_runs.c.typer,
+            model_runs.c.typer_version,
+            model_runs.c.test_time_views,
         )
-    ).first()
-    if run is None:
-        return UNCALIBRATED
+        .join(result_sets, result_sets.c.job_id == model_runs.c.job_id)
+        .where(result_sets.c.id.in_(set_ids))
+    )
+    return {run.id: temperature_of_run(run) for run in runs}
+
+
+def temperature_of_run(run: Any) -> float:
     typed_by = (
         (run.typer, run.typer_version)
         if run.typer is not None and run.typer_version is not None

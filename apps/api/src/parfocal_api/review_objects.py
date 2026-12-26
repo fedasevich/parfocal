@@ -5,7 +5,7 @@ from typing import Any, Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.annotate_layer import TOP_SCORE
@@ -19,7 +19,7 @@ from parfocal_api.outlines import cell_shape, outline_of, whole_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
 from parfocal_api.result_membership import stored_cells
-from parfocal_api.review_order import Results, order_wait, temperature_of
+from parfocal_api.review_order import Results, order_wait, temperatures_of
 from parfocal_api.review_tasks import code_of
 from parfocal_api.reviewed_layer import absorbed_regions, review_slide, task_slide
 from parfocal_api.tables import (
@@ -182,37 +182,57 @@ def runner_up(probabilities: Sequence[int] | None, top: int | None) -> int | Non
     return ranked[0] if ranked else None
 
 
-async def class_names(connection: AsyncConnection, set_id: uuid.UUID) -> dict[int, str]:
+async def class_names(
+    connection: AsyncConnection, set_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, dict[int, str]]:
     rows = await connection.execute(
         select(
+            result_set_classes.c.result_set_id,
             result_set_classes.c.position,
             func.coalesce(project_classes.c.name, result_set_classes.c.source_name).label("name"),
         )
         .select_from(result_set_classes)
         .outerjoin(project_classes, project_classes.c.id == result_set_classes.c.class_id)
-        .where(result_set_classes.c.result_set_id == set_id)
+        .where(result_set_classes.c.result_set_id.in_(set_ids))
     )
-    return {row.position: row.name for row in rows}
+    names: dict[uuid.UUID, dict[int, str]] = {}
+    for row in rows:
+        names.setdefault(row.result_set_id, {})[row.position] = row.name
+    return names
 
 
-async def millimetres_per_pixel(connection: AsyncConnection, slide_id: uuid.UUID) -> float | None:
-    mpp = await connection.scalar(select(slides.c.mpp_x).where(slides.c.id == slide_id))
-    return None if mpp is None else float(mpp) / 1000
+async def millimetres_per_pixel(
+    connection: AsyncConnection, slide_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, float]:
+    rows = await connection.execute(
+        select(slides.c.id, slides.c.mpp_x).where(slides.c.id.in_(slide_ids))
+    )
+    return {row.id: float(row.mpp_x) / 1000 for row in rows if row.mpp_x is not None}
+
+
+@dataclass(frozen=True)
+class AskedSlide:
+    slide_id: uuid.UUID
+    set_id: uuid.UUID
+    keys: list[ObjectKey]
+
+    def numbers(self, wanted: Letter) -> set[int]:
+        return {number for letter, number in self.keys if letter is wanted}
 
 
 async def region_claims(
     connection: AsyncConnection,
-    set_id: uuid.UUID,
-    numbers: Iterable[int],
-    names: Mapping[int, str],
-    mm: float | None,
-    temperature: float,
-) -> dict[ObjectKey, AiClaim]:
-    wanted = sorted(set(numbers))
+    asked: Sequence[AskedSlide],
+    names: Mapping[uuid.UUID, Mapping[int, str]],
+    scales: Mapping[uuid.UUID, float],
+    temperatures: Mapping[uuid.UUID, float],
+) -> dict[uuid.UUID, dict[ObjectKey, AiClaim]]:
+    wanted = {each.set_id: each for each in asked if each.numbers(Letter.REGION)}
     if not wanted:
         return {}
     rows = await connection.execute(
         select(
+            result_objects.c.result_set_id,
             result_objects.c.number,
             result_objects.c.class_index,
             result_objects.c.score,
@@ -223,22 +243,33 @@ async def region_claims(
             ).label("across"),
             func.ST_AsGeoJSON(result_objects.c.geometry).label("shape"),
         ).where(
-            result_objects.c.result_set_id == set_id,
             result_objects.c.kind == "region",
-            result_objects.c.number.in_(wanted),
+            or_(
+                *(
+                    and_(
+                        result_objects.c.result_set_id == set_id,
+                        result_objects.c.number.in_(sorted(each.numbers(Letter.REGION))),
+                    )
+                    for set_id, each in wanted.items()
+                )
+            ),
         )
     )
-    claims: dict[ObjectKey, AiClaim] = {}
+    claims: dict[uuid.UUID, dict[ObjectKey, AiClaim]] = {}
     for row in rows:
+        slide_id = wanted[row.result_set_id].slide_id
+        named = names.get(row.result_set_id, {})
+        mm = scales.get(slide_id)
+        temperature = temperatures.get(row.result_set_id, UNCALIBRATED)
         other = runner_up(row.probabilities, row.class_index)
-        claims[(Letter.REGION, row.number)] = AiClaim(
-            class_name=names.get(row.class_index, "") if row.class_index is not None else "",
+        claims.setdefault(slide_id, {})[(Letter.REGION, row.number)] = AiClaim(
+            class_name=named.get(row.class_index, "") if row.class_index is not None else "",
             score=share(certainty_of(row.class_index, row.score, row.probabilities, temperature)),
             size_mm=None if mm is None else round(float(row.across) * mm, 3),
-            other_class=None if other is None else names.get(other),
+            other_class=None if other is None else named.get(other),
             outline=outline_of(row.shape),
             whole=whole_of(row.shape),
-            probabilities=class_shares(row.probabilities, names, temperature),
+            probabilities=class_shares(row.probabilities, named, temperature),
         )
     return claims
 
@@ -289,26 +320,32 @@ async def ai_claims(
 ) -> dict[ObjectKey, AiClaim]:
     if set_id is None:
         return {}
-    listed = list(keys)
-    names = await class_names(connection, set_id)
-    temperature = await temperature_of(connection, set_id) if listed else UNCALIBRATED
-    regions = await region_claims(
-        connection,
-        set_id,
-        (number for letter, number in listed if letter is Letter.REGION),
-        names,
-        await millimetres_per_pixel(connection, slide_id),
-        temperature,
-    )
-    cells = await cell_claims(
-        connection,
-        store,
-        set_id,
-        (number for letter, number in listed if letter is Letter.CELL),
-        names,
-        temperature,
-    )
-    return regions | cells
+    asked = [AskedSlide(slide_id, set_id, list(keys))]
+    return (await ai_claims_of_slides(connection, store, asked)).get(slide_id, {})
+
+
+async def ai_claims_of_slides(
+    connection: AsyncConnection, store: ResultStore, slides_asked: Iterable[AskedSlide]
+) -> dict[uuid.UUID, dict[ObjectKey, AiClaim]]:
+    asked = [each for each in slides_asked if each.keys]
+    if not asked:
+        return {}
+    set_ids = [each.set_id for each in asked]
+    names = await class_names(connection, set_ids)
+    temperatures = await temperatures_of(connection, set_ids)
+    scales = await millimetres_per_pixel(connection, [each.slide_id for each in asked])
+    claims = await region_claims(connection, asked, names, scales, temperatures)
+    for each in asked:
+        cells = await cell_claims(
+            connection,
+            store,
+            each.set_id,
+            each.numbers(Letter.CELL),
+            names.get(each.set_id, {}),
+            temperatures.get(each.set_id, UNCALIBRATED),
+        )
+        claims.setdefault(each.slide_id, {}).update(cells)
+    return claims
 
 
 async def slide_facts(connection: AsyncConnection, slide_id: uuid.UUID) -> SlideFacts:

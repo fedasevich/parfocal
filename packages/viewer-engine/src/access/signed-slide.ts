@@ -1,5 +1,5 @@
 import { scaleSourceOf } from "../pixel-source/tiff/scale.ts";
-import { TILE_INDEX_FILE } from "../pixel-source/tile-index.ts";
+import { readTileIndex, TILE_INDEX_FILE } from "../pixel-source/tile-index.ts";
 import type {
   MicronsPerPixel,
   OpenRequest,
@@ -329,6 +329,45 @@ async function withFrameStitching(
   throw new SlideNeedsReingestError(sidecarUrl);
 }
 
+async function restartIndex(
+  sidecarUrl: string,
+  options: SignedSlideOptions,
+): Promise<SlideIndex | null> {
+  const { access, fetcher, signal } = options;
+  try {
+    const response = await access.fetch(
+      sidecarUrl,
+      signal === undefined ? {} : { signal },
+      fetcher,
+    );
+    if (!response.ok) return null;
+    return readTileIndex(await sidecarDocument(response));
+  } catch {
+    return null;
+  }
+}
+
+export function withRestartIntervals(table: SlideIndex, sidecar: SlideIndex | null): SlideIndex {
+  const levels = table.levels ?? [];
+  const located = sidecar?.levels ?? [];
+  const sameLevels =
+    sidecar?.tileKind === "ndpi-restart" &&
+    levels.length === located.length &&
+    levels.every(
+      (level, at) =>
+        level.ifdOffset !== undefined &&
+        level.ifdOffset === located[at]?.ifdOffset &&
+        level.width === located[at]?.width &&
+        level.height === located[at]?.height,
+    );
+  if (!sameLevels) return table;
+  return {
+    ...table,
+    tileKind: "ndpi-restart",
+    levels: levels.map((level, at) => ({ ...located[at], ...level })),
+  };
+}
+
 function unplacedReasonOf(document: unknown): unknown {
   if (typeof document !== "object" || document === null) return null;
   return (document as Record<string, unknown>)["unplaced"];
@@ -348,13 +387,15 @@ export async function signedOpenRequest(options: SignedSlideOptions): Promise<Op
     throw new CrossOriginSlideBytesError(directory.href, origin);
   }
   const tableUrl = new URL(LEVEL_TABLE_FILE, directory).href;
+  const sidecarUrl = new URL(TILE_INDEX_FILE, directory).href;
+  const intervals = formatId === "hamamatsu-ndpi" ? restartIndex(sidecarUrl, options) : null;
   const response = await access.fetch(tableUrl, signal === undefined ? {} : { signal }, fetcher);
   if (!response.ok) throw new SlideBytesError(tableUrl, response.status);
   const table = slideIndexFromLevelTable(parseLevelTable(await response.json()), formatId);
   const index =
     formatId === "ventana-bif"
-      ? await withFrameStitching(table, new URL(TILE_INDEX_FILE, directory).href, options)
-      : table;
+      ? await withFrameStitching(table, sidecarUrl, options)
+      : withRestartIntervals(table, await intervals);
   const url = new URL(encodeURIComponent(original), directory).href;
   const restricted = restrictedRangesOf(await access.token(), original);
   return {

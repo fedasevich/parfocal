@@ -14,7 +14,7 @@ import {
   type ViewerEngine,
   viewArea,
 } from "../viewer/viewer-engine.ts";
-import { mayBeHeatmap } from "./heatmap-layer.tsx";
+import { mayBeHeatmap } from "./stored-heatmap.ts";
 import { buildViewMapSource, type ViewMapSource, viewMapScorerFor } from "./view-map-scorer.ts";
 import {
   createViewMapSession,
