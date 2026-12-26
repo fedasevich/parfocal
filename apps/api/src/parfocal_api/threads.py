@@ -1,4 +1,5 @@
 import uuid
+from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
@@ -702,12 +703,12 @@ async def list_in(
         for row in await connection.execute(query.order_by(threads.c.created_at, threads.c.id))
         if await sight.sees_thread(row)
     ]
-    messages = await messages_of(connection, [row.id for row in rows])
+    messages: defaultdict[uuid.UUID, list[Any]] = defaultdict(list)
+    for message in await messages_of(connection, [row.id for row in rows]):
+        messages[message.thread_id].append(message)
     found: list[Thread] = []
     for row in rows:
-        shown = await visible_messages(
-            sight, (message for message in messages if message.thread_id == row.id)
-        )
+        shown = await visible_messages(sight, messages[row.id])
         found.append(Thread.model_validate(thread_of(row, shown).model_dump(exclude={"messages"})))
     return found
 
