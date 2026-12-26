@@ -412,3 +412,16 @@ def test_bad_splits_are_refused(api: ApiAs, database: str) -> None:
     split(api, r, "T1", LEFT, RIGHT)
     twice = split(api, r, "T1", LEFT, RIGHT)
     assert (twice.status_code, twice.json()["detail"]) == (409, "T1 was split")
+
+
+def test_an_added_region_is_listed_with_its_whole_shape(api: ApiAs, database: str) -> None:
+    r = review(api, database)
+    hole = [[2, 2], [4, 2], [4, 4], [2, 4], [2, 2]]
+    holed = {"type": "Polygon", "coordinates": [*SQUARE["coordinates"], hole]}
+    as_first = api(r.people["first"])
+    for shape in (SQUARE, holed):
+        made = as_first.post(f"{r.base}/added", json={"kind": "region", "geometry": shape})
+        assert made.status_code == 201, made.text
+    plain, whole = as_first.get(f"{r.base}/objects").json()["added"]
+    assert plain["whole"] is None
+    assert [len(ring) for ring in whole["whole"]["coordinates"]] == [5, 5]

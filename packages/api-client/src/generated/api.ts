@@ -233,10 +233,13 @@ export interface AddedDraft {
   client_id?: string | null;
 }
 
+export type AddedObjectWhole = { [key: string]: unknown } | null;
+
 export interface AddedObject {
   object: string;
   note: string | null;
   outline?: number[] | null;
+  whole?: AddedObjectWhole;
 }
 
 /**
@@ -386,11 +389,14 @@ export interface AnonymousAnswer {
 
 export type AnonymousOutlineWhole = { [key: string]: unknown } | null;
 
+export type AnonymousOutlineWholePartsItem = { [key: string]: unknown } | null;
+
 export interface AnonymousOutline {
   reviewer: ReviewerLetter;
   outline: number[];
   parts?: number[][];
   whole?: AnonymousOutlineWhole;
+  whole_parts?: AnonymousOutlineWholePartsItem[];
 }
 
 export interface AnonymousRegrouping {
@@ -401,10 +407,13 @@ export interface AnonymousRegrouping {
 
 export type AnonymousSettledOutlineWhole = { [key: string]: unknown } | null;
 
+export type AnonymousSettledOutlineWholePartsItem = { [key: string]: unknown } | null;
+
 export interface AnonymousSettledOutline {
   outline: number[];
   parts?: number[][];
   whole?: AnonymousSettledOutlineWhole;
+  whole_parts?: AnonymousSettledOutlineWholePartsItem[];
   from_reviewer: ReviewerLetter | null;
   at: string;
 }
@@ -2218,11 +2227,14 @@ export interface QueueEdit {
 
 export type ReviewerOutlineWhole = { [key: string]: unknown } | null;
 
+export type ReviewerOutlineWholePartsItem = { [key: string]: unknown } | null;
+
 export interface ReviewerOutline {
   user_id: string;
   outline: number[];
   parts?: number[][];
   whole?: ReviewerOutlineWhole;
+  whole_parts?: ReviewerOutlineWholePartsItem[];
 }
 
 export interface Regrouping {
@@ -2233,10 +2245,13 @@ export interface Regrouping {
 
 export type SettledOutlineWhole = { [key: string]: unknown } | null;
 
+export type SettledOutlineWholePartsItem = { [key: string]: unknown } | null;
+
 export interface SettledOutline {
   outline: number[];
   parts?: number[][];
   whole?: SettledOutlineWhole;
+  whole_parts?: SettledOutlineWholePartsItem[];
   from_user_id: string | null;
   by_user_id: string | null;
   at: string;
@@ -7218,12 +7233,15 @@ export interface SetRef {
   status: ResultStatus;
 }
 
+export type SetRegionWhole = { [key: string]: unknown } | null;
+
 export interface SetRegion {
   number: number;
   kind: ResultObjectKind;
   class_index: number | null;
   score: number | null;
   outline: number[];
+  whole?: SetRegionWhole;
 }
 
 export interface SetRegions {

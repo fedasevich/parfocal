@@ -110,3 +110,31 @@ def test_the_set_names_its_classes(api: ApiAs, database: str) -> None:
         ("tumor", "Tumor"),
         ("Lymphocyte", "Lymphocyte"),
     ]
+
+
+def test_a_sets_regions_send_the_whole_shape_where_there_is_one(api: ApiAs, database: str) -> None:
+    lb = lab(database)
+    set_id = uuid.UUID(api(lb.people["owner"]).post(lb.sets, json=DRAFT).json()["id"])
+    ring = "((0 0,100 0,100 100,0 100,0 0),(20 20,20 40,40 40,40 20,20 20))"
+    far = "((300 0,340 0,340 40,300 40,300 0))"
+    rows = [
+        region(1, square(0, 0, 100), 0, 255),
+        region(2, f"POLYGON{ring}", 0, 255),
+        region(3, f"MULTIPOLYGON({ring},{far})", 1, 51),
+        region(4, f"MULTIPOLYGON({far})", 1, 51),
+    ]
+
+    async def write(connection: Any) -> None:
+        await add_regions(connection, set_id, rows)
+        await finish(connection, set_id)
+
+    in_tenant(database, lb.tenant_id, write)
+    body = api(lb.people["viewer"]).get(f"/api/result-sets/{set_id}/regions").json()
+    plain, holed, parted, lone = body["regions"]
+    assert (plain["whole"], lone["whole"]) == (None, None)
+    assert holed["whole"]["type"] == "Polygon"
+    assert [len(rings) for rings in holed["whole"]["coordinates"]] == [5, 5]
+    assert parted["whole"]["type"] == "MultiPolygon"
+    assert [len(rings) for rings in parted["whole"]["coordinates"]] == [2, 1]
+    outer = [0, 0, 100, 0, 100, 100, 0, 100]
+    assert [item["outline"] for item in (holed, parted)] == [outer, outer]
