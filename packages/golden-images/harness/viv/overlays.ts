@@ -25,6 +25,7 @@ import {
   labelOrigin,
   type OverlayGeometry,
   overlayFixture,
+  wholeShapesFixture,
 } from "./overlay-fixtures.ts";
 import {
   type LabelReport,
@@ -158,6 +159,9 @@ const render = async (request: OverlayRenderRequest): Promise<OverlayRenderResul
   const ordered = request.reverse ? [...request.layers].reverse() : request.layers;
   const register = () => {
     for (const kind of ordered) controller.set(overlayFixture(kind, geometry, request.heatmap));
+    if (request.wholeShapes) {
+      for (const overlay of wholeShapesFixture(geometry)) controller.set(overlay);
+    }
   };
   if (request.registration === "before-mount") register();
   current.mount(viewer());

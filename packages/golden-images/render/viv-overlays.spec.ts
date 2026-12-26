@@ -25,6 +25,7 @@ import {
   translucentOutlineGolden,
   translucentOutlineKinds,
   translucentOutlineOpacity,
+  wholeShapesGolden,
 } from "./viv-scenes.ts";
 
 const overlayTolerance: Tolerance = {
@@ -67,7 +68,9 @@ test.beforeEach(async ({ page }) => {
   await assertSwiftShader(page);
 });
 
-type RenderOptions = Partial<Pick<OverlayRenderRequest, "registration" | "reverse" | "heatmap">>;
+type RenderOptions = Partial<
+  Pick<OverlayRenderRequest, "registration" | "reverse" | "heatmap" | "wholeShapes">
+>;
 
 function request(
   layers: readonly OverlayKind[],
@@ -80,6 +83,7 @@ function request(
     registration: options.registration ?? "before-mount",
     reverse: options.reverse ?? false,
     ...(options.heatmap === undefined ? {} : { heatmap: options.heatmap }),
+    ...(options.wholeShapes === undefined ? {} : { wholeShapes: options.wholeShapes }),
     viewport: { width: 400, height: 300 },
     centre: cmu1TissueCentre,
     magnification: 10,
@@ -195,6 +199,42 @@ test("translucent outlines match their golden image and are lighter than opaque 
   expect(changedFraction(frame, opaque)).toBeGreaterThan(minimumChangedFraction);
   const outcome = checkGolden(frame, {
     name: translucentOutlineGolden,
+    format: "svs-jpeg",
+    tolerance: overlayTolerance,
+    goldenDirectory,
+    outputDirectory: testInfo.outputDir,
+  });
+  if (outcome.status === "mismatched") throw new Error(outcome.message);
+});
+
+test("a ring and a region of two parts with a hole match their golden image", async ({
+  page,
+}, testInfo) => {
+  const base = await baseFrame(page);
+  const { result, frame } = await render(page, [], { wholeShapes: true });
+  expect(result.errors).toEqual([]);
+  expect(changedFraction(frame, base)).toBeGreaterThan(minimumChangedFraction);
+  const same = (x: number, y: number) => {
+    const at = (y * frame.width + x) * 4;
+    return [0, 1, 2].every((channel) => frame.data[at + channel] === base.data[at + channel]);
+  };
+  const inHoles = [
+    [100, 116],
+    [122, 140],
+    [270, 70],
+    [255, 225],
+  ] as const;
+  const inShapes = [
+    [44, 140],
+    [100, 140],
+    [235, 70],
+    [345, 130],
+    [277, 225],
+  ] as const;
+  expect(inHoles.map(([x, y]) => same(x, y))).toEqual(inHoles.map(() => true));
+  expect(inShapes.map(([x, y]) => same(x, y))).toEqual(inShapes.map(() => false));
+  const outcome = checkGolden(frame, {
+    name: wholeShapesGolden,
     format: "svs-jpeg",
     tolerance: overlayTolerance,
     goldenDirectory,

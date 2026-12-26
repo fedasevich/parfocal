@@ -12,6 +12,7 @@ export interface OverlayRenderRequest {
   readonly registration: "before-mount" | "after-open";
   readonly reverse: boolean;
   readonly heatmap?: Partial<HeatmapLook>;
+  readonly wholeShapes?: boolean;
   readonly viewport: { readonly width: number; readonly height: number };
   readonly centre: { readonly x: number; readonly y: number };
   readonly magnification: number;

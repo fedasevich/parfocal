@@ -512,7 +512,9 @@ export {
   pathBatchFromLines,
   pointBatchFromPoints,
   polygonBatchFromRings,
+  type ShapePart,
   triangulatePolygons,
+  type WholeShape,
 } from "./overlay/batches.ts";
 export {
   colormapColor,

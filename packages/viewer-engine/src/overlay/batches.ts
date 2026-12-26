@@ -1,9 +1,17 @@
 import { earcut } from "@math.gl/polygon";
 import type { PathBatch, PointBatch, PolygonBatch, Rgba } from "./batch-types.ts";
 
-export interface PolygonInput {
+export interface ShapePart {
   readonly ring: ArrayLike<number>;
   readonly holes?: readonly ArrayLike<number>[];
+}
+
+export interface WholeShape {
+  readonly ring: ArrayLike<number>;
+  readonly parts?: readonly ShapePart[] | undefined;
+}
+
+export interface PolygonInput extends ShapePart {
   readonly color: Rgba;
 }
 
@@ -195,6 +203,11 @@ export function polygonBatchFromRings(polygons: readonly PolygonInput[]): Polygo
     colors,
     holeStarts: Uint32Array.from(holeStarts),
   });
+}
+
+export function pushShape(into: PolygonInput[], shape: WholeShape, color: Rgba): void {
+  if (shape.parts === undefined) into.push({ ring: shape.ring, color });
+  else for (const part of shape.parts) into.push({ ...part, color });
 }
 
 export function pathBatchFromLines(lines: readonly LineInput[]): PathBatch {

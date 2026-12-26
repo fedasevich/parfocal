@@ -1,4 +1,4 @@
-import { polygonBatchFromRings } from "./batches.ts";
+import { type PolygonInput, polygonBatchFromRings, pushShape, type WholeShape } from "./batches.ts";
 import { nearBlack } from "./outline-style.ts";
 import { createVectorOverlay } from "./overlay.ts";
 import type { Rgba, VectorKind, VectorOverlay, VectorStyle } from "./types.ts";
@@ -38,9 +38,8 @@ export const agreementDoubleInnerPx = 2;
 
 export const agreementFillOpacity = 0.12;
 
-export interface AgreementObject {
+export interface AgreementObject extends WholeShape {
   readonly id: string;
-  readonly ring: ArrayLike<number>;
   readonly agreement: AgreementKind;
 }
 
@@ -66,20 +65,18 @@ const baseStyle: VectorStyle = {
   dash: null,
 };
 
-type Ring = { ring: ArrayLike<number>; color: Rgba };
-
 export function agreementOverlays(options: AgreementOptions): AgreementOverlays {
   const kind = options.kind ?? "nuclei";
   const colours = options.colours ?? agreementSafeColours;
   const counts: Record<AgreementKind, number> = { both: 0, "only-a": 0, "only-b": 0 };
   const cues: Record<string, AgreementCue> = {};
-  const groups: Record<AgreementKind, Ring[]> = { both: [], "only-a": [], "only-b": [] };
+  const groups: Record<AgreementKind, PolygonInput[]> = { both: [], "only-a": [], "only-b": [] };
   for (const object of options.objects) {
     counts[object.agreement]++;
     cues[object.id] = agreementCues[object.agreement];
-    groups[object.agreement].push({ ring: object.ring, color: colours[object.agreement] });
+    pushShape(groups[object.agreement], object, colours[object.agreement]);
   }
-  const part = (name: string, rings: Ring[], style: VectorStyle, lift = 0) => {
+  const part = (name: string, rings: PolygonInput[], style: VectorStyle, lift = 0) => {
     const overlay = createVectorOverlay({
       id: `${options.id}:${name}`,
       kind,

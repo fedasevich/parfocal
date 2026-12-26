@@ -1,4 +1,10 @@
-import { pointBatchFromPoints, polygonBatchFromRings } from "./batches.ts";
+import {
+  type PolygonInput,
+  pointBatchFromPoints,
+  polygonBatchFromRings,
+  pushShape,
+  type WholeShape,
+} from "./batches.ts";
 import {
   belowCutoffAlpha,
   belowCutoffDash,
@@ -56,10 +62,9 @@ const scoreLow: Rgba = [...scoreRampLow, 255];
 
 const scoreHigh: Rgba = [...scoreRampHigh, 255];
 
-export interface DrawnObject {
+export interface DrawnObject extends WholeShape {
   readonly id: string;
   readonly kind: "cell" | "region";
-  readonly ring: ArrayLike<number>;
   readonly className: ClassName;
   readonly classColour?: Rgba;
   readonly score: number;
@@ -194,9 +199,10 @@ function groupObjects(options: DrawOptions): DrawnGroups {
     if (group.length === 0) return null;
     const colored = (object: DrawnObject) =>
       withAlpha(objectColour(object, settings.colourBy), alpha);
-    const polygons = group
-      .filter((object) => !dotted(object))
-      .map((object) => ({ ring: object.ring, color: colored(object) }));
+    const polygons: PolygonInput[] = [];
+    for (const object of group) {
+      if (!dotted(object)) pushShape(polygons, object, colored(object));
+    }
     const dots = group
       .filter((object) => dotted(object) && object.id !== currentDot)
       .map((object) => ({ ...centreOf(object.ring), color: colored(object) }));
@@ -286,12 +292,12 @@ export function drawObjectOverlays(
   const picked = options.current;
   const current = picked ? groups.visible.find((object) => object.id === picked.id) : undefined;
   if (picked && current) {
+    const rings: PolygonInput[] = [];
+    pushShape(rings, current, picked.tint ?? white);
     const ring = createVectorOverlay({
       id: `${options.id}:current`,
       kind,
-      shapes: {
-        polygons: polygonBatchFromRings([{ ring: current.ring, color: picked.tint ?? white }]),
-      },
+      shapes: { polygons: polygonBatchFromRings(rings) },
       style: { fillOpacity: 0, lineWidthPx: settings.widthPx + 1, casing: null, dash: null },
     });
     const ringShare = currentRingShare(share);

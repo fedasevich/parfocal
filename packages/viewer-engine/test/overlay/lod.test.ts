@@ -10,6 +10,7 @@ import {
   lodKey,
   lodStats,
   type PolygonBatch,
+  polygonBatchFromRings,
   shapeDiagonals,
   smallShapeCentres,
 } from "../../src/index.ts";
@@ -168,4 +169,17 @@ test("the density texture covers the shapes, is capped in size and carries their
     Math.max(...raster.rgba.filter((_, index) => index % 4 === 3)) <= Math.round(0.45 * 255),
   );
   assert.equal(densityRaster({ ...centres, count: 0 }, stats.nucleusSize), null);
+});
+
+test("the dot of a small ring sits at the centre of its outer ring", () => {
+  const color = [255, 0, 0, 255] as const;
+  const ring = [0, 0, 10, 0, 10, 10, 0, 10];
+  const hole = [1, 1, 1, 3, 3, 3, 3, 1];
+  const batch = polygonBatchFromRings([
+    { ring, color },
+    { ring, holes: [hole], color },
+    { ring, color },
+  ]);
+  const centres = smallShapeCentres(batch, lodStats(batch));
+  assert.deepEqual([...centres.positions], [5, 5, 5, 5, 5, 5]);
 });
