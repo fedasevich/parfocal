@@ -300,6 +300,7 @@ One file per measured run, named `YYYY-MM-DD-short-topic.md`. Copy [_template.md
 | 2026-12-26 | [Holes and parts of a region on the slide, with 100,000 plain polygons as fast as before](2026-12-26-holes-on-the-slide.md) | PILOT-135 | benchmark |
 | 2026-12-26 | [The path of an annotation from the first stroke to a frozen dataset, reread, with eight serious and eight medium faults fixed](2026-12-26-annotate-path-reread.md) | PILOT-134 | code review |
 | 2026-12-26 | [The report documents, shared links, the KPI page and three edge files reread, with every printed number counted again](2026-12-26-report-reread.md) | PILOT-137 | code review |
+| 2026-12-26 | [The usability study from consent to the thank you page](2026-12-26-study-walk.md) | PILOT-145 | local walk |
 | 2026-12-26 | [A first look at the researcher's half, from a new project to a finished report](2026-12-26-researcher-walk.md) | PILOT-138 | local walk |
 | 2026-12-26 | [The reviewer's walk found a decision nobody made and an AI class shown to a blind reader](2026-12-26-reviewer-walk.md) | PILOT-139 | walkthrough |
 | 2026-12-26 | [A task that hides the AI's class hid it only on the screen, and the API told it in every list, file and export](2026-12-26-hidden-class-on-the-server.md) | PILOT-140 | check |

@@ -190,11 +190,25 @@ const steps: ((page: Page, places: WalkPlaces) => Promise<void>)[] = [
   },
 ];
 
-export async function walkRound5(page: Page, places: WalkPlaces, upTo = round5Tasks.length) {
+export async function walkRound5(
+  page: Page,
+  places: WalkPlaces,
+  upTo = round5Tasks.length,
+  from = 0,
+) {
   await page.goto("/study");
   await expect(page.getByTestId("study-code")).toHaveText(places.code);
   await page.getByRole("button", { name: "I agree and start" }).click();
-  for (const [index, task] of round5Tasks.slice(0, upTo).entries()) {
+  if (from > 0) {
+    await page.evaluate((index) => {
+      const key = "parfocal.study.run";
+      const run = JSON.parse(window.sessionStorage.getItem(key) ?? "{}") as object;
+      window.sessionStorage.setItem(key, JSON.stringify({ ...run, index }));
+    }, from);
+    await page.reload();
+  }
+  for (const [offset, task] of round5Tasks.slice(from, upTo).entries()) {
+    const index = from + offset;
     const step = steps[index];
     if (step === undefined) throw new Error(`no walk step for ${task.id}`);
     await test.step(task.id, async () => {

@@ -119,24 +119,37 @@ export function createUploader(deps: UploadDeps): Uploader {
 
   const drain = async () => {
     const outbox = read();
+    let failure: { error: unknown } | undefined;
+    const attempt = async (send: () => Promise<void>) => {
+      try {
+        await send();
+      } catch (error) {
+        failure = { error };
+      }
+    };
     for (const entry of outbox.sessions) {
-      await sendSession(entry.id);
-      change((current) => ({
-        ...current,
-        sessions: current.sessions.filter(
-          (known) => !(known.id === entry.id && known.rev === entry.rev),
-        ),
-      }));
+      await attempt(async () => {
+        await sendSession(entry.id);
+        change((current) => ({
+          ...current,
+          sessions: current.sessions.filter(
+            (known) => !(known.id === entry.id && known.rev === entry.rev),
+          ),
+        }));
+      });
     }
     for (const entry of outbox.parts) {
-      await sendPart(entry.sessionId, entry.index);
-      change((current) => ({
-        ...current,
-        parts: current.parts.filter(
-          (known) => !(known.sessionId === entry.sessionId && known.index === entry.index),
-        ),
-      }));
+      await attempt(async () => {
+        await sendPart(entry.sessionId, entry.index);
+        change((current) => ({
+          ...current,
+          parts: current.parts.filter(
+            (known) => !(known.sessionId === entry.sessionId && known.index === entry.index),
+          ),
+        }));
+      });
     }
+    if (failure !== undefined) throw failure.error;
   };
 
   const pending = () => {

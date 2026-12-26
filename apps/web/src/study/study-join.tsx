@@ -5,10 +5,14 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { okData } from "../screens/placeholder.tsx";
 import { IssuePage } from "../shell/issue-pages.tsx";
+import { openLinkCode, rememberLinkCode } from "./link-code.ts";
 import { freshRun, readRun, writeRun } from "./participant-run.ts";
 import { joinToken } from "./study-links.ts";
+import { readStudy } from "./study-storage.ts";
 
 type JoinState = "joining" | "gone" | "failed";
+
+const canGoOn = () => readRun() !== undefined || openLinkCode(readStudy()) !== undefined;
 
 export function StudyJoin() {
   const { t } = useLingui();
@@ -28,7 +32,7 @@ export function StudyJoin() {
       void navigate({ to: "/study" });
     };
     if (token === undefined) {
-      if (readRun() !== undefined) openStudy();
+      if (canGoOn()) openStudy();
       else setState("gone");
       return;
     }
@@ -41,13 +45,14 @@ export function StudyJoin() {
             setState("failed");
             return;
           }
+          rememberLinkCode(joined.code);
           const run = readRun();
           if (run?.code !== joined.code) writeRun({ ...freshRun(joined.code), byLink: true });
           openStudy();
         },
         onError: (error) => {
           const refused = error instanceof ApiError && error.status === 410;
-          if (refused && readRun() !== undefined) openStudy();
+          if (refused && canGoOn()) openStudy();
           else {
             if (refused) window.history.replaceState(null, "", window.location.pathname);
             setState(refused ? "gone" : "failed");

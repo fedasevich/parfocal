@@ -6,6 +6,7 @@ import { Textarea } from "@parfocal/ui/components/textarea";
 import { Zone } from "@parfocal/ui/components/zone";
 import { useRouter } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useId, useState } from "react";
+import { firstRun } from "./link-code.ts";
 import { freshRun, type ParticipantRun, useParticipantRun, writeRun } from "./participant-run.ts";
 import { RatingScale } from "./rating-scale.tsx";
 import { openSessionFor, resumedRun } from "./resume-session.ts";
@@ -34,9 +35,10 @@ import {
   type TaskNotes,
   taskNoteKeys,
 } from "./study-model.ts";
-import { updateStudy } from "./study-storage.ts";
-import { useUploadState } from "./study-upload.ts";
+import { readStudy, updateStudy } from "./study-storage.ts";
+import { startStudyUpload, studyUploader, useUploadState } from "./study-upload.ts";
 import { StudyWorkspaceNotice, useStudyWorkspace } from "./study-workspace.tsx";
+import { useDraft } from "./task-carry.ts";
 import { useStudy } from "./use-study.ts";
 
 const stamp = () => Date.now();
@@ -69,8 +71,10 @@ export function ParticipantScreen() {
   const state = useStudy();
   const studyWorkspace = useStudyWorkspace();
 
+  useEffect(() => startStudyUpload(), []);
+
   useEffect(() => {
-    if (run === undefined) writeRun(freshRun());
+    if (run === undefined) writeRun(firstRun(readStudy()));
   }, [run]);
 
   const known = run === undefined ? undefined : state.sessions.find((e) => e.id === run.sessionId);
@@ -295,8 +299,9 @@ function TaskReview({
   const { i18n } = useLingui();
   const questionId = useId();
   const record = session.tasks?.[session.tasks.length - 1];
-  const [seq, setSeq] = useState<number | null>(record?.seq ?? null);
-  const [notes, setNotes] = useState<TaskNotes>(record?.notes ?? {});
+  const draft = `${session.id}:${record?.id}`;
+  const [seq, setSeq] = useDraft<number | null>(`${draft}:seq`, record?.seq ?? null);
+  const [notes, setNotes] = useDraft<TaskNotes>(`${draft}:notes`, record?.notes ?? {});
 
   const next = () => {
     if (seq === null || record === undefined) return;
@@ -390,8 +395,11 @@ function FinalBlock({ run, session }: { run: ParticipantRun; session: StudySessi
   const saved = session.final ?? emptyFinal();
   const step = Math.min(run.finalStep, finalSteps - 1);
   const textKey: FinalTextKey | undefined = step === 0 ? undefined : finalTextKeys[step - 1];
-  const [sus, setSus] = useState<(number | null)[]>(saved.sus);
-  const [text, setText] = useState(textKey === undefined ? "" : (saved.open[textKey] ?? ""));
+  const [sus, setSus] = useDraft<(number | null)[]>(`${session.id}:sus`, saved.sus);
+  const [text, setText] = useDraft(
+    `${session.id}:${textKey}`,
+    textKey === undefined ? "" : (saved.open[textKey] ?? ""),
+  );
   const [unanswered, setUnanswered] = useState<number[]>([]);
   const titleId = useId();
 
@@ -505,14 +513,27 @@ function FinalBlock({ run, session }: { run: ParticipantRun; session: StudySessi
 }
 
 function Thanks({ byLink }: { byLink: boolean }) {
+  const upload = useUploadState();
+  const saved = upload === "synced" || upload === "idle";
   return (
     <Page>
       <h1 className="text-page-title font-semibold">
         <Trans>Thank you!</Trans>
       </h1>
-      <p className="text-body text-fg">
-        <Trans>Your answers are saved. You can close this tab now.</Trans>
+      <p className="text-body text-fg" role="status" data-testid="study-saved">
+        {saved ? (
+          <Trans>Your answers are saved. You can close this tab now.</Trans>
+        ) : (
+          <Trans>Your answers are still being sent. Keep this tab open until they are saved.</Trans>
+        )}
       </p>
+      {upload === "waiting" ? (
+        <Actions>
+          <Button onClick={() => void studyUploader.flush()}>
+            <Trans>Send again</Trans>
+          </Button>
+        </Actions>
+      ) : null}
       {byLink ? null : (
         <Actions>
           <Button variant="ghost" onClick={() => writeRun(freshRun())}>

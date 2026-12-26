@@ -36,7 +36,8 @@ import {
   writeGuard,
 } from "./study-storage.ts";
 import { startStudyUpload, uploadingSink } from "./study-upload.ts";
-import { showStudyMap } from "./study-window.ts";
+import { reserveRoomFor, showStudyMap } from "./study-window.ts";
+import { readCarry, writeCarry } from "./task-carry.ts";
 import { startTaskMeter, studyUiAttribute, type TaskMeter } from "./task-metrics.ts";
 import { captureScreen } from "./trace/screen-relay.ts";
 import { readStageCameras } from "./trace/stage-cameras.ts";
@@ -91,6 +92,9 @@ const isConsolePath = (pathname: string): boolean => /^\/study\/console(\/|$)/.t
 export default function ParticipantHost() {
   const run = useParticipantRun();
   const onConsole = useRouterState({ select: (state) => isConsolePath(state.location.pathname) });
+  const onStudy = useRouterState({
+    select: (state) => state.location.pathname.startsWith("/study"),
+  });
   const sessionId = onConsole || run?.phase === "done" ? undefined : run?.sessionId;
   const recorder = useRef<Recorder | null>(null);
 
@@ -98,28 +102,33 @@ export default function ParticipantHost() {
 
   useEffect(() => {
     if (sessionId === undefined) return;
+    const batcher = createBatcher(
+      sessionId,
+      uploadingSink(indexedDbSink()),
+      undefined,
+      undefined,
+      Date.now(),
+    );
     const active = createRecorder({
-      batcher: createBatcher(
-        sessionId,
-        uploadingSink(indexedDbSink()),
-        undefined,
-        undefined,
-        Date.now(),
-      ),
+      batcher,
       now: traceClock,
       cameras: () => readStageCameras(),
     });
     active.attach(window);
+    const keep = () => void batcher.flush();
+    window.addEventListener("pagehide", keep);
     const stopScreen = captureScreen(active.screen);
     recorder.current = active;
     return () => {
+      window.removeEventListener("pagehide", keep);
       stopScreen();
       recorder.current = null;
       void active.stop();
     };
   }, [sessionId]);
 
-  if (run === undefined || sessionId === undefined || run.phase !== "task") return null;
+  if (run === undefined || sessionId === undefined) return null;
+  if (run.phase !== "task") return onStudy ? null : <ReturnBar />;
   return (
     <TaskBar
       key={`${run.index}-${run.taskStartedAt ?? 0}`}
@@ -127,6 +136,29 @@ export default function ParticipantHost() {
       sessionId={sessionId}
       recorder={recorder}
     />
+  );
+}
+
+function ReturnBar() {
+  const router = useRouter();
+  return createPortal(
+    <div
+      {...{ [studyUiAttribute]: "" }}
+      className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4"
+    >
+      <section
+        className="pointer-events-auto flex items-center gap-3 rounded-zone border border-line bg-surf-panel px-4 py-2.5 shadow-pop"
+        data-testid="study-return-bar"
+      >
+        <p className="text-body text-fg">
+          <Trans>Your study goes on on the study page.</Trans>
+        </p>
+        <Button variant="primary" size="sm" onClick={() => router.history.push("/study")}>
+          <Trans>Back to the study</Trans>
+        </Button>
+      </section>
+    </div>,
+    document.body,
   );
 }
 
@@ -164,15 +196,33 @@ function TaskBar({
 
   useEffect(() => {
     if (taskId === undefined) return;
-    meter.current = startTaskMeter(document, undefined, firstClick, () =>
-      JSON.stringify(readStageCameras()),
+    const key = `${sessionId}:${taskId}:${startedAt}`;
+    const carried = readCarry(key);
+    if (carried !== undefined) memory.current = carried.memory;
+    const active = startTaskMeter(
+      document,
+      undefined,
+      firstClick,
+      () => JSON.stringify(readStageCameras()),
+      carried?.meter,
     );
-    recorder.current?.mark(taskId, "start");
+    meter.current = active;
+    const keep = () => writeCarry({ key, meter: active.snapshot(), memory: memory.current });
+    window.addEventListener("pagehide", keep);
+    if (carried === undefined) recorder.current?.mark(taskId, "start");
     return () => {
-      meter.current?.stop();
+      window.removeEventListener("pagehide", keep);
+      active.stop();
       meter.current = null;
     };
-  }, [taskId, firstClick, recorder]);
+  }, [sessionId, taskId, startedAt, firstClick, recorder]);
+
+  const recorded = session?.tasks?.some((record) => record.id === taskId) === true;
+  useEffect(() => {
+    if (!recorded || ended.current) return;
+    writeRun({ ...run, phase: "seq" });
+    router.history.push("/study");
+  }, [recorded, run, router]);
 
   const watchesPeek = task?.check?.camera === "peek-and-return";
   useEffect(() => {
@@ -185,6 +235,13 @@ function TaskBar({
     observer.observe(document.body, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, [watchesPeek]);
+
+  const hasTask = task !== undefined;
+  useEffect(() => {
+    const shown = bar.current;
+    if (!hasTask || shown === null) return;
+    return reserveRoomFor(shown);
+  }, [hasTask]);
 
   const showMap = task?.map === "always";
   useEffect(() => {
