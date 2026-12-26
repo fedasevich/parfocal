@@ -427,10 +427,9 @@ export function StageReviewObjects({
   };
   const currentItem = objects.find((item) => item.object === current);
   useCellTiming(currentItem?.object, !readOnly && currentItem?.kind === "cell");
-  const currentOutline = currentItem?.outline;
   const currentArea = useMemo(
-    () => framedArea(outlineArea(currentOutline, reviewMinSide), settings.zoom),
-    [currentOutline, settings.zoom],
+    () => framedArea(outlineArea(currentItem?.outline, reviewMinSide), settings.zoom),
+    [currentItem?.outline, settings.zoom],
   );
   const previousZoom = useRef(settings.zoom);
   useEffect(() => {
