@@ -54,7 +54,12 @@ export async function downloadSlideExport(
 
 export async function saveResponse(response: Response, fallback: string): Promise<string> {
   const name = fileNameOf(response, fallback);
-  const href = URL.createObjectURL(await response.blob());
+  saveBlob(await response.blob(), name);
+  return name;
+}
+
+export function saveBlob(blob: Blob, name: string): void {
+  const href = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = href;
   link.download = name;
@@ -62,5 +67,4 @@ export async function saveResponse(response: Response, fallback: string): Promis
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(href), 1000);
-  return name;
 }

@@ -108,6 +108,7 @@ function HeatmapImage({ engine, stage, set, choice, opacity }: HeatmapImageProps
       alt=""
       aria-hidden="true"
       data-testid="heatmap-layer"
+      data-in-picture=""
       data-set={set.id}
       data-colormap={choice.colormap}
       src={picture}

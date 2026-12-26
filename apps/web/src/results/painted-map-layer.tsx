@@ -203,6 +203,7 @@ function PaintedMapPanel({ engine, stage, session }: PanelProps) {
           alt=""
           aria-hidden="true"
           data-testid="painted-map-picture"
+          data-in-picture=""
           data-painted={state.painted}
           src={picture}
           className="pointer-events-none absolute max-w-none"

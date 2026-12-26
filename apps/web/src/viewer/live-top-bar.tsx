@@ -36,6 +36,7 @@ import { LiveSlidesPopover } from "./live-slides-popover.tsx";
 import { useProjectSlideRows } from "./project-slide-rows.ts";
 import { resultSetOnScreen } from "./result-set-state.ts";
 import type { ReturnKind } from "./return-page.ts";
+import { SavePictureButton } from "./save-picture.tsx";
 import { SlideExportMenu } from "./slide-export-menu.tsx";
 import type { SlideLoad } from "./slide-load.ts";
 import { useSlidePlace } from "./slide-steps.ts";
@@ -115,7 +116,7 @@ function SlidePicker({
         data-testid="slide-picker"
         aria-haspopup="dialog"
         title={scopeTitles[list.scope]}
-        className="inline-flex h-8 min-w-38 shrink cursor-pointer max-sm:min-w-0 items-center gap-2.5 rounded-ctl border border-line-strong bg-btn-bg pr-2.5 pl-1.5 text-fg outline-none hover:border-fg-faint focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent aria-expanded:border-fg-faint"
+        className="inline-flex h-8 min-w-38 shrink cursor-pointer max-md:min-w-0 items-center gap-2.5 rounded-ctl border border-line-strong bg-btn-bg pr-2.5 pl-1.5 text-fg outline-none hover:border-fg-faint focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent aria-expanded:border-fg-faint"
       >
         <span
           aria-hidden="true"
@@ -354,7 +355,7 @@ function TopBar({
       <header
         data-testid="live-top-bar"
         data-guided={guided || undefined}
-        className={`flex shrink-0 items-center gap-3 border-line border-b bg-chrome px-3 text-body-sm max-sm:h-auto max-sm:flex-wrap max-sm:gap-x-2 max-sm:gap-y-1 max-sm:px-2 max-sm:py-1.5 ${guided ? "h-16" : "h-11"}`}
+        className={`flex shrink-0 items-center gap-3 border-line border-b bg-chrome px-3 text-body-sm max-md:h-auto max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-1 max-md:px-2 max-md:py-1.5 ${guided ? "h-16" : "h-11"}`}
       >
         <a
           href={back.href}
@@ -369,15 +370,15 @@ function TopBar({
           className={`inline-flex shrink-0 items-center gap-1.5 rounded-ctl px-2 font-medium ${guided ? "h-10" : "h-8"} text-fg-dim no-underline hover:text-fg`}
         >
           <Icon name="back" />
-          <span className="max-sm:sr-only">{backLabel}</span>
+          <span className="max-md:sr-only">{backLabel}</span>
         </a>
-        <span aria-hidden="true" className="h-6 w-px shrink-0 bg-line max-sm:hidden" />
+        <span aria-hidden="true" className="h-6 w-px shrink-0 bg-line max-md:hidden" />
         <div
           data-testid="slide-header"
           data-phi=""
-          className="flex min-w-0 items-center gap-3 max-sm:flex-1"
+          className="flex min-w-0 items-center gap-3 max-md:flex-1"
         >
-          <div className="grid min-w-0 leading-tight max-sm:hidden">
+          <div className="grid min-w-0 leading-tight max-md:hidden">
             <b
               className="truncate font-semibold"
               title={load?.task ? `${load.task.code} · ${load.task.name}` : undefined}
@@ -435,11 +436,13 @@ function TopBar({
           />
         </span>
         {storage}
-        <span className="flex-1 max-sm:h-0 max-sm:basis-full" />
+        <span className="flex-1 max-md:h-0 max-md:basis-full" />
         <span ref={statusRef} data-slot="live-save-status" className="min-w-0" />
         {showsExport ? (
           <SlideExportMenu slideId={slideId} taskId={task?.id} slideOnly={reviewTask} />
-        ) : null}
+        ) : guided ? null : (
+          <SavePictureButton slideId={slideId} />
+        )}
         {choices.length < 2 ? null : (
           <SegmentedControl
             aria-label={t`Mode`}

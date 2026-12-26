@@ -183,3 +183,21 @@ test("a copied picture holds the same pixels as the canvas on screen", async ({ 
   }
   expect(wrong).toBe(0);
 });
+
+test("a picture taken when the route is idle is sharp even when the finest tiles come late", async ({
+  page,
+}) => {
+  const picture = (request: Omit<SyntheticRequest, "camera" | "interpolation">) =>
+    render(page, request).then(() =>
+      page.evaluate((name) => {
+        const harness = (globalThis as unknown as Record<string, SyntheticHarness>)[name];
+        return harness?.picture() ?? null;
+      }, syntheticHarnessGlobal),
+    );
+  const sharp = await picture({});
+  const late = await picture({ tiles: { delayFinestMs: 900 } });
+  const early = await picture({ tiles: { delayFinestMs: 5000, settle: false } });
+  expect(sharp).not.toBeNull();
+  expect(late === sharp).toBe(true);
+  expect(early === sharp).toBe(false);
+});

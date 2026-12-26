@@ -84,6 +84,7 @@ import type { ViewerModule } from "./magnification-control.tsx";
 import { NoClassesCard } from "./no-classes-card.tsx";
 import { describeOpenFailure, type OpenFailure } from "./open-failure.ts";
 import { OpenFailureAlert } from "./open-failure-alert.tsx";
+import { type PictureSource, registerPictureSource } from "./picture-source.ts";
 import { useProposalEnter } from "./proposal-enter.ts";
 import { useReviewConflicts } from "./review-edit-conflict.tsx";
 import { type EngineRouteId, pickRoutes, type RoutePicker } from "./route-picker.ts";
@@ -143,6 +144,7 @@ type Session = {
   readonly open: SmartServicesContext["open"];
   readonly route: VivRoute | null;
   readonly shownRoute: EngineRouteId;
+  readonly live: PictureSource["live"];
 };
 
 export type ViewedLink = {
@@ -609,6 +611,7 @@ function OpenedSlide({
             open: opening.request,
             route: viewport.route(),
             shownRoute: viewport.shownRoute(),
+            live: viewport.liveRoute,
           });
           setPhase({ state: "ready", fittedMs: performance.now() - startedAt });
         })
@@ -625,6 +628,12 @@ function OpenedSlide({
     if (session === null) return;
     return registerStageEngine(slideId, session.engine);
   }, [session, slideId]);
+
+  useEffect(() => {
+    if (session === null || hostNode === null) return;
+    const { engine, module, live } = session;
+    return registerPictureSource(slideId, { engine, module, live, host: hostNode });
+  }, [session, hostNode, slideId]);
 
   useEffect(() => {
     if (session === null || hostNode === null) return;

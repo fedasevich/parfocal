@@ -14709,6 +14709,10 @@ msgstr "parfocal.eu"
 msgid "Parfocal's models are always here. Connect your lab's own models next to them"
 msgstr "Parfocal's models are always here. Connect your lab's own models next to them"
 
+#: src/viewer/save-picture.tsx
+msgid "Part of this view did not load, so no picture was saved. Press Retry on the slide first."
+msgstr "Part of this view did not load, so no picture was saved. Press Retry on the slide first."
+
 #: src/study/study-results-panel.tsx
 msgid "Participant"
 msgstr "Participant"
@@ -15049,6 +15053,10 @@ msgstr "Pick who takes the slides."
 #: src/screens/upload/files-step.tsx
 msgid "Picks {0} from this computer"
 msgstr "Picks {0} from this computer"
+
+#: src/viewer/slide-export-menu.tsx
+msgid "Picture of this view (PNG)"
+msgstr "Picture of this view (PNG)"
 
 #: ../../packages/ui/src/components/inspector.tsx
 msgid "Pin"
@@ -17185,6 +17193,10 @@ msgstr "Save a passkey"
 msgid "Save a passkey in your iCloud Keychain or password manager. Next time you sign in with Touch ID, your phone or a security key."
 msgstr "Save a passkey in your iCloud Keychain or password manager. Next time you sign in with Touch ID, your phone or a security key."
 
+#: src/viewer/save-picture.tsx
+msgid "Save a picture of this view"
+msgstr "Save a picture of this view"
+
 #: src/screens/viewer/save-preset-modal.tsx
 msgid "Save a preset"
 msgstr "Save a preset"
@@ -17271,9 +17283,14 @@ msgstr "Saved {0} v1. Researchers can pick it in a new review task."
 
 #: src/screens/measurements/download-regions.tsx
 #: src/screens/review/slide-export-items.ts
+#: src/viewer/save-picture.tsx
 #: src/viewer/slide-export-menu.tsx
 msgid "Saved {name}"
 msgstr "Saved {name}"
+
+#: src/viewer/save-picture.tsx
+msgid "Saved {name}. This slide has no pixel size, so the picture has no scale bar."
+msgstr "Saved {name}. This slide has no pixel size, so the picture has no scale bar."
 
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Saved as you go"
@@ -20674,6 +20691,10 @@ msgstr "The PDF could not be made. Try again, or download the CSV files now."
 msgid "The phone answered"
 msgstr "The phone answered"
 
+#: src/viewer/save-picture.tsx
+msgid "The picture could not be made. Try again."
+msgstr "The picture could not be made. Try again."
+
 #: src/annotations/pin-layer.tsx
 msgid "The pin could not be moved, so it is back in its old place."
 msgstr "The pin could not be moved, so it is back in its old place."
@@ -21018,6 +21039,10 @@ msgstr "The slide has objects, so it is not empty."
 #: src/viewer/remote-slide-notice.tsx
 msgid "The slide is still being inspected at its source."
 msgstr "The slide is still being inspected at its source."
+
+#: src/viewer/save-picture.tsx
+msgid "The slide is still loading, so no picture was saved. Try again in a moment."
+msgstr "The slide is still loading, so no picture was saved. Try again in a moment."
 
 #: src/annotations/use-proposals.ts
 msgid "The slide states no microns per pixel, so the typer assumed 0.25 µm per pixel."
@@ -22948,6 +22973,10 @@ msgstr "Waiting for the first tile"
 msgid "Waiting for the main window"
 msgstr "Waiting for the main window"
 
+#: src/viewer/save-picture.tsx
+msgid "Waiting for the slide to be sharp"
+msgstr "Waiting for the slide to be sharp"
+
 #: src/screens/upload/progress-step.tsx
 msgid "Waiting for the source"
 msgstr "Waiting for the source"
@@ -23235,6 +23264,10 @@ msgstr "What you already saved is safe, and other pages still work."
 #: src/screens/disagreements/queue-screen.tsx
 msgid "What you decide here is stored next to what the reviewers decided. Nothing they said is overwritten."
 msgstr "What you decide here is stored next to what the reviewers decided. Nothing they said is overwritten."
+
+#: src/viewer/slide-export-menu.tsx
+msgid "What you see now, with the outlines and a scale bar. Names, comments and text notes are left out."
+msgstr "What you see now, with the outlines and a scale bar. Names, comments and text notes are left out."
 
 #: src/help/help-dialog.tsx
 msgid "What's new"

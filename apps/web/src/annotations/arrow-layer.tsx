@@ -187,6 +187,7 @@ export function ArrowLayer({
   return (
     <svg
       data-testid="arrow-layer"
+      data-in-picture=""
       data-arrows={drawings.filter((item) => !item.dashed).length}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 size-full overflow-visible"

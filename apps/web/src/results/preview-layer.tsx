@@ -33,6 +33,7 @@ function PreviewShapes({
   return (
     <svg
       data-testid="result-preview-layer"
+      data-in-picture=""
       data-objects={results.objects}
       data-shapes={results.shapes.length}
       data-shift={`${placement.dx},${placement.dy}`}
@@ -99,6 +100,7 @@ function PreviewImage({
   return (
     <svg
       data-testid="result-preview-layer"
+      data-in-picture=""
       data-image=""
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 size-full overflow-visible"
