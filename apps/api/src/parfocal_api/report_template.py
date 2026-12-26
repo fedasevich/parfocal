@@ -7,6 +7,7 @@ from parfocal_api.locales import DEFAULT_LOCALE, Locale, day, decimal, translate
 from parfocal_api.report_style import LAYOUT
 from parfocal_api.tables.review import REASON_TEXT
 from parfocal_common.report_blocks import (
+    AiScores,
     Comparison,
     ConfusionMatrix,
     DisagreementReasons,
@@ -96,6 +97,7 @@ REPORT_MESSAGES: Mapping[str, str] = {
     "report.empty.text": "This text block is empty.",
     "report.empty.comparison": "Pick a review task to compare with.",
     "report.empty.ai-changes": "Only an annotate task counts how the experts changed the AI.",
+    "report.empty.ai-scores": "No object that reviewers judged carries an AI score.",
     "report.empty.first-read-changes": "No reviewer has a first read to compare yet.",
     "report.empty.compared-missing": "The review task to compare with is not available.",
     "report.sample": "This report covers a sample of the slides.",
@@ -650,6 +652,8 @@ def render_report(data: ReportData, locale: Locale = DEFAULT_LOCALE) -> Rendered
                 return comparison(block)
             case ExpertChanges():
                 return ai_changes(block)
+            case AiScores():
+                return said("report.empty.ai-scores")
             case FirstReadChanges():
                 return said("report.empty.first-read-changes")
 

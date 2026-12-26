@@ -10,6 +10,7 @@ from pydantic import (
     StrictInt,
     StringConstraints,
     TypeAdapter,
+    field_validator,
     model_validator,
 )
 
@@ -30,6 +31,7 @@ class BlockKind(StrEnum):
     COMPARISON = "comparison"
     AI_CHANGES = "ai-changes"
     FIRST_READ_CHANGES = "first-read-changes"
+    AI_SCORES = "ai-scores"
 
 
 type Metric = Literal["sensitivity", "precision", "f1", "dice", "kappa", "cell-agreement"]
@@ -194,6 +196,16 @@ class ExpertChanges(Block):
     people: StrictBool = True
 
 
+class AiScores(Block):
+    kind: Literal["ai-scores"]
+    cutoff: Annotated[float, Field(ge=0, le=1)] | None = None
+
+    @field_validator("cutoff")
+    @classmethod
+    def two_places(cls, value: float | None) -> float | None:
+        return None if value is None else round(value, 2)
+
+
 type ReportBlock = Annotated[
     HeadlineNumbers
     | RegionMetrics
@@ -207,7 +219,8 @@ type ReportBlock = Annotated[
     | TextBlock
     | Comparison
     | ExpertChanges
-    | FirstReadChanges,
+    | FirstReadChanges
+    | AiScores,
     Field(discriminator="kind"),
 ]
 type ReportBlocks = Annotated[list[ReportBlock], Field(max_length=MAX_BLOCKS)]

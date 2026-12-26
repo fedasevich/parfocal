@@ -17,6 +17,7 @@ from parfocal_api.evaluation_paper import (
     ChangeRows,
     Empty,
     Figure,
+    Lead,
     Letterhead,
     Lines,
     Matrix,
@@ -24,11 +25,13 @@ from parfocal_api.evaluation_paper import (
     ObjectsTable,
     Paper,
     Part,
+    Picture,
     Section,
     Sheet,
     Table,
     Tiles,
 )
+from parfocal_api.report_style import compile_options
 from parfocal_common.report_blocks import ReportFormat
 
 DRAFT_CREATED = datetime(2000, 1, 1, tzinfo=UTC)
@@ -48,6 +51,18 @@ FONT_MONO = "IBM Plex Mono"
 
 
 make_oxml: Any = vars(oxml)["OxmlElement"]
+
+
+def png_of(svg: str) -> bytes:
+    from parfocal_api.evaluation_exports import typst_module
+
+    source = (
+        "#set page(width: auto, height: auto, margin: 0pt)\n"
+        '#image(bytes(sys.inputs.svg), format: "svg", width: 400pt)'
+    )
+    return typst_module().compile(
+        source.encode(), format="png", ppi=216.0, sys_inputs={"svg": svg}, **compile_options()
+    )
 
 
 def shade_cell(cell: Any, fill_hex: str) -> None:
@@ -262,6 +277,10 @@ def add_docx_part(document: Any, part: Part) -> None:
                     mono=True,
                     align=WD_ALIGN_PARAGRAPH.RIGHT,
                 )
+        case Lead():
+            styled_paragraph(document, part.text, size=12.0, bold=True, space_after=3.0)
+        case Picture():
+            document.add_picture(io.BytesIO(png_of(part.svg)), width=Mm(160))
         case Lines():
             for line in part.lines:
                 styled_paragraph(document, line, size=9.5, space_after=max(2.0, float(part.gap)))
@@ -537,6 +556,8 @@ table.matrix th { width: 48px; font-weight: 400; color: #444444; }
 table.matrix th.row-head { text-align: right; padding-right: 6px; }
 table.matrix td { width: 48px; height: 20px; text-align: center; }
 .bars { display: grid; gap: 6px; }
+.lead { margin: 0; font-size: 13px; line-height: 1.35; font-weight: 600; }
+.picture svg { display: block; width: 100%; }
 .bars-head { font-size: 9px; font-weight: 600; }
 .bar-row {
   display: grid;
@@ -646,6 +667,10 @@ def render_html_part(part: Part) -> str:
                 for label, count in part.rows
             )
             return f'<div class="bars">{head}{rows_html}</div>'
+        case Lead():
+            return f'<p class="lead">{esc(part.text)}</p>'
+        case Picture():
+            return f'<div class="picture">{part.svg}</div>'
         case Lines():
             gap = f' style="gap:{part.gap}px"' if part.gap else ""
             items = "".join(f"<p>{esc(line)}</p>" for line in part.lines)

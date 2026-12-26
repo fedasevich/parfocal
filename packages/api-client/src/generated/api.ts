@@ -830,6 +830,34 @@ export interface AiRunsPage {
   visible_projects_only: boolean;
 }
 
+export type AiScoresWidth = (typeof AiScoresWidth)[keyof typeof AiScoresWidth];
+
+export const AiScoresWidth = {
+  full: "full",
+  half: "half",
+} as const;
+
+export type AiScoresKind = (typeof AiScoresKind)[keyof typeof AiScoresKind];
+
+export const AiScoresKind = {
+  "ai-scores": "ai-scores",
+} as const;
+
+/**
+ * @minLength 1
+ * @maxLength 120
+ */
+export type BlockTitle = string;
+
+export interface AiScores {
+  title: BlockTitle;
+  show_title?: boolean;
+  width?: AiScoresWidth;
+  page_break?: boolean;
+  kind: AiScoresKind;
+  cutoff?: number | null;
+}
+
 export type StepKey = (typeof StepKey)[keyof typeof StepKey];
 
 export const StepKey = {
@@ -1268,6 +1296,26 @@ export const ConfidenceBand = {
   doubtful: "doubtful",
 } as const;
 
+export interface IntervalOut {
+  low: number;
+  high: number;
+}
+
+export interface RateOut {
+  value: number | null;
+  numerator: number;
+  denominator: number;
+  interval?: IntervalOut | null;
+}
+
+export interface BandQuality {
+  band: ConfidenceBand;
+  lowest: number;
+  judged: number;
+  right: number;
+  share: RateOut | null;
+}
+
 export interface BandRecord {
   band: ConfidenceBand;
   checked: number;
@@ -1350,12 +1398,6 @@ export interface BatchStorage {
  * @maxLength 80
  */
 export type BlockClassName = string;
-
-/**
- * @minLength 1
- * @maxLength 120
- */
-export type BlockTitle = string;
 
 /**
  * @minLength 1
@@ -1654,18 +1696,6 @@ export type SentName = string;
 export interface ClassMatch {
   sent: SentName;
   becomes: string | null;
-}
-
-export interface IntervalOut {
-  low: number;
-  high: number;
-}
-
-export interface RateOut {
-  value: number | null;
-  numerator: number;
-  denominator: number;
-  interval?: IntervalOut | null;
 }
 
 export interface ClassMetrics {
@@ -2723,6 +2753,39 @@ export interface PresetUse {
   objects: number;
 }
 
+export interface GroupQuality {
+  kind: string;
+  class_name: string;
+  /** Objects with an AI score and a clear consensus */
+  judged: number;
+  needed?: number;
+  /** Objects the reviewers confirmed or added. A right object below the cutoff counts as missed, so sensitivity at a cutoff is kept_right divided by real. */
+  real: number;
+  /** Right objects with at least each score, from 0.00 to 1.00 in steps of 0.01. Empty until at least 20 objects have a clear answer. */
+  kept_right: number[];
+  /** Wrong objects with at least each score, from 0.00 to 1.00 in steps of 0.01. Empty until at least 20 objects have a clear answer. */
+  kept_wrong: number[];
+  /** How often the AI was right per score band. The share is null until the band has at least 5 objects. Empty until at least 20 objects have a clear answer. */
+  bands: BandQuality[];
+}
+
+export interface ScoreCoverage {
+  kind: string;
+  /** Every object of this kind in the task's AI results */
+  found: number;
+  judged: number;
+  /** Objects whose consensus is not sure or undecided, in no other number here */
+  left_out: number;
+  /** Judged AI objects that carry no score */
+  without_score: number;
+}
+
+export interface ScoreQuality {
+  overall: GroupQuality[];
+  classes: GroupQuality[];
+  coverage: ScoreCoverage[];
+}
+
 export interface Evaluation {
   task_id: string;
   sample: boolean;
@@ -2757,6 +2820,8 @@ export interface Evaluation {
   opinions: OpinionOut[];
   display: TaskDisplaySettings;
   presets: PresetUse[];
+  /** How good the AI's scores are against the consensus. Null for a version signed before the app measured it. */
+  scores?: ScoreQuality | null;
 }
 
 export interface EvaluationChange {
@@ -3118,7 +3183,8 @@ export type ReportBlock =
   | TextBlock
   | Comparison
   | ExpertChanges
-  | FirstReadChanges;
+  | FirstReadChanges
+  | AiScores;
 
 /**
  * @maxItems 40

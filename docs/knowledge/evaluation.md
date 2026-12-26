@@ -40,3 +40,13 @@ The functions take `AiObject` (slide, kind, number, AI class, each reviewer's `R
 ## Typing is scored on viewer classes with a temperature fitted on another fold
 
 `parfocal_ml.type_evaluation.evaluate` takes probabilities already mapped to the viewer classes (`mapped` turns dataset labels into viewer classes, such as PanNuke's five into four). The temperature is fitted on a different fold by NLL over 0.50 to 10.00, and only the calibrated probabilities go into the bands, while accuracy, recall and precision do not change with it. Doc 29 rounds 0.955 to 96%, so compare against the POC's `calibration.json`, which keeps three decimals ([result](../results/2026-10-18-typing-calibration-reproduction.md)).
+
+## How good the AI's scores are uses the same consensus
+
+`parfocal_common.score_quality` counts right and wrong objects at every cutoff from 0.00 to 1.00, and `evaluation_scores.py` puts them into `Evaluation.scores` (PILOT-154, the evaluation shows how good the AI's scores are). The rules are these.
+
+- Right and wrong come from `consensus`, never from a second definition. An object whose consensus is not sure or undecided is left out of every number and counted in `coverage.left_out`.
+- A right object below the cutoff counts as missed. Sensitivity divides by what the reviewers confirmed, added or gave another class, so an object that both the AI and the reviewers missed is in no number.
+- Drawn slides and added objects have no AI score. A cell stored with score 0 has none either, because an import writes 0 for a file without scores.
+- The score bands are `BAND_CUTOFFS`, and the limits of 20 judged objects and 5 per band are those of `track_record.py`.
+- A version signed before this has `scores` null and says so. The block `ai-scores` keeps its cutoff in the report layout, and without one it takes `score_cutoff` of the task's display settings. The shared report link leaves the scores out.

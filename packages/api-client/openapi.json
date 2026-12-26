@@ -65606,6 +65606,57 @@
         ],
         "title": "AiRunsPage"
       },
+      "AiScores": {
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/BlockTitle"
+          },
+          "show_title": {
+            "type": "boolean",
+            "title": "Show Title",
+            "default": true
+          },
+          "width": {
+            "type": "string",
+            "enum": [
+              "full",
+              "half"
+            ],
+            "title": "Width",
+            "default": "full"
+          },
+          "page_break": {
+            "type": "boolean",
+            "title": "Page Break",
+            "default": false
+          },
+          "kind": {
+            "type": "string",
+            "const": "ai-scores",
+            "title": "Kind"
+          },
+          "cutoff": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cutoff"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "kind"
+        ],
+        "title": "AiScores"
+      },
       "AiStep": {
         "properties": {
           "key": {
@@ -67172,6 +67223,44 @@
         },
         "type": "object",
         "title": "BandAccuracy"
+      },
+      "BandQuality": {
+        "properties": {
+          "band": {
+            "$ref": "#/components/schemas/ConfidenceBand"
+          },
+          "lowest": {
+            "type": "number",
+            "title": "Lowest"
+          },
+          "judged": {
+            "type": "integer",
+            "title": "Judged"
+          },
+          "right": {
+            "type": "integer",
+            "title": "Right"
+          },
+          "share": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RateOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "band",
+          "lowest",
+          "judged",
+          "right",
+          "share"
+        ],
+        "title": "BandQuality"
       },
       "BandRecord": {
         "properties": {
@@ -70486,6 +70575,17 @@
             },
             "type": "array",
             "title": "Presets"
+          },
+          "scores": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScoreQuality"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How good the AI's scores are against the consensus. Null for a version signed before the app measured it."
           }
         },
         "type": "object",
@@ -72644,6 +72744,68 @@
         "type": "string",
         "maxLength": 80,
         "minLength": 1
+      },
+      "GroupQuality": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "class_name": {
+            "type": "string",
+            "title": "Class Name"
+          },
+          "judged": {
+            "type": "integer",
+            "title": "Judged",
+            "description": "Objects with an AI score and a clear consensus"
+          },
+          "needed": {
+            "type": "integer",
+            "title": "Needed",
+            "default": 20
+          },
+          "real": {
+            "type": "integer",
+            "title": "Real",
+            "description": "Objects the reviewers confirmed or added. A right object below the cutoff counts as missed, so sensitivity at a cutoff is kept_right divided by real."
+          },
+          "kept_right": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Kept Right",
+            "description": "Right objects with at least each score, from 0.00 to 1.00 in steps of 0.01. Empty until at least 20 objects have a clear answer."
+          },
+          "kept_wrong": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Kept Wrong",
+            "description": "Wrong objects with at least each score, from 0.00 to 1.00 in steps of 0.01. Empty until at least 20 objects have a clear answer."
+          },
+          "bands": {
+            "items": {
+              "$ref": "#/components/schemas/BandQuality"
+            },
+            "type": "array",
+            "title": "Bands",
+            "description": "How often the AI was right per score band. The share is null until the band has at least 5 objects. Empty until at least 20 objects have a clear answer."
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "class_name",
+          "judged",
+          "real",
+          "kept_right",
+          "kept_wrong",
+          "bands"
+        ],
+        "title": "GroupQuality"
       },
       "Handover": {
         "properties": {
@@ -82929,12 +83091,16 @@
           },
           {
             "$ref": "#/components/schemas/FirstReadChanges"
+          },
+          {
+            "$ref": "#/components/schemas/AiScores"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
             "ai-changes": "#/components/schemas/ExpertChanges",
+            "ai-scores": "#/components/schemas/AiScores",
             "comparison": "#/components/schemas/Comparison",
             "confusion-matrix": "#/components/schemas/ConfusionMatrix",
             "disagreement-reasons": "#/components/schemas/DisagreementReasons",
@@ -87273,6 +87439,42 @@
         "maximum": 255.0,
         "minimum": 0.0
       },
+      "ScoreCoverage": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "found": {
+            "type": "integer",
+            "title": "Found",
+            "description": "Every object of this kind in the task's AI results"
+          },
+          "judged": {
+            "type": "integer",
+            "title": "Judged"
+          },
+          "left_out": {
+            "type": "integer",
+            "title": "Left Out",
+            "description": "Objects whose consensus is not sure or undecided, in no other number here"
+          },
+          "without_score": {
+            "type": "integer",
+            "title": "Without Score",
+            "description": "Judged AI objects that carry no score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "found",
+          "judged",
+          "left_out",
+          "without_score"
+        ],
+        "title": "ScoreCoverage"
+      },
       "ScoreDefault": {
         "type": "string",
         "enum": [
@@ -87280,6 +87482,38 @@
           "one"
         ],
         "title": "ScoreDefault"
+      },
+      "ScoreQuality": {
+        "properties": {
+          "overall": {
+            "items": {
+              "$ref": "#/components/schemas/GroupQuality"
+            },
+            "type": "array",
+            "title": "Overall"
+          },
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/GroupQuality"
+            },
+            "type": "array",
+            "title": "Classes"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/ScoreCoverage"
+            },
+            "type": "array",
+            "title": "Coverage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "overall",
+          "classes",
+          "coverage"
+        ],
+        "title": "ScoreQuality"
       },
       "SearchHit": {
         "properties": {

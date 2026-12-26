@@ -60,6 +60,7 @@ class AiObject:
     decisions: Mapping[str, ReviewDecision]
     decision: str | None = None
     decided_class: str | None = None
+    score: int | None = None
 
 
 @dataclass(frozen=True)

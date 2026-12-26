@@ -49,7 +49,7 @@ export function fakeQueueSceneFor(
   if (page === "evaluation") {
     return scene({
       stage: "resolved",
-      signed: true,
+      signed: key !== "draft",
       retired: key === "retiredtpl",
       versions: Number(search["versions"]) === 2 ? 2 : 1,
     });

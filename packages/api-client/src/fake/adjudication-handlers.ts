@@ -92,6 +92,7 @@ import {
 } from "./scenario-adjudication.ts";
 import { rt13, rt18 } from "./scenario-review.ts";
 import { studyTemplates } from "./scenario-task.ts";
+import { fakeScores } from "./score-quality.ts";
 import { outlineOverlapOf } from "./task-outline-overlap.ts";
 import { fakeView } from "./view.ts";
 import { toTaskStates } from "./work-handlers.ts";
@@ -533,6 +534,7 @@ const regionEvaluation = (taskId: string, drawn: boolean): Evaluation => {
     decisions: decisionsOf(taskId),
     display: taskDisplayFor(task().code),
     presets: [],
+    scores: drawn ? null : fakeScores(),
     classes: [tumor],
     overall: [tumor],
     dice: { Tumor: numbers.dice },

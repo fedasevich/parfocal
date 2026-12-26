@@ -101,6 +101,7 @@ def test_a_new_workspace_gets_the_five_built_in_templates(api: ApiAs, database: 
         "disagreement-reasons",
         "opinion-answers",
         "worst-objects",
+        "ai-scores",
     ]
     reader = by_key["reader-study"]["presets"]
     assert (reader["blinding"], reader["first_read"], reader["start_mode"]) == (

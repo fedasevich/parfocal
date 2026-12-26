@@ -16,6 +16,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.ai_changes import ai_changes, report_changes
+from parfocal_api.annotation_exports import confidence_of
 from parfocal_api.blind_first import seen_by, viewer_of
 from parfocal_api.class_colours import project_colours
 from parfocal_api.context import CurrentPrincipal, TenantConnection
@@ -113,6 +114,7 @@ OBJECT_COLUMNS = (
     "number",
     "origin",
     "class",
+    "score",
     "reviewers",
     "agree",
     "disagree",
@@ -414,6 +416,7 @@ async def object_rows(
                 "number": item.number,
                 "origin": "drawn" if drawn else "ai",
                 "class": item.class_name,
+                "score": "" if item.score is None else confidence_of(item.score),
                 "reviewers": len(values),
                 "agree": values.count(engine.AGREE),
                 "disagree": values.count(engine.DISAGREE),
@@ -435,6 +438,7 @@ async def object_rows(
                     "class": names.get(row.class_id, UNCLASSIFIED)
                     if row.class_id
                     else UNCLASSIFIED,
+                    "score": "",
                     "reviewers": "",
                     "agree": "",
                     "disagree": "",

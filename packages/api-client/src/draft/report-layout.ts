@@ -14,6 +14,7 @@ export const ReportBlockKind = {
   comparison: "comparison",
   aiChanges: "ai-changes",
   firstReadChanges: "first-read-changes",
+  aiScores: "ai-scores",
 } as const;
 
 export const reportBlockSchema = z.object({
@@ -33,6 +34,7 @@ export const reportBlockSchema = z.object({
   slide_id: z.string().nullable().optional(),
   object_id: z.string().nullable().optional(),
   task_id: z.string().nullable().optional(),
+  cutoff: z.number().nullable().optional(),
   questions: z.array(z.string()).nullable().optional(),
 });
 
@@ -100,6 +102,7 @@ export const blockUnits: Record<string, number> = {
   comparison: 4,
   "ai-changes": 5,
   "first-read-changes": 5,
+  "ai-scores": 14,
 };
 
 const firstPageUnits = 5;

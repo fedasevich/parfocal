@@ -31,6 +31,16 @@ import { slideLink } from "../../shell/slide-link.ts";
 import { okData } from "../placeholder.tsx";
 import { agreeWithTheAi, type ReviewStyle } from "../review/decision-mapping.ts";
 import { slideThumbUrl } from "../slide-thumb-url.ts";
+import {
+  bandRows,
+  classRows,
+  coverageLine,
+  cutoffOf,
+  cutoffText,
+  isRegion,
+  leadLine,
+  tooFewLine,
+} from "./ai-scores.ts";
 import { appendixWord, decisionCell, reviewerCells } from "./appendix.ts";
 import {
   comparisonRows,
@@ -44,6 +54,7 @@ import {
   reasonRows,
   withInterval,
 } from "./numbers.ts";
+import { ScorePicture } from "./score-picture.tsx";
 
 export type PageBlock = EvaluationReportBlock & { id: string };
 
@@ -513,6 +524,20 @@ function BlockBody({
         />
       );
     }
+    case "ai-scores":
+      if (drawn)
+        return (
+          <Empty>
+            <Trans>This task reviews drawn outlines, so no AI result is scored.</Trans>
+          </Empty>
+        );
+      return evaluation ? (
+        <AiScoresBlock
+          evaluation={evaluation}
+          cutoff={cutoffOf(block.cutoff, evaluation)}
+          decimals={decimals}
+        />
+      ) : null;
     case "ai-changes":
       return (
         <Empty>
@@ -520,6 +545,77 @@ function BlockBody({
         </Empty>
       );
   }
+}
+
+function AiScoresBlock({
+  evaluation,
+  cutoff,
+  decimals,
+}: {
+  evaluation: Evaluation;
+  cutoff: number;
+  decimals: number;
+}) {
+  const { t } = useLingui();
+  const scores = evaluation.scores;
+  if (!scores)
+    return (
+      <Empty>
+        <Trans>
+          This version was signed before the app measured the AI's scores. A signed version stays as
+          it was signed.
+        </Trans>
+      </Empty>
+    );
+  if (!scores.overall.length)
+    return (
+      <Empty>
+        <Trans>
+          No reviewer has judged an object with an AI score yet. It takes 20 with a clear answer to
+          show how far the score can be trusted.
+        </Trans>
+      </Empty>
+    );
+  const at = cutoffText(cutoff);
+  return (
+    <div className="grid gap-3" data-slot="ai-scores">
+      {scores.overall.map((group) => {
+        if (!group.kept_right.length) return <Empty key={group.kind}>{tooFewLine(group)}</Empty>;
+        const covered = coverageLine(scores.coverage.find((row) => row.kind === group.kind));
+        const classes = scores.classes.filter((row) => row.kind === group.kind);
+        return (
+          <div key={group.kind} className="grid gap-2">
+            <p className="m-0 max-w-[62ch] text-[13px] leading-[1.35] font-semibold">
+              {leadLine(group, cutoff)}
+            </p>
+            {covered ? <p className="m-0 text-[7.5px] text-[#666]">{covered}</p> : null}
+            <ScorePicture group={group} cutoff={cutoff} />
+            <PaperTable
+              head={[
+                t`AI score`,
+                isRegion(group) ? t`Regions judged` : t`Cells judged`,
+                t`Right`,
+                t`Share right`,
+              ]}
+              rows={bandRows(group, decimals)}
+            />
+            {classes.length > 1 ? (
+              <PaperTable
+                head={[t`Class`, t`Judged`, t`Precision at ${at}`, t`Sensitivity at ${at}`]}
+                rows={classRows(classes, cutoff)}
+              />
+            ) : null}
+          </div>
+        );
+      })}
+      <p className="m-0 text-[7.5px] text-[#666]">
+        <Trans>
+          Right means the reviewers' consensus agrees with the AI. Objects that both the AI and the
+          reviewers missed are not in these numbers.
+        </Trans>
+      </p>
+    </div>
+  );
 }
 
 function ComparisonBlock({

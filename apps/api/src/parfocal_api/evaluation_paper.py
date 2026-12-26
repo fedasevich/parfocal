@@ -10,7 +10,19 @@ from typing import TYPE_CHECKING, Literal, cast
 from zoneinfo import ZoneInfo
 
 from parfocal_api.decision_styles import CountsAsChange, DecisionSettings
+from parfocal_api.evaluation_paper_scores import (
+    MISSED_BY_BOTH,
+    NOT_MEASURED,
+    NOTHING_JUDGED,
+    band_table,
+    class_table,
+    coverage_line,
+    lead,
+    picture,
+    too_few,
+)
 from parfocal_common.report_blocks import (
+    AiScores,
     Comparison,
     ConfusionMatrix,
     DisagreementReasons,
@@ -31,7 +43,8 @@ from parfocal_common.report_layout import ReportPage, report_pages
 
 if TYPE_CHECKING:
     from parfocal_api.disagreement_queue import QueueRow
-    from parfocal_api.evaluation import ClassMetrics, Evaluation, IntervalOut, RateOut
+    from parfocal_api.evaluation import ClassMetrics, Evaluation
+    from parfocal_api.evaluation_rates import IntervalOut, RateOut
     from parfocal_api.evaluation_report import EvaluationReport, EvaluationReportWorst
     from parfocal_api.evaluation_versions import EvaluationChange
     from parfocal_api.first_read_changes import FirstReadChange
@@ -136,6 +149,16 @@ class Bars:
 
 
 @dataclass(frozen=True)
+class Lead:
+    text: str
+
+
+@dataclass(frozen=True)
+class Picture:
+    svg: str
+
+
+@dataclass(frozen=True)
 class Lines:
     lines: tuple[str, ...]
     gap: int = 0
@@ -161,7 +184,20 @@ class ChangeRows:
     rows: tuple[tuple[str, str, str, str], ...]
 
 
-Part = Tiles | Table | ObjectsTable | Matrix | Bars | Lines | Note | Empty | Figure | ChangeRows
+Part = (
+    Tiles
+    | Table
+    | ObjectsTable
+    | Matrix
+    | Bars
+    | Lead
+    | Picture
+    | Lines
+    | Note
+    | Empty
+    | Figure
+    | ChangeRows
+)
 
 
 @dataclass(frozen=True)
@@ -653,6 +689,8 @@ class Builder:
                 return self.comparison(block, drawn)
             case FirstReadChanges():
                 return self.first_read_changes(block)
+            case AiScores():
+                return self.ai_scores(block, drawn)
             case ExpertChanges():
                 return (Empty("Only an annotate task counts how the experts changed the AI."),)
 
@@ -701,6 +739,38 @@ class Builder:
                 ),
             ),
         )
+
+    def ai_scores(self, block: AiScores, drawn: bool) -> tuple[Part, ...]:
+        if drawn:
+            return (Empty(DRAWN_EMPTY),)
+        evaluation = self.inputs.evaluation
+        scores = evaluation.scores if evaluation else None
+        if evaluation is None or scores is None:
+            return (Empty(NOT_MEASURED),)
+        if not scores.overall:
+            return (Empty(NOTHING_JUDGED),)
+        chosen = block.cutoff
+        cutoff = evaluation.display.defaults.score_cutoff if chosen is None else chosen
+        covered = {row.kind: coverage_line(row) for row in scores.coverage}
+        parts: list[Part] = []
+        for group in scores.overall:
+            if not group.kept_right:
+                parts.append(Empty(too_few(group)))
+                continue
+            parts.append(Lead(lead(group, cutoff)))
+            if line := covered.get(group.kind):
+                parts.append(Note(line))
+            parts += [
+                Picture(picture(group, cutoff)),
+                Table(*band_table(group, self.spanned)),
+            ]
+            classes = [row for row in scores.classes if row.kind == group.kind]
+            if len(classes) > 1:
+                parts.append(Table(*class_table(classes, cutoff)))
+        return (*parts, Note(MISSED_BY_BOTH))
+
+    def spanned(self, found: RateOut) -> str:
+        return with_interval(found.value, found.interval, self.decimals)
 
     def matrix(self, drawn: bool) -> tuple[Part, ...]:
         if drawn:
@@ -1092,6 +1162,8 @@ PART_KINDS: Mapping[type, str] = {
     ObjectsTable: "objects",
     Matrix: "matrix",
     Bars: "bars",
+    Lead: "lead",
+    Picture: "picture",
     Lines: "lines",
     Note: "note",
     Empty: "empty",
@@ -1152,9 +1224,11 @@ def part_texts(part: Part) -> list[str]:
         case Bars():
             heading = [part.heading] if part.heading else []
             return [*heading, *(text for label, count in part.rows for text in (label, str(count)))]
+        case Picture():
+            return []
         case Lines():
             return list(part.lines)
-        case Note() | Empty():
+        case Lead() | Note() | Empty():
             return [part.text]
         case Figure():
             return [part.caption] if part.caption else []

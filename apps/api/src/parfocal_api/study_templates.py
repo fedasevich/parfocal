@@ -35,6 +35,7 @@ from parfocal_api.tables import (
 from parfocal_common.db import CURRENT_TENANT
 from parfocal_common.report_blocks import (
     BLOCKS,
+    AiScores,
     ConfusionMatrix,
     DisagreementReasons,
     HeadlineNumbers,
@@ -134,6 +135,7 @@ BUILT_INS: dict[BuiltInTemplate, StudyTemplateDraft] = {
                 width="half",
             ),
             WorstObjects(kind="worst-objects", title="Objects, worst first", rows=6),
+            AiScores(kind="ai-scores", title="How far to trust the AI's score"),
         ],
         presets=regions(),
     ),
@@ -153,6 +155,7 @@ BUILT_INS: dict[BuiltInTemplate, StudyTemplateDraft] = {
             ),
             DisagreementReasons(kind="disagreement-reasons", title="Why reviewers disagreed"),
             WorstObjects(kind="worst-objects", title="Objects, worst first", rows=6),
+            AiScores(kind="ai-scores", title="How far to trust the AI's score"),
             SlideFigure(kind="slide-figure", title="An object on its slide"),
         ],
         presets=regions(),
@@ -199,6 +202,7 @@ BUILT_INS: dict[BuiltInTemplate, StudyTemplateDraft] = {
             ),
             DisagreementReasons(kind="disagreement-reasons", title="Why reviewers disagreed"),
             WorstObjects(kind="worst-objects", title="Objects, worst first", rows=6),
+            AiScores(kind="ai-scores", title="How far to trust the AI's score"),
         ],
         presets=Presets(
             objects_to_check=Scope(kind=TaskScope.RANDOM_CELLS, count=200),

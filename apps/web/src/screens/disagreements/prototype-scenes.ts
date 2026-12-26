@@ -12,6 +12,7 @@ const signOffNotes: Record<(typeof mockScenes.signoff)[number], [string, string]
 const evaluationNotes: Record<(typeof mockScenes.evaluation)[number], [string, string]> = {
   report: ["Evaluation report", "RT-14's report as its pages"],
   arrange: ["Evaluation report · arrange", "Arranging blocks and format for this task"],
+  draft: ["Evaluation report · draft", "Before the sign-off, with the AI score cutoff to set"],
   retiredtpl: ["Evaluation report · retired template", "Issue, the report keeps template v2"],
   exportfail: ["Evaluation report · export failed", "Issue, the PDF could not be made"],
 };

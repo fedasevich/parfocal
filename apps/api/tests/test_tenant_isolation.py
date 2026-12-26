@@ -28,7 +28,8 @@ from storage_support import TEST_PART_BYTES, TEST_STORAGE
 
 from parfocal_api.dataset_versions import dataset_version_key
 from parfocal_api.display_settings import DisplaySettings, TaskDisplaySettings
-from parfocal_api.evaluation import DecisionCounts, Evaluation, RateOut
+from parfocal_api.evaluation import DecisionCounts, Evaluation
+from parfocal_api.evaluation_rates import RateOut
 from parfocal_api.identifiers import ensure_keys, seal_field
 from parfocal_api.openapi import openapi_schema
 from parfocal_api.patch_exports import PATCH_KIND, patch_export_key

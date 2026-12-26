@@ -169,6 +169,8 @@
   else if kind == "objects" { objects-table(part) }
   else if kind == "matrix" { matrix(part) }
   else if kind == "bars" { bars(part) }
+  else if kind == "lead" { sized(13, part.text, weight: "semibold") }
+  else if kind == "picture" { image(bytes(part.svg), format: "svg", width: 100%) }
   else if kind == "lines" { stacked(part.gap, part.lines.map(line => line)) }
   else if kind == "note" { sized(7.5, part.text, fill: faint-ink) }
   else if kind == "empty" { block(width: 100%, radius: 3 * px, fill: rgb("#f6f4ef"), inset: 8 * px,

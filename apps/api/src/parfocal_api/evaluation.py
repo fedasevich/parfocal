@@ -7,14 +7,16 @@ from dataclasses import dataclass
 from typing import Any
 
 from fastapi import APIRouter
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.disagreements import choice_value
 from parfocal_api.display_settings import TaskDisplaySettings, display_of
-from parfocal_api.drawn_sources import reviews_ai
+from parfocal_api.drawn_sources import drawn_task_slides, reviews_ai
+from parfocal_api.evaluation_rates import IntervalOut, RateOut, interval_out, rate
+from parfocal_api.evaluation_scores import SCORES_MEANING, ScoreQuality, score_quality
 from parfocal_api.opinions import form_of
 from parfocal_api.outlines_in_force import Key, Redraw, left_of, swallowed, task_facts
 from parfocal_api.permissions import Permission, require
@@ -53,18 +55,6 @@ CELL_MICRONS = 4.0
 
 COUNTING_RULES = 5
 PARALLEL_CHUNK_READS = 16
-
-
-class IntervalOut(BaseModel):
-    low: float
-    high: float
-
-
-class RateOut(BaseModel):
-    value: float | None
-    numerator: int
-    denominator: int
-    interval: IntervalOut | None = None
 
 
 class ClassMetrics(BaseModel):
@@ -143,6 +133,7 @@ class Evaluation(BaseModel):
     opinions: list[OpinionOut]
     display: TaskDisplaySettings
     presets: list[PresetUse]
+    scores: ScoreQuality | None = Field(default=None, description=SCORES_MEANING)
 
 
 class EvaluationHiddenError(ForbiddenError):
@@ -151,19 +142,6 @@ class EvaluationHiddenError(ForbiddenError):
 
 
 router = APIRouter(prefix="/api/review-tasks/{task_id}/evaluation", tags=["review-tasks"])
-
-
-def interval_out(found: Interval | None) -> IntervalOut | None:
-    return None if found is None else IntervalOut(low=found.low, high=found.high)
-
-
-def rate(found: engine.Ratio) -> RateOut:
-    return RateOut(
-        value=found.value,
-        numerator=found.numerator,
-        denominator=found.denominator,
-        interval=interval_out(found.interval),
-    )
 
 
 def metrics(
@@ -222,14 +200,45 @@ async def object_classes(
     }
 
 
-async def cell_classes(
+async def region_scores(
+    connection: AsyncConnection, task_id: uuid.UUID
+) -> dict[tuple[uuid.UUID, str, int], int]:
+    by_hand = {slide for _, slide in await drawn_task_slides(connection, [task_id])}
+    rows = await connection.execute(
+        select(
+            review_task_slides.c.slide_id,
+            result_objects.c.kind,
+            result_objects.c.number,
+            result_objects.c.score,
+        )
+        .join(result_objects, result_objects.c.result_set_id == review_task_slides.c.result_set_id)
+        .where(
+            review_task_slides.c.task_id == task_id,
+            result_objects.c.kind == "region",
+            result_objects.c.score.is_not(None),
+        )
+    )
+    return {
+        (row.slide_id, row.kind, row.number): row.score
+        for row in rows
+        if row.slide_id not in by_hand
+    }
+
+
+@dataclass(frozen=True)
+class CellCall:
+    class_name: str
+    score: int | None
+
+
+async def cell_calls(
     connection: AsyncConnection,
     store: ResultStore,
     task_id: uuid.UUID,
     names: dict[uuid.UUID, str],
     cells: set[tuple[uuid.UUID, int]],
-) -> dict[tuple[uuid.UUID, str, int], str]:
-    found: dict[tuple[uuid.UUID, str, int], str] = {}
+) -> dict[tuple[uuid.UUID, str, int], CellCall]:
+    found: dict[tuple[uuid.UUID, str, int], CellCall] = {}
     if not cells:
         return found
     wanted: dict[uuid.UUID, set[int]] = {}
@@ -268,9 +277,11 @@ async def cell_classes(
                 return
             chunk = await read_chunk(store, key)
         named = by_position.get(set_id, {})
-        for number, position in zip(chunk.numbers, chunk.classes, strict=True):
+        for number, position, score in zip(chunk.numbers, chunk.classes, chunk.scores, strict=True):
             if number in wanted[slide_id]:
-                found[(slide_id, "cell", int(number))] = named.get(int(position), UNCLASSIFIED)
+                found[(slide_id, "cell", int(number))] = CellCall(
+                    named.get(int(position), UNCLASSIFIED), int(score) or None
+                )
                 wanted[slide_id].discard(number)
 
     await asyncio.gather(*(read_classes(set_id, key) for set_id, key in chunks.all()))
@@ -312,6 +323,7 @@ async def ai_objects(
     rulings: Rulings | None = None,
 ) -> list[engine.AiObject]:
     classes = await object_classes(connection, task_id, names)
+    scores = await region_scores(connection, task_id) if store is not None else {}
     in_force = await rulings_in_force(connection, task_id) if rulings is None else rulings
     decisions = {key: choice_value(row) for key, row in in_force.items()}
     decided_classes = {
@@ -340,7 +352,10 @@ async def ai_objects(
         cells = {
             (slide, number) for slide, kind, number in in_task | set(grouped) if kind == "cell"
         }
-        classes |= await cell_classes(connection, store, task_id, names, cells)
+        for key, call in (await cell_calls(connection, store, task_id, names, cells)).items():
+            classes[key] = call.class_name
+            if call.score is not None:
+                scores[key] = call.score
     every = sorted(in_task | set(grouped), key=str)
     return [
         engine.AiObject(
@@ -351,6 +366,7 @@ async def ai_objects(
             decisions=given,
             decision=decisions.get((slide_id, kind, number)),
             decided_class=decided_classes.get((slide_id, kind, number)),
+            score=scores.get((slide_id, kind, number)),
         )
         for slide_id, kind, number in every
         for given in [grouped.get((slide_id, kind, number), {})]
@@ -761,4 +777,5 @@ async def evaluate(connection: AsyncConnection, task: Any, store: ResultStore | 
         opinions=await opinion_summaries(connection, task_id, slide_ids),
         display=display_of(task.display),
         presets=await preset_uses(connection, task_id),
+        scores=await score_quality(connection, task_id, objects, added),
     )

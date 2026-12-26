@@ -24,7 +24,7 @@ export const dataFiles = lazyText(() => [
     format: "objects",
     file: "objects.csv",
     title: t`Objects with full IDs`,
-    detail: t`One line per object, with its AI class, the agree, disagree and unsure counts and the consensus.`,
+    detail: t`One line per object, with its AI class and score, the agree, disagree and unsure counts and the consensus.`,
   },
   {
     format: "geojson",
