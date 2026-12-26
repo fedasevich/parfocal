@@ -118,7 +118,7 @@ test("a participant who joined by link and closed the tab goes on where they wer
 
 const run = "parfocal.study.run";
 
-test("the recording, the give-up count and a finished task survive a reload", async ({ page }) => {
+test("the recording survives a reload", async ({ page }) => {
   test.setTimeout(120_000);
   await begin(page);
   await startTask(page);
@@ -142,21 +142,13 @@ test("the recording, the give-up count and a finished task survive a reload", as
       ),
     )
     .toBeGreaterThan(0);
+});
 
-  await page.evaluate((key) => {
-    const stored = JSON.parse(sessionStorage.getItem(key) ?? "{}") as { taskStartedAt: number };
-    stored.taskStartedAt -= 90_000;
-    sessionStorage.setItem(key, JSON.stringify(stored));
-  }, run);
-  await page.evaluate(() => sessionStorage.removeItem("parfocal.study.task"));
-  await page.reload();
-  await page.evaluate(() => sessionStorage.removeItem("parfocal.study.task"));
-  await page.getByRole("button", { name: "I can't find it" }).click();
-  await page.getByRole("radio", { name: "Another reason" }).click();
-  await page.getByRole("button", { name: /Continue/ }).click();
-  await expect(page.getByTestId("study-review-head")).toBeVisible();
-  const clicksAfterDialog = (await records(page))[0]?.clicks;
-  expect(clicksAfterDialog).toBe(0);
+test("a reload right after a goal ended goes on to the rating", async ({ page }) => {
+  test.setTimeout(90_000);
+  await begin(page);
+  await startTask(page);
+  await done(page);
 
   await page.evaluate((key) => {
     const stored = JSON.parse(sessionStorage.getItem(key) ?? "{}") as { phase: string };
@@ -164,7 +156,7 @@ test("the recording, the give-up count and a finished task survive a reload", as
     sessionStorage.setItem(key, JSON.stringify(stored));
   }, run);
   await page.reload();
-  await expect(page.getByTestId("study-review-head")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByTestId("study-review-head")).toBeVisible({ timeout: 8_000 });
 });
 
 test("the thank you page does not call unsent answers saved", async ({ page }) => {

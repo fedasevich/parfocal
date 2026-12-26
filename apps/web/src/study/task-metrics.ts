@@ -107,7 +107,7 @@ export function scoreTask(
 
 export const studyUiAttribute = "data-study-ui";
 
-const studyUiSelector = `[${studyUiAttribute}], [role="dialog"]:has([${studyUiAttribute}])`;
+const studyUiSelector = `[${studyUiAttribute}]`;
 
 const wheelGapMs = 100;
 

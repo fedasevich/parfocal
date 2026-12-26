@@ -387,20 +387,18 @@ function TaskBar({
         cancelLabel={t`Back to the task`}
         onCancel={closeGiveUp}
       >
-        <div {...{ [studyUiAttribute]: "" }}>
-          <RadioGroup
-            aria-label={t`Reason`}
-            value={reason}
-            onValueChange={(value) => setReason(String(value))}
-          >
-            {giveUpReasonKeys.map((key, index) => {
-              const label = giveUpReasons[index];
-              return label === undefined ? null : (
-                <RadioRow key={key} value={key} title={i18n._(label)} />
-              );
-            })}
-          </RadioGroup>
-        </div>
+        <RadioGroup
+          aria-label={t`Reason`}
+          value={reason}
+          onValueChange={(value) => setReason(String(value))}
+        >
+          {giveUpReasonKeys.map((key, index) => {
+            const label = giveUpReasons[index];
+            return label === undefined ? null : (
+              <RadioRow key={key} value={key} title={i18n._(label)} />
+            );
+          })}
+        </RadioGroup>
       </SmallModal>
     </>
   );
