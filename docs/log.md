@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- PILOT-162 Owner, in a side chat with a screenshot: "there is also no visual for the text thing when it is selected and we can't move it around". Written down as PILOT-162 (a text label on the slide can be seen as selected and moved), to fix later.
 - PILOT-156 Agent: contrast beside brightness, visibility, colour and range per stain for fluorescence slides, and with PILOT-157 (save the view as a picture) a PNG with outlines and scale bar without names. Lead: the task form can lock slide light with brightness, contrast and a reason, tested from the form to the request. An independent look refused the phone layout, so a second round runs. Only synthetic fluorescence files were available. The limit of all code went from 3,783,000 to 3,821,000 gzip bytes, the page limits did not move.
 - PILOT-161 Owner, in a side chat with a screenshot of eight equal rows for T3: "edit history could look better somehow". Written down as PILOT-161 (the edit history of an object says what really changed), to fix later.
 - PILOT-160 Owner, in a side chat with a screenshot: "in guided edit these buttons don't look like buttons it is all piled there and is not clear what is where and how". Written down as PILOT-160 (the outline editor in Guided shows clearly what each button does), to fix later.

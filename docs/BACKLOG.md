@@ -5839,6 +5839,12 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Use the frontend-design skill and the blocks of PILOT-159 (clear groups in the viewer panel).
   Done when a browser test covers grouping, opening a group, the outline shown on the slide, a class change, a split and a blind task, it works with the keyboard and on a phone, and the owner has seen before and after pictures.
   Depends on PILOT-159. Size: M.
+- [ ] PILOT-162 · A text label on the slide can be seen as selected and moved
+  Owner 2026-12-26, with a screenshot of the label "test": nothing shows that a text label is selected, and it cannot be moved around. To fix later.
+  Read in the code, not tried out: text-layer.tsx draws every label the same whether it is selected or not, and hit-test.ts finds a label only near its anchor point at the left edge, so a press on the word itself may miss it.
+  The whole box of the label takes the press at every zoom. Pointing at it shows a hover state and the move cursor, a selected label has the same selection look as other shapes, dragging moves it, the arrow keys nudge it, a double click or Enter edits the text, Delete removes it, and each step can be undone. A locked label or one of another person says why it does not move. Check point marks, arrows and rulers for the same two faults.
+  Done when browser tests cover hover, selecting on the last letter of a long label, dragging at two zooms, nudging, editing, undo and a locked label, with a mouse and by touch, and a moved label is still there after a reload.
+  Depends on nothing. Size: S.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
