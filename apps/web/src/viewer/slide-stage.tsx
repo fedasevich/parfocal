@@ -855,6 +855,7 @@ function OpenedSlide({
                           stage={hostNode}
                           active={tool === "text"}
                           document={seenAnnotations}
+                          selected={selectedIds}
                           latestDocument={saved.latest}
                           onApply={saved.apply}
                           control={textControl}
@@ -873,6 +874,7 @@ function OpenedSlide({
                           pickRequest={focus.pick}
                           onMarquee={onAiMarquee}
                           pinRegistry={pinRegistry}
+                          readOnly={readOnly}
                         />
                         <PinLayer
                           engine={session.engine}

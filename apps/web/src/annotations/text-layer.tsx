@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { Icon } from "@parfocal/ui/components/icon";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type RefObject,
@@ -12,7 +13,7 @@ import { useEscRegistry } from "../keys/esc-owner.tsx";
 import type { ViewerEngine } from "../viewer/viewer-engine.ts";
 import { screenToSlide, slideToScreen } from "../viewer/viewer-engine.ts";
 import { bindClickPress } from "./click-press.ts";
-import { type AnnotationDocument, isShapeHidden, updateShape } from "./document.ts";
+import { type AnnotationDocument, isShapeHidden, isShapeLocked, updateShape } from "./document.ts";
 import {
   addText,
   cleanText,
@@ -23,6 +24,7 @@ import {
 } from "./marks.ts";
 import type { ShapeId } from "./shapes.ts";
 import { useStageRect } from "./stage-size.ts";
+import { useAimedLabel } from "./text-labels.ts";
 
 export type TextControl = {
   readonly restore: () => boolean;
@@ -34,6 +36,7 @@ type TextLayerProps = {
   stage: HTMLElement;
   active: boolean;
   document: AnnotationDocument;
+  selected: readonly ShapeId[];
   latestDocument: () => AnnotationDocument;
   onApply: (next: AnnotationDocument, label: string) => void;
   control: RefObject<TextControl | null>;
@@ -44,11 +47,13 @@ export function TextLayer({
   stage,
   active,
   document: doc,
+  selected,
   latestDocument,
   onApply,
   control,
 }: TextLayerProps) {
   const { t } = useLingui();
+  const aimed = useAimedLabel();
   const camera = useSyncExternalStore(engine.subscribeCamera, engine.getCamera);
   const rect = useStageRect(stage);
   const [draft, setDraftState] = useState<TextDraft | null>(null);
@@ -183,15 +188,22 @@ export function TextLayer({
         .filter((shape) => shape.id !== draft?.id)
         .map((shape) => {
           const at = slideToScreen(camera, rect, textPointOf(shape));
+          const locked = isShapeLocked(doc, shape);
+          const chosen = selected.includes(shape.id);
           return (
             <span
               key={shape.id}
               data-testid="text-shape"
               data-private
+              data-label={shape.id}
+              data-selected={chosen || undefined}
+              data-aimed={shape.id === aimed || undefined}
+              data-locked={locked || undefined}
               className="absolute whitespace-pre rounded-sm border border-black/40 bg-white/85 px-1.5 py-0.5 font-semibold text-body-sm text-[#111]"
               style={{ left: at.x, top: at.y, transform: "translateY(-50%)" }}
             >
               {shape.text}
+              {locked ? <Icon name="lock" size="xs" className="ml-1 inline align-[-1px]" /> : null}
             </span>
           );
         })}

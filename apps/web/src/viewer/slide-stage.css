@@ -30,6 +30,18 @@
   }
 }
 
+[data-label]:is([data-aimed], [data-selected]) {
+  background: #fff;
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+
+[data-label][data-selected] {
+  box-shadow:
+    0 0 0 1px #fff,
+    0 0 0 3px var(--accent),
+    0 0 0 4px #fff;
+}
+
 [data-dock-section]:empty {
   display: none;
 }
