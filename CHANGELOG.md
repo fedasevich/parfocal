@@ -2,6 +2,32 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.139.1 (2026-12-26)
+
+### Fixes
+
+- PILOT-131: Close the access gaps a reread of the sign-in, link and role code found
+- PILOT-131: Give the route table script full types
+- PILOT-131: Add the user ID pattern of a password reset to the API schema
+- PILOT-131: Merge the access reread and give password sign-ins their own limit
+- PILOT-132: Make every step from upload to AI result safe to stop and run twice
+- PILOT-132: Merge the reread of a slide's path and keep files that slides use
+
+### Docs
+
+- PILOT-130: Log v0.139.0 and close the viewer tasks
+- PILOT-131: Add two code rereads, access and the path of a slide
+- FOUND-002: Consolidate the docs
+- PILOT-131: Record the access reread, its findings and the rules left to the owner
+- PILOT-132: Describe the path of a slide and what happens when a step stops
+
+### Tests
+
+- TEST-065: Compare the measurements of a pan with its steps
+- PILOT-131: List who may call every API route and fail when a route has no line
+- PILOT-132: Type the fake step of the metering test
+- PILOT-132: Expect a crashed job to be retried and ended
+
 ## v0.139.0 (2026-12-25)
 
 ### Features
