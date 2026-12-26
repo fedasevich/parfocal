@@ -5767,6 +5767,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
 - [ ] PILOT-148 · The files of slides deleted more than 30 days ago are erased for good
   Owner 2026-12-26, passed on from a side chat: erase them for good in the run every 6 hours. Legal holds and files another slide or result still uses are kept.
   It stays behind a setting that is off until the owner has seen the list of what the first run would erase in the deployed app and said yes in the lead's session.
+  A reset of the deployed app skips files younger than 7 days, because the bucket locks them, so the files of removed workspaces stay for good (1.09 GB on 2026-12-26). The run lists and erases those too, as a group of their own.
   Done when a dry run lists slides, files and bytes, the real run erases exactly that list, writes an audit entry, can stop and go on, and tests cover holds, shared files, copies and a slide restored on day 29.
   Depends on PILOT-132. Size: M.
 - [ ] PILOT-149 · Erasing a person deletes their sign-in account too
