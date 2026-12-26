@@ -3513,7 +3513,7 @@ msgstr "Add a note if you like"
 msgid "Add a note, type @ to mention someone"
 msgstr "Add a note, type @ to mention someone"
 
-#: src/screens/settings/settings-screen.tsx
+#: src/screens/settings/add-passkey.tsx
 msgid "Add a passkey"
 msgstr "Add a passkey"
 
@@ -6500,7 +6500,7 @@ msgid "Could not reset the password."
 msgstr "Could not reset the password."
 
 #: src/screens/onboarding/sign-in-forms.tsx
-#: src/screens/settings/settings-screen.tsx
+#: src/screens/settings/add-passkey.tsx
 msgid "Could not save the passkey. Try again."
 msgstr "Could not save the passkey. Try again."
 
@@ -14194,7 +14194,7 @@ msgstr "Participants"
 msgid "Passkey removed. It no longer signs you in"
 msgstr "Passkey removed. It no longer signs you in"
 
-#: src/screens/settings/settings-screen.tsx
+#: src/screens/settings/add-passkey.tsx
 msgid "Passkey saved. Next time sign in with it instead of your password"
 msgstr "Passkey saved. Next time sign in with it instead of your password"
 

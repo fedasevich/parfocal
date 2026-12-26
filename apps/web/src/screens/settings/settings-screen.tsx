@@ -66,9 +66,6 @@ import { useTouring } from "../../help/tour-state.ts";
 import { useHintsSeen } from "../../hints/hints-seen.ts";
 import { settingValuesOfShortcuts, shortcutsOfSettings } from "../../keys/shortcut-settings.ts";
 import { setLengthUnits } from "../../measure/length-units.ts";
-import { FreshSignInModal } from "../../session/fresh-sign-in-modal.tsx";
-import { addPasskey, PasskeyCancelledError, rememberPasskeyEmail } from "../../session/passkeys.ts";
-import { needsFreshSignIn } from "../../session/signature-sign-in.ts";
 import { applyDensity } from "../../shell/density.ts";
 import { readDeviceSettings, writeDeviceSetting } from "../../shell/device-settings.ts";
 import {
@@ -104,6 +101,7 @@ import { type HomeLayoutChoice, homeLayoutOptions } from "../home/home-layout.ts
 import { failedToLoad } from "../load-failed.tsx";
 import { LoadFailedModal } from "../load-failed-modal.tsx";
 import { okData } from "../placeholder.tsx";
+import { AddPasskey } from "./add-passkey.tsx";
 import { deviceName } from "./device-name.ts";
 import { FeelPreview } from "./feel-preview.tsx";
 import { forgetNotesRead, readNotesRead, rememberNotesRead } from "./notes-read.ts";
@@ -223,8 +221,6 @@ function LoadedSettings({
   const passkeysQuery = useListPasskeys();
   const sessions = okData(sessionsQuery.data) ?? [];
   const passkeys = okData(passkeysQuery.data) ?? [];
-  const [addingPasskey, setAddingPasskey] = useState(false);
-  const [confirmingPasskey, setConfirmingPasskey] = useState(false);
   const removePasskey = useRemovePasskey();
   const policy = okData(useGetSessionPolicy().data);
   const preferencesQuery = useListNotificationPreferences();
@@ -887,21 +883,7 @@ function LoadedSettings({
             </span>
           ))
         )}
-        <Button busy={addingPasskey} onClick={savePasskeyHere}>
-          <Icon name="key" />
-          <Trans>Add a passkey</Trans>
-        </Button>
-        {confirmingPasskey ? (
-          <FreshSignInModal
-            reason="passkey"
-            email={me?.email ?? ""}
-            onClose={() => setConfirmingPasskey(false)}
-            onConfirmed={() => {
-              setConfirmingPasskey(false);
-              savePasskeyHere();
-            }}
-          />
-        ) : null}
+        <AddPasskey email={me?.email ?? ""} notify={notify} />
       </span>
     ),
     otherDevices: () =>
@@ -957,28 +939,6 @@ function LoadedSettings({
   };
 
   const shownName = savedName ?? me?.display_name ?? "";
-
-  function savePasskeyHere() {
-    setAddingPasskey(true);
-    addPasskey().then(
-      () => {
-        setAddingPasskey(false);
-        if (me?.email) rememberPasskeyEmail(me.email);
-        notify(t`Passkey saved. Next time sign in with it instead of your password`);
-        void queryClient.invalidateQueries({ queryKey: getListPasskeysQueryKey() });
-      },
-      (error: unknown) => {
-        setAddingPasskey(false);
-        if (needsFreshSignIn(error)) {
-          setConfirmingPasskey(true);
-          return;
-        }
-        if (!(error instanceof PasskeyCancelledError)) {
-          notify(t`Could not save the passkey. Try again.`);
-        }
-      },
-    );
-  }
 
   function commitName() {
     const next = (nameDraft ?? shownName).trim();
