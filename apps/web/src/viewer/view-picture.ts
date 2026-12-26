@@ -79,13 +79,13 @@ async function drawingOf(layer: Element, frame: Box): Promise<Drawing | null> {
 
 function drawScaleBar(
   context: CanvasRenderingContext2D,
-  frame: Box,
+  height: number,
   bar: { readonly widthPx: number; readonly label: string },
 ): void {
   context.font = "600 13px system-ui, sans-serif";
   const width = Math.max(bar.widthPx, context.measureText(bar.label).width) + 20;
-  const top = Math.round(frame.height) - 58;
-  context.fillStyle = "rgb(20 20 22 / 0.86)";
+  const top = Math.floor(height) - 58;
+  context.fillStyle = "#141416";
   context.beginPath();
   context.roundRect(16, top, width, 42, 8);
   context.fill();
@@ -121,20 +121,24 @@ export async function takeViewPicture(
   const camera = engine.getCamera();
   const { left, top, width, height } = host.getBoundingClientRect();
   const frame = { left, top, width, height };
+  const shown =
+    root.querySelector('[data-testid="slide-checker"]')?.getBoundingClientRect() ?? frame;
+  const ratio = slide.width / width;
+  const cutLeft = Math.ceil((shown.left - left) * ratio);
+  const cutTop = Math.ceil((shown.top - top) * ratio);
   const layers = [...root.querySelectorAll(layerSelector)].flatMap((layer) =>
     layer instanceof HTMLDivElement ? [...layer.querySelectorAll("svg")] : [layer],
   );
   const drawings = await Promise.all(layers.map((layer) => drawingOf(layer, frame)));
 
   const canvas = document.createElement("canvas");
-  canvas.width = slide.width;
-  canvas.height = slide.height;
+  canvas.width = Math.floor((shown.left - left + shown.width) * ratio) - cutLeft;
+  canvas.height = Math.floor((shown.top - top + shown.height) * ratio) - cutTop;
   const context = canvas.getContext("2d");
   if (context === null) return { problem: "failed" };
-  context.fillStyle = getComputedStyle(root).backgroundColor;
-  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.translate(-cutLeft, -cutTop);
   context.drawImage(slide, 0, 0);
-  context.scale(canvas.width / frame.width, canvas.height / frame.height);
+  context.scale(ratio, ratio);
   for (const drawing of drawings) {
     if (drawing === null) continue;
     const { image, box, opacity, crisp } = drawing;
@@ -146,9 +150,10 @@ export async function takeViewPicture(
   const bar = module.scaleBar({
     zoom: camera.zoom,
     micronsPerPixel: engine.getSlide()?.micronsPerPixel ?? null,
-    maxWidthPx: scaleBarMaxPx,
+    maxWidthPx: Math.min(scaleBarMaxPx, canvas.width / ratio / 2),
   });
-  if (bar !== null) drawScaleBar(context, frame, bar);
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  if (bar !== null) drawScaleBar(context, canvas.height / ratio, bar);
   const blob = await pngOf(canvas);
   return blob === null
     ? { problem: "failed" }

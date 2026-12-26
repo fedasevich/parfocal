@@ -2269,10 +2269,6 @@ msgstr ""
 msgid "{loose, plural, one {Group # loose shape by {0}} other {Group # loose shapes by {1}}}"
 msgstr ""
 
-#: src/viewer/slide-channels-zone.tsx
-msgid "{low} to {high}"
-msgstr ""
-
 #: src/screens/evaluation/ai-scores.ts
 msgid "{lowest} or higher"
 msgstr ""
@@ -2828,6 +2824,10 @@ msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "+ Other"
+msgstr ""
+
+#: ../../packages/ui/src/components/brightness-popover.tsx
+msgid "<0/> <1/> <2/> for brightness, with <3/> for contrast."
 msgstr ""
 
 #: ../../packages/ui/src/components/cells-panel.tsx
@@ -5713,6 +5713,7 @@ msgstr ""
 msgid "Changes belong to this task. The template itself stays as it is."
 msgstr ""
 
+#: ../../packages/ui/src/components/brightness-popover.tsx
 #: src/viewer/stage-slide-look.tsx
 msgid "Changes how slides look to you on this device, never the file."
 msgstr ""
@@ -11033,10 +11034,6 @@ msgstr ""
 msgid "Light"
 msgstr ""
 
-#: ../../packages/ui/src/components/brightness-popover.tsx
-msgid "Like the light dial on a microscope. Changes the slide only, never the interface or the monitor's calibration. Remembered on this computer. <0/> <1/> <2/> for brightness, with <3/> for contrast."
-msgstr ""
-
 #: src/study/study-results-panel.tsx
 msgid "Liked"
 msgstr ""
@@ -12045,10 +12042,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "Move the minimap. It stays in this corner"
-msgstr ""
-
-#: src/viewer/slide-channels-zone.tsx
-msgid "Move the right end left to make a weak stain brighter. Move the left end right to darken haze."
 msgstr ""
 
 #: src/annotations/layers-panel.tsx
@@ -15565,6 +15558,10 @@ msgstr ""
 msgid "Random"
 msgstr ""
 
+#: src/viewer/slide-channels-zone.tsx
+msgid "Range {low} to {high}"
+msgstr ""
+
 #: src/screens/developer/developer-screen.tsx
 msgid "Raster"
 msgstr ""
@@ -16187,6 +16184,7 @@ msgstr ""
 msgid "Resend the invite to {0}"
 msgstr ""
 
+#: ../../packages/ui/src/components/brightness-popover.tsx
 #: src/screens/settings/shortcuts-section.tsx
 #: src/viewer/look-zone.tsx
 msgid "Reset"
@@ -16208,16 +16206,13 @@ msgstr ""
 msgid "Reset code"
 msgstr ""
 
+#: ../../packages/ui/src/components/brightness-popover.tsx
 #: src/viewer/stage-slide-look.tsx
 msgid "Reset slide light"
 msgstr ""
 
 #: src/viewer/slide-channels-zone.tsx
 msgid "Reset stains"
-msgstr ""
-
-#: ../../packages/ui/src/components/brightness-popover.tsx
-msgid "Reset to 100%"
 msgstr ""
 
 #: src/viewer/stage-outline-tools.tsx
@@ -20738,6 +20733,10 @@ msgstr ""
 
 #: src/screens/disagreements/queue-screen.tsx
 msgid "The queue opens when every reviewer has submitted. {lockedName} has 1 slide left."
+msgstr ""
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "The range is how much light the slide gave, from black to full color. Move the right end left to make a weak stain brighter, the left end right to darken haze."
 msgstr ""
 
 #: src/viewer/annotate-task-panel.tsx

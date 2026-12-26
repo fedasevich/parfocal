@@ -143,10 +143,46 @@ test("on a phone every slider keeps its room and no stain name is cut away", asy
     const sliders = zone.locator('[data-slot="slider"]');
     for (const slider of await sliders.all()) {
       const box = await slider.boundingBox();
-      expect(box?.width ?? 0).toBeGreaterThan(60);
+      expect(box?.width ?? 0).toBeGreaterThan((outer?.width ?? 0) * 0.75);
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
       expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThan((outer?.x ?? 0) + (outer?.width ?? 0));
     }
   }
   const name = await page.getByText("DAPI", { exact: true }).boundingBox();
   expect(name?.width ?? 0).toBeGreaterThan(25);
+  await expect(page.getByRole("button", { name: "More contrast" })).toBeVisible();
+  const heading = await page.getByRole("heading", { name: "Slide light" }).boundingBox();
+  expect(heading?.height ?? 99).toBeLessThan(28);
+  for (const [zone, reset] of [
+    [zones[0], "Reset slide light"],
+    [zones[1], "Reset stains"],
+  ] as const) {
+    const outer = await zone?.boundingBox();
+    const title = await zone?.getByRole("heading").locator("span").boundingBox();
+    const button = await page.getByRole("button", { name: reset }).boundingBox();
+    expect((title?.x ?? 0) + (title?.width ?? 999)).toBeLessThanOrEqual(button?.x ?? 0);
+    expect((button?.x ?? 0) + (button?.width ?? 999)).toBeLessThanOrEqual(
+      (outer?.x ?? 0) + (outer?.width ?? 0),
+    );
+  }
+  for (const name of ["Dimmer", "Brighter", "Less contrast", "More contrast"]) {
+    const button = await page.getByRole("button", { name }).boundingBox();
+    expect(button?.width ?? 0).toBeGreaterThanOrEqual(44);
+    expect(button?.height ?? 0).toBeGreaterThanOrEqual(44);
+  }
+  await page.getByRole("button", { name: "Hide TRITC" }).click();
+  await expect(page.getByRole("button", { name: "Show TRITC" })).toBeVisible();
+  await expect(page.getByText(/^Range [\d,]+ to [\d,]+$/)).toHaveCount(3);
+  const cut = await page.evaluate(() => {
+    const edge = document.querySelector('[data-slot="side-panel"]')?.getBoundingClientRect().right;
+    const tabs = [...document.querySelectorAll('[data-slot="side-panel"] [role="tab"]')];
+    const zoom = document.querySelector('[data-part="current"]');
+    const chip = document.querySelector('[data-slot="magnification-bar"]');
+    return {
+      tabs: tabs.filter((tab) => tab.getBoundingClientRect().right > (edge ?? 0)).length,
+      zoom: (zoom?.scrollWidth ?? 99) > (zoom?.clientWidth ?? 0),
+      chip: (chip?.scrollWidth ?? 99) > (chip?.clientWidth ?? 0) + 1,
+    };
+  });
+  expect(cut).toEqual({ tabs: 0, zoom: false, chip: false });
 });

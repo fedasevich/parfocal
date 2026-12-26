@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
-import { Zone } from "@parfocal/ui/components/zone";
+import { Hint, Zone } from "@parfocal/ui/components/zone";
 import type { ReactNode } from "react";
 
 export function LookZone({
@@ -24,12 +24,13 @@ export function LookZone({
   return (
     <div className="@container min-w-0">
       <Zone
-        title={title}
-        sub={<span className="@max-[230px]:hidden">{sub}</span>}
+        className="@max-[230px]:p-3"
+        title={<span className="whitespace-nowrap">{title}</span>}
         end={
           <Button
             size="sm"
             variant="ghost"
+            className="disabled:opacity-70"
             aria-label={resetLabel}
             disabled={!changed}
             onClick={onReset}
@@ -39,6 +40,7 @@ export function LookZone({
         }
         data-testid={testId}
       >
+        <Hint>{sub}</Hint>
         {children}
       </Zone>
     </div>

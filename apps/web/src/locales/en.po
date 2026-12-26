@@ -2271,10 +2271,6 @@ msgstr "{lockedCount} settings"
 msgid "{loose, plural, one {Group # loose shape by {0}} other {Group # loose shapes by {1}}}"
 msgstr "{loose, plural, one {Group # loose shape by {0}} other {Group # loose shapes by {1}}}"
 
-#: src/viewer/slide-channels-zone.tsx
-msgid "{low} to {high}"
-msgstr "{low} to {high}"
-
 #: src/screens/evaluation/ai-scores.ts
 msgid "{lowest} or higher"
 msgstr "{lowest} or higher"
@@ -2831,6 +2827,10 @@ msgstr "+ and -"
 #: src/screens/onboarding/setup-screen.tsx
 msgid "+ Other"
 msgstr "+ Other"
+
+#: ../../packages/ui/src/components/brightness-popover.tsx
+msgid "<0/> <1/> <2/> for brightness, with <3/> for contrast."
+msgstr "<0/> <1/> <2/> for brightness, with <3/> for contrast."
 
 #: ../../packages/ui/src/components/cells-panel.tsx
 msgid "<0/> agree with the rest"
@@ -5715,6 +5715,7 @@ msgstr "Changes after sign-off are logged, and the report marks them."
 msgid "Changes belong to this task. The template itself stays as it is."
 msgstr "Changes belong to this task. The template itself stays as it is."
 
+#: ../../packages/ui/src/components/brightness-popover.tsx
 #: src/viewer/stage-slide-look.tsx
 msgid "Changes how slides look to you on this device, never the file."
 msgstr "Changes how slides look to you on this device, never the file."
@@ -11038,10 +11039,6 @@ msgstr "Licence of {0}: {1}"
 msgid "Light"
 msgstr "Light"
 
-#: ../../packages/ui/src/components/brightness-popover.tsx
-msgid "Like the light dial on a microscope. Changes the slide only, never the interface or the monitor's calibration. Remembered on this computer. <0/> <1/> <2/> for brightness, with <3/> for contrast."
-msgstr "Like the light dial on a microscope. Changes the slide only, never the interface or the monitor's calibration. Remembered on this computer. <0/> <1/> <2/> for brightness, with <3/> for contrast."
-
 #: src/study/study-results-panel.tsx
 msgid "Liked"
 msgstr "Liked"
@@ -12051,10 +12048,6 @@ msgstr "Move the minimap"
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "Move the minimap. It stays in this corner"
 msgstr "Move the minimap. It stays in this corner"
-
-#: src/viewer/slide-channels-zone.tsx
-msgid "Move the right end left to make a weak stain brighter. Move the left end right to darken haze."
-msgstr "Move the right end left to make a weak stain brighter. Move the left end right to darken haze."
 
 #: src/annotations/layers-panel.tsx
 msgid "Move the selected shapes into a layer"
@@ -15574,6 +15567,10 @@ msgstr "Raise {label}"
 msgid "Random"
 msgstr "Random"
 
+#: src/viewer/slide-channels-zone.tsx
+msgid "Range {low} to {high}"
+msgstr "Range {low} to {high}"
+
 #: src/screens/developer/developer-screen.tsx
 msgid "Raster"
 msgstr "Raster"
@@ -16196,6 +16193,7 @@ msgstr "Resend the invite"
 msgid "Resend the invite to {0}"
 msgstr "Resend the invite to {0}"
 
+#: ../../packages/ui/src/components/brightness-popover.tsx
 #: src/screens/settings/shortcuts-section.tsx
 #: src/viewer/look-zone.tsx
 msgid "Reset"
@@ -16217,6 +16215,7 @@ msgstr "Reset all"
 msgid "Reset code"
 msgstr "Reset code"
 
+#: ../../packages/ui/src/components/brightness-popover.tsx
 #: src/viewer/stage-slide-look.tsx
 msgid "Reset slide light"
 msgstr "Reset slide light"
@@ -16224,10 +16223,6 @@ msgstr "Reset slide light"
 #: src/viewer/slide-channels-zone.tsx
 msgid "Reset stains"
 msgstr "Reset stains"
-
-#: ../../packages/ui/src/components/brightness-popover.tsx
-msgid "Reset to 100%"
-msgstr "Reset to 100%"
 
 #: src/viewer/stage-outline-tools.tsx
 msgid "Reset to the AI outline"
@@ -20748,6 +20743,10 @@ msgstr "The queue opens when every reviewer has submitted. {lockedName} has {0} 
 #: src/screens/disagreements/queue-screen.tsx
 msgid "The queue opens when every reviewer has submitted. {lockedName} has 1 slide left."
 msgstr "The queue opens when every reviewer has submitted. {lockedName} has 1 slide left."
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "The range is how much light the slide gave, from black to full color. Move the right end left to make a weak stain brighter, the left end right to darken haze."
+msgstr "The range is how much light the slide gave, from black to full color. Move the right end left to make a weak stain brighter, the left end right to darken haze."
 
 #: src/viewer/annotate-task-panel.tsx
 msgid "The reason goes into the history of the layer."
