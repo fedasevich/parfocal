@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- PILOT-143 Owner: watched cloud folders and company sign-in per workspace are needed, so connected sources, reading in place, folder rules, SSO and its provisioning stay.
 - PILOT-143 Owner: try not to cut devices or models, the app should stay cool and make a good thesis. Internal pages such as the flow map stay, so one can always see what is supposed to happen there. Do not cut the project hard.
 - PILOT-143 Owner: think hard and consult Carbon about the things added back from pages or as new ones, whether they make sense for the project, the thesis and the topic and really bring value, and cut the others away together with their tests.
 - PILOT-138 Lead: v0.140.2 is live with PILOT-138 (the researcher's walk) and PILOT-139 (the reviewer's walk), 8 minutes after the release began. Live: a new project, upload, two imports, exports, a review task and a redrawn region with a hole work, 17 evaluations answer 200, no answer was 400 or above, the header test passes and the test project is deleted.
