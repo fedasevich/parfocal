@@ -1,9 +1,11 @@
 import asyncio
+import hashlib
 import os
 import uuid
 from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
+from functools import cache
 from pathlib import Path
 
 from alembic import command
@@ -33,6 +35,9 @@ APP_URL = os.environ.get(
     "PARFOCAL_TEST_APP_URL", "postgresql://parfocal_app@localhost:6432/parfocal"
 )
 TEST_MASTER_KEYS = "test:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE"
+TEMPLATE_PREFIX = "parfocal_template_"
+TEMPLATE_LOCK = 507_318_264
+KEPT_TEMPLATES = 4
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 
 
@@ -68,6 +73,43 @@ def fresh_database() -> Generator[str]:
         yield name
     finally:
         query(OWNER_URL, f"DROP DATABASE {name} WITH (FORCE)")
+
+
+@cache
+def template_name() -> str:
+    digest = hashlib.sha256()
+    folder = ALEMBIC_INI.parent / "migrations"
+    for path in sorted(
+        [*folder.glob("*.py"), *folder.glob("*.sql"), *folder.glob("versions/*.py")]
+    ):
+        digest.update(path.name.encode() + path.read_bytes())
+    return f"{TEMPLATE_PREFIX}{digest.hexdigest()[:16]}"
+
+
+async def create_from_template(name: str) -> None:
+    template = template_name()
+    engine = create_async_engine(async_database_url(OWNER_URL), isolation_level="AUTOCOMMIT")
+    try:
+        async with engine.connect() as connection:
+            await connection.execute(text(f"SELECT pg_advisory_lock({TEMPLATE_LOCK})"))
+            found = await connection.scalars(
+                text(
+                    "SELECT datname FROM pg_database "
+                    f"WHERE starts_with(datname, '{TEMPLATE_PREFIX}') ORDER BY oid"
+                )
+            )
+            templates = found.all()
+            if template not in templates:
+                for old in templates[: max(0, len(templates) - KEPT_TEMPLATES + 1)]:
+                    await connection.execute(text(f"DROP DATABASE {old} WITH (FORCE)"))
+                draft = f"{name}_draft"
+                await connection.execute(text(f"CREATE DATABASE {draft}"))
+                owner = with_database(OWNER_URL, draft)
+                await asyncio.to_thread(command.upgrade, alembic_config(owner), "head")
+                await connection.execute(text(f"ALTER DATABASE {draft} RENAME TO {template}"))
+            await connection.execute(text(f"CREATE DATABASE {name} TEMPLATE {template}"))
+    finally:
+        await engine.dispose()
 
 
 def api_settings(database: str) -> ApiSettings:
@@ -134,14 +176,16 @@ class ApiAs:
 
 @contextmanager
 def migrated_database() -> Generator[str]:
-    with fresh_database() as name:
-        owner = with_database(OWNER_URL, name)
-        command.upgrade(alembic_config(owner), "head")
+    name = f"parfocal_test_{uuid.uuid4().hex[:12]}"
+    asyncio.run(create_from_template(name))
+    try:
+        yield name
+    finally:
         try:
-            yield name
-        finally:
-            tenants = query(owner, "SELECT id::text FROM tenants")
+            tenants = query(with_database(OWNER_URL, name), "SELECT id::text FROM tenants")
             discard_tenant_objects([str(tenant_id) for (tenant_id,) in tenants])
+        finally:
+            query(OWNER_URL, f"DROP DATABASE {name} WITH (FORCE)")
 
 
 @contextmanager

@@ -1,0 +1,76 @@
+#!/bin/bash
+source "$(dirname "$0")/env.sh"
+COMMIT="$(git -C "$MAIN" rev-parse --verify "${1:?usage: ship.sh COMMIT [--check-only]}^{commit}")" || exit 1
+LOGS="${PARFOCAL_SHIP_LOGS:-$(mktemp -d -t parfocal-ship)}"
+START=$(date +%s)
+say() { echo "[$(($(date +%s) - START))s] $*"; }
+FREE_GB=$(df -g "$MAIN" | awk 'NR==2 {print $4}')
+[ "$FREE_GB" -ge 12 ] || { say "STOP only $FREE_GB GB of disk space free"; exit 1; }
+cd "$LEAD" || exit 1
+[ -z "$(git status --porcelain)" ] || { say "STOP the lead worktree has changes"; exit 1; }
+git fetch -q --tags origin
+git merge-base --is-ancestor origin/main "$COMMIT" || { say "STOP origin/main has commits that this one lacks"; exit 1; }
+git checkout -q --detach "$COMMIT"
+pnpm install --frozen-lockfile --prefer-offline >"$LOGS/install.log" 2>&1 || { say "STOP pnpm install failed"; exit 1; }
+uv sync -q --all-packages --all-groups --all-extras >>"$LOGS/install.log" 2>&1 || { say "STOP uv sync failed"; exit 1; }
+TAG="$(git describe --tags --abbrev=0)"
+SPECS="$(python3 "$LEAD/scripts/lead/affected.py" specs "$TAG" "$COMMIT")"
+TESTS="$(python3 "$LEAD/scripts/lead/affected.py" database "$TAG" "$COMMIT")"
+say "since $TAG: $(wc -w <<<"$SPECS" | xargs) browser files, $(wc -w <<<"$TESTS" | xargs) database files, logs in $LOGS"
+
+verify() {
+  TURBO_CONCURRENCY=4 bash scripts/verify-changed.sh "$TAG" || return 1
+  if git diff --name-only "$TAG" "$COMMIT" | grep -q '^scripts/'; then
+    python3 -m unittest discover -s scripts -p "test_*.py"
+  fi
+}
+browser() {
+  [ -z "$SPECS" ] && return 0
+  cd apps/web && PARFOCAL_E2E_PORT=5207 pnpm exec playwright test $SPECS --workers=4 --retries=1 --reporter=line
+}
+database() {
+  [ -z "$TESTS" ] && return 0
+  uv run --no-sync pytest -q -m "db and not budget" -n 4 --dist loadfile $TESTS
+}
+part() {
+  (
+    "$1"
+  ) >"$LOGS/$1.log" 2>&1
+  local code=$?
+  say "$1 exit $code"
+  if [ $code -ne 0 ]; then
+    grep -E "^(FAILED|ERROR)|^ +[0-9]+\) |✖ |error TS|FAILED|over the limit" "$LOGS/$1.log" | sort -u | head -15 | cut -c1-200
+  fi
+  return $code
+}
+part verify & V=$!
+part browser & B=$!
+part database & D=$!
+FAILED=0
+for job in $V $B $D; do wait "$job" || FAILED=1; done
+[ $FAILED -eq 0 ] || { say "STOP not released"; exit 1; }
+grep -E "^ +[0-9]+ (passed|flaky|skipped)" "$LOGS/browser.log" | xargs
+tail -1 "$LOGS/database.log"
+[ "${2:-}" = "--check-only" ] && { say "CHECKED $COMMIT"; exit 0; }
+
+[ "$(git rev-parse HEAD)" = "$COMMIT" ] || { say "STOP the lead worktree moved"; exit 1; }
+git fetch -q origin
+git merge-base --is-ancestor origin/main "$COMMIT" || { say "STOP origin/main moved"; exit 1; }
+CLONE="$(mktemp -d -t parfocal-release)"
+trap 'rm -rf "$CLONE"' EXIT
+git clone -q --shared --no-checkout "$MAIN" "$CLONE" || exit 1
+cd "$CLONE" || exit 1
+git remote set-url origin "$(git -C "$MAIN" remote get-url origin)"
+git config user.name "$(git -C "$MAIN" config user.name)"
+git config user.email "$(git -C "$MAIN" config user.email)"
+git fetch -q --tags origin
+git checkout -q -B main "$COMMIT"
+echo node_modules >>.git/info/exclude
+ln -s "$LEAD/node_modules" node_modules
+node scripts/release.ts >"$LOGS/release.log" 2>&1 || { say "STOP the release script failed"; tail -5 "$LOGS/release.log"; exit 1; }
+NEW="$(git describe --tags --abbrev=0)"
+[ "$NEW" != "$TAG" ] || { say "STOP no new tag"; exit 1; }
+git push -q --follow-tags origin main 2>&1 | grep -iE "error|reject" && { say "STOP the push failed"; exit 1; }
+say "pushed $NEW, ci runs every test now"
+bash scripts/lead/deploy.sh "$NEW" 2>&1 | tail -3
+say "done"

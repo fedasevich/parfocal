@@ -1,0 +1,53 @@
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lead"))
+
+from affected import database_tests_for, ranked, specs_for
+
+FILES = {
+    "apps/web/src/card.tsx": '<div data-testid="object-card" />',
+    "apps/web/e2e/card.spec.ts": 'page.getByTestId("object-card")',
+    "apps/web/e2e/other.spec.ts": 'page.getByTestId("other-card")',
+    "apps/web/e2e/changed.spec.ts": "nothing",
+    "apps/api/src/parfocal_api/report_links.py": "",
+    "apps/api/tests/test_report_links.py": "",
+    "apps/api/tests/test_uses.py": "from parfocal_api.report_links import one",
+    "apps/api/tests/test_support.py": "from links_support import made",
+    "apps/api/tests/test_away.py": "from parfocal_api.folders import two",
+}
+
+
+class AffectedTest(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        for name, text in FILES.items():
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+
+    def test_a_changed_component_picks_the_specs_that_look_for_it(self) -> None:
+        changed = ["apps/web/src/card.tsx", "apps/web/e2e/changed.spec.ts"]
+        self.assertEqual(specs_for(self.root, changed), ["e2e/changed.spec.ts", "e2e/card.spec.ts"])
+
+    def test_a_changed_module_picks_its_own_tests_and_the_ones_that_import_it(self) -> None:
+        found = database_tests_for(self.root, ["apps/api/src/parfocal_api/report_links.py"])
+        self.assertEqual(
+            found, ["apps/api/tests/test_report_links.py", "apps/api/tests/test_uses.py"]
+        )
+
+    def test_a_changed_test_helper_picks_the_tests_that_use_it(self) -> None:
+        found = database_tests_for(self.root, ["apps/api/tests/links_support.py"])
+        self.assertEqual(found, ["apps/api/tests/test_support.py"])
+
+    def test_changed_tests_always_run_and_the_best_others_fill_the_limit(self) -> None:
+        self.assertEqual(ranked(["a", "b"], {"c": 1, "d": 2}, 3), ["a", "b", "d"])
+        self.assertEqual(ranked(["a", "b"], {"c": 1}, 1), ["a", "b"])
+
+
+if __name__ == "__main__":
+    unittest.main()

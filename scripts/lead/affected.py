@@ -1,0 +1,83 @@
+import math
+import re
+import subprocess
+import sys
+from collections.abc import Iterable
+from pathlib import Path
+
+SPEC_LIMIT = 45
+DATABASE_LIMIT = 40
+TEST_ID = re.compile(
+    r"""(?:data-testid|testId|getByTestId\()["'=:{\s(]*([a-z][a-z0-9]*(?:-[a-z0-9]+)+)"""
+)
+MODULE = re.compile(r"(?:from|import) (?:\w+\.)*?(parfocal_\w+(?:\.\w+)+|test_\w+|\w+_support)")
+SOURCES = (
+    "apps/web/src/",
+    "packages/ui/src/",
+    "packages/viewer-engine/src/",
+    "packages/api-client/src/fake/",
+)
+
+
+def changed_files(base: str, head: str) -> list[str]:
+    done = subprocess.run(
+        ["git", "diff", "--name-only", "--diff-filter=d", base, head],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return done.stdout.split()
+
+
+def ranked(first: Iterable[str], scores: dict[str, float], limit: int) -> list[str]:
+    chosen = sorted(set(first))
+    rest = sorted((name for name in scores if name not in chosen), key=lambda n: (-scores[n], n))
+    return chosen + rest[: max(0, limit - len(chosen))]
+
+
+def specs_for(root: Path, changed: list[str], limit: int = SPEC_LIMIT) -> list[str]:
+    folder = root / "apps/web/e2e"
+    texts = {f"e2e/{path.name}": path.read_text() for path in sorted(folder.glob("*.spec.ts"))}
+    own = [name for name in texts if f"apps/web/{name}" in changed]
+    names: set[str] = set()
+    for file in changed:
+        if file.startswith(SOURCES) and file.endswith((".ts", ".tsx")):
+            names |= set(TEST_ID.findall((root / file).read_text()))
+    scores: dict[str, float] = {}
+    for name in names:
+        users = [spec for spec, text in texts.items() if f'"{name}"' in text]
+        for spec in users:
+            scores[spec] = scores.get(spec, 0) + math.log(1 + len(texts) / len(users))
+    return ranked(own, scores, limit)
+
+
+def database_tests_for(root: Path, changed: list[str], limit: int = DATABASE_LIMIT) -> list[str]:
+    folder = root / "apps/api/tests"
+    modules = {
+        ".".join(Path(file).with_suffix("").parts[-2:])
+        for file in changed
+        if file.endswith(".py") and "/src/" in file
+    }
+    support = {Path(file).stem for file in changed if file.startswith("apps/api/tests/")}
+    own: list[str] = []
+    scores: dict[str, float] = {}
+    for path in sorted(folder.glob("test_*.py")):
+        text = path.read_text()
+        name = f"apps/api/tests/{path.name}"
+        if name in changed:
+            own.append(name)
+            continue
+        used = set(MODULE.findall(text))
+        hits = len(used & modules) + 2 * len(used & support)
+        subject = path.stem.removeprefix("test_")
+        hits += 3 * sum(module.rsplit(".", 1)[-1].startswith(subject) for module in modules)
+        if hits:
+            scores[name] = hits
+    return ranked(own, scores, limit)
+
+
+if __name__ == "__main__":
+    kind, base, head = sys.argv[1:4]
+    top = Path(__file__).resolve().parents[2]
+    pick = {"specs": specs_for, "database": database_tests_for}[kind]
+    print("\n".join(pick(top, changed_files(base, head))))
