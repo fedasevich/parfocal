@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 import shapely
 from db_support import ApiAs
+from edit_support import Latest
 from test_reviewed_layer import SQUARE, Review, review
 from workspace_support import owner
 
@@ -177,3 +178,26 @@ def test_the_class_csv_lists_the_model_class_against_the_final_class_per_shape(
     assert len(list(csv.DictReader(io.StringIO(consensus.text)))) == len(
         exported(api, r, "owner", consensus="true")["features"]
     )
+
+
+def test_each_part_of_a_split_region_names_the_model_class(api: ApiAs, database: str) -> None:
+    r = review(api, database)
+    halves = [
+        {"type": "Polygon", "coordinates": [[[x, 0], [x + 50, 0], [x + 50, 99], [x, 99], [x, 0]]]}
+        for x in (0, 50)
+    ]
+    first = api(r.people["first"])
+    whole = first.get(f"{r.base}/export", params={"format": "csv"}).text
+    split = Latest(first).post(
+        f"{r.base}/edits/T1/split", json={"parts": [{"geometry": part} for part in halves]}
+    )
+    assert split.status_code == 201, split.text
+    parts = first.get(f"{r.base}/export", params={"format": "csv"}).text
+
+    def model_classes(text: str) -> dict[str, str]:
+        rows = csv.DictReader(io.StringIO(text))
+        return {row["object_id"]: row["model_class"] for row in rows}
+
+    before, after = model_classes(whole), model_classes(parts)
+    assert before["T1"] != ""
+    assert (after["T1a"], after["T1b"]) == (before["T1"], before["T1"])

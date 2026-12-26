@@ -91,7 +91,7 @@
     },
     "classes": {
       "type": "array",
-      "maxItems": 64,
+      "maxItems": 255,
       "items": {
         "type": "object",
         "required": ["name"],
@@ -129,7 +129,11 @@
       "additionalProperties": false,
       "properties": {
         "kind": {
-          "enum": ["region", "cell", "zone"]
+          "enum": ["region", "cell", "zone", "roi", "measurement", "arrow", "text"]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 200
         },
         "source_id": {
           "type": "string",
@@ -169,7 +173,7 @@
       "required": ["type", "coordinates"],
       "properties": {
         "type": {
-          "enum": ["Point", "Polygon", "MultiPolygon"]
+          "enum": ["Point", "LineString", "Polygon", "MultiPolygon"]
         },
         "coordinates": {
           "type": "array"

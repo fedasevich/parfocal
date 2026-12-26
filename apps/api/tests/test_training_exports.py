@@ -20,7 +20,8 @@ from workspace_support import owner
 from parfocal_api import training_exports
 from parfocal_api.adjudications import letter_at
 from parfocal_api.annotate_import import candidates, drafts_of
-from parfocal_api.training_exports import Manifest, rgb_of
+from parfocal_api.class_colours import rgb_of
+from parfocal_api.training_exports import Manifest
 
 pytestmark = [pytest.mark.db, pytest.mark.usefixtures("storage")]
 

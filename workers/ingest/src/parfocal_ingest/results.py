@@ -28,6 +28,10 @@ NOT_GEOJSON = "This is not GeoJSON: expected a FeatureCollection, a feature or a
 GEOMETRY_TYPES = frozenset({"Point", "Polygon", "MultiPolygon"})
 CELL_TYPES = frozenset({"cell", "detection"})
 REGION_TYPES = frozenset({"annotation", "region"})
+MARK_KINDS = frozenset({"roi", "measurement", "arrow", "text"})
+CONFIDENCE = "Confidence"
+NOTE = "# "
+FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
 MICRONS = re.compile(r"[µμ]m\W*$", re.IGNORECASE)
 PIXELS = (1.0, 1.0)
 COLUMN_GUESSES = {
@@ -146,7 +150,24 @@ def classification_of(properties: dict[str, Any]) -> str | None:
     return str(name) if name is not None else None
 
 
+def own_kind(properties: dict[str, Any]) -> ObjectKind | None:
+    own = properties.get("parfocal")
+    stated = own.get("kind") if isinstance(own, dict) else None
+    if stated in MARK_KINDS:
+        raise ValueError(f"A drawn {stated} is not a result")
+    found = stated or properties.get("kind")
+    return ObjectKind(found) if found in set(ObjectKind) else None
+
+
+def score_of(properties: dict[str, Any], measured: dict[str, Any]) -> float | None:
+    stated = properties.get("score")
+    return share_or_none(measured.get(CONFIDENCE) if stated is None else stated)
+
+
 def kind_of(properties: dict[str, Any], geometry: BaseGeometry) -> ObjectKind:
+    own = own_kind(properties)
+    if own is not None:
+        return own
     stated = str(properties.get("objectType") or properties.get("kind") or "").lower()
     if stated == "tile":
         raise ValueError("Tiles are not results")
@@ -266,18 +287,19 @@ def feature_objects(
         except (ValueError, TypeError, msgspec.ValidationError) as error:
             result.problems.append(Problem(where, str(error)))
             continue
+        measured = measurements_of(properties.get("measurements"))
         result.objects.append(
             ResultObject(
                 kind=kind,
                 geometry=geometry,
                 class_name=classification_of(properties),
-                score=share_or_none(properties.get("score")),
+                score=score_of(properties, measured),
                 probabilities=probabilities_in(properties.get("probabilities")),
                 source_id=None if feature.id is None else str(feature.id),
                 parent=properties.get("parent"),
                 nucleus=nucleus,
                 properties={
-                    **measurements_of(properties.get("measurements")),
+                    **measured,
                     **({"parfocal": properties["parfocal"]} if "parfocal" in properties else {}),
                 },
             )
@@ -455,8 +477,38 @@ def guess_mapping(header: Sequence[str]) -> ColumnMapping:
     return ColumnMapping(**found)
 
 
+def without_notes(text: str) -> str:
+    while text.startswith(NOTE):
+        _, _, text = text.partition("\n")
+    return text
+
+
+def past_notes(handle: TextIO) -> int:
+    skipped = 0
+    start = handle.tell()
+    while handle.readline().startswith(NOTE):
+        skipped += 1
+        start = handle.tell()
+    handle.seek(start)
+    return skipped
+
+
+def plain_name(value: str | None) -> str | None:
+    if value and value.startswith("'") and value[1:].startswith(FORMULA_STARTS):
+        return value[1:]
+    return value or None
+
+
+def table_kind(row: dict[str, Any], outlined: bool) -> ObjectKind:
+    stated = row.get("kind")
+    kind = ObjectKind(stated) if stated in set(ObjectKind) else ObjectKind.CELL
+    if kind is not ObjectKind.CELL and not outlined:
+        raise ValueError(f"A {kind} needs its outline, and this row holds only a centre")
+    return kind
+
+
 def header_of(data: bytes) -> list[str]:
-    text = data.decode("utf-8-sig")
+    text = without_notes(data.decode("utf-8-sig"))
     return next(csv.reader(io.StringIO(text), dialect_of(text)), [])
 
 
@@ -490,6 +542,7 @@ def row_object(
             if x is None or y is None:
                 raise ValueError("x and y must be numbers")
             geometry = Point(x * scale[0], y * scale[1])
+        kind = table_kind(row, not isinstance(geometry, Point))
     except (ValueError, shapely.errors.GEOSException) as error:
         result.problems.append(Problem(f"row {line}", str(error)))
         return
@@ -503,9 +556,9 @@ def row_object(
     }
     result.objects.append(
         ResultObject(
-            kind=ObjectKind.CELL,
+            kind=kind,
             geometry=geometry,
-            class_name=(row.get(mapping.class_name) or None) if mapping.class_name else None,
+            class_name=plain_name(row.get(mapping.class_name)) if mapping.class_name else None,
             score=share_or_none(row.get(mapping.score)) if mapping.score else None,
             source_id=(row.get(mapping.source_id) or None) if mapping.source_id else None,
             properties={k: v for k, v in row.items() if k not in used and k is not None},
@@ -515,7 +568,7 @@ def row_object(
 
 def read_table(data: bytes, mapping: ColumnMapping) -> ReadResult:
     result = ReadResult()
-    text = data.decode("utf-8-sig")
+    text = without_notes(data.decode("utf-8-sig"))
     rows = csv.DictReader(io.StringIO(text), dialect=dialect_of(text))
     problem = mapping_problem(mapping)
     if problem is not None:
@@ -527,6 +580,7 @@ def read_table(data: bytes, mapping: ColumnMapping) -> ReadResult:
 
 
 def table_head(handle: TextIO) -> tuple[list[str], type[csv.Dialect] | csv.Dialect]:
+    past_notes(handle)
     first_line = handle.readline()
     sample = first_line + handle.read(max(0, SNIFF_BYTES - len(first_line)))
     dialect = dialect_of(sample, first_line.splitlines()[0] if first_line.strip() else "")
@@ -548,6 +602,7 @@ def stream_table(
         return
     result = ReadResult()
     try:
+        past_notes(handle)
         for line, row in enumerate(csv.DictReader(handle, dialect=dialect), start=2):
             row_object(row, line, mapping, result, scale)
             if len(result.objects) + len(result.problems) >= batch_rows:

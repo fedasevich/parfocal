@@ -78,6 +78,26 @@ def test_a_person_exports_their_own_data_and_nobody_elses(api: ApiAs, database: 
 
 
 @pytest.mark.db
+def test_my_data_holds_an_invitation_sent_to_my_email_in_small_letters(
+    api: ApiAs, database: str
+) -> None:
+    s = study(database)
+    first = s.people["first"]
+    email = f"Mixed.{first.user_id.hex[:12]}@Example.test"
+    owner(database, f"UPDATE users SET email = '{email}' WHERE id = '{first.user_id}'")
+    owner(
+        database,
+        "INSERT INTO invitations (tenant_id, email, role, token_hash, expires_at) VALUES "
+        f"('{s.tenant_id}', '{email.lower()}', 'reviewer', "
+        "decode(md5(random()::text), 'hex'), now() + interval '1 day')",
+    )
+    found = api(first).get("/api/me/personal-data")
+    assert found.status_code == 200, found.text
+    [workspace] = found.json()["workspaces"]
+    assert [row["email"] for row in workspace["records"]["invitations"]] == [email.lower()]
+
+
+@pytest.mark.db
 def test_an_erased_person_keeps_their_work_under_a_former_member(api: ApiAs, database: str) -> None:
     s = study(database)
     round_one = task(api, s, name="Round 1", folder_ids=[], reviewer_ids=[s.user("first")])
