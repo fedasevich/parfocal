@@ -2,6 +2,10 @@
 
 Every decision the owner has answered, newest first. Open ones are in [decisions.md](decisions.md).
 
+### The erasure of long deleted slide files stays off (2026-12-26)
+
+PILOT-148 (the files of slides deleted more than 30 days ago are erased). The owner said "Keep it off" in the lead's session, after seeing that the first run would erase nothing. The run every 6 hours only counts. Nobody switches it on without a new yes from the owner.
+
 ### Six choices from the rereads (2026-12-26)
 
 The owner picked these in a question dialog of a side chat, which passed them on to the lead's session.

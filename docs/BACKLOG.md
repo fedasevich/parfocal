@@ -5764,7 +5764,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner 2026-12-26, passed on from a side chat: only project owners freeze, viewers can still download.
   Done when the API refuses a freeze by a viewer or reviewer of the project, the button is not offered to them with a sentence saying who can, downloads stay as they are, and the permission matrix covers it.
   Depends on PILOT-131. Size: S.
-- [ ] PILOT-148 · The files of slides deleted more than 30 days ago are erased for good
+- [x] PILOT-148 · The files of slides deleted more than 30 days ago are erased for good
   Owner 2026-12-26, passed on from a side chat: erase them for good in the run every 6 hours. Legal holds and files another slide or result still uses are kept.
   It stays behind a setting that is off until the owner has seen the list of what the first run would erase in the deployed app and said yes in the lead's session.
   A reset of the deployed app skips files younger than 7 days, because the bucket locks them, so the files of removed workspaces stay for good (1.09 GB on 2026-12-26). The run lists and erases those too, as a group of their own.
