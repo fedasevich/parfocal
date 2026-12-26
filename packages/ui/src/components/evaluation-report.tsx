@@ -339,7 +339,7 @@ function CountBars({ heading, rows, className, ...props }: CountBarsProps) {
           key={row.label}
           className="grid grid-cols-[96px_minmax(0,1fr)_22px] items-center gap-2"
         >
-          <span className="truncate">{row.label}</span>
+          <span className="[overflow-wrap:anywhere]">{row.label}</span>
           <span className="h-1.75 bg-[#e6e6e6]">
             <span
               className="block h-full bg-[#1d5fd1]"
@@ -358,12 +358,14 @@ const answerColour = { agree: "#1f7a3a", disagree: "#b42318", unsure: "#9a6400" 
 type ReportObjectsTableProps = React.ComponentProps<"table"> & {
   people: string[];
   rows: {
+    id: string;
     object: string;
+    slide: string;
     what: string;
     answers: ("agree" | "disagree" | "unsure" | null)[];
     thumb?: string;
   }[];
-  renderObject?: ((object: string) => React.ReactNode) | undefined;
+  renderObject?: ((id: string, object: string) => React.ReactNode) | undefined;
 };
 
 function ReportObjectsTable({
@@ -374,6 +376,7 @@ function ReportObjectsTable({
   ...props
 }: ReportObjectsTableProps) {
   const { t } = useLingui();
+  const answerWords = { agree: t`Agree`, disagree: t`Disagree`, unsure: t`Not sure` };
 
   return (
     <table
@@ -392,6 +395,9 @@ function ReportObjectsTable({
             <Trans>ID</Trans>
           </th>
           <th scope="col">
+            <Trans>Slide</Trans>
+          </th>
+          <th scope="col">
             <Trans>Object</Trans>
           </th>
           {people.map((name, index) => (
@@ -403,7 +409,7 @@ function ReportObjectsTable({
       </thead>
       <tbody>
         {rows.map((row) => (
-          <tr key={row.object} className="border-b border-[#ddd] [&>td]:py-1">
+          <tr key={row.id} className="border-b border-[#ddd] [&>td]:py-1">
             <td>
               {row.thumb ? (
                 <span
@@ -414,7 +420,10 @@ function ReportObjectsTable({
               ) : null}
             </td>
             <td className="font-mono font-semibold">
-              {renderObject ? renderObject(row.object) : row.object}
+              {renderObject ? renderObject(row.id, row.object) : row.object}
+            </td>
+            <td data-phi="" className="pr-2 [overflow-wrap:anywhere]">
+              {row.slide}
             </td>
             <td>{row.what}</td>
             {row.answers.map((answer, index) => (
@@ -423,7 +432,7 @@ function ReportObjectsTable({
                 className="font-semibold"
                 style={answer ? { color: answerColour[answer] } : undefined}
               >
-                {answer === "unsure" ? t`unsure` : answer}
+                {answer ? answerWords[answer] : null}
               </td>
             ))}
           </tr>

@@ -76,11 +76,6 @@ msgstr " {0} blocks on {pageCount} pages."
 msgid " {matched} results matched"
 msgstr " {matched} results matched"
 
-#. placeholder {0}: model.others.map((other) => other.path).join(", ")
-#: src/screens/upload/live-wizard.tsx
-msgid " and stay out: {0}"
-msgstr " and stay out: {0}"
-
 #. placeholder {0}: disagreeing.length === 2 && look.reviewers === 2 ? "both reviewers" : disagreeing.join(", ")
 #. placeholder {1}: row.object
 #: src/screens/disagreements/queue-screen.tsx
@@ -296,6 +291,11 @@ msgstr "{0, plural, one {# disagreement} other {# disagreements}} open between {
 msgid "{0, plural, one {# dry run left out} other {# dry runs left out}}"
 msgstr "{0, plural, one {# dry run left out} other {# dry runs left out}}"
 
+#. placeholder {0}: model.others.length
+#: src/screens/upload/live-wizard.tsx
+msgid "{0, plural, one {# file is not a slide or a result and stays out} other {# files are not slides or results and stay out}}"
+msgstr "{0, plural, one {# file is not a slide or a result and stays out} other {# files are not slides or results and stay out}}"
+
 #. placeholder {0}: tree.hiddenObjects
 #: src/annotations/layers-tree.tsx
 msgid "{0, plural, one {# object in hidden layers} other {# objects in hidden layers}}"
@@ -379,6 +379,11 @@ msgstr "{0, plural, one {# slide} other {# slides}} · {1, plural, one {# object
 #: src/screens/project/tasks-tab.tsx
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {# task} other {# tasks}}"
+
+#. placeholder {0}: stopped.length
+#: src/screens/upload/live-wizard.tsx
+msgid "{0, plural, one {An earlier upload stopped before # file finished. Choose it again to go on from where it stopped:} other {An earlier upload stopped before # files finished. Choose them again to go on from where they stopped:}}"
+msgstr "{0, plural, one {An earlier upload stopped before # file finished. Choose it again to go on from where it stopped:} other {An earlier upload stopped before # files finished. Choose them again to go on from where they stopped:}}"
 
 #. placeholder {0}: row.reviewer_decisions
 #: src/screens/disagreements/adjudication-rows.tsx
@@ -3248,10 +3253,6 @@ msgstr "a slide can finish with some left unchecked"
 msgid "a slide cannot finish until they are all checked"
 msgstr "a slide cannot finish until they are all checked"
 
-#: src/screens/upload/live-wizard.tsx
-msgid "a slide or a result"
-msgstr "a slide or a result"
-
 #: src/screens/upload/server-check.tsx
 msgid "A slide with the same name and size was uploaded before. Skip it, or keep both copies. Until you choose, it waits and the rest upload."
 msgstr "A slide with the same name and size was uploaded before. Skip it, or keep both copies. Until you choose, it waits and the rest upload."
@@ -3833,6 +3834,7 @@ msgstr "After this the drawn outlines appear and you can give your decisions."
 msgid "Against the final layer"
 msgstr "Against the final layer"
 
+#: ../../packages/ui/src/components/evaluation-report.tsx
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Agree"
 msgstr "Agree"
@@ -4435,7 +4437,6 @@ msgstr "Approve {0}"
 msgid "Archived"
 msgstr "Archived"
 
-#: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/progress-step.tsx
 msgid "are"
 msgstr "are"
@@ -5295,8 +5296,8 @@ msgid "Cells"
 msgstr "Cells"
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
-msgid "Cells agreed"
-msgstr "Cells agreed"
+msgid "Cells agreed with the AI"
+msgstr "Cells agreed with the AI"
 
 #. placeholder {0}: cells.length
 #: src/screens/review/object-card.tsx
@@ -5312,8 +5313,8 @@ msgid "Cells like the ones you corrected are ready to look at."
 msgstr "Cells like the ones you corrected are ready to look at."
 
 #: src/screens/project/settings-zones.tsx
-msgid "Cells match when their centres are at most this many µm apart"
-msgstr "Cells match when their centres are at most this many µm apart"
+msgid "Cells match when their centers are at most this many µm apart"
+msgstr "Cells match when their centers are at most this many µm apart"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Cells outside the sample or areas are kept, labelled so you can filter them."
@@ -7212,6 +7213,7 @@ msgstr "Direction"
 msgid "Directions come as a set of four."
 msgstr "Directions come as a set of four."
 
+#: ../../packages/ui/src/components/evaluation-report.tsx
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Disagree"
 msgstr "Disagree"
@@ -9968,7 +9970,6 @@ msgstr "Invited? Open the link in your email"
 msgid "Invites show on your home and in the bell. The sample project is there meanwhile if you want to try things."
 msgstr "Invites show on your home and in the bell. The sample project is there meanwhile if you want to try things."
 
-#: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/progress-step.tsx
 msgid "is"
 msgstr "is"
@@ -11257,7 +11258,7 @@ msgstr "Mean SUS"
 
 #. placeholder {0}: withInterval(evaluation.mean_kappa, evaluation.mean_kappa_interval)
 #. placeholder {1}: withInterval(evaluation.fleiss_kappa, evaluation.fleiss_kappa_interval)
-#. placeholder {2}: withInterval( evaluation.cell_agreement_between_reviewers.value, evaluation.cell_agreement_between_reviewers.interval, )
+#. placeholder {2}: percentWithInterval(evaluation.cell_agreement_between_reviewers)
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Mean κ {0} · Fleiss κ {1} · cells agreed between reviewers {2}"
 msgstr "Mean κ {0} · Fleiss κ {1} · cells agreed between reviewers {2}"
@@ -11724,6 +11725,10 @@ msgstr "Name if saved as a template"
 msgid "Name it, pick a class list and an analysis template"
 msgstr "Name it, pick a class list and an analysis template"
 
+#: src/screens/sign-off/sign-off-screen.tsx
+msgid "Name not recorded"
+msgstr "Name not recorded"
+
 #. placeholder {0}: row.name
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "Name of {0}"
@@ -12179,6 +12184,10 @@ msgstr "No GPU time counted yet"
 msgid "No GPU time was recorded for this run, so its cost is not known"
 msgstr "No GPU time was recorded for this run, so its cost is not known"
 
+#: src/screens/settings/settings-screen.tsx
+msgid "No hint has been closed yet"
+msgstr "No hint has been closed yet"
+
 #. placeholder {0}: cell.object
 #: src/viewer/stage-objects-panel.tsx
 msgid "No image of cell {0}"
@@ -12374,8 +12383,8 @@ msgid "No slide matches these filters"
 msgstr "No slide matches these filters"
 
 #: src/annotations/task-export.ts
-msgid "No slide of this task is signed off yet. Sign off at least one slide, then export again. Only signed off slides go into the training data."
-msgstr "No slide of this task is signed off yet. Sign off at least one slide, then export again. Only signed off slides go into the training data."
+msgid "No slide of this task is signed off yet. Only signed off slides go into the training data, so sign off at least one slide first."
+msgstr "No slide of this task is signed off yet. Only signed off slides go into the training data, so sign off at least one slide first."
 
 #: src/screens/upload/check-step.tsx
 #: src/screens/upload/live-wizard.tsx
@@ -12528,10 +12537,6 @@ msgstr "None yet"
 #: src/screens/settings/settings-screen.tsx
 msgid "Normal"
 msgstr "Normal"
-
-#: src/screens/upload/live-wizard.tsx
-msgid "not"
-msgstr "not"
 
 #: ../../packages/ui/src/components/auth.tsx
 msgid "Not {first}"
@@ -12699,6 +12704,7 @@ msgstr "not started"
 msgid "Not started"
 msgstr "Not started"
 
+#: ../../packages/ui/src/components/evaluation-report.tsx
 #: ../../packages/ui/src/components/review-popovers.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Not sure"
@@ -12790,6 +12796,10 @@ msgstr "Nothing due. New tasks show here."
 #: src/screens/upload/overlays.tsx
 msgid "Nothing has arrived yet"
 msgstr "Nothing has arrived yet"
+
+#: src/screens/project/protocol-zone.tsx
+msgid "Nothing has changed yet"
+msgstr "Nothing has changed yet"
 
 #: src/screens/home/home-screen.tsx
 msgid "Nothing here counts in a real evaluation"
@@ -17765,12 +17775,9 @@ msgstr "Signature block"
 msgid "Signed by"
 msgstr "Signed by"
 
-#. placeholder {0}: nameOf(report.signed_by_user_id)
-#. placeholder {1}: dayMonth(report.signed_at)
-#. placeholder {2}: time(report.signed_at)
 #: src/screens/evaluation/report-pages.tsx
-msgid "Signed by {0} on {1} at {2}. Changes after sign-off are logged with a reason."
-msgstr "Signed by {0} on {1} at {2}. Changes after sign-off are logged with a reason."
+msgid "Signed by {name} on {at}. Changes after sign-off are logged with a reason."
+msgstr "Signed by {name} on {at}. Changes after sign-off are logged with a reason."
 
 #: ../../packages/ui/src/components/account-menu.tsx
 msgid "Signed in as"
@@ -17796,6 +17803,10 @@ msgstr "Signed off slides"
 #: src/viewer/stage-issue-cards.tsx
 msgid "Signed off. Ask the researcher to amend."
 msgstr "Signed off. Ask the researcher to amend."
+
+#: src/screens/evaluation/report-pages.tsx
+msgid "Signed on {at}. Changes after sign-off are logged with a reason."
+msgstr "Signed on {at}. Changes after sign-off are logged with a reason."
 
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Signing off turns every reviewer decision into one layer of answers. The adjudicator's outcome wins, rejected objects are dropped, and unsure or open ones stay out."
@@ -17876,6 +17887,7 @@ msgstr "Skipped, already here"
 msgid "Skipped, already in this project."
 msgstr "Skipped, already in this project."
 
+#: ../../packages/ui/src/components/evaluation-report.tsx
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/developer/developer-screen.tsx
@@ -18099,10 +18111,6 @@ msgstr "Slides of this folder"
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "Slides on screen"
 msgstr "Slides on screen"
-
-#: src/screens/upload/live-wizard.tsx
-msgid "slides or results"
-msgstr "slides or results"
 
 #. placeholder {0}: task.code
 #: src/screens/review/review-top-popovers.tsx
@@ -20773,6 +20781,10 @@ msgstr "This is the first object"
 msgid "This is usually temporary. Sending the file again often works."
 msgstr "This is usually temporary. Sending the file again often works."
 
+#: src/screens/jobs/job-window-screen.tsx
+msgid "This job is not in your jobs list any more, or someone else started it. Model runs stay listed in <0>AI runs</0>."
+msgstr "This job is not in your jobs list any more, or someone else started it. Model runs stay listed in <0>AI runs</0>."
+
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "This link does not lead to a report"
 msgstr "This link does not lead to a report"
@@ -21734,7 +21746,6 @@ msgstr "Unsaved changes"
 msgid "unselect"
 msgstr "unselect"
 
-#: ../../packages/ui/src/components/evaluation-report.tsx
 #: src/screens/dataset/dataset-screen.tsx
 msgid "unsure"
 msgstr "unsure"
@@ -21838,6 +21849,7 @@ msgstr "Upload of {0}"
 msgid "Upload of {name}"
 msgstr "Upload of {name}"
 
+#: src/screens/new-task/steps.tsx
 #: src/screens/project/folder-row-menu.tsx
 #: src/screens/upload/folder-upload-drawer.tsx
 msgid "Upload slides"
@@ -22088,8 +22100,8 @@ msgid "View as, dev build only"
 msgstr "View as, dev build only"
 
 #: src/screens/settings/settings-screen.tsx
-msgid "View centre"
-msgstr "View centre"
+msgid "View center"
+msgstr "View center"
 
 #: src/screens/admin/role-permissions.tsx
 msgid "View only"

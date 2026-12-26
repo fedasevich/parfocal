@@ -78,9 +78,6 @@ function ObjectLink({
   );
 }
 
-const slideOf = (queue: QueueRow[], object: string) =>
-  queue.find((row) => row.object === object)?.slide_id;
-
 export const planOf = (blocks: PageBlock[], format: EvaluationReportFormat) =>
   reportPages(blocks, format);
 
@@ -101,6 +98,15 @@ type PagesProps = {
 
 const dayMonth = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+const signatureLine = (report: EvaluationReport, nameOf: (userId: string) => string) => {
+  if (!report.signed_at) return t`Not signed yet.`;
+  const name = report.signed_by_user_id ? nameOf(report.signed_by_user_id) : "";
+  const at = `${dayMonth(report.signed_at)} at ${time(report.signed_at)}`;
+  return name
+    ? t`Signed by ${name} on ${at}. Changes after sign-off are logged with a reason.`
+    : t`Signed on ${at}. Changes after sign-off are logged with a reason.`;
+};
 
 export const changedLine = (count: number, version: number) =>
   t`Changed after sign-off · ${count} change${count === 1 ? "" : "s"} listed at the end · the checksum is of v${version} as signed`;
@@ -349,15 +355,21 @@ function BlockBody({
             people={report.reviewer_ids.map(
               (id, index) => nameOf(id) || `Reviewer ${String.fromCharCode(65 + index)}`,
             )}
-            rows={rows.map((row) => ({
+            rows={rows.map((row, index) => ({
+              id: String(index),
               object: row.object,
+              slide: row.slide_label ?? t`Not recorded`,
               what: row.what,
               answers: report.reviewer_ids.map(
                 (id) => row.answers.find((answer) => answer.user_id === id)?.raw ?? null,
               ),
             }))}
-            renderObject={(object) => (
-              <ObjectLink report={report} slideId={slideOf(queue, object)} object={object}>
+            renderObject={(id, object) => (
+              <ObjectLink
+                report={report}
+                slideId={rows[Number(id)]?.slide_id ?? undefined}
+                object={object}
+              >
                 {object}
               </ObjectLink>
             )}
@@ -608,11 +620,7 @@ function Closing({ report, queue, changes, format, nameOf }: PagesProps) {
       </ReportBlock>
       {format.signature ? (
         <ReportBlock title={t`Signature`}>
-          <span>
-            {report.signed_at && report.signed_by_user_id
-              ? t`Signed by ${nameOf(report.signed_by_user_id)} on ${dayMonth(report.signed_at)} at ${time(report.signed_at)}. Changes after sign-off are logged with a reason.`
-              : t`Not signed yet.`}
-          </span>
+          <span>{signatureLine(report, nameOf)}</span>
         </ReportBlock>
       ) : null}
     </>

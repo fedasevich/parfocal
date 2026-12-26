@@ -38,7 +38,7 @@ export function taskExportChoices(): TaskExportChoice[] {
 
 export function refusalText(code: string | null): string {
   if (code === "nothing-signed-off") {
-    return t`No slide of this task is signed off yet. Sign off at least one slide, then export again. Only signed off slides go into the training data.`;
+    return t`No slide of this task is signed off yet. Only signed off slides go into the training data, so sign off at least one slide first.`;
   }
   if (code === "dataset-hidden") {
     return t`Only people who see the whole task can export its training data.`;

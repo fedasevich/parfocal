@@ -8,6 +8,7 @@ import {
   useListTaxonomyTemplates,
 } from "@parfocal/api-client";
 import { NewFolderForm, NewProjectForm } from "@parfocal/ui/components/new-forms";
+import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useQueryClient } from "@tanstack/react-query";
 import { failedToLoad } from "../load-failed.tsx";
 import { LoadFailedModal } from "../load-failed-modal.tsx";
@@ -35,6 +36,7 @@ export function NewProjectDrawer({
   const taxonomies = taxonomyOptions(okData(taxonomiesQuery.data) ?? []);
   const labClasses = okData(useGetMySettingLayers().data)?.lab.values.default_classes;
   const create = useCreateProject();
+  const [busy, run] = useBusy();
   const needed = [projectsQuery, taxonomiesQuery];
   if (needed.some(failedToLoad)) {
     return (
@@ -51,19 +53,16 @@ export function NewProjectDrawer({
       code={nextCode(projects)}
       taxonomies={taxonomies}
       workspaceTaxonomy={taxonomies.find((option) => option.id === labClasses)?.id}
-      pending={create.isPending}
+      pending={busy}
       {...failureText(create.error)}
       onClose={onClose}
       onCreate={(values) =>
-        create.mutate(
-          { data: projectDraft(values) },
-          {
-            onSuccess: (response) => {
-              if (response.status !== 201) return;
-              void queryClient.invalidateQueries().then(() => onCreated(response.data));
-            },
-          },
-        )
+        void run(async () => {
+          const response = await create.mutateAsync({ data: projectDraft(values) });
+          if (response.status !== 201) return;
+          await queryClient.invalidateQueries();
+          onCreated(response.data);
+        }).catch(() => undefined)
       }
     />
   );
@@ -72,22 +71,23 @@ export function NewProjectDrawer({
 export function NewFolderDialog({ project, onClose }: { project: Project; onClose: () => void }) {
   const queryClient = useQueryClient();
   const create = useCreateFolder();
+  const [busy, run] = useBusy();
   return (
     <NewFolderForm
       project={{ code: project.code, name: project.name }}
-      pending={create.isPending}
+      pending={busy}
       {...failureText(create.error)}
       onClose={onClose}
       onCreate={(values) =>
-        create.mutate(
-          { projectId: project.id, data: folderDraft(values) },
-          {
-            onSuccess: (response) => {
-              if (response.status !== 201) return;
-              void queryClient.invalidateQueries().then(onClose);
-            },
-          },
-        )
+        void run(async () => {
+          const response = await create.mutateAsync({
+            projectId: project.id,
+            data: folderDraft(values),
+          });
+          if (response.status !== 201) return;
+          await queryClient.invalidateQueries();
+          onClose();
+        }).catch(() => undefined)
       }
     />
   );

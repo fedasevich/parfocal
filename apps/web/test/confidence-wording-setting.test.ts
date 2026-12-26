@@ -40,7 +40,7 @@ test("Settings shows the confidence wording row with every value of the setting"
     ["words", "Words"],
     ["numbers", "Numbers"],
     ["frequency", "Frequency"],
-    ["colour", "Colour"],
+    ["colour", "Color"],
     ["hidden", "Hidden"],
   ]);
   assert.deepEqual(

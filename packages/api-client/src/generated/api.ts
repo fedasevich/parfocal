@@ -3191,6 +3191,8 @@ export interface EvaluationReportAnswer {
 
 export interface EvaluationReportWorst {
   object: string;
+  slide_id?: string | null;
+  slide_label?: string | null;
   what: string;
   answers: EvaluationReportAnswer[];
 }

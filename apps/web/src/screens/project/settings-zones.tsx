@@ -113,7 +113,7 @@ export function IdMatchingZone({
         </div>
         <div className="flex items-center justify-between gap-4">
           <span>
-            <Trans>Cells match when their centres are at most this many µm apart</Trans>
+            <Trans>Cells match when their centers are at most this many µm apart</Trans>
           </span>
           {editable ? (
             <NumberStepper

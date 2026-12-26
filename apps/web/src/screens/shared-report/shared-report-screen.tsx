@@ -21,6 +21,7 @@ import type { ReactNode } from "react";
 import {
   answerSpread,
   opinionRows,
+  percentWithInterval,
   reasonRows,
   sharedTiles,
   withInterval,
@@ -210,11 +211,7 @@ function Report({ shared }: { shared: SharedReport }) {
           <Trans>
             Mean κ {withInterval(evaluation.mean_kappa, evaluation.mean_kappa_interval)} · Fleiss κ{" "}
             {withInterval(evaluation.fleiss_kappa, evaluation.fleiss_kappa_interval)} · cells agreed
-            between reviewers{" "}
-            {withInterval(
-              evaluation.cell_agreement_between_reviewers.value,
-              evaluation.cell_agreement_between_reviewers.interval,
-            )}
+            between reviewers {percentWithInterval(evaluation.cell_agreement_between_reviewers)}
           </Trans>
         </p>
       </Zone>

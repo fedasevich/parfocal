@@ -17,7 +17,7 @@ import { SkeletonZone } from "@parfocal/ui/components/skeleton-layouts";
 import { Toast } from "@parfocal/ui/components/undo-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useFlowOwner, useKeptFlow } from "../../session/kept-flow.ts";
 import { SidebarToggle } from "../../shell/sidebar-toggle.tsx";
 import { FlowQueryState } from "../flow-query-state.tsx";
@@ -252,6 +252,12 @@ function NewTaskFlow({
   const [toast, setToast] = useState<string | null>(null);
   const [sentTaskId, setSentTaskId] = useState<string | null>(null);
   const create = useCreateReviewTask();
+  const sendingNow = useRef(false);
+  const [sending, setSending] = useState(false);
+  const holdSend = (on: boolean) => {
+    sendingNow.current = on;
+    setSending(on);
+  };
   const queryClient = useQueryClient();
   const publishForm = usePublishOpinionForm();
   const invite = useInviteTaskReviewer();
@@ -393,6 +399,8 @@ function NewTaskFlow({
       setDraft((current) => stepKeys.reduce((acc, key) => touchStep(acc, all, key), current));
       return;
     }
+    if (sendingNow.current) return;
+    holdSend(true);
     const createTask = (formVersion: number | null) =>
       create.mutate(
         {
@@ -429,6 +437,7 @@ function NewTaskFlow({
             });
           },
           onError: () => setToast(t`The task could not be created. Try again.`),
+          onSettled: () => holdSend(false),
         },
       );
     const own = templateOf(draft, data);
@@ -443,7 +452,10 @@ function NewTaskFlow({
       {
         onSuccess: (response) =>
           response.status === 200 ? createTask(response.data.version) : createTask(null),
-        onError: () => setToast(t`The template's opinion form could not be published. Try again.`),
+        onError: () => {
+          holdSend(false);
+          setToast(t`The template's opinion form could not be published. Try again.`);
+        },
       },
     );
   };
@@ -516,7 +528,7 @@ function NewTaskFlow({
           <Button
             variant="primary"
             aria-disabled={blockers.length > 0}
-            busy={last && create.isPending}
+            busy={last && sending}
             onClick={last ? send : next}
           >
             {last ? <Icon name="mail" /> : null}

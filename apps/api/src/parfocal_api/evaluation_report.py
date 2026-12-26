@@ -99,6 +99,8 @@ class EvaluationReportAnswer(BaseModel):
 
 class EvaluationReportWorst(BaseModel):
     object: str
+    slide_id: uuid.UUID | None = None
+    slide_label: str | None = None
     what: str
     answers: list[EvaluationReportAnswer]
 
@@ -162,7 +164,7 @@ def confusion_of(objects: list[engine.AiObject]) -> EvaluationReportConfusion:
     return EvaluationReportConfusion(classes=classes, counts=counts)
 
 
-def worst_of(objects: list[engine.AiObject]) -> list[EvaluationReportWorst]:
+def worst_of(objects: list[engine.AiObject], labels: dict[str, str]) -> list[EvaluationReportWorst]:
     decided = [item for item in objects if item.decisions]
 
     def count(item: engine.AiObject, value: str) -> int:
@@ -181,6 +183,8 @@ def worst_of(objects: list[engine.AiObject]) -> list[EvaluationReportWorst]:
     return [
         EvaluationReportWorst(
             object=ObjectId(LETTERS[item.kind], item.number).text(ascii=True),
+            slide_id=uuid.UUID(item.slide),
+            slide_label=labels.get(item.slide),
             what=f"{item.class_name[:1].upper()}{item.class_name[1:]} {item.kind}",
             answers=[
                 EvaluationReportAnswer(user_id=uuid.UUID(user_id), raw=DecisionValue(given.value))
@@ -364,6 +368,7 @@ async def get_evaluation_report(
     objects = await ai_objects(
         connection, task_id, await class_names(connection, task.project_id), store
     )
+    slide_rows = await slide_summaries_of(connection, task_id, objects)
     report = EvaluationReport(
         task_id=task_id,
         task_code=task_code_of(task.number),
@@ -401,8 +406,8 @@ async def get_evaluation_report(
             for key in report_format.downloads
         ],
         confusion=confusion_of(objects),
-        worst=worst_of(objects),
-        slide_rows=await slide_summaries_of(connection, task_id, objects),
+        worst=worst_of(objects, {str(row.slide_id): row.label for row in slide_rows}),
+        slide_rows=slide_rows,
         opinion_question=await opinion_question_of(connection, task),
         changes=[as_change(row, labels) for row in changes],
         first_read_changes=await first_read_changes(connection, task_id),

@@ -176,7 +176,7 @@ export function FolderShape({
               <span className="whitespace-nowrap" style={{ paddingLeft: entry.depth * 18 }}>
                 {entry.name}
               </span>
-              <small className="truncate font-sans text-caption text-fg-faint">{entry.note}</small>
+              <small className="font-sans text-caption text-fg-faint">{entry.note}</small>
             </span>
           ))}
         </div>

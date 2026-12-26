@@ -13998,6 +13998,11 @@ export const getGetEvaluationReportResponseMock = (
   },
   worst: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     object: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    slide_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    slide_label: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
     what: faker.string.alpha({ length: { min: 10, max: 20 } }),
     answers: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
       () => ({

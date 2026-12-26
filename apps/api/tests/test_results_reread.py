@@ -1,3 +1,4 @@
+import io
 import json
 import threading
 import time
@@ -5,6 +6,7 @@ import uuid
 from dataclasses import replace
 from typing import Any
 
+import docx
 import pytest
 from db_support import ApiAs
 from submit_support import submitted
@@ -13,7 +15,8 @@ from test_reviewed_layer import Review, review
 from workspace_support import owner
 
 from parfocal_api.evaluation import COUNTING_RULES
-from parfocal_api.evaluation_paper import Builder, ObjectsTable, Table
+from parfocal_api.evaluation_documents import docx_of
+from parfocal_api.evaluation_paper import Builder, ObjectsTable, Table, paper_of, text_of
 from parfocal_common.report_blocks import WorstObjects
 
 db = pytest.mark.db
@@ -60,7 +63,43 @@ def test_the_worst_objects_put_each_answer_under_the_reviewer_who_gave_it() -> N
     block = next(item for item in inputs.blocks if isinstance(item, WorstObjects))
     table = Builder(replace(inputs, report=report)).worst(block)[0]
     assert isinstance(table, ObjectsTable)
-    assert table.rows[0][2] == ("", "disagree")
+    assert table.rows[0][3] == ("", "disagree")
+
+
+def test_two_worst_objects_with_one_id_each_name_their_slide() -> None:
+    inputs = inputs_of(FIXTURE)
+    given = inputs.report.worst[0]
+    report = inputs.report.model_copy(
+        update={
+            "worst": [
+                given.model_copy(update={"object": "T1", "slide_label": label})
+                for label in ("A1", "B2", None)
+            ]
+        }
+    )
+    block = next(item for item in inputs.blocks if isinstance(item, WorstObjects))
+    table = Builder(replace(inputs, report=report)).worst(block)[0]
+    assert isinstance(table, ObjectsTable)
+    assert [row[:2] for row in table.rows] == [("T1", "A1"), ("T1", "B2"), ("T1", "Not recorded")]
+
+
+def test_the_word_report_names_the_slide_and_keeps_the_change_rows() -> None:
+    inputs = inputs_of(FIXTURE)
+    word = docx.Document(io.BytesIO(docx_of(paper_of(inputs), inputs.format)))
+    rows = [[cell.text for cell in row.cells] for table in word.tables for row in table.rows]
+    assert ["T4", "A1", "Tumor region", "Not sure", "Disagree"] in rows
+    changed = next(row for row in rows if row[0] == "T4 on A1")
+    assert changed[1].startswith("disagree changed to not sure")
+    assert changed[2] == "Daniel Hruška"
+
+
+def test_a_report_signed_by_no_person_still_says_it_is_signed() -> None:
+    inputs = inputs_of(FIXTURE)
+    report = inputs.report.model_copy(update={"signed_by_user_id": None})
+    pages = text_of(paper_of(replace(inputs, report=report)))
+    texts = [text for page in pages for text in page]
+    assert "Not signed yet." not in texts
+    assert any(text.startswith("Signed on 15 Oct 2026 at ") for text in texts)
 
 
 def test_a_kept_type_counts_and_prints_as_disagree() -> None:

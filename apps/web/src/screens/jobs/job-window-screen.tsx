@@ -15,6 +15,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { JobSlideList, JobSlideRow, JobStepList } from "@parfocal/ui/components/job-steps";
 import { JobWindow } from "@parfocal/ui/components/job-window";
+import { SmallModal, SmallModalZone } from "@parfocal/ui/components/small-modal";
 import { Zone } from "@parfocal/ui/components/zone";
 import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useQueryClient } from "@tanstack/react-query";
@@ -83,6 +84,28 @@ export function JobWindowScreen({ projectId, jobId, onClose }: JobWindowScreenPr
         queries={needed}
         onClose={onClose}
       />
+    );
+  }
+  if (myJobs.jobs && !job) {
+    return (
+      <SmallModal
+        open
+        onOpenChange={(open) => (open ? undefined : onClose())}
+        width={480}
+        title={t`Job`}
+        showCancel={false}
+        primaryLabel={t`Close`}
+        onPrimary={onClose}
+      >
+        <SmallModalZone>
+          <p className="m-0">
+            <Trans>
+              This job is not in your jobs list any more, or someone else started it. Model runs
+              stay listed in <Link to="/ai-runs">AI runs</Link>.
+            </Trans>
+          </p>
+        </SmallModalZone>
+      </SmallModal>
     );
   }
   if (!job || !runs) return null;

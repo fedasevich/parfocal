@@ -8,6 +8,7 @@ import {
   headlineTiles,
   methodsLines,
   opinionRows,
+  percentWithInterval,
   reasonRows,
   sharedTiles,
   withInterval,
@@ -28,11 +29,20 @@ test("disagreement reasons are sorted by size, largest first, ties by name", () 
     reasonRows(evaluation).map((row) => [row.label, row.count]),
     [
       ["Wrong cell type", 9],
-      ["Not tumor", 5],
+      ["Not this class", 5],
       ["Artefact or fold", 3],
       ["Boundary is off", 3],
     ],
   );
+});
+
+test("an agreement rate reads as a percent with its range", () => {
+  assert.equal(
+    percentWithInterval({ value: 0.94, interval: { low: 0.93, high: 0.95 } }),
+    "94% (93% to 95%)",
+  );
+  assert.equal(percentWithInterval({ value: 0 }), "0%");
+  assert.equal(percentWithInterval({ value: null }), "n/a");
 });
 
 test("opinion answers run in score order", () => {
@@ -82,7 +92,7 @@ test("a comparison lists each measure including F1 for both tasks with the chang
     right: "0.87",
     change: "-0.04",
   });
-  const cells = rows.find((row) => row.label === "Cells agreed");
+  const cells = rows.find((row) => row.label === "Cells agreed with the AI");
   assert.deepEqual([cells?.left, cells?.right, cells?.change], ["91%", "87%", "-4 points"]);
   assert.equal(rows.at(-1)?.change, "+2");
 });
@@ -100,7 +110,7 @@ test("headline tiles and values include Wilson and bootstrap intervals when enab
       ["F1, regions", "0.90", "0.84 to 0.95"],
       ["Dice, regions", "0.80", "0.72 to 0.86"],
       ["Cohen's κ, reviewers", "0.70", "0.56 to 0.81"],
-      ["Cells agreed", "91%", "89% to 92%"],
+      ["Cells agreed with the AI", "91%", "89% to 92%"],
     ],
   );
   const hidden = headlineTiles(sample, ["f1", "cell-agreement"], 2, false);
@@ -118,7 +128,7 @@ test("slide durations and methods lines state overall F1 and the slide bootstrap
   assert.ok(lines.some((line) => line.includes("Overall F1 is 0.90 (0.84 to 0.95) for regions.")));
   assert.equal(
     lines.at(-1),
-    "Proportions carry 95% Wilson intervals. Kappa, F1 and Dice carry 95% percentile bootstrap intervals over slides (2000 resamples, seed 42). The numbers follow counting rules 1.",
+    "Proportions carry 95% Wilson intervals. Kappa, F1 and Dice carry 95% percentile bootstrap intervals over slides (2000 resamples, seed 42). The numbers follow version 1 of Parfocal's counting rules.",
   );
 });
 

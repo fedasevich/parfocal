@@ -5,7 +5,7 @@ export const wordingLabels: Readonly<Record<WordingSetting, string>> = {
   words: "Words",
   numbers: "Numbers",
   frequency: "Frequency",
-  colour: "Colour",
+  colour: "Color",
   hidden: "Hidden",
 };
 

@@ -640,6 +640,8 @@ export const toEvaluationReport = (taskId: string): EvaluationReport => {
     confusion,
     worst: worstObjects.map((row) => ({
       object: row.object,
+      slide_id: slideByIndex(row.slide).id,
+      slide_label: row.label,
       what: row.what,
       answers: row.answers.map((raw, index) => ({
         user_id: idOf(current.reviewers[index] ?? reviewerB),

@@ -899,7 +899,10 @@ function SlideRow({
                 >
                   {slideTitle(slide)}
                 </b>
-                <small className="max-w-70 truncate font-mono text-caption text-fg-faint">
+                <small
+                  title={slide.file}
+                  className="max-w-70 truncate font-mono text-caption text-fg-faint"
+                >
                   {slide.file}
                 </small>
               </span>

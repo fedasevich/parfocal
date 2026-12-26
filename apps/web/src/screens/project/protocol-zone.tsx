@@ -44,6 +44,7 @@ export function ProtocolZone({
                 size="sm"
                 busy={saving}
                 disabled={!changed}
+                title={changed ? undefined : t`Nothing has changed yet`}
                 onClick={() => onSave(draft.trim())}
               >
                 <Trans>Save protocol</Trans>

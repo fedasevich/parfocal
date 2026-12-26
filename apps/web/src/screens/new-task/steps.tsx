@@ -16,6 +16,7 @@ import { ResultSetTag, StatusTag } from "@parfocal/ui/components/tag";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { Zone } from "@parfocal/ui/components/zone";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { LazySavedTemplatePdf } from "../evaluation/pdf-overlay-lazy.tsx";
 import {
@@ -202,10 +203,23 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
       >
         <SlidePicker draft={draft} data={data} update={update} short={short} />
         <div className="flex gap-2">
-          <Button size="sm" onClick={() => openModal("addslides")}>
-            <Icon name="slides" />
-            <Trans>Add slides</Trans>
-          </Button>
+          {data.slides.length ? (
+            <Button size="sm" onClick={() => openModal("addslides")}>
+              <Icon name="slides" />
+              <Trans>Add slides</Trans>
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              nativeButton={false}
+              render={
+                <Link to="/projects/$projectId/upload" params={{ projectId: data.projectId }} />
+              }
+            >
+              <Icon name="upload" />
+              <Trans>Upload slides</Trans>
+            </Button>
+          )}
         </div>
         <FieldNote error={errors.get("groups")} />
       </Zone>
