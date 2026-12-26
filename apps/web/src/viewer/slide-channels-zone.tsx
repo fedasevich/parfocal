@@ -1,13 +1,13 @@
 import { useLingui } from "@lingui/react/macro";
-import { Button } from "@parfocal/ui/components/button";
 import { IconButton } from "@parfocal/ui/components/icon-button";
 import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components/popover";
 import { RadioGroup, RadioGroupItem } from "@parfocal/ui/components/radio-group";
 import { Slider } from "@parfocal/ui/components/slider";
-import { Hint, Zone } from "@parfocal/ui/components/zone";
+import { Hint } from "@parfocal/ui/components/zone";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useEffect, useMemo, useState } from "react";
 import { DockCard } from "./inspector-slots.tsx";
+import { LookZone } from "./look-zone.tsx";
 import {
   type ChannelChoice,
   type ChannelSpread,
@@ -20,7 +20,13 @@ import {
 } from "./slide-channels.ts";
 import type { VivChannelLevels, VivRoute } from "./viewer-engine.ts";
 
-const css = (color: Rgb) => `rgb(${color.join(" ")})`;
+const Swatch = ({ color }: { color: Rgb }) => (
+  <span
+    aria-hidden="true"
+    className="size-3.5 rounded-full border border-line-strong"
+    style={{ background: `rgb(${color.join(" ")})` }}
+  />
+);
 
 const sameColor = (a: Rgb, b: Rgb) => a.every((value, index) => value === b[index]);
 
@@ -75,6 +81,7 @@ function ColorPick({
       ? names
       : [{ name: t`Color in the file`, color: inFile }, ...names];
   const { name } = channel;
+  const title = t`Color of ${name}`;
   const current = listed.find(({ color }) => sameColor(color, channel.color))?.name ?? t`Custom`;
   return (
     <Popover>
@@ -83,16 +90,12 @@ function ColorPick({
         title={t`Change the color`}
         className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-ctl border border-line-strong bg-btn-bg outline-none hover:bg-chrome-3 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent"
       >
-        <span
-          aria-hidden="true"
-          className="size-3.5 rounded-full border border-line-strong"
-          style={{ background: css(channel.color) }}
-        />
+        <Swatch color={channel.color} />
       </PopoverTrigger>
-      <PopoverContent align="start" aria-label={t`Color of ${name}`} className="w-56 gap-2">
-        <b className="truncate text-body-sm font-semibold">{t`Color of ${name}`}</b>
+      <PopoverContent align="start" aria-label={title} className="w-56 gap-2">
+        <b className="truncate text-body-sm font-semibold">{title}</b>
         <RadioGroup
-          aria-label={t`Color of ${name}`}
+          aria-label={title}
           className="gap-0.5"
           value={current}
           onValueChange={(next) => {
@@ -106,11 +109,7 @@ function ColorPick({
               className="flex min-h-8 cursor-pointer items-center gap-2.5 rounded-ctl px-2 text-body-sm hover:bg-chrome-3 has-data-checked:bg-accent-soft"
             >
               <RadioGroupItem value={label} />
-              <span
-                aria-hidden="true"
-                className="size-3.5 rounded-full border border-line-strong"
-                style={{ background: css(color) }}
-              />
+              <Swatch color={color} />
               {label}
             </label>
           ))}
@@ -209,40 +208,28 @@ export function SlideChannels({
     choose(levels.channels.map((_, at) => ({ ...choices[at], ...(at === index ? part : {}) })));
   return (
     <DockCard section="display" order={-1}>
-      <div className="@container min-w-0">
-        <Zone
-          title={t`Stains`}
-          sub={
-            <span className="@max-[230px]:hidden">{t`The channels of this slide. Your changes stay on this device.`}</span>
-          }
-          end={
-            <Button
-              size="sm"
-              variant="ghost"
-              aria-label={t`Reset stains`}
-              disabled={choices.length === 0}
-              onClick={() => choose(null)}
-            >
-              {t`Reset`}
-            </Button>
-          }
-          data-testid="display-channels"
-        >
-          <ul className="m-0 grid min-w-0 list-none gap-3 p-0">
-            {views.map((channel, index) => (
-              <ChannelRow
-                key={channel.id}
-                channel={channel}
-                inFile={levels.channels[index]?.color ?? null}
-                onChange={(part) => change(index, part)}
-              />
-            ))}
-          </ul>
-          <Hint>
-            {t`Move the right end left to make a weak stain brighter. Move the left end right to darken haze.`}
-          </Hint>
-        </Zone>
-      </div>
+      <LookZone
+        title={t`Stains`}
+        sub={t`The channels of this slide. Your changes stay on this device.`}
+        resetLabel={t`Reset stains`}
+        changed={choices.length > 0}
+        onReset={() => choose(null)}
+        testId="display-channels"
+      >
+        <ul className="m-0 grid min-w-0 list-none gap-3 p-0">
+          {views.map((channel, index) => (
+            <ChannelRow
+              key={channel.id}
+              channel={channel}
+              inFile={levels.channels[index]?.color ?? null}
+              onChange={(part) => change(index, part)}
+            />
+          ))}
+        </ul>
+        <Hint>
+          {t`Move the right end left to make a weak stain brighter. Move the left end right to darken haze.`}
+        </Hint>
+      </LookZone>
     </DockCard>
   );
 }

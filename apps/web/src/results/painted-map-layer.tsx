@@ -23,6 +23,7 @@ import {
 } from "../annotations/stage-pointer.ts";
 import { useStageRect } from "../annotations/stage-size.ts";
 import { fingerPans } from "../devices/pen-touch.ts";
+import { saveBlob } from "../shell/device.ts";
 import { DockCard, useDocked } from "../viewer/inspector-slots.tsx";
 import {
   type HeatmapGrid,
@@ -54,12 +55,7 @@ function paintedPicture(grid: HeatmapGrid): string {
 }
 
 function download(fileName: string, bytes: Uint8Array): void {
-  const link = document.createElement("a");
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart]));
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  URL.revokeObjectURL(url);
+  saveBlob(new Blob([bytes as BlobPart]), fileName);
 }
 
 type Stroke = { mode: "paint" | "erase"; points: readonly Point[] };

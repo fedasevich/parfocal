@@ -4,9 +4,8 @@ import {
   SlideLookRows,
   slideLookChanged,
 } from "@parfocal/ui/components/brightness-popover";
-import { Button } from "@parfocal/ui/components/button";
-import { Zone } from "@parfocal/ui/components/zone";
 import { useEffect } from "react";
+import { LookZone } from "./look-zone.tsx";
 import { useSlideLook } from "./slide-look.ts";
 import type { ViewerEngine } from "./viewer-engine.ts";
 
@@ -27,27 +26,15 @@ export function SlideLookZone({ taskId }: { taskId: string | undefined }) {
   const { t } = useLingui();
   const look = useSlideLook(taskId);
   return (
-    <div className="@container min-w-0">
-      <Zone
-        title={t`Slide light`}
-        sub={
-          <span className="@max-[230px]:hidden">{t`Changes how slides look to you on this device, never the file.`}</span>
-        }
-        end={
-          <Button
-            size="sm"
-            variant="ghost"
-            aria-label={t`Reset slide light`}
-            disabled={!slideLookChanged(look)}
-            onClick={() => resetSlideLook(look)}
-          >
-            {t`Reset`}
-          </Button>
-        }
-        data-testid="display-slide-look"
-      >
-        <SlideLookRows look={look} />
-      </Zone>
-    </div>
+    <LookZone
+      title={t`Slide light`}
+      sub={t`Changes how slides look to you on this device, never the file.`}
+      resetLabel={t`Reset slide light`}
+      changed={slideLookChanged(look)}
+      onReset={() => resetSlideLook(look)}
+      testId="display-slide-look"
+    >
+      <SlideLookRows look={look} />
+    </LookZone>
   );
 }

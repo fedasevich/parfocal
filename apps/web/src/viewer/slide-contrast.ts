@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { createDeviceNumber } from "./device-number.ts";
+import { createDeviceNumber } from "../shell/device.ts";
 
 export const minContrast = 50;
 export const maxContrast = 200;

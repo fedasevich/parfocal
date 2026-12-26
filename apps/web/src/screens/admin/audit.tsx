@@ -27,6 +27,7 @@ import { TableCard } from "@parfocal/ui/components/table-card";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { useState } from "react";
 import { now } from "../../clock.ts";
+import { saveBlob } from "../../shell/device.ts";
 import { daysBetween, formatClock, formatDayMonth, plural } from "../format.ts";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
@@ -226,12 +227,7 @@ export function AuditSection({ filter, onFilter }: FilterProps) {
 
 function downloadJson(document: unknown, fileName: string) {
   const blob = new Blob([JSON.stringify(document, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = window.document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  URL.revokeObjectURL(url);
+  saveBlob(blob, fileName);
 }
 
 export function AuditExportButton({ filter, notify }: { filter: AuditFilter; notify: Notify }) {

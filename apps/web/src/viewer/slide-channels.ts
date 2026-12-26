@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from "react";
+import { createDeviceStore } from "../shell/device.ts";
 import type { ChannelDisplay, VivChannelLevels } from "./viewer-engine.ts";
 
 export type Rgb = readonly [number, number, number];
@@ -109,58 +110,15 @@ export function withChoices(
   return Object.fromEntries(next.slice(-keptSlides));
 }
 
-function readStored(): Kept {
-  try {
-    return parseKept(window.localStorage.getItem(storageKey));
-  } catch {
-    return {};
-  }
-}
-
-const listeners = new Set<() => void>();
-let current: Kept | null = null;
-
-const read = (): Kept => {
-  current ??= readStored();
-  return current;
-};
-
-const announce = () => {
-  for (const listener of listeners) listener();
-};
-
-const onStorage = (event: StorageEvent) => {
-  if (event.key !== storageKey && event.key !== null) return;
-  current = null;
-  announce();
-};
-
-const subscribe = (listener: () => void) => {
-  if (listeners.size === 0) window.addEventListener("storage", onStorage);
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-    if (listeners.size === 0) window.removeEventListener("storage", onStorage);
-  };
-};
-
+const kept = createDeviceStore(storageKey, parseKept);
 const noChoices: readonly ChannelChoice[] = [];
 
 export function useChannelChoices(
   slideId: string,
 ): [readonly ChannelChoice[], (choices: readonly ChannelChoice[] | null) => void] {
-  const choices = useSyncExternalStore(subscribe, () => read()[slideId] ?? noChoices);
+  const choices = useSyncExternalStore(kept.subscribe, () => kept.read()[slideId] ?? noChoices);
   const choose = useCallback(
-    (next: readonly ChannelChoice[] | null) => {
-      current = withChoices(read(), slideId, next);
-      try {
-        window.localStorage.setItem(storageKey, JSON.stringify(current));
-      } catch {
-        return;
-      } finally {
-        announce();
-      }
-    },
+    (next: readonly ChannelChoice[] | null) => kept.set(withChoices(kept.read(), slideId, next)),
     [slideId],
   );
   return [choices, choose];

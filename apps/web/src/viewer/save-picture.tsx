@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { IconButton } from "@parfocal/ui/components/icon-button";
 import { useRef, useState } from "react";
-import { saveBlob } from "../annotations/slide-export.ts";
+import { saveBlob } from "../shell/device.ts";
 import { loadThroughDrops } from "../shell/stale-chunks.ts";
 import { showUndoToast } from "../shell/undo-toasts.tsx";
 import { pictureSourceOf } from "./picture-source.ts";

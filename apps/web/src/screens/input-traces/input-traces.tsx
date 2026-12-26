@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { saveBlob } from "../../shell/device.ts";
 import { fixtureFileName, fixtureFromTrace } from "./fixture.ts";
 import {
   buildTrace,
@@ -30,11 +31,7 @@ const pointerTypes = ["pointerdown", "pointermove", "pointerup", "pointercancel"
 
 function save(body: string, fileName: string) {
   const blob = new Blob([body], { type: "application/json" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = fileName;
-  link.click();
-  URL.revokeObjectURL(link.href);
+  saveBlob(blob, fileName);
 }
 
 const download = (trace: InputTrace) => save(traceFileBody(trace), traceFileName(trace));

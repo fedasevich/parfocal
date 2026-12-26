@@ -13,9 +13,10 @@ import {
 import { PdfPreview } from "@parfocal/ui/components/report-templates";
 import { useEffect, useRef, useState } from "react";
 import { readerZone } from "../../clock.ts";
+import { saveBlob } from "../../shell/device.ts";
 import { okData } from "../placeholder.tsx";
 import { exportUrl } from "./download-export.ts";
-import { fetchPdf, paperLabel, printPages, saveFile, svgSource } from "./pdf-file.ts";
+import { fetchPdf, paperLabel, printPages, svgSource } from "./pdf-file.ts";
 
 type ViewerProps = {
   preview: ReportPreview | undefined;
@@ -148,7 +149,7 @@ function PdfViewer({ preview, loading, failed, loadPdf, loadPages, onClose }: Vi
           );
         }}
         onPrint={print}
-        onDownload={act((blob) => saveFile(blob, name))}
+        onDownload={act((blob) => saveBlob(blob, name))}
         onClose={onClose}
       />
     </div>

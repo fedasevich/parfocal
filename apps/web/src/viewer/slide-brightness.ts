@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { createDeviceNumber } from "./device-number.ts";
+import { createDeviceNumber } from "../shell/device.ts";
 
 export const minBrightness = 20;
 export const maxBrightness = 140;

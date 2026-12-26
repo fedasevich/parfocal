@@ -16177,8 +16177,7 @@ msgid "Resend the invite to {0}"
 msgstr ""
 
 #: src/screens/settings/shortcuts-section.tsx
-#: src/viewer/slide-channels-zone.tsx
-#: src/viewer/stage-slide-look.tsx
+#: src/viewer/look-zone.tsx
 msgid "Reset"
 msgstr ""
 
