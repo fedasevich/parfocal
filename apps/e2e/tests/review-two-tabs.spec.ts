@@ -73,7 +73,9 @@ test("two tabs of one reviewer never overwrite each other's outline without aski
       await expect.poll(() => right(object)).toBeLessThan(first?.[2] ?? 0);
     } else {
       expect(await savedBox(object)).toEqual(first);
-      const edit = guided(other).getByRole("button", { name: /^(Edit shape|Adjust the outline)$/ });
+      const edit = guided(other).getByRole("button", {
+        name: /^(Edit shape|Adjust the outline)\b/,
+      });
       await edit.first().click();
       await pullCorner(other, await restedPoints(other, object), 20);
       await expect.poll(() => right(object)).toBeGreaterThan(first?.[2] ?? 0);
