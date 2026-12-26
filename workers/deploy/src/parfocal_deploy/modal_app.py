@@ -74,6 +74,7 @@ WEB_ENDPOINT: dict[str, Any] = {"requires_proxy_auth": True}
 WEB_CONCURRENCY: dict[str, int] = {"max_inputs": 8, "target_inputs": 6}
 WEB_MAX_CONTAINERS = 2
 DATABASE_CONNECTION_BUDGET = 32
+CONNECTIONS_AHEAD = 6
 WEB_OPTIONS: dict[str, Any] = {
     "name": WEB_FUNCTION,
     "region": WEB_REGION,
@@ -223,13 +224,22 @@ def run_seed(settings: dict[str, str]) -> Iterator[str]:
         raise SeedFailedError(f"the seed exited with {process.returncode}")
 
 
+def prepared_api() -> Any:
+    from parfocal_api.app import prepared_app
+
+    return prepared_app()
+
+
 def preload(
     environ: Mapping[str, str] = os.environ,
     load: Callable[[str], object] = importlib.import_module,
-) -> None:
-    if environ.get(PRELOAD_VARIABLE) == WEB_FUNCTION:
-        for module in WEB_PRELOAD:
-            load(module)
+    prepare: Callable[[], Any] = prepared_api,
+) -> Any:
+    if environ.get(PRELOAD_VARIABLE) != WEB_FUNCTION:
+        return None
+    for module in WEB_PRELOAD:
+        load(module)
+    return prepare()
 
 
 def elapsed_ms(started: float) -> float:
@@ -262,7 +272,8 @@ def serve() -> Any:
     set_waker(spawn_events())
     set_job_waker(spawn_ingest())
     created = time.perf_counter()
-    app = parfocal_api.app.create_app()
+    app = parfocal_api.app.create_app(prepared=PREPARED)
+    app.state.connections_ahead = CONNECTIONS_AHEAD
     pools = ModalPools()
     app.state.gpu_pools = pools
     app.state.warm_gate = WarmGate(pools)
@@ -473,7 +484,7 @@ def secrets_of(function: str) -> list[modal.Secret]:
     return [modal.Secret.from_name(name) for name in FUNCTION_SECRETS[function]]
 
 
-preload()
+PREPARED = preload()
 IMAGE = app_image()
 app = modal.App(APP_NAME, image=IMAGE)
 web = app.function(**WEB_OPTIONS, image=web_image(IMAGE), secrets=secrets_of(WEB_FUNCTION))(

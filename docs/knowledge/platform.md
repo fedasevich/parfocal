@@ -14,6 +14,10 @@ asyncpg caches prepared statements per connection, which used to break with PgBo
 
 On 2026-12-18 three web containers with pools of 40 behind the pooler opened about 100 server connections, and Postgres failed with `out of memory` and `could not fork new process for connection` for a minute. Per connection memory was about 2 MB and the data 29 MB, so the count was the cause, not the queries. The web function now holds at most 32 connections (`DATABASE_CONNECTION_BUDGET` in `workers/deploy`), and such errors answer 503 `database-busy`. Source: PILOT-091 log entry.
 
+## The Modal region eu-west is near or far from Frankfurt by luck
+
+Containers that all report `eu-west` had a median database time of 18, 87 or 156 ms for the same request, so compare two speed measurements only when the `container` field of the request log says they ran on the same container. `apps/web/e2e/deployed-speed.ts` measures the deployed pages without writing. Two traps it avoids: `page.route` switches the browser cache off, and Playwright's `locator.waitFor` soon polls only every 500 ms, so it checks readiness inside the page on every frame. Source: [PILOT-151 result](../results/2026-12-26-deployed-app-speed.md).
+
 ## Neon computes scale to zero
 
 An idle Neon compute suspends and the first query after that waits for it to start. Keep autosuspend off for production and accept it for previews. Source: ADR 0003.

@@ -116,6 +116,35 @@ def test_one_project_reads_no_more_queries_than_the_list(api: ApiAs, database: s
     assert one <= PROJECTS_PAGE
 
 
+OVERVIEW = 12
+
+
+def test_a_project_overview_reads_a_fixed_number_of_queries_and_counts_in_one_of_them(
+    api: ApiAs, database: str
+) -> None:
+    s = study(database)
+    route = f"/api/projects/{s.project}/overview"
+    few = queries(api, s, "owner", route)
+    before = api(s.people["owner"]).get(route).json()
+    made = many_slides(database, s, 20)
+    first = f"status = 'importing' AND slide_id = '{made[0]}'"
+    counts = "region_count = 2, cell_count = 3, zone_count = 4"
+    add_set(database, s.tenant_id, s.project, made[0], MODEL, "importing")
+    owner(database, f"UPDATE result_sets SET {counts} WHERE {first}")
+    owner(database, f"UPDATE result_sets SET status = 'ready' WHERE {first}")
+    add_set(database, s.tenant_id, s.project, made[1], MODEL, "importing")
+    owner(database, f"UPDATE result_sets SET {counts} WHERE status = 'importing'")
+    owner(database, f"UPDATE slides SET file_bytes = 500000000 WHERE id = '{made[0]}'")
+    many = queries(api, s, "owner", route)
+    after = api(s.people["owner"]).get(route).json()
+    assert many == few
+    assert many <= OVERVIEW
+    assert after["result_sets"] == before["result_sets"] + 22
+    assert after["objects"] == before["objects"] + 9
+    assert after["storage"]["used_gb"] == before["storage"]["used_gb"] + 0.5
+    assert after["folders"] == len(after["folder_groups"]) == before["folders"]
+
+
 def test_neighbours_of_all_slides_reads_a_fixed_number_of_queries_however_many_slides(
     api: ApiAs, database: str
 ) -> None:

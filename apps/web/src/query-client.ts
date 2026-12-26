@@ -66,7 +66,11 @@ export function createQueryClient(
   onAnyError?: (error: unknown, queryKey?: readonly unknown[]) => void,
 ): QueryClient {
   const client: QueryClient = new QueryClient({
-    queryCache: new QueryCache({ onError: (error, query) => onAnyError?.(error, query.queryKey) }),
+    queryCache: new QueryCache({
+      onError: (error, query) => {
+        if (query.meta?.["askedAhead"] !== true) onAnyError?.(error, query.queryKey);
+      },
+    }),
     mutationCache: new MutationCache({
       onSuccess: (_data, _variables, _context, mutation) => {
         const done = mutation.options.mutationKey?.[0];

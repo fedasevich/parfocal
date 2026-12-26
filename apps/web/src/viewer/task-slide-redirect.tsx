@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Navigate, useLocation } from "@tanstack/react-router";
 import { okData } from "../screens/placeholder.tsx";
 import type { SlideSearch } from "../search/route-searches.ts";
+import { myTasksAskedAhead } from "../session/ask-ahead.ts";
 import { NotFoundPage, ServerErrorPage } from "../shell/issue-pages.tsx";
 import { slidePath } from "../shell/slide-link.ts";
 import type { LivePlace } from "./old-scenes.ts";
@@ -43,7 +44,7 @@ export function TaskSlideRedirect({
   const visit = useLocation({ select: (location) => location.state.__TSR_key ?? "" });
   const mine = useQuery({
     queryKey: [...getListMyReviewTasksQueryKey(), "open-slide", taskId, visit],
-    queryFn: ({ signal }) => listMyReviewTasks({ signal }),
+    queryFn: ({ signal }) => myTasksAskedAhead(() => listMyReviewTasks({ signal })),
     enabled: slideId === undefined,
     staleTime: 0,
     gcTime: 0,

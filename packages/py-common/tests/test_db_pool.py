@@ -4,9 +4,10 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.pool import QueuePool
 
 from parfocal_common import db
-from parfocal_common.db import async_database_url, create_engine
+from parfocal_common.db import async_database_url, create_engine, open_connections
 
 OWNER_URL = os.environ.get(
     "PARFOCAL_TEST_OWNER_URL", "postgresql://parfocal@localhost:5432/parfocal"
@@ -51,5 +52,24 @@ async def test_a_connection_used_moments_ago_is_not_pinged_again() -> None:
         assert await backend_pid(engine) == first
         assert await backend_pid(engine) == first
         assert pings == []
+    finally:
+        await engine.dispose()
+
+
+async def test_connections_opened_ahead_wait_in_the_pool_for_the_first_requests() -> None:
+    engine = create_engine(OWNER_URL)
+    try:
+        await open_connections(engine, 3)
+        pool = engine.sync_engine.pool
+        assert isinstance(pool, QueuePool)
+        assert (pool.checkedin(), pool.checkedout()) == (3, 0)
+    finally:
+        await engine.dispose()
+
+
+async def test_a_database_that_does_not_answer_does_not_fail_the_connections_opened_ahead() -> None:
+    engine = create_engine("postgresql://nobody@127.0.0.1:1/nothing")
+    try:
+        await open_connections(engine, 2)
     finally:
         await engine.dispose()

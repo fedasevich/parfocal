@@ -7,6 +7,7 @@ from typing import Any, cast
 
 import modal
 import pytest
+from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 import parfocal_common.jobs
@@ -157,6 +158,33 @@ def test_the_web_container_imports_the_api_before_its_snapshot() -> None:
         importlib.import_module(module)
 
 
+def test_the_web_container_builds_its_routes_before_its_snapshot_and_serves_them(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import parfocal_api.app
+
+    order: list[str] = []
+
+    def prepare() -> str:
+        order.append("routes")
+        return "ready"
+
+    ready = modal_app.preload({PRELOAD_VARIABLE: WEB_FUNCTION}, order.append, prepare)
+    assert order == [*WEB_PRELOAD, "routes"]
+    given: list[object] = []
+
+    def create_app(prepared: object) -> FastAPI:
+        given.append(prepared)
+        return FastAPI()
+
+    monkeypatch.setattr(modal_app, "PREPARED", ready)
+    monkeypatch.setattr(parfocal_api.app, "create_app", create_app)
+    monkeypatch.setattr(parfocal_common.jobs, "JOB_WAKERS", [no_job_wake])
+    app = modal_app.serve()
+    assert given == ["ready"]
+    assert 0 < app.state.connections_ahead <= POOL_SIZE
+
+
 def test_the_snapshot_holds_the_database_driver_and_http_stack_the_app_loads_at_startup() -> None:
     for module in ("sqlalchemy.dialects.postgresql.asyncpg", "asyncpg", "httpcore2", "truststore"):
         assert module in WEB_PRELOAD
@@ -165,8 +193,6 @@ def test_the_snapshot_holds_the_database_driver_and_http_stack_the_app_loads_at_
 def test_the_served_api_logs_how_long_startup_took(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    from fastapi import FastAPI
-
     import parfocal_api.app
 
     monkeypatch.setattr(parfocal_api.app, "create_app", FastAPI)
@@ -297,8 +323,6 @@ class QueuingConnection:
 def test_the_served_api_spawns_the_worker_once_for_two_jobs_queued_within_the_gap(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from fastapi import FastAPI
-
     import parfocal_api.app
     from parfocal_api.review_order_job import REVIEW_ORDER
 
@@ -409,8 +433,6 @@ def test_no_deployed_module_climbs_a_fixed_number_of_folders_at_import() -> None
 def test_the_served_api_warms_the_deployed_embedder_through_modal(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from fastapi import FastAPI
-
     import parfocal_api.app
     from parfocal_common.warm_gate import EMBEDDER_FUNCTION, GPU_POOL_APP, ModalPools, WarmGate
 
