@@ -2,6 +2,23 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.146.0 (2026-12-26)
+
+### Features
+
+- HOME-002: Show reviewed slides in the slides list with a fuller tooltip
+- PILOT-161: Show the edit history as a timeline that says what changed
+
+### Fixes
+
+- PILOT-160: Order the outline editor by tool, action and finish, and save it once
+- PILOT-160: Tell undo and reset apart and mark history groups as openable
+
+### Docs
+
+- PILOT-160: Record that the desktop comes first
+- PILOT-159: Log v0.145.1 and close its tasks
+
 ## v0.145.1 (2026-12-26)
 
 ### Fixes
