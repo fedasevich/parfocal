@@ -33,3 +33,4 @@ The owner's choices, with option 2 for finding the data.
 - Restriction of processing (GDPR Art. 18) stays a gap in [compliance/controls.md](../compliance/controls.md).
 - Case labels can themselves identify a patient (an accession number). The workspace must relabel a case if needed before or after erasure. TODO: decide with SEC-008 (de-identified projects) whether erasure should offer that.
 - A former member still appears in member lists of the workspaces where their work keeps a membership. IAM-020 (deactivation with hand-over) can hide them.
+- Since PILOT-133 (the files that the access and slide path rereads did not open) the export empties the IDs of other people and leaves out what others decided, the AI's call on an object, and stored evaluations and final layers. Erasing also replaces the email in invitations, empties the specialties and deactivates a kept membership.
