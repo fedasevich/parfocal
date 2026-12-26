@@ -5736,7 +5736,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   The check of an import that finds scores or class probabilities above 1 asks what they mean, with percent offered first when the highest is 100 or less, and shows an example of both readings. A value that is out of range under the chosen reading is listed as such and never cut in silence.
   Done when a file in percent imports as 0.87 after the choice in every format that holds scores, a file from 0 to 1 asks nothing, and the browser shows the question.
   Depends on PILOT-133. Size: M.
-- [ ] PILOT-142 · The parts the two walks left are walked too
+- [x] PILOT-142 · The parts the two walks left are walked too
   Lead 2026-12-26. PILOT-138 (the researcher's walk) and PILOT-139 (the reviewer's walk) left out: adding a result set in the viewer, the class questions after an upload, loading and failed states, the KPI page, addresses of a missing project or task, the focus after Run a model closes, reopening a submitted review, a study task to its last goal, annotate mode in a blind task, and an empty My work.
   Done when each is walked, and each finding is fixed with a test or has a reason in the two result files.
   Depends on PILOT-138, PILOT-139. Size: M.
