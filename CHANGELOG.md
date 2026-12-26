@@ -2,6 +2,29 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.145.1 (2026-12-26)
+
+### Fixes
+
+- PILOT-155: Give the region table real columns on a phone and fit the top bar
+- PILOT-159: Keep comments on the clicked object and lay the viewer panel out in blocks
+- PILOT-162: Show a text label as selected and let its whole box move it
+- PILOT-159: Mark the commented object plainly and give list and slide more room
+
+### Docs
+
+- PILOT-158: Log v0.145.0 and close its tasks
+- PILOT-159: Log two small finds for the viewer panel
+- PILOT-159: Log the second round of the viewer panel
+
+### Tests
+
+- TEST-065: Give the 16-bit slide time and wait for the new restart notice
+
+### Other
+
+- PILOT-159: Extract the texts after the merge
+
 ## v0.145.0 (2026-12-26)
 
 ### Features
