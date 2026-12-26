@@ -108,6 +108,23 @@ export function GlobalShell({ children }: { children: ReactNode }) {
   const sideLink = useRouterLink(narrow ? closeSide : undefined);
   const uploadTo = useChangeableProjects().pick(openProjectId);
   const slidesIn = (id: string) => homeProjects.find((project) => project.id === id)?.slides;
+  const uploadHref =
+    uploadTo === undefined ? destinations.newProject() : destinations.upload(uploadTo);
+  const additions: SidebarSection["items"] = [
+    ...(canCreateProjects(me)
+      ? [
+          {
+            id: "new-project",
+            href: destinations.newProject(),
+            label: t`New project`,
+            icon: "folder" as const,
+          },
+        ]
+      : []),
+    ...(mayChangeProjects(me)
+      ? [{ id: "upload", href: uploadHref, label: t`Upload`, icon: "upload" as const }]
+      : []),
+  ];
   const sections: SidebarSection[] = [
     {
       items: [
@@ -120,6 +137,7 @@ export function GlobalShell({ children }: { children: ReactNode }) {
           ...(toReview > 0 ? { count: toReview } : {}),
         },
         { id: "search", href: destinations.search(), label: t`Search`, icon: "search" },
+        ...(narrow ? additions : []),
       ],
     },
     {
@@ -189,15 +207,9 @@ export function GlobalShell({ children }: { children: ReactNode }) {
               }
               onSearch={() => void overlay.set("palette")}
               onNewProject={() => void goTo(destinations.newProject())}
-              newProject={canCreateProjects(me)}
-              onUpload={() =>
-                void goTo(
-                  uploadTo === undefined
-                    ? destinations.newProject()
-                    : destinations.upload(uploadTo),
-                )
-              }
-              upload={mayChangeProjects(me)}
+              newProject={!narrow && canCreateProjects(me)}
+              onUpload={() => void goTo(uploadHref)}
+              upload={!narrow && mayChangeProjects(me)}
               bellSlot={
                 <Suspense fallback={<span aria-hidden="true" className="size-8" />}>
                   <Bell />

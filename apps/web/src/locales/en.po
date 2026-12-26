@@ -12226,6 +12226,7 @@ msgstr "New pinned thread"
 #: src/screens/home/home-screen.tsx
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/project/drawers.tsx
+#: src/shell/global-shell.tsx
 #: src/shell/page-title-names.ts
 #: src/shell/palette-labels.tsx
 msgid "New project"
@@ -22422,6 +22423,7 @@ msgstr "up, and as disagree from"
 #: src/screens/project/project-page.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/upload-page.tsx
+#: src/shell/global-shell.tsx
 #: src/shell/page-title-names.ts
 msgid "Upload"
 msgstr "Upload"
