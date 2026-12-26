@@ -2,6 +2,31 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.140.1 (2026-12-26)
+
+### Fixes
+
+- PILOT-137: Correct shared report numbers and let feedback follow its sender
+- PILOT-136: Ask before one tab overwrites another and keep reviewed shapes exact
+
+### Refactoring
+
+- PILOT-137: Remove report functions that nothing uses
+
+### Docs
+
+- PILOT-137: Say which Dice the shared page showed
+- PILOT-137: Log the report reread
+- PILOT-136: Refresh the route table and messages after the merges
+- PILOT-136: Log the review edit gaps and close the annotation reread
+- PILOT-138: Add two walks over the app and note v0.140.0
+- PILOT-136: Log the corrected release check
+
+### Tests
+
+- PILOT-136: Edit one region in two real tabs against a real server
+- PILOT-136: Send the version in the permission matrix and reopen the outline by its button
+
 ## v0.140.0 (2026-12-26)
 
 ### Features
