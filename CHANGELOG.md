@@ -2,6 +2,41 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.139.2 (2026-12-26)
+
+### Fixes
+
+- PILOT-133: Close the gaps in sessions, study keys, passkeys and webhooks
+- PILOT-133: Keep other people and hidden scores out of exports, and send large files in pieces
+- PILOT-133: Give the passkey button its own file
+- PILOT-133: Place imported results by the scale, holes and units they state
+- PILOT-133: Count and open every AI run and name the slides one run takes
+- PILOT-133: Say why a link is refused and open the file formats in the upload
+
+### Performance
+
+- PILOT-133: Read the confidence lock with the saved answer and test the pieces of an export
+
+### Docs
+
+- PILOT-132: Log v0.139.1 and its live upload and run
+- PILOT-133: Add the files and gaps the two rereads left
+- PILOT-133: Record the reread of people and exports
+- PILOT-133: Log half B and its two questions
+- PILOT-133: Record the reread of imports, AI runs and the upload screens
+- PILOT-133: Log half A and the question about percent scores
+- PILOT-133: Log the stopped release check
+- PILOT-134: Add the reread of the annotate path
+- PILOT-134: Leave out what the results reread covered
+- PILOT-133: Name the confidence lock in the route table
+
+### Tests
+
+- PILOT-133: Give each role its own study session key
+- PILOT-133: Expect mask outlines on pixel edges and drop the helper table
+- TEST-065: Leave the shared GPU queue out of the blinding check
+- PILOT-130: Compare the swipe pictures by what a person can see
+
 ## v0.139.1 (2026-12-26)
 
 ### Fixes
