@@ -2,6 +2,16 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.141.2 (2026-12-26)
+
+### Fixes
+
+- PILOT-141: Export scores from 0 to 1 instead of the stored byte
+
+### Tests
+
+- TEST-065: Find the outline button by its name on Linux too
+
 ## v0.141.1 (2026-12-26)
 
 ### Fixes
