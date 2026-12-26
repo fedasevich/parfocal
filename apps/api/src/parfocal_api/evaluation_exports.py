@@ -43,8 +43,6 @@ from parfocal_api.report_template import (
     RenderedReport,
     ReportChange,
     ReportData,
-    ReportDecision,
-    ReportObject,
     render_report,
 )
 from parfocal_api.review_locks import answers_in_force, drawn_in_force
@@ -492,37 +490,6 @@ async def annotations_geojson(
         feature["id"] = feature["properties"]["parfocal"]["path"]
     return json.dumps(
         {**collection, "parfocal": {"evaluation": version.stamp()}}, ensure_ascii=False
-    )
-
-
-def report_objects(rows: list[dict[str, Any]]) -> tuple[ReportObject, ...]:
-    return tuple(
-        ReportObject(
-            object_id=row["object_id"],
-            slide=row["object_id"].split("/")[-2],
-            kind=row["kind"],
-            class_name=row["class"],
-            agree=row["agree"] or 0,
-            disagree=row["disagree"] or 0,
-            unsure=row["unsure"] or 0,
-            consensus=row["consensus"],
-        )
-        for row in rows
-    )
-
-
-def report_decisions(rows: list[dict[str, Any]]) -> tuple[ReportDecision, ...]:
-    letters = {
-        reviewer: f"Reviewer {chr(65 + index)}"
-        for index, reviewer in enumerate(sorted({str(row["reviewer_id"]) for row in rows}))
-    }
-    return tuple(
-        ReportDecision(
-            object_id=row["object_id"],
-            reviewer=letters[str(row["reviewer_id"])],
-            decision=row["decision"],
-        )
-        for row in rows
     )
 
 

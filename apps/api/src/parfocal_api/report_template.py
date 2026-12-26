@@ -1,10 +1,8 @@
 import json
-import statistics
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 
-from parfocal_api.evaluation import Evaluation
 from parfocal_api.locales import DEFAULT_LOCALE, Locale, day, decimal, translated
 from parfocal_api.report_style import LAYOUT
 from parfocal_api.tables.review import REASON_TEXT
@@ -330,66 +328,6 @@ class RenderedReport:
     inputs: dict[str, str]
     pages: tuple[ReportPage, ...] = ()
     format: ReportFormat = field(default_factory=ReportFormat)
-
-
-def headline_of(evaluation: Evaluation) -> dict[str, float | None]:
-    regions = next((item for item in evaluation.overall if item.kind == "region"), None)
-    dice = [found.value for found in evaluation.dice.values() if found.value is not None]
-    return {
-        "sensitivity": regions.sensitivity.value if regions else None,
-        "precision": regions.precision.value if regions else None,
-        "f1": regions.f1 if regions else None,
-        "dice": statistics.fmean(dice) if dice else None,
-        "kappa": evaluation.mean_kappa,
-        "cell-agreement": evaluation.cell_agreement_with_ai.value,
-    }
-
-
-def report_data(
-    evaluation: Evaluation,
-    project_name: str,
-    task_name: str,
-    version: int,
-    signed_off_on: date | None,
-    checksum: str = "",
-    blocks: tuple[ReportBlock, ...] = EVERY_BLOCK,
-    report_format: ReportFormat | None = None,
-) -> ReportData:
-    return ReportData(
-        project_name=project_name,
-        task_name=task_name,
-        version=version,
-        checksum=checksum,
-        signed_off_on=signed_off_on,
-        sample=evaluation.sample,
-        classes=tuple(
-            ReportClass(
-                kind=found.kind,
-                name=found.class_name,
-                sensitivity=found.sensitivity.value,
-                precision=found.precision.value,
-                f1=found.f1,
-                dice=evaluation.dice[found.class_name].value
-                if found.kind == "region" and found.class_name in evaluation.dice
-                else None,
-            )
-            for found in evaluation.classes
-        ),
-        fleiss_kappa=evaluation.fleiss_kappa,
-        decisions={str(key): count for key, count in evaluation.decisions.counted.items()},
-        headline=headline_of(evaluation),
-        cell_agreement=evaluation.cell_agreement_between_reviewers.value,
-        reasons=tuple(evaluation.reasons),
-        opinions=tuple(
-            ReportOpinion(key=found.key, count=found.count, mean=found.mean)
-            for found in evaluation.opinions
-        ),
-        blocks=blocks,
-        format=report_format or ReportFormat(),
-        decision_style=str(evaluation.decisions.style),
-        counts_as=tuple(str(value) for value in evaluation.decisions.counts_as),
-        ai_result=evaluation.ai_result,
-    )
 
 
 def typst_text(value: str) -> str:

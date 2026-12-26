@@ -6,7 +6,6 @@ from datetime import date
 import pytest
 
 from parfocal_api.email_templates import MESSAGES, TEMPLATES, fields_of, render
-from parfocal_api.evaluation import ClassMetrics, DecisionCounts, Evaluation, RateOut
 from parfocal_api.locales import (
     Locale,
     UnsupportedLocaleError,
@@ -29,9 +28,7 @@ from parfocal_api.report_template import (
     ReportObject,
     ReportOpinion,
     render_report,
-    report_data,
 )
-from parfocal_api.tables import DecisionStyle
 from parfocal_common.report_blocks import (
     Comparison,
     ExpertChanges,
@@ -276,46 +273,6 @@ def test_report_values_cannot_break_out_of_their_text() -> None:
     source = render_report(data).source
     assert '#"a\\"] #panic(\\"x\\") \\\\"' in source
     assert "#panic" not in LITERAL.sub("", source)
-
-
-def test_report_data_comes_from_the_evaluation() -> None:
-    rate = RateOut(value=0.75, numerator=3, denominator=4)
-    evaluation = Evaluation.model_construct(
-        task_id=uuid.uuid4(),
-        sample=False,
-        decisions=DecisionCounts.model_construct(
-            style=DecisionStyle.AGREE,
-            counts_as=[],
-            counted={"agree": 4, "unsure": 1},
-            answers={},
-        ),
-        classes=[
-            ClassMetrics(
-                kind="cell",
-                class_name="tumour",
-                true_positives=3,
-                false_positives=1,
-                false_negatives=1,
-                unsure=0,
-                undecided=0,
-                precision=rate,
-                sensitivity=RateOut(value=None, numerator=0, denominator=0),
-            )
-        ],
-        fleiss_kappa=None,
-        overall=[],
-        dice={},
-        mean_kappa=None,
-        cell_agreement_with_ai=rate,
-        cell_agreement_between_reviewers=rate,
-        reasons=[("not_a_cell", 2)],
-        opinions=[],
-    )
-    data = report_data(evaluation, "P", "T", 2, date(2026, 11, 3))
-    assert data.classes == (
-        ReportClass(kind="cell", name="tumour", sensitivity=None, precision=0.75),
-    )
-    assert data.decisions == {"agree": 4, "unsure": 1}
 
 
 def test_an_unknown_locale_is_refused_and_none_means_english() -> None:
