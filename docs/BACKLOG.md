@@ -5701,21 +5701,31 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Read are `annotations.py`, `annotate_layer.py`, `reviewed_layer.py`, `threads.py`, and the drawing, editing, saving, undo and dataset screens with their engine tools. PILOT-126 (the results reread) already checked the numbers of disagreements and datasets, so those are read only where a shape passes through. An independent second reading compares a dataset with the saved shapes: place, area, holes, class, count, split and what a rejected or merged shape does.
   Done when a result file lists what was read and found, and each serious or medium finding is fixed with a test that fails without the fix.
   Depends on PILOT-133. Size: L.
-- [ ] PILOT-135 · The slide shows the holes and all parts of an AI region
+- [x] PILOT-135 · The slide shows the holes and all parts of an AI region
   Lead 2026-12-26, found in the live import check of v0.139.2 and in PILOT-134 (the annotation path reread). Imports, areas and exports keep holes and parts, and the viewer draws the first outer ring only, so a ring looks like a full disc and a reviewer judges another shape than the one that is counted.
   The API sends the whole shape where it has holes or parts, the engine's polygon batches take hole starts and parts in every renderer, and fill, outline, level of detail, picking, peek, compare, disagreements and the AI layer of annotate tasks follow the whole shape. A click inside a hole does not pick the region.
   Done when golden images show a ring and a region of two parts in each renderer, a click in the hole picks what lies there, and a slide with 100,000 plain polygons draws as fast as before, with numbers.
   Depends on PILOT-134. Size: L. Refs: the section "Drawing holes on screen" of docs/results/2026-12-26-annotate-path-reread.md, ADR 0108.
-- [ ] PILOT-136 · Two tabs of one reviewer do not overwrite each other, and every reviewed object is seen and edited as it is
+- [x] PILOT-136 · Two tabs of one reviewer do not overwrite each other, and every reviewed object is seen and edited as it is
   Lead 2026-12-26, left open by PILOT-134 (the annotation path reread). A second tab of the same reviewer silently overwrites the review edits of the first. A point cell can be answered in a review task and is not shown. Opening the outline tool on a region reduces it to 32 points, also when one point moves, which changes its area by up to 1.73%. Marking a slide unchecked takes no task lock, so it can cross a sign-off.
   The edit route takes the version it was based on and answers a conflict, the screen offers the same choice the annotate tasks offer, a point cell has a mark on the slide that can be picked, the outline tool changes only the part of the outline that was touched, and unchecking takes the task lock.
   Done when each gap has a test that fails without the fix, and moving one point of a 200-point region leaves the other points as they were.
   Depends on PILOT-135. Size: L. Refs: the section "What is left" of docs/results/2026-12-26-annotate-path-reread.md.
-- [ ] PILOT-137 · The report documents, the KPI numbers and the edge files are reread, and feedback texts follow their sender
+- [x] PILOT-137 · The report documents, the KPI numbers and the edge files are reread, and feedback texts follow their sender
   Lead 2026-12-26, left unread by the rereads: `evaluation_documents.py`, `report_template.py`, `report_links.py`, the server code of the KPI page, and `models.ts`, `security-headers.ts` and `sli.ts` in `apps/edge`. Feedback texts and screenshots carry their sender's user ID in object storage, the personal data export leaves them out and erasing a person keeps them.
   An independent second calculation compares the numbers in a report document with the ones on screen, a shared link shows only what it was made for, and feedback is exported and erased with its sender.
   Done when a result file lists what was read and found, and each serious or medium finding is fixed with a test that fails without the fix.
   Depends on PILOT-134. Size: L.
+- [ ] PILOT-138 · A researcher finds nothing confusing between a new project and a finished report
+  Lead 2026-12-26, under the owner's order to go on fixing confusing things. The last walk over the whole app was of v0.126.2 on 2026-12-23, and 14 releases came after it. The researcher's half is walked: home, projects, upload, result import, AI runs, task creation, evaluation, reports, shared links, datasets, jobs and settings, with empty, loading, failed and long-text states, at 1440 and 1024 pixels wide and by keyboard.
+  Each step asks whether a person who sees it for the first time knows what happened, what to do next and what a word or number means. Two known ones are included: the worst objects table names T1 without its slide, and a task signed off by a service account prints "Not signed yet".
+  Done when a result file lists each step with what was unclear, and each finding is fixed with a test or has a reason.
+  Depends on PILOT-137. Size: L.
+- [ ] PILOT-139 · A reviewer, an annotator and an adjudicator find nothing confusing between their inbox and a submitted slide
+  Lead 2026-12-26, the other half of PILOT-138 (the researcher's walk). Walked are the sign-in, My work, the viewer in each mode, guided review, decisions, outline and class changes, undo, the conflict banner, notes and comments, annotate tasks, disagreements, submit, reopen and the study pages, on the same widths, by keyboard and by touch.
+  Known and included: a class set by a "wrong class" decision has no version, so an outline saved in another tab can clear it, and the message "New outline saved" stays while the conflict banner is open.
+  Done when a result file lists each step with what was unclear, and each finding is fixed with a test or has a reason.
+  Depends on PILOT-136. Size: L.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
