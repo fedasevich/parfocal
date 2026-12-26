@@ -6,7 +6,7 @@ Last consolidated: 2026-12-26
 
 ## In progress
 
-State on 2026-12-26. `app.parfocal.eu` runs v0.139.0 in Europe and is a development environment that agents may reseed ([ADR 0390](adr/0390-app-parfocal-eu-is-a-development-environment.md), the deployed app is dev). Since 2026-12-23 the review column was emptied after a walk, main CI passes again (TEST-064), the viewer and the code behind the results were reread line by line (PILOT-115, PILOT-126), and the old review screens are gone (TEST-066). Running now are the reread of who may see and change what (PILOT-131), the reread of the path of a slide from upload to its first AI result (PILOT-132) and the last part of TEST-065 (the tests fail only when the app is wrong). `python3 scripts/board.py brief` lists the claimed tasks and the review column.
+State on 2026-12-26. `app.parfocal.eu` runs v0.139.1 in Europe and is a development environment that agents may reseed ([ADR 0390](adr/0390-app-parfocal-eu-is-a-development-environment.md), the deployed app is dev). Since 2026-12-23 the review column was emptied after a walk, main CI passes again (TEST-064), the viewer and the code behind the results were reread line by line (PILOT-115, PILOT-126), and the old review screens are gone (TEST-066). The access code and the path of a slide from upload to its first AI result were reread on 2026-12-26 (PILOT-131, PILOT-132). Open is the last part of TEST-065 (the tests fail only when the app is wrong). `python3 scripts/board.py brief` lists the claimed tasks and the review column.
 
 The owner's open steps and questions are in [decisions.md](decisions.md), which starts with what to do next in order. Answered decisions move to [decisions-answered.md](decisions-answered.md).
 
@@ -24,9 +24,9 @@ Parfocal reviews AI results on whole slides and annotates slides for training da
 
 ## Next up
 
-1. PILOT-131 (who may see and change what is reread) and PILOT-132 (the path of a slide is reread), then release what they fix.
+1. The files that neither reread opened, listed at the end of both result files of 2026-12-26 (access code and slide path), and the small gaps they left.
 2. TEST-065 (the tests fail only when the app is wrong) needs five green main CI runs in a row.
-3. The open questions in decisions.md, the newest on whether an answer given before a merge still counts.
+3. The open questions in decisions.md, the newest on the files of slides deleted more than 30 days ago.
 4. PILOT-032 (the owner goes over the deployed app as each role), which needs the owner.
 5. PILOT-008 (the owner's walkthrough of the whole app), then PILOT-005 (moderated usability study, second round).
 6. VIEW-053 (touch tap values on real hardware), at the owner's devices.

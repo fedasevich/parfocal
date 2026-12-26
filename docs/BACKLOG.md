@@ -5678,13 +5678,13 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Check first which of them have real data behind them, because a part that ran only on invented cells is dropped with an ADR line instead. Blinding holds: a task that hides the AI or its confidence hides these too, and agreement shows only once a reviewer may see the others.
   Done when each kept map has a browser test on real saved results, a golden image of its layer, and holds 60 frames a second while panning the largest showcase slide.
   Depends on PILOT-129. Size: L.
-- [ ] PILOT-131 · The code that decides who may see and change what is reread line by line
+- [x] PILOT-131 · The code that decides who may see and change what is reread line by line
   Lead 2026-12-26, under the owner's order to go on reading and improving when tasks run out. The viewer and the results were reread (PILOT-115 and PILOT-126), access was last reviewed as a whole on 2026-11-09 and most routes are newer.
   Build a table of every API route with its method, who may call it, which rows it can reach, and where that is checked. Then read sign-in, sessions, password reset, invitations, roles, workspace and project access, API tokens, webhooks, report links, uploads and downloads, blinding, impersonation, deactivation and the audit log, with the edge worker.
   Look for a route that trusts an ID from the body or address without checking its workspace, a role check that only the screen does, a blinded answer or a hidden confidence that leaks through a count, an export, a comment, a notification or the audit log, a token or link that lives longer than it should, a missing rate limit, a request the server makes to an address a user gave, personal data in a log line, and a race that gives access twice.
   Done when a result file holds the route table and every finding with how to repeat it, a test fails when a new route has no line about who may call it, and each serious or medium finding is fixed with a test that fails without the fix.
   Depends on nothing. Size: L.
-- [ ] PILOT-132 · The path of a slide from upload to its first AI result is reread line by line
+- [x] PILOT-132 · The path of a slide from upload to its first AI result is reread line by line
   Lead 2026-12-26, under the same order. A lost upload, a job that hangs or a paid GPU run started twice costs the user time or the owner money, and this code was never read as a whole.
   Read uploads, resumable and link imports, result file imports, conversion, slide reading, thumbnails and tiles, jobs, queues, retries, AI runs with their cost caps, result writing, deletion and the storage clean-up, in `apps/api`, `workers`, `packages/py-common` and `apps/edge`, with the upload and AI run screens.
   Look for a step that can run twice or be lost when a container stops in the middle, a job that never ends or whose error says nothing useful, a paid run without a cap, a file read whole into memory, a wrong scale, orientation or microns per pixel, objects left behind after a delete or deleted while in use, a slow query or a poll that never stops, and a message that does not tell the person what to do.
