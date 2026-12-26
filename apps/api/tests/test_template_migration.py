@@ -25,7 +25,7 @@ def quoted(value: Any) -> str:
 
 def stored_blocks(url: str) -> dict[uuid.UUID, Any]:
     rows = query(url, "SELECT template_id, blocks::text FROM study_template_versions")
-    return {row[0]: json.loads(str(row[1])) for row in rows}
+    return {uuid.UUID(str(row[0])): json.loads(str(row[1])) for row in rows}
 
 
 def test_an_older_workspace_gets_the_score_block_of_a_new_one(empty_database: str) -> None:

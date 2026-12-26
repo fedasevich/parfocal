@@ -16,7 +16,7 @@ from parfocal_api.folder_creation import FolderDraft, create_folder
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.realtime import NoRealtime
 from parfocal_api.report_links import create_report_link
-from parfocal_api.review_tasks import Scope, SlideSet, TaskDraft, create_review_task
+from parfocal_api.review_tasks import SlideSet, TaskDraft, create_review_task
 from parfocal_api.showcase_demo import DemoSets, add_demo_sets, built_in_templates, decide_all
 from parfocal_api.slide_moves import SlideMove, move_slide
 from parfocal_api.tables import (
@@ -36,6 +36,7 @@ from parfocal_api.tables import (
     uploads,
     users,
 )
+from parfocal_api.task_scope import Scope
 from parfocal_api.threads import Anchor, MessageCreate, ThreadCreate, create_thread, reply_to_thread
 from parfocal_api.uploads import UploadDraft, UploadMetadata, create_upload
 from parfocal_common.db import DatabaseScope, scoped_transaction

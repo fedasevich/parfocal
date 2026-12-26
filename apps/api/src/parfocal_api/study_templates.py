@@ -20,7 +20,6 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import ConflictError, NotFoundError
 from parfocal_api.review_task_errors import StudyTemplateRetiredError
-from parfocal_api.review_tasks import Scope
 from parfocal_api.settings_api import lab_of
 from parfocal_api.tables import (
     BuiltInTemplate,
@@ -32,6 +31,7 @@ from parfocal_api.tables import (
     study_template_versions,
     study_templates,
 )
+from parfocal_api.task_scope import Scope
 from parfocal_common.db import CURRENT_TENANT
 from parfocal_common.report_blocks import (
     BLOCKS,

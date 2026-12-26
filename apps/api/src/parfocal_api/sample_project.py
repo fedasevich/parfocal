@@ -32,7 +32,7 @@ from parfocal_api.result_sets import (
     insert_result_set,
 )
 from parfocal_api.review_order import Results
-from parfocal_api.review_tasks import Scope, SlideSet, TaskDraft, create_review_task
+from parfocal_api.review_tasks import SlideSet, TaskDraft, create_review_task
 from parfocal_api.sample_files import SampleFile, stored_facts
 from parfocal_api.sample_tumor_maps import store_tumor_map
 from parfocal_api.seed_request import seed_request
@@ -47,6 +47,7 @@ from parfocal_api.tables import (
     projects,
     slides,
 )
+from parfocal_api.task_scope import Scope
 from parfocal_common.chunk_store import Cell
 from parfocal_common.ingest import fixture_folder
 from parfocal_common.object_store import ObjectStore

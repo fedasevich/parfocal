@@ -27,8 +27,6 @@ from parfocal_api.review_tasks import (
     code_of,
     detail_of,
     ordering_scopes,
-    scope_of,
-    scopes_of,
     sets_for,
     slides_named,
     task_row,
@@ -53,6 +51,7 @@ from parfocal_api.task_changes import (
     started_slides,
 )
 from parfocal_api.task_notices import iso, told
+from parfocal_api.task_scope import scope_of, scopes_of
 from parfocal_api.worklist_events import announce_worklist, task_people
 
 router = APIRouter(prefix="/api/review-tasks", tags=["review-tasks"])

@@ -46,7 +46,6 @@ import {
   type StepKey,
   sceneDraft,
   sceneStep,
-  scopeKinds,
   sendLabel,
   shortDate,
   slidesInTask,

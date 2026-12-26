@@ -16,7 +16,7 @@ from parfocal_api.disagreements import queue_of
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.realtime import NoRealtime
 from parfocal_api.review_objects import list_review_objects
-from parfocal_api.review_tasks import Scope, SlideSet, TaskDraft, create_review_task
+from parfocal_api.review_tasks import SlideSet, TaskDraft, create_review_task
 from parfocal_api.reviewed_layer import EditDraft, save_review_edit
 from parfocal_api.seed_request import seed_request
 from parfocal_api.tables import (
@@ -37,6 +37,7 @@ from parfocal_api.tables import (
     review_task_slides,
     review_tasks,
 )
+from parfocal_api.task_scope import Scope
 from parfocal_common.disagreements import Why
 from parfocal_common.result_store import ResultStore
 

@@ -30,7 +30,6 @@ from parfocal_api.result_sets import (
     insert_result_set,
 )
 from parfocal_api.review_states import sign_off_review_task
-from parfocal_api.review_tasks import Scope
 from parfocal_api.sample_files import SampleFile, stored_facts
 from parfocal_api.seed_request import seed_request
 from parfocal_api.showcase_accounts import (
@@ -95,6 +94,7 @@ from parfocal_api.tables import (
     workspace_settings,
 )
 from parfocal_api.task_changes import TaskReviewerCreate, add_task_reviewer
+from parfocal_api.task_scope import Scope
 from parfocal_common.db import DatabaseScope, create_engine, scoped_transaction
 from parfocal_common.ingest import (
     RESTRICTED_RANGES_NAME,

@@ -10,17 +10,9 @@ from parfocal_api.check_options import resolved, stored_check, stored_score
 from parfocal_api.decision_styles import DecisionSettings
 from parfocal_api.principals import Principal
 from parfocal_api.review_task_errors import TaskTypeLockedError, TaskTypeNeedsResultsError
-from parfocal_api.review_tasks import (
-    Scope,
-    TaskChange,
-    audit,
-    decision_values,
-    rois_of,
-    scope_fits,
-    stored_parts,
-    zones_of,
-)
+from parfocal_api.review_tasks import TaskChange, audit, decision_values
 from parfocal_api.tables import TaskKind, TaskScope, review_task_slides, review_tasks
+from parfocal_api.task_scope import Scope, rois_of, scope_fits, stored_parts, zones_of
 from parfocal_api.taxonomy import classes_of
 
 

@@ -31,7 +31,7 @@ from parfocal_api.principals import MemberPrincipal
 from parfocal_api.realtime import NoRealtime
 from parfocal_api.review_decisions import ReviewDecisionDraft, ai_class_of, save_decision
 from parfocal_api.review_states import sign_off_review_task
-from parfocal_api.review_tasks import Scope, SlideSet, TaskDraft, create_review_task
+from parfocal_api.review_tasks import SlideSet, TaskDraft, create_review_task
 from parfocal_api.reviewed_layer import AddedDraft, EditDraft, add_review_object, save_review_edit
 from parfocal_api.seed_request import seed_request
 from parfocal_api.showcase_demo import order_now
@@ -51,6 +51,7 @@ from parfocal_api.tables import (
     review_decisions,
     slides,
 )
+from parfocal_api.task_scope import Scope
 from parfocal_api.threads import Anchor, ThreadCreate, create_thread
 from parfocal_common.jobs import JobStatus, jobs
 from parfocal_common.object_ids import Letter, ObjectId

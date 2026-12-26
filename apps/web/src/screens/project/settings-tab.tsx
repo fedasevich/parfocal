@@ -196,7 +196,6 @@ export function SettingsTab({
   const tasks = okData(useListReviewTasks(project.id).data) ?? [];
   const chosen = value.study_template_id ?? overview?.study_template_id ?? templates[0]?.id ?? "";
   const taxonomy = project.template === "cell-review" ? "PanNuke" : t`Sentinel node`;
-  const owner = project.members.find((member) => member.role === "owner");
   const closeModal = () =>
     void navigate({
       to: "/projects/$projectId",

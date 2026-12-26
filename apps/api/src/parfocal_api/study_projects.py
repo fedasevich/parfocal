@@ -18,7 +18,6 @@ from parfocal_api.result_sets import (
 )
 from parfocal_api.review_order import cancel_order_jobs
 from parfocal_api.review_order_job import order_one_slide
-from parfocal_api.review_tasks import Scope
 from parfocal_api.sample_files import stored_facts
 from parfocal_api.showcase import (
     FORMAT_GALLERY,
@@ -68,6 +67,7 @@ from parfocal_api.tables import (
     tenants,
     users,
 )
+from parfocal_api.task_scope import Scope
 from parfocal_common.db import DatabaseScope, create_engine, scoped_transaction
 from parfocal_common.ingest import fixture_folder
 from parfocal_common.object_store import ObjectStore
