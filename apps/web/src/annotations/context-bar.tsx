@@ -7,6 +7,7 @@ import { useTopStacked } from "@parfocal/ui/components/top-stack";
 import { ContextBar, ContextDivider, ContextPill } from "@parfocal/ui/components/viewer-tools";
 import { keyText } from "@parfocal/ui/lib/key-text";
 import type { ScaleSource } from "@parfocal/viewer-engine";
+import { useNarrowScreen } from "../screens/review/use-narrow-screen.ts";
 import { maxClassKeys } from "./classes.ts";
 import { acceptLabel, type ContextBarModel } from "./context-bar.ts";
 import { ContextExtrasSlot, ContextSpare } from "./context-extras.tsx";
@@ -134,6 +135,7 @@ export function ContextBarView({
 }: ContextBarViewProps) {
   const { t } = useLingui();
   const stacked = useTopStacked();
+  const narrow = useNarrowScreen();
   const placed = stacked ? wrapping : fitted;
   const strip =
     model.classStrip && !classesHidden ? (
@@ -187,13 +189,13 @@ export function ContextBarView({
       </ContextBar>
     );
   }
-  const pills = model.hints.map((hint) => (
-    <ContextPill key={hint} className="whitespace-nowrap">
+  const pills = (narrow ? model.hints.slice(0, 1) : model.hints).map((hint) => (
+    <ContextPill key={hint} className={narrow ? "whitespace-normal" : "whitespace-nowrap"}>
       {keyText(hint)}
     </ContextPill>
   ));
   const closeHints =
-    model.hints.length > 0 && onCloseHints ? (
+    model.hints.length > 0 && onCloseHints && !narrow ? (
       <Button
         size="xs"
         variant="ghost"

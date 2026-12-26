@@ -11,6 +11,7 @@ import { addToSplit, type Count, emptySplit } from "../screens/review/decision-m
 import { reviewedSetKey, shownSetsOf } from "../screens/review/display-model.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { smallestJudgedPx } from "./calm-camera.ts";
+import { CurrentMark, type Ring } from "./current-mark.tsx";
 import { useHiddenObjects } from "./hidden-classes.ts";
 import { outlineArea } from "./stage-geometry.ts";
 import { chipTop, placeTags } from "./tag-spots.ts";
@@ -101,10 +102,12 @@ function useWholeSlideShown(engine: ViewerEngine, size: React.RefObject<Size>) {
 const RegionTag = memo(function RegionTag({
   id,
   label,
+  chosen,
   register,
 }: {
   id: string;
   label: string;
+  chosen: boolean;
   register: (id: string, node: HTMLElement | null, label: string) => void;
 }) {
   const attach = useCallback(
@@ -116,7 +119,8 @@ const RegionTag = memo(function RegionTag({
       ref={attach}
       data-testid="region-tag"
       data-object={id}
-      className="absolute top-0 left-0 inline-flex h-5 items-center rounded-full border-[1.5px] border-accent bg-[#1d1d1d] px-[7px] font-mono text-caption font-semibold whitespace-nowrap text-white"
+      data-chosen={chosen || undefined}
+      className="absolute top-0 left-0 inline-flex h-5 items-center rounded-full border-[1.5px] border-accent bg-[#1d1d1d] px-[7px] font-mono text-caption font-semibold whitespace-nowrap text-white data-chosen:border-white data-chosen:bg-accent-fill"
     >
       {label}
     </span>
@@ -134,10 +138,12 @@ function tagText(region: TaggedRegion, confidence: ReviewConfidence) {
 const RegionTags = memo(function RegionTags({
   regions,
   confidence,
+  current,
   register,
 }: {
   regions: readonly TaggedRegion[];
   confidence: ReviewConfidence;
+  current: string | null;
   register: (id: string, node: HTMLElement | null, label: string) => void;
 }) {
   return regions.map((region) => (
@@ -145,6 +151,7 @@ const RegionTags = memo(function RegionTags({
       key={region.id}
       id={region.id}
       label={tagText(region, confidence)}
+      chosen={region.id === current}
       register={register}
     />
   ));
@@ -165,6 +172,8 @@ export function StageSlideMarks({
   sample,
   collapsed,
   current,
+  ring,
+  commenting = false,
   guided,
   ids = true,
   session,
@@ -177,6 +186,8 @@ export function StageSlideMarks({
   sample: SampleCells | null;
   collapsed: boolean;
   current: string | null;
+  ring?: Ring | null;
+  commenting?: boolean;
   guided: boolean;
   ids?: boolean;
   session?: Pick<ReviewSession, "added" | "myDisplay" | "style"> | undefined;
@@ -195,6 +206,7 @@ export function StageSlideMarks({
     (): (TaggedRegion & { box: Box })[] => [
       ...objects.flatMap((item) =>
         !hidden.has(item.object) &&
+        !(commenting && item.object === current) &&
         item.kind === "region" &&
         item.outline &&
         item.outline.length >= 6
@@ -214,7 +226,7 @@ export function StageSlideMarks({
           : [],
       ),
     ],
-    [objects, hidden, added],
+    [objects, hidden, added, commenting, current],
   );
   const register = useCallback((id: string, node: HTMLElement | null) => {
     if (node === null) {
@@ -300,7 +312,17 @@ export function StageSlideMarks({
       data-collapsed={collapsed}
       data-ids={ids}
     >
-      {ids ? <RegionTags regions={regions} confidence={confidence} register={register} /> : null}
+      {ids ? (
+        <RegionTags
+          regions={regions}
+          confidence={confidence}
+          current={current}
+          register={register}
+        />
+      ) : null}
+      {ring && ring.length > 0 && current !== null ? (
+        <CurrentMark engine={engine} object={current} ring={ring} commenting={commenting} />
+      ) : null}
       {sample !== null && collapsed ? (
         <CellCluster
           ref={(node) => {

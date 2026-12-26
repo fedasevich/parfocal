@@ -61,7 +61,7 @@ test("a comment on the current cell is anchored to its ID and shows in its side 
   await expect(card).toContainText("Cell");
   await card.locator("button").first().click();
   const notes = page.getByTestId("stage-object-notes");
-  await expect(notes).toContainText("Comments on this object");
+  await expect(notes).toContainText(/Comments on [A-Z]/);
   await expect(notes).toContainText("Lymphocyte or not?");
 
   await notes.getByRole("textbox").click();

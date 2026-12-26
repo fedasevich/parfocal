@@ -173,10 +173,8 @@ export function DisplayTab({
   const taskCode = display?.task_code ?? t`this task`;
   return (
     <div className="grid gap-3">
-      <p className="m-0 text-body-sm text-fg-dim">
-        <Trans>Only for you, on {taskCode}. Every change redraws the slide at once.</Trans>
-      </p>
       <DisplayPanel
+        intro={<Trans>Only for you, on {taskCode}. Every change redraws the slide at once.</Trans>}
         key={`${preset ?? "task"}-${extraLocks.length}`}
         settings={settings}
         locks={displayLocks(display, extraLocks, drawn)}

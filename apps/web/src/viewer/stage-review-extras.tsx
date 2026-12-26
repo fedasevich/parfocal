@@ -1,6 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
 import type { RegionMeasurement } from "@parfocal/api-client";
-import { Zone, ZonePart } from "@parfocal/ui/components/zone";
 import { lazy, Suspense, useCallback, useState } from "react";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { correctionsBeforeLearning, typeLabelsOf } from "./learner-offer.ts";
@@ -119,20 +118,20 @@ export function StageTables({
   );
   return (
     <>
-      <Zone data-testid="stage-tables" className="px-(--pad-zone) py-3">
-        <ZonePart label={t`Tables under the slide`} className="gap-2">
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-2">
-            <TableToggle open={tableOpen} onToggle={() => setTableOpen((open) => !open)}>
-              {t`Object table`}
-            </TableToggle>
-            {recordOf === null ? null : (
-              <TableToggle open={regionsOpen} onToggle={() => setRegionsOpen((open) => !open)}>
-                {t`Region table`}
-              </TableToggle>
-            )}
-          </div>
-        </ZonePart>
-      </Zone>
+      <section
+        data-testid="stage-tables"
+        aria-label={t`Tables under the slide`}
+        className="grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-2"
+      >
+        <TableToggle open={tableOpen} onToggle={() => setTableOpen((open) => !open)}>
+          {t`Object table`}
+        </TableToggle>
+        {recordOf === null ? null : (
+          <TableToggle open={regionsOpen} onToggle={() => setRegionsOpen((open) => !open)}>
+            {t`Region table`}
+          </TableToggle>
+        )}
+      </section>
       {recordOf !== null && regionsOpen ? (
         <Suspense fallback={null}>
           <StageRegionTable

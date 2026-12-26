@@ -1,3 +1,4 @@
+import "../styles/viewer.css";
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { useLingui } from "@lingui/react/macro";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";

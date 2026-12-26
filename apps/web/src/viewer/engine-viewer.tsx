@@ -559,6 +559,7 @@ function GuardedViewer({
               answersOff={answersOff}
               readOnly={readOnly}
               told={lock !== null && !panelOnly}
+              commenting={shownTab === "comments" && noteObject === currentObject}
               recordedOpinionReason={recordedOpinionReason}
               onOpenSubmit={panel.submit ? submitSlide.request : undefined}
               submitBusy={submitSlide.sending && !submitSlide.dialogOpen}

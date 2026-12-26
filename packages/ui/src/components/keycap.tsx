@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 const keycapVariants = cva(
-  "inline-grid shrink-0 place-items-center rounded-sm border border-b-2 border-line-strong bg-chrome-2 font-mono font-medium leading-none text-fg-dim group-data-[variant=primary]/button:border-white/45 group-data-[variant=primary]/button:bg-transparent group-data-[variant=primary]/button:text-on-accent group-disabled/button:border-line-strong group-disabled/button:text-fg-dim",
+  "inline-grid shrink-0 place-items-center rounded-sm border border-b-2 border-line-strong bg-chrome-2 font-mono font-medium leading-none text-fg-dim group-data-[variant=primary]/button:border-white/45 group-data-[variant=primary]/button:bg-transparent group-data-[variant=primary]/button:text-on-accent group-disabled/button:border-line-strong! group-disabled/button:text-fg-dim!",
   {
     variants: {
       size: {

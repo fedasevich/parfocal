@@ -67,6 +67,18 @@ test("each thread says whether it lives on the slide or on a task", async ({ pag
   await expect(cards(page).nth(1)).toContainText("Is this the fold we saw last week?");
 });
 
+test("the name of the round is never cut", async ({ page }) => {
+  await page.goto(story("components-comments-tab--slide-and-task-threads"));
+  const scopes = page.locator('[data-slot="thread-scope"]');
+  await expect(scopes).toHaveCount(2);
+  for (const scope of await scopes.all()) {
+    expect(await scope.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(
+      0,
+    );
+    expect(await scope.evaluate((node) => getComputedStyle(node).textOverflow)).toBe("clip");
+  }
+});
+
 test("the button asks for a comment on an ID and the notes list shows each decision note", async ({
   page,
 }) => {

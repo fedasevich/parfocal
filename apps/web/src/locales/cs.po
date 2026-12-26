@@ -2728,6 +2728,14 @@ msgstr ""
 msgid "{trimmed} is already a member here."
 msgstr ""
 
+#: src/viewer/stage-object-notes.tsx
+msgid "{type} cell"
+msgstr ""
+
+#: src/viewer/stage-object-notes.tsx
+msgid "{type} region"
+msgstr ""
+
 #: src/screens/review/cells-grid.tsx
 msgid "{typeName} cell"
 msgstr ""
@@ -5451,6 +5459,10 @@ msgstr ""
 msgid "cell"
 msgstr ""
 
+#: src/viewer/stage-object-notes.tsx
+msgid "Cell"
+msgstr ""
+
 #. placeholder {0}: cell.number
 #. placeholder {0}: cell.object
 #. placeholder {0}: selection.id
@@ -6202,6 +6214,10 @@ msgstr ""
 msgid "Close the thread"
 msgstr ""
 
+#: src/viewer/stage-rail.tsx
+msgid "Close the tools"
+msgstr ""
+
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "Close the whole slide"
 msgstr ""
@@ -6377,6 +6393,10 @@ msgstr ""
 msgid "Comment on this layer"
 msgstr ""
 
+#: src/viewer/current-mark.tsx
+msgid "Commenting on {object}"
+msgstr ""
+
 #: src/shell/page-title-names.ts
 #: src/viewer/live-top-bar.tsx
 #: src/viewer/stage-inspector.tsx
@@ -6388,7 +6408,7 @@ msgid "Comments could not load"
 msgstr ""
 
 #: src/screens/review/object-comments.tsx
-msgid "Comments on this object"
+msgid "Comments on <0>{object}</0>"
 msgstr ""
 
 #: src/screens/settings/settings-screen.tsx
@@ -11929,6 +11949,10 @@ msgstr ""
 msgid "More for {0}"
 msgstr ""
 
+#: src/viewer/live-top-bar.tsx
+msgid "More for this slide"
+msgstr ""
+
 #: src/screens/project/project-page.tsx
 msgid "More project actions"
 msgstr ""
@@ -14573,6 +14597,7 @@ msgid "Pair results by"
 msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
+#: src/viewer/stage-rail.tsx
 msgid "Pan"
 msgstr ""
 
@@ -15799,6 +15824,7 @@ msgstr ""
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/measurements/region-table.tsx
 #: src/screens/review/viewer-frame.tsx
+#: src/viewer/stage-object-notes.tsx
 msgid "Region"
 msgstr ""
 
@@ -19644,10 +19670,6 @@ msgstr ""
 msgid "T2 on A1 · {name}"
 msgstr ""
 
-#: ../../packages/ui/src/components/icon.tsx
-msgid "Table"
-msgstr ""
-
 #: src/viewer/stage-review-extras.tsx
 msgid "Tables under the slide"
 msgstr ""
@@ -22076,6 +22098,10 @@ msgstr ""
 #. placeholder {0}: block.title
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Tools for {0}"
+msgstr ""
+
+#: src/viewer/stage-rail.tsx
+msgid "Tools, {name} is on"
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx

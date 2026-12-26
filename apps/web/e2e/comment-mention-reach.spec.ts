@@ -109,7 +109,7 @@ test("a notification opens its object from the bell", async ({ page }) => {
   await expect(page).toHaveURL(/[?&]object=T5/);
   await expect(stage(page)).toHaveAttribute("data-state", "ready", { timeout: 60_000 });
   const notes = page.getByTestId("stage-object-notes");
-  await expect(notes).toContainText("Comments on this object", { timeout: 15_000 });
+  await expect(notes).toContainText(/Comments on [A-Z]/, { timeout: 15_000 });
   await expect(notes).toContainText("T5");
 
   await page.goto(`/projects/${p07}?as=DH`);
