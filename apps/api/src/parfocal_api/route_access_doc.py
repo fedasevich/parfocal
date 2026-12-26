@@ -43,6 +43,7 @@ BLINDING_CHECKS = {
         "ai_hidden_on",
         "blinded_on",
         "confidence_hidden_on",
+        "confidence_locked",
         "first_read_open",
         "sees_reviewer",
     )
