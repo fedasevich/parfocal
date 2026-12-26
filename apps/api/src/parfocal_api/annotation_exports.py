@@ -46,7 +46,7 @@ COLUMNS = [
     ("kind", ColumnType.STRING),
     ("class", ColumnType.STRING),
     ("origin", ColumnType.STRING),
-    ("score", ColumnType.INT),
+    ("score", ColumnType.DOUBLE),
     ("path", ColumnType.STRING),
     ("text", ColumnType.STRING),
 ]
@@ -76,7 +76,7 @@ class Feature:
     geometry: dict[str, Any]
     class_name: str | None
     origin: str
-    score: int | None
+    score: float | None
     text: str | None = None
 
 
@@ -92,6 +92,10 @@ class Plan:
 
 
 router = APIRouter(prefix="/api/slides/{slide_id}/export", tags=["annotations"])
+
+
+def confidence_of(score: int | None) -> float | None:
+    return None if score is None else round(score / 255, 4)
 
 
 def path_of(where: tuple[str, str | None, str], object_id: ObjectId) -> str:
@@ -112,6 +116,10 @@ def properties_of(feature: Feature, where: tuple[str, str | None, str]) -> dict[
     return details
 
 
+def scored(feature: Feature) -> dict[str, float]:
+    return {} if feature.score is None else {"score": feature.score}
+
+
 def geojson_feature(feature: Feature, where: tuple[str, str | None, str]) -> dict[str, Any]:
     return {
         "type": "Feature",
@@ -120,6 +128,7 @@ def geojson_feature(feature: Feature, where: tuple[str, str | None, str]) -> dic
         "properties": {
             "objectType": "cell" if feature.kind == "cell" else "annotation",
             **({"classification": {"name": feature.class_name}} if feature.class_name else {}),
+            **scored(feature),
             "parfocal": properties_of(feature, where),
         },
     }
@@ -130,6 +139,7 @@ def parfocal_object(feature: Feature, where: tuple[str, str | None, str]) -> dic
         "kind": feature.kind,
         "source_id": feature.object_id.text(ascii=True),
         **({"class": feature.class_name} if feature.class_name else {}),
+        **scored(feature),
         **({"text": feature.text} if feature.text is not None else {}),
         "geometry": feature.geometry,
         "properties": {"parfocal": properties_of(feature, where)},
@@ -156,7 +166,7 @@ def cell_feature(cell: Cell, plan: Plan) -> Feature:
         cell_shape(cell.ring),
         plan.cell_classes.get(cell.class_index),
         "ai",
-        None if plan.unscored else cell.score,
+        None if plan.unscored else confidence_of(cell.score),
     )
 
 
@@ -355,7 +365,7 @@ async def ai_rows(
             json.loads(row.geojson),
             None if row.class_index is None else classes.get(row.class_index),
             "ai",
-            row.score,
+            confidence_of(row.score),
         )
         for row in rows
     ]

@@ -17,7 +17,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.annotation_exports import RunNotReadyError, chunk_rows
+from parfocal_api.annotation_exports import RunNotReadyError, chunk_rows, confidence_of
 from parfocal_api.audit import AuditAction
 from parfocal_api.blinding import ai_shown_on, require_ai_shown
 from parfocal_api.context import CurrentPrincipal, TenantConnection
@@ -108,10 +108,6 @@ def stem_of(*parts: str | None) -> str:
 
 def rgb_of(colour: str) -> list[int]:
     return [int(colour[index : index + 2], 16) for index in (1, 3, 5)]
-
-
-def confidence_of(score: int | None) -> float | None:
-    return None if score is None else round(score / 255, 4)
 
 
 def plain(text: str) -> str:

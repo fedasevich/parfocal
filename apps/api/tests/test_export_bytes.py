@@ -47,8 +47,8 @@ AT = datetime(2026, 12, 3, 9, 0, tzinfo=UTC)
 
 def features() -> list[Feature]:
     return [
-        Feature("region", ObjectId(Letter.REGION, 3), SQUARE, "tumor", "ai", 200),
-        Feature("cell", ObjectId(Letter.CELL, 7, region=3), SQUARE, None, "ai", 91),
+        Feature("region", ObjectId(Letter.REGION, 3), SQUARE, "tumor", "ai", 0.7843),
+        Feature("cell", ObjectId(Letter.CELL, 7, region=3), SQUARE, None, "ai", 0.3569),
         Feature("roi", ObjectId(Letter.ROI, 1, person=True), SQUARE, None, "human", None),
         Feature("text", ObjectId(Letter.TEXT, 2, person=True), POINT, None, "human", None, "Ü"),
     ]
@@ -174,7 +174,7 @@ def made() -> dict[str, bytes]:
 
 
 @pytest.mark.parametrize("name", sorted(made()))
-def test_exports_are_byte_for_byte_what_they_were_before_the_folder_rename(name: str) -> None:
+def test_exports_are_byte_for_byte_what_is_stored(name: str) -> None:
     assert made()[name] == (FIXTURES / f"{name}.bin").read_bytes()
 
 
