@@ -2,6 +2,36 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.143.0 (2026-12-26)
+
+### Features
+
+- PILOT-148: Plan and erase the files of long deleted slides, off by default
+- PILOT-149: Delete the sign-in account of an erased person
+
+### Fixes
+
+- TEST-065: Keep the bell's preferences like other shell data
+- PILOT-146: Measure the areas of one slide through the same query
+
+### Performance
+
+- TEST-065: Count AI zones only where a result set exists
+- PILOT-146: Save work in progress on page speed
+- PILOT-146: Read each audit pseudonym once per transaction
+- PILOT-146: Measure page speed before and after
+
+### Docs
+
+- PILOT-148: Log the merged erasure of files and accounts
+- PILOT-149: Close the account deletion and ask for its key
+- PILOT-146: Log the page speed results
+
+### Tests
+
+- TEST-065: Allow fresh notifications after leaving the viewer
+- PILOT-149: Aim the account deletion retry at another workspace
+
 ## v0.142.0 (2026-12-26)
 
 ### Features
