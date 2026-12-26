@@ -7,6 +7,7 @@ from pathlib import Path
 
 SPEC_LIMIT = 30
 DATABASE_LIMIT = 30
+DATABASE_TESTS = ("apps/api/tests/test_*.py", "workers/*/tests/test_*.py")
 TEST_ID = re.compile(
     r"""(?:data-testid|testId|getByTestId\()["'=:{\s(]*([a-z][a-z0-9]*(?:-[a-z0-9]+)+)"""
 )
@@ -52,18 +53,18 @@ def specs_for(root: Path, changed: list[str], limit: int = SPEC_LIMIT) -> list[s
 
 
 def database_tests_for(root: Path, changed: list[str], limit: int = DATABASE_LIMIT) -> list[str]:
-    folder = root / "apps/api/tests"
     modules = {
         ".".join(Path(file).with_suffix("").parts[-2:])
         for file in changed
         if file.endswith(".py") and "/src/" in file
     }
-    support = {Path(file).stem for file in changed if file.startswith("apps/api/tests/")}
+    support = {Path(file).stem for file in changed if "/tests/" in file}
     own: list[str] = []
     scores: dict[str, float] = {}
-    for path in sorted(folder.glob("test_*.py")):
+    paths = [path for pattern in DATABASE_TESTS for path in sorted(root.glob(pattern))]
+    for path in paths:
         text = path.read_text()
-        name = f"apps/api/tests/{path.name}"
+        name = str(path.relative_to(root))
         if name in changed:
             own.append(name)
             continue

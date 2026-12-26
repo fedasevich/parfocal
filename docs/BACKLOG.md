@@ -5731,7 +5731,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   The rule lives next to the ones for a hidden confidence and a first read in `blinding.py`, so every route that carries a class, a score, a count, a map or an agree or disagree derived from them follows it: review objects, result sets, regions, cells, stats, exports, history, rooms and saved decisions. The blinding sweep and the route access table know the rule. People who may see the AI, such as the owner, the adjudicator and the evaluation, lose nothing.
   Done when the blinding sweep finds no class, score or agreement for such a reader before the submit, everything is there after it, and the browser shows "answered" until then.
   Depends on PILOT-139. Size: L. Refs: ADR 0131, ADR 0118.
-- [ ] PILOT-141 · An import asks when scores look like percent
+- [x] PILOT-141 · An import asks when scores look like percent
   Lead 2026-12-26, the recommended answer B to the open question in docs/decisions.md, where an empty answer takes the recommended option. A score of 87 in a file is cut to 1.0 without a word, so every object looks certain.
   The check of an import that finds scores or class probabilities above 1 asks what they mean, with percent offered first when the highest is 100 or less, and shows an example of both readings. A value that is out of range under the chosen reading is listed as such and never cut in silence.
   Done when a file in percent imports as 0.87 after the choice in every format that holds scores, a file from 0 to 1 asks nothing, and the browser shows the question.

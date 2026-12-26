@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- PILOT-141 Lead: merged. PILOT-141 (an import asks when scores look like percent): imports ask how to read scores and class probabilities outside 0 to 1, list out-of-range values instead of cutting them, and link imports show import questions.
 - TEST-065 Lead: v0.140.2 is the first release through scripts/lead/ship.sh. The first run took 18 minutes beside three agents and stopped on the load test, which only worked because replaying the migrations put the folder on Python's path. The repeat took 3 minutes, and tagging and pushing 52 seconds. The full local check took 65 to 100 minutes.
 - PILOT-141 Lead: added PILOT-141 (percent scores in an import) and PILOT-142 (what the walks left).
 - TEST-065 Lead: ci splits the database tests into 4 jobs, the component tests into 4 and the web tests into 6, because the longest job took 51 minutes. The repository is public, so runner minutes are free. Every test file still runs.
