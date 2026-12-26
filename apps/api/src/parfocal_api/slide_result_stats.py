@@ -11,7 +11,7 @@ from parfocal_api.annotations import code_of as added_code
 from parfocal_api.blinding import ai_hidden_on, ai_shown_on, sees_reviewer, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.disagreements import choice_value
-from parfocal_api.evaluation import AREAS, agreed_outlines
+from parfocal_api.evaluation import AreaParts, agreed_outlines, measured_areas
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
 from parfocal_api.queue_rulings import rulings_in_force
@@ -265,18 +265,14 @@ async def ai_against_reviewed(
             in_force,
             row.slide_id,
         )
-        areas = (
-            await connection.execute(
-                AREAS,
-                {
-                    "set_id": set_id,
-                    "ai_numbers": numbers,
-                    "whole_numbers": whole.get(place, []),
-                    "shapes": shapes.get(place, []),
-                    "added_ids": [item.id for item in added],
-                },
-            )
-        ).one()
+        parts = AreaParts(
+            set_id,
+            numbers,
+            whole.get(place, []),
+            shapes.get(place, []),
+            [item.id for item in added],
+        )
+        [areas] = await measured_areas(connection, [parts])
         found = engine.dice(engine.Areas("", "", areas.ai, areas.consensus, areas.overlap))
         dice = None if found is None else round(found, 4)
     return AiAgainstReviewed(

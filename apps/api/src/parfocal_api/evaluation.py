@@ -2,6 +2,8 @@ import asyncio
 import json
 import statistics
 import uuid
+from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import Any
 
 from fastapi import APIRouter
@@ -459,6 +461,33 @@ AREAS = text(
 )
 
 
+@dataclass(frozen=True)
+class AreaParts:
+    set_id: uuid.UUID | None
+    ai_numbers: Sequence[int]
+    whole_numbers: Sequence[int]
+    shapes: Sequence[str]
+    added_ids: Sequence[uuid.UUID]
+
+
+async def measured_areas(connection: AsyncConnection, asked: Sequence[AreaParts]) -> list[Any]:
+    if not asked:
+        return []
+    listed = [
+        {
+            "place": place,
+            "set_id": None if parts.set_id is None else str(parts.set_id),
+            "ai_numbers": list(parts.ai_numbers),
+            "whole_numbers": list(parts.whole_numbers),
+            "shapes": list(parts.shapes),
+            "added_ids": [str(added) for added in parts.added_ids],
+        }
+        for place, parts in enumerate(asked)
+    ]
+    rows = await connection.execute(AREAS, {"asked": json.dumps(listed)})
+    return sorted(rows, key=lambda row: int(row.place))
+
+
 async def agreed_outlines(
     connection: AsyncConnection,
     task_id: uuid.UUID,
@@ -529,33 +558,25 @@ async def region_areas(
     )
     keys = {(slide, name) for (slide, _), name in classes.items()} | {*added_regions, *shapes}
     listed = sorted(keys, key=str)
-    if not listed:
-        return []
     ai_numbers: dict[tuple[uuid.UUID, str], list[int]] = {}
     for (slide_id, number), name in classes.items():
         ai_numbers.setdefault((slide_id, name), []).append(number)
-    asked_areas = [
-        {
-            "place": place,
-            "set_id": None if sets[key[0]] is None else str(sets[key[0]]),
-            "ai_numbers": ai_numbers.get(key, []),
-            "whole_numbers": whole_numbers.get(key, []),
-            "shapes": shapes.get(key, []),
-            "added_ids": [str(added) for added in added_regions.get(key, [])],
-        }
-        for place, key in enumerate(listed)
-    ]
-    rows = await connection.execute(AREAS, {"asked": json.dumps(asked_areas)})
-    measured = {row.place: row for row in rows}
+    rows = await measured_areas(
+        connection,
+        [
+            AreaParts(
+                sets[key[0]],
+                ai_numbers.get(key, []),
+                whole_numbers.get(key, []),
+                shapes.get(key, []),
+                added_regions.get(key, []),
+            )
+            for key in listed
+        ],
+    )
     return [
-        engine.Areas(
-            str(slide_id),
-            name,
-            measured[place].ai,
-            measured[place].consensus,
-            measured[place].overlap,
-        )
-        for place, (slide_id, name) in enumerate(listed)
+        engine.Areas(str(slide_id), name, row.ai, row.consensus, row.overlap)
+        for (slide_id, name), row in zip(listed, rows, strict=True)
     ]
 
 

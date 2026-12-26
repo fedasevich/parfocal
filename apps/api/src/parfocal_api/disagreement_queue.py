@@ -349,7 +349,8 @@ async def claims_of(
     drawers = await drawers_by_set(connection, [each.set_id for each in asked.values()])
     found = await ai_claims_of_slides(connection, store, asked.values())
     for item in queue:
-        drawer = drawers.get(sets.get(item.slide_id), {}).get(item.number)
+        set_id = sets.get(item.slide_id)
+        drawer = None if set_id is None else drawers.get(set_id, {}).get(item.number)
         if item.drawn and drawer is not None:
             drawn[key_of(item)] = drawer
         on_this_slide = found.get(item.slide_id, {})
