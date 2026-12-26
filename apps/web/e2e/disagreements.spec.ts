@@ -294,7 +294,7 @@ test("the prototype index links the queue and the adjudication without scenes", 
   const screens = page.getByRole("list", { name: "Screens" });
   await expect(screens.getByRole("link", { name: /^Disagreements/ })).toHaveCount(1);
   await expect(screens.getByRole("link", { name: /^Sign-off/ })).toHaveCount(5);
-  await expect(screens.getByRole("link", { name: /^Evaluation report/ })).toHaveCount(5);
+  await expect(screens.getByRole("link", { name: /^Evaluation report/ })).toHaveCount(6);
   await screens.getByRole("link", { name: /^Adjudication/ }).click();
   await expect(page).toHaveURL(/\/adjudicate$/);
   await expect(page.getByText("Daniel asked you to decide")).toBeVisible();
