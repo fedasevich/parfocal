@@ -2,6 +2,44 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.140.0 (2026-12-26)
+
+### Features
+
+- PILOT-135: Draw the parts and holes of an object in every renderer
+- PILOT-135: Send the whole shape of result set regions, added regions and split parts
+- PILOT-135: Follow the whole shape on every screen that draws or picks a region
+- PILOT-135: Keep the review stage under the file length limit
+
+### Fixes
+
+- PILOT-133: Export a cell without an outline as a point
+- PILOT-133: Try again when the sign-in service takes no connection and log why it fails
+- PILOT-134: Keep earlier edits on undo of a merge and lock shapes of annotate tasks
+- PILOT-134: Save outlines with holes, crossing strokes and large painted maps
+- PILOT-134: Keep holes when an adjudicator redraws and treat point cells as points
+- PILOT-134: Draw an AI cell that is a point
+
+### Refactoring
+
+- PILOT-134: Move the current shape and closing an outline into hooks
+- PILOT-134: Keep the review stage under the line limit
+
+### Docs
+
+- PILOT-133: Log v0.139.2 and its live import check
+- PILOT-134: Add the reread of the annotate path
+- PILOT-134: Log the annotation reread and add the drawing of holes
+- PILOT-135: Claim the drawing of holes
+- PILOT-135: Add the numbers for holes on the slide
+- PILOT-136: Add the review edit gaps and the report reread
+
+### Tests
+
+- TEST-065: Start each sign-in test with an empty request count
+- PILOT-134: Cover holes, crossing strokes and undo beside a colleague
+- PILOT-134: Expect the AI class on a confirmed cell in the export
+
 ## v0.139.2 (2026-12-26)
 
 ### Fixes
