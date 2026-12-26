@@ -314,15 +314,29 @@ export const confusion = {
 
 export const worstObjects: {
   object: string;
+  slide: number;
+  label: string;
   what: string;
   answers: [QueueValue, QueueValue];
 }[] = [
-  { object: "T2", what: "Tumor region", answers: ["disagree", "agree"] },
-  { object: "T4", what: "Tumor region", answers: ["unsure", "disagree"] },
-  { object: "T5", what: "Tumor region", answers: ["disagree", "agree"] },
-  { object: "T1·C212", what: "Tumor cell", answers: ["unsure", "agree"] },
-  { object: "T1·C145", what: "Tumor cell", answers: ["disagree", "disagree"] },
-  { object: "T1", what: "Tumor region", answers: ["agree", "agree"] },
+  { object: "T2", slide: 1, label: "A1", what: "Tumor region", answers: ["disagree", "agree"] },
+  { object: "T4", slide: 1, label: "A1", what: "Tumor region", answers: ["unsure", "disagree"] },
+  { object: "T5", slide: 1, label: "A1", what: "Tumor region", answers: ["disagree", "agree"] },
+  { object: "T1·C212", slide: 1, label: "A1", what: "Tumor cell", answers: ["unsure", "agree"] },
+  {
+    object: "T1·C145",
+    slide: 1,
+    label: "A1",
+    what: "Tumor cell",
+    answers: ["disagree", "disagree"],
+  },
+  {
+    object: "T1",
+    slide: 4,
+    label: "CMU-1-Small-Region-tumor_031.svs",
+    what: "Tumor region",
+    answers: ["agree", "disagree"],
+  },
 ];
 
 export const reportTemplate = {

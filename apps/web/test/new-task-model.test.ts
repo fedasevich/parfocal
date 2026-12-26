@@ -207,6 +207,15 @@ test("the slide sentence gets singular and plural right", () => {
   );
 });
 
+test("a project with no slides asks for an upload, not for a pick", () => {
+  const empty = { ...data, slides: [], groups: [] };
+  const draft = { ...sceneDraft(data, "slides"), slideIds: [] };
+  const textIn = (from: typeof data) =>
+    issues(draft, from).find((issue) => issue.field === "groups")?.text;
+  assert.equal(textIn(empty), "This project has no slides yet. Upload slides first.");
+  assert.equal(textIn(data), "Pick at least one slide.");
+});
+
 test("the estimate counts 55 objects per slide and 3 hours each", () => {
   const draft = sceneDraft(data, "check");
   assert.equal(

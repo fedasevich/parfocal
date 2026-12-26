@@ -548,7 +548,7 @@ function TaskRow({
           >
             <span className="font-mono">{task.code}</span> · {task.name}
           </TextLink>
-          <small className="max-w-85 truncate text-caption text-fg-faint">
+          <small title={facts.join(" · ")} className="max-w-85 truncate text-caption text-fg-faint">
             {facts.join(" · ")}
           </small>
         </span>
@@ -559,7 +559,7 @@ function TaskRow({
             progress.map((row) => (
               <div
                 key={row.userId}
-                className="grid grid-cols-[minmax(0,150px)_minmax(48px,120px)_auto] items-center gap-3 text-caption"
+                className="grid grid-cols-[minmax(110px,150px)_minmax(40px,120px)_auto] items-center gap-3 text-caption"
               >
                 <Person person={people.byId(row.userId)} size={22} />
                 {row.counted ? (

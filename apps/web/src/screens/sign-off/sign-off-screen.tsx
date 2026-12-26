@@ -343,7 +343,7 @@ function SignOffModal({
                 {
                   icon: "user",
                   label: t`Signed by`,
-                  value: signed.by_user_id ? nameOf(signed.by_user_id) : "",
+                  value: (signed.by_user_id && nameOf(signed.by_user_id)) || t`Name not recorded`,
                 },
                 { icon: "calendar", label: t`When`, value: longDate(signed.at) },
                 {

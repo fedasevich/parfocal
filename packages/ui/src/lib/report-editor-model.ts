@@ -257,7 +257,7 @@ const metricOptions: FieldOption[] = [
   { value: "f1", label: "F1" },
   { value: "dice", label: "Dice" },
   { value: "kappa", label: "Cohen's κ" },
-  { value: "cell-agreement", label: "Cells agreed" },
+  { value: "cell-agreement", label: "Cells agreed with the AI" },
 ];
 
 const rowCounts = (counts: number[], unit: string): FieldOption[] =>

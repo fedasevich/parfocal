@@ -32,7 +32,7 @@ METRIC_LABELS = {
     "f1": "F1",
     "dice": "Dice",
     "kappa": "Cohen's κ",
-    "cell-agreement": "Cells agreed",
+    "cell-agreement": "Cells agreed with the AI",
 }
 SLIDES = ("A1", "A2", "B1")
 PART_LABELS = {"form": "Opinion form", "cells": "Cells", "regions": "Regions"}
@@ -177,7 +177,7 @@ def part_of(block: ReportBlock, decimals: int) -> SamplePart:
     if kind == "opinion-answers":
         return chart(found["style"], "Answer", ANSWERS)
     if kind == "worst-objects":
-        rows = (("T2·C145", "3 of 3"), ("T1·R12", "3 of 3"), ("T4·C88", "2 of 3"))
+        rows = (("T2·C145", "3 of 3"), ("T3", "3 of 3"), ("T4·C88", "2 of 3"))
         return SampleTable(("Object", "Disagreed"), rows)
     if kind == "slide-table":
         columns = found["columns"]

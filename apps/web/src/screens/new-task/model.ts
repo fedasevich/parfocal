@@ -797,7 +797,14 @@ export function issues(draft: Draft, data: TaskData): Issue[] {
     });
   }
   if (!pickedSlides(draft, data).length) {
-    add("slides", "groups", "Pick at least one slide.", { block: true });
+    add(
+      "slides",
+      "groups",
+      data.slides.length
+        ? "Pick at least one slide."
+        : "This project has no slides yet. Upload slides first.",
+      { block: true },
+    );
   } else if (!annotate && !sum.ns) {
     add("slides", "rset", `None of the picked slides has ${rs?.short ?? "this result set"}.`, {
       block: true,

@@ -12,6 +12,7 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Mm, Pt, RGBColor
 
 from parfocal_api.evaluation_paper import (
+    ANSWER_WORDS,
     Bars,
     ChangeRows,
     Empty,
@@ -199,18 +200,19 @@ def add_docx_part(document: Any, part: Part) -> None:
                     mono = col == 0 and part.mono_first
                     write_cell(table.rows[row_index].cells[col], text, bold=mono, mono=mono)
         case ObjectsTable():
-            headers = ("ID", "Object", *part.people)
+            headers = ("ID", "Slide", "Object", *part.people)
             table = document.add_table(rows=len(part.rows) + 1, cols=len(headers))
             for col, heading in enumerate(headers):
                 write_cell(table.rows[0].cells[col], heading, bold=True, fill="#f3f2ee")
-            for row_index, (object_id, what, answers) in enumerate(part.rows, start=1):
+            for row_index, (object_id, slide, what, answers) in enumerate(part.rows, start=1):
                 cells = table.rows[row_index].cells
                 write_cell(cells[0], object_id, bold=True, mono=True)
-                write_cell(cells[1], what)
+                write_cell(cells[1], slide)
+                write_cell(cells[2], what)
                 for offset, answer in enumerate(answers):
                     write_cell(
-                        cells[2 + offset],
-                        answer,
+                        cells[3 + offset],
+                        ANSWER_WORDS.get(answer, answer),
                         bold=True,
                         color=ANSWER_RGB.get(answer, INK_RGB),
                     )
@@ -287,7 +289,8 @@ def add_docx_part(document: Any, part: Part) -> None:
             for row_index, (where, what, who, when) in enumerate(part.rows):
                 cells = table.rows[row_index].cells
                 write_cell(cells[0], where, bold=True, mono=True)
-                write_cell(cells[1], what)
+                write_cell(cells[1], slide)
+                write_cell(cells[2], what)
                 write_cell(cells[2], who)
                 write_cell(cells[3], when, align=WD_ALIGN_PARAGRAPH.RIGHT)
 
@@ -590,18 +593,18 @@ def render_html_part(part: Part) -> str:
                 f"<tbody>{''.join(body_rows)}</tbody></table>"
             )
         case ObjectsTable():
-            headers = ("ID", "Object", *part.people)
+            headers = ("ID", "Slide", "Object", *part.people)
             head_cells = "".join(f'<th scope="col">{esc(name)}</th>' for name in headers)
             body_rows = []
-            for object_id, what, answers in part.rows:
+            for object_id, slide, what, answers in part.rows:
                 ans_cells = "".join(
                     f'<td class="semibold" style="color:{ANSWER_HEX.get(ans, "#111111")}">'
-                    f"{esc(ans)}</td>"
+                    f"{esc(ANSWER_WORDS.get(ans, ans))}</td>"
                     for ans in answers
                 )
                 body_rows.append(
                     f'<tr><td class="mono semibold">{esc(object_id)}</td>'
-                    f"<td>{esc(what)}</td>{ans_cells}</tr>"
+                    f"<td>{esc(slide)}</td><td>{esc(what)}</td>{ans_cells}</tr>"
                 )
             return (
                 f'<table class="ruled"><thead><tr>{head_cells}</tr></thead>'

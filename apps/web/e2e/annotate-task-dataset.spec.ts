@@ -103,6 +103,6 @@ test("a task with nothing signed off explains why both exports are refused", asy
   await page.getByTestId("export-patches").click();
   await page.getByRole("button", { name: "Cut the patches" }).click();
   await expect(page.getByTestId("patch-export-refusal")).toContainText(
-    "Sign off at least one slide, then export again",
+    "sign off at least one slide first",
   );
 });

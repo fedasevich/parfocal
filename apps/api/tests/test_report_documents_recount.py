@@ -38,6 +38,7 @@ NAMES = {"first": "<img src=x> & Ada", "second": '=SUM("Ben")', "third": "Cyd 'Î
 TUMOR, STROMA = "<b>Tumor</b>", "=Stroma"
 AGREE = {"value": "agree"}
 UNSURE = {"value": "unsure"}
+SAID = {"agree": "Agree", "disagree": "Disagree", "unsure": "Not sure"}
 NO = {"value": "disagree", "reasons": ["artefact"]}
 METRICS = ["sensitivity", "precision", "f1", "dice"]
 STROMA_OBJECTS = {("region", 3), ("region", 4), ("cell", 3), ("cell", 4)}
@@ -223,6 +224,7 @@ class Recount:
     reasons: Counter[str]
     values: Counter[str]
     objects: dict[str, tuple[int, int]]
+    labels: dict[Any, str]
     confusion: Counter[tuple[str, str]]
     given: dict[Any, dict[str, str]]
 
@@ -327,6 +329,7 @@ def recount(database: str, case: Awkward) -> Recount:
         for slide in case.slides
     }
     return Recount(
+        labels=labels,
         tallies=dict(tallies),
         dice={name: fmean(found) for name, found in by_class.items()},
         overall_dice=fmean(fmean(found) for found in by_slide.values()),
@@ -444,12 +447,13 @@ def test_every_number_in_each_document_equals_a_count_from_the_stored_rows(
         ["Cohen kappa", spanned(mine.mean_kappa, screen["mean_kappa_interval"])],
         ["Cell agreement between reviewers", rate_text(*mine.between)],
         *([label, str(total), str(against)] for label, (total, against) in counted_slides),
-        ["ID", "Object", *(called[user] for user in report["reviewer_ids"])],
+        ["ID", "Slide", "Object", *(called[user] for user in report["reviewer_ids"])],
         *(
             [
                 f"{'T' if kind == 'region' else 'C'}{number}",
+                mine.labels[slide],
                 f"{label_of[slide, kind, number]} {kind}",
-                *(found.get(user, "") for user in report["reviewer_ids"]),
+                *(SAID.get(found.get(user, ""), "") for user in report["reviewer_ids"]),
             ]
             for (slide, kind, number), found in mine.given.items()
         ),

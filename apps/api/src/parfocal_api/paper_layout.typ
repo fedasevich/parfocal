@@ -106,11 +106,15 @@
 
 #let answer-ink = (agree: rgb("#1f7a3a"), disagree: rgb("#b42318"), unsure: rgb("#9a6400"))
 
+#let answer-words = (agree: "Agree", disagree: "Disagree", unsure: "Not sure")
+
 #let objects-table(part) = ruled-table(
-  ([], sized(8.5, "ID", weight: "semibold"), sized(8.5, "Object", weight: "semibold"),
+  ([], sized(8.5, "ID", weight: "semibold"), sized(8.5, "Slide", weight: "semibold"),
+    sized(8.5, "Object", weight: "semibold"),
     ..part.people.map(name => sized(8.5, name, weight: "semibold"))),
   part.rows.map(row => ([], sized(8.5, mono(row.at(0)), weight: "semibold"), sized(8.5, row.at(1)),
-    ..row.at(2).map(answer => sized(8.5, if answer == "unsure" { "unsure" } else { answer },
+    sized(8.5, row.at(2)),
+    ..row.at(3).map(answer => sized(8.5, answer-words.at(answer, default: answer),
       weight: "semibold", fill: answer-ink.at(answer, default: ink))))),
   first: 48 * px, tall: 16 * px)
 

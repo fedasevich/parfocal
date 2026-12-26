@@ -48,7 +48,7 @@ METRIC_NAMES = {
 REASON_LABELS = {
     "wrong_class": "Wrong cell type",
     "boundary_off": "Boundary is off",
-    "not_class": "Not tumor",
+    "not_class": "Not this class",
     "artefact": "Artefact or fold",
     "two_regions": "Two regions, not one",
     "not_a_cell": "Not a cell",
@@ -119,7 +119,7 @@ class Table:
 @dataclass(frozen=True)
 class ObjectsTable:
     people: tuple[str, ...]
-    rows: tuple[tuple[str, str, tuple[str, ...]], ...]
+    rows: tuple[tuple[str, str, str, tuple[str, ...]], ...]
 
 
 @dataclass(frozen=True)
@@ -403,7 +403,7 @@ def headline_tiles(
         ),
         "cell-agreement": (
             percent(evaluation.cell_agreement_with_ai.value),
-            "Cells agreed",
+            "Cells agreed with the AI",
             shown(
                 percent_range(evaluation.cell_agreement_with_ai.interval)
                 if evaluation.cell_agreement_with_ai.value is not None
@@ -500,7 +500,7 @@ def methods_lines(
         "Proportions carry 95% Wilson intervals. "
         "Kappa, F1 and Dice carry 95% percentile bootstrap intervals over slides "
         f"({evaluation.bootstrap_resamples} resamples, seed {evaluation.bootstrap_seed}). "
-        f"The numbers follow counting rules {evaluation.rules}."
+        f"The numbers follow version {evaluation.rules} of Parfocal's counting rules."
     )
     return tuple(lines)
 
@@ -550,7 +550,7 @@ def comparison_rows(left: Evaluation, right: Evaluation, decimals: int) -> list[
         for label, a, b in numeric
     ]
     cells = (left.cell_agreement_with_ai.value, right.cell_agreement_with_ai.value)
-    rows.append(("Cells agreed", percent(cells[0]), percent(cells[1]), points(*cells)))
+    rows.append(("Cells agreed with the AI", percent(cells[0]), percent(cells[1]), points(*cells)))
     disagreed = [
         sum(count for value, count in evaluation.decisions.counted.items() if value == "disagree")
         for evaluation in (left, right)
@@ -818,7 +818,13 @@ class Builder:
             return tuple(given.get(user_id, "") for user_id in self.report.reviewer_ids)
 
         return (
-            ObjectsTable(people, tuple((row.object, row.what, answers(row)) for row in rows)),
+            ObjectsTable(
+                people,
+                tuple(
+                    (row.object, row.slide_label or "Not recorded", row.what, answers(row))
+                    for row in rows
+                ),
+            ),
             Note(
                 f"{len(rows)} of {self.report.objects} objects. "
                 "Every object is in the CSV with its full ID."
@@ -931,11 +937,11 @@ class Builder:
         ]
         if self.inputs.format.signature:
             signed = self.report.signed_at
-            by = self.report.signed_by_user_id
+            name = self.name_of(self.report.signed_by_user_id)
             line = (
-                f"Signed by {self.name_of(by)} on {self.clock.day_month(signed)} at "
+                f"Signed{f' by {name}' if name else ''} on {self.clock.day_month(signed)} at "
                 f"{self.clock.time(signed)}. Changes after sign-off are logged with a reason."
-                if signed and by
+                if signed
                 else "Not signed yet."
             )
             sections.append(Section("Signature", (Lines((line,)),)))
@@ -1123,9 +1129,14 @@ def part_texts(part: Part) -> list[str]:
         case ObjectsTable():
             return [
                 "ID",
+                "Slide",
                 "Object",
                 *part.people,
-                *(text for row in part.rows for text in (row[0], row[1], *row[2])),
+                *(
+                    text
+                    for row in part.rows
+                    for text in (*row[:3], *(ANSWER_WORDS.get(given, given) for given in row[3]))
+                ),
             ]
         case Matrix():
             return [

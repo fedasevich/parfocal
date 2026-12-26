@@ -35,7 +35,7 @@ const tiles = [
   { value: "0.88", label: "Precision, regions" },
   { value: "0.86", label: "Dice, regions" },
   { value: "0.71", label: "Cohen's κ, reviewers" },
-  { value: "91%", label: "Cells agreed" },
+  { value: "91%", label: "Cells agreed with the AI" },
 ];
 
 function Page({ selected, onSelect }: { selected?: string; onSelect?: (id: string) => void }) {
@@ -97,12 +97,20 @@ function Page({ selected, onSelect }: { selected?: string; onSelect?: (id: strin
             people={["Lenka Malá", "Simona Marková"]}
             rows={[
               {
+                id: "A1-T2",
                 object: "T2",
+                slide: "A1",
                 what: "Tumor region",
                 answers: ["disagree", "agree"],
                 thumb: mockAssets.mid,
               },
-              { object: "T4", what: "Tumor region", answers: ["unsure", "disagree"] },
+              {
+                id: "A1-T4",
+                object: "T4",
+                slide: "A1",
+                what: "Tumor region",
+                answers: ["unsure", "disagree"],
+              },
             ]}
           />
         </ReportBlock>

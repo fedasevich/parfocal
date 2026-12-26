@@ -1,6 +1,7 @@
-import { t } from "@lingui/core/macro";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { plural as plurals, t } from "@lingui/core/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import type { Project, ProjectRoom } from "@parfocal/api-client";
+import { Banner } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { FlowBar, FlowPage, type FlowStep } from "@parfocal/ui/components/flow-page";
 import { Icon } from "@parfocal/ui/components/icon";
@@ -70,7 +71,7 @@ const stepLabels = lazyText(() => [t`Files`, t`Check`, t`Upload`]);
 const stepScenes: LiveScene[] = ["files", "check", "progress"];
 
 const shapeTree = lazyText(() => [
-  { name: "P07-upload/", note: "", depth: 0 },
+  { name: "my-upload/", note: "", depth: 0 },
   { name: "Liver/", note: t`a folder in the project`, depth: 1 },
   { name: "A1_HE.svs", note: "", depth: 2 },
   { name: "A1_HE.geojson", note: t`results next to their slide`, depth: 2 },
@@ -189,6 +190,9 @@ export function LiveWizard({
   const mine = entries.filter((entry) => started.some((identity) => sameFile(identity, entry)));
   const finished = mine.length > 0 && mine.every((entry) => entry.status === "done");
   const running = step === 2;
+  const stopped = entries.filter(
+    (entry) => entry.projectId === project.id && entry.status === "interrupted",
+  );
   const max = state.maxStep;
   const steps: FlowStep[] = stepLabels.map((label, index) => {
     const can = !running && index < 2 && index <= max && !(index === 1 && items.length === 0);
@@ -331,6 +335,16 @@ export function LiveWizard({
         bar={bar}
       >
         <Summary project={project} model={model} scene={shown} />
+        {shown === "empty" && stopped.length > 0 ? (
+          <Banner tone="warn" data-testid="stopped-upload">
+            <Plural
+              value={stopped.length}
+              one="An earlier upload stopped before # file finished. Choose it again to go on from where it stopped:"
+              other="An earlier upload stopped before # files finished. Choose them again to go on from where they stopped:"
+            />{" "}
+            {stopped.map((entry) => entry.name).join(", ")}
+          </Banner>
+        ) : null}
         {step === 0 ? (
           <FilesStep
             model={model}
@@ -776,10 +790,11 @@ function FilesStep({
       ) : null}
       {model.others.length > 0 ? (
         <Hint>
-          {plural(model.others.length, "file")} {model.others.length === 1 ? t`is` : t`are`}{" "}
-          <Trans>not</Trans>{" "}
-          {model.others.length === 1 ? t`a slide or a result` : t`slides or results`}
-          <Trans> and stay out: {model.others.map((other) => other.path).join(", ")}</Trans>
+          {plurals(model.others.length, {
+            one: "# file is not a slide or a result and stays out",
+            other: "# files are not slides or results and stay out",
+          })}
+          : {model.others.map((other) => other.path).join(", ")}
         </Hint>
       ) : null}
       <div className="grid gap-3">

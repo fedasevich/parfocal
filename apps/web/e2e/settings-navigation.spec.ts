@@ -55,7 +55,7 @@ test("the navigation section lists the camera feel rows and a live preview", asy
   await expect(preview).toHaveAttribute("data-coast-ms", "0");
   await settings.getByRole("radio", { name: "Smooth" }).click();
   await expect(preview).not.toHaveAttribute("data-zoom-ms", "0");
-  await settings.getByRole("radio", { name: "View centre" }).click();
+  await settings.getByRole("radio", { name: "View center" }).click();
   await expect(preview).toHaveAttribute("data-anchor", "centre");
 });
 

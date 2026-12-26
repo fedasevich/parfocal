@@ -70560,6 +70560,29 @@
             "type": "string",
             "title": "Object"
           },
+          "slide_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slide Id"
+          },
+          "slide_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slide Label"
+          },
           "what": {
             "type": "string",
             "title": "What"

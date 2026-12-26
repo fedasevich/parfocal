@@ -564,6 +564,7 @@ function LoadedSettings({
     hints: () => (
       <Button
         disabled={seenOrRead.size === 0}
+        title={seenOrRead.size === 0 ? t`No hint has been closed yet` : undefined}
         onClick={() => {
           hints.showAllAgain();
           forgetNotesRead();
@@ -817,7 +818,7 @@ function LoadedSettings({
         value={navigation.zoomAnchor}
         pairs={[
           ["cursor", t`Cursor`],
-          ["centre", t`View centre`],
+          ["centre", t`View center`],
         ]}
         onChange={(value) => changeNavigation({ zoomAnchor: value as Navigation["zoomAnchor"] })}
       />

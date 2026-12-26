@@ -16,6 +16,16 @@ export const percentRange = (interval: IntervalOut | null | undefined) =>
     ? null
     : `${Math.round(interval.low * 100)}% to ${Math.round(interval.high * 100)}%`;
 
+export const percentWithInterval = (rate: {
+  value?: number | null;
+  interval?: IntervalOut | null;
+}) => {
+  if (rate.value == null) return "n/a";
+  const shown = `${Math.round(rate.value * 100)}%`;
+  const range = percentRange(rate.interval);
+  return range ? `${shown} (${range})` : shown;
+};
+
 export function withInterval(
   value: number | null | undefined,
   interval: IntervalOut | null | undefined,
@@ -97,7 +107,7 @@ export function headlineTiles(
     },
     "cell-agreement": {
       value: cells == null ? "n/a" : `${Math.round(cells * 100)}%`,
-      label: "Cells agreed",
+      label: "Cells agreed with the AI",
       interval: shown(
         cells == null ? null : percentRange(evaluation.cell_agreement_with_ai.interval),
       ),
@@ -112,7 +122,7 @@ export const sharedTiles = (evaluation: HeadlineNumbers & Pick<Evaluation, "ai_r
 const reasonLabel: Record<string, string> = {
   wrong_class: "Wrong cell type",
   boundary_off: "Boundary is off",
-  not_class: "Not tumor",
+  not_class: "Not this class",
   artefact: "Artefact or fold",
   two_regions: "Two regions, not one",
   not_a_cell: "Not a cell",
@@ -206,7 +216,7 @@ export function methodsLines(
   const resamples = evaluation.bootstrap_resamples ?? 2000;
   const seed = evaluation.bootstrap_seed ?? 42;
   lines.push(
-    `Proportions carry 95% Wilson intervals. Kappa, F1 and Dice carry 95% percentile bootstrap intervals over slides (${resamples} resamples, seed ${seed}). The numbers follow counting rules ${evaluation.rules ?? 1}.`,
+    `Proportions carry 95% Wilson intervals. Kappa, F1 and Dice carry 95% percentile bootstrap intervals over slides (${resamples} resamples, seed ${seed}). The numbers follow version ${evaluation.rules ?? 1} of Parfocal's counting rules.`,
   );
   return lines;
 }
@@ -254,7 +264,7 @@ export function comparisonRows(left: Evaluation, right: Evaluation, decimals = 2
   }));
   const cells = [left, right].map((item) => item.cell_agreement_with_ai.value);
   rows.push({
-    label: "Cells agreed",
+    label: "Cells agreed with the AI",
     left: percent(cells[0]),
     right: percent(cells[1]),
     change: points(cells[0], cells[1]),

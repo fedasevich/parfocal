@@ -269,7 +269,7 @@ export const sectionRows: Record<Exclude<SettingsSection, "shortcuts">, SettingR
       "spaceMouseRotation",
       "SpaceMouse rotation",
       "device",
-      "Off by default. Twisting the cap moved slides by accident in the 38-pathologist study.",
+      "Off by default. Twisting the cap can turn the slide by accident.",
     ),
     row(
       "feel",

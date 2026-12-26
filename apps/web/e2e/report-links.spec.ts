@@ -11,7 +11,7 @@ test("an owner shares a read-only link, a signed out reader sees only numbers, r
   const heads = page.locator('[data-slot="report-objects-table"] thead th');
   await expect(heads.nth(4)).toBeVisible();
   const people = (await heads.allTextContents())
-    .slice(3)
+    .slice(4)
     .map((name) => name.trim())
     .filter((name) => name.length > 0);
   expect(people.length).toBeGreaterThan(1);

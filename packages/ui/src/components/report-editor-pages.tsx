@@ -39,7 +39,7 @@ const metricLabel = (metric: string) =>
     f1: "F1",
     dice: t`Dice`,
     kappa: "Cohen's κ",
-    "cell-agreement": t`Cells agreed`,
+    "cell-agreement": t`Cells agreed with the AI`,
   })[metric] ?? metric;
 
 function SampleTable({ head, rows }: { head: string[]; rows: string[][] }) {
@@ -185,7 +185,7 @@ function SampleBody({ block, decimals }: { block: EditorBlock; decimals: number 
           head={[t`Object`, t`Disagreed`]}
           rows={[
             ["T2·C145", t`3 of 3`],
-            ["T1·R12", t`3 of 3`],
+            ["T3", t`3 of 3`],
             ["T4·C88", t`2 of 3`],
           ]}
         />
