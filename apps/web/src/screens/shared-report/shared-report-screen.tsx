@@ -20,9 +20,9 @@ import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import type { ReactNode } from "react";
 import {
   answerSpread,
-  headlineTiles,
   opinionRows,
   reasonRows,
+  sharedTiles,
   withInterval,
 } from "../evaluation/numbers.ts";
 import { failedToLoad, LoadFailed } from "../load-failed.tsx";
@@ -100,6 +100,7 @@ function Report({ shared }: { shared: SharedReport }) {
   const { t } = useLingui();
 
   const evaluation = shared.evaluation;
+  const drawn = evaluation.ai_result === false;
   const reasons = reasonRows(evaluation);
   const opinions = opinionRows(evaluation);
   const classes = [
@@ -152,40 +153,46 @@ function Report({ shared }: { shared: SharedReport }) {
           </p>
         ) : null}
       </header>
-      <MetricTiles variant="panel" tiles={headlineTiles(evaluation)} />
+      <MetricTiles variant="panel" tiles={sharedTiles(evaluation)} />
       <Zone title={t`Decisions`}>
         <p className="m-0 text-body-sm text-fg-dim">
           {answerSpread(evaluation) || t`No decisions yet.`}
         </p>
       </Zone>
-      <Zone title={t`Precision and sensitivity`}>
-        <NumberTable
-          label={t`Precision and sensitivity`}
-          head={[
-            t`Class`,
-            t`True positives`,
-            t`False positives`,
-            t`False negatives`,
-            t`Not sure`,
-            t`Precision`,
-            t`Sensitivity`,
-            "F1",
-          ]}
-          rows={classes.map(({ key, label, row }) => ({
-            key,
-            cells: [
-              label,
-              row.true_positives,
-              row.false_positives,
-              row.false_negatives,
-              row.unsure,
-              withInterval(row.precision.value, row.precision.interval),
-              withInterval(row.sensitivity.value, row.sensitivity.interval),
-              withInterval(row.f1, row.f1_interval),
-            ],
-          }))}
-        />
-      </Zone>
+      {drawn ? (
+        <p className="m-0 text-body-sm text-fg-dim">
+          <Trans>This task reviews drawn outlines, so no AI result is scored.</Trans>
+        </p>
+      ) : (
+        <Zone title={t`Precision and sensitivity`}>
+          <NumberTable
+            label={t`Precision and sensitivity`}
+            head={[
+              t`Class`,
+              t`True positives`,
+              t`False positives`,
+              t`False negatives`,
+              t`Not sure`,
+              t`Precision`,
+              t`Sensitivity`,
+              "F1",
+            ]}
+            rows={classes.map(({ key, label, row }) => ({
+              key,
+              cells: [
+                label,
+                row.true_positives,
+                row.false_positives,
+                row.false_negatives,
+                row.unsure,
+                withInterval(row.precision.value, row.precision.interval),
+                withInterval(row.sensitivity.value, row.sensitivity.interval),
+                withInterval(row.f1, row.f1_interval),
+              ],
+            }))}
+          />
+        </Zone>
+      )}
       <Zone title={t`Agreement between reviewers`}>
         <NumberTable
           label={t`Agreement between reviewers`}
@@ -211,7 +218,7 @@ function Report({ shared }: { shared: SharedReport }) {
           </Trans>
         </p>
       </Zone>
-      {Object.keys(evaluation.dice).length ? (
+      {!drawn && Object.keys(evaluation.dice).length ? (
         <Zone title={t`Dice`}>
           <NumberTable
             label={t`Dice`}

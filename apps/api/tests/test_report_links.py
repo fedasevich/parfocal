@@ -22,6 +22,15 @@ def created(api: ApiAs, r: Review) -> dict[str, Any]:
     return response.json()
 
 
+def sign_off(api: ApiAs, r: Review) -> None:
+    lead, task = api(r.people["owner"]), f"/api/review-tasks/{r.task}"
+    for item in lead.get(f"{task}/disagreements").json():
+        place = f"{task}/disagreements/{r.slide}/{item['object']}"
+        assert lead.put(place, json={"answer": "disagree"}).status_code == 200
+    signed = lead.post(f"{task}/sign-off")
+    assert signed.status_code == 200, signed.text
+
+
 def opened(api: ApiAs, token: str) -> Any:
     api.principal = None
     return api.client.get(f"/api/shared-reports/{token}")
@@ -186,3 +195,47 @@ def test_a_link_to_a_deleted_task_is_gone(api: ApiAs, database: str) -> None:
     assert api(r.people["owner"]).delete(f"/api/review-tasks/{r.task}").status_code == 204
     gone = opened(api, link["token"])
     assert (gone.status_code, gone.json()["code"]) == (410, "report-link-gone")
+
+
+@pytest.mark.parametrize("version", [None, 1])
+def test_a_link_ends_when_its_creator_leaves_the_workspace(
+    api: ApiAs, database: str, version: int | None
+) -> None:
+    r = scenario(api, database)
+    lead = r.people["owner"]
+    if version is not None:
+        sign_off(api, r)
+    link = created(api, r)
+    assert (link["version"], link["expired"]) == (version, False)
+    assert opened(api, link["token"]).status_code == 200
+    membership = f"user_id = '{lead.user_id}' AND tenant_id = '{lead.tenant_id}'"
+    at = with_database(OWNER_URL, database)
+    query(at, f"UPDATE memberships SET deactivated_at = now() WHERE {membership}")
+    gone = opened(api, link["token"])
+    assert (gone.status_code, gone.json()["code"]) == (410, "report-link-gone")
+    viewer = r.people["viewer"]
+    query(
+        at,
+        f"UPDATE project_members SET role = 'owner' WHERE user_id = '{viewer.user_id}'",
+    )
+    [listed] = api(viewer).get(links(r)).json()
+    assert listed["expired"] is True
+
+
+def test_a_signed_link_opens_when_a_reviewer_it_counts_is_no_longer_on_the_task(
+    api: ApiAs, database: str
+) -> None:
+    r = scenario(api, database)
+    sign_off(api, r)
+    link = created(api, r)
+    left = r.people["first"].user_id
+    query(
+        with_database(OWNER_URL, database),
+        f"UPDATE evaluation_versions SET evaluation = replace(evaluation::text, '{left}', "
+        f"'{uuid.uuid4()}')::jsonb WHERE task_id = '{r.task}'",
+    )
+    answer = opened(api, link["token"])
+    assert answer.status_code == 200, answer.text
+    [pair] = answer.json()["evaluation"]["kappa"]
+    assert pair["first"] != pair["second"]
+    assert all(pair[side].startswith("Reviewer ") for side in ("first", "second"))

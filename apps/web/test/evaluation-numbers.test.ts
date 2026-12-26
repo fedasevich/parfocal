@@ -9,6 +9,7 @@ import {
   methodsLines,
   opinionRows,
   reasonRows,
+  sharedTiles,
   withInterval,
 } from "../src/screens/evaluation/numbers.ts";
 
@@ -125,4 +126,21 @@ test("the comparison says the slide sets differ when the two tasks have differen
   assert.deepEqual(comparisonSlidesOf(1, 7), { kind: "differ", left: 1, right: 7 });
   assert.deepEqual(comparisonSlidesOf(7, 7), { kind: "same-size", slides: 7 });
   assert.deepEqual(comparisonSlidesOf(12, 3), { kind: "differ", left: 12, right: 3 });
+});
+
+test("a shared report shows the Dice over all slides and no AI scores for drawn outlines", () => {
+  const rate = (value: number) => ({ value, numerator: 1, denominator: 1, interval: null });
+  const shared = {
+    overall: [],
+    dice: { Stroma: rate(0.1), Tumor: rate(0.9) },
+    overall_dice: rate(0.5),
+    mean_kappa: 0.4,
+    cell_agreement_with_ai: rate(1),
+  };
+  const labels = (ai: boolean) =>
+    sharedTiles({ ...shared, ai_result: ai }).map((tile) => tile.label);
+  const dice = sharedTiles(shared).find((tile) => tile.label === "Dice, regions");
+  assert.equal(dice?.value, "0.50");
+  assert.equal(labels(true).length, 6);
+  assert.deepEqual(labels(false), ["Cohen's κ, reviewers"]);
 });

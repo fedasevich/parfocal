@@ -9,6 +9,7 @@ import {
   NONCE_PLACEHOLDER,
   nonceOf,
   uploadOriginOf,
+  withSecurityHeaders,
 } from "../src/security-headers.ts";
 
 const SECRET = btoa("k".repeat(32));
@@ -212,4 +213,15 @@ test("a Worker with a short key answers 503 for tiles and rooms, with the isolat
   } finally {
     console.error = original;
   }
+});
+
+test("an unchanged page keeps its empty 304 answer", async () => {
+  const unchanged = new Response(null, {
+    status: 304,
+    headers: { "Content-Type": "text/html; charset=utf-8" },
+  });
+  const answer = await withSecurityHeaders(new Request("https://app.test/"), unchanged);
+  assert.equal(answer.status, 304);
+  assert.equal(answer.body, null);
+  assert.equal(answer.headers.get("X-Frame-Options"), "DENY");
 });

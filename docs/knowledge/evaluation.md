@@ -27,7 +27,7 @@ The functions take `AiObject` (slide, kind, number, AI class, each reviewer's `R
 
 ## Read-only report links
 
-`parfocal_api.report_links` lets the project owner create, list and revoke links under `/api/review-tasks/{id}/evaluation/links`. `GET /api/shared-reports/{token}` needs no sign-in and returns `SharedReport`, a copy of the evaluation without ids, presets, display settings or free text answers, with reviewers named Reviewer A, B and so on. Links last 30 days, a revoked or expired one answers 410 `report-link-gone`, and every opening is audited as `report-link.opened` ([ADR 0236](../adr/0236-read-only-report-links-show-only-numbers.md)). Add a new `Evaluation` field to `SharedEvaluation` only on purpose.
+`parfocal_api.report_links` lets the project owner create, list and revoke links under `/api/review-tasks/{id}/evaluation/links`. `GET /api/shared-reports/{token}` needs no sign-in and returns `SharedReport`, a copy of the evaluation without ids, presets, display settings or free text answers, with reviewers named Reviewer A, B and so on. Links last 30 days and end when their creator leaves the workspace, a revoked or expired one answers 410 `report-link-gone`, and every opening is audited as `report-link.opened` ([ADR 0236](../adr/0236-read-only-report-links-show-only-numbers.md)). Add a new `Evaluation` field to `SharedEvaluation` only on purpose.
 
 ## The geometric scorer counts pixels as squares on a 4x grid
 

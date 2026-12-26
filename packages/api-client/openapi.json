@@ -87612,6 +87612,16 @@
             "type": "boolean",
             "title": "Sample"
           },
+          "rules": {
+            "type": "integer",
+            "title": "Rules",
+            "default": 1
+          },
+          "ai_result": {
+            "type": "boolean",
+            "title": "Ai Result",
+            "default": true
+          },
           "decisions": {
             "$ref": "#/components/schemas/parfocal_api__evaluation__DecisionCounts"
           },
@@ -87635,6 +87645,16 @@
             },
             "type": "object",
             "title": "Dice"
+          },
+          "overall_dice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RateOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "kappa": {
             "items": {

@@ -16220,6 +16220,8 @@ export const getGetSharedReportResponseMock = (
   signed_at: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + "Z", null]),
   evaluation: {
     sample: faker.datatype.boolean(),
+    rules: faker.number.int(),
+    ai_result: faker.datatype.boolean(),
     decisions: {
       style: faker.helpers.arrayElement(Object.values(DecisionStyle)),
       counts_as: faker.helpers.arrayElements(Object.values(DecisionValue)),
@@ -16330,6 +16332,21 @@ export const getGetSharedReportResponseMock = (
         ]),
       },
     },
+    overall_dice: faker.helpers.arrayElement([
+      {
+        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        numerator: faker.number.int(),
+        denominator: faker.number.int(),
+        interval: faker.helpers.arrayElement([
+          {
+            low: faker.number.float({ fractionDigits: 2 }),
+            high: faker.number.float({ fractionDigits: 2 }),
+          },
+          null,
+        ]),
+      },
+      null,
+    ]),
     kappa: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
       () => ({
         first: faker.string.alpha({ length: { min: 10, max: 20 } }),
