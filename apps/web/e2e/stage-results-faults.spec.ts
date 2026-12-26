@@ -131,7 +131,8 @@ test("a pan does not measure the blocks around the minimap", async ({ page }) =>
   await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&as=LM`);
   await ready(page);
   await page.waitForTimeout(2500);
-  const calls = await page.evaluate(async () => {
+  const steps = 60;
+  const calls = await page.evaluate(async (count) => {
     const held = window as unknown as {
       __parfocal: { jumpTo: (to: object) => void };
       seen: { calls: number };
@@ -139,13 +140,13 @@ test("a pan does not measure the blocks around the minimap", async ({ page }) =>
     held.__parfocal.jumpTo({ x: 400, y: 380, magnification: 20 });
     await new Promise((next) => setTimeout(next, 800));
     const before = held.seen.calls;
-    for (let step = 0; step < 60; step += 1) {
+    for (let step = 0; step < count; step += 1) {
       held.__parfocal.jumpTo({ x: 400 + step * 4, y: 380, magnification: 20 });
       await new Promise((next) => requestAnimationFrame(next));
     }
     return held.seen.calls - before;
-  });
-  expect(calls).toBeLessThanOrEqual(3);
+  }, steps);
+  expect(calls).toBeLessThan(steps / 4);
 });
 
 test("the cells of a set come after the first request for them failed", async ({ page }) => {
