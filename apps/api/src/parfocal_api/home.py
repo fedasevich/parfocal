@@ -4,7 +4,7 @@ from datetime import date, datetime, timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, TypeAdapter
 from sqlalchemy import (
     Boolean,
     DateTime,
@@ -19,7 +19,7 @@ from sqlalchemy import (
     select,
     union_all,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, aggregate_order_by
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
@@ -367,22 +367,35 @@ async def resume_of(
     )
 
 
-async def strip_reviews(
-    connection: AsyncConnection, slide_ids: list[uuid.UUID]
-) -> dict[uuid.UUID, list[StripReview]]:
+STRIP_REVIEWS = TypeAdapter(list[StripReview])
+
+
+def strip_reviews(slide_id: Any) -> Any:
     submitted = review_assignments.alias("submitted")
     latest = func.max(submitted.c.submitted_at)
-    rows = await connection.execute(
-        select(submitted.c.slide_id, submitted.c.user_id, latest.label("submitted_at"))
-        .where(submitted.c.slide_id.in_(slide_ids), finished(submitted))
-        .group_by(submitted.c.slide_id, submitted.c.user_id)
-        .order_by(latest, submitted.c.user_id)
+    people = (
+        select(submitted.c.user_id, latest.label("submitted_at"))
+        .where(submitted.c.slide_id == slide_id, finished(submitted))
+        .group_by(submitted.c.user_id)
+        .correlate(slide_id.table)
+        .subquery()
+        .lateral()
     )
-    found: dict[uuid.UUID, list[StripReview]] = {}
-    for row in rows:
-        review = StripReview(user_id=row.user_id, submitted_at=row.submitted_at)
-        found.setdefault(row.slide_id, []).append(review)
-    return found
+    return (
+        select(
+            func.jsonb_agg(
+                aggregate_order_by(
+                    func.jsonb_build_object(
+                        "user_id", people.c.user_id, "submitted_at", people.c.submitted_at
+                    ),
+                    people.c.submitted_at,
+                    people.c.user_id,
+                )
+            )
+        )
+        .select_from(people)
+        .scalar_subquery()
+    )
 
 
 async def projects_of(
@@ -451,10 +464,11 @@ async def projects_of(
     )
     rows = (
         await connection.execute(
-            select(ranked).where(ranked.c.place <= STRIP).order_by(ranked.c.number, ranked.c.place)
+            select(ranked, strip_reviews(ranked.c.slide_id).label("reviews"))
+            .where(ranked.c.place <= STRIP)
+            .order_by(ranked.c.number, ranked.c.place)
         )
     ).all()
-    reviews = await strip_reviews(connection, [row.slide_id for row in rows if row.slide_reviewed])
     found: dict[uuid.UUID, HomeProject] = {}
     for row in rows:
         project = found.get(row.id)
@@ -477,7 +491,7 @@ async def projects_of(
                     id=row.slide_id,
                     label=row.slide_label,
                     reviewed=row.slide_reviewed,
-                    reviews=reviews.get(row.slide_id, []),
+                    reviews=STRIP_REVIEWS.validate_python(row.reviews or []),
                 )
             )
     without_results = sum(row.without_results for row in {row.id: row for row in rows}.values())
