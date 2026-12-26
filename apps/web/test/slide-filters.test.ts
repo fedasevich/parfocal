@@ -27,6 +27,7 @@ const row = (id: string, project: string, setNames: string[], reviewers: string[
     user_id: user,
     state: "in-review",
   })),
+  finished_reviews: [],
   status: "ready",
   storage: "uploaded",
   created_at: "2026-10-12T09:00:00+02:00",

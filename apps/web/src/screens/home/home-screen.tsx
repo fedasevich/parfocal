@@ -57,6 +57,7 @@ import { slidePosition } from "../my-work/review-progress.ts";
 import { projectColour } from "../palette.ts";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
+import { ReviewedMark } from "../reviewed-mark.tsx";
 import { useSlideProgress } from "../slide-progress.ts";
 import { SlideThumb } from "../slide-thumb.tsx";
 import { useChangeableProjects } from "../use-changeable-projects.ts";
@@ -73,7 +74,6 @@ import {
   type SideBlock,
   sideBlocks,
 } from "./home-layout.ts";
-import { ReviewedMark } from "./reviewed-mark.tsx";
 
 const shortName = (task: { task_name?: string; name?: string }) =>
   (task.task_name ?? task.name ?? "").split(" · ")[0] ?? "";
@@ -275,7 +275,7 @@ function ProjectCard({ project, members }: { project: HomeProject; members: Proj
               file={slide.label}
               className="absolute inset-0 size-full"
             />
-            {slide.reviewed ? <ReviewedMark slide={slide} /> : null}
+            {slide.reviewed ? <ReviewedMark title={slide.label} reviews={slide.reviews} /> : null}
           </span>
         ))}
         {more > 0 ? (

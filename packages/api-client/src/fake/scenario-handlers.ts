@@ -8,6 +8,7 @@ import {
 } from "../generated/api.msw.ts";
 import type {
   Announcement,
+  FinishedReview,
   Home,
   HomeProject,
   Me,
@@ -261,7 +262,7 @@ const coverStrip = (
   own: { id: string; label: string }[],
   total: number,
   reviewedPercent: number,
-  reviewerIds: string[],
+  reviews: FinishedReview[],
 ) => {
   const shown = Math.min(stripLength, total);
   const seen = Math.round((reviewedPercent / 100) * shown);
@@ -269,22 +270,19 @@ const coverStrip = (
     id: own[index]?.id ?? `${code}-cover-${index + 1}`,
     label: own[index]?.label ?? `${code} slide ${index + 1}`,
     reviewed: index < seen,
-    reviews:
-      index < seen
-        ? reviewerIds.map((user_id, day) => ({
-            user_id,
-            submitted_at: `2026-10-${12 + day}T09:00:00Z`,
-          }))
-        : [],
+    reviews: index < seen ? reviews : [],
   }));
 };
 
-const reviewersOf = (project: ScenarioProject) => {
-  const keys = reviewTasks
-    .filter((task) => task.project === project.code)
-    .flatMap((task) => task.reviewers);
-  const unique = [...new Set(keys.length > 0 ? keys : [project.owner])];
-  return unique.map((key) => people[key].id);
+const reviewsIn = (project: ScenarioProject): FinishedReview[] => {
+  const task = reviewTasks.find((candidate) => candidate.project === project.code);
+  return (task?.reviewers ?? [project.owner]).map((key, index) => ({
+    task_code: task?.code ?? "RT-1",
+    task_name: task?.name ?? "Round 1",
+    user_id: people[key].id,
+    submitted_at: `2026-10-${12 + index}T09:00:00Z`,
+    decisions: { agree: 41 - index * 3, disagree: 5 + index * 2, unsure: 2 + index },
+  }));
 };
 
 const toHomeProject = (project: ScenarioProject): HomeProject => {
@@ -305,13 +303,7 @@ const toHomeProject = (project: ScenarioProject): HomeProject => {
     slides: counts.slides,
     result_sets: counts.resultSets,
     reviewed_slides: Math.round((counts.reviewedPercent / 100) * counts.slides),
-    strip: coverStrip(
-      project.code,
-      own,
-      counts.slides,
-      counts.reviewedPercent,
-      reviewersOf(project),
-    ),
+    strip: coverStrip(project.code, own, counts.slides, counts.reviewedPercent, reviewsIn(project)),
   };
 };
 

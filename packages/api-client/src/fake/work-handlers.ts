@@ -173,6 +173,14 @@ export const toSlideRow = (slideId: string): SlideRow => {
         state: review.state,
       };
     });
+  const finished = reviews.every((review) => review.state === "submitted");
+  const finishedReviews = (finished ? reviews : []).map((review, index) => ({
+    task_code: review.task_code,
+    task_name: taskByCode(review.task_code).name,
+    user_id: review.user_id,
+    submitted_at: `2026-10-${12 + index}T09:00:00Z`,
+    decisions: { agree: 41 - index * 3, disagree: 5 + index * 2, unsure: 2 + index },
+  }));
   const sets = slide.sets.map((key) => {
     const set = resultSets.find((candidate) => candidate.key === key);
     if (set === undefined) throw new Error(`no scenario result set ${key}`);
@@ -193,6 +201,7 @@ export const toSlideRow = (slideId: string): SlideRow => {
     folder_name: slide.folderName,
     result_sets: sets,
     reviews,
+    finished_reviews: finishedReviews,
     status: slideStatus({ sets, reviews }),
     storage: "uploaded",
     created_at: "2026-10-12T09:00:00+02:00",

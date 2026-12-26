@@ -10095,8 +10095,18 @@ export const getGetMyHomeResponseMock = (
             { length: faker.number.int({ min: 1, max: 10 }) },
             (_, i) => i + 1,
           ).map(() => ({
+            task_code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            task_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
             user_id: faker.string.uuid(),
             submitted_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+            decisions: faker.helpers.arrayElement([
+              {
+                agree: faker.number.int(),
+                disagree: faker.number.int(),
+                unsure: faker.number.int(),
+              },
+              null,
+            ]),
           })),
         }),
       ),
@@ -21773,6 +21783,19 @@ export const getListMySlidesResponseMock = (
           state: faker.helpers.arrayElement(Object.values(State)),
         }),
       ),
+      finished_reviews: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        task_code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        task_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        user_id: faker.string.uuid(),
+        submitted_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+        decisions: faker.helpers.arrayElement([
+          { agree: faker.number.int(), disagree: faker.number.int(), unsure: faker.number.int() },
+          null,
+        ]),
+      })),
       status: faker.helpers.arrayElement(Object.values(State)),
       storage: faker.helpers.arrayElement(Object.values(SlideStorage)),
       created_at: faker.date.past().toISOString().slice(0, 19) + "Z",

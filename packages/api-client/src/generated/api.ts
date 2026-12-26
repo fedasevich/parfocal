@@ -3536,6 +3536,20 @@ export interface FieldError {
  */
 export type FileName = string;
 
+export interface ReviewDecisions {
+  agree: number;
+  disagree: number;
+  unsure: number;
+}
+
+export interface FinishedReview {
+  task_code: string;
+  task_name: string;
+  user_id: string;
+  submitted_at: string;
+  decisions: ReviewDecisions | null;
+}
+
 export interface ParfocalApiMyWorkDecisionCounts {
   agree: number;
   disagree: number;
@@ -3922,16 +3936,11 @@ export const ProjectRole = {
   viewer: "viewer",
 } as const;
 
-export interface StripReview {
-  user_id: string;
-  submitted_at: string;
-}
-
 export interface StripSlide {
   id: string;
   label: string;
   reviewed: boolean;
-  reviews: StripReview[];
+  reviews: FinishedReview[];
 }
 
 export interface HomeProject {
@@ -7876,6 +7885,7 @@ export interface SlideRow {
   folder_name: string | null;
   result_sets: SetRef[];
   reviews: SlideReview[];
+  finished_reviews: FinishedReview[];
   status: State;
   storage: SlideStorage;
   created_at: string;

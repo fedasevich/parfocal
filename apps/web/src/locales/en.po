@@ -3339,7 +3339,7 @@ msgid "A review task made from this template starts with these. The researcher c
 msgstr "A review task made from this template starts with these. The researcher can change each one in the task, and the report keeps the template."
 
 #: src/screens/disagreements/queue-screen.tsx
-#: src/screens/home/reviewed-mark.tsx
+#: src/screens/reviewed-mark.tsx
 msgid "A reviewer"
 msgstr "A reviewer"
 
@@ -4010,6 +4010,7 @@ msgstr "Against the final layer"
 
 #: ../../packages/ui/src/components/evaluation-report.tsx
 #: ../../packages/ui/src/components/review-popovers.tsx
+#: src/screens/reviewed-mark.tsx
 msgid "Agree"
 msgstr "Agree"
 
@@ -7503,6 +7504,7 @@ msgstr "Directions come as a set of four."
 
 #: ../../packages/ui/src/components/evaluation-report.tsx
 #: ../../packages/ui/src/components/review-popovers.tsx
+#: src/screens/reviewed-mark.tsx
 msgid "Disagree"
 msgstr "Disagree"
 
@@ -13202,6 +13204,7 @@ msgstr "Not started"
 
 #: ../../packages/ui/src/components/evaluation-report.tsx
 #: ../../packages/ui/src/components/review-popovers.tsx
+#: src/screens/reviewed-mark.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Not sure"
 msgstr "Not sure"
@@ -16584,6 +16587,7 @@ msgid "Review your first slide in RT-S1"
 msgstr "Review your first slide in RT-S1"
 
 #: src/screens/home/home-screen.tsx
+#: src/screens/reviewed-mark.tsx
 msgid "Reviewed"
 msgstr "Reviewed"
 
@@ -16598,10 +16602,6 @@ msgstr "Reviewed annotations, GeoJSON"
 #: src/screens/evaluation/task-outputs.tsx
 msgid "Reviewed annotations, Parfocal JSON"
 msgstr "Reviewed annotations, Parfocal JSON"
-
-#: src/screens/home/reviewed-mark.tsx
-msgid "Reviewed by"
-msgstr "Reviewed by"
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Reviewed layer"
