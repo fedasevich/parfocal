@@ -50,6 +50,29 @@ test("a colleague's polygon waits behind the changes marker and appears on a cli
   await expect(lenkaStage).toHaveAttribute("data-save-state", /idle|saved/);
 });
 
+test("my undo steps stay when a colleague's polygon arrives", async ({ context }) => {
+  test.setTimeout(90_000);
+  const lenka = await context.newPage();
+  const anna = await context.newPage();
+  const lenkaStage = await openAs(lenka, "LM");
+  const annaStage = await openAs(anna, "AK");
+  const box = (await annaStage.boundingBox()) ?? { x: 0, y: 0 };
+  const draw = async (page: Page, down: number) => {
+    await page.keyboard.press("p");
+    for (const [x, y] of corners) await page.mouse.click(box.x + x, box.y + y + down);
+    await page.mouse.click(box.x + corners[0][0] + 2, box.y + corners[0][1] + 1 + down);
+  };
+  await draw(lenka, 200);
+  await expect(lenka.getByTestId("polygon-shape")).toHaveCount(1);
+  await expect(lenkaStage).toHaveAttribute("data-save-state", "saved");
+  await draw(anna, 0);
+  await lenka.getByTestId("changes-by").getByRole("button", { name: "Show changes" }).click();
+  await expect(lenka.getByTestId("polygon-shape")).toHaveCount(2);
+  await lenka.keyboard.press("ControlOrMeta+z");
+  await expect(lenka.getByTestId("polygon-shape")).toHaveCount(1);
+  await expect(lenkaStage).toHaveAttribute("data-save-state", "saved");
+});
+
 test("a colleague's polygon arrives by itself after the expert pauses", async ({ context }) => {
   test.setTimeout(90_000);
   const lenka = await context.newPage();
