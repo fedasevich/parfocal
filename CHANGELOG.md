@@ -2,6 +2,33 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.143.1 (2026-12-26)
+
+### Fixes
+
+- PILOT-153: Show names and scores of exported objects in QuPath
+- PILOT-151: Build routes before the snapshot and ask for page data at once
+- PILOT-152: Keep every picked object kind in a task and fix the live walk findings
+
+### Docs
+
+- PILOT-148: Log v0.143.0 and ask for the erasure switch
+- PILOT-148: Record that the erasure stays off
+- PILOT-151: Plan the speed of the deployed app
+- PILOT-152: Plan the walk of the live app
+- PILOT-153: Plan names and scores for QuPath and log the account key
+- PILOT-154: Plan four features that QuPath has and we lack
+- PILOT-154: Log the owner's wish for the design
+- TEST-065: Log the first run with every test green
+
+### Build and CI
+
+- PILOT-151: Ask the GPU after a deploy only when its code changed
+
+### Other
+
+- TEST-065: Test a release once on GitHub and pause scheduled runs
+
 ## v0.143.0 (2026-12-26)
 
 ### Features
