@@ -359,15 +359,15 @@ export function AiSays({
             : { icon: "layers", label: "Result set", value: setName },
           {
             icon: "flag",
-            label: claimHidden ? "Regions" : "Tumor regions",
+            label: "Regions",
             value:
               range.kind === "none"
                 ? t`None`
                 : range.kind === "unknown"
-                  ? t`${range.count}, size unknown`
+                  ? t`${range.count} (size unknown)`
                   : range.kind === "one"
-                    ? `${range.count}, ${range.size}`
-                    : t`${range.count}, ${range.low} to ${range.high}`,
+                    ? t`${range.count} (${range.size} across)`
+                    : t`${range.count} (${range.low} to ${range.high} across)`,
           },
           { icon: "target", label: "Cells", value: t`${cells} in your sample` },
         ]}

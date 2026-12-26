@@ -144,7 +144,7 @@
       ]
     },
     "lines": [
-      "Keep only the regions the AI scores 0.40 or higher: 82% of them are right, and 89% of all regions the reviewers confirmed or added are kept."
+      "Of the regions the AI scores 0.40 or higher, 82% are right. They hold 89% of the regions the reviewers confirmed or added."
     ],
     "covered": [
       "Reviewers judged 208 of the 412 regions the AI found, and these numbers are about those only. 1 region without a clear answer is left out.",
@@ -304,7 +304,7 @@
       ]
     },
     "lines": [
-      "Keep only the regions the AI scores 0.50 or higher: all of them are right, and 72% of all regions the reviewers confirmed or added are kept."
+      "Every one of the 43 judged regions the AI scores 0.50 or higher is right. They hold 72% of the regions the reviewers confirmed or added."
     ],
     "covered": ["", ""]
   },
@@ -461,7 +461,7 @@
       ]
     },
     "lines": [
-      "Keep only the regions the AI scores 0.50 or higher: none of them are right. The reviewers confirmed and added no regions."
+      "None of the 43 judged regions the AI scores 0.50 or higher is right. The reviewers confirmed and added no regions."
     ],
     "covered": ["", ""]
   },
@@ -514,7 +514,7 @@
       ]
     },
     "lines": [
-      "19 regions have an AI score and a clear answer. It takes 20 to show how far the score can be trusted."
+      "19 regions have an AI score and a clear answer. It takes 20 such regions to show how far the score can be trusted."
     ],
     "covered": [
       "Reviewers judged 19 of the 40 regions the AI found, and these numbers are about those only.",
@@ -666,7 +666,7 @@
       ]
     },
     "lines": [
-      "Keep every one of the regions the AI scored: 82% of them are right, and 89% of all regions the reviewers confirmed or added are kept."
+      "Of all regions the AI scored, 82% are right. They hold 89% of the regions the reviewers confirmed or added."
     ],
     "covered": [
       "Reviewers judged 208 of the 412 regions the AI found, and these numbers are about those only. 1 region without a clear answer is left out.",
@@ -808,7 +808,7 @@
       ]
     },
     "lines": [
-      "Keep only the regions the AI scores 1.00: 88% of them are right, and 4% of all regions the reviewers confirmed or added are kept."
+      "Of the regions the AI scores 1.00, 88% are right. They hold 4% of the regions the reviewers confirmed or added."
     ],
     "covered": [
       "Reviewers judged 211 of the 412 regions the AI found, and these numbers are about those only.",
@@ -970,7 +970,7 @@
       ]
     },
     "lines": [
-      "Keep only the regions the AI scores 0.70 or higher: 50% of them are right, and 70% of all regions the reviewers confirmed or added are kept."
+      "Of the regions the AI scores 0.70 or higher, 50% are right. They hold 70% of the regions the reviewers confirmed or added."
     ],
     "covered": ["", ""]
   },
@@ -1168,7 +1168,7 @@
       ]
     },
     "lines": [
-      "Keep only the regions the AI scores 0.55 or higher: 87% of them are right, and 88% of all regions the reviewers confirmed or added are kept."
+      "Of the regions the AI scores 0.55 or higher, 87% are right. They hold 88% of the regions the reviewers confirmed or added."
     ],
     "covered": [
       "Reviewers judged 229 of the 300 regions the AI found, and these numbers are about those only.",
@@ -1540,8 +1540,8 @@
       ]
     },
     "lines": [
-      "Keep only the regions the AI scores 0.60 or higher: 88% of them are right, and 81% of all regions the reviewers confirmed or added are kept.",
-      "Keep only the cells the AI scores 0.60 or higher: 93% of them are right, and 61% of all cells the reviewers confirmed or added are kept."
+      "Of the regions the AI scores 0.60 or higher, 88% are right. They hold 81% of the regions the reviewers confirmed or added.",
+      "Of the cells the AI scores 0.60 or higher, 93% are right. They hold 61% of the cells the reviewers confirmed or added."
     ],
     "covered": [
       "Reviewers judged 208 of the 412 regions the AI found, and these numbers are about those only. 1 region without a clear answer is left out.",
@@ -1701,7 +1701,7 @@
       ]
     },
     "lines": [
-      "Only 1 of the judged regions has an AI score of 0.95 or higher. That is too few for a percentage."
+      "Only 1 judged region has an AI score of 0.95 or higher. That is too few for a percentage."
     ],
     "covered": ["", ""]
   },
@@ -1840,7 +1840,7 @@
       ]
     },
     "lines": [
-      "Keep only the cells the AI scores 0.50 or higher: over 99% of them are right, and 83% of all cells the reviewers confirmed or added are kept."
+      "Of the cells the AI scores 0.50 or higher, over 99% are right. They hold 83% of the cells the reviewers confirmed or added."
     ],
     "covered": [
       "",

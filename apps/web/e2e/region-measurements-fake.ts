@@ -28,11 +28,15 @@ function measured({ regions = 2, classes = 2, pixelSize = true }: Shape) {
       height: 200,
     };
   });
+  const sum = (values: (number | null)[]) =>
+    values.reduce<number>((whole, value) => whole + (value ?? 0), 0);
+  const cells = sum(rows.map((row) => row.cells));
+  const area = sum(rows.map((row) => row.area_mm2));
   const total = {
-    area_mm2: pixelSize ? 12.5 : null,
-    cells: 4321,
-    cells_by_class: names.map(() => 1000),
-    cells_per_mm2: pixelSize ? 345.7 : null,
+    area_mm2: pixelSize ? area : null,
+    cells,
+    cells_by_class: names.map((_, at) => sum(rows.map((row) => row.cells_by_class[at] ?? 0))),
+    cells_per_mm2: pixelSize ? cells / area : null,
   };
   const slide = {
     slide_id: "00000000-0000-4000-8005-000000000001",

@@ -556,6 +556,29 @@ msgstr "{0} · score {1} · {2} left"
 msgid "{0} · they do not block signing, the report lists them"
 msgstr "{0} · they do not block signing, the report lists them"
 
+#. placeholder {0}: range.count
+#. placeholder {1}: range.size
+#: src/screens/review/viewer-frame.tsx
+msgid "{0} ({1} across)"
+msgstr "{0} ({1} across)"
+
+#. placeholder {0}: range.count
+#. placeholder {1}: range.low
+#. placeholder {2}: range.high
+#: src/screens/review/viewer-frame.tsx
+msgid "{0} ({1} to {2} across)"
+msgstr "{0} ({1} to {2} across)"
+
+#. placeholder {0}: percentOf(value)
+#: src/screens/evaluation/ai-scores.ts
+msgid "{0} ({low} to {high})"
+msgstr "{0} ({low} to {high})"
+
+#. placeholder {0}: range.count
+#: src/screens/review/viewer-frame.tsx
+msgid "{0} (size unknown)"
+msgstr "{0} (size unknown)"
+
 #. placeholder {0}: item.name
 #. placeholder {1}: item.version
 #: src/results/painted-map-layer.tsx
@@ -1736,13 +1759,6 @@ msgstr "{0}, {1} of {2, plural, one {# slide} other {# slides}}"
 msgid "{0}, {1} of {2}"
 msgstr "{0}, {1} of {2}"
 
-#. placeholder {0}: range.count
-#. placeholder {1}: range.low
-#. placeholder {2}: range.high
-#: src/screens/review/viewer-frame.tsx
-msgid "{0}, {1} to {2}"
-msgstr "{0}, {1} to {2}"
-
 #. placeholder {0}: offered.code
 #. placeholder {1}: offered.name
 #: src/screens/evaluation/evaluation-screen.tsx
@@ -1859,11 +1875,6 @@ msgstr "{0}, outside any folder"
 #: src/results/add-result-set.tsx
 msgid "{0}, shown in cyan and not saved yet."
 msgstr "{0}, shown in cyan and not saved yet."
-
-#. placeholder {0}: range.count
-#: src/screens/review/viewer-frame.tsx
-msgid "{0}, size unknown"
-msgstr "{0}, size unknown"
 
 #. placeholder {0}: resultOf(step.span.outcome)
 #. placeholder {1}: clockText(step.span.from)
@@ -2214,12 +2225,12 @@ msgid "{jobs} jobs running"
 msgstr "{jobs} jobs running"
 
 #: src/screens/evaluation/ai-scores.ts
-msgid "{judged} has an AI score and a clear answer. It takes {needed} to show how far the score can be trusted."
-msgstr "{judged} has an AI score and a clear answer. It takes {needed} to show how far the score can be trusted."
+msgid "{judged} has an AI score and a clear answer."
+msgstr "{judged} has an AI score and a clear answer."
 
 #: src/screens/evaluation/ai-scores.ts
-msgid "{judged} have an AI score and a clear answer. It takes {needed} to show how far the score can be trusted."
-msgstr "{judged} have an AI score and a clear answer. It takes {needed} to show how far the score can be trusted."
+msgid "{judged} have an AI score and a clear answer."
+msgstr "{judged} have an AI score and a clear answer."
 
 #: ../../packages/ui/src/components/token-field.tsx
 msgid "{label} matches"
@@ -2390,18 +2401,6 @@ msgstr "{open} file{0} a look. The other {1} {2} fine. A file with a problem wai
 msgid "{open} file{0} for a fix. The rest upload now."
 msgstr "{open} file{0} for a fix. The rest upload now."
 
-#: src/screens/evaluation/ai-scores.ts
-msgid "{opening} {precision} of them are right, and {held} {names} the reviewers confirmed or added are kept."
-msgstr "{opening} {precision} of them are right, and {held} {names} the reviewers confirmed or added are kept."
-
-#: src/screens/evaluation/ai-scores.ts
-msgid "{opening} none of them are right."
-msgstr "{opening} none of them are right."
-
-#: src/screens/evaluation/ai-scores.ts
-msgid "{opening} none of them are right. The reviewers confirmed and added no {names}."
-msgstr "{opening} none of them are right. The reviewers confirmed and added no {names}."
-
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "{openThreads} threads are still open."
 msgstr "{openThreads} threads are still open."
@@ -2432,10 +2431,6 @@ msgstr "{parent} could not be split. Nothing was changed."
 #: src/viewer/stage-review-objects.tsx
 msgid "{parent} is split into {count} parts. The AI result is not changed."
 msgstr "{parent} is split into {count} parts. The AI result is not changed."
-
-#: src/screens/evaluation/ai-scores.ts
-msgid "{part} of all"
-msgstr "{part} of all"
 
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "{pending, plural, one {# review not submitted} other {# reviews not submitted}}"
@@ -4193,7 +4188,6 @@ msgstr "Aim, methods and the rules for each class"
 msgid "Alignment"
 msgstr "Alignment"
 
-#: src/screens/evaluation/ai-scores.ts
 #: src/screens/project/tasks-tab.tsx
 msgid "all"
 msgstr "all"
@@ -5427,6 +5421,7 @@ msgstr "Cancelling, keeping the finished tiles"
 msgid "Cannot change the category"
 msgstr "Cannot change the category"
 
+#: src/screens/evaluation/ai-scores.ts
 #: src/screens/review/cells-grid.tsx
 msgid "cell"
 msgstr "cell"
@@ -8331,6 +8326,14 @@ msgstr "Every object is decided, left open or with the adjudicator"
 msgid "Every object needs a class and a polygon in level 0 pixels. A score is optional."
 msgstr "Every object needs a class and a polygon in level 0 pixels. A score is optional."
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "Every one of the {every} judged {names} is right."
+msgstr "Every one of the {every} judged {names} is right."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "Every one of the {every} judged {names} the AI scores {level} is right."
+msgstr "Every one of the {every} judged {names} the AI scores {level} is right."
+
 #: src/app-tour/tour-steps.ts
 msgid "Every project has its own Upload button. This is the format gallery, one slide of every supported format."
 msgstr "Every project has its own Upload button. This is the format gallery, one slide of every supported format."
@@ -8640,6 +8643,10 @@ msgstr "Fewer than {needed} judged"
 #: src/screens/evaluation/ai-scores.ts
 msgid "Fewer than 5 judged"
 msgstr "Fewer than 5 judged"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "Fewer than 5 kept"
+msgstr "Fewer than 5 kept"
 
 #. placeholder {0}: scan.step
 #. placeholder {1}: scan.fields
@@ -10310,6 +10317,10 @@ msgstr "It should be ready in about {count} seconds."
 msgid "It sits near the 0.2 mm line, so both its size and its tumor cell count decide between isolated tumor cells and a micrometastasis. To settle it, {0}."
 msgstr "It sits near the 0.2 mm line, so both its size and its tumor cell count decide between isolated tumor cells and a micrometastasis. To settle it, {0}."
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "It takes {needed} such {names} to show how far the score can be trusted."
+msgstr "It takes {needed} such {names} to show how far the score can be trusted."
+
 #: src/screens/load-failed.tsx
 msgid "It was not found, or you do not have access to it. The address may be wrong, or it was deleted."
 msgstr "It was not found, or you do not have access to it. The address may be wrong, or it was deleted."
@@ -10475,10 +10486,6 @@ msgstr "Keep both"
 msgid "Keep editing"
 msgstr "Keep editing"
 
-#: src/screens/evaluation/ai-scores.ts
-msgid "Keep every one of the {names} the AI scored:"
-msgstr "Keep every one of the {names} the AI scored:"
-
 #: src/feedback/feedback-dialog.tsx
 msgid "Keep it under {maxLength} characters"
 msgstr "Keep it under {maxLength} characters"
@@ -10494,10 +10501,6 @@ msgstr "Keep mine"
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "Keep my zoom on the next object"
 msgstr "Keep my zoom on the next object"
-
-#: src/screens/evaluation/ai-scores.ts
-msgid "Keep only the {names} the AI scores {level}:"
-msgstr "Keep only the {names} the AI scores {level}:"
 
 #: src/screens/evaluation/cutoff-zone.tsx
 msgid "Keep only what the AI scores this high or higher."
@@ -12338,6 +12341,10 @@ msgstr "Next: classes and access"
 msgid "No"
 msgstr "No"
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "No {name}"
+msgstr "No {name}"
+
 #: src/screens/new-task/modals.tsx
 #: src/screens/new-task/slide-picker.tsx
 msgid "no {short}"
@@ -12413,10 +12420,6 @@ msgstr "No archived projects"
 #: src/screens/kpi/task-timing-panel.tsx
 msgid "No area visits recorded yet."
 msgstr "No area visits recorded yet."
-
-#: src/screens/evaluation/ai-scores.ts
-msgid "No cell has an AI score and a clear answer. It takes {needed} to show how far the score can be trusted."
-msgstr "No cell has an AI score and a clear answer. It takes {needed} to show how far the score can be trusted."
 
 #: src/measure/measurement-list.tsx
 #: src/screens/dataset/dataset-screen.tsx
@@ -12610,10 +12613,6 @@ msgstr "No projects yet."
 msgid "No ready result sets"
 msgstr "No ready result sets"
 
-#: src/screens/evaluation/ai-scores.ts
-msgid "No region has an AI score and a clear answer. It takes {needed} to show how far the score can be trusted."
-msgstr "No region has an AI score and a clear answer. It takes {needed} to show how far the score can be trusted."
-
 #: src/screens/admin/people.tsx
 msgid "No researchers"
 msgstr "No researchers"
@@ -12669,8 +12668,8 @@ msgid "No reviewer has a first read to compare yet."
 msgstr "No reviewer has a first read to compare yet."
 
 #: src/screens/evaluation/report-pages.tsx
-msgid "No reviewer has judged an object with an AI score yet. It takes 20 with a clear answer to show how far the score can be trusted."
-msgstr "No reviewer has judged an object with an AI score yet. It takes 20 with a clear answer to show how far the score can be trusted."
+msgid "No reviewer has judged an object with an AI score yet. It takes 20 regions or 20 cells with a clear answer to show how far the score can be trusted."
+msgstr "No reviewer has judged an object with an AI score yet. It takes 20 regions or 20 cells with a clear answer to show how far the score can be trusted."
 
 #: src/screens/admin/people.tsx
 msgid "No reviewers"
@@ -12862,6 +12861,18 @@ msgstr "None judged"
 #: src/screens/evaluation/ai-scores.ts
 msgid "None kept"
 msgstr "None kept"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "None of the {every} judged {names} is right."
+msgstr "None of the {every} judged {names} is right."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "None of the {every} judged {names} the AI scores {level} is right."
+msgstr "None of the {every} judged {names} the AI scores {level} is right."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "None of the judged {names} has an AI score of {level}."
+msgstr "None of the judged {names} has an AI score of {level}."
 
 #: src/screens/new-task/reviewers-step.tsx
 msgid "None picked"
@@ -13514,6 +13525,14 @@ msgstr "Of {version}, started by {who} on {started}"
 msgid "Of {version}, started by {who} on {started}, finished on {0}"
 msgstr "Of {version}, started by {who} on {started}, finished on {0}"
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "Of all {names} the AI scored, {part} are right."
+msgstr "Of all {names} the AI scored, {part} are right."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "Of the {names} the AI scores {level}, {part} are right."
+msgstr "Of the {names} the AI scores {level}, {part} are right."
+
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/send-step.tsx
 #: src/screens/project/settings-tab.tsx
@@ -13696,12 +13715,12 @@ msgid "One tile at a time, up to 4 at once. The origin is in level 0 pixels."
 msgstr "One tile at a time, up to 4 at once. The origin is in level 0 pixels."
 
 #: src/screens/evaluation/ai-scores.ts
-msgid "Only {kept} of the judged {names} have an AI score of {level}. That is too few for a percentage."
-msgstr "Only {kept} of the judged {names} have an AI score of {level}. That is too few for a percentage."
+msgid "Only {kept} judged {names} have an AI score of {level}. That is too few for a percentage."
+msgstr "Only {kept} judged {names} have an AI score of {level}. That is too few for a percentage."
 
 #: src/screens/evaluation/ai-scores.ts
-msgid "Only 1 of the judged {names} has an AI score of {level}. That is too few for a percentage."
-msgstr "Only 1 of the judged {names} has an AI score of {level}. That is too few for a percentage."
+msgid "Only 1 judged {name} has an AI score of {level}. That is too few for a percentage."
+msgstr "Only 1 judged {name} has an AI score of {level}. That is too few for a percentage."
 
 #: src/screens/project/settings-tab.tsx
 msgid "Only a project owner can change these settings."
@@ -15636,6 +15655,10 @@ msgstr "Reduced"
 #: src/screens/developer/developer-screen.tsx
 msgid "Refreshes every 250 ms"
 msgstr "Refreshes every 250 ms"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "region"
+msgstr "region"
 
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/measurements/region-table.tsx
@@ -19883,10 +19906,6 @@ msgstr "The AI said"
 msgid "The AI says {0}. After your corrections it looks like {1}."
 msgstr "The AI says {0}. After your corrections it looks like {1}."
 
-#: src/screens/evaluation/ai-scores.ts
-msgid "The AI scored none of the judged {names} {level}."
-msgstr "The AI scored none of the judged {names} {level}."
-
 #. placeholder {0}: formatAreaMm(area.size)
 #. placeholder {1}: formatAreaMm(area.low)
 #. placeholder {2}: formatAreaMm(area.high)
@@ -20656,6 +20675,10 @@ msgstr "The reviewer has {0} open again with your note. It comes back here when 
 msgid "The reviewer picks the class without seeing the AI's, then Parfocal compares."
 msgstr "The reviewer picks the class without seeing the AI's, then Parfocal compares."
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "The reviewers confirmed and added no {names}."
+msgstr "The reviewers confirmed and added no {names}."
+
 #. placeholder {0}: row.object
 #: src/screens/disagreements/queue-screen.tsx
 msgid "The reviewers have {0} open again"
@@ -21203,6 +21226,14 @@ msgstr "They have no decisions yet, so they are also removed from {names}."
 #: src/screens/admin/people-menu.tsx
 msgid "They have no open work."
 msgstr "They have no open work."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "They hold {held} of the {names} the reviewers confirmed or added."
+msgstr "They hold {held} of the {names} the reviewers confirmed or added."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "They hold all {names} the reviewers confirmed or added."
+msgstr "They hold all {names} the reviewers confirmed or added."
 
 #: src/screens/admin/join-settings.tsx
 msgid "They join as reviewers without anyone saying yes."

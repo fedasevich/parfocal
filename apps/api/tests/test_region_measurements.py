@@ -132,6 +132,47 @@ def test_the_table_matches_the_case_counted_by_hand(api: ApiAs, database: str) -
     assert [row["class_name"] for row in slide["regions"]] == ["Tumor", "Tumor"]
 
 
+def square(x: int, y: int) -> str:
+    return f"POLYGON(({x} {y},{x + 1000} {y},{x + 1000} {y + 1000},{x} {y + 1000},{x} {y}))"
+
+
+def test_a_total_lies_between_the_largest_row_and_the_sum(api: ApiAs, database: str) -> None:
+    cells = [
+        (1, TUMOR, 200, 100.0, 100.0),
+        (2, TUMOR, 200, 700.0, 500.0),
+        (3, STROMA, 200, 800.0, 500.0),
+        (4, STROMA, 200, 1200.0, 500.0),
+        (5, TUMOR, 200, 3500.0, 500.0),
+        (6, TUMOR, 200, 2500.0, 500.0),
+    ]
+    m = made(database, [square(0, 0), square(500, 0), square(3000, 0)], cells)
+    [slide] = measured(api, m)["slides"]
+    rows, total = slide["regions"], slide["total"]
+    assert [row["cells_by_class"] for row in rows] == [[2, 1], [1, 2], [1, 0]]
+    assert (total["cells"], total["cells_by_class"], total["area_mm2"]) == (5, [3, 2], 0.625)
+    for whole, parts in (
+        (total["cells"], [row["cells"] for row in rows]),
+        (total["area_mm2"], [row["area_mm2"] for row in rows]),
+        *(
+            (total["cells_by_class"][at], [row["cells_by_class"][at] for row in rows])
+            for at in range(2)
+        ),
+    ):
+        assert max(parts) <= whole <= sum(parts)
+
+
+def test_the_table_lists_the_regions_the_review_lists(api: ApiAs, database: str) -> None:
+    m = made(database, [RING_WITH_HOLE, OVERLAPPING, ALONE], HAND_CELLS)
+    task = review_task(api, m, [(m.slide, m.layer)], "agree")
+    path = f"/api/review-tasks/{task}/slides/{m.slide}/objects"
+    listed = good(api(m.workspace.people["reader"]).get(path)).json()["objects"]
+    table = measured(api, m, "reader")["slides"][0]["regions"]
+    assert len(table) == 3
+    assert [(row["object"], row["class_name"]) for row in table] == [
+        (item["object"], item["class_name"]) for item in listed if item["kind"] == "region"
+    ]
+
+
 def test_a_slide_without_a_pixel_size_has_no_mm2_and_says_why(api: ApiAs, database: str) -> None:
     m = made(database, [RING_WITH_HOLE], HAND_CELLS, mpp=None)
     [slide] = measured(api, m)["slides"]

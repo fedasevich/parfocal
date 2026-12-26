@@ -185,8 +185,9 @@
   let groups = ()
   let open = ()
   for part in parts {
-    open.push(part)
-    if part.kind != "lead" { groups.push(open); open = () }
+    let follows = open.len() > 0 and (part.kind == "picture" or (part.kind == "table" and part.rows.len() <= 10))
+    if open.len() > 0 and not follows { groups.push(open); open = () }
+    if part.kind == "lead" or follows { open.push(part) } else { groups.push((part,)) }
   }
   if open.len() > 0 { groups.push(open) }
   groups.map(group => if group.len() == 1 { part-of(group.first()) } else {

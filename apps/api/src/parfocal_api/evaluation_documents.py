@@ -285,6 +285,7 @@ def add_docx_part(document: Any, part: Part) -> None:
                 paragraph.paragraph_format.keep_with_next = True
         case Picture():
             document.add_picture(io.BytesIO(png_of(part.svg)), width=Mm(160))
+            document.paragraphs[-1].paragraph_format.keep_with_next = True
         case Lines():
             for line in part.lines:
                 styled_paragraph(document, line, size=9.5, space_after=max(2.0, float(part.gap)))

@@ -761,7 +761,7 @@ class Builder:
             parts += [
                 Lead(lead(group, cutoff), covered.get(group.kind) or ""),
                 Picture(picture(group, cutoff)),
-                Table(*band_table(group, self.spanned)),
+                Table(*band_table(group)),
             ]
             classes = [row for row in scores.classes if row.kind == group.kind]
             if len(classes) > 1:
@@ -769,9 +769,6 @@ class Builder:
         if any(group.kept_right for group in scores.overall):
             parts.append(Note(MEASURES))
         return tuple(parts)
-
-    def spanned(self, found: RateOut) -> str:
-        return with_interval(found.value, found.interval, self.decimals)
 
     def matrix(self, drawn: bool) -> tuple[Part, ...]:
         if drawn:

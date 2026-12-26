@@ -7,7 +7,7 @@ test("the score block joins the report and follows the cutoff", async ({ page })
   await page.goto(page14);
   await page.getByRole("button", { name: "Add it to the report" }).click();
   const block = page.locator('[data-slot="ai-scores"]');
-  await expect(block).toContainText("Keep only the regions the AI scores 0.40 or higher");
+  await expect(block).toContainText("Of the regions the AI scores 0.40 or higher");
   await expect(block).toContainText("Reviewers judged 211 of the 412 regions the AI found");
   await expect(block.getByRole("row", { name: /^0.80 and higher 127 / })).toBeVisible();
   await expect(block.getByRole("row", { name: /^Isolated cells 3 Fewer than 20/ })).toBeVisible();
@@ -21,7 +21,7 @@ test("the score block joins the report and follows the cutoff", async ({ page })
   await field.fill("0,8");
   await field.press("Enter");
   await expect(block).toContainText(
-    "Keep only the regions the AI scores 0.80 or higher: 95% of them are right, and 64% of all regions the reviewers confirmed or added are kept.",
+    "Of the regions the AI scores 0.80 or higher, 95% are right. They hold 64% of the regions the reviewers confirmed or added.",
   );
   await expect(block.getByRole("columnheader", { name: "Precision at 0.80" })).toBeVisible();
   await field.fill("7");

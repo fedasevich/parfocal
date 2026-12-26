@@ -50,5 +50,23 @@ test("a band without a judged object and a share just below all say so", async (
   await answerScores(page, found);
   await page.goto(scoresPage);
   await expect(page.getByRole("row", { name: /^Below 0.40 0 0 None judged/ })).toBeVisible();
-  await expect(page.locator('[data-slot="ai-scores"]')).toContainText("over 99% of them are right");
+  await expect(page.locator('[data-slot="ai-scores"]')).toContainText("over 99% are right");
+});
+
+test("on a phone the sentence and the tables fit the screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const found = scoreCases["regions-and-cells"];
+  if (!found) throw new Error("The case is missing");
+  await answerScores(page, found);
+  await page.goto(scoresPage);
+  const block = page.locator('[data-slot="ai-scores"]');
+  await expect(block).toBeVisible();
+  const outside = await block.locator("p, table").evaluateAll((parts) => {
+    const seen = parts[0]?.closest<HTMLElement>(".overflow-auto.rounded-zone")?.clientWidth ?? 0;
+    const start = parts[0]?.closest(".overflow-auto.rounded-zone")?.getBoundingClientRect().left;
+    return parts
+      .filter((part) => part.getBoundingClientRect().right > (start ?? 0) + seen + 1)
+      .map((part) => part.textContent);
+  });
+  expect(outside).toEqual([]);
 });

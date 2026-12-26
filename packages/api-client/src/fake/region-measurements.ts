@@ -2,6 +2,7 @@ import { HttpResponse, http, type RequestHandler } from "msw";
 import type { RegionMeasurement, RegionMeasurements } from "../generated/api.ts";
 import { hidesResultSetFrom } from "./review-decisions.ts";
 import { reviewTasks, slides } from "./scenario.ts";
+import { placedReviewObjects } from "./scenario-review.ts";
 import { toReviewTaskDetail } from "./work-handlers.ts";
 
 const problem = (status: number, code: string, title: string) =>
@@ -12,19 +13,33 @@ const problem = (status: number, code: string, title: string) =>
 
 const classes = [
   { name: "Tumor", colour: "#d1495b" },
-  { name: "Stroma", colour: "#2e86ab" },
+  { name: "Immune", colour: "#2e86ab" },
 ];
 
-const shapes = [
-  { area: 0.42, tumor: 610, stroma: 188, x: 40, y: 40, width: 360, height: 260 },
-  { area: 0.18, tumor: 96, stroma: 241, x: 500, y: 120, width: 260, height: 300 },
-];
+const boxOf = (outline: readonly number[]) => {
+  const xs = outline.filter((_, at) => at % 2 === 0);
+  const ys = outline.filter((_, at) => at % 2 === 1);
+  const [x, y] = [Math.min(...xs), Math.min(...ys)];
+  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+};
+
+const shapes = placedReviewObjects
+  .filter((item) => item.kind === "region")
+  .map((item, at) => {
+    const area = Number((0.4 * (item.sizeMm ?? 1) ** 2).toFixed(4));
+    return {
+      area,
+      tumor: Math.round(area * (900 + 160 * at)),
+      other: Math.round(area * (420 - 60 * at)),
+      ...boxOf(item.outline ?? [0, 0, 1, 1]),
+    };
+  });
 
 const perMm2 = (cells: number, area: number) => Math.round((100 * cells) / area) / 100;
 
 const regionOf = (shape: (typeof shapes)[number], at: number): RegionMeasurement => {
-  const cells = shape.tumor + shape.stroma;
-  const kind = classes[at % classes.length];
+  const cells = shape.tumor + shape.other;
+  const kind = classes[0];
   return {
     object: `T${at + 1}`,
     number: at + 1,
@@ -32,7 +47,7 @@ const regionOf = (shape: (typeof shapes)[number], at: number): RegionMeasurement
     colour: kind?.colour ?? null,
     area_mm2: shape.area,
     cells,
-    cells_by_class: [shape.tumor, shape.stroma],
+    cells_by_class: [shape.tumor, shape.other],
     cells_per_mm2: perMm2(cells, shape.area),
     x: shape.x,
     y: shape.y,

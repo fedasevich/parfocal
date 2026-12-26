@@ -6,7 +6,6 @@ import type {
   ScoreCoverage,
   TaskReportLayout,
 } from "@parfocal/api-client";
-import { withInterval } from "./numbers.ts";
 
 export const steps = 100;
 export const scoreBlockKind = "ai-scores";
@@ -22,17 +21,23 @@ export const cutoffOf = (
 
 const count = (value: number) => value.toLocaleString("en-US");
 const fewest = 5;
+const exact = 1e-9;
 
-function share(part: number, whole: number): string {
-  const shown = Math.round((100 * part) / whole);
-  if (part < whole && shown === 100) return ">99%";
-  return part && shown === 0 ? "<1%" : `${shown}%`;
+type RateInterval = { low: number; high: number } | null | undefined;
+
+export function percentOf(value: number): string {
+  const shown = Math.round(100 * value);
+  if (value < 1 - exact && shown === 100) return t`over 99%`;
+  return value > exact && shown === 0 ? t`under 1%` : `${shown}%`;
 }
 
-function saidShare(part: number, whole: number): string {
-  const shown = share(part, whole);
-  if (shown === ">99%") return t`over 99%`;
-  return shown === "<1%" ? t`under 1%` : shown;
+const share = (part: number, whole: number) => percentOf(part / whole);
+
+function spanned({ value, interval }: { value: number; interval?: RateInterval }): string {
+  if (!interval) return percentOf(value);
+  const low = percentOf(interval.low);
+  const high = percentOf(interval.high);
+  return t`${percentOf(value)} (${low} to ${high})`;
 }
 
 export const isRegion = (group: { kind: string }) => group.kind === "region";
@@ -49,22 +54,38 @@ export function leadLine(group: GroupQuality, cutoff: number): string {
   const names = isRegion(group) ? t`regions` : t`cells`;
   const lowest = cutoffText(cutoff);
   const level = at === steps ? lowest : t`${lowest} or higher`;
-  if (!kept) return t`The AI scored none of the judged ${names} ${level}.`;
+  if (!kept) return t`None of the judged ${names} has an AI score of ${level}.`;
+  if (kept === 1) {
+    const name = isRegion(group) ? t`region` : t`cell`;
+    return t`Only 1 judged ${name} has an AI score of ${level}. That is too few for a percentage.`;
+  }
   if (kept < fewest)
-    return kept === 1
-      ? t`Only 1 of the judged ${names} has an AI score of ${level}. That is too few for a percentage.`
-      : t`Only ${kept} of the judged ${names} have an AI score of ${level}. That is too few for a percentage.`;
-  const opening = at
-    ? t`Keep only the ${names} the AI scores ${level}:`
-    : t`Keep every one of the ${names} the AI scored:`;
-  if (!right)
-    return group.real
-      ? t`${opening} none of them are right.`
-      : t`${opening} none of them are right. The reviewers confirmed and added no ${names}.`;
-  const precision = right === kept ? t`all` : saidShare(right, kept);
-  const part = saidShare(right, group.real);
-  const held = right === group.real ? t`all` : t`${part} of all`;
-  return t`${opening} ${precision} of them are right, and ${held} ${names} the reviewers confirmed or added are kept.`;
+    return t`Only ${kept} judged ${names} have an AI score of ${level}. That is too few for a percentage.`;
+  const every = count(kept);
+  if (!right) {
+    const none = at
+      ? t`None of the ${every} judged ${names} the AI scores ${level} is right.`
+      : t`None of the ${every} judged ${names} is right.`;
+    return group.real ? none : `${none} ${t`The reviewers confirmed and added no ${names}.`}`;
+  }
+  const held = share(right, group.real);
+  const holds =
+    right === group.real
+      ? t`They hold all ${names} the reviewers confirmed or added.`
+      : t`They hold ${held} of the ${names} the reviewers confirmed or added.`;
+  return `${rightLine(at, right, kept, names, level)} ${holds}`;
+}
+
+function rightLine(at: number, right: number, kept: number, names: string, level: string) {
+  const every = count(kept);
+  if (right === kept)
+    return at
+      ? t`Every one of the ${every} judged ${names} the AI scores ${level} is right.`
+      : t`Every one of the ${every} judged ${names} is right.`;
+  const part = share(right, kept);
+  return at
+    ? t`Of the ${names} the AI scores ${level}, ${part} are right.`
+    : t`Of all ${names} the AI scored, ${part} are right.`;
 }
 
 export function coverageLine(row: ScoreCoverage | undefined): string {
@@ -88,15 +109,14 @@ export function coverageLine(row: ScoreCoverage | undefined): string {
 }
 
 export function tooFewLine(group: GroupQuality): string {
-  const judged = objectsOf(group.judged, group.kind);
   const needed = group.needed ?? 20;
-  if (!group.judged)
-    return isRegion(group)
-      ? t`No region has an AI score and a clear answer. It takes ${needed} to show how far the score can be trusted.`
-      : t`No cell has an AI score and a clear answer. It takes ${needed} to show how far the score can be trusted.`;
-  return group.judged === 1
-    ? t`${judged} has an AI score and a clear answer. It takes ${needed} to show how far the score can be trusted.`
-    : t`${judged} have an AI score and a clear answer. It takes ${needed} to show how far the score can be trusted.`;
+  const names = isRegion(group) ? t`regions` : t`cells`;
+  const name = isRegion(group) ? t`region` : t`cell`;
+  const judged = group.judged ? objectsOf(group.judged, group.kind) : t`No ${name}`;
+  const takes = t`It takes ${needed} such ${names} to show how far the score can be trusted.`;
+  return group.judged > 1
+    ? `${t`${judged} have an AI score and a clear answer.`} ${takes}`
+    : `${t`${judged} has an AI score and a clear answer.`} ${takes}`;
 }
 
 export function bandName(bands: readonly BandQuality[], at: number): string {
@@ -107,13 +127,13 @@ export function bandName(bands: readonly BandQuality[], at: number): string {
   return lowest === 0 ? t`Below ${above}` : t`${from} to ${above}`;
 }
 
-export const bandRows = (group: GroupQuality, decimals: number): string[][] =>
+export const bandRows = (group: GroupQuality): string[][] =>
   group.bands.map((band, at) => [
     bandName(group.bands, at),
     count(band.judged),
     count(band.right),
     band.share
-      ? withInterval(band.share.value, band.share.interval, decimals)
+      ? spanned({ value: band.share.value ?? 0, interval: band.share.interval })
       : band.judged
         ? t`Fewer than 5 judged`
         : t`None judged`,
@@ -130,7 +150,7 @@ export const classRows = (groups: readonly GroupQuality[], cutoff: number): stri
     return [
       group.class_name,
       judged,
-      kept ? share(right, kept) : t`None kept`,
+      kept >= fewest ? share(right, kept) : kept ? t`Fewer than 5 kept` : t`None kept`,
       group.real ? share(right, group.real) : t`None confirmed`,
     ];
   });
@@ -140,11 +160,16 @@ export type CurvePoint = { step: number; value: number };
 export const precisionPoints = (group: GroupQuality): CurvePoint[] =>
   group.kept_right.flatMap((right, step) => {
     const kept = right + (group.kept_wrong[step] ?? 0);
-    return kept ? [{ step, value: right / kept }] : [];
+    return kept >= fewest ? [{ step, value: right / kept }] : [];
   });
 
 export const sensitivityPoints = (group: GroupQuality): CurvePoint[] =>
-  group.real ? group.kept_right.map((right, step) => ({ step, value: right / group.real })) : [];
+  group.real
+    ? precisionPoints(group).map(({ step }) => ({
+        step,
+        value: (group.kept_right[step] ?? 0) / group.real,
+      }))
+    : [];
 
 type LayoutBlocks = TaskReportLayout["blocks"];
 

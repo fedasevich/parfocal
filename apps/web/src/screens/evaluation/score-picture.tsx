@@ -21,11 +21,26 @@ const columnsTop = 20;
 const columnsBase = 96;
 const linesTop = 116;
 const linesBase = 206;
-const nameGap = 10;
+const nameGap = 13;
 const roomTop = 4;
 const labelRoom = 14;
 
-const xOf = (step: number) => left + (span * step) / steps;
+const inset = 10;
+const nameRoom = 50;
+
+const edgesOf = (group: GroupQuality) =>
+  [...group.bands.map((band) => band.lowest * steps), steps].sort((a, b) => a - b);
+
+function scaleOf(edges: readonly number[]) {
+  const wide = (span - 2 * inset) / (edges.length - 1);
+  return (step: number) => {
+    const above = edges.findIndex((edge) => edge > step);
+    const at = above === -1 ? edges.length - 2 : Math.max(0, above - 1);
+    const from = edges[at] ?? 0;
+    const into = (step - from) / ((edges[at + 1] ?? steps) - from);
+    return left + inset + wide * (at + into);
+  };
+}
 const yOf = (value: number) => linesBase - (linesBase - linesTop) * value;
 
 function labelX(middle: number, line: number): number {
@@ -35,11 +50,14 @@ function labelX(middle: number, line: number): number {
 
 type Line = { name: string; ink: string; dash?: string; points: CurvePoint[] };
 
-function endsOf(lines: Line[]) {
+function endsOf(lines: Line[], xOf: (step: number) => number, cut: number) {
   const ends = lines
     .flatMap((line) => {
       const last = line.points.at(-1);
-      return last ? [{ ...line, x: xOf(steps), y: yOf(last.value) }] : [];
+      if (!last) return [];
+      const end = xOf(last.step);
+      const crossed = end - 2 < cut && cut < end + nameRoom;
+      return [{ ...line, x: crossed ? left + span : end, y: yOf(last.value) }];
     })
     .sort((a, b) => a.y - b.y);
   const [upper, lower] = ends;
@@ -54,6 +72,9 @@ function endsOf(lines: Line[]) {
 export function ScorePicture({ group, cutoff }: { group: GroupQuality; cutoff: number }) {
   const { t } = useLingui();
   const at = stepOf(cutoff);
+  const edges = edgesOf(group);
+  const xOf = scaleOf(edges);
+  const cut = xOf(at);
   const hatch = `wrong-${group.kind}`;
   const most = Math.max(1, ...group.bands.map((band) => band.judged));
   const tall = (columnsBase - columnsTop) / most;
@@ -98,15 +119,6 @@ export function ScorePicture({ group, cutoff }: { group: GroupQuality; cutoff: n
               stroke={ink}
               strokeWidth={0.5}
             />
-            {band.judged ? (
-              <text
-                x={labelX((from + to) / 2, xOf(at))}
-                y={columnsBase - whole - 4}
-                textAnchor="middle"
-              >
-                {band.judged.toLocaleString("en-US")}
-              </text>
-            ) : null}
           </g>
         );
       })}
@@ -134,22 +146,36 @@ export function ScorePicture({ group, cutoff }: { group: GroupQuality; cutoff: n
       <rect
         x={left}
         y={8}
-        width={xOf(at) - left}
+        width={cut - left}
         height={linesBase - 7}
         fill="#ffffff"
         fillOpacity={0.68}
       />
-      <path d={`M${xOf(at)} 10V${linesBase}`} stroke={ink} strokeWidth={1} />
-      <text x={xOf(at)} y={6} textAnchor="middle" fill={ink} fontWeight={600}>
+      <path d={`M${cut} 10V${linesBase}`} stroke={ink} strokeWidth={1} />
+      <text x={cut} y={6} textAnchor="middle" fill={ink} fontWeight={600}>
         {cutoffText(cutoff)}
       </text>
       {lines.map((line) => {
         const chosen = line.points.find((point) => point.step === at);
         return chosen ? (
-          <circle key={line.name} cx={xOf(at)} cy={yOf(chosen.value)} r={2.5} fill={line.ink} />
+          <circle key={line.name} cx={cut} cy={yOf(chosen.value)} r={2.5} fill={line.ink} />
         ) : null;
       })}
-      {endsOf(lines).map((end) => (
+      {group.bands.map((band, index) => {
+        const middle =
+          (xOf(band.lowest * steps) + xOf((group.bands[index - 1]?.lowest ?? 1) * steps)) / 2;
+        return (
+          <text
+            key={band.band}
+            x={labelX(middle, cut)}
+            y={columnsBase - band.judged * tall - 4}
+            textAnchor="middle"
+          >
+            {band.judged.toLocaleString("en-US")}
+          </text>
+        );
+      })}
+      {endsOf(lines, xOf, cut).map((end) => (
         <text key={end.name} x={end.x + 6} y={end.y + 2.5} fill={end.ink} fontWeight={600}>
           {end.name}
         </text>
@@ -173,9 +199,9 @@ export function ScorePicture({ group, cutoff }: { group: GroupQuality; cutoff: n
       <text x={key + 14} y={91.5}>
         {t`Wrong`}
       </text>
-      {[0, 20, 40, 60, 80, 100].map((step) => (
+      {edges.map((step) => (
         <text key={step} x={xOf(step)} y={linesBase + 12} textAnchor="middle">
-          {(step / steps).toFixed(1)}
+          {(step / steps).toFixed(2)}
         </text>
       ))}
       <text x={left + span / 2} y={linesBase + 24} textAnchor="middle">

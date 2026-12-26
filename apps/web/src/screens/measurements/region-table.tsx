@@ -50,9 +50,7 @@ function ClassMark({ name, colour }: { name: string; colour: string | null }) {
   return (
     <span className="flex min-w-0 items-center gap-1.5">
       <ClassSwatch color={colour ?? "var(--fg-faint)"} />
-      <span className="truncate" title={name}>
-        {name}
-      </span>
+      <span className="min-w-0 text-left break-words whitespace-normal">{name}</span>
     </span>
   );
 }
@@ -251,7 +249,7 @@ export function RegionTable({
       ? {
           tabIndex: 0,
           className:
-            "cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent focus-visible:outline-solid",
+            "cursor-pointer scroll-mt-14 scroll-mb-12 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent focus-visible:outline-solid",
           onClick: () => onPick(row),
           onPointerEnter: () => onPoint?.(row),
           onPointerLeave: () => onPoint?.(null),
@@ -263,7 +261,7 @@ export function RegionTable({
             onPick(row);
           },
         }
-      : {};
+      : { className: "scroll-mt-14 scroll-mb-12" };
   const name = (slide: SlideMeasurements, row: RegionMeasurement) =>
     renderRegion ? renderRegion(slide, row) : <b>{regionLabel(row)}</b>;
   const spare = 1 + (has.named ? 1 : 0);

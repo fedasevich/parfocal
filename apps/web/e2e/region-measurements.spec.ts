@@ -28,9 +28,9 @@ test("the evaluation opens the table of the whole task, grouped by slide", async
   await expect(page).toHaveURL(/\/regions$/);
   await expect(page.getByRole("heading", { name: "Measurements per region" })).toBeVisible();
   const first = page.getByRole("row", { name: /^T1 Tumor/ }).first();
-  await expect(first).toContainText("0.42");
-  await expect(first).toContainText("798");
-  await expect(first).toContainText("1,900");
+  await expect(first).toContainText("23.716");
+  await expect(first).toContainText("31,305");
+  await expect(first).toContainText("1,320");
   await expect(page.getByRole("row", { name: /^Total/ })).toBeVisible();
   const saved = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download the table (CSV)" }).click();
@@ -122,6 +122,9 @@ test("in a review task the row marks its region and a click opens it", async ({ 
   const panel = await openReview(page);
   const table = page.getByTestId("stage-region-table");
   const outlines = page.getByTestId("review-object-outlines");
+  await expect(page.getByTestId("measured-set")).toHaveText(/\S/);
+  await expect(table.locator("tr[data-region]")).toHaveCount(5);
+  await expect(page.getByTestId("stage-inspector")).toContainText("5 (400 µm to 7.7 mm across)");
   await table.locator('tr[data-region="1"]').click();
   await expect(panel).toHaveAttribute("data-current", "T1");
   await expect(table.locator('tr[data-region="1"]')).toHaveAttribute("data-state", "selected");

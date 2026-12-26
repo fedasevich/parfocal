@@ -20,8 +20,8 @@ from parfocal_common.result_imports import result_set_prefix
 pytestmark = pytest.mark.db
 
 LEAD = (
-    "Keep only the cells the AI scores 0.70 or higher: 86% of them are right, and 71% of all "
-    "cells the reviewers confirmed or added are kept."
+    "Of the cells the AI scores 0.70 or higher, 86% are right. They hold 71% of the cells the "
+    "reviewers confirmed or added."
 )
 HIGH, LOW, NONE = 204, 102, 0
 
@@ -110,7 +110,7 @@ def test_every_report_file_answers_at_the_chosen_cutoff(api: ApiAs, database: st
         assert "Reviewers judged 25 of the 30 cells the AI found" in shown
     assert page.count("<svg") == 1
     layout(api, r, None)
-    assert "scores 0.40 or higher: 70% of them are right" in exported(api, r, "report.html").text
+    assert "scores 0.40 or higher, 70% are right" in exported(api, r, "report.html").text
 
 
 def test_the_objects_file_carries_the_score_and_leaves_it_empty_where_there_is_none(

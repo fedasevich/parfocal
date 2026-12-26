@@ -3,6 +3,7 @@ import {
   getDownloadRegionMeasurementsUrl,
   type RegionMeasurement,
   useGetRegionMeasurements,
+  useGetResultSet,
 } from "@parfocal/api-client";
 import { IconButton } from "@parfocal/ui/components/icon-button";
 import { useEffect } from "react";
@@ -28,6 +29,7 @@ export function StageRegionTable({
   const { t } = useLingui();
   const query = useGetRegionMeasurements(resultSetId);
   const found = okData(query.data);
+  const measured = okData(useGetResultSet(resultSetId).data);
   useEffect(() => () => onPoint(null), [onPoint]);
   useEffect(() => {
     if (selected === null) return;
@@ -45,6 +47,14 @@ export function StageRegionTable({
         <div className="flex flex-wrap items-center gap-2 px-3.5 py-2">
           <b className="min-w-0 flex-1 text-body font-semibold">
             <Trans>Measurements per region</Trans>
+            {measured ? (
+              <span
+                className="ml-2 text-body-sm font-normal text-fg-dim"
+                data-testid="measured-set"
+              >
+                {measured.name}
+              </span>
+            ) : null}
           </b>
           <DownloadRegions url={getDownloadRegionMeasurementsUrl(resultSetId)} />
           <IconButton icon="close" size="sm" label={t`Close the region table`} onClick={onClose} />

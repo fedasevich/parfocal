@@ -532,11 +532,7 @@ function BlockBody({
           </Empty>
         );
       return evaluation ? (
-        <AiScoresBlock
-          evaluation={evaluation}
-          cutoff={cutoffOf(block.cutoff, evaluation)}
-          decimals={decimals}
-        />
+        <AiScoresBlock evaluation={evaluation} cutoff={cutoffOf(block.cutoff, evaluation)} />
       ) : null;
     case "ai-changes":
       return (
@@ -547,15 +543,7 @@ function BlockBody({
   }
 }
 
-function AiScoresBlock({
-  evaluation,
-  cutoff,
-  decimals,
-}: {
-  evaluation: Evaluation;
-  cutoff: number;
-  decimals: number;
-}) {
+function AiScoresBlock({ evaluation, cutoff }: { evaluation: Evaluation; cutoff: number }) {
   const { t } = useLingui();
   const scores = evaluation.scores;
   if (!scores)
@@ -571,45 +559,51 @@ function AiScoresBlock({
     return (
       <Empty>
         <Trans>
-          No reviewer has judged an object with an AI score yet. It takes 20 with a clear answer to
-          show how far the score can be trusted.
+          No reviewer has judged an object with an AI score yet. It takes 20 regions or 20 cells
+          with a clear answer to show how far the score can be trusted.
         </Trans>
       </Empty>
     );
   const at = cutoffText(cutoff);
   return (
-    <div className="grid gap-3" data-slot="ai-scores">
+    <div className="grid gap-3 [--paper-seen:calc(100vw-7rem)]" data-slot="ai-scores">
       {scores.overall.map((group) => {
         if (!group.kept_right.length) return <Empty key={group.kind}>{tooFewLine(group)}</Empty>;
         const covered = coverageLine(scores.coverage.find((row) => row.kind === group.kind));
         const classes = scores.classes.filter((row) => row.kind === group.kind);
         return (
           <div key={group.kind} className="grid gap-2">
-            <p className="m-0 max-w-[62ch] text-[13px] leading-[1.35] font-semibold">
+            <p className="m-0 max-w-[62ch] max-md:max-w-(--paper-seen) text-[13px] leading-[1.35] font-semibold">
               {leadLine(group, cutoff)}
             </p>
-            {covered ? <p className="m-0 text-[7.5px] text-[#666]">{covered}</p> : null}
+            {covered ? (
+              <p className="m-0 text-[7.5px] text-[#666] max-md:max-w-(--paper-seen)">{covered}</p>
+            ) : null}
             <ScorePicture group={group} cutoff={cutoff} />
-            <PaperTable
-              head={[
-                t`AI score`,
-                isRegion(group) ? t`Regions judged` : t`Cells judged`,
-                t`Right`,
-                t`Share right`,
-              ]}
-              rows={bandRows(group, decimals)}
-            />
-            {classes.length > 1 ? (
+            <div className="max-md:max-w-(--paper-seen)">
               <PaperTable
-                head={[t`Class`, t`Judged`, t`Precision at ${at}`, t`Sensitivity at ${at}`]}
-                rows={classRows(classes, cutoff)}
+                head={[
+                  t`AI score`,
+                  isRegion(group) ? t`Regions judged` : t`Cells judged`,
+                  t`Right`,
+                  t`Share right`,
+                ]}
+                rows={bandRows(group)}
               />
+            </div>
+            {classes.length > 1 ? (
+              <div className="max-md:max-w-(--paper-seen)">
+                <PaperTable
+                  head={[t`Class`, t`Judged`, t`Precision at ${at}`, t`Sensitivity at ${at}`]}
+                  rows={classRows(classes, cutoff)}
+                />
+              </div>
             ) : null}
           </div>
         );
       })}
       {scores.overall.some((group) => group.kept_right.length) ? (
-        <p className="m-0 text-[7.5px] text-[#666]">
+        <p className="m-0 text-[7.5px] text-[#666] max-md:max-w-(--paper-seen)">
           <Trans>
             Right means the reviewers' consensus agrees with the AI. Precision is the share of what
             is kept that is right. Sensitivity is the share of what the reviewers confirmed or added
