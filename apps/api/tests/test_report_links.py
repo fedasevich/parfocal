@@ -177,3 +177,12 @@ def test_an_owner_revokes_a_link_of_a_deleted_project(api: ApiAs, database: str)
     assert revoked[0][0] is True
     assert api(lead).post(f"/api/projects/{r.project}/undelete").status_code == 200
     assert opened(api, link["token"]).status_code == 410
+
+
+def test_a_link_to_a_deleted_task_is_gone(api: ApiAs, database: str) -> None:
+    r = scenario(api, database)
+    link = created(api, r)
+    assert opened(api, link["token"]).status_code == 200
+    assert api(r.people["owner"]).delete(f"/api/review-tasks/{r.task}").status_code == 204
+    gone = opened(api, link["token"])
+    assert (gone.status_code, gone.json()["code"]) == (410, "report-link-gone")

@@ -32,6 +32,7 @@ from parfocal_api.outlines_in_force import (
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import ConflictError
+from parfocal_api.projects import owned
 from parfocal_api.queue_rulings import rulings_in_force
 from parfocal_api.review_locks import answers_in_force, claim_task, drawn_in_force
 from parfocal_api.review_tasks import readable_task
@@ -562,6 +563,7 @@ async def build_task_final_layer(
 ) -> FinalLayerStatus:
     await claim_task(connection, task_id)
     task, _ = await readable_task(connection, principal, task_id)
+    await owned(connection, principal, task.project_id)
     if task.kind != TaskKind.REVIEW:
         raise NotABuildableTaskError
     if task.signed_off_at is None:

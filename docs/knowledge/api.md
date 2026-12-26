@@ -16,6 +16,10 @@ FastAPI's default 422 body repeats the submitted value in `input`, which could b
 
 Generated calls go through `apiFetch` in `src/fetcher.ts`, which sends the session cookie, returns `{ data, status, headers }` for success and throws an `ApiError` otherwise. Orval only writes `.ts` in its import of the fetcher when its own `tsconfig` option allows `.ts` imports, which `orval.config.ts` sets inline because the package's `tsconfig.json` is solution-style with no compiler options. `openapi.json` is excluded from Biome, which would otherwise reformat it and break the byte-for-byte contract test.
 
+## A new route needs a line about who may call it
+
+`test_permissions.py` asks every route for a permission or a reason in `OPEN_OPERATIONS`, `HIDDEN_ROUTES` holds the routes outside the schema, and `test_route_access.py` asks a route on project data for a project check or a reason in `WITHOUT_A_PROJECT_CHECK` and sends an outsider, a viewer and a reviewer without a task at it. Run `pnpm routes:doc` after adding a route or changing its checks. `test_blinding_sweep.py` compares what a blinded reviewer reads before and after another reviewer works, over every GET route, so a leak through a count or a list fails without a test of its own ([reread of 2026-12-26](../results/2026-12-26-access-code-reread.md)).
+
 ## Who is calling
 
 `authenticate` in `parfocal_api.auth` reads the session cookie and returns a `SignedInUser` or a `PlatformOperator` from `parfocal_api.principals`. `MemberPrincipal` arrives with IAM-005, and `ServicePrincipal` comes from an API token. The guest principal was removed by ADAPT-001 ([ADR 0060](../adr/0060-no-sign-out-permissions-or-guest-scope.md)). Tests that are not about login replace it through `app.dependency_overrides`, which `ApiAs` in `apps/api/tests/db_support.py` wraps so a test calls `api(principal).get(...)`. Never add a header or query switch to pick a principal in application code. See [auth.md](auth.md).

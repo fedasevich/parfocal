@@ -283,3 +283,16 @@ def test_credentials_never_appear_in_responses_logs_or_audit(
         assert secret not in audit
         assert secret not in stored
     assert "Scanner export" in audit
+
+
+def test_a_kept_secret_never_follows_the_address_to_another_server(
+    linked: ApiAs, team: Team, site: Site
+) -> None:
+    source = saved(linked, team, https_source(site))
+    path = f"{SOURCES}/{source['id']}"
+    moved = https_source(site, address="https://elsewhere.example.com/scans/", secret=None)
+    refused = linked(team.admin).put(path, json=moved)
+    assert (refused.status_code, refused.json()["code"]) == (400, "import-source-invalid")
+    assert "give the secret again" in refused.text
+    [kept] = linked(team.admin).get(SOURCES).json()["sources"]
+    assert kept["address"] == source["address"]

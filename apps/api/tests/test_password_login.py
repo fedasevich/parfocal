@@ -587,3 +587,45 @@ def test_a_reset_link_for_an_unknown_user_or_wrong_code_is_refused(visitor: Visi
     assert visitor.reset_by_id("user-missing").json()["code"] == "invalid-code"
     assert visitor.reset_by_id(user_id, code="000000").json()["code"] == "invalid-code"
     assert visitor.zitadel.users[user_id].password == PASSWORD
+
+
+def test_a_reset_ends_every_session_the_person_had(visitor: Visitor) -> None:
+    visitor.zitadel.add_user("known@example.test", PASSWORD, verified=True)
+    assert visitor.sign_in("known@example.test").status_code == 200
+    earlier = visitor.client.cookies.get(SESSION_COOKIE)
+    assert earlier
+    visitor.client.cookies.clear()
+    visitor.request_reset()
+    assert visitor.reset().status_code == 200
+    assert visitor.client.get("/api/auth/session").status_code == 200
+    visitor.client.cookies.clear()
+    old = visitor.client.get("/api/auth/session", headers={"cookie": f"{SESSION_COOKIE}={earlier}"})
+    assert old.status_code == 401
+
+
+def test_guesses_of_a_reset_code_are_counted_per_account_whatever_email_comes_with_them(
+    visitor: Visitor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    user_id = visitor.zitadel.add_user("known@example.test", PASSWORD, verified=True)
+    counted: list[str] = []
+
+    async def counting(_: object, purpose: str, key: str) -> None:
+        counted.append(f"{purpose}:{key}")
+
+    monkeypatch.setattr(password_login, "throttle", counting)
+    for number in range(3):
+        guess = {
+            "user_id": user_id,
+            "email": f"cover-{number}@example.test",
+            "code": "000000",
+            "password": NEW_PASSWORD,
+        }
+        refused = visitor.client.post("/api/auth/password-reset/confirm", json=guess)
+        assert refused.json()["code"] == "invalid-code"
+    assert counted == [f"reset-confirm:{user_id}"] * 3
+
+
+@pytest.mark.parametrize("spelling", ["{}?a", "./{}", "{}#a", " {}", "../users/{}"])
+def test_a_user_id_has_one_spelling(visitor: Visitor, spelling: str) -> None:
+    user_id = visitor.zitadel.add_user("known@example.test", PASSWORD, verified=True)
+    assert visitor.reset_by_id(spelling.format(user_id)).status_code == 422

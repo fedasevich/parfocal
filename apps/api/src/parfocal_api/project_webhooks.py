@@ -12,7 +12,7 @@ from typing import Annotated, Any, Literal, cast
 import httpx2
 from fastapi import APIRouter, Header, Path, Request
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
-from sqlalchemy import delete, func, insert, select, update
+from sqlalchemy import delete, exists, func, insert, select, update
 from sqlalchemy.engine import Row
 from sqlalchemy.ext.asyncio import AsyncConnection
 
@@ -48,6 +48,7 @@ from parfocal_api.tables import (
     TaskKind,
     TenantStatus,
     folders,
+    memberships,
     project_webhooks,
     projects,
     review_tasks,
@@ -463,6 +464,20 @@ async def in_project(
     return found is not None
 
 
+async def maker_is_member(connection: AsyncConnection, hook: Row[Any]) -> bool:
+    return bool(
+        await connection.scalar(
+            select(
+                exists().where(
+                    memberships.c.tenant_id == hook.tenant_id,
+                    memberships.c.user_id == hook.created_by_user_id,
+                    memberships.c.deactivated_at.is_(None),
+                )
+            )
+        )
+    )
+
+
 async def handled(
     connection: AsyncConnection,
     settings: Any,
@@ -496,7 +511,7 @@ async def handled(
         connection, folders, call.folder_id, hook.project_id
     ):
         return Handled("folder-not-found", problem=WebhookFolderNotFoundError())
-    if hook.created_by_user_id is None:
+    if not await maker_is_member(connection, hook):
         return Handled("owner-gone", problem=WebhookOwnerGoneError())
     if call.task_id is not None and not await in_project(
         connection, review_tasks, call.task_id, hook.project_id

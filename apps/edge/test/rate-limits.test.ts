@@ -37,6 +37,7 @@ function from(address: string, path: string, init: RequestInit = {}): Request {
 function limits(login = 3, upload = 3, tile = 3, room = 3, roomInternal = 3) {
   return {
     LOGIN_LIMIT: fakeLimit(login),
+    SIGN_IN_LIMIT: fakeLimit(login),
     UPLOAD_LIMIT: fakeLimit(upload),
     TILE_LIMIT: fakeLimit(tile),
     ROOM_LIMIT: fakeLimit(room),
@@ -48,6 +49,18 @@ describe("which requests are limited", () => {
   test("login and its callback, upload writes and tiles are limited, the rest is not", () => {
     assert.equal(limitClassOf("GET", "/api/auth/login"), "login");
     assert.equal(limitClassOf("GET", "/api/auth/callback"), "login");
+    for (const path of [
+      "sign-in",
+      "sign-up",
+      "sign-up/confirm",
+      "sign-up/resend",
+      "password-reset",
+      "password-reset/confirm",
+      "passkey-sign-in",
+    ]) {
+      assert.equal(limitClassOf("POST", `/api/auth/${path}`), "sign-in", path);
+    }
+    assert.equal(limitClassOf("GET", "/api/auth/password-sign-in"), null);
     assert.equal(limitClassOf("POST", "/api/uploads"), "upload");
     assert.equal(limitClassOf("PUT", "/api/uploads/abc/parts"), "upload");
     assert.equal(limitClassOf("GET", "/api/uploads/abc/status"), null);
@@ -56,6 +69,16 @@ describe("which requests are limited", () => {
     assert.equal(limitClassOf("GET", "/"), null);
     assert.equal(limitClassOf("POST", "/api/uploadsx"), null);
     assert.equal(limitClassOf("GET", "/api/auth/logout"), null);
+  });
+
+  test("a class behind one address signs in with passwords without using up the login limit", async () => {
+    const env = limits(3);
+    const signIn = () => guard(from("203.0.113.1", "/api/auth/sign-in", { method: "POST" }), env);
+    const statuses: number[] = [];
+    for (let attempt = 0; attempt < 4; attempt += 1) statuses.push((await signIn())?.status ?? 200);
+    assert.deepEqual(statuses, [200, 200, 200, 429]);
+    assert.deepEqual(env.LOGIN_LIMIT.keys, []);
+    assert.equal(await guard(from("203.0.113.1", "/api/auth/login"), env), null);
   });
 
   test("room joins and internal room calls are counted", async () => {

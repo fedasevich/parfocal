@@ -4,9 +4,10 @@ from typing import Any
 import pytest
 from db_support import ApiAs
 from test_model_runs import DETECTOR, Lab, make_lab, ok, problem, started
-from workspace_support import owner
+from workspace_support import join_project, owner, person
 
 from parfocal_api.model_catalogue import CATALOGUE, PARFOCAL_SERVER
+from parfocal_api.tables import Role
 
 pytestmark = pytest.mark.db
 
@@ -52,6 +53,17 @@ def test_run_defaults_pick_slides_without_results_and_a_shown_model(
     assert defaults["model_id"] == "pathosam-hovernext"
     unknown = f"/api/projects/{uuid.uuid4()}/model-runs/defaults"
     assert problem(as_owner(api, lab).get(unknown))[0] == 404
+
+
+def test_run_defaults_name_no_slide_to_a_reviewer_without_a_task(
+    api: ApiAs, database: str, lab: Lab
+) -> None:
+    owner(database, f"UPDATE slides SET original_key = 'k' WHERE project_id = '{lab.project}'")
+    newcomer = person(database, lab.tenant, "newcomer", Role.REVIEWER)
+    join_project(database, lab.project, newcomer, "reviewer")
+    url = f"/api/projects/{lab.project}/model-runs/defaults"
+    assert ok(as_owner(api, lab).get(url))["slide_ids"]
+    assert ok(api(newcomer).get(url))["slide_ids"] == []
 
 
 def test_the_model_list_names_parfocal_and_lab_models_and_the_runs_going_on(

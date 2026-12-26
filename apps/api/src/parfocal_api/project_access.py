@@ -239,7 +239,9 @@ async def principal_of(
     row = (
         await connection.execute(
             select(memberships.c.role, memberships.c.admin_rights).where(
-                memberships.c.tenant_id == tenant_id, memberships.c.user_id == user_id
+                memberships.c.tenant_id == tenant_id,
+                memberships.c.user_id == user_id,
+                memberships.c.deactivated_at.is_(None),
             )
         )
     ).one_or_none()

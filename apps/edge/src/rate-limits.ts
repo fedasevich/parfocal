@@ -3,6 +3,7 @@ import { problem } from "#tiles.ts";
 
 export type LimitEnv = LoginCounterEnv & {
   readonly LOGIN_LIMIT?: RateLimit;
+  readonly SIGN_IN_LIMIT?: RateLimit;
   readonly UPLOAD_LIMIT?: RateLimit;
   readonly TILE_LIMIT?: RateLimit;
   readonly ROOM_LIMIT?: RateLimit;
@@ -12,7 +13,7 @@ export type LimitEnv = LoginCounterEnv & {
   readonly TURNSTILE_SECRET_KEY?: string;
 };
 
-export type LimitClass = "login" | "upload" | "tile" | "room" | "room-internal";
+export type LimitClass = "login" | "sign-in" | "upload" | "tile" | "room" | "room-internal";
 
 export type Siteverify = (body: FormData) => Promise<Response>;
 
@@ -23,6 +24,7 @@ export const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/si
 
 export const PERIOD_SECONDS: Readonly<Record<LimitClass, number>> = {
   login: 60,
+  "sign-in": 60,
   upload: 60,
   tile: 10,
   room: 60,
@@ -30,6 +32,15 @@ export const PERIOD_SECONDS: Readonly<Record<LimitClass, number>> = {
 };
 
 const LOGIN_PATHS = new Set(["/api/auth/login", "/api/auth/callback"]);
+const SIGN_IN_PATHS = new Set([
+  "/api/auth/sign-in",
+  "/api/auth/sign-up",
+  "/api/auth/sign-up/confirm",
+  "/api/auth/sign-up/resend",
+  "/api/auth/password-reset",
+  "/api/auth/password-reset/confirm",
+  "/api/auth/passkey-sign-in",
+]);
 const LOGIN_START = "/api/auth/login";
 const UPLOADS_PREFIX = "/api/uploads";
 const TILES_PREFIX = "/tiles/";
@@ -41,6 +52,7 @@ export const siteverify: Siteverify = (body) => fetch(SITEVERIFY_URL, { method: 
 
 export const LIMIT_BINDINGS: Readonly<Record<LimitClass, keyof LimitEnv>> = {
   login: "LOGIN_LIMIT",
+  "sign-in": "SIGN_IN_LIMIT",
   upload: "UPLOAD_LIMIT",
   tile: "TILE_LIMIT",
   room: "ROOM_LIMIT",
@@ -59,6 +71,7 @@ export function normalisePath(pathname: string): string {
 
 function classOf(method: string, normalised: string): LimitClass | null {
   if (LOGIN_PATHS.has(normalised)) return "login";
+  if (SIGN_IN_PATHS.has(normalised)) return "sign-in";
   const withSlash = `${normalised}/`;
   if (withSlash.startsWith(TILES_PREFIX)) return "tile";
   if (withSlash.startsWith(ROOMS_PREFIX)) return "room";

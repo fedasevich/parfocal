@@ -76,9 +76,27 @@ def same_origin(first: httpx2.URL, second: httpx2.URL) -> bool:
     return first.scheme == second.scheme and origin_of(first) == origin_of(second)
 
 
+CARRIES_IPV4 = tuple(
+    ipaddress.IPv6Network(network) for network in ("::/96", "::ffff:0:0:0/96", "64:ff9b::/96")
+)
+SITE_LOCAL = ipaddress.IPv6Network("fec0::/10")
+
+
+def carried_ipv4(address: ipaddress.IPv6Address) -> ipaddress.IPv4Address | None:
+    if address.ipv4_mapped is not None:
+        return address.ipv4_mapped
+    if any(address in network for network in CARRIES_IPV4):
+        return ipaddress.IPv4Address(int(address) & 0xFFFFFFFF)
+    return None
+
+
 def public(address: Address) -> bool:
-    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
-        return public(address.ipv4_mapped)
+    if isinstance(address, ipaddress.IPv6Address):
+        inner = carried_ipv4(address)
+        if inner is not None:
+            return public(inner)
+        if address in SITE_LOCAL:
+            return False
     return address.is_global and not address.is_multicast
 
 

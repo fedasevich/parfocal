@@ -28,6 +28,7 @@ from parfocal_common.link_fetch import (
     LinkRefusal,
     LinkRefusedError,
     policy_of,
+    same_origin,
     target_of,
 )
 from parfocal_common.link_listing import LinkedFile
@@ -365,6 +366,8 @@ async def change_import_source(
     keeps = draft.secret is None and row.credential_ciphertext is not None
     if draft.kind is ImportSourceKind.HTTPS and draft.header_name is None:
         keeps = False
+    if keeps and not same_origin(parsed(row.address), parsed(draft.address)):
+        raise invalid("The address moved to another server, so give the secret again.")
     await check_draft(settings, draft, stored=keeps)
     values: dict[str, Any] = {
         "name": draft.name,

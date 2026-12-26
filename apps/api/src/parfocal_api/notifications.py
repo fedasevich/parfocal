@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo, available_timezones
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import insert, literal_column, select, tuple_, update
+from sqlalchemy import exists, insert, literal_column, select, tuple_, update
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
@@ -23,6 +23,7 @@ from parfocal_api.tables import (
     NotificationKind,
     event_outbox,
     jobs,
+    memberships,
     notification_mutes,
     notification_preferences,
     notifications,
@@ -293,6 +294,13 @@ async def deliver_pending_emails(
                 users.c.quiet_until,
                 users.c.time_zone,
                 tenants.c.name.label("workspace_name"),
+                exists()
+                .where(
+                    memberships.c.tenant_id == notifications.c.tenant_id,
+                    memberships.c.user_id == notifications.c.user_id,
+                    memberships.c.deactivated_at.is_(None),
+                )
+                .label("member"),
             )
             .join(users, users.c.id == notifications.c.user_id)
             .join(tenants, tenants.c.id == notifications.c.tenant_id)
@@ -312,7 +320,7 @@ async def deliver_pending_emails(
     delivered: list[uuid.UUID] = []
     for rows in people.values():
         first = rows[0]
-        if not first.email:
+        if not first.email or not first.member:
             skipped.extend(row.id for row in rows)
             continue
         for row in rows:

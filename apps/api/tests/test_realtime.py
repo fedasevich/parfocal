@@ -3,7 +3,7 @@ import json
 import time
 import uuid
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -370,3 +370,19 @@ def test_erasing_a_person_closes_their_sockets_in_every_workspace(database: str,
     )
     assert erased.status_code == 200, erased.text
     assert lab.live.revoked == [(leaver.tenant_id, leaver.user_id, None)]
+
+
+@pytest.mark.db
+def test_deactivating_a_person_closes_their_sockets(lab: Lab, database: str) -> None:
+    leaver, admin = lab.people["colleague"], lab.people["owner"]
+    owner(
+        database,
+        "UPDATE memberships SET role = 'researcher', admin_rights = true "
+        f"WHERE tenant_id = '{lab.tenant_id}' AND user_id = '{admin.user_id}'",
+    )
+    lab.live.revoked.clear()
+    ended = lab.api(replace(admin, role=Role.RESEARCHER, admin_rights=True)).post(
+        f"/api/tenant/members/{leaver.user_id}/deactivation", json={}
+    )
+    assert ended.status_code == 200, ended.text
+    assert lab.live.revoked == [(lab.tenant_id, leaver.user_id, None)]

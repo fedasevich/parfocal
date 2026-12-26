@@ -316,6 +316,9 @@ async def audit(
 
 
 async def owners_left(connection: AsyncConnection, project_id: uuid.UUID) -> int:
+    await connection.execute(
+        select(projects.c.id).where(projects.c.id == project_id).with_for_update(key_share=True)
+    )
     count = await connection.scalar(
         select(func.count()).where(
             project_members.c.project_id == project_id,
