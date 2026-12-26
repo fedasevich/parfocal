@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- TEST-065 Lead: ship.sh starts the browser part after the code checks when the permission matrix runs, so the three do not overload the Mac together.
 - TEST-065 Lead: in ship54 three browser specs failed only under load (project-upload.spec.ts:41, slides-tab-selection.spec.ts:6 with :59 and :76 flaky, skeleton-shapes.spec.ts:302), 44 of 44 passed alone minutes later. The API unit tests took 11:50 beside 28 database files, the permission matrix and the browser. Cause: ship.sh runs all parts at once whatever their size. Next step: when the matrix runs, start the browser part after it.
 - PILOT-156 Agent, second round: full width sliders of 44 pixels on the phone with minus and plus for brightness and contrast, stain ranges are labelled, one word for Reset, the cut Comments tab and zoom chip (older) are whole, the saved picture stops at the slide edge and its scale bar has a backing. Lead: a second look approved the picture and confirmed all but slide light on the phone, which was not in the sheet.
 - PILOT-159 Lead: an independent look at the phone found that an open panel leaves the slide about a third of the width, with empty space above and below. Older than PILOT-156 (contrast and stains). Take it into the panel layout here.

@@ -67,11 +67,17 @@ part() {
   fi
   return $code
 }
-part verify & V=$!
-part browser & B=$!
-part database & D=$!
 FAILED=0
-for job in $V $B $D; do wait "$job" || FAILED=1; done
+part verify & V=$!
+part database & D=$!
+if grep -q test_permissions.py <<<"$TESTS"; then
+  wait "$V" || FAILED=1
+  part browser & B=$!
+  for job in $B $D; do wait "$job" || FAILED=1; done
+else
+  part browser & B=$!
+  for job in $V $B $D; do wait "$job" || FAILED=1; done
+fi
 [ $FAILED -eq 0 ] || { say "STOP not released"; exit 1; }
 grep -hE "^ +[0-9]+ (passed|flaky|skipped)" "$LOGS/browser.log" | xargs
 tail -1 "$LOGS/database.log"
