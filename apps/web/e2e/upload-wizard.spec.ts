@@ -642,6 +642,10 @@ test("a result file with problems waits, each problem is fixed in its zone, and 
   const summary = page.getByTestId("result-problems-summary");
   await expect(summary).toContainText("2 result files need you", { timeout: 20_000 });
   await expect(page.getByText("Parfocal cannot keep heatmaps yet")).toBeVisible();
+  const row = page.getByTestId("upload-file-row").filter({ hasText: "slide.csv" });
+  await expect(row).toContainText("Needs your answer");
+  await expect(page.getByTestId("close-upload")).toHaveText("Close");
+  await expect(page.getByText("1 result file waits for your answer above")).toBeVisible();
   const zones = page.getByTestId("upload-problem");
   const zoneOf = (text: string) => zones.filter({ hasText: text });
   await expect(zoneOf("could not be read")).toHaveCount(1);
@@ -663,6 +667,8 @@ test("a result file with problems waits, each problem is fixed in its zone, and 
   await expect(importButton).toBeEnabled();
   await importButton.click();
   await expect(summary).toContainText("1 result file needs you", { timeout: 20_000 });
+  await expect(row).not.toContainText("Needs your answer");
+  await expect(page.getByTestId("close-upload")).toHaveText("Done");
   const fake = await fakeOf(page);
   expect(fake.chosen).toEqual([
     {

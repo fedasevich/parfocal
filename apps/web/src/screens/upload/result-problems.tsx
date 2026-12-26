@@ -30,6 +30,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { DoneRow, ProblemZone } from "./check-step.tsx";
 import {
+  imported,
   notStored,
   openResultProblems,
   type ResultUpload,
@@ -296,7 +297,7 @@ function ProblemFix({
     return (
       <DoneRow
         file={name}
-        what={fixedText(problem, choices, classes)}
+        what={`${problem.message.replace(/\.$/, "")}. ${fixedText(problem, choices, classes)}`}
         onUndo={() => {
           const fixed = { ...choices.fixed };
           delete fixed[problem.code];
@@ -507,8 +508,12 @@ export function ResultProblems({
         title={t`Result files`}
         sub={
           open > 0
-            ? t`${plural(open, "result file")} need${open === 1 ? "s" : ""} you. A file with a problem waits, the rest import.`
-            : t`Nothing needs you.`
+            ? uploads.length === 1
+              ? t`${plural(open, "result file")} needs you.`
+              : t`${plural(open, "result file")} need${open === 1 ? "s" : ""} you. A file with a problem waits, the rest import.`
+            : uploads.every(imported)
+              ? t`Nothing needs you. The results are on their slides.`
+              : t`Nothing needs you.`
         }
         data-testid="result-problems-summary"
       />

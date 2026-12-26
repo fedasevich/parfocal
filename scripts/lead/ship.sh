@@ -41,7 +41,19 @@ browser() {
 }
 database() {
   [ -z "$TESTS" ] && return 0
-  uv run --no-sync pytest -q -m "db and not budget" -n 4 --dist loadfile $TESTS
+  local rest="${TESTS/apps\/api\/tests\/test_permissions.py/}" matrix=0 code=0
+  if [ "$rest" != "$TESTS" ]; then
+    uv run --no-sync pytest -q -m "db and not budget" -n 5 --dist load apps/api/tests/test_permissions.py >"$LOGS/matrix.log" 2>&1 &
+    matrix=$!
+  fi
+  if [ -n "${rest//[[:space:]]/}" ]; then
+    uv run --no-sync pytest -q -m "db and not budget" -n 4 --dist loadfile $rest || code=1
+  fi
+  if [ "$matrix" -ne 0 ]; then
+    wait "$matrix" || code=1
+    grep -E "^(FAILED|ERROR)| in [0-9.]+s" "$LOGS/matrix.log"
+  fi
+  return $code
 }
 part() {
   (

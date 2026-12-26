@@ -69,7 +69,7 @@ Walked later the same day on 5a4883bd with the same method. Loading and failed s
 | Task timing, the old KPI page | "Chrome coverage of the viewer" and "Reading time estimate error" are words of the builders, and a legend explained a chart that was not there yet | Fixed |
 | Run a model, closed | The focus goes to the top of the page | Stays, for the reason above |
 
-Findings on the import check screens, which another task changes:
+Findings on the import check screens. All four are fixed under PILOT-141 (an import asks when scores look like percent):
 
 1. After "Use this choice" the folded row shows the file and "Kept with no score", but no longer the question it answers.
 2. While a result file waits for an answer, its row under "Each file" says only "Uploaded" and the footer says "Every file is stored" beside Done. Leaving is offered as if all were finished.

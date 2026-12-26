@@ -1078,6 +1078,11 @@ msgstr "{0} need{1} you. A file with a problem waits, the rest import."
 msgid "{0} needs ⌘ or ⌃"
 msgstr "{0} needs ⌘ or ⌃"
 
+#. placeholder {0}: plural(open, "result file")
+#: src/screens/upload/result-problems.tsx
+msgid "{0} needs you."
+msgstr "{0} needs you."
+
 #. placeholder {0}: member.display_name
 #: src/screens/admin/people.tsx
 msgid "{0} no longer has admin rights and stays a researcher."
@@ -1597,6 +1602,12 @@ msgstr "{0} v{1}"
 #: src/screens/upload/live-wizard.tsx
 msgid "{0} wait{1} for a fix. The rest upload now."
 msgstr "{0} wait{1} for a fix. The rest upload now."
+
+#. placeholder {0}: plural(unanswered, "result file")
+#. placeholder {1}: unanswered === 1 ? "s" : ""
+#: src/screens/upload/live-wizard.tsx
+msgid "{0} wait{1} for your answer above. Nothing is added to the slide until then."
+msgstr "{0} wait{1} for your answer above. Nothing is added to the slide until then."
 
 #. placeholder {0}: plural(model.unplaced.length, "result file")
 #. placeholder {1}: model.unplaced.length === 1 ? "s" : ""
@@ -11873,6 +11884,10 @@ msgstr "Needs review"
 msgid "Needs two or more reviewers"
 msgstr "Needs two or more reviewers"
 
+#: src/screens/upload/live-wizard.tsx
+msgid "Needs your answer"
+msgstr "Needs your answer"
+
 #: src/screens/admin/api-section.tsx
 #: src/screens/admin/people.tsx
 #: src/screens/settings/settings-screen.tsx
@@ -12966,6 +12981,10 @@ msgstr "Nothing measured yet. Press L and drag to measure a length."
 #: src/screens/upload/upload-page.tsx
 msgid "Nothing needs you."
 msgstr "Nothing needs you."
+
+#: src/screens/upload/result-problems.tsx
+msgid "Nothing needs you. The results are on their slides."
+msgstr "Nothing needs you. The results are on their slides."
 
 #: src/screens/my-work/to-review-tab.tsx
 msgid "Nothing new for you."
@@ -15853,6 +15872,10 @@ msgstr "Result sets of {slideLabel}"
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Results"
 msgstr "Results"
+
+#: src/screens/upload/live-wizard.tsx
+msgid "Results added"
+msgstr "Results added"
 
 #: src/screens/upload/live-wizard.tsx
 msgid "results next to their slide"

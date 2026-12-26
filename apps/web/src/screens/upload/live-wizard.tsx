@@ -62,7 +62,7 @@ import {
 } from "./parts.tsx";
 import { StepList } from "./progress-step.tsx";
 import { ResultProblems } from "./result-problems.tsx";
-import type { ResultUpload } from "./result-problems-model.ts";
+import { imported, type ResultUpload, waitsForChoices } from "./result-problems-model.ts";
 import { plural } from "./state.ts";
 
 export type LiveScene = "empty" | "files" | "check" | "progress" | "done";
@@ -189,6 +189,14 @@ export function LiveWizard({
   };
   const mine = entries.filter((entry) => started.some((identity) => sameFile(identity, entry)));
   const finished = mine.length > 0 && mine.every((entry) => entry.status === "done");
+  const mineStates = useSlideStates(
+    mine.flatMap((entry) =>
+      entry.status === "done" && entry.uploadId !== undefined ? [entry.uploadId] : [],
+    ),
+  );
+  const unanswered = Object.values(mineStates).filter(
+    (state) => state !== undefined && waitsForChoices(state),
+  ).length;
   const running = step === 2;
   const stopped = entries.filter(
     (entry) => entry.projectId === project.id && entry.status === "interrupted",
@@ -287,17 +295,19 @@ export function LiveWizard({
     ) : (
       <FlowBar
         hint={
-          finished
-            ? t`Every file is stored. Slides are being prepared for the viewer.`
-            : t`Closing this window keeps the upload going in the jobs tray. Closing the browser tab pauses it, and you pick the files again to continue.`
+          finished && unanswered > 0
+            ? t`${plural(unanswered, "result file")} wait${unanswered === 1 ? "s" : ""} for your answer above. Nothing is added to the slide until then.`
+            : finished
+              ? t`Every file is stored. Slides are being prepared for the viewer.`
+              : t`Closing this window keeps the upload going in the jobs tray. Closing the browser tab pauses it, and you pick the files again to continue.`
         }
         next={
           <Button
-            variant={finished ? "primary" : "secondary"}
+            variant={finished && unanswered === 0 ? "primary" : "secondary"}
             data-testid="close-upload"
             onClick={toProject}
           >
-            {finished ? t`Done` : t`Close`}
+            {finished && unanswered === 0 ? t`Done` : t`Close`}
           </Button>
         }
       />
@@ -1171,6 +1181,8 @@ function UploadStep({
                   })
                 : null;
             const open = Boolean(openRows[entry.id]);
+            const result = entry.uploadId === undefined ? undefined : resultStates[entry.uploadId];
+            const waits = result !== undefined && waitsForChoices(result);
             return (
               <div
                 key={entry.id}
@@ -1183,21 +1195,31 @@ function UploadStep({
                   <ProgressBar
                     value={filePercent}
                     tone={
-                      entry.status === "done" ? "ok" : entry.status === "failed" ? "bad" : "accent"
+                      waits
+                        ? "warn"
+                        : entry.status === "done"
+                          ? "ok"
+                          : entry.status === "failed"
+                            ? "bad"
+                            : "accent"
                     }
                     label={<span className="font-mono">{entry.name}</span>}
                     valueText={
                       state?.status === "skipped"
                         ? t`Skipped`
-                        : entry.status === "done"
-                          ? t`Uploaded`
-                          : entry.status === "failed"
-                            ? t`Stopped. What was stored is kept`
-                            : entry.status === "retrying"
-                              ? t`Connection lost. Trying again`
-                              : entry.status === "paused"
-                                ? t`Paused at ${filePercent}%`
-                                : `${filePercent}%`
+                        : waits
+                          ? t`Needs your answer`
+                          : result !== undefined && imported(result)
+                            ? t`Results added`
+                            : entry.status === "done"
+                              ? t`Uploaded`
+                              : entry.status === "failed"
+                                ? t`Stopped. What was stored is kept`
+                                : entry.status === "retrying"
+                                  ? t`Connection lost. Trying again`
+                                  : entry.status === "paused"
+                                    ? t`Paused at ${filePercent}%`
+                                    : `${filePercent}%`
                     }
                   />
                   {steps !== null && !steps.skipped ? (

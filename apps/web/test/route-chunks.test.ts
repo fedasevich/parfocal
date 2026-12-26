@@ -65,6 +65,11 @@ test("the first page loads no viewer engine and no other route, and every bundle
     for (const name of built.initial) {
       assert.doesNotMatch(name, /zstd|blosc|lz4|openjpeg|lerc/);
     }
+    assert.deepEqual(
+      built.names.filter((name) => /\/(?:cs|en-XA)-/.test(name)),
+      [],
+      "a language nobody can choose is in the production build",
+    );
     const firstPage = built.initial.reduce((sum, name) => sum + built.gzipBytes(name), 0);
     const viewerEngine = built.names
       .filter((name) => name.includes("viewer-engine-"))

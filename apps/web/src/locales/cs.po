@@ -1076,6 +1076,11 @@ msgstr ""
 msgid "{0} needs ⌘ or ⌃"
 msgstr ""
 
+#. placeholder {0}: plural(open, "result file")
+#: src/screens/upload/result-problems.tsx
+msgid "{0} needs you."
+msgstr ""
+
 #. placeholder {0}: member.display_name
 #: src/screens/admin/people.tsx
 msgid "{0} no longer has admin rights and stays a researcher."
@@ -1594,6 +1599,12 @@ msgstr ""
 #. placeholder {1}: toFix === 1 ? "s" : ""
 #: src/screens/upload/live-wizard.tsx
 msgid "{0} wait{1} for a fix. The rest upload now."
+msgstr ""
+
+#. placeholder {0}: plural(unanswered, "result file")
+#. placeholder {1}: unanswered === 1 ? "s" : ""
+#: src/screens/upload/live-wizard.tsx
+msgid "{0} wait{1} for your answer above. Nothing is added to the slide until then."
 msgstr ""
 
 #. placeholder {0}: plural(model.unplaced.length, "result file")
@@ -11868,6 +11879,10 @@ msgstr ""
 msgid "Needs two or more reviewers"
 msgstr ""
 
+#: src/screens/upload/live-wizard.tsx
+msgid "Needs your answer"
+msgstr ""
+
 #: src/screens/admin/api-section.tsx
 #: src/screens/admin/people.tsx
 #: src/screens/settings/settings-screen.tsx
@@ -12960,6 +12975,10 @@ msgstr ""
 #: src/screens/upload/result-problems.tsx
 #: src/screens/upload/upload-page.tsx
 msgid "Nothing needs you."
+msgstr ""
+
+#: src/screens/upload/result-problems.tsx
+msgid "Nothing needs you. The results are on their slides."
 msgstr ""
 
 #: src/screens/my-work/to-review-tab.tsx
@@ -15843,6 +15862,10 @@ msgstr ""
 #: src/screens/project/project-page.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Results"
+msgstr ""
+
+#: src/screens/upload/live-wizard.tsx
+msgid "Results added"
 msgstr ""
 
 #: src/screens/upload/live-wizard.tsx
