@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { areaGeometryOf, type Ring } from "../annotations/ai-edit.ts";
 import { loadClipper } from "../annotations/brush.ts";
 import { crossingEdges } from "../annotations/reshape.ts";
-import { insideShape, outlinePoints, withParts } from "../annotations/shape-parts.ts";
+import { outlinePoints } from "../annotations/shape-parts.ts";
 import { keeperOf, mergeRings } from "../annotations/split-merge.ts";
 import { slideAt } from "../annotations/stage-pointer.ts";
 import { mergedWhole, splitWholes } from "../annotations/whole-shape.ts";
@@ -56,7 +56,7 @@ import {
   landingPower,
   stageCalmView,
 } from "./calm-camera.ts";
-import { useCurrentShape, wholeOfItem } from "./current-shape.ts";
+import { areaOfObject, insideCurrent, useCurrentShape, wholeOfItem } from "./current-shape.ts";
 import { onSlideAs, reviewObjectOf } from "./focus-object.ts";
 import { DockCard } from "./inspector-slots.tsx";
 import { flyAtOpening } from "./kept-place.ts";
@@ -292,7 +292,7 @@ export function StageReviewObjects({
     const wasFitted = fitted.current;
     fitted.current = false;
     if (!settings.keepZoom || wasFitted) return false;
-    const area = outlineArea(outlinePoints(objects.find((item) => item.object === id)));
+    const area = areaOfObject(objects, id);
     const view = stageCalmView();
     const flying = engine.getMotion() === "flying";
     const from = flying ? keptGoal.current : engine.getCamera();
@@ -322,10 +322,7 @@ export function StageReviewObjects({
     focusedObject.current = wanted;
     setDone(false);
     setCurrent(wanted);
-    const area = framedArea(
-      outlineArea(outlinePoints(objects.find((item) => item.object === wanted)), reviewMinSide),
-      settings.zoom,
-    );
+    const area = framedArea(areaOfObject(objects, wanted, reviewMinSide), settings.zoom);
     flyAtOpening(engine, object, area);
   }, [wanted, object, objects, engine, settings.zoom]);
   const stepGoal = useRef<CalmCamera | null>(null);
@@ -383,10 +380,7 @@ export function StageReviewObjects({
       setDone(true);
       return;
     }
-    const area = framedArea(
-      outlineArea(outlinePoints(objects.find((item) => item.object === current)), reviewMinSide),
-      settings.zoom,
-    );
+    const area = framedArea(areaOfObject(objects, current, reviewMinSide), settings.zoom);
     flyAtOpening(engine, object, area);
   }, [ready, object, objects, engine, current, opensOnOpinion, settings.zoom]);
   useEffect(() => {
@@ -428,18 +422,9 @@ export function StageReviewObjects({
   };
   const currentItem = objects.find((item) => item.object === current);
   useCellTiming(currentItem?.object, !readOnly && currentItem?.kind === "cell");
-  const currentOutline = currentItem?.outline;
-  const currentAiWhole = currentItem?.whole;
   const currentArea = useMemo(
-    () =>
-      framedArea(
-        outlineArea(
-          outlinePoints({ outline: currentOutline, whole: currentAiWhole }),
-          reviewMinSide,
-        ),
-        settings.zoom,
-      ),
-    [currentOutline, currentAiWhole, settings.zoom],
+    () => framedArea(areaOfObject(objects, current, reviewMinSide), settings.zoom),
+    [objects, current, settings.zoom],
   );
   const previousZoom = useRef(settings.zoom);
   useEffect(() => {
@@ -636,9 +621,7 @@ export function StageReviewObjects({
     };
     const doubleClick = (event: MouseEvent) => {
       if (!(event.target instanceof Node) || !stage.contains(event.target)) return;
-      const at = slideAt(engine, stage, event);
-      const shape = { ring: currentRing.flat(), ...withParts(currentWhole) };
-      if (!insideShape(shape, at.x, at.y)) return;
+      if (!insideCurrent(currentRing, currentWhole, slideAt(engine, stage, event))) return;
       event.stopPropagation();
       event.preventDefault();
       open();

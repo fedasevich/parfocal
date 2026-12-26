@@ -297,4 +297,5 @@ One file per measured run, named `YYYY-MM-DD-short-topic.md`. Copy [_template.md
 | 2026-12-25 | [Tests that fail by chance, their causes and the counts before and after](2026-12-25-tests-that-fail-by-chance.md) | TEST-065 | baseline |
 | 2026-12-26 | [The code that decides who may see and change what, reread, with five medium and seven small gaps closed](2026-12-26-access-code-reread.md) | PILOT-131 | check |
 | 2026-12-26 | [The path of a slide from upload to its first AI result, reread, and what happens when each step stops](2026-12-26-slide-path-reread.md) | PILOT-132 | code review |
+| 2026-12-26 | [Holes and parts of a region on the slide, with 100,000 plain polygons as fast as before](2026-12-26-holes-on-the-slide.md) | PILOT-135 | benchmark |
 | 2026-12-26 | [The path of an annotation from the first stroke to a frozen dataset, reread, with eight serious and eight medium faults fixed](2026-12-26-annotate-path-reread.md) | PILOT-134 | code review |

@@ -1,11 +1,9 @@
 import {
   clearReviewEdit,
-  type EditDraft,
   getGetReviewedLayerQueryKey,
   getListReviewEditHistoryQueryKey,
   getListReviewObjectsQueryKey,
   mergeReviewObjects,
-  type ReviewEdit,
   splitReviewObject,
   useClearReviewEdit,
   useGetReviewedLayer,
@@ -16,7 +14,6 @@ import { useMemo, useRef, useState } from "react";
 import type { Whole } from "../annotations/whole-shape.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { fatesOf, fixOfEdit, type ReviewFate, type ReviewFix } from "./review-fates.ts";
-import { ringOfFix } from "./ring-of-fix.ts";
 
 export type { ReviewFate, ReviewFix };
 

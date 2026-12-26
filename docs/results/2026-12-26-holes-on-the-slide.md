@@ -36,7 +36,7 @@ The positions, starts, colours, hole starts, triangle indices and WebGPU instanc
 |---|---|---|
 | Build the batch, median | 36, 35, 34 ms | 35, 37, 36 ms |
 | Layer update, median | 12, 11, 13 ms | 12, 12, 12 ms |
-| First frame with the new layer, median | 22, 23, 23 ms | 22, 22, 23 ms |
+| First frame with the new layer, median | 22, 23, 23 ms | 22, 22, 24 ms |
 
 The differences are smaller than the spread between two runs of the same code, so plain polygons are as fast as before. This is the software renderer. TODO: the frame time on a hardware GPU was not measured.
 
