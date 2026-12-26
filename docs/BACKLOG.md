@@ -5791,6 +5791,25 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner 2026-12-26, passed on from a side chat: a live export opened in QuPath 0.7.0 has the right places, sizes, holes, classes and types, but QuPath ignores our score and object number.
   Done when the slide export, the result set download, the reviewed export and the training export carry a name, and the score as a measurement where the export holds scores, each was read by the real QuPath with the same names, scores and classes, and importing such a file back keeps score and class in a test.
   Depends on PILOT-144. Size: S.
+- [ ] PILOT-154 · The evaluation shows how good the AI's scores are
+  Owner 2026-12-26, passed on from a side chat, first of four features compared with QuPath. The object table of an evaluation has no AI score, and nothing shows how the results change with a cutoff.
+  First the AI score in objects.csv, then precision and sensitivity by cutoff and how often the AI is right per score band, in the evaluation and its report. Sensitivity is relative to what reviewers judged and added, and the screen says so. Drawn and added objects have no AI score. A task that hides the score or the class keeps hiding it, and a frozen version does not change.
+  Done when the numbers match a case counted by hand in a test, blind tasks and frozen versions are tested, and too few answers show a sentence instead of a curve.
+  Depends on PILOT-144. Size: M.
+- [ ] PILOT-155 · A table of measurements per region
+  Owner 2026-12-26, passed on from a side chat, second of four. No download says how large a region is or which cells lie in it.
+  Per region the area in mm2 without its holes, the cells per class inside and the cells per mm2, on screen and as CSV for one slide and for a whole task. A slide without a known pixel size gets no mm2 values and a sentence saying why.
+  Done when area and counts match a case counted by hand with a hole, a cell on the edge and a slide without pixel size, a set with 100,000 cells answers in a measured time, and blind tasks keep hiding what they hide.
+  Depends on PILOT-154. Size: M.
+- [ ] PILOT-156 · Contrast, and the channels of fluorescence slides
+  Owner 2026-12-26, passed on from a side chat, third of four. The viewer only sets brightness. The engine can already draw channels (VIEW-018, multichannel fluorescence display), but no screen offers it.
+  First a contrast control next to brightness, then visibility, colour and range per channel for fluorescence slides. Showing each stain of a brightfield slide alone is a later step.
+  Done when contrast is pixel tested, stored like brightness and part of what a task can lock, and a real multichannel slide shows its channels with names, colours and ranges.
+  Depends on PILOT-155. Size: M.
+- [ ] PILOT-157 · Save the current view as a picture
+  Owner 2026-12-26, passed on from a side chat, fourth of four. A PNG of what the viewer shows, with the visible outlines and the scale bar.
+  Done when the picture matches the view in a pixel test, holds the scale bar, waits for sharp tiles, never shows what a blind task hides, and holds neither the slide label nor a patient name, also not in the file name.
+  Depends on PILOT-156. Size: S.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
