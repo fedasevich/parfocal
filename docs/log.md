@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- TEST-065 Lead: v0.140.2 is the first release through scripts/lead/ship.sh. The first run took 18 minutes beside three agents and stopped on the load test, which only worked because replaying the migrations put the folder on Python's path. The repeat took 3 minutes, and tagging and pushing 52 seconds. The full local check took 65 to 100 minutes.
 - PILOT-141 Lead: added PILOT-141 (percent scores in an import) and PILOT-142 (what the walks left).
 - TEST-065 Lead: ci splits the database tests into 4 jobs, the component tests into 4 and the web tests into 6, because the longest job took 51 minutes. The repository is public, so runner minutes are free. Every test file still runs.
 - TEST-065 Lead: a release now checks only what changed. scripts/lead/affected.py picks the browser files by the test IDs of the changed components and the database files by the modules they import, and scripts/lead/ship.sh runs them beside verify-changed.sh, releases and deploys. For the two walks that is 45 of 447 browser files. Each database test file also copies a ready database instead of replaying 187 migrations. CI still runs everything after the push. The full local check took 65 to 100 minutes.
