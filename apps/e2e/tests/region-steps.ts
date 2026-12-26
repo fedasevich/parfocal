@@ -32,6 +32,7 @@ export async function regionReview(
   slideId: string,
   reviewers: string[],
   regions: Ring[],
+  more: Record<string, unknown> = {},
 ): Promise<string> {
   const content = JSON.stringify({
     format: "parfocal-results",
@@ -59,6 +60,7 @@ export async function regionReview(
     split: "everyone",
     scope: { kind: "all-regions" },
     blinded: false,
+    ...more,
   });
   expect(made.status, JSON.stringify(made.json)).toBe(201);
   return idOf(made);
