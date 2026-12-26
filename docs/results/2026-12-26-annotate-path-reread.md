@@ -77,6 +77,8 @@ These are times of the document code in Node, not of drawing on screen.
 
 ## Drawing holes on screen
 
+Built later the same day under PILOT-135 (the slide shows the holes and all parts of an AI region), see [the result](2026-12-26-holes-on-the-slide.md). The text below is the state before it.
+
 Not built. An AI region with a hole is still drawn as its first outer ring, and its other parts are not drawn ([ADR 0108](../adr/0108-overlay-layers-as-typed-data-over-deck-gl.md), overlay layers as typed data). The work has three parts.
 
 - The API sends the flat outer ring in three places: the regions of a result set (`result_sets.py`), the review objects and the disagreement outlines. The last two now also send `whole` when a shape has holes or parts. The first does not.
