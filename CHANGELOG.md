@@ -2,6 +2,26 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.144.0 (2026-12-26)
+
+### Features
+
+- PILOT-154: Show how far the AI's score can be trusted
+- PILOT-155: Measure area and cells per region on a slide and a task
+
+### Fixes
+
+- PILOT-155: Say the scores right in difficult cases and keep every region reachable
+- PILOT-155: Say the scores as facts in percent and name what the region table measures
+
+### Docs
+
+- PILOT-151: Log v0.143.1 and its speed on the live app
+
+### Other
+
+- PILOT-155: Merge the export names and the faster loading
+
 ## v0.143.1 (2026-12-26)
 
 ### Fixes
