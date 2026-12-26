@@ -2,6 +2,41 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.140.2 (2026-12-26)
+
+### Fixes
+
+- PILOT-138: Name slides, signatures and answers plainly in the report
+- PILOT-138: Create once on a double press and give the focus back
+- PILOT-138: Send one task on a double press
+- PILOT-138: Keep the change rows of the Word report
+- PILOT-139: Keep the class of a decision when another tab saves an outline
+- PILOT-139: Show no decision nobody made and hide the AI class from blind readers
+
+### Docs
+
+- PILOT-138: Record the researcher's walk
+- PILOT-138: List the walk in the results index
+- PILOT-138: Log the researcher's walk
+- PILOT-139: Add the reviewer's walk and one question for the owner
+- PILOT-139: Log the reviewer's walk and add the hidden class on the server
+- PILOT-137: Note v0.140.1 and close the two walks
+- PILOT-141: Add percent scores and the rest of the walks
+
+### Tests
+
+- PILOT-138: Walk the task steps by address
+- PILOT-138: Expect Color in the wording setting
+- TEST-065: Refuse the passkey before the sign-in page opens
+- TEST-065: Release with only the affected tests, side by side
+- TEST-065: Start the load test server from an importable module
+- TEST-065: Repeat only the release checks that have not passed
+- TEST-065: Push the checked commit before the release script runs
+
+### Build and CI
+
+- TEST-065: Split the database, component and web tests into more jobs
+
 ## v0.140.1 (2026-12-26)
 
 ### Fixes
