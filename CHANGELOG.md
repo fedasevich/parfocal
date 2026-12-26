@@ -2,6 +2,50 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.145.0 (2026-12-26)
+
+### Features
+
+- PILOT-158: Keep a task inside the picked areas and zones
+- PILOT-156: Add slide contrast and the stains of fluorescence slides
+- PILOT-157: Save the current view as a picture
+- PILOT-156: Lock brightness and contrast from the task form
+- HOME-002: Mark reviewed slides with a checkmark that names the reviewers
+
+### Fixes
+
+- PILOT-151: Ask ahead only for pages this person could open before
+- PILOT-151: Keep the opened pages small and name them in the storage policy
+- PILOT-154: Show the score analysis in existing workspaces and untangle the phone top bar
+- PILOT-156: Keep the slide header readable on a phone
+- PILOT-156: Make the slide light usable on a phone and trim the saved picture
+- HOME-002: Read the reviewers inside the project card query
+
+### Performance
+
+- PILOT-151: Load the project settings only when they are opened
+- HOME-002: Read the reviewers of the strip in the query of the strip
+
+### Refactoring
+
+- PILOT-157: Share one device store and one file save to hold the size budget
+- PILOT-158: Give the scope of a task its own module
+
+### Docs
+
+- PILOT-154: Log v0.144.0 and the fix of the speed-up
+- PILOT-162: Plan text labels that show their selection and can be moved
+- PILOT-156: Log the second round of slide light and stains
+- PILOT-158: Refresh the data map and the route list
+
+### Tests
+
+- TEST-065: Add the region page to the walkthrough and check routes before a release
+- TEST-065: Run the sign-in specs whenever the session code changes
+- TEST-065: Stop counting every link of the page index
+- TEST-065: Start the browser tests later when the permission matrix runs
+- HOME-002: Repeat the hover until the checkmark tooltip opens
+
 ## v0.144.0 (2026-12-26)
 
 ### Features
