@@ -108,7 +108,14 @@ const slideTransform = (camera: Camera, rect: StageRect) => {
   return `matrix(${scale} 0 0 ${scale} ${origin.x} ${origin.y})`;
 };
 
-const ringPoints = (ring: Ring) => ring.map(([x, y]) => `${x},${y}`).join(" ");
+const dotLength = 0.01;
+
+const ringPoints = (ring: Ring) => {
+  const [first] = ring;
+  const drawn: Ring =
+    first !== undefined && ring.length < 3 ? [first, [first[0] + dotLength, first[1]]] : ring;
+  return drawn.map(([x, y]) => `${x},${y}`).join(" ");
+};
 
 const CellOutline = memo(function CellOutline({
   cell,
@@ -140,8 +147,10 @@ const CellOutline = memo(function CellOutline({
       fillOpacity={picked ? 0.18 : undefined}
       stroke={colour}
       strokeWidth={ring.length < 3 ? (picked ? 10 : 7) : picked ? 3 : 1.5}
-      strokeLinecap={ring.length < 3 ? "round" : undefined}
-      strokeDasharray={check === "unchecked" && !cell.edited ? "4 3" : undefined}
+      strokeLinejoin={ring.length < 3 ? "round" : undefined}
+      strokeDasharray={
+        check === "unchecked" && !cell.edited && ring.length >= 3 ? "4 3" : undefined
+      }
       vectorEffect="non-scaling-stroke"
     />
   );
