@@ -27,7 +27,7 @@ import {
 } from "../src/annotations/whole-shape.ts";
 import { settledShape } from "../src/screens/disagreements/reviewer-outlines.ts";
 import { ringOfGeometry } from "../src/screens/review/outline-coords.ts";
-import { copyOutline, outlineShape, pushOutline } from "../src/viewer/outline-draft.ts";
+import { outlineShape, pushOutline, startOutline } from "../src/viewer/outline-draft.ts";
 
 type Pair = [number, number];
 
@@ -149,7 +149,7 @@ describe("an adjudicator who redraws a region", () => {
   before(loadClipper);
 
   test("keeps its hole and parts, also when the outline is put back", () => {
-    const started = copyOutline("T1", ringOf(twoParts), undefined, twoParts);
+    const started = startOutline("T1", ringOf(twoParts), undefined, twoParts);
     const redrawn = outlineShape(pushOutline(started, box(0, 0, 150, 100)));
     assert.equal(redrawn.type, "MultiPolygon");
     close(areaOf(redrawn), 15000);

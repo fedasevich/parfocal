@@ -2,6 +2,7 @@ from typing import Any
 
 import pytest
 from db_support import ApiAs
+from edit_support import Latest
 from test_reviewed_layer import SQUARE, Review, review
 
 pytestmark = pytest.mark.db
@@ -89,7 +90,7 @@ def test_a_deleted_ai_object_counts_as_checked(api: ApiAs, database: str) -> Non
     r = review(api, database)
     answer(api, r, ANSWERED)
     decide(api, r, "T1")
-    deleted = api(r.people["first"]).put(f"{r.base}/edits/T2", json={"deleted": True})
+    deleted = Latest(api(r.people["first"])).put(f"{r.base}/edits/T2", json={"deleted": True})
     assert deleted.status_code == 200, deleted.text
     accepted = submit(api, r)
     assert accepted.status_code == 200, accepted.text
@@ -98,7 +99,7 @@ def test_a_deleted_ai_object_counts_as_checked(api: ApiAs, database: str) -> Non
 def test_a_skipped_object_still_blocks_the_submit(api: ApiAs, database: str) -> None:
     r = review(api, database)
     answer(api, r, ANSWERED)
-    deleted = api(r.people["first"]).put(f"{r.base}/edits/T1", json={"deleted": True})
+    deleted = Latest(api(r.people["first"])).put(f"{r.base}/edits/T1", json={"deleted": True})
     assert deleted.status_code == 200, deleted.text
     refused = submit(api, r)
     assert refused.status_code == 409, refused.text
@@ -111,7 +112,9 @@ def test_a_region_merged_into_another_needs_no_answer_until_the_merge_is_undone(
     r = review(api, database)
     first = api(r.people["first"])
     answer(api, r, ANSWERED)
-    merged = first.post(f"{r.base}/merges", json={"objects": ["T1", "T2"], "geometry": SQUARE})
+    merged = Latest(first).post(
+        f"{r.base}/merges", json={"objects": ["T1", "T2"], "geometry": SQUARE}
+    )
     assert merged.status_code == 201, merged.text
 
     def followed(who: str) -> dict[str, str | None]:
@@ -121,12 +124,14 @@ def test_a_region_merged_into_another_needs_no_answer_until_the_merge_is_undone(
     assert followed("first") == {"T1": None, "T2": "T1"}
     assert followed("second") == {"T1": None, "T2": None}
     assert submit(api, r).json()["current"]["open_objects"] == ["T1"]
-    undone = first.delete(f"{r.base}/edits/T1")
-    assert undone.status_code in (200, 204), undone.text
+    undone = Latest(first).delete(f"{r.base}/edits/T1")
+    assert undone.status_code == 200, undone.text
     assert followed("first") == {"T1": None, "T2": None}
     decide(api, r, "T1")
     assert submit(api, r).json()["current"]["open_objects"] == ["T2"]
-    again = first.post(f"{r.base}/merges", json={"objects": ["T1", "T2"], "geometry": SQUARE})
+    again = Latest(first).post(
+        f"{r.base}/merges", json={"objects": ["T1", "T2"], "geometry": SQUARE}
+    )
     assert again.status_code == 201, again.text
     accepted = submit(api, r)
     assert accepted.status_code == 200, accepted.text
@@ -140,9 +145,11 @@ def test_a_split_region_needs_no_answer_once_every_part_is_merged_away(
     answer(api, r, ANSWERED)
     decide(api, r, "T1")
     parts = {"parts": [{"geometry": SQUARE}, {"geometry": SQUARE}]}
-    split = first.post(f"{r.base}/edits/T2/split", json=parts)
+    split = Latest(first).post(f"{r.base}/edits/T2/split", json=parts)
     assert split.status_code == 201, split.text
     for part, still_open in (("T2a", True), ("T2b", False)):
-        merged = first.post(f"{r.base}/merges", json={"objects": ["T1", part], "geometry": SQUARE})
+        merged = Latest(first).post(
+            f"{r.base}/merges", json={"objects": ["T1", part], "geometry": SQUARE}
+        )
         assert merged.status_code == 201, merged.text
         assert submit(api, r).status_code == (409 if still_open else 200)

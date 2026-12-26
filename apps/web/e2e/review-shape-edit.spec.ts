@@ -29,7 +29,8 @@ const blur = (page: Page) =>
 const edit = (page: Page, method: string, object: string) =>
   page.waitForRequest(
     (request) =>
-      request.method() === method && decodeURIComponent(request.url()).endsWith(`/edits/${object}`),
+      request.method() === method &&
+      decodeURIComponent(new URL(request.url()).pathname).endsWith(`/edits/${object}`),
   );
 
 const areaOf = (body: Body) => {

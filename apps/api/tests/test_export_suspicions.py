@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 from db_support import APP_URL, OWNER_URL, ApiAs, with_database
+from edit_support import Latest
 from hand_case_support import HandCase, answered, good, hand_case
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
@@ -100,7 +101,7 @@ def test_a_split_never_leaves_its_old_outline_in_the_final_layer(api: ApiAs, dat
     ]
     good(edit(api, r, "first", "T1", {"geometry": moved}))
     good(
-        api(r.people["first"]).post(
+        Latest(api(r.people["first"])).post(
             f"{r.base}/edits/T1/split", json={"parts": [{"geometry": part} for part in halves]}
         ),
         201,

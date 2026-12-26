@@ -21,6 +21,7 @@ import {
 import { useStageRect } from "../annotations/stage-size.ts";
 import { useEscRegistry } from "../keys/esc-owner.tsx";
 import { isTyping } from "../keys/registry.ts";
+import { type HeldPoint, outlineHandles, shownHandles } from "./outline-draft.ts";
 import { screenScale, slideToScreen, type ViewerEngine } from "./viewer-engine.ts";
 
 const pointHitPx = 10;
@@ -127,6 +128,7 @@ export function StageOutlineEditor({
   const rect = useStageRect(stage);
   const escRegistry = useEscRegistry();
   const [live, setLive] = useState<Ring | null>(null);
+  const [held, setHeld] = useState<HeldPoint | null>(null);
   const [hover, setHover] = useState<RingMidpoint | null>(null);
   const latest = useRef({
     ring,
@@ -199,6 +201,7 @@ export function StageOutlineEditor({
         }
         latest.current.onSelect(index);
         gesture = { kind: "point", base: ring, index, added: false };
+        setHeld({ index, added: false });
         capturePointer(stage, event.pointerId);
         return;
       }
@@ -207,6 +210,7 @@ export function StageOutlineEditor({
         const base = insertRingPoint(ring, edge.from, edge.at);
         gesture = { kind: "point", base, index: edge.from + 1, added: true };
         latest.current.onSelect(edge.from + 1);
+        setHeld({ index: edge.from + 1, added: true });
         hoverOn(null);
         show(base);
         grab();
@@ -245,6 +249,7 @@ export function StageOutlineEditor({
       releasePointer(stage, event.pointerId);
       const next = shown;
       show(null);
+      setHeld(null);
       if (event.type !== "pointerup") return;
       if (next !== null) latest.current.onChange(next);
       else if (done.kind === "point" && done.added) latest.current.onChange(done.base);
@@ -326,6 +331,8 @@ export function StageOutlineEditor({
       })
       .join(" ");
   const chosen = selected !== null && selected < shown.length ? selected : null;
+  const thinned = useMemo(() => outlineHandles(ring), [ring]);
+  const handles = shownHandles(thinned, live === null ? null : held, chosen);
   const ghost = hover === null ? null : project([hover.at.x, hover.at.y]);
   return (
     <svg
@@ -401,7 +408,9 @@ export function StageOutlineEditor({
           strokeDasharray="2 2"
         />
       ) : null}
-      {shown.map((point, index) => {
+      {handles.map((index) => {
+        const point = shown[index];
+        if (point === undefined) return null;
         const at = project(point);
         const picked = index === chosen;
         return (

@@ -310,15 +310,17 @@ test("a saved Boundary is off reason still offers the outline after a reload, an
   }
 });
 
-test("a long outline opens thinned, and the thinning alone is not a change", async ({ page }) => {
+test("a long outline opens with all its points and few handles, and that alone is not a change", async ({
+  page,
+}) => {
   const panel = await openGuided(page);
   const object = (await panel.getAttribute("data-current")) ?? "";
   const ring = await storedRing(page, object);
   const xs = ring.map(([x]) => x);
   const ys = ring.map(([, y]) => y);
   const mid = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
-  const long = Array.from({ length: 60 }, (_, index) => {
-    const angle = (index / 60) * Math.PI * 2;
+  const long = Array.from({ length: 90 }, (_, index) => {
+    const angle = (index / 90) * Math.PI * 2;
     return [
       (mid[0] ?? 0) + (Math.cos(angle) * (Math.max(...xs) - Math.min(...xs))) / 2,
       (mid[1] ?? 0) + (Math.sin(angle) * (Math.max(...ys) - Math.min(...ys))) / 2,
@@ -342,11 +344,12 @@ test("a long outline opens thinned, and the thinning alone is not a change", asy
   const edits = countEdits(page);
   await expect(panel).toHaveAttribute("data-current", object);
   await boundaryIsOff(page, panel);
-  await expect(editor(page)).toHaveAttribute("data-points", "32");
+  await expect(editor(page)).toHaveAttribute("data-points", "90");
+  await expect(page.getByTestId("outline-point")).toHaveCount(32);
   await button(page, "Done").click();
   await expect(editor(page)).toHaveCount(0);
   expect(edits).toEqual([]);
-  expect(await storedRing(page, object)).toHaveLength(60);
+  expect(await storedRing(page, object)).toHaveLength(90);
 });
 
 test.describe("with a finger", () => {

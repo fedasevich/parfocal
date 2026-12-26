@@ -85,21 +85,35 @@ export function reshapedWhole(whole: Whole, from: OuterRing, to: OuterRing): Who
   const others = parts.slice(1);
   if (!clipperReady()) return fromParts([[closed(to), ...holes], ...others]);
   const { difference, FillRule, union } = engine();
-  const body = difference(
-    union([toPath(to)], FillRule.NonZero),
-    pathsOf(holes.map((hole) => [hole])),
-    FillRule.NonZero,
-  );
-  return joined(body, others);
+  const filled = union([toPath(to)], FillRule.NonZero);
+  const cut = pathsOf(holes.map((hole) => [hole]));
+  const body = difference(filled, cut, FillRule.NonZero);
+  const inside = isSum(body, filled, cut, -1) && filled.length === 1;
+  return inside && standsApart(body, others)
+    ? fromParts([[closed(to), ...holes], ...others])
+    : joined(body, others);
+}
+
+function isSum(all: Paths64, first: Paths64, second: Paths64, sign: 1 | -1): boolean {
+  const { areaPaths } = engine();
+  const gap = areaPaths(all) - areaPaths(first) - sign * areaPaths(second);
+  return all.length === first.length + second.length && Math.abs(gap) < 1;
+}
+
+function standsApart(body: Paths64, others: Position[][][]): boolean {
+  if (others.length === 0) return true;
+  const beside = pathsOf(others);
+  const { FillRule, union } = engine();
+  return isSum(union([...body, ...beside], FillRule.NonZero), body, beside, 1);
 }
 
 function joined(body: Paths64, others: Position[][][]): Whole {
   if (others.length === 0) return fromPaths(body);
-  const { areaPaths, FillRule, union } = engine();
-  const beside = pathsOf(others);
-  const all = union([...body, ...beside], FillRule.NonZero);
-  const apart = Math.abs(areaPaths(all) - areaPaths(body) - areaPaths(beside)) < 1;
-  return apart ? fromParts([...partsOfWhole(fromPaths(body)), ...others]) : fromPaths(all);
+  if (standsApart(body, others)) {
+    return fromParts([...partsOfWhole(fromPaths(body)), ...others]);
+  }
+  const { FillRule, union } = engine();
+  return fromPaths(union([...body, ...pathsOf(others)], FillRule.NonZero));
 }
 
 export type RingAndWhole = { readonly ring: OuterRing; readonly whole?: Whole | undefined };

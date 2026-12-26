@@ -83,6 +83,31 @@ test("dots draw cells as points at their centre and keep regions as outlines", (
   assert.equal(overlay(draw(), "main").shapes.points, undefined);
 });
 
+test("a cell that is only a point draws as a dot in every mode, with a halo when it is current", () => {
+  const point = {
+    id: "C9",
+    kind: "cell" as const,
+    ring: [420, 80],
+    className: "tumor" as const,
+    score: 1,
+  };
+  for (const mode of ["outline", "fill", "dots"] as const) {
+    const drawn = drawObjectOverlays({
+      id: "points",
+      objects: [point],
+      settings: { ...defaultDrawSettings, draw: mode, cutoff: 0 },
+      current: { id: "C9", tint: null },
+    });
+    const main = drawn.overlays.find((item) => item.id === "points:main");
+    const halo = drawn.overlays.find((item) => item.id === "points:current");
+    assert.deepEqual([...(main?.shapes.points?.positions ?? [])], [420, 80]);
+    assert.equal(main?.shapes.polygons, undefined);
+    assert.deepEqual([...(halo?.shapes.points?.positions ?? [])], [420, 80]);
+    assert.ok((halo?.style.pointRadiusPx ?? 0) > (main?.style.pointRadiusPx ?? 0));
+    assert.ok((halo?.order ?? 0) < (main?.order ?? 0));
+  }
+});
+
 test("opacity is clamped between 0 and 100 and sets the overlay opacity", () => {
   assert.equal(clampOpacity(-5), 0);
   assert.equal(clampOpacity(250), 100);

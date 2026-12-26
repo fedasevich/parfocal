@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { ApiError, type ReviewObject } from "@parfocal/api-client";
+import type { ReviewObject } from "@parfocal/api-client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { areaGeometryOf, type Ring } from "../annotations/ai-edit.ts";
 import { loadClipper } from "../annotations/brush.ts";
@@ -62,7 +62,6 @@ import { DockCard } from "./inspector-slots.tsx";
 import { flyAtOpening } from "./kept-place.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
 import {
-  copyOutline,
   type OutlineDraft,
   outlineChanged,
   outlineIsOriginal,
@@ -74,6 +73,7 @@ import {
   startOutline,
   startSketch,
 } from "./outline-draft.ts";
+import { tellNotTakenBack, tellRefusedEdit } from "./refused-edit.ts";
 import { ringOfFix } from "./ring-of-fix.ts";
 import { studyMarks, useSampledPlaces } from "./sampled-places.ts";
 import { StageAiReading } from "./stage-ai-reading.tsx";
@@ -212,27 +212,20 @@ export function StageReviewObjects({
       return kept.length === before.size ? before : new Map(kept);
     });
   }, [savedKey]);
-  const tellNotTakenBack = (objectId: string) =>
-    showUndoToast({ message: t`The change to ${objectId} could not be taken back.` });
   const fixes = useReviewFixes(
     taskId,
     slideId,
     session.ready,
-    (objectId, error, what) => {
-      if (what === "restore") return tellNotTakenBack(objectId);
-      const detail =
-        error instanceof ApiError ? (error.problem?.detail ?? error.problem?.title) : null;
-      showUndoToast({
-        message: detail
-          ? t`The outline of ${objectId} was not saved. ${detail}`
-          : t`The outline of ${objectId} was not saved.`,
-      });
+    {
+      originalOf: (objectId) =>
+        ringOfOutline(objects.find((item) => item.object === objectId)?.outline),
+      refused: tellRefusedEdit,
     },
     saves.history.seal,
   );
-  const unsplit = (objectId: string) =>
-    void fixes.unsplit(objectId).then((saved) => {
-      if (!saved) tellNotTakenBack(objectId);
+  const unsplit = (objectId: string, since?: number) =>
+    void fixes.unsplit(objectId, since).then((result) => {
+      if (result === "refused") tellNotTakenBack(objectId);
     });
   const [fixing, setFixing] = useState<{
     readonly object: string;
@@ -465,14 +458,16 @@ export function StageReviewObjects({
     const parent = current;
     const count = parts.length;
     setShaping(null);
-    void fixes.split(parent, splitWholes(currentWhole, parts)).then((saved) => {
-      if (!saved) {
+    void fixes.split(parent, splitWholes(currentWhole, parts), currentRing).then((result) => {
+      if (result === "dropped") return;
+      const since = fixes.mark(parent);
+      if (result === "refused") {
         showUndoToast({ message: t`${parent} could not be split. Nothing was changed.` });
         return;
       }
       showUndoToast({
         message: t`${parent} is split into ${count} parts. The AI result is not changed.`,
-        undo: () => unsplit(parent),
+        undo: () => unsplit(parent, since),
       });
     });
   };
@@ -496,12 +491,14 @@ export function StageReviewObjects({
     }
     setShaping(null);
     setMerging([]);
-    const saved = await fixes.merge(chosen, mergedWhole(picked) ?? areaGeometryOf(outline));
-    if (!saved) return notMerged();
+    const result = await fixes.merge(chosen, mergedWhole(picked) ?? areaGeometryOf(outline));
+    if (result === "dropped") return;
+    if (result === "refused") return notMerged();
+    const since = fixes.mark(keeper);
     const count = chosen.length;
     showUndoToast({
       message: t`${count} regions merged into ${keeper}. The AI result is not changed.`,
-      undo: () => unsplit(keeper),
+      undo: () => unsplit(keeper, since),
     });
   };
   const mergeRunning = useRef(false);
@@ -538,7 +535,11 @@ export function StageReviewObjects({
   const outlineDirty = outlineNow !== null && outlineChanged(outlineNow);
   const askingToLeave = leaving !== null && shapeTool === "handles";
   const outlineWork = outlineNow === null ? null : { outline: outlineNow, sketch: sketchNow };
+  const outlineSince = useRef<number | undefined>(undefined);
   const changeWork = (next: OutlineWork) => {
+    if (outline?.object !== next.outline.object) {
+      outlineSince.current = fixes.mark(next.outline.object);
+    }
     setLeaving(null);
     setOutline(next.outline);
     setSketch(next.sketch);
@@ -552,7 +553,8 @@ export function StageReviewObjects({
     if (current === null || !(draw ? canDraw : canShape)) return;
     setMerging([]);
     setLeaving(null);
-    setOutline(copyOutline(current, currentRing, originalRing, currentWhole));
+    outlineSince.current = fixes.mark(current);
+    setOutline(startOutline(current, currentRing, originalRing, currentWhole));
     setSketch(draw ? startSketch(true) : null);
     setShaping({ object: current, tool: "handles" });
   };
@@ -561,15 +563,17 @@ export function StageReviewObjects({
     const object = current;
     const back = outlineIsOriginal(outlineNow);
     const before = currentFix;
-    if (back && !before?.classId) fixes.restore(object, undefined);
-    else fixes.change(object, { geometry: back ? null : outlineShape(outlineNow) });
+    const since = outline === null ? undefined : outlineSince.current;
+    if (back && !before?.classId) fixes.restore(object, undefined, since);
+    else fixes.change(object, { geometry: back ? null : outlineShape(outlineNow) }, since);
+    const saved = fixes.mark(object);
     dropOutline();
     if (asFix) setFixing({ object, step: "reasons" });
     showUndoToast({
       message: back
         ? t`The first outline of ${object} is back.`
         : t`New outline saved for ${object}. The AI result is not changed.`,
-      undo: () => fixes.restore(object, before),
+      undo: () => fixes.restore(object, before, saved),
     });
   };
   const settleOutline = (go: () => void) => {
@@ -605,7 +609,7 @@ export function StageReviewObjects({
     setSketch(null);
     setLeaving(null);
     if (outlineChanged(outline) && crossingEdges(outlineRing(outline)).length === 0) {
-      fixes.change(outline.object, { geometry: outlineShape(outline) });
+      fixes.change(outline.object, { geometry: outlineShape(outline) }, outlineSince.current);
     }
   }, [outline, shapeTool, current, fixes]);
   const shapeEntry = canShape && fixStep === null && shapeTool === null;
@@ -833,10 +837,11 @@ export function StageReviewObjects({
   };
   const saveFix = (item: ReviewObject, change: Partial<ReviewFix>, message: string) => {
     const before = fixes.change(item.object, change);
+    const saved = fixes.mark(item.object);
     setFixing({ object: item.object, step: "reasons" });
     showUndoToast({
       message,
-      undo: () => fixes.restore(item.object, before),
+      undo: () => fixes.restore(item.object, before, saved),
     });
   };
   const fixFor = (item: ReviewObject): GuidedFix => ({

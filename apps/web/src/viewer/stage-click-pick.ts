@@ -1,6 +1,6 @@
 import type { ReviewObject } from "@parfocal/api-client";
 import { ringExtent } from "../annotations/result-objects.ts";
-import { insideShape, outerPoints, shapedOf } from "../annotations/shape-parts.ts";
+import { insideShape, isPlaced, outerPoints, shapedOf } from "../annotations/shape-parts.ts";
 
 export const clickPickReachScreenPixels = 12;
 
@@ -27,7 +27,7 @@ export function objectAtPoint(
   for (const item of objects) {
     if (skip(item.object)) continue;
     const shape = shapedOf(item);
-    if (shape.ring.length < 6) continue;
+    if (!isPlaced(item.kind, shape.ring)) continue;
     const box = boxOf(outerPoints(shape));
     const isCell = item.kind === "cell";
     if (insideShape(shape, at.x, at.y)) {

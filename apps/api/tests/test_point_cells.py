@@ -96,3 +96,34 @@ def test_the_reviewed_export_keeps_a_retyped_cell_that_is_a_point(
     features = ok(person.get(f"{r.base}/export"))["features"]
     shapes = {item["id"]: item["geometry"] for item in features if item["id"].startswith("C")}
     assert shapes == {"C2": {"type": "Point", "coordinates": [200.0, 40.0]}}
+
+
+def test_a_review_lists_the_place_of_a_cell_that_is_a_point(api: ApiAs, database: str) -> None:
+    r = review(api, database)
+    found = owner(
+        database,
+        f"SELECT object_key FROM result_chunks c JOIN result_sets s "
+        f"ON s.id = c.result_set_id WHERE s.slide_id = '{r.slide}'",
+    )
+    ring = [500.0, 40.0, 510.0, 40.0, 510.0, 50.0]
+    cells = [Cell(1, [100.0, 40.0], 0, 200), Cell(2, ring, 0, 200)]
+    (only,) = build_cells(STAND_IN, STAND_IN, STAND_IN, cells, 2).chunks
+    put_chunk(str(found[0][0]), only.data)
+    task = api(r.people["owner"]).post(
+        f"/api/projects/{r.project}/review-tasks",
+        json={
+            "name": "Cells",
+            "slide_ids": [str(r.slide)],
+            "result_sets": [{"slide_id": str(r.slide), "result_set_id": str(r.result_set)}],
+            "reviewer_ids": [str(r.people["first"].user_id)],
+            "split": "everyone",
+            "scope": {"kind": "random-cells", "count": 2},
+            "decision": {"style": "agree"},
+        },
+    )
+    base = f"/api/review-tasks/{ok(task, 201)['id']}/slides/{r.slide}"
+    run_orders(database, r.people["first"].tenant_id)
+    listed = ok(api(r.people["first"]).get(f"{base}/objects"))
+    assert listed["order"] == "ready"
+    outlines = {item["object"]: item["outline"] for item in listed["objects"]}
+    assert outlines == {"C1": [100.0, 40.0], "C2": ring}

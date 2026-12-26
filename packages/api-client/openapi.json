@@ -26488,7 +26488,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReviewEdit"
+                  "$ref": "#/components/schemas/SavedReviewEdit"
                 }
               }
             }
@@ -26620,11 +26620,37 @@
               "type": "string",
               "title": "Object Id"
             }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The version of the object this change is based on, which is the sum of the numbers in `versions` for the object and for every part it was split into. Left out, it counts as 0, so the change is refused once the reviewer has changed the object before.",
+              "title": "Version"
+            },
+            "description": "The version of the object this change is based on, which is the sum of the numbers in `versions` for the object and for every part it was split into. Left out, it counts as 0, so the change is refused once the reviewer has changed the object before."
           }
         ],
         "responses": {
-          "204": {
-            "description": "Successful Response"
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClearedReviewEdit"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -26775,7 +26801,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ReviewEdit"
+                    "$ref": "#/components/schemas/SavedReviewEdit"
                   },
                   "title": "Response Splitreviewobject"
                 }
@@ -26920,7 +26946,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReviewEdit"
+                  "$ref": "#/components/schemas/SavedReviewEdit"
                 }
               }
             }
@@ -67878,6 +67904,23 @@
         ],
         "title": "ClassShare"
       },
+      "ClearedReviewEdit": {
+        "properties": {
+          "versions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Versions",
+            "description": "How many times the reviewer changed each object, also when the change is undone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "versions"
+        ],
+        "title": "ClearedReviewEdit"
+      },
       "Code": {
         "type": "string",
         "enum": [
@@ -69635,6 +69678,19 @@
             "type": "boolean",
             "title": "Deleted",
             "default": false
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "The version of the object this change is based on, which is the sum of the numbers in `versions` for the object and for every part it was split into. Left out, it counts as 0, so the change is refused once the reviewer has changed the object before."
           }
         },
         "type": "object",
@@ -76016,6 +76072,15 @@
               }
             ],
             "title": "Class Id"
+          },
+          "versions": {
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0.0
+            },
+            "type": "object",
+            "title": "Versions",
+            "description": "Per object of the merge. The version of the object this change is based on, which is the sum of the numbers in `versions` for the object and for every part it was split into. Left out, it counts as 0, so the change is refused once the reviewer has changed the object before."
           }
         },
         "type": "object",
@@ -84533,7 +84598,8 @@
                 "type": "null"
               }
             ],
-            "title": "Outline"
+            "title": "Outline",
+            "description": "x and y of each corner in slide pixels. A cell the AI placed as a point has only its one x and y."
           },
           "whole": {
             "anyOf": [
@@ -85327,6 +85393,14 @@
             "title": "Marks",
             "default": []
           },
+          "versions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Versions",
+            "description": "How many times the reviewer changed each object, also when the change is undone"
+          },
           "summary": {
             "$ref": "#/components/schemas/LayerSummary"
           }
@@ -85339,6 +85413,7 @@
           "reviewer_id",
           "edits",
           "added",
+          "versions",
           "summary"
         ],
         "title": "ReviewedLayer"
@@ -86419,6 +86494,102 @@
           "name"
         ],
         "title": "SavedPasskeySummary"
+      },
+      "SavedReviewEdit": {
+        "properties": {
+          "object": {
+            "type": "string",
+            "title": "Object"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AnnotationKind"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "split": {
+            "type": "string",
+            "title": "Split"
+          },
+          "class_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Id"
+          },
+          "geometry": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geometry"
+          },
+          "deleted": {
+            "type": "boolean",
+            "title": "Deleted"
+          },
+          "retired": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Retired"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "merged_into": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merged Into"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "versions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Versions",
+            "description": "How many times the reviewer changed each object, also when the change is undone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "object",
+          "kind",
+          "number",
+          "split",
+          "class_id",
+          "geometry",
+          "deleted",
+          "retired",
+          "merged_into",
+          "updated_at",
+          "versions"
+        ],
+        "title": "SavedReviewEdit"
       },
       "ScaleQuestion": {
         "properties": {
@@ -90588,6 +90759,19 @@
             "maxItems": 26,
             "minItems": 2,
             "title": "Parts"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "The version of the object this change is based on, which is the sum of the numbers in `versions` for the object and for every part it was split into. Left out, it counts as 0, so the change is refused once the reviewer has changed the object before."
           }
         },
         "type": "object",

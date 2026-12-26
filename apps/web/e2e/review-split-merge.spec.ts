@@ -61,7 +61,9 @@ async function drag(page: Page, from: Point, to: Point) {
 
 const posted = (page: Page, method: string, ending: string) =>
   page.waitForRequest(
-    (request) => request.method() === method && decodeURIComponent(request.url()).endsWith(ending),
+    (request) =>
+      request.method() === method &&
+      decodeURIComponent(new URL(request.url()).pathname).endsWith(ending),
   );
 
 test("a reviewer splits a region along a drawn line and undoing the split brings it back", async ({

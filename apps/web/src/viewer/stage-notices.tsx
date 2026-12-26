@@ -28,6 +28,15 @@ function Into({ node, children }: { node: HTMLElement | null | undefined; childr
   return node ? createPortal(children, node) : null;
 }
 
+export type ShownConflict = {
+  readonly id: string;
+  readonly title: string;
+  readonly preview: ReactNode;
+  readonly outlines: { readonly mine: boolean; readonly theirs: boolean };
+  readonly onKeepMine: (() => void) | undefined;
+  readonly onKeepTheirs: () => void;
+};
+
 type StageNoticesProps = {
   showSave: boolean;
   saveState: SaveState;
@@ -39,6 +48,7 @@ type StageNoticesProps = {
   onShowIncoming: () => void;
   conflicts: readonly SaveConflict[];
   onResolve: (conflict: SaveConflict, choice: Choice) => void;
+  reviewConflicts?: readonly ShownConflict[];
   decisions?: DecisionSaves;
 };
 
@@ -56,12 +66,10 @@ function phaseWith(saveState: SaveState, decisions: DecisionSaves | undefined): 
   return saveState;
 }
 
-function conflictView(
-  conflicts: readonly SaveConflict[],
+function shownConflictOf(
+  conflict: SaveConflict,
   onResolve: (conflict: SaveConflict, choice: Choice) => void,
-) {
-  const conflict = conflicts[0];
-  if (conflict === undefined) return undefined;
+): ShownConflict {
   const hasMine = conflict.action === "update" || !conflict.theirs.deleted;
   const outlines = {
     mine: conflict.mine !== null,
@@ -72,7 +80,6 @@ function conflictView(
     id: conflictId(conflict),
     title: conflictText(conflict),
     preview: <ConflictPreview conflict={conflict} />,
-    more: conflicts.length - 1,
     onKeepMine: hasMine ? () => onResolve(conflict, "mine") : undefined,
     onKeepTheirs: () => onResolve(conflict, "theirs"),
   };
@@ -89,8 +96,14 @@ export function StageNotices({
   onShowIncoming,
   conflicts,
   onResolve,
+  reviewConflicts = [],
   decisions,
 }: StageNoticesProps) {
+  const open = [
+    ...conflicts.map((conflict) => shownConflictOf(conflict, onResolve)),
+    ...reviewConflicts,
+  ];
+  const [first] = open;
   const slots = useContext(NoticeSlotsContext);
   const personOf = usePeople();
   const [dismissed, setDismissed] = useState(0);
@@ -99,7 +112,7 @@ export function StageNotices({
   const plan = planNotices({
     phase: phaseWith(saveState, decisions),
     attempt,
-    conflicts: conflicts.length,
+    conflicts: open.length,
     lost: refused > dismissed || failedDecisions > 0,
     incoming: incoming.length,
   });
@@ -126,7 +139,7 @@ export function StageNotices({
         <ViewerNotices
           plan={plan}
           unsaved={waiting}
-          conflict={conflictView(conflicts, onResolve)}
+          conflict={first === undefined ? undefined : { ...first, more: open.length - 1 }}
           changes={changes}
           decisions={
             decisions === undefined || failedDecisions === 0

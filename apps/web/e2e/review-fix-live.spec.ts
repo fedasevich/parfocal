@@ -32,7 +32,8 @@ async function disagreeOnCurrent(page: Page, panel: ReturnType<Page["getByTestId
 const editRequest = (page: Page, method: string, object: string) =>
   page.waitForRequest(
     (request) =>
-      request.method() === method && decodeURIComponent(request.url()).endsWith(`/edits/${object}`),
+      request.method() === method &&
+      decodeURIComponent(new URL(request.url()).pathname).endsWith(`/edits/${object}`),
   );
 
 async function zoomOntoCells(page: Page) {

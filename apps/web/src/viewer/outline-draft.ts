@@ -1,4 +1,9 @@
-import { aiHistoryLimit, areaGeometryOf, type Ring, simplifyRing } from "../annotations/ai-edit.ts";
+import {
+  aiHistoryLimit,
+  areaGeometryOf,
+  handleIndices,
+  type Ring,
+} from "../annotations/ai-edit.ts";
 import type { PolygonDraft } from "../annotations/polygon-draft.ts";
 import { minRingPoints, removeRingPoints } from "../annotations/reshape.ts";
 import { reshapedWhole, type Whole } from "../annotations/whole-shape.ts";
@@ -73,12 +78,25 @@ export function removeOutlinePoint(draft: OutlineDraft, index = draft.selected):
   return selectOutlinePoint(next === null ? draft : pushOutline(draft, next), null);
 }
 
-export const copyOutline = (
-  object: string,
-  ring: Ring,
-  original: Ring = ring,
-  whole?: Whole,
-): OutlineDraft => startOutline(object, simplifyRing(ring), simplifyRing(original), whole);
+export const everyHandleBelow = 64;
+
+export const outlineHandles = (ring: Ring): readonly number[] =>
+  ring.length <= everyHandleBelow ? ring.map((_, index) => index) : handleIndices(ring);
+
+export type HeldPoint = { readonly index: number; readonly added: boolean };
+
+export function shownHandles(
+  handles: readonly number[],
+  held: HeldPoint | null,
+  selected: number | null,
+): readonly number[] {
+  const placed =
+    held?.added === true
+      ? handles.map((index) => (index >= held.index ? index + 1 : index))
+      : handles;
+  const extra = [held?.index ?? null, selected].filter((index) => index !== null);
+  return [...new Set([...placed, ...extra])].sort((left, right) => left - right);
+}
 
 export const outlineIsOriginal = (draft: OutlineDraft): boolean =>
   sameRing(outlineRing(draft), draft.original);

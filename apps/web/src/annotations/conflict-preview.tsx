@@ -42,7 +42,13 @@ function PartShape({ part, mine, size }: { part: Part; mine: boolean; size: numb
   );
 }
 
-export function ConflictPreview({ conflict }: { conflict: SaveConflict }) {
+export function ConflictPreview({
+  conflict,
+  label,
+}: {
+  conflict: SaveConflict;
+  label?: string | undefined;
+}) {
   const mine = conflict.mine === null ? null : conflict.mine.geometry;
   const theirs = conflict.theirs.deleted ? null : conflict.theirs.geometry;
   const sketch = sketchOf(mine, theirs);
@@ -51,7 +57,9 @@ export function ConflictPreview({ conflict }: { conflict: SaveConflict }) {
     <svg
       viewBox={`${x} ${y} ${width} ${height}`}
       role="img"
-      aria-label={t`Your outline, solid blue, over your colleague's outline, dashed orange`}
+      aria-label={
+        label ?? t`Your outline, solid blue, over your colleague's outline, dashed orange`
+      }
       data-testid="conflict-preview"
       className="size-16 shrink-0 rounded-ctl border border-line bg-chrome-2"
     >

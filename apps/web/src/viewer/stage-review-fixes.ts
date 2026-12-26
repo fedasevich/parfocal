@@ -1,18 +1,33 @@
 import {
+  ApiError,
   clearReviewEdit,
+  getClearReviewEditMutationKey,
   getGetReviewedLayerQueryKey,
   getListReviewEditHistoryQueryKey,
   getListReviewObjectsQueryKey,
+  getMergeReviewObjectsMutationKey,
+  getSaveReviewEditMutationKey,
+  getSplitReviewObjectMutationKey,
   mergeReviewObjects,
+  saveReviewEdit,
   splitReviewObject,
-  useClearReviewEdit,
   useGetReviewedLayer,
-  useSaveReviewEdit,
 } from "@parfocal/api-client";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useRef, useState } from "react";
+import { type QueryClient, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
+import type { Ring } from "../annotations/ai-edit.ts";
+import { warnWhileUnsaved } from "../annotations/unsaved-warning.ts";
 import type { Whole } from "../annotations/whole-shape.ts";
 import { okData } from "../screens/placeholder.tsx";
+import { runMutation } from "../screens/review/use-decision-queue.ts";
+import {
+  createReviewEditSaves,
+  idleReviewEdits,
+  type Regrouped,
+  type ReviewEditConflict,
+  type ReviewEditSaves,
+  type ReviewEditState,
+} from "./review-edit-saves.ts";
 import { fatesOf, fixOfEdit, type ReviewFate, type ReviewFix } from "./review-fates.ts";
 
 export type { ReviewFate, ReviewFix };
@@ -21,158 +36,168 @@ export type ReviewFixes = {
   readonly fixOf: (objectId: string) => ReviewFix | undefined;
   readonly fixed: ReadonlyMap<string, ReviewFix>;
   readonly fates: ReadonlyMap<string, ReviewFate>;
-  readonly change: (objectId: string, change: Partial<ReviewFix>) => ReviewFix | undefined;
-  readonly restore: (objectId: string, before: ReviewFix | undefined) => void;
-  readonly split: (objectId: string, parts: readonly Whole[]) => Promise<boolean>;
-  readonly merge: (objects: readonly string[], outline: Whole) => Promise<boolean>;
-  readonly unsplit: (objectId: string) => Promise<boolean>;
+  readonly mark: (objectId: string) => number;
+  readonly change: (
+    objectId: string,
+    change: Partial<ReviewFix>,
+    since?: number,
+  ) => ReviewFix | undefined;
+  readonly restore: (objectId: string, before: ReviewFix | undefined, since?: number) => void;
+  readonly split: (objectId: string, parts: readonly Whole[], outline: Ring) => Promise<Regrouped>;
+  readonly merge: (objects: readonly string[], outline: Whole) => Promise<Regrouped>;
+  readonly unsplit: (objectId: string, since?: number) => Promise<Regrouped>;
 };
+
+type Refused = (objectId: string, error: unknown, what: "save" | "restore") => void;
+
+type Screen = { readonly refused: Refused; readonly originalOf: (objectId: string) => Ring };
+
+type Entry = { readonly saves: ReviewEditSaves; screen: Screen | null };
+
+const entries = new WeakMap<QueryClient, Map<string, Entry>>();
+
+function conflictOf(error: unknown): ReviewEditState | null {
+  if (!(error instanceof ApiError) || error.problem?.code !== "review-edit-changed") return null;
+  return (error.problem.current ?? null) as ReviewEditState | null;
+}
+
+function savedOr<T>(response: { readonly status: number; readonly data: unknown }, wanted: number) {
+  if (response.status !== wanted) throw new Error("The edit was not saved");
+  return response.data as T;
+}
+
+type Versions = { readonly versions: Readonly<Record<string, number>> };
+
+function entryFor(queryClient: QueryClient, taskId: string, slideId: string): Entry {
+  const byKey = entries.get(queryClient) ?? new Map<string, Entry>();
+  entries.set(queryClient, byKey);
+  const name = `${taskId}/${slideId}`;
+  const found = byKey.get(name);
+  if (found !== undefined) return found;
+  const invalidate = (queryKey: readonly unknown[]) =>
+    void queryClient.invalidateQueries({ queryKey });
+  const saves = createReviewEditSaves(() => ({
+    save: (object, draft) =>
+      runMutation(queryClient, getSaveReviewEditMutationKey(), () =>
+        saveReviewEdit(taskId, slideId, object, draft),
+      ).then((response) => savedOr<Versions>(response, 200)),
+    clear: (object, version) =>
+      runMutation(queryClient, getClearReviewEditMutationKey(), () =>
+        clearReviewEdit(taskId, slideId, object, { version }),
+      ).then((response) => savedOr<Versions>(response, 200)),
+    split: (object, parts, version) =>
+      runMutation(queryClient, getSplitReviewObjectMutationKey(), () =>
+        splitReviewObject(taskId, slideId, object, {
+          parts: parts.map((geometry) => ({ geometry })),
+          version,
+        }),
+      ).then((response) => savedOr<Versions[]>(response, 201)[0] ?? { versions: {} }),
+    merge: (objects, geometry, versions) =>
+      runMutation(queryClient, getMergeReviewObjectsMutationKey(), () =>
+        mergeReviewObjects(taskId, slideId, { objects: [...objects], geometry, versions }),
+      ).then((response) => savedOr<Versions>(response, 201)),
+    conflictOf,
+    originalOf: (object) => entry.screen?.originalOf(object) ?? [],
+    refresh: (objects) => {
+      invalidate(getGetReviewedLayerQueryKey(taskId, slideId));
+      invalidate(getListReviewObjectsQueryKey(taskId, slideId));
+      for (const object of objects)
+        invalidate(getListReviewEditHistoryQueryKey(taskId, slideId, object));
+    },
+    refused: (object, error, what) => entry.screen?.refused(object, error, what),
+  }));
+  const entry: Entry = { saves, screen: null };
+  byKey.set(name, entry);
+  return entry;
+}
+
+const quiet = () => () => undefined;
+const idle = () => idleReviewEdits;
+
+export function useReviewEditConflicts(
+  taskId: string | null | undefined,
+  slideId: string,
+): {
+  readonly conflicts: readonly ReviewEditConflict[];
+  readonly resolve: (conflict: ReviewEditConflict, choice: "mine" | "theirs") => void;
+} {
+  const queryClient = useQueryClient();
+  const saves = taskId ? entryFor(queryClient, taskId, slideId).saves : null;
+  const { conflicts } = useSyncExternalStore(saves?.subscribe ?? quiet, saves?.status ?? idle);
+  useEffect(() => (saves === null ? undefined : warnWhileUnsaved(saves)), [saves]);
+  return { conflicts, resolve: saves?.resolve ?? (() => undefined) };
+}
 
 export function useReviewFixes(
   taskId: string,
   slideId: string,
   enabled: boolean,
-  onRejected?: (objectId: string, error: unknown, what: "save" | "restore") => void,
+  screen: Screen,
   onTouched?: () => void,
 ): ReviewFixes {
-  const queryClient = useQueryClient();
+  const entry = entryFor(useQueryClient(), taskId, slideId);
+  const { saves } = entry;
+  useEffect(() => {
+    entry.screen = screen;
+  });
   const layer = okData(
     useGetReviewedLayer(taskId, slideId, undefined, { query: { enabled } }).data,
   );
-  const slideKey = `${taskId}/${slideId}`;
-  const [kept, setKept] = useState<{
-    readonly slide: string;
-    readonly fixes: ReadonlyMap<string, ReviewFix | null>;
-  }>({ slide: slideKey, fixes: new Map() });
-  const local = kept.slide === slideKey ? kept.fixes : null;
+  useEffect(() => {
+    if (layer !== undefined) saves.read(layer);
+  }, [saves, layer]);
+  const { local } = useSyncExternalStore(saves.subscribe, saves.status);
   const fixed = useMemo(() => {
     const all = new Map<string, ReviewFix>();
     for (const edit of layer?.edits ?? []) {
       if (edit.retired === null && edit.merged_into === null) all.set(edit.object, fixOfEdit(edit));
     }
-    for (const [objectId, fix] of local ?? []) {
+    for (const [objectId, fix] of local) {
       if (fix === null) all.delete(objectId);
       else all.set(objectId, fix);
     }
     return all;
   }, [layer, local]);
   const fates = useMemo(() => fatesOf(layer?.edits ?? []), [layer]);
-  const shownKey = useRef(slideKey);
-  shownKey.current = slideKey;
-  const refresh = (objectId: string, on = slideId) => {
-    void queryClient.invalidateQueries({ queryKey: getGetReviewedLayerQueryKey(taskId, on) });
-    void queryClient.invalidateQueries({
-      queryKey: getListReviewObjectsQueryKey(taskId, on),
-    });
-    void queryClient.invalidateQueries({
-      queryKey: getListReviewEditHistoryQueryKey(taskId, on, objectId),
-    });
-  };
-  const keep = (objectId: string, fix: ReviewFix | null) => {
-    if (shownKey.current !== slideKey) return;
-    setKept((now) => ({
-      slide: slideKey,
-      fixes: new Map(now.slide === slideKey ? now.fixes : []).set(objectId, fix),
-    }));
-  };
-  const forget = (objectIds: readonly string[], on = slideId) =>
-    setKept((now) => {
-      if (now.slide !== `${taskId}/${on}`) return now;
-      const fixes = new Map(now.fixes);
-      for (const objectId of objectIds) fixes.delete(objectId);
-      return { slide: now.slide, fixes };
-    });
-  const rejected = useRef(onRejected);
-  rejected.current = onRejected;
-  const saver = useSaveReviewEdit({
-    mutation: {
-      scope: { id: `review-edit-${slideKey}` },
-      onSuccess: (_answer, { objectId, slideId: on }) => refresh(objectId, on),
-      onError: (error, { objectId, slideId: on }) => {
-        forget([objectId], on);
-        refresh(objectId, on);
-        rejected.current?.(objectId, error, "save");
-      },
-    },
-  });
-  const clearer = useClearReviewEdit({
-    mutation: {
-      scope: { id: `review-edit-${slideKey}` },
-      onSuccess: (_answer, { objectId, slideId: on }) => refresh(objectId, on),
-      onError: (error, { objectId, slideId: on }) => {
-        forget([objectId], on);
-        refresh(objectId, on);
-        rejected.current?.(objectId, error, "restore");
-      },
-    },
-  });
-  const put = (objectId: string, fix: ReviewFix) => {
-    onTouched?.();
-    keep(objectId, fix);
-    saver.mutate({
-      taskId,
-      slideId,
-      objectId,
-      data: { class_id: fix.classId, geometry: fix.geometry ?? null, deleted: fix.deleted },
-    });
-  };
-  const change = (objectId: string, next: Partial<ReviewFix>) => {
+  const change = (objectId: string, next: Partial<ReviewFix>, since?: number) => {
     const before = fixed.get(objectId);
-    put(objectId, {
-      classId: before?.classId ?? null,
-      geometry: before?.geometry ?? null,
-      deleted: before?.deleted ?? false,
-      ...next,
-      at: new Date().toISOString(),
-    });
+    onTouched?.();
+    saves.put(
+      objectId,
+      {
+        classId: before?.classId ?? null,
+        geometry: before?.geometry ?? null,
+        deleted: before?.deleted ?? false,
+        ...next,
+        at: new Date().toISOString(),
+      },
+      since,
+    );
     return before;
   };
-  const restore = (objectId: string, before: ReviewFix | undefined) => {
-    if (before !== undefined) {
-      put(objectId, before);
-      return;
-    }
+  const restore = (objectId: string, before: ReviewFix | undefined, since?: number) => {
     onTouched?.();
-    keep(objectId, null);
-    clearer.mutate({ taskId, slideId, objectId });
+    if (before === undefined) saves.clear(objectId, since);
+    else saves.put(objectId, before, since);
   };
-  const reshaper = useMutation({
-    scope: { id: `review-edit-${slideKey}` },
-    mutationFn: (send: () => Promise<unknown>) => send(),
-    onError: () => undefined,
-  });
-  const settled = async (objectIds: readonly string[], send: () => Promise<unknown>) => {
-    onTouched?.();
-    try {
-      await reshaper.mutateAsync(send);
-      return true;
-    } catch {
-      return false;
-    } finally {
-      forget(objectIds);
-      for (const objectId of objectIds) refresh(objectId);
-    }
-  };
-  const split = (objectId: string, parts: readonly Whole[]) =>
-    settled([objectId], () =>
-      splitReviewObject(taskId, slideId, objectId, {
-        parts: parts.map((geometry) => ({ geometry })),
-      }),
-    );
-  const merge = (objects: readonly string[], outline: Whole) =>
-    settled(objects, () =>
-      mergeReviewObjects(taskId, slideId, { objects: [...objects], geometry: outline }),
-    );
-  const unsplit = (objectId: string) =>
-    settled([objectId], () => clearReviewEdit(taskId, slideId, objectId));
   return {
     fixOf: (objectId) => fixed.get(objectId),
     fixed,
     fates,
+    mark: saves.mark,
     change,
     restore,
-    split,
-    merge,
-    unsplit,
+    split: (objectId, parts, outline) => {
+      onTouched?.();
+      return saves.split(objectId, parts, outline);
+    },
+    merge: (objects, outline) => {
+      onTouched?.();
+      return saves.merge(objects, outline);
+    },
+    unsplit: (objectId, since) => {
+      onTouched?.();
+      return saves.unsplit(objectId, since);
+    },
   };
 }

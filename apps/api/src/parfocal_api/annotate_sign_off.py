@@ -314,6 +314,7 @@ async def check_annotate_slide(
     live: RealtimeClient,
     draft: CheckDraft | None = None,
 ) -> AnnotateSlideStatus:
+    await claim_task(connection, task_id)
     row = await annotate_slide(connection, principal, task_id, slide_id)
     current = await my_check(connection, principal, row)
     if current.submitted_at is not None:
@@ -337,6 +338,7 @@ async def uncheck_annotate_slide(
     background: BackgroundTasks,
     live: RealtimeClient,
 ) -> AnnotateSlideStatus:
+    await claim_task(connection, task_id)
     row = await annotate_slide(connection, principal, task_id, slide_id)
     current = await my_check(connection, principal, row)
     if current.submitted_at is None:

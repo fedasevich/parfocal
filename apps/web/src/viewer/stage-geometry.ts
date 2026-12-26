@@ -1,4 +1,4 @@
-import { withParts } from "../annotations/shape-parts.ts";
+import { isPlaced, withParts } from "../annotations/shape-parts.ts";
 import { tissueOrder } from "../screens/review/strip-order.ts";
 import type { ClassPalette } from "../shell/display-defaults.ts";
 import { type ClassPaint, paintFor } from "./class-paint.ts";
@@ -54,7 +54,7 @@ export function outlineArea(
   outline: ArrayLike<number> | null | undefined,
   minSide = 0,
 ): StageArea | null {
-  if (!outline || outline.length < 4) return null;
+  if (!outline || outline.length < 2) return null;
   let left = Number.POSITIVE_INFINITY;
   let top = Number.POSITIVE_INFINITY;
   let right = Number.NEGATIVE_INFINITY;
@@ -200,7 +200,7 @@ export function placedObjects(
   palette: ClassPalette = "standard",
 ) {
   return objects.flatMap((item) =>
-    item.outline && item.outline.length >= 6
+    item.outline && isPlaced(item.kind, item.outline)
       ? [
           {
             id: item.object,

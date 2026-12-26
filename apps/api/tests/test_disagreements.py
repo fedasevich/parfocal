@@ -2,6 +2,7 @@ import uuid
 
 import pytest
 from db_support import ApiAs
+from edit_support import Latest
 from submit_support import submitted as finished_submit
 from test_decision_styles import ai_says_tumor, answer, task_of
 from test_reviewed_layer import Review, review
@@ -291,7 +292,7 @@ def redraw(api: ApiAs, database: str, r: Review, square: int) -> None:
     )
     kept = owner(database, f"SELECT submitted_at::text FROM review_assignments {where}")[0][0]
     owner(database, f"UPDATE review_assignments SET submitted_at = NULL {where}")
-    saved = api(r.people["first"]).put(f"{r.base}/edits/T1", json={"geometry": geometry})
+    saved = Latest(api(r.people["first"])).put(f"{r.base}/edits/T1", json={"geometry": geometry})
     owner(database, f"UPDATE review_assignments SET submitted_at = '{kept}' {where}")
     assert saved.status_code == 200, saved.text
 

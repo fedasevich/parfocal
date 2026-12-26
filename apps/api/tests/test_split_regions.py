@@ -7,6 +7,7 @@ from typing import Any, cast
 
 import pytest
 from db_support import ApiAs
+from edit_support import Latest
 from hand_case_support import good
 from submit_support import submitted
 from test_outline_disagreements import home_open, queue, rectangle
@@ -36,7 +37,7 @@ def review(api: ApiAs, database: str, reviewers: tuple[str, ...] = ("first", "se
 
 def split(api: ApiAs, r: Review, who: str, parts: list[dict[str, Any]], name: str = "T1") -> None:
     body = {"parts": parts}
-    good(api(r.people[who]).post(f"{r.base}/edits/{name}/split", json=body), 201)
+    good(Latest(api(r.people[who])).post(f"{r.base}/edits/{name}/split", json=body), 201)
 
 
 def task_of(r: Review) -> str:
@@ -99,7 +100,7 @@ def test_the_parts_of_a_lone_reviewer_are_the_answer_everywhere(api: ApiAs, data
     r = review(api, database, reviewers=("first",))
     split(api, r, "first", HALVES)
     good(
-        api(r.people["first"]).put(
+        Latest(api(r.people["first"])).put(
             f"{r.base}/edits/T1a", json={"geometry": rectangle(0, 0, 40, 50)}
         )
     )
@@ -212,17 +213,17 @@ def test_a_rejected_parent_takes_its_parts_with_it(api: ApiAs, database: str) ->
 def test_deleted_undone_and_merged_parts(api: ApiAs, database: str) -> None:
     r = review(api, database, reviewers=("first",))
     split(api, r, "first", HALVES)
-    good(api(r.people["first"]).put(f"{r.base}/edits/T1b", json={"deleted": True}))
+    good(Latest(api(r.people["first"])).put(f"{r.base}/edits/T1b", json={"deleted": True}))
     for name in ("T1", "T2"):
         good(api(r.people["first"]).put(f"{r.base}/decisions/{name}", json={"value": "agree"}))
     assert exported(api, r) == {"T1a": 2500, "T2": 5000}
-    good(api(r.people["first"]).put(f"{r.base}/edits/T1a", json={"deleted": True}))
+    good(Latest(api(r.people["first"])).put(f"{r.base}/edits/T1a", json={"deleted": True}))
     assert exported(api, r) == {"T1": 5000, "T2": 5000}
-    assert api(r.people["first"]).delete(f"{r.base}/edits/T1").status_code == 204
+    assert Latest(api(r.people["first"])).delete(f"{r.base}/edits/T1").status_code == 200
     assert exported(api, r) == {"T1": 5000, "T2": 5000}
     split(api, r, "first", HALVES)
     body = {"objects": ["T1b", "T2"], "geometry": rectangle(50, 0, 160, 50)}
-    good(api(r.people["first"]).post(f"{r.base}/merges", json=body), 201)
+    good(Latest(api(r.people["first"])).post(f"{r.base}/merges", json=body), 201)
     assert exported(api, r) == {"T1a": 2500, "T1b": 8000}
     good(submitted(api(r.people["first"]), r.base))
     sign(api, r)
@@ -251,11 +252,11 @@ def test_a_settled_split_keeps_what_the_owner_saw(api: ApiAs, database: str) -> 
 def test_a_part_merged_into_a_region_kept_apart_comes_back(api: ApiAs, database: str) -> None:
     r = review(api, database)
     merge(api, r, "first")
-    good(api(r.people["first"]).delete(f"{r.base}/edits/T1"), 204)
+    good(Latest(api(r.people["first"])).delete(f"{r.base}/edits/T1"))
     far = [{"geometry": rectangle(110, 0, 50, 50)}, {"geometry": rectangle(160, 0, 50, 50)}]
     split(api, r, "first", far, "T2")
     body = {"objects": ["T1", "T2a"], "geometry": rectangle(0, 0, 160, 50)}
-    good(api(r.people["first"]).post(f"{r.base}/merges", json=body), 201)
+    good(Latest(api(r.people["first"])).post(f"{r.base}/merges", json=body), 201)
     answered(api, r)
     assert [item["object"] for item in queue(api, r)] == ["T1", "T2"]
     decide(api, r)

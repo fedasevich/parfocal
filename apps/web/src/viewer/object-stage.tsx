@@ -5,7 +5,7 @@ import { minimumVertices } from "../annotations/polygon-draft.ts";
 import { outerPoints, outlinePoints, type Shaped } from "../annotations/shape-parts.ts";
 import { wholeOf } from "../annotations/whole-shape.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
-import { copyOutline, startSketch } from "./outline-draft.ts";
+import { startOutline, startSketch } from "./outline-draft.ts";
 import { SlideStage } from "./slide-stage.tsx";
 import { outlineArea, placedObjects } from "./stage-geometry.ts";
 import type { StageInspectorLink } from "./stage-inspector.tsx";
@@ -63,7 +63,7 @@ function ObjectDraw({
     const from = source ?? original;
     const whole = wholeOf(from?.whole);
     if (whole !== undefined) loadClipper().catch(() => undefined);
-    const outline = copyOutline(object, ringOfOutline(from?.outline), first, whole);
+    const outline = startOutline(object, ringOfOutline(from?.outline), first, whole);
     const empty = outline.base.length < minimumVertices;
     onWork.current({ outline, sketch: fromScratch || empty ? startSketch(true) : null });
   }, [work, object, original, source, fromScratch]);
