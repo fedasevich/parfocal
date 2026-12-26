@@ -77,8 +77,7 @@ git config user.name "$(git -C "$MAIN" config user.name)"
 git config user.email "$(git -C "$MAIN" config user.email)"
 git fetch -q --tags origin
 git checkout -q -B main "$COMMIT"
-echo node_modules >>.git/info/exclude
-ln -s "$LEAD/node_modules" node_modules
+pnpm install --frozen-lockfile --prefer-offline --ignore-scripts >"$LOGS/clone-install.log" 2>&1 || { say "STOP pnpm install failed in the release clone"; exit 1; }
 git push -q origin main 2>&1 | grep -iE "error|reject" && { say "STOP the push failed"; exit 1; }
 git fetch -q origin
 node scripts/release.ts >"$LOGS/release.log" 2>&1 || { say "STOP the release script failed"; tail -5 "$LOGS/release.log"; exit 1; }

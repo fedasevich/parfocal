@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- TEST-065 Lead: the release script lent the check folder's node_modules to its temporary clone through a link. The likely cause is that pnpm exec there installed through that link, since hundreds of package links in the check folder pointed nowhere after the clone was deleted, and the next release stopped on a type error and a failed build. The clone now installs its own packages, and the check folder was installed again.
 - PILOT-142 Lead: merged. PILOT-142 (the parts the two walks left): walked them all, fixed an endless Opening the slide, useless Try again on missing addresses, false empty states while loading, and the study's last page. 15 new tests. Left: the import check shows Uploaded beside Done for a file that waits for an answer.
 - PILOT-141 Lead: v0.141.0 is live with PILOT-141 (an import asks when scores look like percent). Live: a new project, upload, two imports with normal scores, exports, a review task and a redrawn region work, 17 evaluations answer 200, the header test passes and the test project is deleted. The percent question itself was not tried live. The local database part took 1,129 s.
 - PILOT-143 Owner: do not cut the remaining candidates either, they feel needed. Every reviewed feature stays, nothing was removed. The list is in docs/results/2026-12-26-feature-review.md.
