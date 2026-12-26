@@ -8,6 +8,7 @@ import { type ReactNode, useMemo } from "react";
 import { takesReasons } from "../screens/review/decision-mapping.ts";
 import { cardText } from "../screens/review/decision-style.ts";
 import { disagreeOptions } from "../screens/review/disagree-reasons.ts";
+import type { EditShape } from "../screens/review/edit-steps.ts";
 import { noteAction } from "../screens/review/note-key.ts";
 import { CardPart, ObjectCard, ObjectDots } from "../screens/review/object-card.tsx";
 import { ObjectEditHistory, useObjectEditHistory } from "../screens/review/object-edit-history.tsx";
@@ -57,6 +58,8 @@ export function StageGuidedCard({
   readOnly = false,
   answersBelow = false,
   fix = noFix,
+  micronsPerPixel,
+  onPointEdit,
 }: {
   session: ReviewSession;
   object: ReviewObject;
@@ -74,6 +77,8 @@ export function StageGuidedCard({
   readOnly?: boolean;
   answersBelow?: boolean;
   fix?: GuidedFix;
+  micronsPerPixel: number | null;
+  onPointEdit: (shape: EditShape) => void;
 }) {
   const { t } = useLingui();
   const confidence = useReviewConfidence();
@@ -169,7 +174,19 @@ export function StageGuidedCard({
         editing={fix.editing}
         note={note}
         coach={coach}
-        history={<ObjectEditHistory versions={history} classes={session.classes} />}
+        history={
+          <ObjectEditHistory
+            key={object.object}
+            object={object.object}
+            versions={history}
+            classes={session.classes}
+            micronsPerPixel={micronsPerPixel}
+            meId={session.meId}
+            drawn={object.drawn ?? false}
+            blinded={session.task?.blinded ?? true}
+            onPoint={onPointEdit}
+          />
+        }
         onAnswer={onAnswer}
         onReason={fix.onReason}
         onBackToAnswers={fix.onBack}

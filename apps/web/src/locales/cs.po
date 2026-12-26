@@ -2030,8 +2030,24 @@ msgstr ""
 msgid "{count, plural, one {Export CSV, # run} other {Export CSV, # runs}}"
 msgstr ""
 
+#: src/screens/review/object-edit-history.tsx
+msgid "{count, plural, one {Outline and type changed # time} other {Outline and type changed # times}}"
+msgstr ""
+
+#: src/screens/review/object-edit-history.tsx
+msgid "{count, plural, one {Outline changed # time} other {Outline changed # times}}"
+msgstr ""
+
+#: src/screens/review/object-edit-history.tsx
+msgid "{count, plural, one {Saved # time with no change} other {Saved # times with no change}}"
+msgstr ""
+
 #: src/screens/settings/settings-screen.tsx
 msgid "{count, plural, one {Signed out of the # other device} other {Signed out of the # other devices}}"
+msgstr ""
+
+#: src/screens/review/object-edit-history.tsx
+msgid "{count, plural, one {Type changed # time} other {Type changed # times}}"
 msgstr ""
 
 #: src/annotations/use-proposals.ts
@@ -2183,6 +2199,10 @@ msgstr ""
 
 #: src/screens/evaluation/ai-scores.ts
 msgid "{from} to {above}"
+msgstr ""
+
+#: src/screens/review/object-edit-history.tsx
+msgid "{from} to {to}"
 msgstr ""
 
 #. placeholder {0}: counts.agree
@@ -2603,6 +2623,11 @@ msgstr ""
 
 #: src/viewer/compare-panes.tsx
 msgid "{stain} stain, outside any folder"
+msgstr ""
+
+#. placeholder {0}: formatClock(new Date(to))
+#: src/screens/review/object-edit-history.tsx
+msgid "{start} to {0}"
 msgstr ""
 
 #. placeholder {0}: chapters.length
@@ -4658,8 +4683,32 @@ msgstr ""
 msgid "Area {0} confirmed"
 msgstr ""
 
+#: src/screens/review/object-edit-history.tsx
+msgid "Area {now}"
+msgstr ""
+
+#: src/screens/review/object-edit-history.tsx
+msgid "Area {size}% larger"
+msgstr ""
+
+#: src/screens/review/object-edit-history.tsx
+msgid "Area {size}% smaller"
+msgstr ""
+
+#: src/screens/review/object-edit-history.tsx
+msgid "Area {then} to {now}"
+msgstr ""
+
+#: src/screens/review/object-edit-history.tsx
+msgid "Area about the same"
+msgstr ""
+
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "Area and cells"
+msgstr ""
+
+#: src/screens/review/object-edit-history.tsx
+msgid "Area still {now}"
 msgstr ""
 
 #: src/screens/measurements/region-table.tsx
@@ -4949,6 +4998,10 @@ msgstr ""
 
 #: src/screens/input-traces/input-traces.tsx
 msgid "Back to the devices"
+msgstr ""
+
+#: src/screens/review/object-edit-history.tsx
+msgid "Back to the drawn outline"
 msgstr ""
 
 #: src/screens/admin/connect-model.tsx
@@ -5671,7 +5724,6 @@ msgstr ""
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/project/tasks-tab.tsx
-#: src/screens/review/object-edit-history.tsx
 msgid "Changed"
 msgstr ""
 
@@ -7865,6 +7917,7 @@ msgid "Drawn or imported by an expert"
 msgstr ""
 
 #: src/screens/review/object-card.tsx
+#: src/screens/review/object-edit-history.tsx
 msgid "Drawn outline"
 msgstr ""
 
@@ -12311,10 +12364,6 @@ msgstr ""
 msgid "New map"
 msgstr ""
 
-#: src/screens/review/object-edit-history.tsx
-msgid "new outline"
-msgstr ""
-
 #: src/viewer/use-outline-work.ts
 msgid "New outline saved for {object}. The AI result is not changed."
 msgstr ""
@@ -12686,6 +12735,10 @@ msgstr ""
 
 #: src/screens/evaluation/share-links.tsx
 msgid "No links yet."
+msgstr ""
+
+#: src/screens/review/object-edit-history.tsx
+msgid "No longer deleted"
 msgstr ""
 
 #: src/screens/jobs/run-outputs-zone.tsx
@@ -14425,6 +14478,14 @@ msgstr ""
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/new-task/how-step.tsx
 msgid "Outline"
+msgstr ""
+
+#: src/screens/review/object-edit-history.tsx
+msgid "Outline and type changed"
+msgstr ""
+
+#: src/screens/review/object-edit-history.tsx
+msgid "Outline changed"
 msgstr ""
 
 #: src/screens/disagreements/outline-settle.tsx
@@ -17367,6 +17428,10 @@ msgstr ""
 msgid "Saved sources"
 msgstr ""
 
+#: src/screens/review/object-edit-history.tsx
+msgid "Saved with no change"
+msgstr ""
+
 #: src/screens/admin/sections.tsx
 msgid "Saved. Members without a second factor are asked to set one up and sign in again."
 msgstr ""
@@ -18252,6 +18317,10 @@ msgstr ""
 
 #: src/viewer/type-bar-hidden.tsx
 msgid "Show the type bar"
+msgstr ""
+
+#: src/screens/review/object-edit-history.tsx
+msgid "Show this outline on the slide"
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
@@ -22436,6 +22505,10 @@ msgstr ""
 msgid "Type at least two letters to search."
 msgstr ""
 
+#: src/screens/review/object-edit-history.tsx
+msgid "Type changed"
+msgstr ""
+
 #: src/annotations/smart-typing.tsx
 msgid "Type each cell as soon as it is accepted"
 msgstr ""
@@ -23757,6 +23830,7 @@ msgid "Yesterday"
 msgstr ""
 
 #: src/screens/ai-runs/ai-runs-screen.tsx
+#: src/screens/review/object-edit-history.tsx
 msgid "You"
 msgstr ""
 

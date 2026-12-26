@@ -28,6 +28,7 @@ import {
   toggleReasonLabel,
 } from "../screens/review/disagree-reasons.ts";
 import { myDisplaySettings } from "../screens/review/display-tab.tsx";
+import type { EditShape } from "../screens/review/edit-steps.ts";
 import { coachShown, useGuidedCoach } from "../screens/review/guided-coach.ts";
 import { orderObjects } from "../screens/review/guided-drive.ts";
 import { useNoteKey } from "../screens/review/note-key.ts";
@@ -102,6 +103,7 @@ import { StageObjectsPanel } from "./stage-objects-panel.tsx";
 import { RecordedOpinion, StageGuidedReadyCard } from "./stage-opinion.tsx";
 import { StageOpinionBack } from "./stage-opinion-back.tsx";
 import { StageOutlineTools } from "./stage-outline-tools.tsx";
+import { StagePastOutline } from "./stage-past-outline.tsx";
 import { StageRecordPart, StageReviewExtras, StageTables } from "./stage-review-extras.tsx";
 import { type ReviewFix, useReviewFixes } from "./stage-review-fixes.ts";
 import { ObjectOutlines } from "./stage-review-outlines.tsx";
@@ -233,6 +235,10 @@ export function StageReviewObjects({
     readonly tool: ShapeTool;
   } | null>(null);
   const [pointed, setPointed] = useState<string | null>(null);
+  const [past, setPast] = useState<{
+    readonly object: string;
+    readonly shape: EditShape;
+  } | null>(null);
   const [merging, setMerging] = useState<readonly string[]>([]);
   const order = objects.map((item) => item.object);
   const decided = new Set([...session.decisions.keys(), ...pending.keys()]);
@@ -926,6 +932,15 @@ export function StageReviewObjects({
           onWholeSlide={guided ? null : wholeSlide}
         />
       ) : null}
+      {guided &&
+      !done &&
+      shapeTool === null &&
+      stage !== null &&
+      past !== null &&
+      past.shape !== null &&
+      past.object === current ? (
+        <StagePastOutline engine={engine} stage={stage} shape={past.shape} />
+      ) : null}
       {coachOn && focus === null ? (
         <StageCoachOnSlide object={current ?? ""} drawn={session.task?.drawn ?? false} />
       ) : null}
@@ -1037,6 +1052,8 @@ export function StageReviewObjects({
               readOnly={readOnly}
               answersBelow={answersBelow}
               fix={fixFor(currentItem)}
+              micronsPerPixel={engine.getSlide()?.micronsPerPixel ?? null}
+              onPointEdit={(shape) => setPast({ object: currentItem.object, shape })}
             />
           ) : null}
           {leftOutline === undefined ? null : (

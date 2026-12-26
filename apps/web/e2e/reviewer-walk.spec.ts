@@ -45,10 +45,10 @@ test("a new outline on an open object is not shown as a decision", async ({ page
     panel.getByRole("heading", { name: "Do you agree that T5 is tumor?" }),
   ).toBeVisible();
   await expect(panel.getByText("You disagree with the AI on T5")).toHaveCount(0);
-  await expect(panel.getByTestId("object-edit-history")).toContainText("new outline");
+  await expect(panel.getByTestId("object-edit-history")).toContainText("Outline changed");
   await page.keyboard.press("x");
   await expect(panel.getByText("You disagree with the AI on T5")).toBeVisible();
-  await expect(panel.getByTestId("object-edit-history")).toContainText("new outline");
+  await expect(panel.getByTestId("object-edit-history")).toContainText("Outline changed");
 });
 
 test("a decision that could not be saved leaves the question open", async ({ page }) => {

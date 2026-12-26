@@ -152,6 +152,7 @@ test("three brush strokes are one saved version, and Cancel saves none", async (
   await expect(bar).toHaveCount(0);
   const history = panel.getByTestId("object-edit-history");
   await expect(history.getByRole("listitem")).toHaveCount(2);
+  await expect(history.getByRole("listitem").first()).toHaveAttribute("data-count", "1");
   expect(sent).toEqual(["PUT"]);
 
   bar = await openEditor(page, panel);
