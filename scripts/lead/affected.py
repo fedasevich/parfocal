@@ -5,8 +5,8 @@ import sys
 from collections.abc import Iterable
 from pathlib import Path
 
-SPEC_LIMIT = 45
-DATABASE_LIMIT = 40
+SPEC_LIMIT = 30
+DATABASE_LIMIT = 30
 TEST_ID = re.compile(
     r"""(?:data-testid|testId|getByTestId\()["'=:{\s(]*([a-z][a-z0-9]*(?:-[a-z0-9]+)+)"""
 )

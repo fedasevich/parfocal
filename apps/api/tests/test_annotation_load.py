@@ -14,14 +14,9 @@ from typing import Any
 
 import httpx2
 import pytest
-import uvicorn
 from db_support import OWNER_URL, api_settings, query, with_database
+from load_server_support import serve
 from test_annotations import Studio, circle, studio
-
-from parfocal_api.app import create_app
-from parfocal_api.auth import authenticate
-from parfocal_api.principals import MemberPrincipal
-from parfocal_api.settings import ApiSettings
 
 pytestmark = pytest.mark.db
 
@@ -129,16 +124,6 @@ async def read(
             if response.status_code != 200:
                 timings.failures.append(f"read {response.status_code} {response.text[:200]}")
         turn += 1
-
-
-def serve(settings: ApiSettings, principal: MemberPrincipal, port: int) -> None:
-    app = create_app(settings)
-
-    async def acting() -> MemberPrincipal:
-        return principal
-
-    app.dependency_overrides[authenticate] = acting
-    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning", access_log=False)
 
 
 def free_port() -> int:
