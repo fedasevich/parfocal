@@ -51,6 +51,8 @@ Nothing waits for you today.
 
 - **How a dataset is split into training and validation** (PILOT-126, the code behind the results is reread). The split went by slide, so two slides of one case could be on both sides. The app knows no patient, only folders. A: slides of one folder stay on one side (recommended, right when a folder is a case, but a project with all slides in one folder gets no validation slides or only those). B: by slide as before, with a warning on the page. C: a choice per dataset version between folder and slide, a task of size S. An empty answer means A, which is built. Your choice:
 
+- **What a reader sees after an answer in a task that hides the AI's class** (PILOT-139, the reviewer's walk). The style "Pick the class blind" asks "What is T5?" and hides what the AI said. After the answer the marks, the progress ring and the list say agree or disagree, so the reader learns what the AI said and can still change the answer. A: show only "answered" until the slide is submitted, then agree or disagree (recommended, a task of size S). B: leave it as it is. An empty answer means A. Your choice:
+
 ## The review column, what each task waits for
 
 Last checked 2026-12-23, against `python3 scripts/board.py brief` and a walk of the deployed app ([walk of v0.126.2](results/2026-12-23-walk-v0.126.2.md)).

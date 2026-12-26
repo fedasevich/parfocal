@@ -325,10 +325,12 @@ export function AiSays({
   setName,
   objects,
   drawnTask = false,
+  claimHidden = false,
 }: {
   setName: string;
   objects: ReviewObject[];
   drawnTask?: boolean | undefined;
+  claimHidden?: boolean;
 }) {
   const { t } = useLingui();
   const units = useLengthUnits();
@@ -354,7 +356,7 @@ export function AiSays({
             : { icon: "layers", label: "Result set", value: setName },
           {
             icon: "flag",
-            label: "Tumor regions",
+            label: claimHidden ? "Regions" : "Tumor regions",
             value:
               range.kind === "none"
                 ? t`None`
@@ -378,7 +380,7 @@ const filters: { key: ListFilter; label: string }[] = [
   { key: "open", label: "Open" },
   { key: "agree", label: "Agree" },
   { key: "disagree", label: "Disagree" },
-  { key: "unsure", label: "Unsure" },
+  { key: "unsure", label: "Not sure" },
   { key: "added", label: "Added" },
 ];
 
@@ -403,6 +405,7 @@ type ObjectListProps = {
   filter?: ListFilter;
   onFilterChange?: (filter: ListFilter) => void;
   showScore?: boolean;
+  claimHidden?: boolean;
   confidence?: ReviewConfidence | undefined;
   added?: AddedRow[];
   onOpenCells?: () => void;
@@ -440,6 +443,7 @@ export function ObjectList({
   filter,
   onFilterChange,
   showScore = true,
+  claimHidden = false,
   confidence = "number",
   added = [],
   onOpenCells,
@@ -512,7 +516,7 @@ export function ObjectList({
                 <span className="grid">
                   <span className="inline-flex items-center gap-1.5">
                     <RegionShape item={item} />
-                    <Trans>Tumor region</Trans>
+                    {claimHidden ? <Trans>Region</Trans> : <Trans>Tumor region</Trans>}
                   </span>
                   <small className="inline-flex items-center gap-1.5 text-caption text-fg-dim">
                     <DecisionDot size="sm" decision={decided?.value ?? "open"} />

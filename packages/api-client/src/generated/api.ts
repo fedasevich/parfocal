@@ -2548,6 +2548,8 @@ export interface EditDraft {
   class_id?: string | null;
   geometry?: Geometry | null;
   deleted?: boolean;
+  /** Leaves the class as it is saved now, for a change of the outline alone. A decision that sets a class does not count as a version, so the page may not know that class yet. */
+  keep_class?: boolean;
   /** The version of the object this change is based on, which is the sum of the numbers in `versions` for the object and for every part it was split into. Left out, it counts as 0, so the change is refused once the reviewer has changed the object before. */
   version?: number | null;
 }
@@ -9090,6 +9092,10 @@ export type ClearReviewEditParams = {
    * The version of the object this change is based on, which is the sum of the numbers in `versions` for the object and for every part it was split into. Left out, it counts as 0, so the change is refused once the reviewer has changed the object before.
    */
   version?: number | null;
+  /**
+   * Leaves the class as it is saved now, for a change of the outline alone. A decision that sets a class does not count as a version, so the page may not know that class yet.
+   */
+  keep_class?: boolean;
 };
 
 export type ResolveReviewObjectParams = {

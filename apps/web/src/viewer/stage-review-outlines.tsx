@@ -5,6 +5,7 @@ import type { ShownAlpha } from "@parfocal/viewer-engine";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Whole } from "../annotations/whole-shape.ts";
 import { currentType, type Retype, retypesKey, retypesOf } from "../screens/review/current-type.ts";
+import { showsClaim } from "../screens/review/decision-style.ts";
 import { reviewedSetKey, shownSetsOf } from "../screens/review/display-model.ts";
 import { drawChoicesOf } from "../screens/review/display-tab.tsx";
 import type { ReviewSession } from "../screens/review/review-data.ts";
@@ -40,6 +41,9 @@ function decisionNameOf(value: string | undefined) {
     ? (value as "agree" | "disagree" | "unsure")
     : null;
 }
+
+const withoutClaim = (objects: readonly ReviewObject[]): readonly ReviewObject[] =>
+  objects.map((item) => ({ ...item, class_name: "", score: null }));
 
 type Placed = ReturnType<typeof placedObjects>;
 
@@ -145,7 +149,7 @@ function ReviewClassSwitches({
 export function ObjectOutlines({
   engine,
   module,
-  objects,
+  objects: given,
   session,
   current,
   collapsed,
@@ -164,6 +168,8 @@ export function ObjectOutlines({
   fates: ReadonlyMap<string, ReviewFate>;
 }) {
   const { classes, decisions } = session;
+  const claimHidden = !showsClaim(session.style);
+  const objects = useMemo(() => (claimHidden ? withoutClaim(given) : given), [claimHidden, given]);
   const own = shownSetsOf(session.myDisplay?.settings)[reviewedSetKey] ?? true;
   const hidden = useHiddenClasses(engine);
   const defaults = useDisplayDefaults();
@@ -293,7 +299,9 @@ export function ObjectOutlines({
   );
   return (
     <>
-      <ReviewClassSwitches engine={engine} objects={typed} projectClasses={projectClasses} />
+      {claimHidden ? null : (
+        <ReviewClassSwitches engine={engine} objects={typed} projectClasses={projectClasses} />
+      )}
       <div
         hidden
         data-testid="review-object-outlines"

@@ -456,9 +456,11 @@ export function StageGuidedReadyCard({
       )}
       <div className="grid gap-1">
         <h2 className="m-0 text-body font-semibold">
-          {done
-            ? t`Slide ${slideNumber} is ready to submit`
-            : t`${counts.open} left on slide ${slideNumber}`}
+          {submitted
+            ? t`Slide ${slideNumber} is submitted`
+            : done
+              ? t`Slide ${slideNumber} is ready to submit`
+              : t`${counts.open} left on slide ${slideNumber}`}
         </h2>
         <p className="m-0 text-body-sm leading-[1.45] text-fg-dim">{doneLine(counts)}</p>
       </div>

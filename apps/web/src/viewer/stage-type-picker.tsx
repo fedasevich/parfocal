@@ -3,6 +3,8 @@ import type { ReviewObject } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import type { ProjectClass } from "@parfocal/ui/components/decision-buttons";
 import { FilterChip } from "@parfocal/ui/components/tag";
+import { useEffect, useRef } from "react";
+import { useEscRegistry } from "../keys/esc-owner.tsx";
 
 export function StageTypePicker({
   object,
@@ -17,6 +19,13 @@ export function StageTypePicker({
   onPick: (classId: string) => void;
   onCancel: () => void;
 }) {
+  const escRegistry = useEscRegistry();
+  const cancel = useRef(onCancel);
+  cancel.current = onCancel;
+  useEffect(
+    () => escRegistry?.add("tool", { open: () => true, peel: () => cancel.current() }),
+    [escRegistry],
+  );
   const named = (item: ProjectClass) =>
     chosen === null ? item.name === object.class_name : item.id === chosen;
   return (

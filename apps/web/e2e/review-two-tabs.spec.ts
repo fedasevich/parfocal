@@ -78,6 +78,9 @@ async function conflictOn(page: Page, object: string) {
   await movePoint(page, -20, -14);
   await page.keyboard.press("Enter");
   await expect(banner(page)).toBeVisible();
+  await expect(page.getByText(`New outline saved for ${object}.`)).toHaveCount(0, {
+    timeout: 1500,
+  });
   await expect(banner(page)).toContainText(`You changed ${object} in another tab and here`);
   await expect(page.getByTestId("conflict-preview")).toBeVisible();
   expect(await ringNow(page, object)).toEqual(otherTab);

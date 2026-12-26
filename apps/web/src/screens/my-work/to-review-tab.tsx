@@ -59,6 +59,7 @@ function ContinueHero({ task, resume }: { task: MyTask; resume: ResumeTarget }) 
   return (
     <ZoneHero
       highlight
+      className="max-[1240px]:grid-cols-[120px_minmax(0,1fr)]"
       data-vt-source=""
       media={
         <SlideThumb

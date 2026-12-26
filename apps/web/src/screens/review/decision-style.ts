@@ -186,3 +186,10 @@ export const reasonText: Record<string, string> = {
   out_of_focus: "Out of focus",
   need_second_look: "Need a second look",
 };
+
+export const countIn = (
+  decisions: ReadonlyMap<string, { readonly value: Count }>,
+  pending: ReadonlyMap<string, Count>,
+  object: string | null,
+): Count | undefined =>
+  object === null ? undefined : (pending.get(object) ?? decisions.get(object)?.value);

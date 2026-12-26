@@ -227,7 +227,7 @@ function ReviewTopBar({
           size={big ? "lg" : "md"}
           options={[
             { value: "guided", label: t`Guided` },
-            { value: "full", label: t`Full viewer` },
+            { value: "full", label: t`Review` },
             ...(showAnnotate || mode === "annotate"
               ? [{ value: "annotate", label: t`Annotate` }]
               : []),

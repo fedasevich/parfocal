@@ -16,8 +16,8 @@ def put(api: ApiAs, r: Review, name: str, who: str = "first", **body: Any) -> An
     return api(r.people[who]).put(f"{r.base}/edits/{name}", json=body)
 
 
-def clear(api: ApiAs, r: Review, name: str, version: int | None = None) -> Any:
-    params = {} if version is None else {"version": version}
+def clear(api: ApiAs, r: Review, name: str, version: int | None = None, **more: Any) -> Any:
+    params = more if version is None else {"version": version, **more}
     return api(r.people["first"]).delete(f"{r.base}/edits/{name}", params=params)
 
 
@@ -187,3 +187,52 @@ def test_the_latest_versions_are_always_accepted(api: ApiAs, database: str) -> N
     for body in ({"geometry": LEFT}, {"class_id": str(r.tumor)}, {"deleted": True}):
         assert client.put(f"{r.base}/edits/C2", json=body).status_code == 200
     assert client.delete(f"{r.base}/edits/C2").status_code == 200
+
+
+def wrong_class(api: ApiAs, r: Review, name: str) -> None:
+    body = {"value": "disagree", "reasons": ["wrong_class"], "reason_class_id": str(r.tumor)}
+    saved = api(r.people["first"]).put(f"{r.base}/decisions/{name}", json=body)
+    assert saved.status_code == 200, saved.text
+
+
+def test_an_outline_from_a_tab_that_does_not_know_the_decided_class_keeps_it(
+    api: ApiAs, database: str
+) -> None:
+    r = review(api, database)
+    tumor = str(r.tumor)
+    wrong_class(api, r, "C2")
+    drawn = put(api, r, "C2", geometry=LEFT, keep_class=True, version=0)
+    assert (drawn.status_code, drawn.json()["class_id"]) == (200, tumor), drawn.text
+    assert (drawn.json()["geometry"], drawn.json()["versions"]) == (LEFT, {"C2": 1})
+    undone = clear(api, r, "C2", 1, keep_class=True)
+    assert undone.json() == {"versions": {"C2": 2}}, undone.text
+    [edit] = layer(api, r)["edits"]
+    assert (edit["class_id"], edit["geometry"], edit["deleted"]) == (tumor, None, False)
+    assert clear(api, r, "C2", 2).status_code == 200
+    assert layer(api, r)["edits"] == []
+
+
+def test_taking_back_an_outline_without_a_class_leaves_nothing(api: ApiAs, database: str) -> None:
+    r = review(api, database)
+    put(api, r, "C2", geometry=LEFT, keep_class=True, version=0)
+    wrong_class(api, r, "C2")
+    undecided = api(r.people["first"]).delete(f"{r.base}/decisions/C2")
+    assert undecided.status_code == 204
+    [edit] = layer(api, r)["edits"]
+    assert (edit["class_id"], edit["geometry"]) == (None, LEFT)
+    assert clear(api, r, "C2", 1, keep_class=True).json() == {"versions": {"C2": 2}}
+    assert layer(api, r)["edits"] == []
+
+
+def test_keeping_the_class_still_asks_about_another_tabs_edit(api: ApiAs, database: str) -> None:
+    r = review(api, database)
+    put(api, r, "T1", geometry=LEFT, keep_class=True, version=0)
+    outdated(put(api, r, "T1", geometry=RIGHT, keep_class=True, version=0))
+    outdated(clear(api, r, "T1", 0, keep_class=True))
+    bodies: list[dict[str, Any]] = [
+        {"class_id": str(r.tumor), "geometry": LEFT},
+        {"deleted": True},
+        {},
+    ]
+    for body in bodies:
+        assert put(api, r, "T1", keep_class=True, version=1, **body).status_code == 422

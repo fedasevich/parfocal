@@ -26639,6 +26639,18 @@
               "title": "Version"
             },
             "description": "The version of the object this change is based on, which is the sum of the numbers in `versions` for the object and for every part it was split into. Left out, it counts as 0, so the change is refused once the reviewer has changed the object before."
+          },
+          {
+            "name": "keep_class",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Leaves the class as it is saved now, for a change of the outline alone. A decision that sets a class does not count as a version, so the page may not know that class yet.",
+              "default": false,
+              "title": "Keep Class"
+            },
+            "description": "Leaves the class as it is saved now, for a change of the outline alone. A decision that sets a class does not count as a version, so the page may not know that class yet."
           }
         ],
         "responses": {
@@ -69677,6 +69689,12 @@
           "deleted": {
             "type": "boolean",
             "title": "Deleted",
+            "default": false
+          },
+          "keep_class": {
+            "type": "boolean",
+            "title": "Keep Class",
+            "description": "Leaves the class as it is saved now, for a change of the outline alone. A decision that sets a class does not count as a version, so the page may not know that class yet.",
             "default": false
           },
           "version": {

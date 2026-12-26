@@ -10,7 +10,7 @@ import { thumbPathOfRing } from "../annotations/outline-thumb.ts";
 import { cellCropUrl } from "../screens/cell-crop-url.ts";
 import { usePeople } from "../screens/people.ts";
 import type { ReviewConfidence } from "../screens/review/ai-wording.ts";
-import { cardText } from "../screens/review/decision-style.ts";
+import { cardText, showsClaim } from "../screens/review/decision-style.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { type Answer, countAnswers, reasonLabelsOf } from "../screens/review/review-state.ts";
 import { useCropPicture } from "../screens/review/use-crop-picture.ts";
@@ -149,6 +149,7 @@ export function StageObjectsPanel({
   const chosen = useReviewConfidence();
   const locked = reviewConfidenceOf(session);
   const confidence = locked === "hidden" ? locked : chosen;
+  const claimHidden = !showsClaim(session.style);
   const slideLabel = session.slideName.split(" · ")[0] ?? "";
   const currentItem = objects.find((item) => item.object === current);
   const firstOpen = objects.find((item) => answer(item.object) === undefined)?.object;
@@ -207,6 +208,7 @@ export function StageObjectsPanel({
         setName={setName}
         objects={[...objects, ...session.mergedAway]}
         drawnTask={session.task?.drawn}
+        claimHidden={claimHidden}
       />
       {places === undefined ? null : (
         <UnsureZoneList
@@ -232,7 +234,8 @@ export function StageObjectsPanel({
         onPick={onPick}
         filter={filter}
         onFilterChange={setFilter}
-        showScore={confidence !== "hidden"}
+        showScore={confidence !== "hidden" && !claimHidden}
+        claimHidden={claimHidden}
         confidence={confidence}
         added={session.added.map((item) => ({
           object: item.object,
