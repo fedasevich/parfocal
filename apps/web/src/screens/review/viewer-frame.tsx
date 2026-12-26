@@ -23,7 +23,7 @@ import { useHotkeys } from "../../keys/use-hotkeys.ts";
 import { formatMillimetres, useLengthUnits } from "../../measure/length-units.ts";
 import { useToolsLayout } from "../../shell/tools-layout.ts";
 import { usePeople } from "../people.ts";
-import { confidenceChip, type ReviewConfidence } from "./ai-wording.ts";
+import { confidenceChip, percentText, type ReviewConfidence } from "./ai-wording.ts";
 import { type Count, countWord, drawnByText, scoreShown } from "./decision-style.ts";
 import { InspectorDock } from "./inspector-dock.tsx";
 import { useInspectorLayout } from "./inspector-layout.ts";
@@ -428,7 +428,7 @@ function RegionShape({ item }: { item: ReviewObject }) {
 }
 
 function ListScore({ item, confidence }: { item: ReviewObject; confidence: ReviewConfidence }) {
-  if (confidence === "number") return item.score?.toFixed(2) ?? null;
+  if (confidence === "number") return item.score === null ? null : percentText(item.score);
   const chip = confidenceChip(item, confidence);
   if (chip === null) return null;
   if (chip.form !== "color") {

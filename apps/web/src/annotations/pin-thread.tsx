@@ -1,11 +1,12 @@
 import { type Thread, useGetMe } from "@parfocal/api-client";
 import { ThreadPopover } from "@parfocal/ui/components/thread-popover";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { now } from "../clock.ts";
 import { usePeople } from "../screens/people.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { useMentionable } from "../screens/review/use-mentionable.ts";
+import { commentDraftId, useKeptDraft } from "../session/kept-drafts.ts";
 import { shapeOfObject } from "./anchor-place.ts";
 import { useCommentPicking } from "./comment-picking.tsx";
 import type { AnnotationDocument } from "./document.ts";
@@ -31,7 +32,13 @@ type PinThreadProps = {
   document: AnnotationDocument;
   micronsPerPixel: number | null;
   spot: PopoverSpot | null;
+  maxHeight?: number | undefined;
   onClose: () => void;
+};
+
+const inPanel = {
+  "data-theme": undefined,
+  className: "w-full border-0 bg-transparent p-0 shadow-none",
 };
 
 export function PinThread({
@@ -39,6 +46,7 @@ export function PinThread({
   document: doc,
   micronsPerPixel,
   spot,
+  maxHeight,
   onClose,
 }: PinThreadProps) {
   const threadId = thread.id;
@@ -64,7 +72,7 @@ export function PinThread({
       ),
     [doc, threadId, micronsPerPixel, codes, objectId],
   );
-  const [reply, setReply] = useState("");
+  const [reply, setReply] = useKeptDraft(me?.user_id, commentDraftId(threadId, "", ""), "");
   const picking = useCommentPicking(reply, setReply, { meId: me?.user_id, members });
   const section = useRef<HTMLDivElement | null>(null);
 
@@ -130,10 +138,11 @@ export function PinThread({
       ref={section}
       data-testid="pin-thread"
       data-thread={threadId}
-      className={spot === null ? "grid" : "pointer-events-auto absolute z-10"}
-      style={spot === null ? undefined : { left: spot.left, top: spot.top }}
+      className={spot === null ? "grid" : "pointer-events-auto absolute z-12 overflow-y-auto"}
+      style={spot === null ? undefined : { ...spot, maxHeight }}
     >
       <ThreadPopover
+        {...(spot === null ? inPanel : {})}
         title={thread.title}
         resolved={resolved}
         loading={detail === undefined}

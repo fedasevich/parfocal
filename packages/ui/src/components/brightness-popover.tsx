@@ -71,7 +71,7 @@ function LookRow({
         <div className="flex items-center gap-2 @max-[230px]:flex-wrap @max-[230px]:justify-between">
           <Button
             size="icon-sm"
-            className="@max-[230px]:size-11"
+            className="@max-[230px]:size-11 max-sm:size-11"
             aria-label={less}
             disabled={value <= min}
             onClick={() => step(-buttonStep)}
@@ -91,7 +91,7 @@ function LookRow({
           />
           <Button
             size="icon-sm"
-            className="@max-[230px]:order-2 @max-[230px]:size-11"
+            className="@max-[230px]:order-2 @max-[230px]:size-11 max-sm:size-11"
             aria-label={more}
             disabled={value >= max}
             onClick={() => step(buttonStep)}

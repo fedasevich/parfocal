@@ -1,12 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { Thread } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
+import { Icon } from "@parfocal/ui/components/icon";
 import { StageCard } from "@parfocal/ui/components/viewer-tools";
 import type { SlideArea } from "@parfocal/viewer-engine";
 import { useEffect, useState } from "react";
 import { useEscRegistry } from "../keys/esc-owner.tsx";
+import { useDraftText } from "../session/kept-drafts.ts";
 import { slideToScreen } from "../viewer/viewer-engine.ts";
 import { anchorWords } from "./anchor-words.ts";
+import type { DraftIds } from "./comment-drafts.ts";
 import { ContextExtra } from "./context-extras.tsx";
 import { markOnStage, spacedMarks } from "./mark-spacing.ts";
 import type { Point } from "./polygon-draft.ts";
@@ -29,18 +32,18 @@ export function AnchorMarks({
   marks,
   camera,
   rect,
-  selecting,
   layerName,
   initials,
+  openId,
   onOpen,
 }: {
   marks: readonly AnchorMark[];
   camera: Camera;
   rect: StageRect;
-  selecting: boolean;
+  openId: string | null;
   layerName: (key: string) => string | undefined;
   initials: (thread: Thread) => string;
-  onOpen: (threadId: string) => void;
+  onOpen: (thread: Thread) => void;
 }) {
   const { t } = useLingui();
   return (
@@ -58,22 +61,68 @@ export function AnchorMarks({
             data-thread={thread.id}
             data-kind={thread.anchor.kind}
             data-anchor={words.label}
+            aria-expanded={thread.id === openId}
             aria-label={t`${mark}, comment on ${words.label}: ${thread.title}`}
             title={`${words.label} · ${thread.title}`}
-            className={`${selecting ? "pointer-events-none" : "pointer-events-auto"} absolute z-10 grid h-6 min-w-6 -translate-y-full cursor-pointer place-items-center rounded-full rounded-bl-none border-2 border-accent-fill bg-chrome px-1 font-semibold text-caption text-accent shadow-md`}
+            className="pointer-events-auto absolute z-10 grid h-6 min-w-6 -translate-y-full cursor-pointer place-items-center rounded-full rounded-bl-none border-2 border-accent-fill bg-chrome px-1 font-semibold text-caption text-accent shadow-md hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:outline-solid aria-expanded:bg-accent-fill aria-expanded:text-on-accent"
             style={{
               left: at.x,
               top: at.y,
               visibility: markOnStage(at, rect) ? undefined : "hidden",
             }}
             onPointerDown={(event) => event.stopPropagation()}
-            onClick={() => onOpen(thread.id)}
+            onClick={() => onOpen(thread)}
           >
             {mark}
           </button>
         );
       })}
     </>
+  );
+}
+
+export function DraftMark({
+  owner,
+  ids,
+  label,
+  at,
+  rect,
+  open,
+  onOpen,
+}: {
+  owner: string | undefined;
+  ids: DraftIds;
+  label: string;
+  at: Point;
+  rect: StageRect;
+  open: boolean;
+  onOpen: () => void;
+}) {
+  const { t } = useLingui();
+  const text = useDraftText(owner, ids.id);
+  const earlier = useDraftText(owner, ids.earlier ?? ids.id);
+  if (open || (text === "" && earlier === "")) return null;
+  return (
+    <span
+      data-slot="comment-draft"
+      className="absolute z-10 -translate-x-full -translate-y-full"
+      style={{
+        left: at.x,
+        top: at.y,
+        visibility: markOnStage(at, rect) ? undefined : "hidden",
+      }}
+    >
+      <Button
+        size="icon-sm"
+        data-testid="comment-draft-mark"
+        aria-label={t`Your draft on ${label}, not sent`}
+        title={t`Your draft on ${label}, not sent`}
+        className="pointer-events-auto rounded-full rounded-br-none border-2 border-accent-fill border-dashed bg-chrome text-accent shadow-md hover:bg-accent-soft"
+        onClick={onOpen}
+      >
+        <Icon name="pen" size="xs" />
+      </Button>
+    </span>
   );
 }
 

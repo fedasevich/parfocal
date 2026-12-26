@@ -4,7 +4,16 @@ import {
   type CommentThreadCard,
   type DecisionNoteCard,
 } from "@parfocal/ui/components/comments-tab";
-import { useLayerNames } from "../annotations/comment-bus.ts";
+import { sameObjectId } from "@parfocal/ui/lib/object-id";
+import { useEffect } from "react";
+import {
+  openedThread,
+  setOpenedThread,
+  useLayerNames,
+  useOpenedThread,
+} from "../annotations/comment-bus.ts";
+import { createDocument } from "../annotations/document.ts";
+import { PinThread } from "../annotations/pin-thread.tsx";
 import { threadScope } from "../annotations/thread-home.ts";
 import { usePeople } from "../screens/people.ts";
 import { okData } from "../screens/placeholder.tsx";
@@ -13,6 +22,8 @@ import { formatStamp } from "../screens/review/object-comments.tsx";
 import { useReviewSession } from "../screens/review/review-data.ts";
 import { anchorKind, anchorLabel } from "../screens/review/threads-tab.tsx";
 
+const noDocument = createDocument();
+
 type StageCommentsProps = {
   projectId: string | undefined;
   taskId: string | undefined;
@@ -20,6 +31,7 @@ type StageCommentsProps = {
   slideId: string;
   slideLabel: string;
   notes?: DecisionNoteCard[];
+  openObject?: string | null;
   onGoTo: (thread: Thread) => void;
   onOpen: (thread: Thread) => void;
   onSelectNote?: (object: string) => void;
@@ -53,11 +65,11 @@ export function useDecisionNoteCards(taskId: string, slideId: string): DecisionN
 export function ReviewStageComments({
   openObject = null,
   ...props
-}: StageCommentsProps & { reviewTaskId: string; openObject?: string | null }) {
+}: StageCommentsProps & { reviewTaskId: string }) {
   const notes = useDecisionNoteCards(props.reviewTaskId, props.slideId).filter(
     (note) => note.id !== openObject,
   );
-  return <StageComments {...props} notes={notes} />;
+  return <StageComments {...props} notes={notes} openObject={openObject} />;
 }
 
 export function StageComments({
@@ -67,12 +79,20 @@ export function StageComments({
   slideId,
   slideLabel,
   notes,
+  openObject,
   onGoTo,
   onOpen,
   onSelectNote,
   onNewComment,
 }: StageCommentsProps) {
   const person = usePeople();
+  const opened = useOpenedThread();
+  useEffect(
+    () => () => {
+      if (openedThread()?.where === "tab") setOpenedThread(null);
+    },
+    [],
+  );
   const names = useLayerNames();
   const layerName = (key: string) => names.find((item) => item.key === key)?.name;
   const onTask = useListThreads(taskId ?? "", slideId, undefined, {
@@ -81,8 +101,9 @@ export function StageComments({
   const onSlide = useListThreadsOnSlide(projectId ?? "", slideId, undefined, {
     query: { enabled: projectId !== undefined },
   });
+  const onTaskThreads = taskId === undefined ? [] : (okData(onTask.data) ?? []);
   const threads: Thread[] = [
-    ...(taskId === undefined ? [] : (okData(onTask.data) ?? [])),
+    ...onTaskThreads,
     ...(projectId === undefined ? [] : (okData(onSlide.data) ?? [])),
   ];
   const lists = [
@@ -103,9 +124,34 @@ export function StageComments({
     at: formatStamp(thread.last_message_at),
     resolved: thread.resolved_at !== null,
   }));
+  const inBlockOf = (object: string | null | undefined) =>
+    openObject === undefined || !object
+      ? undefined
+      : onTaskThreads.find(
+          ({ anchor }) => !!anchor.object_id && sameObjectId(anchor.object_id, object),
+        )?.id;
+  const inBlock = inBlockOf(openObject);
+  const reading =
+    opened?.where === "tab" && opened.id !== inBlock
+      ? threads.find((thread) => thread.id === opened.id)
+      : undefined;
+  const close = () => setOpenedThread(null);
   return (
     <CommentsTab
       data-testid="stage-comments"
+      selectedId={opened?.id ?? inBlock}
+      openBody={(id) =>
+        reading?.id === id ? (
+          <PinThread
+            key={id}
+            thread={reading}
+            document={noDocument}
+            micronsPerPixel={null}
+            spot={null}
+            onClose={close}
+          />
+        ) : null
+      }
       slideLabel={slideLabel}
       threads={cards}
       state={failed ? "failed" : missing.length > 0 ? "loading" : "ready"}
@@ -117,7 +163,14 @@ export function StageComments({
       onNewComment={onNewComment}
       onSelect={(id) => {
         const thread = threads.find((item) => item.id === id);
-        if (thread) onOpen(thread);
+        if (thread === undefined) return;
+        if (reading?.id === id) {
+          close();
+          return;
+        }
+        const shownAbove = inBlockOf(thread.anchor.object_id) === id;
+        setOpenedThread(shownAbove ? null : { id, where: "tab" });
+        onOpen(thread);
       }}
       onGoTo={(id) => {
         const thread = threads.find((item) => item.id === id);

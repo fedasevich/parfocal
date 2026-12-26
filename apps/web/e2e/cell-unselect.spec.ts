@@ -143,7 +143,7 @@ test("Esc closes the note, then a menu, then the selection, then the strip", asy
   await selected(page, "C1");
 
   await page.keyboard.press("Shift+N");
-  const note = page.getByTestId("stage-object-notes").getByRole("textbox").first();
+  const note = page.getByRole("textbox", { name: "Note on your decision for C1" });
   await expect(note).toBeFocused();
   const boxes = page.getByTestId("stage-object-notes").getByRole("textbox");
   const open = await boxes.count();

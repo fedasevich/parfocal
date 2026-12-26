@@ -2,6 +2,11 @@ import type { ReviewObject } from "@parfocal/api-client";
 import { CellCluster } from "@parfocal/ui/components/cells-panel";
 import { memo, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { isPlaced } from "../annotations/shape-parts.ts";
+import {
+  confidenceChip,
+  percentText,
+  type ReviewConfidence,
+} from "../screens/review/ai-wording.ts";
 import { addToSplit, type Count, emptySplit } from "../screens/review/decision-mapping.ts";
 import { reviewedSetKey, shownSetsOf } from "../screens/review/display-model.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
@@ -118,24 +123,28 @@ const RegionTag = memo(function RegionTag({
   );
 });
 
+type TaggedRegion = { id: string; score: number | null; class_name: string };
+
+function tagText(region: TaggedRegion, confidence: ReviewConfidence) {
+  if (region.score === null || confidence === "hidden") return region.id;
+  if (confidence === "number") return `${region.id} ${percentText(region.score)}`;
+  return `${region.id} ${confidenceChip(region, confidence)?.text ?? ""}`.trim();
+}
+
 const RegionTags = memo(function RegionTags({
   regions,
-  showScore,
+  confidence,
   register,
 }: {
-  regions: readonly { id: string; score: number | null }[];
-  showScore: boolean;
+  regions: readonly TaggedRegion[];
+  confidence: ReviewConfidence;
   register: (id: string, node: HTMLElement | null, label: string) => void;
 }) {
   return regions.map((region) => (
     <RegionTag
       key={region.id}
       id={region.id}
-      label={
-        showScore && region.score !== null
-          ? `${region.id} ${Math.round(region.score * 100)}%`
-          : region.id
-      }
+      label={tagText(region, confidence)}
       register={register}
     />
   ));
@@ -152,7 +161,7 @@ export function StageSlideMarks({
   engine,
   objects,
   decisionOf,
-  showScore,
+  confidence,
   sample,
   collapsed,
   current,
@@ -164,7 +173,7 @@ export function StageSlideMarks({
   engine: ViewerEngine;
   objects: readonly ReviewObject[];
   decisionOf: (id: string) => Count | undefined;
-  showScore: boolean;
+  confidence: ReviewConfidence;
   sample: SampleCells | null;
   collapsed: boolean;
   current: string | null;
@@ -183,18 +192,25 @@ export function StageSlideMarks({
   const added: readonly AddedMark[] = own ? (session?.added ?? noneAdded) : noneAdded;
   const kept = guided ? guidedKept : nothingKept;
   const regions = useMemo(
-    (): { id: string; score: number | null; box: Box }[] => [
+    (): (TaggedRegion & { box: Box })[] => [
       ...objects.flatMap((item) =>
         !hidden.has(item.object) &&
         item.kind === "region" &&
         item.outline &&
         item.outline.length >= 6
-          ? [{ id: item.object, score: item.score, box: boxOf(item.outline) }]
+          ? [
+              {
+                id: item.object,
+                score: item.score,
+                class_name: item.class_name,
+                box: boxOf(item.outline),
+              },
+            ]
           : [],
       ),
       ...added.flatMap((item) =>
         item.outline && item.outline.length >= 6 && !item.object.startsWith("C")
-          ? [{ id: item.object, score: null, box: boxOf(item.outline) }]
+          ? [{ id: item.object, score: null, class_name: "", box: boxOf(item.outline) }]
           : [],
       ),
     ],
@@ -284,7 +300,7 @@ export function StageSlideMarks({
       data-collapsed={collapsed}
       data-ids={ids}
     >
-      {ids ? <RegionTags regions={regions} showScore={showScore} register={register} /> : null}
+      {ids ? <RegionTags regions={regions} confidence={confidence} register={register} /> : null}
       {sample !== null && collapsed ? (
         <CellCluster
           ref={(node) => {

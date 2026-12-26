@@ -138,7 +138,7 @@ export function StageGuidedCard({
       data-object={object.object}
       data-decision={kept?.value ?? ""}
       data-current="true"
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-3"
     >
       <ObjectCard
         position={position}

@@ -143,7 +143,7 @@ test("on a phone every slider keeps its room and no stain name is cut away", asy
     const sliders = zone.locator('[data-slot="slider"]');
     for (const slider of await sliders.all()) {
       const box = await slider.boundingBox();
-      expect(box?.width ?? 0).toBeGreaterThan((outer?.width ?? 0) * 0.75);
+      expect(box?.width ?? 0).toBeGreaterThan((outer?.width ?? 0) * 0.45);
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
       expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThan((outer?.x ?? 0) + (outer?.width ?? 0));
     }

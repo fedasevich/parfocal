@@ -37,7 +37,11 @@ export function StageAiReading({
     if (finished) showUndoToast({ message: t`The AI finished reading this slide.` });
   }, [finished, t]);
   return (
-    <div data-testid="stage-ai-reading" data-state={running ? "running" : "ready"}>
+    <div
+      data-testid="stage-ai-reading"
+      data-state={running ? "running" : "ready"}
+      className="contents"
+    >
       <p role="status" className="sr-only">
         {finished ? <Trans>The AI finished reading this slide.</Trans> : ""}
       </p>

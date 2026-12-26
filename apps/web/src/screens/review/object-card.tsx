@@ -163,6 +163,7 @@ type NoteEditorProps = {
   onText: (text: string) => void;
   onSave: () => void;
   onCancel: () => void;
+  focused?: boolean;
 };
 
 const pickerKeys = ["ArrowDown", "ArrowUp", "Enter", "Tab", "Escape"];
@@ -179,11 +180,14 @@ export function NoteEditor({
   onText,
   onSave,
   onCancel,
+  focused = true,
 }: NoteEditorProps) {
   const { t } = useLingui();
   const members = useMentionable();
   const field = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => field.current?.focus(), []);
+  useEffect(() => {
+    if (focused) field.current?.focus();
+  }, [focused]);
   const { picking, mentionNames } = useMentionPicking(text, onText, {
     meId,
     blindReviewers,
@@ -437,7 +441,7 @@ export function ObjectCard({
     const adjustable = boundaryOff && !readOnly && !editing;
     const outlineFix = fixes.includes("shape") ? "shape" : "outline";
     return (
-      <div className="grid gap-4">
+      <div className="grid gap-3">
         {where}
         {said}
         <CardPart part="decision" label={t`Your decision`}>
@@ -531,7 +535,7 @@ export function ObjectCard({
       </Button>
     );
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-3">
       {where}
       {said}
       <CardPart part="decision" label={t`Your decision`}>
@@ -610,11 +614,25 @@ export function ObjectCard({
   );
 }
 
+const openParts = new Set(["where", "moving"]);
+
 export function CardPart({
   part,
+  className,
   ...props
 }: Omit<ComponentProps<typeof ZonePart>, "divided"> & { part: string }) {
-  return <ZonePart divided data-part={part} {...props} />;
+  return (
+    <ZonePart
+      data-part={part}
+      className={cn(
+        openParts.has(part)
+          ? "px-1"
+          : "rounded-zone border border-surf-edge bg-surf-section px-3.5 py-3",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 function DecisionRow({

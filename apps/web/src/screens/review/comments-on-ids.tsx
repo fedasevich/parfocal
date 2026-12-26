@@ -105,16 +105,14 @@ function CommentsBody({
           count: openThreads,
           body: (
             <>
-              <Zone>
-                <ThreadsTab
-                  taskId={session.taskId}
-                  slideId={session.slideId}
-                  slideLabel={slideLabel}
-                  selected={anchor}
-                  onOpen={onThreadChange}
-                  onGoTo={onThreadChange}
-                />
-              </Zone>
+              <ThreadsTab
+                taskId={session.taskId}
+                slideId={session.slideId}
+                slideLabel={slideLabel}
+                selected={anchor}
+                onOpen={onThreadChange}
+                onGoTo={onThreadChange}
+              />
               {notes.length ? (
                 <Zone
                   title={t`Your decision notes`}

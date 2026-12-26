@@ -1,7 +1,13 @@
 import type { DoubleClickInput, InputPoint, PointerInput } from "@parfocal/viewer-engine";
 import { minimumDragScreenPixels, type Point, snapToAngle } from "../measure/ruler-maths.ts";
 import { deleteShapes } from "./clear.ts";
-import { type AnnotationDocument, addShapes, moveShapes, updateShape } from "./document.ts";
+import {
+  type AnnotationDocument,
+  addShapes,
+  isShapeLocked,
+  moveShapes,
+  updateShape,
+} from "./document.ts";
 import {
   extentOfCorners,
   isSelectable,
@@ -74,6 +80,9 @@ export interface SelectHost {
   readonly commit?: (before: AnnotationDocument, after: AnnotationDocument, label: string) => void;
   readonly editText?: (id: ShapeId) => void;
   readonly crossed?: () => void;
+  readonly labelAt?: (at: InputPoint) => ShapeId | null;
+  readonly fixed?: () => boolean;
+  readonly refuse?: (why: "locked" | "read-only") => void;
 }
 
 export type SelectInput = PointerInput | DoubleClickInput;
@@ -86,12 +95,15 @@ export interface SelectTool {
   readonly select: (ids: readonly ShapeId[], pinIds?: readonly string[]) => void;
   readonly prune: (doc?: AnnotationDocument) => void;
   readonly edit: (id: ShapeId | null) => boolean;
+  readonly grips: (at: InputPoint) => boolean;
   readonly selectAll: () => void;
   readonly nudge: (dxPx: number, dyPx: number) => boolean;
   readonly removeSelected: () => boolean;
   readonly groupSelected: () => boolean;
   readonly ungroupSelected: () => boolean;
 }
+
+export const movableMarks: ReadonlySet<string> = new Set(["text", "point", "arrow", "ruler"]);
 
 type Press = {
   readonly pointerId: number;
@@ -209,8 +221,25 @@ export function createSelectTool(host: SelectHost): SelectTool {
   const tolerance = () => hitTolerancePx * host.pixelSize();
   const markTolerance = () => markHitTolerancePx * host.pixelSize();
 
-  const pick = (doc: AnnotationDocument, p: Point) =>
-    pickShape(doc, p, tolerance(), markTolerance());
+  const labelAt = (at: InputPoint): Shape | null => {
+    const id = host.labelAt?.(at) ?? null;
+    return id === null ? null : (host.document().shapes.get(id) ?? null);
+  };
+
+  const pick = (doc: AnnotationDocument, p: Point, at: InputPoint) =>
+    labelAt(at) ?? pickShape(doc, p, tolerance(), markTolerance());
+
+  const refused = (): boolean => {
+    if (host.fixed?.() !== true) return false;
+    host.refuse?.("read-only");
+    return true;
+  };
+
+  const lockedLabel = (hit: Shape | null): boolean => {
+    if (hit?.kind !== "text" || !isShapeLocked(host.document(), hit)) return false;
+    host.refuse?.("locked");
+    return true;
+  };
 
   const editShape = (): Shape | null =>
     state.editing === null ? null : (host.document().shapes.get(state.editing) ?? null);
@@ -262,7 +291,7 @@ export function createSelectTool(host: SelectHost): SelectTool {
     return best;
   };
 
-  const hoverAt = (p: Point): Hover | null => {
+  const hoverAt = (p: Point, at: InputPoint): Hover | null => {
     const shape = handleShape();
     if (shape) {
       const handle = handleAt(shape, p);
@@ -274,7 +303,7 @@ export function createSelectTool(host: SelectHost): SelectTool {
       const edge = edgeAt(shape, p);
       if (edge) return { kind: "edge", id: shape.id, ...edge };
     }
-    const hit = pick(host.document(), p);
+    const hit = pick(host.document(), p, at);
     return hit ? { kind: "shape", id: hit.id } : null;
   };
 
@@ -389,7 +418,8 @@ export function createSelectTool(host: SelectHost): SelectTool {
       });
       return true;
     }
-    const hit = pick(press.base, press.slide);
+    const hit = pick(press.base, press.slide, input);
+    if (lockedLabel(hit)) return true;
     if (hit) {
       const leaving = state.editing !== null && hit.id !== state.editing;
       const wasSelected = !leaving && state.ids.includes(hit.id);
@@ -516,7 +546,7 @@ export function createSelectTool(host: SelectHost): SelectTool {
   const move = (input: PointerInput): boolean => {
     const current = gesture;
     if (current === null || input.pointerId !== current.pointerId) {
-      if (current === null) set({ hover: hoverAt(host.toSlide(input)) });
+      if (current === null) set({ hover: hoverAt(host.toSlide(input), input) });
       return false;
     }
     const travelled = Math.hypot(
@@ -526,6 +556,11 @@ export function createSelectTool(host: SelectHost): SelectTool {
     if (!current.moved && travelled < minimumDragScreenPixels) return true;
     const at = host.toSlide(input);
     if (!current.moved) {
+      if (current.kind !== "empty" && refused()) {
+        gesture = null;
+        set({ gesture: "idle", hover: null });
+        return true;
+      }
       current.moved = true;
       if (current.kind === "shape") {
         if (!state.ids.includes(current.shapeId)) set({ ids: [current.shapeId] });
@@ -637,6 +672,11 @@ export function createSelectTool(host: SelectHost): SelectTool {
       return true;
     }
     const shape = host.document().shapes.get(id);
+    if (shape?.kind === "text") {
+      set({ ids: [id], editing: null, vertices: [] });
+      if (!lockedLabel(shape) && !refused()) host.editText?.(id);
+      return true;
+    }
     if (!shape || !isReshapable(shape) || !isSelectable(host.document(), shape)) return false;
     set({ ids: [id], editing: id, vertices: [] });
     return true;
@@ -664,16 +704,14 @@ export function createSelectTool(host: SelectHost): SelectTool {
         return true;
       }
     }
-    const hit = pick(host.document(), at);
+    const hit = pick(host.document(), at, input);
     if (hit === null) {
       if (state.editing === null) return false;
       edit(null);
       return true;
     }
     if (hit.kind === "text") {
-      set({ ids: [hit.id], editing: null, vertices: [] });
-      host.editText?.(hit.id);
-      return true;
+      return edit(hit.id);
     }
     if (!edit(hit.id)) set({ ids: [hit.id] });
     return true;
@@ -699,6 +737,7 @@ export function createSelectTool(host: SelectHost): SelectTool {
       return true;
     }
     if (state.ids.length === 0 && state.pinIds.length === 0) return false;
+    if (refused()) return true;
     const carried = new Set(state.ids.filter((id) => before.shapes.has(id)));
     let next = moveShapes(before, carried, dx, dy);
     if (host.pins) {
@@ -718,6 +757,7 @@ export function createSelectTool(host: SelectHost): SelectTool {
       return true;
     }
     if (state.ids.length === 0 && state.pinIds.length === 0) return false;
+    if (refused()) return true;
     const removeShapes = () => {
       const current = host.document();
       apply(current, deleteShapes(current, state.ids).document, "Delete");
@@ -818,6 +858,11 @@ export function createSelectTool(host: SelectHost): SelectTool {
       }
     },
     edit,
+    grips(at) {
+      const hover = hoverAt(host.toSlide(at), at);
+      if (hover === null || !state.ids.includes(hover.id)) return false;
+      return movableMarks.has(host.document().shapes.get(hover.id)?.kind ?? "");
+    },
     selectAll,
     nudge,
     removeSelected,

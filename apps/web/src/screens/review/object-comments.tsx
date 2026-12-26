@@ -14,14 +14,16 @@ import {
   type CommentMessage,
   CommentThread,
 } from "@parfocal/ui/components/comment-thread";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { ObjectIdTag } from "@parfocal/ui/components/tag";
-import { sameObjectId } from "@parfocal/ui/lib/object-id";
+import { Zone } from "@parfocal/ui/components/zone";
+import { asciiObjectId, sameObjectId } from "@parfocal/ui/lib/object-id";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { useCommentPicking } from "../../annotations/comment-picking.tsx";
 import { objectAnchor } from "../../annotations/comment-target.ts";
 import { commentBody } from "../../annotations/reference-tokens.ts";
-import { commentDraftId, useKeptDraft } from "../../session/kept-drafts.ts";
+import { commentDraftId, draftPlace, useKeptDraft } from "../../session/kept-drafts.ts";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { pinTitle } from "./comment-pin.ts";
@@ -91,10 +93,12 @@ export function ObjectThread({
   const loaded = useThreadMessages(taskId, slideId, thread, meId);
   const members = useMentionable();
   const queryClient = useQueryClient();
+  const place = draftPlace(slideId, taskId);
   const [draft, setDraft] = useKeptDraft(
     meId,
-    commentDraftId(thread?.id, object, window.location.pathname),
+    commentDraftId(thread?.id, asciiObjectId(object), place),
     initialDraft,
+    commentDraftId(undefined, asciiObjectId(object), place),
   );
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const messages = loaded;
@@ -180,33 +184,42 @@ export function ObjectThread({
 type ObjectCommentsProps = Omit<ThreadBodyProps, "thread"> & {
   threads: SlideThread[];
   decisionNotes?: ReactNode;
+  onClose: () => void;
 };
 
 export function ObjectComments({
   object,
   threads,
   decisionNotes = null,
+  onClose,
   ...props
 }: ObjectCommentsProps) {
   const { t } = useLingui();
   const thread = threads.find((item) => sameObjectId(item.anchor, object));
   return (
-    <div className="grid gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-body text-fg-dim">
-          <Trans>Comments on this object</Trans>
-        </span>
-        <ObjectIdTag size="lg">{object}</ObjectIdTag>
-      </div>
+    <>
+      <Zone
+        highlight
+        title={t`Comments on this object`}
+        end={
+          <span className="flex shrink-0 items-center gap-1">
+            <ObjectIdTag size="lg">{object}</ObjectIdTag>
+            <IconButton
+              icon="close"
+              size="sm"
+              label={t`All comments on this slide`}
+              onClick={onClose}
+            />
+          </span>
+        }
+      >
+        <ObjectThread key={object} object={object} thread={thread} {...props} />
+      </Zone>
       {decisionNotes ? (
-        <section aria-label={t`Decision notes on ${object}`} className="grid gap-2">
-          <h3 className="m-0 text-label font-semibold uppercase tracking-wide text-fg-dim">
-            <Trans>Decision notes</Trans>
-          </h3>
+        <Zone aria-label={t`Decision notes on ${object}`} title={t`Decision notes`}>
           {decisionNotes}
-        </section>
+        </Zone>
       ) : null}
-      <ObjectThread key={object} object={object} thread={thread} {...props} />
-    </div>
+    </>
   );
 }

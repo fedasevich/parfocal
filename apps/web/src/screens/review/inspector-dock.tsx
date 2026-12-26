@@ -12,6 +12,7 @@ import {
   inspectorMinWidth,
 } from "./inspector-layout.ts";
 import { useCoarsePointer } from "./use-coarse-pointer.ts";
+import { useNarrowScreen } from "./use-narrow-screen.ts";
 
 type InspectorDockProps = {
   layout: InspectorLayout;
@@ -19,6 +20,7 @@ type InspectorDockProps = {
   panning: boolean;
   tabLabel: string;
   tabCount: number | undefined;
+  titled?: boolean;
   children: ReactNode;
 };
 
@@ -26,11 +28,13 @@ const keyStep = 20;
 
 const peekPixels = 88;
 
+const sheetRoom = 400;
+
 function sheetPixels(): SheetPixels {
   const available = window.innerHeight;
   return {
     peek: peekPixels,
-    half: Math.round(available * 0.4),
+    half: Math.round(Math.max(available * 0.4, Math.min(sheetRoom, available * 0.5))),
     full: Math.round(available * 0.85),
   };
 }
@@ -41,6 +45,7 @@ export function InspectorDock({
   panning,
   tabLabel,
   tabCount,
+  titled = true,
   children,
 }: InspectorDockProps) {
   const { t } = useLingui();
@@ -49,6 +54,7 @@ export function InspectorDock({
   const width = dragWidth ?? layout.width;
   const collapsed = dragWidth !== null && dragWidth < 220;
   const coarse = useCoarsePointer();
+  const narrow = useNarrowScreen();
   const [sheetHeight, setSheetHeight] = useState<SheetHeight>("peek");
 
   if (layout.hidden) {
@@ -69,7 +75,7 @@ export function InspectorDock({
     );
   }
 
-  if (coarse) {
+  if (coarse || narrow) {
     return (
       <BottomSheet
         label={t`Side panel`}
@@ -79,12 +85,19 @@ export function InspectorDock({
       >
         <div
           data-testid="inspector-dock"
-          className="flex min-h-full min-w-0 flex-col [&>aside]:w-full! [&>aside]:flex-1"
+          data-slot="sheet-panel"
+          className="flex h-full min-w-0 flex-col [&>aside]:w-full!"
+          onClickCapture={(event) => {
+            const onTab = event.target instanceof Element && event.target.closest('[role="tab"]');
+            if (onTab && sheetHeight === "peek") setSheetHeight("half");
+          }}
         >
-          <div className="flex items-center gap-1.5 px-4 pb-2 text-body-sm font-semibold">
-            <span>{tabLabel}</span>
-            {tabCount ? <TabCount>{tabCount}</TabCount> : null}
-          </div>
+          {titled ? (
+            <div className="flex items-center gap-1.5 px-4 pb-2 text-body-sm font-semibold">
+              <span>{tabLabel}</span>
+              {tabCount ? <TabCount>{tabCount}</TabCount> : null}
+            </div>
+          ) : null}
           {children}
         </div>
       </BottomSheet>

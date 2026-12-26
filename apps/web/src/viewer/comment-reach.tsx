@@ -17,7 +17,7 @@ export function ReviewCommentObjects({
   taskId: string;
   slideId: string;
   current: string | null;
-  onReachObject: (id: string) => void;
+  onReachObject: (id: string, still: boolean) => void;
 }) {
   const session = useReviewSession(taskId, slideId);
   const objects = useMemo(
@@ -59,7 +59,7 @@ export function ReviewCommentObjects({
       onReach(slideId, (target) => {
         if (target.kind !== "object") return;
         const found = latest.current.objects.find((item) => sameObjectId(item.object, target.id));
-        if (found !== undefined) latest.current.onReachObject(found.object);
+        if (found !== undefined) latest.current.onReachObject(found.object, target.still === true);
       }),
     [slideId],
   );

@@ -63,6 +63,8 @@ const bandSure: Record<ConfidenceBand, string> = {
   doubtful: "unsure",
 };
 
+export const percentText = (score: number) => `${Math.round(score * 100)}%`;
+
 type Scored = Pick<ReviewObject, "class_name" | "score">;
 
 export function confidenceChip(
@@ -87,7 +89,7 @@ export function sureText(
   const calls = [{ label: object.class_name, probability: object.score }];
   const shown = aiWording(calls, wordingOfDisplay[confidence], typer);
   if (shown.mode === "percent") {
-    return `, ${Math.round(object.score * 100)}% sure`;
+    return `, ${percentText(object.score)} sure`;
   }
   if (shown.mode === "frequency" && shown.text !== null) {
     return `, ${shown.text.slice(object.class_name.length + 2)}`;

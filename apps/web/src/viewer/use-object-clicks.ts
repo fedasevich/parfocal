@@ -12,6 +12,9 @@ export const onControl = (target: EventTarget | null) =>
   target instanceof Element &&
   target.closest("button, a, input, textarea, select, [role=dialog]") !== null;
 
+const overTheSlide =
+  '[role="toolbar"], [data-testid="context-bar"], [data-testid="pin-composer"], [data-testid="pin-thread"]';
+
 export function useObjectClicks({
   enabled,
   stage,
@@ -44,7 +47,7 @@ export function useObjectClicks({
       if (area.dataset.tool !== "select") return;
       if (stage.dataset.pointerClaims !== undefined) return;
       if (!(event.target instanceof Element) || onControl(event.target)) return;
-      if (event.target.closest('[role="toolbar"], [data-testid="context-bar"]')) return;
+      if (event.target.closest(overTheSlide)) return;
       const hit = objectAtPoint(
         objects,
         slideAt(engine, stage, event),

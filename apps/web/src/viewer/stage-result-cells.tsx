@@ -10,7 +10,6 @@ import {
   useListReviewObjects,
   useListSlideResultSets,
 } from "@parfocal/api-client";
-import { Button } from "@parfocal/ui/components/button";
 import { InspectorCard } from "@parfocal/ui/components/inspector";
 import { Switch } from "@parfocal/ui/components/switch";
 import { Zone } from "@parfocal/ui/components/zone";
@@ -50,7 +49,7 @@ import { DockCard, useDocked } from "./inspector-slots.tsx";
 import { opensAtPlace } from "./kept-place.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
 import { type CellRetype, RetypeAiCell } from "./picked-cell-retype.tsx";
-import { RegionTableScope, RegionTables } from "./region-tables.tsx";
+import { RegionTableScope, RegionTables, TableToggle } from "./region-tables.tsx";
 import {
   cellAt,
   type PickedCell,
@@ -898,16 +897,13 @@ function SetCard({
       {on ? <SetOpacity set={set} /> : null}
       {on && legend ? <ClassLegend engine={engine} set={set} /> : null}
       {on && regions && tables !== null && (set.region_count ?? 0) > 0 ? (
-        <Button
-          size="sm"
-          className="w-fit"
-          variant={tables.open === set.id ? "selected" : "secondary"}
-          aria-pressed={tables.open === set.id}
+        <TableToggle
+          open={tables.open === set.id}
           aria-label={t`Region table of ${set.name}`}
-          onClick={() => tables.toggle(set.id)}
+          onToggle={() => tables.toggle(set.id)}
         >
           <Trans>Region table</Trans>
-        </Button>
+        </TableToggle>
       ) : null}
     </InspectorCard>
   );

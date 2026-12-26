@@ -1,25 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { isTyping } from "../keys/registry.ts";
+import { isNarrowScreen, useNarrowScreen } from "../screens/review/use-narrow-screen.ts";
 import { IssuePage } from "../shell/issue-pages.tsx";
-
-export const narrowScreenQuery = "(max-width: 767px)";
-
-const subscribe = (notify: () => void) => {
-  if (typeof window.matchMedia !== "function") return () => {};
-  const media = window.matchMedia(narrowScreenQuery);
-  media.addEventListener("change", notify);
-  return () => media.removeEventListener("change", notify);
-};
-
-const read = () =>
-  typeof window.matchMedia === "function" && window.matchMedia(narrowScreenQuery).matches;
-
-export function useNarrowScreen(): boolean {
-  return useSyncExternalStore(subscribe, read, () => false);
-}
 
 const restingViewer = "pointer-events-none invisible fixed inset-0 min-w-3xl";
 
@@ -32,7 +17,12 @@ const isInDialog = (target: EventTarget | null) =>
 function RestingKeys() {
   useEffect(() => {
     const rest = (event: KeyboardEvent) => {
-      if (!read() || isPaletteKey(event) || isTyping(event.target) || isInDialog(event.target))
+      if (
+        !isNarrowScreen() ||
+        isPaletteKey(event) ||
+        isTyping(event.target) ||
+        isInDialog(event.target)
+      )
         return;
       event.stopImmediatePropagation();
     };

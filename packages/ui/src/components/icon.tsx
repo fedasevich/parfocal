@@ -78,6 +78,7 @@ const iconLabels = {
   flask: msg`Study`,
   database: msg`Data`,
   list: msg`List`,
+  table: msg`Table`,
   parfocal: msg`Parfocal`,
   layers: msg`Layers`,
   monitor: msg`Display`,

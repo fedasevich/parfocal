@@ -1,3 +1,4 @@
+import "./slide-stage.css";
 import { useLingui } from "@lingui/react/macro";
 import { TopStack, TopStackProvider } from "@parfocal/ui/components/top-stack";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -854,6 +855,7 @@ function OpenedSlide({
                           stage={hostNode}
                           active={tool === "text"}
                           document={seenAnnotations}
+                          selected={selectedIds}
                           latestDocument={saved.latest}
                           onApply={saved.apply}
                           control={textControl}
@@ -872,12 +874,12 @@ function OpenedSlide({
                           pickRequest={focus.pick}
                           onMarquee={onAiMarquee}
                           pinRegistry={pinRegistry}
+                          readOnly={readOnly}
                         />
                         <PinLayer
                           engine={session.engine}
                           stage={hostNode}
-                          active={tool === "comment"}
-                          selecting={tool === "select"}
+                          tool={tool}
                           registry={pinRegistry}
                           areas={areas}
                           selected={selectedIds}
@@ -1102,7 +1104,6 @@ function OpenedSlide({
                         engine={session.engine}
                         areas={areas}
                         request={inspector.focus ?? null}
-                        pinRegistry={pinRegistry}
                         document={annotations}
                         onPick={focus.pickFromLayers}
                       />

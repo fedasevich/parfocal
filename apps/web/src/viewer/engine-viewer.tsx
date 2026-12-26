@@ -363,23 +363,44 @@ function GuardedViewer({
     slideId: string;
     request: ThreadFocusRequest;
   } | null>(null);
-  const focusThread = (thread: Thread, open: boolean) =>
+  const focusThread = (thread: Thread) =>
     setThreadFocus((before) => ({
       slideId,
       request: {
         count: (before?.request.count ?? 0) + 1,
         anchor: thread.anchor,
-        openThreadId: open ? thread.id : undefined,
       },
     }));
-  const goToThread = (thread: Thread) => focusThread(thread, false);
-  const openThread = (thread: Thread) => {
-    focusThread(thread, true);
-    if (reviewTask === null || !thread.anchor.object_id) return;
-    setNoteRequest(null);
-    setNoteObject(shownObjectId(thread.anchor.object_id));
+  const [jumpRequest, setJumpRequest] = useState<{
+    id: string | null;
+    count: number;
+    still?: boolean;
+  } | null>(null);
+  const jumpTo = (id: string | null, still = false) =>
+    setJumpRequest((before) => ({ id, still, count: (before?.count ?? 0) + 1 }));
+  const listed = okData(reviewObjects.data);
+  const isListed = (id: string) => listed?.objects.some((item) => item.object === id) === true;
+  const followObject = (id: string | null) => {
+    setCurrentObject(id);
+    setNoteRequest((before) => (before?.object === id ? before : null));
+    setNoteObject((before) => id ?? (before !== null && !isListed(before) ? before : null));
   };
-  const [jumpRequest, setJumpRequest] = useState<{ id: string; count: number } | null>(null);
+  const openObjectNotes = (id: string) => {
+    setNoteRequest(null);
+    setNoteObject(id);
+    if (isListed(id)) jumpTo(id, true);
+    else jumpTo(null);
+  };
+  const closeObjectNotes = () => {
+    setNoteObject(null);
+    jumpTo(null);
+  };
+  const goToThread = (thread: Thread) => focusThread(thread);
+  const openThread = (thread: Thread) => {
+    focusThread(thread);
+    if (reviewTask === null || !thread.anchor.object_id) return;
+    openObjectNotes(shownObjectId(thread.anchor.object_id));
+  };
   const toolLink = useRef<ArmTool | null>(null);
   const [currentObject, setCurrentObject] = useState<string | null>(object ?? null);
   const [objectsOf, setObjectsOf] = useState(slideId);
@@ -484,9 +505,7 @@ function GuardedViewer({
           taskId={reviewTask}
           slideId={slideId}
           current={currentObject}
-          onReachObject={(id) =>
-            setJumpRequest((before) => ({ id, count: (before?.count ?? 0) + 1 }))
-          }
+          onReachObject={jumpTo}
         />
       )}
       <SlideReferences
@@ -539,6 +558,7 @@ function GuardedViewer({
             <StageReviewObjects
               answersOff={answersOff}
               readOnly={readOnly}
+              told={lock !== null && !panelOnly}
               recordedOpinionReason={recordedOpinionReason}
               onOpenSubmit={panel.submit ? submitSlide.request : undefined}
               submitBusy={submitSlide.sending && !submitSlide.dialogOpen}
@@ -559,13 +579,7 @@ function GuardedViewer({
                 arm: session.armTool,
                 release: session.releaseTool,
               }}
-              onCurrent={(id) => {
-                setCurrentObject(id);
-                if (guided && id !== null) {
-                  setNoteRequest(null);
-                  setNoteObject(id);
-                }
-              }}
+              onCurrent={followObject}
               onComments={(id) => {
                 setNoteRequest(null);
                 setNoteObject(id);
@@ -615,7 +629,7 @@ function GuardedViewer({
     focus: threadFocus?.slideId === slideId ? threadFocus.request : null,
     extras,
     comments: (
-      <>
+      <div className="grid min-w-0 gap-3">
         {reviewTask !== null && noteObject !== null ? (
           <StageObjectNotes
             key={noteObject}
@@ -623,7 +637,13 @@ function GuardedViewer({
             taskId={reviewTask}
             slideId={slideId}
             object={noteObject}
-            onAllComments={() => setNoteObject(null)}
+            onAllComments={closeObjectNotes}
+            reveal={
+              threadFocus?.slideId === slideId &&
+              shownObjectId(threadFocus.request.anchor.object_id ?? "") === noteObject
+                ? threadFocus.request.count
+                : 0
+            }
           />
         ) : null}
         {reviewTask === null ? (
@@ -634,12 +654,12 @@ function GuardedViewer({
             reviewTaskId={reviewTask}
             openObject={noteObject}
             onSelectNote={(id) => {
-              setNoteRequest(null);
+              jumpTo(id);
               setNoteObject(id);
             }}
           />
         )}
-      </>
+      </div>
     ),
   };
   const openCompare = () => onLayout?.({ layout: "compare", withSlideId });
@@ -677,7 +697,7 @@ function GuardedViewer({
           slideId={slideId}
           object={currentObject}
           panelOnly={panelOnly}
-          onObject={(id) => setJumpRequest((before) => ({ id, count: (before?.count ?? 0) + 1 }))}
+          onObject={jumpTo}
           onPanelClosed={() => setLayout({ hidden: false })}
         />
       )}
@@ -781,7 +801,7 @@ function GuardedViewer({
           taskId={reviewTask}
           slideId={slideId}
           submit={submitSlide}
-          onGoTo={(id) => setJumpRequest((before) => ({ id, count: (before?.count ?? 0) + 1 }))}
+          onGoTo={jumpTo}
         />
       ) : null}
       {reviewTask !== null && submitSlide.submitted ? (

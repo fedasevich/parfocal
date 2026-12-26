@@ -2,7 +2,7 @@ import type { Thread } from "@parfocal/api-client";
 import { useSyncExternalStore } from "react";
 
 export type Reach =
-  | { readonly kind: "object"; readonly id: string }
+  | { readonly kind: "object"; readonly id: string; readonly still?: boolean }
   | { readonly kind: "layer"; readonly key: string }
   | { readonly kind: "anchor"; readonly anchor: Thread["anchor"] }
   | { readonly kind: "slide"; readonly slideId: string };
@@ -90,3 +90,11 @@ export function publishThreadCounts(next: ReadonlyMap<string, number>) {
 }
 
 export const useThreadCounts = counts.use;
+
+export type OpenThread = { readonly id: string; readonly where: "slide" | "tab" };
+
+const openThread = store<OpenThread | null>(null);
+
+export const openedThread = openThread.get;
+export const setOpenedThread = openThread.set;
+export const useOpenedThread = openThread.use;
