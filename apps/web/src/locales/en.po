@@ -4699,6 +4699,7 @@ msgid "Back to my work"
 msgstr "Back to my work"
 
 #: src/screens/disagreements/adjudicator-view.tsx
+#: src/screens/disagreements/queue-screen.tsx
 #: src/screens/review/next-slide-card.tsx
 #: src/viewer/narrow-screen-gate.tsx
 #: src/viewer/stage-issue-cards.tsx
@@ -8035,6 +8036,10 @@ msgstr "Every AI object is checked, least sure first, and all must be checked."
 msgid "Every AI object is checked."
 msgstr "Every AI object is checked."
 
+#: src/viewer/guided-check.tsx
+msgid "Every AI object this task asks about is checked. {outside, plural, one {# more on the slide is} other {# more on the slide are}} not checked."
+msgstr "Every AI object this task asks about is checked. {outside, plural, one {# more on the slide is} other {# more on the slide are}} not checked."
+
 #: src/screens/upload/overlays.tsx
 msgid "Every arrival goes through the same checks as an upload."
 msgstr "Every arrival goes through the same checks as an upload."
@@ -8963,7 +8968,6 @@ msgstr "Full name"
 msgid "Full screen"
 msgstr "Full screen"
 
-#: ../../packages/ui/src/components/review-top-bar.tsx
 #: src/routes/issue-states.tsx
 #: src/screens/admin/template-editor.tsx
 #: src/screens/new-task/how-step.tsx
@@ -11357,6 +11361,10 @@ msgstr "Merge {merging} regions"
 #: src/viewer/annotate-task-panel.tsx
 msgid "Merge {regionCount} objects"
 msgstr "Merge {regionCount} objects"
+
+#: src/viewer/stage-shape-edit.tsx
+msgid "Merge regions"
+msgstr "Merge regions"
 
 #: src/screens/review/object-edit-history.tsx
 msgid "Merged into {related}"
@@ -15232,6 +15240,7 @@ msgid "Refreshes every 250 ms"
 msgstr "Refreshes every 250 ms"
 
 #: src/screens/developer/developer-screen.tsx
+#: src/screens/review/viewer-frame.tsx
 msgid "Region"
 msgstr "Region"
 
@@ -15863,6 +15872,7 @@ msgstr "Retype to {0}"
 msgid "retyped to {0}"
 msgstr "retyped to {0}"
 
+#: ../../packages/ui/src/components/review-top-bar.tsx
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/onboarding/invite-screen.tsx
 #: src/screens/project/tasks-tab.tsx
@@ -16064,6 +16074,10 @@ msgstr "Reviewers differ {0}"
 #: src/app-tour/short-tour-steps.ts
 msgid "Reviewers disagreed on these objects and you were asked to settle them. Your decision goes back to the person who asked."
 msgstr "Reviewers disagreed on these objects and you were asked to settle them. Your decision goes back to the person who asked."
+
+#: src/screens/disagreements/queue-screen.tsx
+msgid "Reviewers do not see the disagreements"
+msgstr "Reviewers do not see the disagreements"
 
 #: src/screens/project/settings-tab.tsx
 msgid "Reviewers first"
@@ -17933,6 +17947,10 @@ msgstr "Slide {slideNumber} is done"
 #: src/viewer/stage-opinion.tsx
 msgid "Slide {slideNumber} is ready to submit"
 msgstr "Slide {slideNumber} is ready to submit"
+
+#: src/viewer/stage-opinion.tsx
+msgid "Slide {slideNumber} is submitted"
+msgstr "Slide {slideNumber} is submitted"
 
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Slide <0>{position}</0> of {slideTotal}"
@@ -20069,6 +20087,10 @@ msgstr "The report now uses {templateName} v{0}"
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "The researcher"
 msgstr "The researcher"
+
+#: src/screens/disagreements/queue-screen.tsx
+msgid "The researcher who runs this task settles them. Your own answers stay as you gave them."
+msgstr "The researcher who runs this task settles them. Your own answers stay as you gave them."
 
 #. placeholder {0}: andJoin(failed)
 #: src/viewer/slide-notice-list.tsx

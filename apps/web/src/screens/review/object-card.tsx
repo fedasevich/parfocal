@@ -508,6 +508,7 @@ export function ObjectCard({
             )}
           </CardPart>
         )}
+        {editing ? null : history}
       </div>
     );
   }

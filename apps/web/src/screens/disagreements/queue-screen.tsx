@@ -51,6 +51,7 @@ import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { personProp, usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
 import { useScreenToast } from "../project/screen-toast.tsx";
+import { refusalCodeOf } from "../refusals.ts";
 import { AiClaimAnswer, ClassBadge } from "../review/ai-claim.tsx";
 import { type ReviewStyle, toReviewStyle } from "../review/decision-mapping.ts";
 import { aiClaimOf, answersOf } from "../review/decision-style.ts";
@@ -288,6 +289,26 @@ export function QueueScreen({ taskId }: { taskId: string }) {
     );
   };
 
+  if (refusalCodeOf(queueQuery.error) === "disagreements-hidden") {
+    return (
+      <main className="p-8">
+        <InlineState
+          icon="lock"
+          className="max-w-2xl"
+          title={<Trans>Reviewers do not see the disagreements</Trans>}
+          action={
+            <Button onClick={() => void navigate({ to: destinations.myWork() })}>
+              <Trans>Back to My work</Trans>
+            </Button>
+          }
+        >
+          <Trans>
+            The researcher who runs this task settles them. Your own answers stay as you gave them.
+          </Trans>
+        </InlineState>
+      </main>
+    );
+  }
   if ([queueQuery, taskQuery].some(failedToLoad)) {
     return (
       <main className="p-8">
@@ -368,6 +389,7 @@ export function QueueScreen({ taskId }: { taskId: string }) {
         <section aria-label={t`Queued objects`} className={bigView ? "hidden" : "grid gap-1"}>
           <SegmentedControl
             aria-label={t`Show`}
+            wrap
             className="mb-2"
             value={filter}
             disabled={Boolean(locked)}

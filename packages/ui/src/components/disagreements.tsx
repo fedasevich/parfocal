@@ -60,12 +60,13 @@ function QueueRow({
   const content = (
     <>
       <ObjectIdTag>{object}</ObjectIdTag>
-      <span className="min-w-0 truncate text-left" data-phi="">
+      <span className="max-w-full min-w-0 truncate text-left" data-phi="" title={slide}>
         {slide}
       </span>
     </>
   );
-  const grid = "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5";
+  const grid =
+    "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 max-[1240px]:grid-cols-1 max-[1240px]:justify-items-start max-[1240px]:gap-1 max-[1240px]:py-2";
   return (
     <TableRow
       data-slot="queue-row"
@@ -103,7 +104,7 @@ function QueueRow({
             onClick={onSelect}
             className={cn(
               grid,
-              "min-h-11 w-full cursor-pointer border-0 bg-transparent p-0 text-body-sm text-fg focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent",
+              "min-h-11 w-full cursor-pointer border-0 bg-transparent px-0 text-body-sm text-fg focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent",
               done && "text-fg-dim",
             )}
           >

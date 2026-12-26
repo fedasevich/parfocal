@@ -4697,6 +4697,7 @@ msgid "Back to my work"
 msgstr ""
 
 #: src/screens/disagreements/adjudicator-view.tsx
+#: src/screens/disagreements/queue-screen.tsx
 #: src/screens/review/next-slide-card.tsx
 #: src/viewer/narrow-screen-gate.tsx
 #: src/viewer/stage-issue-cards.tsx
@@ -8030,6 +8031,10 @@ msgstr ""
 msgid "Every AI object is checked."
 msgstr ""
 
+#: src/viewer/guided-check.tsx
+msgid "Every AI object this task asks about is checked. {outside, plural, one {# more on the slide is} other {# more on the slide are}} not checked."
+msgstr ""
+
 #: src/screens/upload/overlays.tsx
 msgid "Every arrival goes through the same checks as an upload."
 msgstr ""
@@ -8958,7 +8963,6 @@ msgstr ""
 msgid "Full screen"
 msgstr ""
 
-#: ../../packages/ui/src/components/review-top-bar.tsx
 #: src/routes/issue-states.tsx
 #: src/screens/admin/template-editor.tsx
 #: src/screens/new-task/how-step.tsx
@@ -11351,6 +11355,10 @@ msgstr ""
 
 #: src/viewer/annotate-task-panel.tsx
 msgid "Merge {regionCount} objects"
+msgstr ""
+
+#: src/viewer/stage-shape-edit.tsx
+msgid "Merge regions"
 msgstr ""
 
 #: src/screens/review/object-edit-history.tsx
@@ -15223,6 +15231,7 @@ msgid "Refreshes every 250 ms"
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
+#: src/screens/review/viewer-frame.tsx
 msgid "Region"
 msgstr ""
 
@@ -15854,6 +15863,7 @@ msgstr ""
 msgid "retyped to {0}"
 msgstr ""
 
+#: ../../packages/ui/src/components/review-top-bar.tsx
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/onboarding/invite-screen.tsx
 #: src/screens/project/tasks-tab.tsx
@@ -16054,6 +16064,10 @@ msgstr ""
 
 #: src/app-tour/short-tour-steps.ts
 msgid "Reviewers disagreed on these objects and you were asked to settle them. Your decision goes back to the person who asked."
+msgstr ""
+
+#: src/screens/disagreements/queue-screen.tsx
+msgid "Reviewers do not see the disagreements"
 msgstr ""
 
 #: src/screens/project/settings-tab.tsx
@@ -17923,6 +17937,10 @@ msgstr ""
 
 #: src/viewer/stage-opinion.tsx
 msgid "Slide {slideNumber} is ready to submit"
+msgstr ""
+
+#: src/viewer/stage-opinion.tsx
+msgid "Slide {slideNumber} is submitted"
 msgstr ""
 
 #: ../../packages/ui/src/components/review-popovers.tsx
@@ -20059,6 +20077,10 @@ msgstr ""
 
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "The researcher"
+msgstr ""
+
+#: src/screens/disagreements/queue-screen.tsx
+msgid "The researcher who runs this task settles them. Your own answers stay as you gave them."
 msgstr ""
 
 #. placeholder {0}: andJoin(failed)

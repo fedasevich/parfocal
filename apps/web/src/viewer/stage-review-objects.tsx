@@ -15,6 +15,7 @@ import {
   answerCount,
   answersOf,
   type Count,
+  countIn,
   countWord,
   rawLabel,
   shownCode,
@@ -262,7 +263,8 @@ export function StageReviewObjects({
     (guided || focus !== null ? (nextOpenObject(order, decided, null) ?? order[0] ?? null) : null);
   const places = useSampledPlaces(session, current);
   const canFix = guided && focus === null && !readOnly && answersOff === undefined;
-  const fixStep = canFix && fixing !== null && fixing.object === current ? fixing.step : null;
+  const disagreed = countIn(session.decisions, pending, current) === "disagree";
+  const fixStep = canFix && disagreed && fixing?.object === current ? fixing.step : null;
   useNoteKey(() => {
     if (current !== null && decided.has(current)) onNote?.(current);
   });
@@ -564,16 +566,15 @@ export function StageReviewObjects({
     const back = outlineIsOriginal(outlineNow);
     const before = currentFix;
     const since = outline === null ? undefined : outlineSince.current;
-    if (back && !before?.classId) fixes.restore(object, undefined, since);
-    else fixes.change(object, { geometry: back ? null : outlineShape(outlineNow) }, since);
+    fixes.change(object, { geometry: back ? null : outlineShape(outlineNow) }, since);
     const saved = fixes.mark(object);
     dropOutline();
     if (asFix) setFixing({ object, step: "reasons" });
-    showUndoToast({
+    fixes.tell(object, {
       message: back
         ? t`The first outline of ${object} is back.`
         : t`New outline saved for ${object}. The AI result is not changed.`,
-      undo: () => fixes.restore(object, before, saved),
+      undo: () => fixes.restoreOutline(object, before, saved),
     });
   };
   const settleOutline = (go: () => void) => {
@@ -839,7 +840,7 @@ export function StageReviewObjects({
     const before = fixes.change(item.object, change);
     const saved = fixes.mark(item.object);
     setFixing({ object: item.object, step: "reasons" });
-    showUndoToast({
+    fixes.tell(item.object, {
       message,
       undo: () => fixes.restore(item.object, before, saved),
     });
@@ -871,11 +872,7 @@ export function StageReviewObjects({
         />
       ) : null,
     onReason: (reason) => toggleReason(item, reason),
-    onBack: () =>
-      settleOutline(() => {
-        setShaping(null);
-        setFixing(null);
-      }),
+    onBack: () => settleOutline(closeFix),
     onFix: (what) => {
       if (what === "type") {
         settleOutline(() => setFixing({ object: item.object, step: "type" }));

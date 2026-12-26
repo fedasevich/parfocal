@@ -52,10 +52,10 @@ export function TaskCard({
         <span
           aria-hidden="true"
           data-task-bar=""
-          className="h-10 rounded-[3px]"
+          className="h-10 rounded-[3px] max-[1240px]:row-span-2"
           style={{ background: colour }}
         />
-        <div className="min-w-0">
+        <div className="min-w-0 max-[1240px]:col-span-2">
           <b className={`text-body ${quiet ? "font-medium text-fg-dim" : "font-semibold text-fg"}`}>
             {title}
           </b>
@@ -81,7 +81,9 @@ export function TaskCard({
             />
           ) : null}
         </div>
-        <span className="flex items-center gap-2">{tags}</span>
+        <span className="flex items-center gap-2 max-[1240px]:col-span-2 max-[1240px]:col-start-2 max-[1240px]:row-start-2">
+          {tags}
+        </span>
       </button>
       {action ? (
         <Button variant={action.primary ? "primary" : "secondary"} onClick={action.run}>

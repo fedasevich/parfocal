@@ -188,6 +188,7 @@ export function FirstReadStep({ session }: { session: ReviewSession }) {
         session={session}
         counts={undefined}
         nothingToDecide
+        progressSub={t`First read`}
         submitReason={t`Record your first read first`}
       />
       <div className="flex min-h-0 flex-1">

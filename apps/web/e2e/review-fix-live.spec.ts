@@ -140,16 +140,26 @@ test("a reviewer changes the type of a cell from the live card and keeps its out
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("outline-editor")).toHaveAttribute("data-points", "4");
   await page.keyboard.press("Enter");
-  const merged = (await again).postDataJSON() as { class_id: string | null; geometry: unknown };
-  expect(merged.class_id).toBe(body.class_id);
-  expect(merged.geometry).not.toBeNull();
+  const merged = await (await again).response();
+  const kept = (await merged?.json()) as { class_id: string | null; geometry: unknown };
+  expect(kept.class_id).toBe(body.class_id);
+  expect(kept.geometry).not.toBeNull();
   await expect(cells).toBeVisible();
 
-  const restored = editRequest(page, "PUT", object);
+  const restored = editRequest(page, "DELETE", object);
   await page.getByRole("button", { name: "Undo" }).last().click();
-  const back = (await restored).postDataJSON() as { class_id: string | null; geometry: unknown };
-  expect(back.class_id).toBe(body.class_id);
-  expect(back.geometry).toBeNull();
+  await (await restored).response();
+  const layer = `/api/review-tasks/${rt14}/slides/${a1}/layer`;
+  const edits = await page.evaluate(async (url) => {
+    const read = (await (await fetch(url)).json()) as {
+      edits: { object: string; class_id: string | null; geometry: unknown }[];
+    };
+    return read.edits;
+  }, layer);
+  expect(edits.find((edit) => edit.object === object)).toMatchObject({
+    class_id: body.class_id,
+    geometry: null,
+  });
 
   await page.reload();
   await expect(page.getByTestId("stage-review-objects")).toHaveAttribute("data-ready", "true", {

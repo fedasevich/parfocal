@@ -1,3 +1,4 @@
+import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { Keycap } from "@parfocal/ui/components/keycap";
@@ -56,6 +57,11 @@ export function GuidedCheck({
   );
   const current = currentOf(queue, state);
   const object = objects.find((item) => item.object === current);
+  const outside = objects.filter((item) => item.check === "unchecked").length;
+  const allChecked =
+    outside === 0
+      ? t`Every AI object is checked.`
+      : t`Every AI object this task asks about is checked. ${plural(outside, { one: "# more on the slide is", other: "# more on the slide are" })} not checked.`;
 
   useLayoutEffect(() => {
     onCurrent(current);
@@ -92,7 +98,7 @@ export function GuidedCheck({
     >
       <p className="m-0 text-body-sm" data-testid="guided-line">
         {object === undefined
-          ? t`Every AI object is checked.`
+          ? allChecked
           : scoreHidden
             ? t`${object.object} · ${queue.length} left`
             : object.score === null

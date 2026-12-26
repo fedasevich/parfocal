@@ -23,6 +23,7 @@ import {
   QuotedNote,
 } from "@parfocal/ui/components/disagreements";
 import { Icon } from "@parfocal/ui/components/icon";
+import { Keycap } from "@parfocal/ui/components/keycap";
 import { SlidesPopover } from "@parfocal/ui/components/review-popovers";
 import { ReviewTopBar } from "@parfocal/ui/components/review-top-bar";
 import { SidePanel } from "@parfocal/ui/components/side-panel";
@@ -46,6 +47,7 @@ import { answersOf, showsClaim } from "../review/decision-style.ts";
 import { taskDisplayView } from "../review/display-model.ts";
 import { DisplayTab } from "../review/display-tab.tsx";
 import { fromMentionTokens } from "../review/mention-picking.ts";
+import { nextObjectAction, previousObjectAction, useObjectKeys } from "../review/object-keys.ts";
 import { useMyDisplay } from "../review/use-my-display.ts";
 import { slideThumbUrl } from "../slide-thumb-url.ts";
 import {
@@ -206,6 +208,17 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
+
+  const position = current ? objects.indexOf(current) : 0;
+  const stepLive = !allDone && current !== undefined && drawing.drawingKey === null;
+  const stepTo = (next: number) => {
+    if (next >= 0) goTo(next);
+  };
+  useObjectKeys(
+    () => stepTo(position + 1),
+    () => stepTo(position - 1),
+    stepLive,
+  );
 
   const shown = allDone ? objects[objects.length - 1] : current;
   const percent = objects.length ? Math.round((100 * decided.length) / objects.length) : 0;
@@ -368,15 +381,17 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
       <div className="flex items-center justify-between">
         <Button
           variant="ghost"
-          disabled={objects.indexOf(current) === 0}
-          title={objects.indexOf(current) === 0 ? t`This is the first object` : undefined}
-          onClick={() => goTo(objects.indexOf(current) - 1)}
+          disabled={position === 0}
+          title={position === 0 ? t`This is the first object` : undefined}
+          onClick={() => stepTo(position - 1)}
         >
           <Icon name="back" />
           <Trans>Previous</Trans>
+          <Keycap action={previousObjectAction} size="sm" />
         </Button>
-        <Button variant="ghost" onClick={() => goTo(objects.indexOf(current) + 1)}>
+        <Button variant="ghost" onClick={() => stepTo(position + 1)}>
           {current.decision ? t`Next` : t`Skip for now`}
+          <Keycap action={nextObjectAction} size="sm" />
           <Icon name="next" />
         </Button>
       </div>

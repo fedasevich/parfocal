@@ -48,7 +48,9 @@ test("a scoped slide is checked by keyboard in its stored order, leaving objects
   await expect(guide).toHaveAttribute("data-current", "C3");
   await page.keyboard.press("d");
   await expect(guide).toHaveAttribute("data-left", "0");
-  await expect(page.getByTestId("guided-line")).toHaveText("Every AI object is checked.");
+  await expect(page.getByTestId("guided-line")).toHaveText(
+    /^Every AI object this task asks about is checked\. \d+ more on the slide (is|are) not checked\.$/,
+  );
   await expect(row(page, "C6")).toHaveAttribute("data-origin", "ai");
 
   const box = (await stage.boundingBox()) ?? { x: 0, y: 0 };

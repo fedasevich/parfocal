@@ -121,7 +121,7 @@ export function StageShapeEdit({
   );
   const document = useMemo(() => brushDocument(ring), [ring]);
   useEffect(() => {
-    if (tool !== "brush" && tool !== "cut") return;
+    if (tool === "handles") return;
     return escRegistry?.add("vertex", { open: () => true, peel: () => closing.current() });
   }, [tool, escRegistry]);
   if (tool === "brush" || tool === "cut") {
@@ -334,7 +334,7 @@ export function StageShapeEditBar({
         ) : null}
         {tool === "merge" ? (
           <Button size="sm" variant="primary" disabled={merging < 2} onClick={onMerge}>
-            {t`Merge ${merging} regions`}
+            {merging < 2 ? t`Merge regions` : t`Merge ${merging} regions`}
           </Button>
         ) : null}
         {edited && tool !== "handles" ? (

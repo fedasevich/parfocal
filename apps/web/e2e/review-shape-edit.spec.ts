@@ -99,10 +99,7 @@ test("a reviewer moves a point and saves it on Done, then paints, erases and res
   await expect(outlines).toHaveAttribute("data-reviewed", object);
   await expect(page.getByTestId("outline-editor")).toHaveCount(0);
 
-  await panel
-    .getByTestId("decision-row")
-    .getByRole("button", { name: "Change", exact: true })
-    .click();
+  await expect(panel.getByTestId("decision-row")).toHaveCount(0);
   await blur(page);
   await page.keyboard.press("Enter");
   await expect(bar).toHaveAttribute("data-tool", "handles");
@@ -179,7 +176,8 @@ test("a double click opens the handles, Esc closes them, and a move keeps the ch
   await drag(page, first, { x: first.x + 25, y: first.y + 25 });
   const moved = edit(page, "PUT", object);
   await page.keyboard.press("Enter");
-  const move = (await moved).postDataJSON() as Body;
+  const response = await (await moved).response();
+  const move = (await response?.json()) as Body;
   expect(move.class_id).toBe(type.class_id);
   expect(move.geometry?.type).toBe("Polygon");
 });

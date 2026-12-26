@@ -229,5 +229,10 @@ def test_keeping_the_class_still_asks_about_another_tabs_edit(api: ApiAs, databa
     put(api, r, "T1", geometry=LEFT, keep_class=True, version=0)
     outdated(put(api, r, "T1", geometry=RIGHT, keep_class=True, version=0))
     outdated(clear(api, r, "T1", 0, keep_class=True))
-    for body in ({"class_id": str(r.tumor), "geometry": LEFT}, {"deleted": True}, {}):
+    bodies: list[dict[str, Any]] = [
+        {"class_id": str(r.tumor), "geometry": LEFT},
+        {"deleted": True},
+        {},
+    ]
+    for body in bodies:
         assert put(api, r, "T1", keep_class=True, version=1, **body).status_code == 422
