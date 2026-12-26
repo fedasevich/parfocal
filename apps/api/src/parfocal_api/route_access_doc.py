@@ -3,7 +3,7 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from types import CodeType, FunctionType, ModuleType
-from typing import Any
+from typing import Any, cast
 
 from fastapi.dependencies.models import Dependant
 from fastapi.routing import iter_route_contexts
@@ -109,17 +109,18 @@ def tables_of(value: object) -> Iterator[Table]:
     if isinstance(value, Table):
         yield value
     elif isinstance(value, tuple | list | frozenset | set):
-        for item in value:
+        for item in cast("Iterable[object]", value):
             yield from tables_of(item)
     elif isinstance(value, dict):
-        for item in value.values():
+        for item in cast("dict[object, object]", value).values():
             yield from tables_of(item)
     elif isinstance(value, ClauseElement):
-        for part in iterate(value):
+        parts: Iterable[object] = iterate(value)
+        for part in parts:
             if isinstance(part, Table):
                 yield part
-            elif isinstance(part, Column) and isinstance(part.table, Table):
-                yield part.table
+            elif isinstance(part, Column):
+                yield from tables_of(cast("object", part.table))
 
 
 def reached(start: Iterable[Callable[..., Any]]) -> tuple[set[FunctionType], set[str]]:
@@ -157,7 +158,7 @@ def caller_of(extra: dict[str, Any], calls: set[Callable[..., Any]]) -> str:
 
 
 def route_access(app: Any) -> list[RouteAccess]:
-    found = []
+    found: list[RouteAccess] = []
     for context in iter_route_contexts(app.routes):
         endpoint = getattr(context.original_route, "endpoint", None)
         dependant = getattr(context, "dependant", None)

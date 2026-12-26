@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, StringConstraints
 from sqlalchemy import delete
 
-from parfocal_api.audit import Actor, ActorKind, AuditAction, AuditTarget, record
+from parfocal_api.audit import Actor, AuditAction, AuditTarget, record
 from parfocal_api.auth import (
     AUTH_SCOPE,
     SESSION_COOKIE,
@@ -41,7 +41,7 @@ from parfocal_api.problems import (
 )
 from parfocal_api.rate_limits import counted_wait
 from parfocal_api.sessions_api import revoke_all
-from parfocal_api.tables import sessions
+from parfocal_api.tables import ActorKind, sessions
 from parfocal_api.zitadel_login import (
     AccountExistsError,
     CheckedSession,
