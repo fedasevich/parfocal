@@ -6,6 +6,7 @@ import { Keycap } from "@parfocal/ui/components/keycap";
 import { RadioGroup, RadioRow } from "@parfocal/ui/components/radio-group";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
+import { useReturnFocus } from "@parfocal/ui/hooks/use-return-focus";
 import {
   type AnalysisChoice,
   analysisChoices,
@@ -45,6 +46,7 @@ function NewProjectForm({
   onCreate,
   onClose,
 }: NewProjectFormProps) {
+  useReturnFocus();
   const { t } = useLingui();
 
   const [name, setName] = useState("");

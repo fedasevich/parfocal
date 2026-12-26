@@ -108,11 +108,15 @@ test("two quick presses send one review task", async ({ page }) => {
 
 test("closing a dialog puts the focus back on the button that opened it", async ({ page }) => {
   await page.goto(`/projects/${p07}`);
-  const button = page.getByTestId("new-folder");
-  await button.focus();
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog", { name: "New folder" })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(button).toBeFocused();
+  for (const [button, name] of [
+    [page.getByTestId("new-folder"), "New folder"],
+    [page.getByRole("button", { name: "New project" }), "New project"],
+  ] as const) {
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog", { name })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(button).toBeFocused();
+  }
 });
