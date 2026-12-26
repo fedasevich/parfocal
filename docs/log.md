@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- TEST-065 Lead: approved 18 new UI pictures on purpose, the evaluation report (three stories) and the review top bar (six), in dark and light, after PILOT-137 and PILOT-138. Taken from the failed shard of ci run 51938279574, looked at once, stored in parfocal-dev-eu under their hashes, nothing overwritten. No cost beyond 18 small files.
 - PILOT-140 Lead: tests/hidden-claim.spec.ts proves it with a second person in a browser on the real local server. Before the submit no JSON answer holds the class, the score or the probabilities, after it the objects hold both. The two-tab test and the passkey test pass there too. The least sure first order in a blind task is a question in docs/decisions.md, recommended to leave.
 - PILOT-141 Lead: v0.141.2 is live, 529 s from the start of the check to the end of the deploy. Live: the percent file exports as 0.8706, 0.1255 and 0.
 - PILOT-141 Lead: tried the percent question live. 87 became 0.87, 12.5 became 0.125, 140 counts as 0, and an import without an answer is refused. The slide export (GeoJSON, FlatGeobuf and our JSON) wrote scores as the stored 0 to 255, so 0.87 read as 222. It writes 0 to 1 now, also where our own import reads it. The result set download was already right.

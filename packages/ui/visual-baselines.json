@@ -702,13 +702,13 @@
     },
     {
       "file": "components-evaluation-report--arranging-blocks--dark--comfortable.png",
-      "sha256": "8c641e7a771afa4fb6dfa49cc38226c9772c529b534ad6e1550442874d678c47",
-      "bytes": 72914
+      "sha256": "26e5cfdba018992d15b02b3c519107b5e28320300e916cb161ae94d63136382c",
+      "bytes": 74079
     },
     {
       "file": "components-evaluation-report--arranging-blocks--light--comfortable.png",
-      "sha256": "91ad8dbbe304b20131ae2154e4429d0a696b6619197c3717304fa12d90142be5",
-      "bytes": 74827
+      "sha256": "a663231f205bb003cc26358bfdde1ab0e9f4137d6b37cf9056ad3aa8f2084d68",
+      "bytes": 76653
     },
     {
       "file": "components-evaluation-report--panel-tiles--dark--comfortable.png",
@@ -722,23 +722,23 @@
     },
     {
       "file": "components-evaluation-report--pdf-with-pages--dark--comfortable.png",
-      "sha256": "b507eebaeeaa764a5da174321bb2fa874fb6dab2dccad66dd13fabd84e064c54",
-      "bytes": 92599
+      "sha256": "089e5a33eed767a74de7993cf652492a13ab0d5faff901c91af42f6c7df5fa6f",
+      "bytes": 93930
     },
     {
       "file": "components-evaluation-report--pdf-with-pages--light--comfortable.png",
-      "sha256": "5e9b19621057bb0ea3910a8c5f8f1cc2c19322a0645bbd7ae22b7c0c62774df1",
-      "bytes": 94754
+      "sha256": "db2b1257e852501563dc5f2c963f5ca2f45ad716ceaf2713801d11b061abdd23",
+      "bytes": 96015
     },
     {
       "file": "components-evaluation-report--report-page--dark--comfortable.png",
-      "sha256": "b29fa555c231c1800e235b630d44b6280589ef5aeb476d861a41547ea0421e7d",
-      "bytes": 72291
+      "sha256": "1b3ad3af6f32864bb96b34cf0fa1624d79b8558bd591e127b419d32eb9b43833",
+      "bytes": 73511
     },
     {
       "file": "components-evaluation-report--report-page--light--comfortable.png",
-      "sha256": "16e784fc1528cd540f266f8711238d8936aee4981413b040f431b229860c85a3",
-      "bytes": 74101
+      "sha256": "5a2884d5a571958bf6449b1f6c8e6c88fb3b04f4f8401067699eb018251577e4",
+      "bytes": 75992
     },
     {
       "file": "components-feedback-and-surfaces--banners--dark--comfortable.png",
@@ -2832,43 +2832,43 @@
     },
     {
       "file": "components-review-popovers--top-bar-ring-empty--dark--comfortable.png",
-      "sha256": "40a6865748a0ff8cb274085234fe80c8887a4a8d70f896eac5ce5894e9dd27f2",
-      "bytes": 21382
+      "sha256": "2887483653c079e01d78513b61bace0fddb14536c1fe9ee8ff40e5ac494cea33",
+      "bytes": 21167
     },
     {
       "file": "components-review-popovers--top-bar-ring-empty--light--comfortable.png",
-      "sha256": "adef266f4f113bc0ab1c80235f4815751885bdd533e307cf2217a2447e372791",
-      "bytes": 21564
+      "sha256": "f0f8e706605956fd44db4631cb32063b9e47c214d84c28d42952745a556509f6",
+      "bytes": 21403
     },
     {
       "file": "components-review-popovers--top-bar-ring-finished--dark--comfortable.png",
-      "sha256": "206e951f8d40beed73f6b738aa044742c760afe2e9e5d83babca64d1ca66074d",
-      "bytes": 21694
+      "sha256": "9d0bbd6accaf5531f1dce09264533b020b9d39d52ec4f20be5593b14a85f4884",
+      "bytes": 21483
     },
     {
       "file": "components-review-popovers--top-bar-ring-finished--light--comfortable.png",
-      "sha256": "75dc2df4aa22a91aede46b7c39cba7d7dc025db981b07cd87dfcba288cb0863b",
-      "bytes": 21904
+      "sha256": "e9f4eaeb53afbaebef12a2e0d6f00da6c9f0f8489e4ecd884e9f76f39e35798c",
+      "bytes": 21710
     },
     {
       "file": "components-review-popovers--top-bar-ring-partial--dark--comfortable.png",
-      "sha256": "8437010586d0733fce35d6ecbb4e2c83a8f7556165e9c78a39391fe179d44a13",
-      "bytes": 21902
+      "sha256": "a420e7138a1555e6fdbbad3f6a489cada2793a54054b01b2f193591abac0039c",
+      "bytes": 21707
     },
     {
       "file": "components-review-popovers--top-bar-ring-partial--light--comfortable.png",
-      "sha256": "556bcfd73e988365b22ddac0e23274b75189687d57e523ee2ae46430c0a7a4a3",
-      "bytes": 22098
+      "sha256": "249920e8a84a9759e8d1603e4bc6495dab29003fac09445600afc9391640d7c1",
+      "bytes": 21940
     },
     {
       "file": "components-review-popovers--top-bar-with-popovers--dark--comfortable.png",
-      "sha256": "e7be8c6e91fef7df5662080a44d131e77fd61e681b9d8d108601bc47aa2f67a4",
-      "bytes": 24152
+      "sha256": "a2ffea5830a8a2e4bebc3f1e59353d6435ce5cccdc81590477ae3536a2270d33",
+      "bytes": 23942
     },
     {
       "file": "components-review-popovers--top-bar-with-popovers--light--comfortable.png",
-      "sha256": "699f336b513468060964c9c4d2dd0e6146cdc9fc616015a5cbb859c22953094e",
-      "bytes": 24276
+      "sha256": "0e3dbc25506cb25f1b3b5b957e067fea5245d4e900f2b8c86650b91e85e6b2a5",
+      "bytes": 24112
     },
     {
       "file": "components-settings--cards--dark--comfortable.png",
@@ -5502,23 +5502,23 @@
     },
     {
       "file": "patterns-app-patterns--review-top-bar-full--dark--comfortable.png",
-      "sha256": "1027c0cc4283830650239619e2ddb59ea1603f12e6df221dc480c64e57c6221b",
-      "bytes": 23088
+      "sha256": "347128b23e0dfa8026f46ea03837819f3c1967124951ec869d930772b410e3d6",
+      "bytes": 22894
     },
     {
       "file": "patterns-app-patterns--review-top-bar-full--light--comfortable.png",
-      "sha256": "847aab64e7b2ad60c3f4cc492fc16bca2e1d788b161f9f8f4c4f298b63447396",
-      "bytes": 23234
+      "sha256": "dade3e32be5ac2986ccf6ab6437620cba1b0d174de4eda49df5b5ec221f5b30a",
+      "bytes": 23078
     },
     {
       "file": "patterns-app-patterns--review-top-bar-guided--dark--comfortable.png",
-      "sha256": "5b4c38e9dcb5c1c3e11ffc80a7f30adc476217249659b17cdbcc3c388c275cc2",
-      "bytes": 24129
+      "sha256": "8fc8058af7c8f54248afdb5e6a9e8aede2d467a16b5d0b1389e5263e50f01e6d",
+      "bytes": 23890
     },
     {
       "file": "patterns-app-patterns--review-top-bar-guided--light--comfortable.png",
-      "sha256": "a44e910f39d3e6210a9cf6194d2367009c598fae78db9ae011a3fef8fcfd3480",
-      "bytes": 24144
+      "sha256": "3b0e9190133d396f185bf546bd0bf206c97f55ae9acc796a9b26775e18786ac9",
+      "bytes": 24010
     },
     {
       "file": "patterns-app-patterns--shell--dark--comfortable.png",
