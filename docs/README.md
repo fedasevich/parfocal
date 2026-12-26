@@ -6,7 +6,7 @@ Last consolidated: 2026-12-26
 
 ## In progress
 
-State on 2026-12-26. `app.parfocal.eu` runs v0.140.1 in Europe and is a development environment that agents may reseed ([ADR 0390](adr/0390-app-parfocal-eu-is-a-development-environment.md), the deployed app is dev). Since 2026-12-23 the review column was emptied after a walk, main CI passes again (TEST-064), the viewer and the code behind the results were reread line by line (PILOT-115, PILOT-126), and the old review screens are gone (TEST-066). The access code and the path of a slide from upload to its first AI result were reread on 2026-12-26 (PILOT-131, PILOT-132). Open is the last part of TEST-065 (the tests fail only when the app is wrong). `python3 scripts/board.py brief` lists the claimed tasks and the review column.
+State on 2026-12-26. `app.parfocal.eu` runs v0.140.2 in Europe and is a development environment that agents may reseed ([ADR 0390](adr/0390-app-parfocal-eu-is-a-development-environment.md), the deployed app is dev). Since 2026-12-23 the review column was emptied after a walk, main CI passes again (TEST-064), the viewer and the code behind the results were reread line by line (PILOT-115, PILOT-126), and the old review screens are gone (TEST-066). The access code and the path of a slide from upload to its first AI result were reread on 2026-12-26 (PILOT-131, PILOT-132). Open is the last part of TEST-065 (the tests fail only when the app is wrong). `python3 scripts/board.py brief` lists the claimed tasks and the review column.
 
 The owner's open steps and questions are in [decisions.md](decisions.md), which starts with what to do next in order. Answered decisions move to [decisions-answered.md](decisions-answered.md).
 

@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- PILOT-138 Lead: v0.140.2 is live with PILOT-138 (the researcher's walk) and PILOT-139 (the reviewer's walk), 8 minutes after the release began. Live: a new project, upload, two imports, exports, a review task and a redrawn region with a hole work, 17 evaluations answer 200, no answer was 400 or above, the header test passes and the test project is deleted.
 - PILOT-141 Lead: merged. PILOT-141 (an import asks when scores look like percent): imports ask how to read scores and class probabilities outside 0 to 1, list out-of-range values instead of cutting them, and link imports show import questions.
 - TEST-065 Lead: v0.140.2 is the first release through scripts/lead/ship.sh. The first run took 18 minutes beside three agents and stopped on the load test, which only worked because replaying the migrations put the folder on Python's path. The repeat took 3 minutes, and tagging and pushing 52 seconds. The full local check took 65 to 100 minutes.
 - PILOT-141 Lead: added PILOT-141 (percent scores in an import) and PILOT-142 (what the walks left).
