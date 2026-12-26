@@ -43,11 +43,16 @@ class Seeded:
     label: str
 
 
+def outline(index: int) -> tuple[float, ...]:
+    x, y = 5 + SPACING * (index % COLUMNS), 5 + SPACING * (index // COLUMNS)
+    return (float(x), float(y)) if index == CELLS - 1 else tuple(ring(x, y))
+
+
 def spread_cells() -> list[Cell]:
     return [
         Cell(
             index + 1,
-            ring(5 + SPACING * (index % COLUMNS), 5 + SPACING * (index // COLUMNS)),
+            outline(index),
             index % 2,
             index % 256,
         )
@@ -149,6 +154,9 @@ def test_the_geojson_of_a_cell_set_reads_back_every_cell(api: ApiAs, seeded: See
     assert first["properties"]["measurements"] == {"Confidence": 0.0}
     ring_points = first["geometry"]["coordinates"][0]
     assert ring_points[0] == ring_points[-1]
+    [marked] = [f for f in features if f["geometry"]["type"] == "Point"]
+    assert marked["properties"]["name"] == f"C{CELLS}"
+    assert marked["geometry"]["coordinates"] == list(outline(CELLS - 1))
 
 
 def test_the_geojson_of_a_region_set_reads_back_regions_and_zones(

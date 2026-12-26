@@ -25,9 +25,17 @@ REGIONS = 3
 ZONES = 1
 TOTAL = CELLS + REGIONS + ZONES + 1
 ROI = {"type": "Polygon", "coordinates": [[[0, 0], [50, 0], [50, 50], [0, 50], [0, 0]]]}
+POINT = (3000.0, 2000.0)
 
 
 def many_cells() -> list[Cell]:
+    return [
+        *outlined_cells(),
+        Cell(CELLS, POINT, 0, 0),
+    ]
+
+
+def outlined_cells() -> list[Cell]:
     return [
         Cell(
             index + 1,
@@ -36,7 +44,7 @@ def many_cells() -> list[Cell]:
             index % 256,
             region=1 if index < ROW else 0,
         )
-        for index in range(CELLS)
+        for index in range(CELLS - 1)
     ]
 
 
@@ -96,6 +104,8 @@ def test_geojson_holds_every_object_of_a_100k_run(api: ApiAs, run: tuple[Lab, uu
     assert cell["properties"]["classification"] == {"name": "Tumor"}
     assert cell["properties"]["parfocal"]["origin"] == "ai"
     assert cell["geometry"]["coordinates"][0][0] == cell["geometry"]["coordinates"][0][-1]
+    marked = [f["geometry"] for f in features if f["geometry"]["type"] == "Point"]
+    assert marked == [{"type": "Point", "coordinates": list(POINT)}]
 
 
 def test_our_own_json_holds_every_object_of_a_100k_run(
@@ -119,7 +129,10 @@ def test_flatgeobuf_holds_every_object_of_a_100k_run(
     assert flatgeobuf.feature_count(head) == TOTAL
     assert len(features) == TOTAL
     types = Counter(flatgeobuf.geometry_type_of(feature) for feature in features)
-    assert types == {flatgeobuf.GeometryType.POLYGON: TOTAL}
+    assert types == {
+        flatgeobuf.GeometryType.POLYGON: TOTAL - 1,
+        flatgeobuf.GeometryType.POINT: 1,
+    }
 
 
 def test_a_slide_without_a_run_exports_its_annotations(

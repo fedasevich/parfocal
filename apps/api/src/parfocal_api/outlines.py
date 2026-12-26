@@ -1,5 +1,5 @@
 import json
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from typing import Any
 
 
@@ -20,3 +20,10 @@ def outline_of(shape: str | None) -> list[float] | None:
 
 def rings_of(shapes: Iterable[str]) -> list[list[float]]:
     return [ring for shape in shapes if (ring := outline_of(shape)) is not None]
+
+
+def cell_shape(ring: Sequence[float]) -> dict[str, Any]:
+    points = [[ring[index], ring[index + 1]] for index in range(0, len(ring) - 1, 2)]
+    if len(points) < 3:
+        return {"type": "Point", "coordinates": points[0]}
+    return {"type": "Polygon", "coordinates": [[*points, points[0]]]}

@@ -17,6 +17,7 @@ from parfocal_api.blind_first import seen_by
 from parfocal_api.blinding import confidence_hidden_on, require_ai_shown, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.evaluation import class_names
+from parfocal_api.outlines import cell_shape
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import ConflictError, NotFoundError
 from parfocal_api.result_sets import set_row, slide_row
@@ -149,11 +150,10 @@ def flatgeobuf_feature(feature: Feature, where: tuple[str, str | None, str]) -> 
 
 
 def cell_feature(cell: Cell, plan: Plan) -> Feature:
-    points = [[cell.ring[i], cell.ring[i + 1]] for i in range(0, len(cell.ring), 2)]
     return Feature(
         "cell",
         ObjectId(Letter.CELL, cell.number, region=cell.region or None),
-        {"type": "Polygon", "coordinates": [[*points, points[0]]]},
+        cell_shape(cell.ring),
         plan.cell_classes.get(cell.class_index),
         "ai",
         None if plan.unscored else cell.score,

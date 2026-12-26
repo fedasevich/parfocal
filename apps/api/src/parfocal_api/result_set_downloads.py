@@ -22,6 +22,7 @@ from parfocal_api.audit import AuditAction
 from parfocal_api.blinding import confidence_hidden_on, require_ai_shown
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.csv_safe import cell_safe
+from parfocal_api.outlines import cell_shape
 from parfocal_api.permissions import Permission, require
 from parfocal_api.result_sets import NoHeatmapError, audit, set_row
 from parfocal_api.review_order import Results
@@ -210,11 +211,6 @@ def measurements(score: int | None) -> dict[str, Any]:
     return {} if confidence is None else {"measurements": {"Confidence": confidence}}
 
 
-def cell_polygon(cell: Cell) -> dict[str, Any]:
-    points = [[cell.ring[i], cell.ring[i + 1]] for i in range(0, len(cell.ring), 2)]
-    return {"type": "Polygon", "coordinates": [[*points, points[0]]]}
-
-
 def cell_name(cell: Cell) -> str:
     return ObjectId(Letter.CELL, cell.number, region=cell.region or None).text(ascii=True)
 
@@ -231,7 +227,7 @@ def cell_centre(cell: Cell) -> tuple[float, float]:
 def cell_feature(cell: Cell, download: Download) -> dict[str, Any]:
     return {
         "type": "Feature",
-        "geometry": cell_polygon(cell),
+        "geometry": cell_shape(cell.ring),
         "properties": {
             "objectType": "detection",
             "name": cell_name(cell),
