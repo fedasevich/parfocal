@@ -2,6 +2,22 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.142.0 (2026-12-26)
+
+### Features
+
+- PILOT-147: Let only project owners freeze a dataset version
+- PILOT-150: Split a dataset version into training and validation only when asked
+
+### Docs
+
+- PILOT-146: Note v0.141.4 and plan the page speed work
+- PILOT-147: Record six answers and plan the three to build
+- PILOT-150: Record that a dataset is split only when asked
+- PILOT-148: Log the deleted leftovers of two workspaces
+- PILOT-148: Say why files of removed workspaces stayed
+- PILOT-147: Log the freeze by owners and the optional split
+
 ## v0.141.4 (2026-12-26)
 
 ### Fixes
