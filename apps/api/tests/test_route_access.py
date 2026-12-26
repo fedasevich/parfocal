@@ -69,7 +69,7 @@ VIEWER_READS_WITH_A_BODY = {
     "warmSlideEmbedder",
 }
 VIEWER_KEEPS_THEIR_OWN = {"recordSlideCoverage", "reportHighPowerFailure"}
-VIEWER_EXPORTS = {"freezeDatasetVersion", "startPatchExport"}
+VIEWER_EXPORTS = {"startPatchExport"}
 
 REVIEWER_WITHOUT_A_TASK = {
     *ASKS_FOR_ACCESS,

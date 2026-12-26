@@ -4,6 +4,7 @@
 - Status: Accepted
 - Deciders: Claude, open for the owner in [decisions.md](../decisions.md)
 - Backlog: PILOT-126 (the code behind the results is reread line by line for wrong numbers)
+- Superseded in part on 2026-12-26 by the owner's choice in PILOT-150 (a dataset version is split only when asked): a version is split by folder only when the person freezing it picks "Suggested split by folder". "No split" is preselected, and then `split` is null in the manifest and on every slide. The rules below hold for the suggested split. Versions frozen before keep their sides.
 
 ## Context
 

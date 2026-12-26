@@ -17,6 +17,7 @@ from parfocal_api.final_layers import FinalLayerStatus, build_final_layer, statu
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import ConflictError, NotFoundError
+from parfocal_api.projects import owned
 from parfocal_api.review_locks import claim_task
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import code_of, readable_task
@@ -35,7 +36,7 @@ from parfocal_api.training_exports import (
     signed_off_slides,
     zipped,
 )
-from parfocal_api.validation_split import SplitCounts, SplitSide
+from parfocal_api.validation_split import SplitChoice, SplitCounts, SplitSide
 
 NOTE_LENGTH = 500
 
@@ -82,6 +83,7 @@ class DatasetSummary(BaseModel):
 class FreezeRequest(BaseModel):
     note: str = Field(default="", max_length=NOTE_LENGTH)
     filters: DatasetFilters = Field(default_factory=DatasetFilters)
+    split: SplitChoice = SplitChoice.NONE
 
 
 class DatasetVersion(BaseModel):
@@ -160,9 +162,13 @@ async def summary_of(
 
 
 async def built(
-    connection: AsyncConnection, task: Any, results: Results, filters: DatasetFilters
+    connection: AsyncConnection,
+    task: Any,
+    results: Results,
+    filters: DatasetFilters,
+    split: SplitChoice,
 ) -> tuple[Manifest, dict[str, bytes], DatasetSummary]:
-    manifest, files = await dataset(connection, task, results, filters)
+    manifest, files = await dataset(connection, task, results, filters, split)
     signed = len(await signed_off_slides(connection, task))
     return manifest, files, await summary_of(connection, manifest, signed, task)
 
@@ -177,12 +183,13 @@ async def get_task_dataset(
     class_id: Annotated[list[uuid.UUID] | None, Query()] = None,
     slide_id: Annotated[list[uuid.UUID] | None, Query()] = None,
     include_unchecked: bool | None = None,
+    split: SplitChoice = SplitChoice.NONE,
 ) -> DatasetSummary:
     task = await whole_task(connection, principal, task_id)
     filters = DatasetFilters(
         origins=origin, class_ids=class_id, slide_ids=slide_id, include_unchecked=include_unchecked
     )
-    _, _, summary = await built(connection, task, results, filters)
+    _, _, summary = await built(connection, task, results, filters, split)
     return summary
 
 
@@ -231,7 +238,7 @@ def frozen_zip(manifest: Manifest, files: dict[str, bytes], number: int) -> byte
     "/dataset-versions",
     operation_id="freezeDatasetVersion",
     status_code=201,
-    **require(Permission.SEE_SLIDES, write=True),
+    **require(Permission.EDIT_PROJECTS, write=True),
 )
 async def freeze_dataset_version(
     task_id: uuid.UUID,
@@ -242,14 +249,15 @@ async def freeze_dataset_version(
     store: Store,
 ) -> DatasetVersion:
     await claim_task(connection, task_id)
-    task = await whole_task(connection, principal, task_id)
+    task, _ = await readable_task(connection, principal, task_id)
+    await owned(connection, principal, task.project_id)
     if task.withdrawn_at is not None:
         raise TaskWithdrawnError
     if task.kind == TaskKind.REVIEW and task.signed_off_at is not None:
         layer = await status_of(connection, task)
         if layer is not None and not layer.current:
             await build_final_layer(connection, task, principal)
-    manifest, files, summary = await built(connection, task, results, body.filters)
+    manifest, files, summary = await built(connection, task, results, body.filters, body.split)
     if not manifest.slides or sum(summary.objects.values()) == 0:
         raise NothingChosenError
     latest: int = (

@@ -42,6 +42,9 @@ test("the dataset page filters its counts, freezes a version and gives it back b
   await expect(page).toHaveTitle(/Dataset/);
   const total = page.getByTestId("dataset-total");
   await expect(total).toHaveText("11 objects on 1 slide");
+  await expect(page.getByTestId("dataset-split")).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: "No split" })).toBeChecked();
+  await page.getByRole("radio", { name: "Suggested split by folder" }).click();
   await expect(page.getByTestId("dataset-split")).toHaveText(
     "1 slide for training, 0 for validation, by folder",
   );
@@ -129,4 +132,46 @@ test("the dataset page says how many zones of the AI stay out", async ({ page })
   await page.getByTestId("export-menu").click();
   await page.getByTestId("export-dataset-page").click();
   await expect(page.getByTestId("dataset-left-out")).toContainText("2 zones of the AI");
+});
+
+test("a person who does not own the project downloads versions but cannot freeze one", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const plain = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      const response = await plain(input, init);
+      if (!/\/api\/projects\/[^/]+$/.test(url) || !response.ok) return response;
+      return Response.json({ ...(await response.json()), my_role: "viewer" });
+    };
+  });
+  await openTask(page);
+  await signOffTheSlide(page);
+  const frozen = await page.evaluate(
+    async (path) => (await fetch(path, { method: "POST", body: "{}" })).status,
+    `/api/review-tasks/${annotateTask}/dataset-versions`,
+  );
+  expect(frozen).toBe(201);
+  await page.getByTestId("export-menu").click();
+  await page.getByTestId("export-dataset-page").click();
+  await expect(page.getByTestId("dataset-owners-only")).toContainText("Ask an owner");
+  await expect(page.getByTestId("dataset-freeze")).toHaveCount(0);
+  const saved = page.waitForEvent("download");
+  await page.getByTestId("dataset-version-1-download").click();
+  expect((await saved).suggestedFilename()).toMatch(/dataset-v1\.zip$/);
+});
+
+test("a version frozen without a split names no side", async ({ page }) => {
+  await openTask(page);
+  await signOffTheSlide(page);
+  await page.getByTestId("export-menu").click();
+  await page.getByTestId("export-dataset-page").click();
+  await page.getByTestId("dataset-freeze").click();
+  await expect(page.getByTestId("dataset-version-1")).toContainText("on 1 slide");
+  await expect(page.getByTestId("dataset-version-1-split")).toHaveCount(0);
+  await expect(page.getByTestId("dataset-split")).toHaveCount(0);
+  const saved = page.waitForEvent("download");
+  await page.getByTestId("dataset-version-1-download").click();
+  expect((await saved).suggestedFilename()).toMatch(/dataset-v1\.zip$/);
 });

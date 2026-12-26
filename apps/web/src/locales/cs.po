@@ -3375,6 +3375,10 @@ msgstr ""
 msgid "A value is not one of the allowed choices."
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "A version an owner freezes is listed here to download."
+msgstr ""
+
 #: src/app-tour/tour-chapters.ts
 msgid "A viewer can look and move around but not draw. Drawing tools and decisions stay off for anyone who is not on a task."
 msgstr ""
@@ -3444,6 +3448,10 @@ msgstr ""
 #. placeholder {0}: lengthOf(minutes)
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "About {toCheck} objects to check, roughly {0} per expert"
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "About 20% of the folders go to validation. Slides of one folder or with the same file stay on one side."
 msgstr ""
 
 #: src/viewer/slide-notice-list.tsx
@@ -4586,6 +4594,14 @@ msgstr ""
 
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Ask an adjudicator"
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Ask an owner of this project: {owners}. You can still download every frozen version."
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Ask an owner of this project. You can still download every frozen version."
 msgstr ""
 
 #: src/shell/issue-pages.tsx
@@ -12527,6 +12543,10 @@ msgstr ""
 msgid "No slides yet"
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "No split"
+msgstr ""
+
 #: src/screens/admin/templates.tsx
 msgid "No study templates"
 msgstr ""
@@ -13463,12 +13483,20 @@ msgstr ""
 msgid "Only an annotate task counts how the experts changed the AI."
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Only an owner freezes a version"
+msgstr ""
+
 #: src/screens/refusals.ts
 msgid "Only an owner of this project can do that."
 msgstr ""
 
 #: src/screens/project/settings-zones.tsx
 msgid "Only an owner of this project changes its settings."
+msgstr ""
+
+#: src/annotations/task-export.ts
+msgid "Only an owner of this project freezes a dataset version."
 msgstr ""
 
 #: src/screens/review/display-tab.tsx
@@ -18512,6 +18540,10 @@ msgstr ""
 msgid "Split into {related}"
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Split into training and validation"
+msgstr ""
+
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Staging"
 msgstr ""
@@ -18972,6 +19004,10 @@ msgstr ""
 #. placeholder {1}: state.lead.number
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Suggested {0}. Area {1} is confirmed, measured and holds {count} tumor cells, so the smaller areas cannot change the category."
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Suggested split by folder"
 msgstr ""
 
 #: src/screens/admin/connect-model.tsx
@@ -20695,6 +20731,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/drop-overlay.tsx
 msgid "The upload page opens with them, so you can check the match before anything starts."
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "The version names no side, so you split the slides yourself."
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
