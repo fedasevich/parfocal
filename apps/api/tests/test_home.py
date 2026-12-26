@@ -189,7 +189,39 @@ def test_a_reviewed_slide_names_everyone_who_finished_it(api: ApiAs, database: s
     assert loose_one() == (True, [s.user("second"), s.user("first")])
     submit(api, s, "second", round_two["id"], s.slides[1])
     submit(api, s, "first", round_two["id"], s.slides[1])
-    assert loose_one() == (True, [s.user("third"), s.user("second"), s.user("first")])
+    round_one_people = [s.user("second"), s.user("first")]
+    assert loose_one() == (True, [*round_one_people, s.user("third"), *round_one_people])
+
+
+def test_only_people_who_read_the_whole_project_see_the_decisions_of_a_finished_review(
+    api: ApiAs, database: str
+) -> None:
+    s = study(database)
+    pair = [s.user("first"), s.user("second")]
+    chosen = {"slide_ids": [str(s.slides[1])], "folder_ids": [], "reviewer_ids": pair}
+    round_one = task(api, s, name="Round 1", **chosen)
+    for who in ("first", "second"):
+        submit(api, s, who, round_one["id"], s.slides[1])
+    judge(database, s, round_one["id"], "first", s.slides[1], 901, "agree")
+    judge(database, s, round_one["id"], "first", s.slides[1], 902, "disagree")
+
+    def seen(who: str) -> list[list[dict[str, Any]]]:
+        [card] = home(api, s, who)["projects"]
+        rows = api(s.people[who]).get("/api/me/slides").json()["slides"]
+        return [
+            next(slide["reviews"] for slide in card["strip"] if slide["label"] == "loose-1"),
+            next(slide["finished_reviews"] for slide in rows if slide["label"] == "loose-1"),
+        ]
+
+    for reviews in seen("owner"):
+        assert [(r["task_code"], r["task_name"], r["user_id"]) for r in reviews] == [
+            ("RT-1", "Round 1", person) for person in pair
+        ]
+        first, second = (review["decisions"] for review in reviews)
+        assert first["agree"] - second["agree"] == 1
+        assert (first["disagree"], second["disagree"]) == (1, 0)
+    for reviews in seen("first"):
+        assert [review["decisions"] for review in reviews] == [None, None]
 
 
 def test_every_member_gets_a_home_with_the_announcements(api: ApiAs, database: str) -> None:

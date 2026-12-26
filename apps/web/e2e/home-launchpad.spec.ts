@@ -182,9 +182,30 @@ test("a reviewed slide on a project card names its reviewers when the checkmark 
   await expect(async () => {
     await page.mouse.move(0, 0);
     await mark.hover();
-    await expect(tooltip).toContainText("Reviewed by", { timeout: 1000 });
+    await expect(tooltip).toContainText("Reviewed", { timeout: 1000 });
   }).toPass();
   await expect(tooltip).toContainText("12 Oct");
+  await expect(tooltip).toContainText("RT-14 · Round 2");
+  await expect(tooltip).toContainText("41Agree");
   await expect(tooltip).not.toContainText("A reviewer");
-  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}.home.png` });
+});
+
+test("a reviewed slide in the slides list carries the same checkmark and tooltip", async ({
+  page,
+}) => {
+  await page.goto(`/projects/${p07}?tab=slides`);
+  const rows = page.getByTestId("slide-row");
+  await expect(rows.first()).toBeVisible();
+  const marks = rows.locator('[data-slot="reviewed-mark"]');
+  const tooltip = page.locator('[data-slot="tooltip-content"]');
+  await expect(marks.first()).toBeVisible();
+  expect(await marks.count()).toBeLessThan(await rows.count());
+  await expect(async () => {
+    await page.mouse.move(0, 0);
+    await marks.first().hover();
+    await expect(tooltip).toContainText("Reviewed", { timeout: 1000 });
+  }).toPass();
+  await expect(tooltip).toContainText("Disagree");
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}.list.png` });
 });

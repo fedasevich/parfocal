@@ -19,7 +19,7 @@ from sqlalchemy import (
     select,
     union_all,
 )
-from sqlalchemy.dialects.postgresql import JSONB, aggregate_order_by
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
@@ -27,6 +27,7 @@ from parfocal_api.announcements import Announcement, current_announcements
 from parfocal_api.blinding import claim_hidden
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.disagreements import open_disagreements as count_open_disagreements
+from parfocal_api.finished_reviews import FinishedReview, finished_reviews, reviews_from
 from parfocal_api.my_work import Assigned, MyStatus, MyTask, ProjectRef, my_review_tasks_with_slides
 from parfocal_api.notifications import member_of
 from parfocal_api.permissions import Grant, Permission, grant_of, in_project
@@ -36,7 +37,7 @@ from parfocal_api.project_access import assigned_slides, reads_whole
 from parfocal_api.projects import LIVE, NOT_SAMPLE
 from parfocal_api.projects import code_of as project_code
 from parfocal_api.reviewed_export import LETTERS
-from parfocal_api.slide_counts import MODEL_SET, finished, reviewed
+from parfocal_api.slide_counts import MODEL_SET, reviewed
 from parfocal_api.tables import (
     DecisionValue,
     ProjectRole,
@@ -110,16 +111,11 @@ class ResumeTarget(BaseModel):
     camera: ResumeCamera | None
 
 
-class StripReview(BaseModel):
-    user_id: uuid.UUID
-    submitted_at: datetime
-
-
 class StripSlide(BaseModel):
     id: uuid.UUID
     label: str
     reviewed: bool
-    reviews: list[StripReview]
+    reviews: list[FinishedReview]
 
 
 class HomeProject(BaseModel):
@@ -367,23 +363,6 @@ async def resume_of(
     )
 
 
-def reviews_of(slide_column: Any) -> Any:
-    submitted = review_assignments.alias("submitted")
-    latest = func.max(submitted.c.submitted_at).label("submitted_at")
-    each = (
-        select(submitted.c.user_id, latest)
-        .where(submitted.c.slide_id == slide_column, finished(submitted))
-        .group_by(submitted.c.user_id)
-        .correlate_except(submitted)
-        .subquery()
-        .lateral()
-    )
-    review = func.jsonb_build_object("user_id", each.c.user_id, "submitted_at", each.c.submitted_at)
-    return select(
-        func.jsonb_agg(aggregate_order_by(review, each.c.submitted_at, each.c.user_id))
-    ).scalar_subquery()
-
-
 async def projects_of(
     connection: AsyncConnection, principal: MemberPrincipal, workspace: Grant
 ) -> tuple[list[HomeProject], int, list[uuid.UUID]]:
@@ -450,7 +429,7 @@ async def projects_of(
     )
     rows = (
         await connection.execute(
-            select(ranked, reviews_of(ranked.c.slide_id).label("reviews"))
+            select(ranked, finished_reviews(principal, ranked.c.slide_id).label("reviews"))
             .where(ranked.c.place <= STRIP)
             .order_by(ranked.c.number, ranked.c.place)
         )
@@ -472,13 +451,12 @@ async def projects_of(
                 strip=[],
             )
         if row.slide_id is not None:
-            reviews: list[Any] = row.reviews or []
             project.strip.append(
                 StripSlide(
                     id=row.slide_id,
                     label=row.slide_label,
                     reviewed=row.slide_reviewed,
-                    reviews=[StripReview.model_validate(review) for review in reviews],
+                    reviews=reviews_from(row.reviews),
                 )
             )
     without_results = sum(row.without_results for row in {row.id: row for row in rows}.values())

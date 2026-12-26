@@ -3337,7 +3337,7 @@ msgid "A review task made from this template starts with these. The researcher c
 msgstr ""
 
 #: src/screens/disagreements/queue-screen.tsx
-#: src/screens/home/reviewed-mark.tsx
+#: src/screens/reviewed-mark.tsx
 msgid "A reviewer"
 msgstr ""
 
@@ -4008,6 +4008,7 @@ msgstr ""
 
 #: ../../packages/ui/src/components/evaluation-report.tsx
 #: ../../packages/ui/src/components/review-popovers.tsx
+#: src/screens/reviewed-mark.tsx
 msgid "Agree"
 msgstr ""
 
@@ -7498,6 +7499,7 @@ msgstr ""
 
 #: ../../packages/ui/src/components/evaluation-report.tsx
 #: ../../packages/ui/src/components/review-popovers.tsx
+#: src/screens/reviewed-mark.tsx
 msgid "Disagree"
 msgstr ""
 
@@ -13197,6 +13199,7 @@ msgstr ""
 
 #: ../../packages/ui/src/components/evaluation-report.tsx
 #: ../../packages/ui/src/components/review-popovers.tsx
+#: src/screens/reviewed-mark.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Not sure"
 msgstr ""
@@ -16575,6 +16578,7 @@ msgid "Review your first slide in RT-S1"
 msgstr ""
 
 #: src/screens/home/home-screen.tsx
+#: src/screens/reviewed-mark.tsx
 msgid "Reviewed"
 msgstr ""
 
@@ -16588,10 +16592,6 @@ msgstr ""
 
 #: src/screens/evaluation/task-outputs.tsx
 msgid "Reviewed annotations, Parfocal JSON"
-msgstr ""
-
-#: src/screens/home/reviewed-mark.tsx
-msgid "Reviewed by"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx

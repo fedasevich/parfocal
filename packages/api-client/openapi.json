@@ -72463,6 +72463,47 @@
         ],
         "title": "FinalLayerStatus"
       },
+      "FinishedReview": {
+        "properties": {
+          "task_code": {
+            "type": "string",
+            "title": "Task Code"
+          },
+          "task_name": {
+            "type": "string",
+            "title": "Task Name"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted At"
+          },
+          "decisions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewDecisions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "task_code",
+          "task_name",
+          "user_id",
+          "submitted_at",
+          "decisions"
+        ],
+        "title": "FinishedReview"
+      },
       "FinishedTask": {
         "properties": {
           "id": {
@@ -85642,6 +85683,29 @@
         "type": "object",
         "title": "ReviewDecisionDraft"
       },
+      "ReviewDecisions": {
+        "properties": {
+          "agree": {
+            "type": "integer",
+            "title": "Agree"
+          },
+          "disagree": {
+            "type": "integer",
+            "title": "Disagree"
+          },
+          "unsure": {
+            "type": "integer",
+            "title": "Unsure"
+          }
+        },
+        "type": "object",
+        "required": [
+          "agree",
+          "disagree",
+          "unsure"
+        ],
+        "title": "ReviewDecisions"
+      },
       "ReviewEdit": {
         "properties": {
           "object": {
@@ -91415,6 +91479,13 @@
             "type": "array",
             "title": "Reviews"
           },
+          "finished_reviews": {
+            "items": {
+              "$ref": "#/components/schemas/FinishedReview"
+            },
+            "type": "array",
+            "title": "Finished Reviews"
+          },
           "status": {
             "$ref": "#/components/schemas/State"
           },
@@ -91441,6 +91512,7 @@
           "folder_name",
           "result_sets",
           "reviews",
+          "finished_reviews",
           "status",
           "storage",
           "created_at"
@@ -92745,26 +92817,6 @@
         ],
         "title": "StorageUsage"
       },
-      "StripReview": {
-        "properties": {
-          "user_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "User Id"
-          },
-          "submitted_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Submitted At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "user_id",
-          "submitted_at"
-        ],
-        "title": "StripReview"
-      },
       "StripSlide": {
         "properties": {
           "id": {
@@ -92782,7 +92834,7 @@
           },
           "reviews": {
             "items": {
-              "$ref": "#/components/schemas/StripReview"
+              "$ref": "#/components/schemas/FinishedReview"
             },
             "type": "array",
             "title": "Reviews"

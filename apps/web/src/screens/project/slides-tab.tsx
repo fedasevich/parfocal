@@ -52,7 +52,7 @@ import { dotJoin } from "../format.ts";
 import { failureText as runFailureText } from "../jobs/model.ts";
 import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
-import { SlideThumb } from "../slide-thumb.tsx";
+import { ReviewedThumb } from "../reviewed-mark.tsx";
 import { compareTarget, folderSlidesOf } from "./compare-setup.ts";
 import { CompareSetupDialog } from "./compare-setup-dialog.tsx";
 import { DeletedSlidesButton, DeletedSlidesDialog } from "./deleted-slides-dialog.tsx";
@@ -906,9 +906,9 @@ function SlideRow({
               onClick={(event) => event.stopPropagation()}
               className="flex min-w-40 flex-1 items-center gap-3 text-inherit no-underline"
             >
-              <SlideThumb
-                slideId={slide.id}
-                file={slide.file}
+              <ReviewedThumb
+                slide={slide}
+                title={slideTitle(slide)}
                 className="h-7.5 w-11 flex-none overflow-hidden rounded-md border border-line"
               />
               <span className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5">

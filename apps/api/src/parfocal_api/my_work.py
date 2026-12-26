@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.blinding import claim_hidden
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.disagreements import queue_of
+from parfocal_api.finished_reviews import FinishedReview, finished_reviews, reviews_from
 from parfocal_api.notifications import member_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import BadRequestError
@@ -130,6 +131,7 @@ class SlideRow(BaseModel):
     folder_name: str | None
     result_sets: list[SetRef]
     reviews: list[SlideReview]
+    finished_reviews: list[FinishedReview]
     status: State
     storage: SlideStorage
     created_at: datetime
@@ -463,6 +465,7 @@ async def describe(
                 folder_name=row.folder_name,
                 result_sets=sets.get(row.id, []),
                 reviews=reviews,
+                finished_reviews=reviews_from(row._mapping.get("finished_reviews")),
                 status=status,
                 storage=SlideStorage(row.storage),
                 created_at=row.created_at,
@@ -542,8 +545,10 @@ async def list_my_slides(
     cursor: str | None = None,
     limit: Annotated[int, Query(ge=1, le=MAX_PAGE)] = PAGE,
 ) -> SlidePage:
-    member_of(principal)
-    statement = slides_statement(principal, project_id, result_set, reviewer_id, storage, q)
+    person = member_of(principal)
+    statement = slides_statement(
+        principal, project_id, result_set, reviewer_id, storage, q
+    ).add_columns(finished_reviews(person, slides.c.id).label("finished_reviews"))
     after = decode_cursor(cursor) if cursor else None
     found: list[SlideRow] = []
     cache: dict[uuid.UUID, TaskStates] = {}
