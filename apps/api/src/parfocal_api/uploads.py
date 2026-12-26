@@ -48,7 +48,12 @@ from parfocal_common.ingest import (
 from parfocal_common.jobs import JobStatus, StepStatus
 from parfocal_common.link_imports import KIND as LINK_FETCH
 from parfocal_common.link_imports import SKIPPED_MESSAGE, SKIPPED_REASONS
-from parfocal_common.object_store import NoSuchUploadError, StorageError, StoredPart
+from parfocal_common.object_store import (
+    CompletedObject,
+    NoSuchUploadError,
+    StorageError,
+    StoredPart,
+)
 from parfocal_common.pairing import Certainty, Rule
 from parfocal_common.part_plan import MAX_PARTS, part_size_for, parts_problem, plan_parts
 from parfocal_common.result_imports import (
@@ -641,6 +646,8 @@ def ingest_status(
         return closed
     if slide is not None:
         return IngestStatus.READY, None, None
+    if job is not None and job.status == JobStatus.DONE:
+        return failed(Failure.SLIDE_DELETED)
     return job_status(job) or (IngestStatus.PROCESSING, None, None)
 
 
@@ -783,7 +790,7 @@ async def slide_state(connection: AsyncConnection, row: Any) -> UploadState:
 
 
 async def link_failure(connection: AsyncConnection, row: Any) -> str | None:
-    if row.status != UploadStatus.ABORTED:
+    if row.status == UploadStatus.COMPLETED:
         return None
     return await connection.scalar(
         select(jobs.c.error_code)
@@ -895,10 +902,55 @@ async def list_upload_parts(
     row = await upload_row(connection, principal, upload_id, key)
     require_open(row)
     await touch(connection, upload_id)
+    try:
+        parts = await stored_parts(store, settings, row)
+    except UploadGoneError:
+        joined = await finished_in_storage(store, row)
+        if joined is None:
+            raise
+        parts = joined_parts(row, joined)
     return [
-        UploadedPart(part_number=part.part_number, size=part.size, etag=part.etag)
-        for part in await stored_parts(store, settings, row)
+        UploadedPart(part_number=part.part_number, size=part.size, etag=part.etag) for part in parts
     ]
+
+
+async def finished_in_storage(store: Store, row: Any) -> CompletedObject | None:
+    stored = await store.stat_object(row.object_key)
+    if stored is None or stored.size != row.size_bytes:
+        return None
+    return CompletedObject(stored.etag)
+
+
+def joined_parts(row: Any, joined: CompletedObject) -> list[StoredPart]:
+    plan = plan_parts(row.size_bytes, row.part_bytes)
+    return [
+        StoredPart(
+            number,
+            plan.last_part_bytes if number == plan.part_count else plan.part_bytes,
+            joined.etag,
+        )
+        for number in range(1, plan.part_count + 1)
+    ]
+
+
+async def complete_in_storage(
+    store: Store, settings: Settings, row: Any, completion: Completion
+) -> CompletedObject:
+    try:
+        stored = await stored_parts(store, settings, row)
+        problem = completion_problem(stored, completion.parts, row)
+        if problem is not None:
+            raise UploadPartsInvalidError(problem)
+        return await store.complete_multipart_upload(row.object_key, row.storage_upload_id, stored)
+    except (NoSuchUploadError, UploadGoneError) as error:
+        completed = await finished_in_storage(store, row)
+        if completed is None:
+            raise UploadGoneError from error
+        return completed
+    except StorageError as error:
+        if error.code not in REFUSED_COMPLETIONS:
+            raise
+        raise UploadPartsInvalidError(f"Storage refused the parts with {error.code}") from error
 
 
 async def close_upload(
@@ -939,20 +991,7 @@ async def complete_upload(
     if row.status == UploadStatus.COMPLETED:
         return completed_of(row)
     require_open(row)
-    stored = await stored_parts(store, settings, row)
-    problem = completion_problem(stored, completion.parts, row)
-    if problem is not None:
-        raise UploadPartsInvalidError(problem)
-    try:
-        completed = await store.complete_multipart_upload(
-            row.object_key, row.storage_upload_id, stored
-        )
-    except NoSuchUploadError as error:
-        raise UploadGoneError from error
-    except StorageError as error:
-        if error.code not in REFUSED_COMPLETIONS:
-            raise
-        raise UploadPartsInvalidError(f"Storage refused the parts with {error.code}") from error
+    completed = await complete_in_storage(store, settings, row, completion)
     finished, queued = await close_upload(connection, row, completed.etag or None)
     await audit(connection, principal, AuditAction.UPLOAD_COMPLETED, finished)
     return completed_of(finished, queued)
@@ -975,6 +1014,7 @@ async def abort_upload(
         return AbortedUpload(upload_id=row.id, status=UploadStatus(row.status))
     require_open(row)
     await store.abort_multipart_upload(row.object_key, row.storage_upload_id)
+    await store.discard_object(row.object_key)
     await connection.execute(
         update(uploads)
         .where(uploads.c.id == upload_id)

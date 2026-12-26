@@ -1,6 +1,7 @@
 import asyncio
 import os
 import tempfile
+import threading
 import uuid
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
@@ -15,14 +16,12 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from parfocal_common.db import create_engine
 from parfocal_common.envelope import MasterKeyring
-from parfocal_common.jobs import StepFailedError, StepFunction, StepRun, Workflow
+from parfocal_common.jobs import StepFailedError, StepFunction, StepRun, Workflow, worker_name
 from parfocal_common.link_fetch import LinkPolicy, policy_of
 from parfocal_common.model_runs import (
     MODEL_STAGE,
     STAGES,
     Detectors,
-    claim_model_run,
-    run_model_run,
     run_prefix,
     workflow,
 )
@@ -35,7 +34,7 @@ from parfocal_ml.run_result_set import result_set_stages
 from parfocal_ml.stored_slides import StoredSlides
 from parfocal_ml.tumor_map import RegionReader as LevelZeroReader
 from parfocal_ml.tumor_map_job import SlideImage
-from parfocal_ml.tumor_map_worker import Drain, drain_of, worker_name
+from parfocal_ml.tumor_map_worker import Drain, answer_of, drain_model_runs, drain_of
 from parfocal_ml.whole_slide import Window
 
 NO_SCALE = "lab-model-no-scale"
@@ -107,21 +106,11 @@ async def drain_lab_runs(
     worker: str,
     drain: Drain,
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+    on_left_waiting: Callable[[], None] | None = None,
 ) -> int:
-    finished = 0
-    idle = 0.0
-    while idle < drain.idle_exit_seconds:
-        claimed = await claim_model_run(
-            engine, worker, plan, drain.tenant_id, detectors=Detectors.LAB
-        )
-        if claimed is None:
-            await sleep(drain.poll_seconds)
-            idle += drain.poll_seconds
-            continue
-        await run_model_run(engine, claimed, worker)
-        finished += 1
-        idle = 0.0
-    return finished
+    return await drain_model_runs(
+        engine, plan, worker, drain, Detectors.LAB, sleep, on_left_waiting
+    )
 
 
 def keyring_of(settings: LabSettings) -> MasterKeyring | None:
@@ -130,7 +119,9 @@ def keyring_of(settings: LabSettings) -> MasterKeyring | None:
     return MasterKeyring.from_setting(settings.master_keys.get_secret_value())
 
 
-async def drained_from_environment(call: Mapping[str, object]) -> int:
+async def drained_from_environment(
+    call: Mapping[str, object], on_left_waiting: Callable[[], None] | None = None
+) -> int:
     settings = load_settings(LabSettings)
     engine = create_engine(os.environ["DATABASE_URL"])
     try:
@@ -145,7 +136,13 @@ async def drained_from_environment(call: Mapping[str, object]) -> int:
                         policy_of(settings.link_trusted_origins),
                         ObjectResultStore(storage),
                     )
-                    return await drain_lab_runs(engine, plan, worker_name(), drain_of(call))
+                    return await drain_lab_runs(
+                        engine,
+                        plan,
+                        worker_name(),
+                        drain_of(call),
+                        on_left_waiting=on_left_waiting,
+                    )
                 finally:
                     slides.close()
     finally:
@@ -153,4 +150,5 @@ async def drained_from_environment(call: Mapping[str, object]) -> int:
 
 
 def run_lab_models(call: Mapping[str, object]) -> dict[str, Any]:
-    return {"finished": asyncio.run(drained_from_environment(call))}
+    left = threading.Event()
+    return answer_of(asyncio.run(drained_from_environment(call, left.set)), left)

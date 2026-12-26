@@ -1,7 +1,7 @@
 import time
 import uuid
 from collections.abc import Awaitable, Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 import numpy as np
@@ -97,9 +97,18 @@ class Progress(Protocol):
     async def should_stop(self) -> bool: ...
 
 
-@dataclass(frozen=True)
+GPU_REPORT_SECONDS = 20.0
+
+
+@dataclass
 class StepProgress:
     step: StepRun
+    gpu: str | None = None
+    clock: Callable[[], float] = time.perf_counter
+    reported_until: float = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.reported_until = self.clock()
 
     async def done(self) -> frozenset[int]:
         return await self.step.done_units()
@@ -110,6 +119,13 @@ class StepProgress:
     async def mark(self, index: int) -> None:
         async with self.step.transaction() as connection:
             await self.step.mark_unit(connection, index)
+        if self.clock() - self.reported_until >= GPU_REPORT_SECONDS:
+            await self.report()
+
+    async def report(self) -> None:
+        now = self.clock()
+        await report_gpu_seconds(self.step, now - self.reported_until, self.gpu)
+        self.reported_until = now
 
     async def should_stop(self) -> bool:
         return await self.step.should_stop()
@@ -209,8 +225,7 @@ def tumor_map_workflow(
         job = claimed_input(step)
         slide = await open_slide(step.tenant_id, job.slide_id, job.folder)
         prefix = tiles_prefix(step.tenant_id, job.slide_id, step.job_id)
-        progress = StepProgress(step)
-        started = time.perf_counter()
+        progress = StepProgress(step, gpu)
         if job.model == MODEL:
             ran = await score_tiles(slide, scorer, store, prefix, progress, max_tiles)
         else:
@@ -218,7 +233,7 @@ def tumor_map_workflow(
             ran = await score_region_tiles(
                 slide.reader, slide.tissue(), slide.mpp, chosen, store, prefix, progress, max_tiles
             )
-        await report_gpu_seconds(step, time.perf_counter() - started, gpu)
+        await progress.report()
         return {"ran": ran}
 
     async def stored(step: StepRun) -> Mapping[str, Any]:

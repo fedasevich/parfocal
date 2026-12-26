@@ -21,6 +21,7 @@ from parfocal_api.review_tasks import code_of
 from parfocal_api.slide_details import require_free_label
 from parfocal_api.tables import (
     folders,
+    jobs,
     review_assignments,
     review_order,
     review_task_slides,
@@ -30,6 +31,8 @@ from parfocal_api.tables import (
 )
 from parfocal_api.task_changes import slide_worked_on
 from parfocal_api.worklist_events import announce_worklist, task_people
+from parfocal_common.jobs import ALLOWED_FROM, JobControl, move
+from parfocal_common.model_runs import model_runs
 
 KEPT_FOR = timedelta(days=30)
 MAX_SELECTION = 500
@@ -253,6 +256,41 @@ async def preview_slide_deletion(
     )
 
 
+async def stop_runs_on(
+    connection: AsyncConnection, principal: Principal, slide_ids: list[uuid.UUID]
+) -> None:
+    running = (
+        await connection.execute(
+            select(model_runs.c.job_id, model_runs.c.slide_id, model_runs.c.project_id)
+            .join(jobs, jobs.c.id == model_runs.c.job_id)
+            .where(
+                model_runs.c.slide_id.in_(slide_ids),
+                jobs.c.status.in_(list(ALLOWED_FROM[JobControl.CANCEL])),
+            )
+            .order_by(model_runs.c.job_id)
+        )
+    ).all()
+    for run in running:
+        moved = await move(connection, run.job_id, JobControl.CANCEL)
+        if moved is None or moved.after is None:
+            continue
+        await record(
+            connection,
+            actor_of(principal),
+            AuditAction.MODEL_RUN_CANCELLED,
+            AuditTarget.MODEL_RUN,
+            run.job_id,
+            tenant_id=database_scope(principal).tenant_id,
+            details={
+                "project_id": str(run.project_id),
+                "slide_id": str(run.slide_id),
+                "from": moved.before.value,
+                "to": moved.after.value,
+                "because": "slide-deleted",
+            },
+        )
+
+
 @router.post(
     "/delete",
     operation_id="deleteSlides",
@@ -277,6 +315,7 @@ async def delete_slides(
         .where(slides.c.id.in_(ids))
         .values(deleted_at=func.now(), updated_at=func.now())
     )
+    await stop_runs_on(connection, principal, ids)
     for row in plan.rows:
         await record(
             connection,

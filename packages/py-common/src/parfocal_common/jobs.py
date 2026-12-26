@@ -1,10 +1,14 @@
 import asyncio
 import importlib
 import logging
+import os
+import socket
+import time
 import uuid
 from collections.abc import AsyncGenerator, Awaitable, Callable, Mapping, Sequence
 from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass, field
+from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
@@ -79,6 +83,7 @@ LIVE = frozenset({JobStatus.RUNNING, JobStatus.CANCELLING})
 MAX_TRIES = 3
 TOO_MANY_CLAIMS = "too-many-claims"
 CRASH_BACKOFF_SECONDS = 30.0
+RENEW_AGAIN_SECONDS = 5.0
 ALLOWED_FROM: Mapping[JobControl, frozenset[JobStatus]] = {
     JobControl.CANCEL: frozenset({JobStatus.QUEUED, JobStatus.RUNNING, JobStatus.PAUSED}),
     JobControl.RESUME: frozenset({JobStatus.PAUSED, JobStatus.CANCELLED}),
@@ -413,19 +418,22 @@ async def enqueue(
     return job_id
 
 
+def worker_name() -> str:
+    host = os.environ.get("MODAL_TASK_ID") or socket.gethostname()
+    return f"{host[:50]}:{os.getpid()}:{uuid.uuid4().hex[:8]}"
+
+
 def lease(seconds: float) -> Any:
     return func.clock_timestamp() + func.make_interval(0, 0, 0, 0, 0, 0, seconds)
 
 
-async def claim(
-    engine: AsyncEngine,
-    worker: str,
+def jobs_for(
     kinds: Mapping[str, Workflow],
     tenant_id: uuid.UUID | None = None,
     *,
     placement: Placement = UNPINNED,
     only: ColumnElement[bool] | None = None,
-) -> tuple[Claimed, Workflow] | None:
+) -> ColumnElement[bool]:
     mine = jobs.c.kind.in_(list(kinds))
     if only is not None:
         mine = mine & only
@@ -437,6 +445,83 @@ async def claim(
                 tenant_regions.c.region.in_(sorted(placement.tenant_regions()))
             )
         )
+    return mine
+
+
+def claimable_now() -> ColumnElement[bool]:
+    return (jobs.c.status == JobStatus.QUEUED) | (
+        (jobs.c.status == JobStatus.RUNNING) & (jobs.c.lease_until < func.clock_timestamp())
+    )
+
+
+async def any_waiting(engine: AsyncEngine, mine: ColumnElement[bool]) -> bool:
+    async with scoped_transaction(engine, PLATFORM) as connection:
+        found = await connection.scalar(select(jobs.c.id).where(mine, claimable_now()).limit(1))
+    return found is not None
+
+
+async def held_leases(
+    engine: AsyncEngine, mine: ColumnElement[bool]
+) -> dict[uuid.UUID, datetime | None]:
+    async with scoped_transaction(engine, PLATFORM) as connection:
+        rows = await connection.execute(
+            select(jobs.c.id, jobs.c.lease_until).where(
+                mine, jobs.c.status == JobStatus.RUNNING, jobs.c.lease_until.is_not(None)
+            )
+        )
+        return {row.id: row.lease_until for row in rows}
+
+
+@dataclass
+class Shift:
+    engine: AsyncEngine
+    mine: ColumnElement[bool]
+    idle_exit_seconds: float | None = None
+    stop_after_seconds: float | None = None
+    clock: Callable[[], float] = time.monotonic
+    idle: float = field(default=0.0, init=False)
+    left_waiting: bool = field(default=False, init=False)
+    seen: dict[uuid.UUID, datetime | None] | None = field(default=None, init=False)
+    started: float = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.started = self.clock()
+
+    def worked(self) -> None:
+        self.idle = 0.0
+        self.seen = None
+
+    def rested(self, seconds: float) -> None:
+        self.idle += seconds
+
+    async def goes_on(self) -> bool:
+        if (
+            self.stop_after_seconds is not None
+            and self.clock() - self.started >= self.stop_after_seconds
+        ):
+            self.left_waiting = await any_waiting(self.engine, self.mine)
+            return False
+        if self.idle_exit_seconds is None or self.idle < self.idle_exit_seconds:
+            return True
+        return await self.lease_may_lapse()
+
+    async def lease_may_lapse(self) -> bool:
+        held = await held_leases(self.engine, self.mine)
+        if self.seen is None:
+            self.seen = held
+        return any(job in held and held[job] == until for job, until in self.seen.items())
+
+
+async def claim(
+    engine: AsyncEngine,
+    worker: str,
+    kinds: Mapping[str, Workflow],
+    tenant_id: uuid.UUID | None = None,
+    *,
+    placement: Placement = UNPINNED,
+    only: ColumnElement[bool] | None = None,
+) -> tuple[Claimed, Workflow] | None:
+    mine = jobs_for(kinds, tenant_id, placement=placement, only=only)
     async with scoped_transaction(engine, PLATFORM) as connection:
         cancelled = await connection.execute(
             update(jobs)
@@ -452,14 +537,7 @@ async def claim(
         abandoned = await fail_abandoned(connection, mine)
         claimable = (
             select(jobs.c.id)
-            .where(
-                mine,
-                (jobs.c.status == JobStatus.QUEUED)
-                | (
-                    (jobs.c.status == JobStatus.RUNNING)
-                    & (jobs.c.lease_until < func.clock_timestamp())
-                ),
-            )
+            .where(mine, claimable_now())
             .order_by(waiting_order(kinds), jobs.c.created_at)
             .with_for_update(skip_locked=True)
             .limit(1)
@@ -545,18 +623,31 @@ def kinds_lease(kinds: Mapping[str, Workflow]) -> float:
     return max(workflow.lease_seconds for workflow in kinds.values())
 
 
+async def renew_once(engine: AsyncEngine, job: Claimed, worker: str, seconds: float) -> None:
+    async with scoped_transaction(engine, DatabaseScope(tenant_id=job.tenant_id)) as connection:
+        await connection.execute(
+            update(jobs)
+            .where(
+                jobs.c.id == job.job_id,
+                jobs.c.claimed_by == worker,
+                jobs.c.status.in_(list(LIVE)),
+            )
+            .values(lease_until=lease(seconds))
+        )
+
+
 async def renew(engine: AsyncEngine, job: Claimed, worker: str, seconds: float) -> None:
+    wait = seconds / 3
     while True:
-        await asyncio.sleep(seconds / 3)
-        async with scoped_transaction(engine, DatabaseScope(tenant_id=job.tenant_id)) as connection:
-            await connection.execute(
-                update(jobs)
-                .where(
-                    jobs.c.id == job.job_id,
-                    jobs.c.claimed_by == worker,
-                    jobs.c.status.in_(list(LIVE)),
-                )
-                .values(lease_until=lease(seconds))
+        await asyncio.sleep(wait)
+        try:
+            await renew_once(engine, job, worker, seconds)
+            wait = seconds / 3
+        except Exception as error:
+            wait = min(RENEW_AGAIN_SECONDS, seconds / 12)
+            logger.warning(
+                "lease could not be renewed",
+                extra={"job_id": str(job.job_id), "event": type(error).__name__},
             )
 
 
@@ -845,18 +936,20 @@ async def work(
     on_settled: JobFinished | None = None,
     *,
     placement: Placement = UNPINNED,
+    stop_after_seconds: float | None = None,
+    on_left_waiting: Callable[[], None] | None = None,
 ) -> int:
     await require_row_security(engine)
     kinds = {workflow.kind: workflow for workflow in workflows}
     finished = 0
-    idle = 0.0
-    while idle_exit_seconds is None or idle < idle_exit_seconds:
+    mine = jobs_for(kinds, tenant_id, placement=placement)
+    shift = Shift(engine, mine, idle_exit_seconds, stop_after_seconds)
+    while await shift.goes_on():
         claimed = await claim(engine, worker, kinds, tenant_id, placement=placement)
         if claimed is None:
             await asyncio.sleep(poll_seconds)
-            idle += poll_seconds
+            shift.rested(poll_seconds)
             continue
-        idle = 0.0
         job, workflow = claimed
         try:
             await run_job(
@@ -866,6 +959,9 @@ async def work(
             logger.exception("job crashed", extra={"job_id": str(job.job_id), "event": job.kind})
             await release_crashed(engine, job, worker)
         finished += 1
+        shift.worked()
+    if shift.left_waiting and on_left_waiting is not None:
+        on_left_waiting()
     return finished
 
 

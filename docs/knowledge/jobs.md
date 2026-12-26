@@ -14,6 +14,16 @@ How background work runs, from [ADR 0044](../adr/0044-background-jobs-and-workfl
 
 A finished step is skipped on a rerun. A long step reads `done_units()` and records each unit with `mark_unit()` in the same transaction as the unit's output, so a killed worker's successor carries on from the last unit and nothing is written twice. `test_a_killed_worker_is_resumed_without_duplicate_outputs` kills a real worker process with SIGKILL in the middle of a step and checks this.
 
+## A container may stop at any moment
+
+Since PILOT-132 (the path of a slide is reread, [result](../results/2026-12-26-slide-path-reread.md)) these rules hold, and a new worker must keep them.
+
+- Name a worker with `jobs.worker_name()`. Every Modal host is called `modal`, so host and process number repeat and `claimed_by` could not tell two containers apart.
+- Loop with `jobs.Shift`, as `work` and `drain_model_runs` do. It keeps an idle worker until a lease it saw has lapsed or was renewed, because Modal restarts a stopped container within the 60 s lease. After `stop_after_seconds` it takes no new job, and `left_waiting` says a successor is needed.
+- A step that failed asks `should_stop()` before it refuses an upload or deletes a file, because its job may belong to another worker by then.
+- Lock the row and check its status again before the last write.
+- `parfocal_api.waiting_runs` wakes the GPU pools every 6 hours when a run waits or its lease has lapsed.
+
 ## Failing on purpose and by accident
 
 A step raises `StepFailedError("code")` to stop the job with that code. Later steps stay pending. Any other exception crashes the worker, and the job is claimed again when its lease runs out. `tries` counts claims since the last person's move, and a job whose lease ran out after `MAX_TRIES` (3) claims ends as failed with `too-many-claims` at the next `claim`, its running step failed, instead of looping. A retry, resume or cancel sets `tries` back to 0. `claims` still counts every claim and is the run's `attempts`. Source: AIP-018 (claim cap for failing jobs).

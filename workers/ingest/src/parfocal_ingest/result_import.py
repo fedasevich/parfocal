@@ -42,7 +42,7 @@ from parfocal_api.tables import (
 from parfocal_common.cell_chunks import UNCLASSIFIED, ChunkError
 from parfocal_common.chunk_store import ChunkEntry, read_summary
 from parfocal_common.ingest import Failure, slide_prefix
-from parfocal_common.jobs import Step, StepFailedError, StepRun, Workflow
+from parfocal_common.jobs import JobStoppedError, Step, StepFailedError, StepRun, Workflow
 from parfocal_common.object_ids import Letter
 from parfocal_common.result_imports import (
     HEATMAP_FACTS,
@@ -666,6 +666,8 @@ async def store_heatmap(context: Context, values: NDArray[Any], guess: Guess) ->
         slide = await import_target(connection, locked.slide_id)
         if slide is None:
             raise StepFailedError(ImportFailure.SLIDE_MISSING)
+        if locked.result_set_id is not None:
+            return already_imported(locked)
         prefix = result_set_prefix(locked.tenant_id, slide.id, set_id)
         facts = heatmap_facts(grid, guess, f"{prefix}{HEATMAP_GRID}")
         await results.put(facts["object_key"], packed)
@@ -787,10 +789,16 @@ async def check_heatmap(
     return {"needs_choices": True, "notices": []}
 
 
+def already_imported(upload: Any) -> Mapping[str, Any]:
+    return {"result_set_id": str(upload.result_set_id), "notices": []}
+
+
 async def import_step(context: Context) -> Mapping[str, Any]:
     upload = context.upload.row
     if upload.result_set_id is not None:
-        return {"result_set_id": str(upload.result_set_id), "notices": []}
+        await context.store.discard_object(upload.object_key)
+        shutil.rmtree(context.folder, ignore_errors=True)
+        return already_imported(upload)
     async with context.step.transaction() as connection:
         setting = await setting_of(connection, upload)
     if upload.result_format == ResultFormat.HEATMAP:
@@ -828,6 +836,8 @@ async def import_parsed(
         slide = await import_target(connection, locked.slide_id)
         if slide is None:
             raise StepFailedError(ImportFailure.SLIDE_MISSING)
+        if locked.result_set_id is not None:
+            return already_imported(locked)
         rows, regions = await rows_of(connection, locked, slide.id, parsed.shapes, classes)
         written = await write_imported_cells(
             context, connection, slide, set_id, parsed.cells, regions, classes
@@ -898,6 +908,8 @@ def guarded(name: str, resources: Callable[[], Resources]) -> Step:
             try:
                 return await import_step(context)
             except StepFailedError as failure:
+                if await step.should_stop():
+                    raise JobStoppedError from failure
                 await refuse(context, failure.code)
                 raise
 

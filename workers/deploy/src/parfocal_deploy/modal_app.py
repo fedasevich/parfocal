@@ -49,6 +49,7 @@ PROJECTS = ("packages/py-common", "apps/api", "workers/ingest")
 SOURCES = ("parfocal_common", "parfocal_api", "parfocal_ingest", "parfocal_deploy")
 WORKSPACE_PREFIX = "parfocal-"
 INGEST_IDLE_EXIT_SECONDS = 30.0
+INGEST_CLAIM_SECONDS = 900.0
 MAX_DEPLOYED_CRONS = 5
 PARSE_LAUNCHER = "parfocal_deploy.parse_sandbox:ingest_launcher"
 PRELOAD_VARIABLE = "PARFOCAL_PRELOAD"
@@ -281,8 +282,15 @@ def run_ingest() -> None:
     from parfocal_ingest.__main__ import main
 
     os.environ.setdefault("INGEST_PARSE_LAUNCHER", PARSE_LAUNCHER)
-    sys.argv = ["parfocal_ingest", "--idle-exit", str(INGEST_IDLE_EXIT_SECONDS)]
-    asyncio.run(main())
+    sys.argv = [
+        "parfocal_ingest",
+        "--idle-exit",
+        str(INGEST_IDLE_EXIT_SECONDS),
+        "--claim-for",
+        str(INGEST_CLAIM_SECONDS),
+    ]
+    if asyncio.run(main()):
+        drain_ingest()
 
 
 def run_thumbnail_backfill() -> list[str]:
@@ -317,6 +325,27 @@ def sweep_remote_caches() -> None:
     asyncio.run(run_once(load_settings(ApiSettings)))
 
 
+def abort_stale_uploads() -> None:
+    import asyncio
+
+    from parfocal_api.settings import ApiSettings
+    from parfocal_api.stale_uploads import run_once
+    from parfocal_common.settings import load_settings
+
+    asyncio.run(run_once(load_settings(ApiSettings)))
+
+
+def wake_waiting_pools() -> None:
+    import asyncio
+
+    from parfocal_api.settings import ApiSettings
+    from parfocal_api.waiting_runs import run_once
+    from parfocal_common.settings import load_settings
+    from parfocal_common.warm_gate import ModalPools
+
+    asyncio.run(run_once(load_settings(ApiSettings), ModalPools()))
+
+
 def back_up_study() -> None:
     from parfocal_api.study_backup import run_scheduled_backup
 
@@ -333,15 +362,40 @@ def run_scheduled_sweeps() -> None:
     asyncio.run(run_once(load_settings(ApiSettings)))
 
 
+class ScheduledPartsFailedError(RuntimeError):
+    pass
+
+
+def finished_part(name: str, part: Callable[[], None]) -> bool:
+    try:
+        part()
+    except Exception:
+        logging.getLogger("parfocal.scheduled").exception("scheduled part failed: %s", name)
+        return False
+    return True
+
+
 def run_events(linger_minutes: int = 0) -> None:
     from parfocal_api.event_delivery import main
 
-    main(["--linger-minutes", str(linger_minutes)])
-    if linger_minutes == 0:
-        drain_ingest()
-        sweep_remote_caches()
-        back_up_study()
-        run_scheduled_sweeps()
+    if linger_minutes != 0:
+        main(["--linger-minutes", str(linger_minutes)])
+        return
+    failed = [
+        name
+        for name, part in (
+            ("ingest", drain_ingest),
+            ("pools", wake_waiting_pools),
+            ("events", lambda: main(["--linger-minutes", "0"])),
+            ("uploads", abort_stale_uploads),
+            ("caches", sweep_remote_caches),
+            ("study", back_up_study),
+            ("sweeps", run_scheduled_sweeps),
+        )
+        if not finished_part(name, part)
+    ]
+    if failed:
+        raise ScheduledPartsFailedError(", ".join(failed))
 
 
 class EventSpawner:

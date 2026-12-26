@@ -296,3 +296,4 @@ One file per measured run, named `YYYY-MM-DD-short-topic.md`. Copy [_template.md
 | 2026-12-25 | [Tests that may prove nothing, each closed with a real break](2026-12-25-test-suspicions.md) | TEST-065 | code review |
 | 2026-12-25 | [Tests that fail by chance, their causes and the counts before and after](2026-12-25-tests-that-fail-by-chance.md) | TEST-065 | baseline |
 | 2026-12-26 | [The code that decides who may see and change what, reread, with five medium and seven small gaps closed](2026-12-26-access-code-reread.md) | PILOT-131 | check |
+| 2026-12-26 | [The path of a slide from upload to its first AI result, reread, and what happens when each step stops](2026-12-26-slide-path-reread.md) | PILOT-132 | code review |

@@ -36,7 +36,7 @@ from parfocal_common.db import (
     scoped_transaction,
 )
 from parfocal_common.ingest import slide_prefixes
-from parfocal_common.jobs import PLATFORM, Step, StepRun, Workflow, enqueue, work
+from parfocal_common.jobs import PLATFORM, Step, StepRun, Workflow, enqueue, work, worker_name
 from parfocal_common.object_store import ObjectStore, StorageLocation
 from parfocal_common.settings import StorageSettings, load_settings
 
@@ -325,7 +325,7 @@ async def run_once(settings: ApiSettings) -> int:
         await require_row_security(engine)
         await schedule_retention(engine)
         workflow = retention_workflow(settings.storage)
-        return await work(engine, [workflow], "retention", idle_exit_seconds=1, poll_seconds=0.5)
+        return await work(engine, [workflow], worker_name(), idle_exit_seconds=1, poll_seconds=0.5)
     finally:
         await engine.dispose()
 

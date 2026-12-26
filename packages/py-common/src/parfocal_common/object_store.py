@@ -247,6 +247,10 @@ def completion_xml(parts: Sequence[StoredPart]) -> bytes:
     return ElementTree.tostring(root, encoding="utf-8")
 
 
+def repeatable(method: str, extra: Mapping[str, str] | None) -> bool:
+    return method != "POST" and "if-none-match" not in (extra or {})
+
+
 class ObjectStore:
     def __init__(self, location: StorageLocation, http: httpx2.AsyncClient) -> None:
         self.location = location
@@ -293,7 +297,16 @@ class ObjectStore:
         attempt = 0
         while True:
             url, headers = self.signed_request(method, key, query, body, extra)
-            response = await self.http.request(method, url, headers=headers, content=body or None)
+            try:
+                response = await self.http.request(
+                    method, url, headers=headers, content=body or None
+                )
+            except httpx2.TransportError:
+                attempt += 1
+                if not repeatable(method, extra) or attempt == STORAGE_ATTEMPTS:
+                    raise
+                await asyncio.sleep(STORAGE_BACKOFF_SECONDS * 2 ** (attempt - 1))
+                continue
             if response.status_code < 300:
                 return response
             attempt += 1
@@ -401,12 +414,12 @@ class ObjectStore:
         return None if stored is None else stored.size
 
     async def stat_object(self, key: str) -> StoredObject | None:
-        url, headers = self.signed_request("HEAD", key, None, b"")
-        response = await self.http.request("HEAD", url, headers=headers)
-        if response.status_code == 404:
-            return None
-        if response.status_code >= 300:
-            raise StorageError(response.status_code, "head-failed")
+        try:
+            response = await self.send("HEAD", key)
+        except StorageError as error:
+            if error.status == 404:
+                return None
+            raise StorageError(error.status, "head-failed") from error
         return StoredObject(
             size=int(response.headers.get("content-length", "0")),
             etag=unquote_etag(response.headers.get("etag", "")),

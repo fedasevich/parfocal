@@ -4,26 +4,27 @@ import uuid
 from datetime import timedelta
 
 import httpx2
-from sqlalchemy import func, select, update
+from sqlalchemy import exists, func, select, update
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from parfocal_api.audit import AuditAction, AuditTarget, record
 from parfocal_api.retention import SYSTEM
 from parfocal_api.settings import ApiSettings
-from parfocal_api.tables import UploadStatus, jobs, tenants, uploads
+from parfocal_api.tables import UploadStatus, jobs, slides, tenants, uploads
 from parfocal_common.db import (
     DatabaseScope,
     create_engine,
     require_row_security,
     scoped_transaction,
 )
-from parfocal_common.jobs import PLATFORM, JobStatus
+from parfocal_common.jobs import PLATFORM, TOO_MANY_CLAIMS, JobStatus
 from parfocal_common.object_store import ObjectStore
 from parfocal_common.result_imports import UploadKind
 from parfocal_common.settings import load_settings
 
 STALE_AFTER = timedelta(hours=24)
 CHOICES_WAIT = timedelta(days=7)
+ABANDONED_FOR = timedelta(days=7)
 
 logger = logging.getLogger("parfocal.api.uploads")
 
@@ -49,6 +50,7 @@ async def abort_stale_uploads(
             ).all()
             for row in rows:
                 await store.abort_multipart_upload(row.object_key, row.storage_upload_id)
+                await store.discard_object(row.object_key)
                 await connection.execute(
                     update(uploads)
                     .where(uploads.c.id == row.id)
@@ -67,6 +69,42 @@ async def abort_stale_uploads(
     if expired:
         logger.info("stale uploads aborted", extra={"count": len(expired)})
     return expired
+
+
+async def drop_abandoned_files(
+    engine: AsyncEngine, store: ObjectStore, idle: timedelta = STALE_AFTER
+) -> list[uuid.UUID]:
+    async with scoped_transaction(engine, PLATFORM) as connection:
+        tenant_ids = list(await connection.scalars(select(tenants.c.id).order_by(tenants.c.id)))
+    dropped: list[uuid.UUID] = []
+    for tenant_id in tenant_ids:
+        async with scoped_transaction(engine, DatabaseScope(tenant_id=tenant_id)) as connection:
+            rows = (
+                await connection.execute(
+                    select(uploads.c.id, uploads.c.object_key)
+                    .join(jobs, jobs.c.id == uploads.c.job_id)
+                    .where(
+                        uploads.c.status == UploadStatus.COMPLETED,
+                        jobs.c.status == JobStatus.FAILED,
+                        jobs.c.error_code == TOO_MANY_CLAIMS,
+                        jobs.c.finished_at < func.now() - idle,
+                        jobs.c.finished_at > func.now() - ABANDONED_FOR,
+                        ~exists().where(
+                            (slides.c.upload_id == uploads.c.id)
+                            | (slides.c.original_key == uploads.c.object_key)
+                        ),
+                    )
+                    .order_by(jobs.c.finished_at)
+                )
+            ).all()
+        for row in rows:
+            if await store.stat_object(row.object_key) is None:
+                continue
+            await store.discard_object(row.object_key)
+            dropped.append(row.id)
+    if dropped:
+        logger.info("abandoned files dropped", extra={"count": len(dropped)})
+    return dropped
 
 
 async def sweep_waiting_results(
@@ -124,7 +162,8 @@ async def run_once(settings: ApiSettings) -> int:
             store = ObjectStore(settings.storage(), http)
             aborted = await abort_stale_uploads(engine, store)
             swept = await sweep_waiting_results(engine, store)
-            return len(aborted) + len(swept)
+            dropped = await drop_abandoned_files(engine, store)
+            return len(aborted) + len(swept) + len(dropped)
     finally:
         await engine.dispose()
 

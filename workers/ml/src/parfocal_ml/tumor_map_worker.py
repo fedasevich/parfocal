@@ -1,9 +1,10 @@
 import asyncio
+import logging
 import os
-import socket
 import tempfile
+import threading
 import uuid
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -14,8 +15,9 @@ from numpy.typing import NDArray
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from parfocal_common.db import create_engine
-from parfocal_common.jobs import work
+from parfocal_common.jobs import Shift, Workflow, jobs_for, release_crashed, work, worker_name
 from parfocal_common.model_artifacts import ModelArtifacts
+from parfocal_common.model_runs import Detectors, claim_model_run, detectors_of, run_model_run
 from parfocal_common.object_store import ObjectStore
 from parfocal_common.result_store import ObjectResultStore, ResultStore
 from parfocal_common.settings import StorageSettings, load_settings
@@ -34,7 +36,11 @@ CUDA_PROVIDER = "CUDAExecutionProvider"
 PROVIDERS = (CUDA_PROVIDER, "CPUExecutionProvider")
 DEFAULT_IDLE_EXIT_SECONDS = 30.0
 DEFAULT_POLL_SECONDS = 1.0
+CLAIM_FOR_SECONDS = 1800.0
+LEFT_WAITING = "left_waiting"
 STORAGE_TIMEOUT_SECONDS = 60.0
+
+logger = logging.getLogger("parfocal.drains")
 
 
 def local_weights(folder: Path | None = None) -> Path | None:
@@ -73,6 +79,41 @@ class Drain:
     idle_exit_seconds: float = DEFAULT_IDLE_EXIT_SECONDS
     poll_seconds: float = DEFAULT_POLL_SECONDS
     tenant_id: uuid.UUID | None = None
+    claim_for_seconds: float = CLAIM_FOR_SECONDS
+
+
+def answer_of(finished: int, left: threading.Event) -> dict[str, Any]:
+    return {"finished": finished, **({LEFT_WAITING: True} if left.is_set() else {})}
+
+
+async def drain_model_runs(
+    engine: AsyncEngine,
+    plan: Workflow,
+    worker: str,
+    drain: Drain,
+    detectors: Detectors,
+    sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+    on_left_waiting: Callable[[], None] | None = None,
+) -> int:
+    finished = 0
+    mine = jobs_for({plan.kind: plan}, drain.tenant_id, only=detectors_of(detectors))
+    shift = Shift(engine, mine, drain.idle_exit_seconds, drain.claim_for_seconds)
+    while await shift.goes_on():
+        claimed = await claim_model_run(engine, worker, plan, drain.tenant_id, detectors=detectors)
+        if claimed is None:
+            await sleep(drain.poll_seconds)
+            shift.rested(drain.poll_seconds)
+            continue
+        try:
+            await run_model_run(engine, claimed, worker)
+        except Exception:
+            logger.exception("model run crashed", extra={"job_id": str(claimed.job.job_id)})
+            await release_crashed(engine, claimed.job, worker)
+        finished += 1
+        shift.worked()
+    if shift.left_waiting and on_left_waiting is not None:
+        on_left_waiting()
+    return finished
 
 
 def drain_of(call: Mapping[str, object]) -> Drain:
@@ -95,18 +136,22 @@ async def drain_tumor_maps(
     drain: Drain,
     gpu: str | None = None,
     region_scorers: Mapping[str, ClassScorer] | None = None,
+    on_left_waiting: Callable[[], None] | None = None,
 ) -> int:
     plan = tumor_map_workflow(slides.open, scorer, store, gpu=gpu, region_scorers=region_scorers)
     try:
         return await work(
-            engine, [plan], worker, drain.idle_exit_seconds, drain.poll_seconds, drain.tenant_id
+            engine,
+            [plan],
+            worker,
+            drain.idle_exit_seconds,
+            drain.poll_seconds,
+            drain.tenant_id,
+            stop_after_seconds=drain.claim_for_seconds,
+            on_left_waiting=on_left_waiting,
         )
     finally:
         slides.close()
-
-
-def worker_name() -> str:
-    return f"{socket.gethostname()}:{os.getpid()}"
 
 
 async def drained_from_storage(
@@ -116,12 +161,21 @@ async def drained_from_storage(
     call: Mapping[str, object],
     gpu: str | None = None,
     region_scorers: Mapping[str, ClassScorer] | None = None,
+    on_left_waiting: Callable[[], None] | None = None,
 ) -> int:
     with tempfile.TemporaryDirectory() as folder:
         slides = StoredSlides(storage, Path(folder))
         store = ObjectResultStore(storage)
         return await drain_tumor_maps(
-            engine, slides, scorer, store, worker_name(), drain_of(call), gpu, region_scorers
+            engine,
+            slides,
+            scorer,
+            store,
+            worker_name(),
+            drain_of(call),
+            gpu,
+            region_scorers,
+            on_left_waiting,
         )
 
 
@@ -133,7 +187,9 @@ async def fetched_scorer(
     return OnnxTumorScorer(weights, gpu)
 
 
-async def drained_from_environment(call: Mapping[str, object], gpu: str | None) -> int:
+async def drained_from_environment(
+    call: Mapping[str, object], gpu: str | None, on_left_waiting: Callable[[], None] | None = None
+) -> int:
     engine = create_engine(os.environ["DATABASE_URL"])
     location = load_settings(StorageSettings).storage()
     try:
@@ -142,10 +198,13 @@ async def drained_from_environment(call: Mapping[str, object], gpu: str | None) 
             with tempfile.TemporaryDirectory() as folder:
                 scorer = await fetched_scorer(storage, Path(folder), gpu)
                 regions = await fetched_region_scorers(storage, Path(folder), gpu)
-                return await drained_from_storage(engine, storage, scorer, call, gpu, regions)
+                return await drained_from_storage(
+                    engine, storage, scorer, call, gpu, regions, on_left_waiting
+                )
     finally:
         await engine.dispose()
 
 
 def run_tumor_maps(call: Mapping[str, object], gpu: str | None = None) -> dict[str, Any]:
-    return {"finished": asyncio.run(drained_from_environment(call, gpu))}
+    left = threading.Event()
+    return answer_of(asyncio.run(drained_from_environment(call, gpu, left.set)), left)

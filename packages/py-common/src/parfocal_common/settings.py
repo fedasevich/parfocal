@@ -117,7 +117,7 @@ class StorageSettings(ServiceSettings):
     storage_secret_access_key: SecretStr = SecretStr(LOCAL_STORAGE_SECRET)
     link_trusted_origins: list[str] = []
     link_read_seconds: PositiveFloat = 30.0
-    link_fetch_seconds: PositiveFloat = 3600.0
+    link_fetch_seconds: PositiveFloat = 2400.0
 
     @model_validator(mode="after")
     def no_local_secret_in_production(self) -> StorageSettings:
