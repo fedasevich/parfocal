@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- PILOT-141 Lead: v0.141.0 is live with PILOT-141 (an import asks when scores look like percent). Live: a new project, upload, two imports with normal scores, exports, a review task and a redrawn region work, 17 evaluations answer 200, the header test passes and the test project is deleted. The percent question itself was not tried live. The local database part took 1,129 s.
 - PILOT-143 Owner: do not cut the remaining candidates either, they feel needed. Every reviewed feature stays, nothing was removed. The list is in docs/results/2026-12-26-feature-review.md.
 - PILOT-143 Owner: watched cloud folders and company sign-in per workspace are needed, so connected sources, reading in place, folder rules, SSO and its provisioning stay.
 - PILOT-143 Owner: try not to cut devices or models, the app should stay cool and make a good thesis. Internal pages such as the flow map stay, so one can always see what is supposed to happen there. Do not cut the project hard.
