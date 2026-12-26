@@ -5716,12 +5716,12 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   An independent second calculation compares the numbers in a report document with the ones on screen, a shared link shows only what it was made for, and feedback is exported and erased with its sender.
   Done when a result file lists what was read and found, and each serious or medium finding is fixed with a test that fails without the fix.
   Depends on PILOT-134. Size: L.
-- [ ] PILOT-138 · A researcher finds nothing confusing between a new project and a finished report
+- [x] PILOT-138 · A researcher finds nothing confusing between a new project and a finished report
   Lead 2026-12-26, under the owner's order to go on fixing confusing things. The last walk over the whole app was of v0.126.2 on 2026-12-23, and 14 releases came after it. The researcher's half is walked: home, projects, upload, result import, AI runs, task creation, evaluation, reports, shared links, datasets, jobs and settings, with empty, loading, failed and long-text states, at 1440 and 1024 pixels wide and by keyboard.
   Each step asks whether a person who sees it for the first time knows what happened, what to do next and what a word or number means. Two known ones are included: the worst objects table names T1 without its slide, and a task signed off by a service account prints "Not signed yet".
   Done when a result file lists each step with what was unclear, and each finding is fixed with a test or has a reason.
   Depends on PILOT-137. Size: L.
-- [ ] PILOT-139 · A reviewer, an annotator and an adjudicator find nothing confusing between their inbox and a submitted slide
+- [x] PILOT-139 · A reviewer, an annotator and an adjudicator find nothing confusing between their inbox and a submitted slide
   Lead 2026-12-26, the other half of PILOT-138 (the researcher's walk). Walked are the sign-in, My work, the viewer in each mode, guided review, decisions, outline and class changes, undo, the conflict banner, notes and comments, annotate tasks, disagreements, submit, reopen and the study pages, on the same widths, by keyboard and by touch.
   Known and included: a class set by a "wrong class" decision has no version, so an outline saved in another tab can clear it, and the message "New outline saved" stays while the conflict banner is open.
   Done when a result file lists each step with what was unclear, and each finding is fixed with a test or has a reason.
