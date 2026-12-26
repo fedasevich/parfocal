@@ -77,6 +77,19 @@ The Reset production run waits for the `production` review like a deploy. Since 
 
 The Reset production workflow runs `parfocal_deploy.reset` on a GitHub runner, which can land in any US region. It migrates, publishes fixtures, truncates and empties tenant objects from the runner. Since OPS-039 (the reseed runs next to the database) it then calls the `seed` function of the `parfocal-api` Modal app in the `eu` region, beside Neon in Frankfurt. The seed's round trips no longer cross the Atlantic. Before, the seed took 468 s from us-east-1 and 980 s from us-west-2 ([results/2026-11-23-outcome-seed-time.md](../results/2026-11-23-outcome-seed-time.md)). The function gets the database URL, storage settings and seed emails as one argument and starts `python -m parfocal_ingest.showcase_seed` in its container. That runs the showcase seed and then cuts the seeded COCO patch export's zip from its frozen dataset version with the ingest worker's patch writer (TEST-058, the seeded export downloads a real zip). It streams every line back, so the reset log shows the seed's `seed: <phase> took N s` lines. It has no schedule, one container at most and no warm container. Its image carries `packages/test-fixtures/fixtures.json` and `model-results` under `/repo`, and `PARFOCAL_REPOSITORY_ROOT=/repo` points `repository_root` there. The function must be deployed (any release deploy does it) before a reset can call it. The workflow only runs from release tags, which the production environment enforces.
 
+## Erase the files of long deleted slides
+
+The 6 hourly `events` run plans the erasure every time and logs only totals (`file erasure planned`). It erases nothing while `ERASE_DELETED_FILES` is false, which is the default everywhere. The list has two groups: slides deleted more than 30 days ago, and folders under `t/` of workspaces that are no longer in the database, with only the files older than the 7 day bucket lock.
+
+A slide is kept while a legal hold covers it, another slide's original lies in its folder (a copy), a result of another slide uses its files, or a task, a final layer or a frozen dataset version names it. Every condition is checked again under a row lock right before its files go. The removed workspaces are refused when the `tenants` table is empty or cannot be read, or when no known workspace has files in the bucket, which means the database does not belong to this bucket.
+
+1. Show what the first run would erase, read only, with the same environment as the reset: `uv run --package parfocal-deploy python -m parfocal_deploy.erasure_preview --env production`. It prints counts of slides, files and bytes per group and no names. Its database session is read only and its storage client sends only GET and HEAD.
+2. Wait for the owner's yes in the lead's session. Erased files cannot be brought back.
+3. Switch it on: `uv run --package parfocal-deploy python -m parfocal_deploy.erasure_switch on --env production --confirm production`, then deploy. The next 6 hourly run erases for at most 2 minutes, writes a `retention.purged` audit entry per slide and per removed workspace, and leaves the rest for the run after it.
+4. Switch it off with `off` in place of `on` and deploy again.
+
+An erased slide keeps its row with `files_erased_at` set. Source: PILOT-148 (the files of long deleted slides are erased).
+
 ## Rollback
 
 `gh workflow run deploy.yml --ref main -f rollback_to=<commit or tag>` checks out that ref and deploys its Modal apps, web build and Worker. It runs no migration and makes no database or Neon call, so the schema stays ahead of the code, which expand-only migrations keep safe.

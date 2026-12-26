@@ -233,6 +233,7 @@ slides = Table(
     Column("sha256", String(64), nullable=True, info=OPERATIONAL),
     Column("original_key", String(300), nullable=True, info=OPERATIONAL),
     Column("published_at", DateTime(timezone=True), nullable=True, info=OPERATIONAL),
+    Column("files_erased_at", DateTime(timezone=True), nullable=True, info=OPERATIONAL),
     Column("storage", String(10), nullable=False, server_default="uploaded", info=OPERATIONAL),
     Column("source_id", Uuid[uuid.UUID](), nullable=True, index=True, info=OPERATIONAL),
     Column("remote_path", String(1024), nullable=True, info=PHI),

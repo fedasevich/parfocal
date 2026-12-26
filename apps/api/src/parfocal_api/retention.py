@@ -27,6 +27,7 @@ from parfocal_api.tables import (
     legal_holds,
     projects,
     retention_policies,
+    slides,
     tenants,
 )
 from parfocal_common.db import (
@@ -35,7 +36,7 @@ from parfocal_common.db import (
     require_row_security,
     scoped_transaction,
 )
-from parfocal_common.ingest import slide_prefixes
+from parfocal_common.ingest import slide_prefix, slide_prefixes
 from parfocal_common.jobs import PLATFORM, Step, StepRun, Workflow, enqueue, work, worker_name
 from parfocal_common.object_store import ObjectStore, StorageLocation
 from parfocal_common.settings import StorageSettings, load_settings
@@ -245,7 +246,17 @@ async def purge(
     for row in rows:
         counts[row.kind] += 1
         if row.kind == "slide":
-            files = await delete_slide_files(store, tenant_id, row.id)
+            shared = await connection.scalar(
+                select(
+                    exists().where(
+                        slides.c.tenant_id == tenant_id,
+                        slides.c.original_key.startswith(
+                            slide_prefix(tenant_id, row.id), autoescape=True
+                        ),
+                    )
+                )
+            )
+            files = 0 if shared else await delete_slide_files(store, tenant_id, row.id)
             counts["files"] += files
             await record(
                 connection,

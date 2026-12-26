@@ -8,6 +8,7 @@ from pathlib import Path
 from parfocal_deploy import migrations, neon
 from parfocal_deploy.bootstrap import storage_endpoint
 from parfocal_deploy.environments import Environment, environment
+from parfocal_deploy.erasure_switch import ensure_erasure_secret
 from parfocal_deploy.modal_app import APP_NAME, SECRETS, SEED_SECRET, WEB_FUNCTION
 from parfocal_deploy.smoke import SmokeCheckError, smoke_check
 from parfocal_deploy.tools import (
@@ -140,6 +141,7 @@ def deploy(
     if absent:
         raise NotBootstrappedError(target, absent)
     ensure_tour_secret(target, tools, found)
+    ensure_erasure_secret(target, tools, found)
     if migrate:
         project = settings["NEON_PROJECT_ID"]
         branch = neon.ensure_branch(tools.neon, project, target.neon_branch)

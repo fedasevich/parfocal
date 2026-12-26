@@ -26,8 +26,14 @@ from parfocal_deploy.deploy import (
     revisions,
 )
 from parfocal_deploy.environments import ENVIRONMENTS, UnknownEnvironmentError, environment
+from parfocal_deploy.erasure_switch import (
+    ERASE_DELETED_FILES,
+    ErasureNotConfirmedError,
+    set_erasure,
+)
 from parfocal_deploy.modal_app import (
     CONFIG_SECRET,
+    ERASURE_SECRET,
     KEYS_SECRET,
     LOGIN_SECRET,
     SEED_SECRET,
@@ -263,7 +269,13 @@ def test_deploy_refuses_an_environment_without_the_login_secret() -> None:
 
 def test_deploy_migrates_then_ships_modal_then_the_worker_and_checks_it() -> None:
     cloud = Cloud(
-        modal_secrets={KEYS_SECRET: {}, CONFIG_SECRET: {}, LOGIN_SECRET: {}, TOUR_SECRET: {}}
+        modal_secrets={
+            KEYS_SECRET: {},
+            CONFIG_SECRET: {},
+            LOGIN_SECRET: {},
+            TOUR_SECRET: {},
+            ERASURE_SECRET: {},
+        }
     )
     deploy(PRODUCTION, cloud.tools(), LOCAL, web_url=lambda _: "https://api.modal.example")
     lines = [" ".join(argv) for argv, _ in cloud.commands]
@@ -313,7 +325,7 @@ def test_deploy_fails_when_health_or_the_isolation_headers_are_wrong() -> None:
         )
 
 
-READY = {KEYS_SECRET: {}, CONFIG_SECRET: {}, LOGIN_SECRET: {}, TOUR_SECRET: {}}
+READY = {KEYS_SECRET: {}, CONFIG_SECRET: {}, LOGIN_SECRET: {}, TOUR_SECRET: {}, ERASURE_SECRET: {}}
 DROP = """revision: str = "0002"
 down_revision: str | None = "0001"
 
@@ -452,3 +464,26 @@ def test_the_tour_switch_refuses_to_turn_on_outside_development() -> None:
     assert cloud.commands == []
     set_tour_switch(environment("staging"), cloud.tools(), "off")
     assert cloud.modal_secrets[TOUR_SECRET] == {TOUR_ROLE_SWITCH: "false"}
+
+
+def test_deploy_adds_the_erasure_secret_switched_off_and_keeps_a_chosen_state() -> None:
+    ready = {KEYS_SECRET: {}, CONFIG_SECRET: {}, LOGIN_SECRET: {}}
+    cloud = Cloud(modal_secrets=dict(ready))
+    deploy(PRODUCTION, cloud.tools(), LOCAL, web_url=lambda _: "https://api.modal.example")
+    assert cloud.modal_secrets[ERASURE_SECRET] == {ERASE_DELETED_FILES: "false"}
+    on = {ERASE_DELETED_FILES: "true"}
+    cloud = Cloud(modal_secrets=ready | {ERASURE_SECRET: on})
+    deploy(PRODUCTION, cloud.tools(), LOCAL, web_url=lambda _: "https://api.modal.example")
+    assert cloud.modal_secrets[ERASURE_SECRET] == on
+
+
+def test_the_erasure_switch_turns_on_only_with_the_environment_typed_out() -> None:
+    cloud = Cloud()
+    for wrong in (None, "staging"):
+        with pytest.raises(ErasureNotConfirmedError):
+            set_erasure(PRODUCTION, cloud.tools(), "on", wrong)
+    assert cloud.commands == []
+    set_erasure(PRODUCTION, cloud.tools(), "on", PRODUCTION.name)
+    assert cloud.modal_secrets[ERASURE_SECRET] == {ERASE_DELETED_FILES: "true"}
+    set_erasure(PRODUCTION, cloud.tools(), "off", None)
+    assert cloud.modal_secrets[ERASURE_SECRET] == {ERASE_DELETED_FILES: "false"}
