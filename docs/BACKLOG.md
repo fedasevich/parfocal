@@ -5750,7 +5750,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Every export (slide objects, result set download, reviewed layer, dataset version with patches and masks, evaluation CSV, JSON and GeoJSON, report PDF, my data) is compared field by field with the database and with its format's rules: units, scales, class names, holes and parts, coordinates, counts, dates, empty values. What our own import reads is exported, imported again and compared.
   Done when a result file has a table of format against field with what was checked, each fault found has a test that failed before its fix, and a round trip test covers every format the import reads.
   Depends on PILOT-141. Size: L.
-- [ ] PILOT-145 · The usability study works from the first to the last goal, for the participant and the moderator
+- [x] PILOT-145 · The usability study works from the first to the last goal, for the participant and the moderator
   Lead 2026-12-26. The second study round is planned (PILOT-005, moderated usability study, second round), and the walks skipped study goals 2 to 9. A broken goal during a session cannot be repeated.
   Every goal of the current study plan is done as a participant, by link and from the console, with the recording, the replay, the results table and the backup checked after it, and the study and telemetry code is read once for faults.
   Done when a result file lists each goal with what was tried and what was fixed, and each fault has a test.
