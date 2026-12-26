@@ -5760,7 +5760,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Home, My work, a project with 200 slides, a review task, the viewer from click to first tiles, the evaluation with its report, the dataset page and the admin lists are measured on the production build with a slowed CPU and a 40 ms round trip, both the time to useful content and the number and size of requests. The slowest three are made faster.
   Done when a result file holds the numbers before and after, taken the same way at least five times, and a budget or a test keeps each gain.
   Depends on PILOT-142. Size: M.
-- [ ] PILOT-147 · Only owners of a project freeze a dataset version
+- [x] PILOT-147 · Only owners of a project freeze a dataset version
   Owner 2026-12-26, passed on from a side chat: only project owners freeze, viewers can still download.
   Done when the API refuses a freeze by a viewer or reviewer of the project, the button is not offered to them with a sentence saying who can, downloads stay as they are, and the permission matrix covers it.
   Depends on PILOT-131. Size: S.
@@ -5774,7 +5774,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner 2026-12-26, passed on from a side chat: delete the Zitadel account too, so one action erases everything.
   Done when erasing a person also deletes the account at Zitadel, a failure there is retried and shown instead of lost, an account still used in another workspace is kept until it is erased there too, the confirmation says it cannot be undone, and a test on the local Zitadel covers it.
   Depends on PILOT-133. Size: M.
-- [ ] PILOT-150 · A dataset version is split into training and validation only when asked
+- [x] PILOT-150 · A dataset version is split into training and validation only when asked
   Owner 2026-12-26, passed on from a side chat: each dataset version offers "No split" and "Suggested split by folder", and "No split" is preselected, because researchers can split themselves.
   With no split the manifest and the Dataset page name no side for any slide. The suggested split works as today, about 20 percent validation with slides of one folder or with the same file on one side (ADR 0459, dataset sides go by folder), which gets a superseding note. Whatever needs a side, such as the patch export and the recalibration on held out slides (ADR 0315, a round is recalibrated on held-out slides before promotion), keeps working without one.
   Done when both choices are frozen, shown and downloaded in tests, a version frozen before stays byte for byte as it is, and the patch export and the recalibration are tested on a version without a split.
