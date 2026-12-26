@@ -88,3 +88,17 @@ Repeat with `python3 scripts/agent_session.py && pnpm --filter @parfocal/web exe
 - A page sends more parallel requests than the 6 Modal aims at for one container, so a second container starts during the first open.
 - Thumbnails take 0.24 to 0.4 s and hold a database connection while they read from storage. The browser keeps them for an hour.
 - The project page can still ask twice for its overview when the first answer is older than 2 s.
+
+## After the release of v0.143.1
+
+Measured by the lead on 2026-12-26 with the same script and 5 warm rounds, medians. The medians before are from v0.143.0.
+
+| Page | Before, s | After, s |
+|---|---|---|
+| Home | 0.77 | 0.47 |
+| Project | 1.32 | 0.72 |
+| Viewer | 1.31 | 1.26 |
+| Review task | 2.21 | 1.95 |
+| Evaluation | 1.29 | 1.12 |
+
+Which container answered was not compared, so a part of the difference can be its place. The first open after a pause was not measured again.
