@@ -2,6 +2,17 @@
 
 Every decision the owner has answered, newest first. Open ones are in [decisions.md](decisions.md).
 
+### Six choices from the rereads (2026-12-26)
+
+The owner picked these in a question dialog of a side chat, which passed them on to the lead's session.
+
+- PILOT-131 (who may see and change what is reread): only project owners freeze a dataset version, viewers can still download. PILOT-147 (only owners freeze a dataset version) builds it.
+- PILOT-132 (the path of a slide is reread): the files of slides deleted more than 30 days ago are erased for good, in the run every 6 hours. PILOT-148 (files of long deleted slides are erased) builds it.
+- PILOT-133 (the unread files of the two rereads): erasing a person also deletes their sign-in account at Zitadel. PILOT-149 (erasing a person deletes the sign-in account) builds it.
+- PILOT-137 (the report reread): feedback is kept until its sender is erased. This is not the recommended 12 months. It is what the app does today, so nothing is built.
+- PILOT-126 (the code behind the results is reread): slides of one folder stay on one side of the split between training and validation, as built.
+- TEST-065 (the tests fail only when the app is wrong): an answer given before a region was merged away still counts, so no number changes.
+
 ### Scores given in percent in an imported file (2026-12-26)
 
 PILOT-133 (the unread files of the two rereads) found that a score of 87 in a file was cut to 1.0 without a word, because scores run from 0 to 1. The question was left empty, so the lead took the recommended default, B: the check of the import asks. The other options were to read such a column as percent without asking, or to refuse the file. PILOT-141 (an import asks when scores look like percent) built it.

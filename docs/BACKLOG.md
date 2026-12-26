@@ -5760,6 +5760,19 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Home, My work, a project with 200 slides, a review task, the viewer from click to first tiles, the evaluation with its report, the dataset page and the admin lists are measured on the production build with a slowed CPU and a 40 ms round trip, both the time to useful content and the number and size of requests. The slowest three are made faster.
   Done when a result file holds the numbers before and after, taken the same way at least five times, and a budget or a test keeps each gain.
   Depends on PILOT-142. Size: M.
+- [ ] PILOT-147 · Only owners of a project freeze a dataset version
+  Owner 2026-12-26, passed on from a side chat: only project owners freeze, viewers can still download.
+  Done when the API refuses a freeze by a viewer or reviewer of the project, the button is not offered to them with a sentence saying who can, downloads stay as they are, and the permission matrix covers it.
+  Depends on PILOT-131. Size: S.
+- [ ] PILOT-148 · The files of slides deleted more than 30 days ago are erased for good
+  Owner 2026-12-26, passed on from a side chat: erase them for good in the run every 6 hours. Legal holds and files another slide or result still uses are kept.
+  It stays behind a setting that is off until the owner has seen the list of what the first run would erase in the deployed app and said yes in the lead's session.
+  Done when a dry run lists slides, files and bytes, the real run erases exactly that list, writes an audit entry, can stop and go on, and tests cover holds, shared files, copies and a slide restored on day 29.
+  Depends on PILOT-132. Size: M.
+- [ ] PILOT-149 · Erasing a person deletes their sign-in account too
+  Owner 2026-12-26, passed on from a side chat: delete the Zitadel account too, so one action erases everything.
+  Done when erasing a person also deletes the account at Zitadel, a failure there is retried and shown instead of lost, an account still used in another workspace is kept until it is erased there too, the confirmation says it cannot be undone, and a test on the local Zitadel covers it.
+  Depends on PILOT-133. Size: M.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
