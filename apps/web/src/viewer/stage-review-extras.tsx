@@ -5,6 +5,8 @@ import { lazy, Suspense, useCallback, useState } from "react";
 import { asksAboutClaim } from "../screens/review/decision-style.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { correctionsBeforeLearning, typeLabelsOf } from "./learner-offer.ts";
+import { guidedZoomLimit } from "./stage-geometry.ts";
+import type { ViewerEngine } from "./viewer-engine.ts";
 
 const StageModelWarnings = lazy(() =>
   import("./stage-ai-record.tsx").then((module) => ({ default: module.StageModelWarnings })),
@@ -36,6 +38,7 @@ export function StageRecordPart({ recordOf }: { recordOf: string | null }) {
 }
 
 export function StageReviewExtras({
+  engine,
   session,
   recordOf,
   guided,
@@ -48,6 +51,7 @@ export function StageReviewExtras({
   onPoint,
   onRetype,
 }: {
+  engine: ViewerEngine;
   session: ReviewSession;
   recordOf: string | null;
   guided: boolean;
@@ -63,6 +67,17 @@ export function StageReviewExtras({
   const { t } = useLingui();
   const [tableOpen, setTableOpen] = useState(false);
   const [regionsOpen, setRegionsOpen] = useState(false);
+  const [flown, setFlown] = useState<{ number: number; from: string | null } | null>(null);
+  const currentRegion = /^T\d+$/.test(current ?? "") ? Number(current?.slice(1)) : null;
+  const goToRegion = (row: RegionMeasurement) => {
+    if (session.objects.some((item) => item.object === row.object)) {
+      setFlown(null);
+      onPick(row.object);
+      return;
+    }
+    setFlown({ number: row.number, from: current });
+    void engine.flyToArea(row, guidedZoomLimit);
+  };
   const point = useCallback(
     (row: RegionMeasurement | null) => onPoint(row?.object ?? null),
     [onPoint],
@@ -116,8 +131,8 @@ export function StageReviewExtras({
         <Suspense fallback={null}>
           <StageRegionTable
             resultSetId={recordOf}
-            selected={/^T\d+$/.test(current ?? "") ? Number(current?.slice(1)) : null}
-            onPick={(row) => onPick(row.object)}
+            selected={flown !== null && flown.from === current ? flown.number : currentRegion}
+            onPick={goToRegion}
             onPoint={point}
             onClose={() => setRegionsOpen(false)}
           />

@@ -62,7 +62,9 @@ def part_texts(part: Part) -> list[str]:
             return []
         case Lines():
             return list(part.lines)
-        case Lead() | Note() | Empty():
+        case Lead():
+            return [part.text, part.under] if part.under else [part.text]
+        case Note() | Empty():
             return [part.text]
         case Figure():
             return [part.caption] if part.caption else []

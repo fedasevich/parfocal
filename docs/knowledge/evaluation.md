@@ -48,6 +48,8 @@ The functions take `AiObject` (slide, kind, number, AI class, each reviewer's `R
 - Right and wrong come from `consensus`, never from a second definition. An object whose consensus is not sure or undecided is left out of every number and counted in `coverage.left_out`.
 - A right object below the cutoff counts as missed. Sensitivity divides by what the reviewers confirmed, added or gave another class, so an object that both the AI and the reviewers missed is in no number.
 - Drawn slides and added objects have no AI score. A cell stored with score 0 has none either, because an import writes 0 for a file without scores.
+- A share is never rounded up to all or down to nothing: it reads ">99%" or "<1%". Below 5 kept objects the sentence gives the count and no percentage.
+- `packages/test-fixtures/score-cases.json` holds the difficult cases with their sentences. `test_score_cases.py` checks the paper and `score-cases.spec.ts` the screen against the same file, because the sentences exist once in Python and once in TypeScript.
 - The score bands are `BAND_CUTOFFS`, and the limits of 20 judged objects and 5 per band are those of `track_record.py`.
 - A version signed before this has `scores` null and says so. The block `ai-scores` keeps its cutoff in the report layout, and without one it takes `score_cutoff` of the task's display settings. The shared report link leaves the scores out.
 

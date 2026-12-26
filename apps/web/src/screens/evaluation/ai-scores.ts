@@ -21,7 +21,19 @@ export const cutoffOf = (
 ): number => chosen ?? evaluation?.display.defaults?.score_cutoff ?? fallbackCutoff;
 
 const count = (value: number) => value.toLocaleString("en-US");
-const share = (part: number, whole: number) => `${Math.round((100 * part) / whole)}%`;
+const fewest = 5;
+
+function share(part: number, whole: number): string {
+  const shown = Math.round((100 * part) / whole);
+  if (part < whole && shown === 100) return ">99%";
+  return part && shown === 0 ? "<1%" : `${shown}%`;
+}
+
+function saidShare(part: number, whole: number): string {
+  const shown = share(part, whole);
+  if (shown === ">99%") return t`over 99%`;
+  return shown === "<1%" ? t`under 1%` : shown;
+}
 
 export const isRegion = (group: { kind: string }) => group.kind === "region";
 
@@ -31,16 +43,28 @@ export const objectsOf = (value: number, kind: string) =>
     : `${count(value)} ${plural(value, { one: "cell", other: "cells" })}`;
 
 export function leadLine(group: GroupQuality, cutoff: number): string {
-  const right = group.kept_right[stepOf(cutoff)] ?? 0;
-  const kept = right + (group.kept_wrong[stepOf(cutoff)] ?? 0);
+  const at = stepOf(cutoff);
+  const right = group.kept_right[at] ?? 0;
+  const kept = right + (group.kept_wrong[at] ?? 0);
   const names = isRegion(group) ? t`regions` : t`cells`;
   const lowest = cutoffText(cutoff);
-  if (!kept) return t`The AI scored none of the judged ${names} ${lowest} or higher.`;
-  const precision = share(right, kept);
-  if (!group.real)
-    return t`Keep only the ${names} the AI scores ${lowest} or higher: ${precision} of them are right. The reviewers confirmed and added none.`;
-  const held = share(right, group.real);
-  return t`Keep only the ${names} the AI scores ${lowest} or higher: ${precision} of them are right, and they still hold ${held} of the ${names} the reviewers confirmed or added.`;
+  const level = at === steps ? lowest : t`${lowest} or higher`;
+  if (!kept) return t`The AI scored none of the judged ${names} ${level}.`;
+  if (kept < fewest)
+    return kept === 1
+      ? t`Only 1 of the judged ${names} has an AI score of ${level}. That is too few for a percentage.`
+      : t`Only ${kept} of the judged ${names} have an AI score of ${level}. That is too few for a percentage.`;
+  const opening = at
+    ? t`Keep only the ${names} the AI scores ${level}:`
+    : t`Keep every one of the ${names} the AI scored:`;
+  if (!right)
+    return group.real
+      ? t`${opening} none of them are right.`
+      : t`${opening} none of them are right. The reviewers confirmed and added no ${names}.`;
+  const precision = right === kept ? t`all` : saidShare(right, kept);
+  const part = saidShare(right, group.real);
+  const held = right === group.real ? t`all` : t`${part} of all`;
+  return t`${opening} ${precision} of them are right, and ${held} ${names} the reviewers confirmed or added are kept.`;
 }
 
 export function coverageLine(row: ScoreCoverage | undefined): string {
@@ -54,8 +78,10 @@ export function coverageLine(row: ScoreCoverage | undefined): string {
     every < row.found
       ? t`Reviewers judged ${judged} of the ${found} the AI found, and these numbers are about those only.`
       : "",
-    row.left_out ? t`${unclear} without a clear answer left out.` : "",
-    row.without_score ? t`${unscored} without an AI score left out.` : "",
+    row.left_out === 1 ? t`${unclear} without a clear answer is left out.` : "",
+    row.left_out > 1 ? t`${unclear} without a clear answer are left out.` : "",
+    row.without_score === 1 ? t`${unscored} without an AI score is left out.` : "",
+    row.without_score > 1 ? t`${unscored} without an AI score are left out.` : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -64,6 +90,10 @@ export function coverageLine(row: ScoreCoverage | undefined): string {
 export function tooFewLine(group: GroupQuality): string {
   const judged = objectsOf(group.judged, group.kind);
   const needed = group.needed ?? 20;
+  if (!group.judged)
+    return isRegion(group)
+      ? t`No region has an AI score and a clear answer. It takes ${needed} to show how far the score can be trusted.`
+      : t`No cell has an AI score and a clear answer. It takes ${needed} to show how far the score can be trusted.`;
   return group.judged === 1
     ? t`${judged} has an AI score and a clear answer. It takes ${needed} to show how far the score can be trusted.`
     : t`${judged} have an AI score and a clear answer. It takes ${needed} to show how far the score can be trusted.`;
@@ -84,7 +114,9 @@ export const bandRows = (group: GroupQuality, decimals: number): string[][] =>
     count(band.right),
     band.share
       ? withInterval(band.share.value, band.share.interval, decimals)
-      : t`Fewer than 5 judged`,
+      : band.judged
+        ? t`Fewer than 5 judged`
+        : t`None judged`,
   ]);
 
 export const classRows = (groups: readonly GroupQuality[], cutoff: number): string[][] =>

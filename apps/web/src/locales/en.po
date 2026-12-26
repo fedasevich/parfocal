@@ -2259,6 +2259,10 @@ msgstr "{lockedCount} settings"
 msgid "{loose, plural, one {Group # loose shape by {0}} other {Group # loose shapes by {1}}}"
 msgstr "{loose, plural, one {Group # loose shape by {0}} other {Group # loose shapes by {1}}}"
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "{lowest} or higher"
+msgstr "{lowest} or higher"
+
 #. placeholder {0}: words.label
 #. placeholder {1}: thread.title
 #: src/annotations/comment-anchors.tsx
@@ -2386,6 +2390,18 @@ msgstr "{open} file{0} a look. The other {1} {2} fine. A file with a problem wai
 msgid "{open} file{0} for a fix. The rest upload now."
 msgstr "{open} file{0} for a fix. The rest upload now."
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "{opening} {precision} of them are right, and {held} {names} the reviewers confirmed or added are kept."
+msgstr "{opening} {precision} of them are right, and {held} {names} the reviewers confirmed or added are kept."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "{opening} none of them are right."
+msgstr "{opening} none of them are right."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "{opening} none of them are right. The reviewers confirmed and added no {names}."
+msgstr "{opening} none of them are right. The reviewers confirmed and added no {names}."
+
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "{openThreads} threads are still open."
 msgstr "{openThreads} threads are still open."
@@ -2416,6 +2432,10 @@ msgstr "{parent} could not be split. Nothing was changed."
 #: src/viewer/stage-review-objects.tsx
 msgid "{parent} is split into {count} parts. The AI result is not changed."
 msgstr "{parent} is split into {count} parts. The AI result is not changed."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "{part} of all"
+msgstr "{part} of all"
 
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "{pending, plural, one {# review not submitted} other {# reviews not submitted}}"
@@ -2714,16 +2734,24 @@ msgid "{typeName} cell"
 msgstr "{typeName} cell"
 
 #: src/screens/evaluation/ai-scores.ts
-msgid "{unclear} without a clear answer left out."
-msgstr "{unclear} without a clear answer left out."
+msgid "{unclear} without a clear answer are left out."
+msgstr "{unclear} without a clear answer are left out."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "{unclear} without a clear answer is left out."
+msgstr "{unclear} without a clear answer is left out."
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "{unsaved, plural, one {Not connected, # edit waiting to save} other {Not connected, # edits waiting to save}}"
 msgstr "{unsaved, plural, one {Not connected, # edit waiting to save} other {Not connected, # edits waiting to save}}"
 
 #: src/screens/evaluation/ai-scores.ts
-msgid "{unscored} without an AI score left out."
-msgstr "{unscored} without an AI score left out."
+msgid "{unscored} without an AI score are left out."
+msgstr "{unscored} without an AI score are left out."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "{unscored} without an AI score is left out."
+msgstr "{unscored} without an AI score is left out."
 
 #: src/screens/evaluation/ai-scores.ts
 msgid "{value, plural, one {cell} other {cells}}"
@@ -4165,6 +4193,7 @@ msgstr "Aim, methods and the rules for each class"
 msgid "Alignment"
 msgstr "Alignment"
 
+#: src/screens/evaluation/ai-scores.ts
 #: src/screens/project/tasks-tab.tsx
 msgid "all"
 msgstr "all"
@@ -4195,6 +4224,10 @@ msgstr "All actions"
 #: src/shell/shell-jobs.tsx
 msgid "All AI runs"
 msgstr "All AI runs"
+
+#: src/screens/measurements/region-table.tsx
+msgid "All cells"
+msgstr "All cells"
 
 #: src/flow-map/walk-bar.tsx
 msgid "All chapters"
@@ -5452,7 +5485,6 @@ msgstr "cells"
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/developer/developer-screen.tsx
-#: src/screens/measurements/region-table.tsx
 #: src/screens/project/settings-tab.tsx
 #: src/screens/review/object-card.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
@@ -5476,6 +5508,7 @@ msgid "Cells in your sample"
 msgstr "Cells in your sample"
 
 #: src/screens/evaluation/report-pages.tsx
+#: src/screens/evaluation/score-picture.tsx
 msgid "Cells judged"
 msgstr "Cells judged"
 
@@ -5891,7 +5924,6 @@ msgstr "Choose what you are told about, and by which way, in the notification se
 #: src/screens/dataset/dataset-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/evaluation/rescore-panel.tsx
-#: src/screens/measurements/region-table.tsx
 #: src/screens/new-task/how-step.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Class"
@@ -8598,8 +8630,8 @@ msgid "Few"
 msgstr "Few"
 
 #: src/screens/measurements/region-table.tsx
-msgid "Fewer classes"
-msgstr "Fewer classes"
+msgid "Fewer cell classes"
+msgstr "Fewer cell classes"
 
 #: src/screens/evaluation/ai-scores.ts
 msgid "Fewer than {needed} judged"
@@ -10443,6 +10475,10 @@ msgstr "Keep both"
 msgid "Keep editing"
 msgstr "Keep editing"
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "Keep every one of the {names} the AI scored:"
+msgstr "Keep every one of the {names} the AI scored:"
+
 #: src/feedback/feedback-dialog.tsx
 msgid "Keep it under {maxLength} characters"
 msgstr "Keep it under {maxLength} characters"
@@ -10460,12 +10496,8 @@ msgid "Keep my zoom on the next object"
 msgstr "Keep my zoom on the next object"
 
 #: src/screens/evaluation/ai-scores.ts
-msgid "Keep only the {names} the AI scores {lowest} or higher: {precision} of them are right, and they still hold {held} of the {names} the reviewers confirmed or added."
-msgstr "Keep only the {names} the AI scores {lowest} or higher: {precision} of them are right, and they still hold {held} of the {names} the reviewers confirmed or added."
-
-#: src/screens/evaluation/ai-scores.ts
-msgid "Keep only the {names} the AI scores {lowest} or higher: {precision} of them are right. The reviewers confirmed and added none."
-msgstr "Keep only the {names} the AI scores {lowest} or higher: {precision} of them are right. The reviewers confirmed and added none."
+msgid "Keep only the {names} the AI scores {level}:"
+msgstr "Keep only the {names} the AI scores {level}:"
 
 #: src/screens/evaluation/cutoff-zone.tsx
 msgid "Keep only what the AI scores this high or higher."
@@ -11771,8 +11803,8 @@ msgid "More actions for slide {slideTitle}"
 msgstr "More actions for slide {slideTitle}"
 
 #: src/screens/measurements/region-table.tsx
-msgid "More classes ({hiddenClasses})"
-msgstr "More classes ({hiddenClasses})"
+msgid "More cell classes ({hiddenClasses})"
+msgstr "More cell classes ({hiddenClasses})"
 
 #: src/screens/ai-runs/ai-runs-screen.tsx
 msgid "More filters"
@@ -12382,6 +12414,10 @@ msgstr "No archived projects"
 msgid "No area visits recorded yet."
 msgstr "No area visits recorded yet."
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "No cell has an AI score and a clear answer. It takes {needed} to show how far the score can be trusted."
+msgstr "No cell has an AI score and a clear answer. It takes {needed} to show how far the score can be trusted."
+
 #: src/measure/measurement-list.tsx
 #: src/screens/dataset/dataset-screen.tsx
 msgid "No class"
@@ -12573,6 +12609,10 @@ msgstr "No projects yet."
 #: src/viewer/pane-set-chooser.tsx
 msgid "No ready result sets"
 msgstr "No ready result sets"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "No region has an AI score and a clear answer. It takes {needed} to show how far the score can be trusted."
+msgstr "No region has an AI score and a clear answer. It takes {needed} to show how far the score can be trusted."
 
 #: src/screens/admin/people.tsx
 msgid "No researchers"
@@ -12814,6 +12854,10 @@ msgstr "None added yet."
 #: src/screens/evaluation/ai-scores.ts
 msgid "None confirmed"
 msgstr "None confirmed"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "None judged"
+msgstr "None judged"
 
 #: src/screens/evaluation/ai-scores.ts
 msgid "None kept"
@@ -13651,6 +13695,14 @@ msgstr "One step, then your first slide opens."
 msgid "One tile at a time, up to 4 at once. The origin is in level 0 pixels."
 msgstr "One tile at a time, up to 4 at once. The origin is in level 0 pixels."
 
+#: src/screens/evaluation/ai-scores.ts
+msgid "Only {kept} of the judged {names} have an AI score of {level}. That is too few for a percentage."
+msgstr "Only {kept} of the judged {names} have an AI score of {level}. That is too few for a percentage."
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "Only 1 of the judged {names} has an AI score of {level}. That is too few for a percentage."
+msgstr "Only 1 of the judged {names} has an AI score of {level}. That is too few for a percentage."
+
 #: src/screens/project/settings-tab.tsx
 msgid "Only a project owner can change these settings."
 msgstr "Only a project owner can change these settings."
@@ -14274,6 +14326,10 @@ msgstr "Outside any folder. Label and stain."
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Over 200 tumor cells"
 msgstr "Over 200 tumor cells"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "over 99%"
+msgstr "over 99%"
 
 #: src/screens/kpi/task-timing-panel.tsx
 msgid "Over target"
@@ -15597,6 +15653,10 @@ msgid "Region {0}"
 msgstr "Region {0}"
 
 #: src/screens/measurements/region-table.tsx
+msgid "Region class"
+msgstr "Region class"
+
+#: src/screens/measurements/region-table.tsx
 msgid "Region number"
 msgstr "Region number"
 
@@ -15631,6 +15691,7 @@ msgid "Regions and cells"
 msgstr "Regions and cells"
 
 #: src/screens/evaluation/report-pages.tsx
+#: src/screens/evaluation/score-picture.tsx
 msgid "Regions judged"
 msgstr "Regions judged"
 
@@ -16614,8 +16675,8 @@ msgid "Right and wrong regions by AI score, with precision and sensitivity"
 msgstr "Right and wrong regions by AI score, with precision and sensitivity"
 
 #: src/screens/evaluation/report-pages.tsx
-msgid "Right means the reviewers' consensus agrees with the AI. Objects that both the AI and the reviewers missed are not in these numbers."
-msgstr "Right means the reviewers' consensus agrees with the AI. Objects that both the AI and the reviewers missed are not in these numbers."
+msgid "Right means the reviewers' consensus agrees with the AI. Precision is the share of what is kept that is right. Sensitivity is the share of what the reviewers confirmed or added that is kept. Objects that both the AI and the reviewers missed are in neither."
+msgstr "Right means the reviewers' consensus agrees with the AI. Precision is the share of what is kept that is right. Sensitivity is the share of what the reviewers confirmed or added that is kept. Objects that both the AI and the reviewers missed are in neither."
 
 #: src/viewer/stage-maps.tsx
 msgid "Right: {rightName}"
@@ -19823,8 +19884,8 @@ msgid "The AI says {0}. After your corrections it looks like {1}."
 msgstr "The AI says {0}. After your corrections it looks like {1}."
 
 #: src/screens/evaluation/ai-scores.ts
-msgid "The AI scored none of the judged {names} {lowest} or higher."
-msgstr "The AI scored none of the judged {names} {lowest} or higher."
+msgid "The AI scored none of the judged {names} {level}."
+msgstr "The AI scored none of the judged {names} {level}."
 
 #. placeholder {0}: formatAreaMm(area.size)
 #. placeholder {1}: formatAreaMm(area.low)
@@ -22138,6 +22199,10 @@ msgstr "unchecked AI cells are left out of the export"
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "Unchecked AI cells in the export"
 msgstr "Unchecked AI cells in the export"
+
+#: src/screens/evaluation/ai-scores.ts
+msgid "under 1%"
+msgstr "under 1%"
 
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Under 200 tumor cells"

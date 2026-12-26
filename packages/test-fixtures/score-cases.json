@@ -1,0 +1,1850 @@
+{
+  "normal": {
+    "cutoff": 0.4,
+    "scores": {
+      "overall": [
+        {
+          "kind": "region",
+          "class_name": "all",
+          "judged": 207,
+          "needed": 20,
+          "real": 190,
+          "kept_right": [
+            169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169,
+            169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169,
+            169, 169, 169, 169, 169, 169, 169, 168, 168, 167, 167, 166, 165, 165, 164, 164, 163,
+            162, 162, 161, 161, 160, 159, 157, 156, 154, 153, 150, 148, 147, 145, 144, 142, 141,
+            139, 138, 136, 134, 133, 131, 130, 128, 127, 125, 124, 122, 121, 114, 107, 102, 95, 91,
+            84, 79, 72, 67, 60, 53, 48, 41, 36, 29, 25, 18, 13, 6, 1
+          ],
+          "kept_wrong": [
+            38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38,
+            38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 37, 36, 35,
+            34, 33, 31, 31, 29, 29, 28, 27, 26, 25, 24, 23, 22, 22, 21, 20, 20, 19, 18, 18, 17, 16,
+            15, 15, 14, 14, 13, 12, 11, 11, 10, 9, 9, 8, 7, 7, 6, 6, 5, 5, 4, 4, 4, 3, 3, 2, 2, 2,
+            1, 1, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 127,
+              "right": 121,
+              "share": {
+                "value": 0.952755905511811,
+                "numerator": 121,
+                "denominator": 127,
+                "interval": { "low": 0.9007560955638818, "high": 0.9781702098787735 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 56,
+              "right": 39,
+              "share": {
+                "value": 0.6964285714285714,
+                "numerator": 39,
+                "denominator": 56,
+                "interval": { "low": 0.5666413471427517, "high": 0.8009967491463056 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 24,
+              "right": 9,
+              "share": {
+                "value": 0.375,
+                "numerator": 9,
+                "denominator": 24,
+                "interval": { "low": 0.2115936755954878, "high": 0.5729003755732571 }
+              }
+            },
+            { "band": "doubtful", "lowest": 0.0, "judged": 0, "right": 0, "share": null }
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "kind": "region",
+          "class_name": "Isolated cells",
+          "judged": 3,
+          "needed": 20,
+          "real": 2,
+          "kept_right": [],
+          "kept_wrong": [],
+          "bands": []
+        },
+        {
+          "kind": "region",
+          "class_name": "Tumor",
+          "judged": 204,
+          "needed": 20,
+          "real": 188,
+          "kept_right": [
+            167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167,
+            167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167,
+            167, 167, 167, 167, 167, 167, 167, 166, 166, 165, 165, 164, 163, 163, 162, 162, 161,
+            160, 160, 159, 159, 158, 157, 155, 154, 152, 151, 149, 147, 146, 144, 143, 141, 140,
+            138, 137, 135, 133, 132, 130, 129, 127, 126, 124, 123, 121, 120, 114, 107, 102, 95, 91,
+            84, 79, 72, 67, 60, 53, 48, 41, 36, 29, 25, 18, 13, 6, 1
+          ],
+          "kept_wrong": [
+            37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37,
+            37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 36, 35, 34,
+            33, 32, 31, 31, 29, 29, 28, 27, 26, 25, 24, 23, 22, 22, 21, 20, 20, 19, 18, 18, 17, 16,
+            15, 15, 14, 14, 13, 12, 11, 11, 10, 9, 9, 8, 7, 7, 6, 6, 5, 5, 4, 4, 4, 3, 3, 2, 2, 2,
+            1, 1, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 126,
+              "right": 120,
+              "share": {
+                "value": 0.9523809523809523,
+                "numerator": 120,
+                "denominator": 126,
+                "interval": { "low": 0.8999983205231048, "high": 0.9779955116120489 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 55,
+              "right": 38,
+              "share": {
+                "value": 0.6909090909090909,
+                "numerator": 38,
+                "denominator": 55,
+                "interval": { "low": 0.5597140984246408, "high": 0.7971771211488353 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 23,
+              "right": 9,
+              "share": {
+                "value": 0.391304347826087,
+                "numerator": 9,
+                "denominator": 23,
+                "interval": { "low": 0.22157622792477946, "high": 0.5921447760861828 }
+              }
+            },
+            { "band": "doubtful", "lowest": 0.0, "judged": 0, "right": 0, "share": null }
+          ]
+        }
+      ],
+      "coverage": [
+        { "kind": "region", "found": 412, "judged": 207, "left_out": 1, "without_score": 0 },
+        { "kind": "cell", "found": 0, "judged": 0, "left_out": 0, "without_score": 0 }
+      ]
+    },
+    "lines": [
+      "Keep only the regions the AI scores 0.40 or higher: 82% of them are right, and 89% of all regions the reviewers confirmed or added are kept."
+    ],
+    "covered": [
+      "Reviewers judged 208 of the 412 regions the AI found, and these numbers are about those only. 1 region without a clear answer is left out.",
+      ""
+    ]
+  },
+  "all-right": {
+    "cutoff": 0.5,
+    "scores": {
+      "overall": [
+        {
+          "kind": "region",
+          "class_name": "all",
+          "judged": 60,
+          "needed": 20,
+          "real": 60,
+          "kept_right": [
+            60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60,
+            60, 60, 60, 60, 60, 60, 60, 60, 60, 59, 58, 57, 57, 56, 55, 54, 53, 52, 52, 51, 50, 49,
+            48, 47, 46, 46, 45, 44, 43, 42, 41, 40, 39, 38, 38, 37, 36, 35, 34, 33, 32, 32, 31, 30,
+            29, 28, 27, 27, 26, 25, 24, 23, 22, 21, 21, 20, 19, 18, 17, 16, 15, 15, 14, 13, 12, 11,
+            10, 10, 9, 8, 7, 6, 5, 4, 4, 3, 2, 1, 0
+          ],
+          "kept_wrong": [
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 17,
+              "right": 17,
+              "share": {
+                "value": 1.0,
+                "numerator": 17,
+                "denominator": 17,
+                "interval": { "low": 0.8156818649911484, "high": 1.0 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 21,
+              "right": 21,
+              "share": {
+                "value": 1.0,
+                "numerator": 21,
+                "denominator": 21,
+                "interval": { "low": 0.845360981075153, "high": 1.0 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 14,
+              "right": 14,
+              "share": {
+                "value": 1.0,
+                "numerator": 14,
+                "denominator": 14,
+                "interval": { "low": 0.7846891972623644, "high": 1.0 }
+              }
+            },
+            {
+              "band": "doubtful",
+              "lowest": 0.0,
+              "judged": 8,
+              "right": 8,
+              "share": {
+                "value": 1.0,
+                "numerator": 8,
+                "denominator": 8,
+                "interval": { "low": 0.67559243511612, "high": 1.0 }
+              }
+            }
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "kind": "region",
+          "class_name": "Tumor",
+          "judged": 60,
+          "needed": 20,
+          "real": 60,
+          "kept_right": [
+            60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60,
+            60, 60, 60, 60, 60, 60, 60, 60, 60, 59, 58, 57, 57, 56, 55, 54, 53, 52, 52, 51, 50, 49,
+            48, 47, 46, 46, 45, 44, 43, 42, 41, 40, 39, 38, 38, 37, 36, 35, 34, 33, 32, 32, 31, 30,
+            29, 28, 27, 27, 26, 25, 24, 23, 22, 21, 21, 20, 19, 18, 17, 16, 15, 15, 14, 13, 12, 11,
+            10, 10, 9, 8, 7, 6, 5, 4, 4, 3, 2, 1, 0
+          ],
+          "kept_wrong": [
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 17,
+              "right": 17,
+              "share": {
+                "value": 1.0,
+                "numerator": 17,
+                "denominator": 17,
+                "interval": { "low": 0.8156818649911484, "high": 1.0 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 21,
+              "right": 21,
+              "share": {
+                "value": 1.0,
+                "numerator": 21,
+                "denominator": 21,
+                "interval": { "low": 0.845360981075153, "high": 1.0 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 14,
+              "right": 14,
+              "share": {
+                "value": 1.0,
+                "numerator": 14,
+                "denominator": 14,
+                "interval": { "low": 0.7846891972623644, "high": 1.0 }
+              }
+            },
+            {
+              "band": "doubtful",
+              "lowest": 0.0,
+              "judged": 8,
+              "right": 8,
+              "share": {
+                "value": 1.0,
+                "numerator": 8,
+                "denominator": 8,
+                "interval": { "low": 0.67559243511612, "high": 1.0 }
+              }
+            }
+          ]
+        }
+      ],
+      "coverage": [
+        { "kind": "region", "found": 60, "judged": 60, "left_out": 0, "without_score": 0 },
+        { "kind": "cell", "found": 0, "judged": 0, "left_out": 0, "without_score": 0 }
+      ]
+    },
+    "lines": [
+      "Keep only the regions the AI scores 0.50 or higher: all of them are right, and 72% of all regions the reviewers confirmed or added are kept."
+    ],
+    "covered": ["", ""]
+  },
+  "all-wrong": {
+    "cutoff": 0.5,
+    "scores": {
+      "overall": [
+        {
+          "kind": "region",
+          "class_name": "all",
+          "judged": 60,
+          "needed": 20,
+          "real": 0,
+          "kept_right": [
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "kept_wrong": [
+            60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60,
+            60, 60, 60, 60, 60, 60, 60, 60, 60, 59, 58, 57, 57, 56, 55, 54, 53, 52, 52, 51, 50, 49,
+            48, 47, 46, 46, 45, 44, 43, 42, 41, 40, 39, 38, 38, 37, 36, 35, 34, 33, 32, 32, 31, 30,
+            29, 28, 27, 27, 26, 25, 24, 23, 22, 21, 21, 20, 19, 18, 17, 16, 15, 15, 14, 13, 12, 11,
+            10, 10, 9, 8, 7, 6, 5, 4, 4, 3, 2, 1, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 17,
+              "right": 0,
+              "share": {
+                "value": 0.0,
+                "numerator": 0,
+                "denominator": 17,
+                "interval": { "low": 1.3877787807814457e-17, "high": 0.18431813500885175 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 21,
+              "right": 0,
+              "share": {
+                "value": 0.0,
+                "numerator": 0,
+                "denominator": 21,
+                "interval": { "low": 0.0, "high": 0.15463901892484688 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 14,
+              "right": 0,
+              "share": {
+                "value": 0.0,
+                "numerator": 0,
+                "denominator": 14,
+                "interval": { "low": 0.0, "high": 0.2153108027376357 }
+              }
+            },
+            {
+              "band": "doubtful",
+              "lowest": 0.0,
+              "judged": 8,
+              "right": 0,
+              "share": {
+                "value": 0.0,
+                "numerator": 0,
+                "denominator": 8,
+                "interval": { "low": 0.0, "high": 0.3244075648838801 }
+              }
+            }
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "kind": "region",
+          "class_name": "Tumor",
+          "judged": 60,
+          "needed": 20,
+          "real": 0,
+          "kept_right": [
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "kept_wrong": [
+            60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60,
+            60, 60, 60, 60, 60, 60, 60, 60, 60, 59, 58, 57, 57, 56, 55, 54, 53, 52, 52, 51, 50, 49,
+            48, 47, 46, 46, 45, 44, 43, 42, 41, 40, 39, 38, 38, 37, 36, 35, 34, 33, 32, 32, 31, 30,
+            29, 28, 27, 27, 26, 25, 24, 23, 22, 21, 21, 20, 19, 18, 17, 16, 15, 15, 14, 13, 12, 11,
+            10, 10, 9, 8, 7, 6, 5, 4, 4, 3, 2, 1, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 17,
+              "right": 0,
+              "share": {
+                "value": 0.0,
+                "numerator": 0,
+                "denominator": 17,
+                "interval": { "low": 1.3877787807814457e-17, "high": 0.18431813500885175 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 21,
+              "right": 0,
+              "share": {
+                "value": 0.0,
+                "numerator": 0,
+                "denominator": 21,
+                "interval": { "low": 0.0, "high": 0.15463901892484688 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 14,
+              "right": 0,
+              "share": {
+                "value": 0.0,
+                "numerator": 0,
+                "denominator": 14,
+                "interval": { "low": 0.0, "high": 0.2153108027376357 }
+              }
+            },
+            {
+              "band": "doubtful",
+              "lowest": 0.0,
+              "judged": 8,
+              "right": 0,
+              "share": {
+                "value": 0.0,
+                "numerator": 0,
+                "denominator": 8,
+                "interval": { "low": 0.0, "high": 0.3244075648838801 }
+              }
+            }
+          ]
+        }
+      ],
+      "coverage": [
+        { "kind": "region", "found": 60, "judged": 60, "left_out": 0, "without_score": 0 },
+        { "kind": "cell", "found": 0, "judged": 0, "left_out": 0, "without_score": 0 }
+      ]
+    },
+    "lines": [
+      "Keep only the regions the AI scores 0.50 or higher: none of them are right. The reviewers confirmed and added no regions."
+    ],
+    "covered": ["", ""]
+  },
+  "nothing-judged": {
+    "cutoff": 0.5,
+    "scores": {
+      "overall": [],
+      "classes": [],
+      "coverage": [
+        { "kind": "region", "found": 40, "judged": 0, "left_out": 0, "without_score": 0 },
+        { "kind": "cell", "found": 0, "judged": 0, "left_out": 0, "without_score": 0 }
+      ]
+    },
+    "lines": [],
+    "covered": [
+      "Reviewers judged 0 of the 40 regions the AI found, and these numbers are about those only.",
+      ""
+    ]
+  },
+  "19-judged": {
+    "cutoff": 0.5,
+    "scores": {
+      "overall": [
+        {
+          "kind": "region",
+          "class_name": "all",
+          "judged": 19,
+          "needed": 20,
+          "real": 12,
+          "kept_right": [],
+          "kept_wrong": [],
+          "bands": []
+        }
+      ],
+      "classes": [
+        {
+          "kind": "region",
+          "class_name": "Tumor",
+          "judged": 19,
+          "needed": 20,
+          "real": 12,
+          "kept_right": [],
+          "kept_wrong": [],
+          "bands": []
+        }
+      ],
+      "coverage": [
+        { "kind": "region", "found": 40, "judged": 19, "left_out": 0, "without_score": 0 },
+        { "kind": "cell", "found": 0, "judged": 0, "left_out": 0, "without_score": 0 }
+      ]
+    },
+    "lines": [
+      "19 regions have an AI score and a clear answer. It takes 20 to show how far the score can be trusted."
+    ],
+    "covered": [
+      "Reviewers judged 19 of the 40 regions the AI found, and these numbers are about those only.",
+      ""
+    ]
+  },
+  "cutoff-0": {
+    "cutoff": 0.0,
+    "scores": {
+      "overall": [
+        {
+          "kind": "region",
+          "class_name": "all",
+          "judged": 207,
+          "needed": 20,
+          "real": 190,
+          "kept_right": [
+            169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169,
+            169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169,
+            169, 169, 169, 169, 169, 169, 169, 168, 168, 167, 167, 166, 165, 165, 164, 164, 163,
+            162, 162, 161, 161, 160, 159, 157, 156, 154, 153, 150, 148, 147, 145, 144, 142, 141,
+            139, 138, 136, 134, 133, 131, 130, 128, 127, 125, 124, 122, 121, 114, 107, 102, 95, 91,
+            84, 79, 72, 67, 60, 53, 48, 41, 36, 29, 25, 18, 13, 6, 1
+          ],
+          "kept_wrong": [
+            38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38,
+            38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 37, 36, 35,
+            34, 33, 31, 31, 29, 29, 28, 27, 26, 25, 24, 23, 22, 22, 21, 20, 20, 19, 18, 18, 17, 16,
+            15, 15, 14, 14, 13, 12, 11, 11, 10, 9, 9, 8, 7, 7, 6, 6, 5, 5, 4, 4, 4, 3, 3, 2, 2, 2,
+            1, 1, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 127,
+              "right": 121,
+              "share": {
+                "value": 0.952755905511811,
+                "numerator": 121,
+                "denominator": 127,
+                "interval": { "low": 0.9007560955638818, "high": 0.9781702098787735 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 56,
+              "right": 39,
+              "share": {
+                "value": 0.6964285714285714,
+                "numerator": 39,
+                "denominator": 56,
+                "interval": { "low": 0.5666413471427517, "high": 0.8009967491463056 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 24,
+              "right": 9,
+              "share": {
+                "value": 0.375,
+                "numerator": 9,
+                "denominator": 24,
+                "interval": { "low": 0.2115936755954878, "high": 0.5729003755732571 }
+              }
+            },
+            { "band": "doubtful", "lowest": 0.0, "judged": 0, "right": 0, "share": null }
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "kind": "region",
+          "class_name": "Isolated cells",
+          "judged": 3,
+          "needed": 20,
+          "real": 2,
+          "kept_right": [],
+          "kept_wrong": [],
+          "bands": []
+        },
+        {
+          "kind": "region",
+          "class_name": "Tumor",
+          "judged": 204,
+          "needed": 20,
+          "real": 188,
+          "kept_right": [
+            167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167,
+            167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167,
+            167, 167, 167, 167, 167, 167, 167, 166, 166, 165, 165, 164, 163, 163, 162, 162, 161,
+            160, 160, 159, 159, 158, 157, 155, 154, 152, 151, 149, 147, 146, 144, 143, 141, 140,
+            138, 137, 135, 133, 132, 130, 129, 127, 126, 124, 123, 121, 120, 114, 107, 102, 95, 91,
+            84, 79, 72, 67, 60, 53, 48, 41, 36, 29, 25, 18, 13, 6, 1
+          ],
+          "kept_wrong": [
+            37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37,
+            37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 36, 35, 34,
+            33, 32, 31, 31, 29, 29, 28, 27, 26, 25, 24, 23, 22, 22, 21, 20, 20, 19, 18, 18, 17, 16,
+            15, 15, 14, 14, 13, 12, 11, 11, 10, 9, 9, 8, 7, 7, 6, 6, 5, 5, 4, 4, 4, 3, 3, 2, 2, 2,
+            1, 1, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 126,
+              "right": 120,
+              "share": {
+                "value": 0.9523809523809523,
+                "numerator": 120,
+                "denominator": 126,
+                "interval": { "low": 0.8999983205231048, "high": 0.9779955116120489 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 55,
+              "right": 38,
+              "share": {
+                "value": 0.6909090909090909,
+                "numerator": 38,
+                "denominator": 55,
+                "interval": { "low": 0.5597140984246408, "high": 0.7971771211488353 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 23,
+              "right": 9,
+              "share": {
+                "value": 0.391304347826087,
+                "numerator": 9,
+                "denominator": 23,
+                "interval": { "low": 0.22157622792477946, "high": 0.5921447760861828 }
+              }
+            },
+            { "band": "doubtful", "lowest": 0.0, "judged": 0, "right": 0, "share": null }
+          ]
+        }
+      ],
+      "coverage": [
+        { "kind": "region", "found": 412, "judged": 207, "left_out": 1, "without_score": 0 },
+        { "kind": "cell", "found": 0, "judged": 0, "left_out": 0, "without_score": 0 }
+      ]
+    },
+    "lines": [
+      "Keep every one of the regions the AI scored: 82% of them are right, and 89% of all regions the reviewers confirmed or added are kept."
+    ],
+    "covered": [
+      "Reviewers judged 208 of the 412 regions the AI found, and these numbers are about those only. 1 region without a clear answer is left out.",
+      ""
+    ]
+  },
+  "cutoff-1": {
+    "cutoff": 1.0,
+    "scores": {
+      "overall": [
+        {
+          "kind": "region",
+          "class_name": "all",
+          "judged": 211,
+          "needed": 20,
+          "real": 194,
+          "kept_right": [
+            173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173,
+            173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173,
+            173, 173, 173, 173, 173, 173, 173, 172, 172, 171, 171, 170, 169, 169, 168, 168, 167,
+            166, 166, 165, 165, 164, 163, 161, 160, 158, 157, 155, 153, 152, 150, 149, 147, 146,
+            144, 143, 141, 139, 138, 136, 135, 133, 132, 130, 129, 127, 126, 120, 113, 108, 101, 97,
+            90, 85, 78, 73, 66, 59, 54, 47, 42, 35, 31, 24, 19, 12, 7
+          ],
+          "kept_wrong": [
+            38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38,
+            38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 37, 36, 35,
+            34, 33, 32, 32, 30, 30, 29, 28, 27, 26, 25, 24, 23, 23, 22, 21, 21, 20, 19, 19, 18, 17,
+            16, 16, 15, 15, 14, 13, 12, 12, 11, 10, 10, 9, 8, 8, 7, 7, 6, 6, 5, 5, 5, 4, 4, 3, 3, 3,
+            2, 2, 1, 1, 1, 1, 1, 1, 1
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 133,
+              "right": 126,
+              "share": {
+                "value": 0.9473684210526315,
+                "numerator": 126,
+                "denominator": 133,
+                "interval": { "low": 0.895345221012684, "high": 0.9742742716874622 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 55,
+              "right": 38,
+              "share": {
+                "value": 0.6909090909090909,
+                "numerator": 38,
+                "denominator": 55,
+                "interval": { "low": 0.5597140984246408, "high": 0.7971771211488353 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 23,
+              "right": 9,
+              "share": {
+                "value": 0.391304347826087,
+                "numerator": 9,
+                "denominator": 23,
+                "interval": { "low": 0.22157622792477946, "high": 0.5921447760861828 }
+              }
+            },
+            { "band": "doubtful", "lowest": 0.0, "judged": 0, "right": 0, "share": null }
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "kind": "region",
+          "class_name": "Tumor",
+          "judged": 211,
+          "needed": 20,
+          "real": 194,
+          "kept_right": [
+            173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173,
+            173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173, 173,
+            173, 173, 173, 173, 173, 173, 173, 172, 172, 171, 171, 170, 169, 169, 168, 168, 167,
+            166, 166, 165, 165, 164, 163, 161, 160, 158, 157, 155, 153, 152, 150, 149, 147, 146,
+            144, 143, 141, 139, 138, 136, 135, 133, 132, 130, 129, 127, 126, 120, 113, 108, 101, 97,
+            90, 85, 78, 73, 66, 59, 54, 47, 42, 35, 31, 24, 19, 12, 7
+          ],
+          "kept_wrong": [
+            38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38,
+            38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 37, 36, 35,
+            34, 33, 32, 32, 30, 30, 29, 28, 27, 26, 25, 24, 23, 23, 22, 21, 21, 20, 19, 19, 18, 17,
+            16, 16, 15, 15, 14, 13, 12, 12, 11, 10, 10, 9, 8, 8, 7, 7, 6, 6, 5, 5, 5, 4, 4, 3, 3, 3,
+            2, 2, 1, 1, 1, 1, 1, 1, 1
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 133,
+              "right": 126,
+              "share": {
+                "value": 0.9473684210526315,
+                "numerator": 126,
+                "denominator": 133,
+                "interval": { "low": 0.895345221012684, "high": 0.9742742716874622 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 55,
+              "right": 38,
+              "share": {
+                "value": 0.6909090909090909,
+                "numerator": 38,
+                "denominator": 55,
+                "interval": { "low": 0.5597140984246408, "high": 0.7971771211488353 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 23,
+              "right": 9,
+              "share": {
+                "value": 0.391304347826087,
+                "numerator": 9,
+                "denominator": 23,
+                "interval": { "low": 0.22157622792477946, "high": 0.5921447760861828 }
+              }
+            },
+            { "band": "doubtful", "lowest": 0.0, "judged": 0, "right": 0, "share": null }
+          ]
+        }
+      ],
+      "coverage": [
+        { "kind": "region", "found": 412, "judged": 211, "left_out": 0, "without_score": 0 },
+        { "kind": "cell", "found": 0, "judged": 0, "left_out": 0, "without_score": 0 }
+      ]
+    },
+    "lines": [
+      "Keep only the regions the AI scores 1.00: 88% of them are right, and 4% of all regions the reviewers confirmed or added are kept."
+    ],
+    "covered": [
+      "Reviewers judged 211 of the 412 regions the AI found, and these numbers are about those only.",
+      ""
+    ]
+  },
+  "same-end": {
+    "cutoff": 0.7,
+    "scores": {
+      "overall": [
+        {
+          "kind": "region",
+          "class_name": "all",
+          "judged": 80,
+          "needed": 20,
+          "real": 40,
+          "kept_right": [
+            40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40,
+            40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 39, 39, 39, 39, 38, 38, 38, 37, 37, 37, 36, 36,
+            36, 36, 35, 35, 35, 35, 34, 34, 34, 33, 33, 33, 32, 32, 32, 32, 31, 31, 31, 30, 30, 30,
+            30, 29, 29, 29, 28, 28, 28, 27, 27, 27, 27, 26, 26, 26, 26, 25, 25, 25, 24, 24, 24, 24,
+            23, 23, 23, 22, 22, 22, 21, 21, 21, 21, 20, 20, 20
+          ],
+          "kept_wrong": [
+            40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40,
+            40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 39, 39, 39, 39, 38, 38, 38, 37, 37, 37, 36, 36,
+            36, 36, 35, 35, 35, 35, 34, 34, 34, 33, 33, 33, 32, 32, 32, 32, 31, 31, 31, 30, 30, 30,
+            30, 29, 29, 29, 28, 28, 28, 27, 27, 27, 27, 26, 26, 26, 26, 25, 25, 25, 24, 24, 24, 24,
+            23, 23, 23, 22, 22, 22, 21, 21, 21, 21, 20, 20, 20
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 52,
+              "right": 26,
+              "share": {
+                "value": 0.5,
+                "numerator": 26,
+                "denominator": 52,
+                "interval": { "low": 0.3688586295978055, "high": 0.6311413704021944 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 14,
+              "right": 7,
+              "share": {
+                "value": 0.5,
+                "numerator": 7,
+                "denominator": 14,
+                "interval": { "low": 0.2679920245241364, "high": 0.7320079754758636 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 8,
+              "right": 4,
+              "share": {
+                "value": 0.5,
+                "numerator": 4,
+                "denominator": 8,
+                "interval": { "low": 0.21521606221387762, "high": 0.7847839377861223 }
+              }
+            },
+            {
+              "band": "doubtful",
+              "lowest": 0.0,
+              "judged": 6,
+              "right": 3,
+              "share": {
+                "value": 0.5,
+                "numerator": 3,
+                "denominator": 6,
+                "interval": { "low": 0.18761630648265054, "high": 0.8123836935173494 }
+              }
+            }
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "kind": "region",
+          "class_name": "Tumor",
+          "judged": 80,
+          "needed": 20,
+          "real": 40,
+          "kept_right": [
+            40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40,
+            40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 39, 39, 39, 39, 38, 38, 38, 37, 37, 37, 36, 36,
+            36, 36, 35, 35, 35, 35, 34, 34, 34, 33, 33, 33, 32, 32, 32, 32, 31, 31, 31, 30, 30, 30,
+            30, 29, 29, 29, 28, 28, 28, 27, 27, 27, 27, 26, 26, 26, 26, 25, 25, 25, 24, 24, 24, 24,
+            23, 23, 23, 22, 22, 22, 21, 21, 21, 21, 20, 20, 20
+          ],
+          "kept_wrong": [
+            40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40,
+            40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 39, 39, 39, 39, 38, 38, 38, 37, 37, 37, 36, 36,
+            36, 36, 35, 35, 35, 35, 34, 34, 34, 33, 33, 33, 32, 32, 32, 32, 31, 31, 31, 30, 30, 30,
+            30, 29, 29, 29, 28, 28, 28, 27, 27, 27, 27, 26, 26, 26, 26, 25, 25, 25, 24, 24, 24, 24,
+            23, 23, 23, 22, 22, 22, 21, 21, 21, 21, 20, 20, 20
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 52,
+              "right": 26,
+              "share": {
+                "value": 0.5,
+                "numerator": 26,
+                "denominator": 52,
+                "interval": { "low": 0.3688586295978055, "high": 0.6311413704021944 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 14,
+              "right": 7,
+              "share": {
+                "value": 0.5,
+                "numerator": 7,
+                "denominator": 14,
+                "interval": { "low": 0.2679920245241364, "high": 0.7320079754758636 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 8,
+              "right": 4,
+              "share": {
+                "value": 0.5,
+                "numerator": 4,
+                "denominator": 8,
+                "interval": { "low": 0.21521606221387762, "high": 0.7847839377861223 }
+              }
+            },
+            {
+              "band": "doubtful",
+              "lowest": 0.0,
+              "judged": 6,
+              "right": 3,
+              "share": {
+                "value": 0.5,
+                "numerator": 3,
+                "denominator": 6,
+                "interval": { "low": 0.18761630648265054, "high": 0.8123836935173494 }
+              }
+            }
+          ]
+        }
+      ],
+      "coverage": [
+        { "kind": "region", "found": 80, "judged": 80, "left_out": 0, "without_score": 0 },
+        { "kind": "cell", "found": 0, "judged": 0, "left_out": 0, "without_score": 0 }
+      ]
+    },
+    "lines": [
+      "Keep only the regions the AI scores 0.70 or higher: 50% of them are right, and 70% of all regions the reviewers confirmed or added are kept."
+    ],
+    "covered": ["", ""]
+  },
+  "long-name": {
+    "cutoff": 0.55,
+    "scores": {
+      "overall": [
+        {
+          "kind": "region",
+          "class_name": "all",
+          "judged": 229,
+          "needed": 20,
+          "real": 196,
+          "kept_right": [
+            187, 187, 187, 187, 187, 187, 187, 187, 187, 187, 187, 187, 187, 187, 187, 187, 187,
+            187, 187, 187, 187, 187, 187, 187, 187, 187, 187, 187, 187, 187, 187, 187, 187, 187,
+            187, 187, 187, 187, 187, 187, 187, 186, 185, 184, 184, 182, 181, 181, 179, 179, 178,
+            176, 176, 175, 174, 173, 172, 169, 168, 166, 164, 162, 160, 158, 156, 155, 152, 151,
+            149, 147, 145, 143, 141, 139, 138, 135, 134, 132, 130, 128, 127, 120, 113, 108, 100, 96,
+            89, 83, 76, 71, 63, 56, 51, 43, 38, 31, 26, 19, 14, 6, 1
+          ],
+          "kept_wrong": [
+            42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42,
+            42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 41, 40, 39,
+            37, 36, 35, 35, 33, 33, 31, 30, 29, 28, 27, 25, 24, 24, 23, 22, 22, 21, 19, 19, 18, 17,
+            16, 16, 14, 14, 13, 12, 11, 11, 10, 9, 9, 8, 7, 7, 6, 6, 5, 5, 4, 4, 4, 3, 3, 2, 2, 2,
+            1, 1, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 133,
+              "right": 127,
+              "share": {
+                "value": 0.9548872180451128,
+                "numerator": 127,
+                "denominator": 133,
+                "interval": { "low": 0.9050721551368458, "high": 0.9791627912221265 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 65,
+              "right": 46,
+              "share": {
+                "value": 0.7076923076923077,
+                "numerator": 46,
+                "denominator": 65,
+                "interval": { "low": 0.5880396276349971, "high": 0.8041658901232009 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 31,
+              "right": 14,
+              "share": {
+                "value": 0.45161290322580644,
+                "numerator": 14,
+                "denominator": 31,
+                "interval": { "low": 0.2916173598052002, "high": 0.6222783236264547 }
+              }
+            },
+            { "band": "doubtful", "lowest": 0.0, "judged": 0, "right": 0, "share": null }
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "kind": "region",
+          "class_name": "Invasive carcinoma of no special type G2",
+          "judged": 204,
+          "needed": 20,
+          "real": 176,
+          "kept_right": [
+            167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167,
+            167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167,
+            167, 167, 167, 167, 167, 167, 167, 166, 166, 165, 165, 164, 163, 163, 162, 162, 161,
+            160, 160, 159, 159, 158, 157, 155, 154, 152, 151, 149, 147, 146, 144, 143, 141, 140,
+            138, 137, 135, 133, 132, 130, 129, 127, 126, 124, 123, 121, 120, 114, 107, 102, 95, 91,
+            84, 79, 72, 67, 60, 53, 48, 41, 36, 29, 25, 18, 13, 6, 1
+          ],
+          "kept_wrong": [
+            37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37,
+            37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 36, 35, 34,
+            33, 32, 31, 31, 29, 29, 28, 27, 26, 25, 24, 23, 22, 22, 21, 20, 20, 19, 18, 18, 17, 16,
+            15, 15, 14, 14, 13, 12, 11, 11, 10, 9, 9, 8, 7, 7, 6, 6, 5, 5, 4, 4, 4, 3, 3, 2, 2, 2,
+            1, 1, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 126,
+              "right": 120,
+              "share": {
+                "value": 0.9523809523809523,
+                "numerator": 120,
+                "denominator": 126,
+                "interval": { "low": 0.8999983205231048, "high": 0.9779955116120489 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 55,
+              "right": 38,
+              "share": {
+                "value": 0.6909090909090909,
+                "numerator": 38,
+                "denominator": 55,
+                "interval": { "low": 0.5597140984246408, "high": 0.7971771211488353 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 23,
+              "right": 9,
+              "share": {
+                "value": 0.391304347826087,
+                "numerator": 9,
+                "denominator": 23,
+                "interval": { "low": 0.22157622792477946, "high": 0.5921447760861828 }
+              }
+            },
+            { "band": "doubtful", "lowest": 0.0, "judged": 0, "right": 0, "share": null }
+          ]
+        },
+        {
+          "kind": "region",
+          "class_name": "Tumor",
+          "judged": 25,
+          "needed": 20,
+          "real": 20,
+          "kept_right": [
+            20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20,
+            20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 19, 19,
+            19, 18, 18, 18, 17, 17, 17, 16, 16, 16, 15, 15, 15, 14, 14, 14, 13, 13, 13, 12, 12, 12,
+            11, 11, 11, 10, 10, 10, 9, 9, 9, 8, 8, 8, 7, 7, 7, 6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3,
+            2, 2, 2, 1, 1, 1, 0, 0
+          ],
+          "kept_wrong": [
+            5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
+            5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 2, 2, 2,
+            2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 7,
+              "right": 7,
+              "share": {
+                "value": 1.0,
+                "numerator": 7,
+                "denominator": 7,
+                "interval": { "low": 0.6456695649333128, "high": 1.0 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 10,
+              "right": 8,
+              "share": {
+                "value": 0.8,
+                "numerator": 8,
+                "denominator": 10,
+                "interval": { "low": 0.4901624715366419, "high": 0.9433178485456246 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 8,
+              "right": 5,
+              "share": {
+                "value": 0.625,
+                "numerator": 5,
+                "denominator": 8,
+                "interval": { "low": 0.30574239460262737, "high": 0.8631557141764026 }
+              }
+            },
+            { "band": "doubtful", "lowest": 0.0, "judged": 0, "right": 0, "share": null }
+          ]
+        }
+      ],
+      "coverage": [
+        { "kind": "region", "found": 300, "judged": 229, "left_out": 0, "without_score": 0 },
+        { "kind": "cell", "found": 0, "judged": 0, "left_out": 0, "without_score": 0 }
+      ]
+    },
+    "lines": [
+      "Keep only the regions the AI scores 0.55 or higher: 87% of them are right, and 88% of all regions the reviewers confirmed or added are kept."
+    ],
+    "covered": [
+      "Reviewers judged 229 of the 300 regions the AI found, and these numbers are about those only.",
+      ""
+    ]
+  },
+  "regions-and-cells": {
+    "cutoff": 0.6,
+    "scores": {
+      "overall": [
+        {
+          "kind": "region",
+          "class_name": "all",
+          "judged": 207,
+          "needed": 20,
+          "real": 190,
+          "kept_right": [
+            169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169,
+            169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169, 169,
+            169, 169, 169, 169, 169, 169, 169, 168, 168, 167, 167, 166, 165, 165, 164, 164, 163,
+            162, 162, 161, 161, 160, 159, 157, 156, 154, 153, 150, 148, 147, 145, 144, 142, 141,
+            139, 138, 136, 134, 133, 131, 130, 128, 127, 125, 124, 122, 121, 114, 107, 102, 95, 91,
+            84, 79, 72, 67, 60, 53, 48, 41, 36, 29, 25, 18, 13, 6, 1
+          ],
+          "kept_wrong": [
+            38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38,
+            38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 37, 36, 35,
+            34, 33, 31, 31, 29, 29, 28, 27, 26, 25, 24, 23, 22, 22, 21, 20, 20, 19, 18, 18, 17, 16,
+            15, 15, 14, 14, 13, 12, 11, 11, 10, 9, 9, 8, 7, 7, 6, 6, 5, 5, 4, 4, 4, 3, 3, 2, 2, 2,
+            1, 1, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 127,
+              "right": 121,
+              "share": {
+                "value": 0.952755905511811,
+                "numerator": 121,
+                "denominator": 127,
+                "interval": { "low": 0.9007560955638818, "high": 0.9781702098787735 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 56,
+              "right": 39,
+              "share": {
+                "value": 0.6964285714285714,
+                "numerator": 39,
+                "denominator": 56,
+                "interval": { "low": 0.5666413471427517, "high": 0.8009967491463056 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 24,
+              "right": 9,
+              "share": {
+                "value": 0.375,
+                "numerator": 9,
+                "denominator": 24,
+                "interval": { "low": 0.2115936755954878, "high": 0.5729003755732571 }
+              }
+            },
+            { "band": "doubtful", "lowest": 0.0, "judged": 0, "right": 0, "share": null }
+          ]
+        },
+        {
+          "kind": "cell",
+          "class_name": "all",
+          "judged": 2550,
+          "needed": 20,
+          "real": 2330,
+          "kept_right": [
+            2200, 2200, 2200, 2200, 2200, 2200, 2200, 2200, 2200, 2200, 2200, 2200, 2200, 2200,
+            2200, 2200, 2200, 2200, 2200, 2200, 2200, 2200, 2200, 2200, 2200, 2200, 2200, 2200,
+            2200, 2200, 2200, 2175, 2158, 2133, 2116, 2091, 2074, 2049, 2032, 2007, 1990, 1965,
+            1939, 1923, 1897, 1881, 1855, 1839, 1813, 1797, 1771, 1730, 1702, 1660, 1632, 1591,
+            1563, 1521, 1493, 1452, 1424, 1382, 1341, 1313, 1271, 1243, 1202, 1174, 1132, 1104,
+            1063, 1022, 994, 952, 924, 883, 855, 813, 785, 744, 716, 674, 632, 605, 562, 535, 493,
+            466, 423, 395, 354, 313, 285, 243, 215, 174, 146, 104, 76, 35, 7
+          ],
+          "kept_wrong": [
+            350, 350, 350, 350, 350, 350, 350, 350, 350, 350, 350, 346, 343, 338, 335, 331, 328,
+            324, 321, 316, 314, 308, 302, 298, 293, 289, 282, 278, 273, 269, 263, 257, 253, 247,
+            243, 238, 234, 227, 224, 218, 214, 208, 203, 199, 192, 188, 182, 178, 173, 169, 162,
+            157, 153, 147, 143, 137, 134, 127, 123, 118, 114, 108, 102, 98, 92, 88, 83, 79, 72, 69,
+            63, 57, 53, 47, 44, 37, 33, 28, 24, 18, 14, 12, 10, 9, 8, 7, 5, 4, 3, 2, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 730,
+              "right": 716,
+              "share": {
+                "value": 0.9808219178082191,
+                "numerator": 716,
+                "denominator": 730,
+                "interval": { "low": 0.9680676709919648, "high": 0.9885422228237045 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 998,
+              "right": 875,
+              "share": {
+                "value": 0.8767535070140281,
+                "numerator": 875,
+                "denominator": 998,
+                "interval": { "low": 0.85490252026877, "high": 0.8957152480208433 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 476,
+              "right": 399,
+              "share": {
+                "value": 0.8382352941176471,
+                "numerator": 399,
+                "denominator": 476,
+                "interval": { "low": 0.8024687848293809, "high": 0.868586194020048 }
+              }
+            },
+            {
+              "band": "doubtful",
+              "lowest": 0.0,
+              "judged": 346,
+              "right": 210,
+              "share": {
+                "value": 0.6069364161849711,
+                "numerator": 210,
+                "denominator": 346,
+                "interval": { "low": 0.5545669371683779, "high": 0.6569574494765096 }
+              }
+            }
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "kind": "cell",
+          "class_name": "Inflammatory",
+          "judged": 790,
+          "needed": 20,
+          "real": 700,
+          "kept_right": [
+            700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700,
+            700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700,
+            700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700, 700,
+            684, 673, 656, 645, 629, 618, 601, 590, 574, 563, 546, 530, 519, 502, 491, 475, 464,
+            447, 436, 420, 404, 393, 376, 365, 349, 338, 321, 310, 294, 283, 266, 250, 239, 222,
+            211, 195, 184, 167, 156, 140, 124, 113, 96, 85, 69, 58, 41, 30, 14, 3
+          ],
+          "kept_wrong": [
+            90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 89,
+            87, 86, 85, 84, 82, 81, 80, 79, 77, 76, 75, 73, 72, 71, 70, 68, 67, 66, 65, 63, 62, 61,
+            59, 58, 56, 55, 54, 53, 51, 50, 49, 47, 46, 45, 44, 42, 41, 40, 39, 37, 36, 35, 33, 32,
+            31, 30, 28, 27, 26, 24, 23, 22, 21, 19, 18, 17, 16, 14, 13, 12, 10, 9, 8, 7, 5, 4, 3, 2,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 296,
+              "right": 283,
+              "share": {
+                "value": 0.956081081081081,
+                "numerator": 283,
+                "denominator": 296,
+                "interval": { "low": 0.9263192540692311, "high": 0.9741566209546448 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 378,
+              "right": 346,
+              "share": {
+                "value": 0.9153439153439153,
+                "numerator": 346,
+                "denominator": 378,
+                "interval": { "low": 0.8829336773315943, "high": 0.939397142820255 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 91,
+              "right": 71,
+              "share": {
+                "value": 0.7802197802197802,
+                "numerator": 71,
+                "denominator": 91,
+                "interval": { "low": 0.6847607621793044, "high": 0.8529787521023122 }
+              }
+            },
+            {
+              "band": "doubtful",
+              "lowest": 0.0,
+              "judged": 25,
+              "right": 0,
+              "share": {
+                "value": 0.0,
+                "numerator": 0,
+                "denominator": 25,
+                "interval": { "low": 0.0, "high": 0.1331922509390484 }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "cell",
+          "class_name": "Neoplastic",
+          "judged": 1760,
+          "needed": 20,
+          "real": 1630,
+          "kept_right": [
+            1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500,
+            1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500,
+            1500, 1500, 1500, 1475, 1458, 1433, 1416, 1391, 1374, 1349, 1332, 1307, 1290, 1265,
+            1239, 1223, 1197, 1181, 1155, 1139, 1113, 1097, 1071, 1046, 1029, 1004, 987, 962, 945,
+            920, 903, 878, 861, 836, 811, 794, 769, 752, 727, 710, 685, 668, 643, 618, 601, 576,
+            559, 534, 517, 492, 475, 450, 433, 408, 382, 366, 340, 324, 298, 282, 256, 239, 214,
+            189, 172, 147, 130, 105, 88, 63, 46, 21, 4
+          ],
+          "kept_wrong": [
+            260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 260, 256, 253, 248, 245, 241, 238,
+            234, 231, 226, 224, 219, 215, 212, 208, 205, 200, 197, 193, 190, 186, 181, 178, 174,
+            171, 167, 164, 159, 157, 152, 149, 145, 141, 138, 133, 130, 126, 123, 119, 116, 111,
+            107, 104, 100, 97, 92, 90, 85, 82, 78, 75, 71, 66, 63, 59, 56, 52, 49, 44, 42, 37, 33,
+            30, 25, 23, 18, 15, 11, 8, 4, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 434,
+              "right": 433,
+              "share": {
+                "value": 0.9976958525345622,
+                "numerator": 433,
+                "denominator": 434,
+                "interval": { "low": 0.9870653613221175, "high": 0.9995931455346158 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 620,
+              "right": 529,
+              "share": {
+                "value": 0.853225806451613,
+                "numerator": 529,
+                "denominator": 620,
+                "interval": { "low": 0.8231961939553938, "high": 0.8789052675729765 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 385,
+              "right": 328,
+              "share": {
+                "value": 0.8519480519480519,
+                "numerator": 328,
+                "denominator": 385,
+                "interval": { "low": 0.8130001889780439, "high": 0.883941955056463 }
+              }
+            },
+            {
+              "band": "doubtful",
+              "lowest": 0.0,
+              "judged": 321,
+              "right": 210,
+              "share": {
+                "value": 0.6542056074766355,
+                "numerator": 210,
+                "denominator": 321,
+                "interval": { "low": 0.6006275138164153, "high": 0.7041365404992191 }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "region",
+          "class_name": "Isolated cells",
+          "judged": 3,
+          "needed": 20,
+          "real": 2,
+          "kept_right": [],
+          "kept_wrong": [],
+          "bands": []
+        },
+        {
+          "kind": "region",
+          "class_name": "Tumor",
+          "judged": 204,
+          "needed": 20,
+          "real": 188,
+          "kept_right": [
+            167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167,
+            167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167,
+            167, 167, 167, 167, 167, 167, 167, 166, 166, 165, 165, 164, 163, 163, 162, 162, 161,
+            160, 160, 159, 159, 158, 157, 155, 154, 152, 151, 149, 147, 146, 144, 143, 141, 140,
+            138, 137, 135, 133, 132, 130, 129, 127, 126, 124, 123, 121, 120, 114, 107, 102, 95, 91,
+            84, 79, 72, 67, 60, 53, 48, 41, 36, 29, 25, 18, 13, 6, 1
+          ],
+          "kept_wrong": [
+            37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37,
+            37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 36, 35, 34,
+            33, 32, 31, 31, 29, 29, 28, 27, 26, 25, 24, 23, 22, 22, 21, 20, 20, 19, 18, 18, 17, 16,
+            15, 15, 14, 14, 13, 12, 11, 11, 10, 9, 9, 8, 7, 7, 6, 6, 5, 5, 4, 4, 4, 3, 3, 2, 2, 2,
+            1, 1, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 126,
+              "right": 120,
+              "share": {
+                "value": 0.9523809523809523,
+                "numerator": 120,
+                "denominator": 126,
+                "interval": { "low": 0.8999983205231048, "high": 0.9779955116120489 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 55,
+              "right": 38,
+              "share": {
+                "value": 0.6909090909090909,
+                "numerator": 38,
+                "denominator": 55,
+                "interval": { "low": 0.5597140984246408, "high": 0.7971771211488353 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 23,
+              "right": 9,
+              "share": {
+                "value": 0.391304347826087,
+                "numerator": 9,
+                "denominator": 23,
+                "interval": { "low": 0.22157622792477946, "high": 0.5921447760861828 }
+              }
+            },
+            { "band": "doubtful", "lowest": 0.0, "judged": 0, "right": 0, "share": null }
+          ]
+        }
+      ],
+      "coverage": [
+        { "kind": "region", "found": 412, "judged": 207, "left_out": 1, "without_score": 0 },
+        { "kind": "cell", "found": 18245, "judged": 2550, "left_out": 0, "without_score": 0 }
+      ]
+    },
+    "lines": [
+      "Keep only the regions the AI scores 0.60 or higher: 88% of them are right, and 81% of all regions the reviewers confirmed or added are kept.",
+      "Keep only the cells the AI scores 0.60 or higher: 93% of them are right, and 61% of all cells the reviewers confirmed or added are kept."
+    ],
+    "covered": [
+      "Reviewers judged 208 of the 412 regions the AI found, and these numbers are about those only. 1 region without a clear answer is left out.",
+      "Reviewers judged 2,550 of the 18,245 cells the AI found, and these numbers are about those only."
+    ]
+  },
+  "one-kept": {
+    "cutoff": 0.95,
+    "scores": {
+      "overall": [
+        {
+          "kind": "region",
+          "class_name": "all",
+          "judged": 43,
+          "needed": 20,
+          "real": 31,
+          "kept_right": [
+            31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31,
+            31, 31, 31, 31, 31, 31, 31, 31, 31, 30, 30, 29, 29, 28, 28, 27, 27, 26, 26, 26, 25, 25,
+            24, 24, 23, 23, 22, 22, 21, 20, 20, 19, 19, 18, 18, 17, 17, 16, 16, 16, 15, 15, 14, 14,
+            13, 13, 12, 12, 11, 10, 10, 9, 9, 8, 8, 7, 7, 6, 6, 6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 1,
+            1, 1, 1, 1, 0, 0, 0, 0
+          ],
+          "kept_wrong": [
+            12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12,
+            12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11, 11, 11, 11, 10, 10, 10, 10, 9, 9, 9, 9,
+            8, 8, 8, 8, 7, 7, 7, 7, 6, 6, 6, 6, 6, 5, 5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2,
+            1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 6,
+              "right": 6,
+              "share": {
+                "value": 1.0,
+                "numerator": 6,
+                "denominator": 6,
+                "interval": { "low": 0.6096657120978348, "high": 1.0 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 18,
+              "right": 12,
+              "share": {
+                "value": 0.6666666666666666,
+                "numerator": 12,
+                "denominator": 18,
+                "interval": { "low": 0.4374946729594511, "high": 0.837212252491663 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 12,
+              "right": 8,
+              "share": {
+                "value": 0.6666666666666666,
+                "numerator": 8,
+                "denominator": 12,
+                "interval": { "low": 0.3906220888727996, "high": 0.8618799089087867 }
+              }
+            },
+            {
+              "band": "doubtful",
+              "lowest": 0.0,
+              "judged": 7,
+              "right": 5,
+              "share": {
+                "value": 0.7142857142857143,
+                "numerator": 5,
+                "denominator": 7,
+                "interval": { "low": 0.3589344518326194, "high": 0.9177810759959433 }
+              }
+            }
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "kind": "region",
+          "class_name": "Tumor",
+          "judged": 43,
+          "needed": 20,
+          "real": 31,
+          "kept_right": [
+            31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31,
+            31, 31, 31, 31, 31, 31, 31, 31, 31, 30, 30, 29, 29, 28, 28, 27, 27, 26, 26, 26, 25, 25,
+            24, 24, 23, 23, 22, 22, 21, 20, 20, 19, 19, 18, 18, 17, 17, 16, 16, 16, 15, 15, 14, 14,
+            13, 13, 12, 12, 11, 10, 10, 9, 9, 8, 8, 7, 7, 6, 6, 6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 1,
+            1, 1, 1, 1, 0, 0, 0, 0
+          ],
+          "kept_wrong": [
+            12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12,
+            12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11, 11, 11, 11, 10, 10, 10, 10, 9, 9, 9, 9,
+            8, 8, 8, 8, 7, 7, 7, 7, 6, 6, 6, 6, 6, 5, 5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2,
+            1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 6,
+              "right": 6,
+              "share": {
+                "value": 1.0,
+                "numerator": 6,
+                "denominator": 6,
+                "interval": { "low": 0.6096657120978348, "high": 1.0 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 18,
+              "right": 12,
+              "share": {
+                "value": 0.6666666666666666,
+                "numerator": 12,
+                "denominator": 18,
+                "interval": { "low": 0.4374946729594511, "high": 0.837212252491663 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 12,
+              "right": 8,
+              "share": {
+                "value": 0.6666666666666666,
+                "numerator": 8,
+                "denominator": 12,
+                "interval": { "low": 0.3906220888727996, "high": 0.8618799089087867 }
+              }
+            },
+            {
+              "band": "doubtful",
+              "lowest": 0.0,
+              "judged": 7,
+              "right": 5,
+              "share": {
+                "value": 0.7142857142857143,
+                "numerator": 5,
+                "denominator": 7,
+                "interval": { "low": 0.3589344518326194, "high": 0.9177810759959433 }
+              }
+            }
+          ]
+        }
+      ],
+      "coverage": [
+        { "kind": "region", "found": 43, "judged": 43, "left_out": 0, "without_score": 0 },
+        { "kind": "cell", "found": 0, "judged": 0, "left_out": 0, "without_score": 0 }
+      ]
+    },
+    "lines": [
+      "Only 1 of the judged regions has an AI score of 0.95 or higher. That is too few for a percentage."
+    ],
+    "covered": ["", ""]
+  },
+  "almost-all": {
+    "cutoff": 0.5,
+    "scores": {
+      "overall": [
+        {
+          "kind": "cell",
+          "class_name": "all",
+          "judged": 2000,
+          "needed": 20,
+          "real": 1999,
+          "kept_right": [
+            1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999,
+            1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999,
+            1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1966,
+            1927, 1901, 1862, 1836, 1796, 1770, 1731, 1705, 1666, 1627, 1601, 1561, 1535, 1496,
+            1470, 1431, 1405, 1365, 1339, 1300, 1261, 1235, 1195, 1169, 1130, 1104, 1065, 1039, 999,
+            960, 934, 895, 869, 830, 804, 764, 738, 699, 673, 634, 594, 568, 529, 503, 464, 438,
+            398, 372, 333, 294, 268, 229, 203, 163, 137, 98, 72, 33, 7
+          ],
+          "kept_wrong": [
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 674,
+              "right": 673,
+              "share": {
+                "value": 0.9985163204747775,
+                "numerator": 673,
+                "denominator": 674,
+                "interval": { "low": 0.9916442177805426, "high": 0.9997380461033206 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 823,
+              "right": 823,
+              "share": {
+                "value": 1.0,
+                "numerator": 823,
+                "denominator": 823,
+                "interval": { "low": 0.9953540563554067, "high": 0.9999999999999999 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 503,
+              "right": 503,
+              "share": {
+                "value": 1.0,
+                "numerator": 503,
+                "denominator": 503,
+                "interval": { "low": 0.9924207880909499, "high": 1.0 }
+              }
+            },
+            { "band": "doubtful", "lowest": 0.0, "judged": 0, "right": 0, "share": null }
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "kind": "cell",
+          "class_name": "Tumor",
+          "judged": 2000,
+          "needed": 20,
+          "real": 1999,
+          "kept_right": [
+            1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999,
+            1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999,
+            1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1966,
+            1927, 1901, 1862, 1836, 1796, 1770, 1731, 1705, 1666, 1627, 1601, 1561, 1535, 1496,
+            1470, 1431, 1405, 1365, 1339, 1300, 1261, 1235, 1195, 1169, 1130, 1104, 1065, 1039, 999,
+            960, 934, 895, 869, 830, 804, 764, 738, 699, 673, 634, 594, 568, 529, 503, 464, 438,
+            398, 372, 333, 294, 268, 229, 203, 163, 137, 98, 72, 33, 7
+          ],
+          "kept_wrong": [
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "bands": [
+            {
+              "band": "confident",
+              "lowest": 0.8,
+              "judged": 674,
+              "right": 673,
+              "share": {
+                "value": 0.9985163204747775,
+                "numerator": 673,
+                "denominator": 674,
+                "interval": { "low": 0.9916442177805426, "high": 0.9997380461033206 }
+              }
+            },
+            {
+              "band": "likely",
+              "lowest": 0.55,
+              "judged": 823,
+              "right": 823,
+              "share": {
+                "value": 1.0,
+                "numerator": 823,
+                "denominator": 823,
+                "interval": { "low": 0.9953540563554067, "high": 0.9999999999999999 }
+              }
+            },
+            {
+              "band": "unsure",
+              "lowest": 0.4,
+              "judged": 503,
+              "right": 503,
+              "share": {
+                "value": 1.0,
+                "numerator": 503,
+                "denominator": 503,
+                "interval": { "low": 0.9924207880909499, "high": 1.0 }
+              }
+            },
+            { "band": "doubtful", "lowest": 0.0, "judged": 0, "right": 0, "share": null }
+          ]
+        }
+      ],
+      "coverage": [
+        { "kind": "region", "found": 0, "judged": 0, "left_out": 0, "without_score": 0 },
+        { "kind": "cell", "found": 5000, "judged": 2000, "left_out": 0, "without_score": 0 }
+      ]
+    },
+    "lines": [
+      "Keep only the cells the AI scores 0.50 or higher: over 99% of them are right, and 83% of all cells the reviewers confirmed or added are kept."
+    ],
+    "covered": [
+      "",
+      "Reviewers judged 2,000 of the 5,000 cells the AI found, and these numbers are about those only."
+    ]
+  }
+}

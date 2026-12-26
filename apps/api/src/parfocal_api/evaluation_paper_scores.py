@@ -19,10 +19,12 @@ NOTHING_JUDGED = (
     "No reviewer has judged an object with an AI score yet. It takes 20 with a clear answer "
     "to show how far the score can be trusted."
 )
-MISSED_BY_BOTH = (
-    "Right means the reviewers' consensus agrees with the AI. Objects that both the AI and "
-    "the reviewers missed are not in these numbers."
+MEASURES = (
+    "Right means the reviewers' consensus agrees with the AI. Precision is the share of what "
+    "is kept that is right. Sensitivity is the share of what the reviewers confirmed or added "
+    "that is kept. Objects that both the AI and the reviewers missed are in neither."
 )
+FEW = 5
 STEPS = 100
 NAMES = {"region": ("region", "regions"), "cell": ("cell", "cells")}
 BLUE = "#1d5fd1"
@@ -31,6 +33,8 @@ SOFT = "#cccccc"
 WIDTH, HEIGHT = 532, 232
 LEFT, SPAN = 34, 400
 COLUMNS_TOP, COLUMNS_BASE = 20, 96
+ROOM_TOP = 4
+LABEL_ROOM = 14
 LINES_TOP, LINES_BASE = 116, 206
 NAME_GAP = 10
 
@@ -44,7 +48,14 @@ def many(count: int, kind: str) -> str:
 
 
 def share(part: int, whole: int) -> str:
-    return f"{int(100 * part / whole + 0.5)}%"
+    shown = int(100 * part / whole + 0.5)
+    if part < whole and shown == 100:
+        return ">99%"
+    return "<1%" if part and shown == 0 else f"{shown}%"
+
+
+def said_share(part: int, whole: int) -> str:
+    return share(part, whole).replace(">", "over ").replace("<", "under ")
 
 
 def step_of(cutoff: float) -> int:
@@ -53,18 +64,33 @@ def step_of(cutoff: float) -> int:
 
 def lead(group: GroupQuality, cutoff: float) -> str:
     at = step_of(cutoff)
-    right, wrong = group.kept_right[at], group.kept_wrong[at]
+    right = group.kept_right[at]
+    kept = right + group.kept_wrong[at]
     names = NAMES[group.kind][1]
-    if not right + wrong:
-        return f"The AI scored none of the judged {names} {cutoff:.2f} or higher."
-    kept = f"Keep only the {names} the AI scores {cutoff:.2f} or higher: "
-    precision = f"{share(right, right + wrong)} of them are right"
-    if not group.real:
-        return f"{kept}{precision}. The reviewers confirmed and added none."
+    level = f"{cutoff:.2f}" if at == STEPS else f"{cutoff:.2f} or higher"
+    if not kept:
+        return f"The AI scored none of the judged {names} {level}."
+    if kept < FEW:
+        verb = "has" if kept == 1 else "have"
+        return (
+            f"Only {kept} of the judged {names} {verb} an AI score of {level}. That is too few "
+            "for a percentage."
+        )
+    every = f"Keep every one of the {names} the AI scored: "
+    opening = f"Keep only the {names} the AI scores {level}: " if at else every
+    if not right:
+        added = "" if group.real else f" The reviewers confirmed and added no {names}."
+        return f"{opening}none of them are right.{added}"
+    precision = "all" if right == kept else said_share(right, kept)
+    held = "all" if right == group.real else f"{said_share(right, group.real)} of all"
     return (
-        f"{kept}{precision}, and they still hold {share(right, group.real)} of the {names} "
-        "the reviewers confirmed or added."
+        f"{opening}{precision} of them are right, and {held} {names} the reviewers confirmed or "
+        "added are kept."
     )
+
+
+def left_out(count: int, kind: str, missing: str) -> str:
+    return f"{many(count, kind)} without {missing} {'is' if count == 1 else 'are'} left out."
 
 
 def coverage_line(row: ScoreCoverage) -> str | None:
@@ -76,16 +102,17 @@ def coverage_line(row: ScoreCoverage) -> str | None:
             "these numbers are about those only."
         )
     if row.left_out:
-        parts.append(f"{many(row.left_out, row.kind)} without a clear answer left out.")
+        parts.append(left_out(row.left_out, row.kind, "a clear answer"))
     if row.without_score:
-        parts.append(f"{many(row.without_score, row.kind)} without an AI score left out.")
+        parts.append(left_out(row.without_score, row.kind, "an AI score"))
     return " ".join(parts) or None
 
 
 def too_few(group: GroupQuality) -> str:
-    verb = "has" if group.judged == 1 else "have"
+    verb = "has" if group.judged <= 1 else "have"
+    counted = many(group.judged, group.kind) if group.judged else f"No {NAMES[group.kind][0]}"
     return (
-        f"{many(group.judged, group.kind)} {verb} an AI score and a clear answer. It takes "
+        f"{counted} {verb} an AI score and a clear answer. It takes "
         f"{group.needed} to show how far the score can be trusted."
     )
 
@@ -98,6 +125,10 @@ def band_name(bands: Sequence[BandQuality], at: int) -> str:
     return f"Below {above:.2f}" if lowest == 0 else f"{lowest:.2f} to {above:.2f}"
 
 
+def few_judged(judged: int) -> str:
+    return f"Fewer than {FEW} judged" if judged else "None judged"
+
+
 def band_table(group: GroupQuality, show: Show) -> tuple[tuple[str, ...], Rows]:
     names = NAMES[group.kind][1].capitalize()
     return ("AI score", f"{names} judged", "Right", "Share right"), tuple(
@@ -105,7 +136,7 @@ def band_table(group: GroupQuality, show: Show) -> tuple[tuple[str, ...], Rows]:
             band_name(group.bands, at),
             f"{band.judged:,}",
             f"{band.right:,}",
-            "Fewer than 5 judged" if band.share is None else show(band.share),
+            show(band.share) if band.share else few_judged(band.judged),
         )
         for at, band in enumerate(group.bands)
     )
@@ -153,7 +184,13 @@ def curves(group: GroupQuality) -> list[tuple[str, str, str, Curve]]:
     ]
 
 
-def column_marks(group: GroupQuality) -> list[str]:
+def label_x(middle: float, line: float) -> float:
+    if abs(middle - line) >= LABEL_ROOM:
+        return middle
+    return line + LABEL_ROOM if middle >= line else line - LABEL_ROOM
+
+
+def column_marks(group: GroupQuality, line: float) -> list[str]:
     most = max(1, *(band.judged for band in group.bands))
     parts: list[str] = []
     for at, band in enumerate(group.bands):
@@ -168,7 +205,7 @@ def column_marks(group: GroupQuality) -> list[str]:
             f'<rect {place} y="{COLUMNS_BASE - solid:.2f}" height="{solid}" fill="{BLUE}"/>'
             f'<rect {place} y="{COLUMNS_BASE - whole:.2f}" height="{whole - solid:.2f}" '
             f'fill="url(#wrong-{group.kind})" stroke="{INK}" stroke-width="0.5"/>'
-            f'<text x="{(left + right) / 2:.2f}" y="{COLUMNS_BASE - whole - 4:.2f}" '
+            f'<text x="{label_x((left + right) / 2, line):.2f}" y="{COLUMNS_BASE - whole - 4:.2f}" '
             f'text-anchor="middle">{band.judged:,}</text>'
         )
     return parts
@@ -183,8 +220,7 @@ def line_marks(group: GroupQuality, at: int) -> tuple[list[str], list[str]]:
             continue
         path = "L".join(f"{x_of(step)} {y_of(value)}" for step, value in points)
         lines.append(f'<path d="M{path}" fill="none" stroke="{ink}" stroke-width="1.5"{dash}/>')
-        last, value = points[-1]
-        names.append((y_of(value), x_of(last), name, ink))
+        names.append((y_of(points[-1][1]), x_of(STEPS), name, ink))
         if (chosen := dict(points).get(at)) is not None:
             dots.append(f'<circle cx="{x_of(at)}" cy="{y_of(chosen)}" r="2.5" fill="{ink}"/>')
     names.sort()
@@ -221,7 +257,7 @@ def picture(group: GroupQuality, cutoff: float) -> str:
         f'<defs><pattern id="wrong-{group.kind}" width="4" height="4" '
         f'patternUnits="userSpaceOnUse">'
         f'<path d="M0 4L4 0" stroke="{INK}" stroke-width="0.7"/></pattern></defs>',
-        *column_marks(group),
+        *column_marks(group, x_of(at)),
         f'<path d="M{LEFT} {COLUMNS_BASE}H{LEFT + SPAN}" stroke="{INK}" stroke-width="0.5"/>',
         *grid,
         *lines,
@@ -231,6 +267,7 @@ def picture(group: GroupQuality, cutoff: float) -> str:
         f'<text x="{x_of(at)}" y="6" text-anchor="middle" fill="{INK}" font-weight="600">'
         f"{cutoff:.2f}</text>",
         *over,
+        f'<text x="{key}" y="64">{names.capitalize()} judged</text>',
         f'<rect x="{key}" y="70" width="9" height="9" fill="{BLUE}"/>'
         f'<text x="{key + 14}" y="77.5">Right</text>',
         f'<rect x="{key}" y="84" width="9" height="9" fill="url(#wrong-{group.kind})" '
@@ -238,8 +275,9 @@ def picture(group: GroupQuality, cutoff: float) -> str:
         *scale,
         f'<text x="{LEFT + SPAN / 2}" y="{LINES_BASE + 24}" text-anchor="middle">AI score</text>',
     ]
+    view = f"0 -{ROOM_TOP} {WIDTH} {HEIGHT + ROOM_TOP}"
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{view}" '
         'font-family="IBM Plex Sans" font-size="8" fill="#444444" role="img" '
         f'aria-label="Right and wrong {names} by AI score, with precision and sensitivity">'
         f"{''.join(body)}</svg>"

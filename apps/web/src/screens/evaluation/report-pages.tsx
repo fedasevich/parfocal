@@ -608,12 +608,15 @@ function AiScoresBlock({
           </div>
         );
       })}
-      <p className="m-0 text-[7.5px] text-[#666]">
-        <Trans>
-          Right means the reviewers' consensus agrees with the AI. Objects that both the AI and the
-          reviewers missed are not in these numbers.
-        </Trans>
-      </p>
+      {scores.overall.some((group) => group.kept_right.length) ? (
+        <p className="m-0 text-[7.5px] text-[#666]">
+          <Trans>
+            Right means the reviewers' consensus agrees with the AI. Precision is the share of what
+            is kept that is right. Sensitivity is the share of what the reviewers confirmed or added
+            that is kept. Objects that both the AI and the reviewers missed are in neither.
+          </Trans>
+        </p>
+      ) : null}
     </div>
   );
 }

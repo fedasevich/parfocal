@@ -71,7 +71,7 @@ function Density({
       {value !== null && most > 0 ? (
         <span
           aria-hidden="true"
-          className="absolute inset-y-0 right-0 rounded-[2px] bg-accent-soft"
+          className="absolute inset-y-0 right-0 rounded-[2px] bg-[color-mix(in_srgb,var(--accent)_24%,transparent)]"
           style={{ width: `${(100 * value) / most}%` }}
         />
       ) : null}
@@ -175,9 +175,9 @@ export function RegionTableSkeleton() {
         <TableHeader>
           <TableRow>
             <TableHead>{t`Region`}</TableHead>
-            <TableHead>{t`Class`}</TableHead>
+            <TableHead>{t`Region class`}</TableHead>
             <TableHead className="text-right">{t`Area, mm²`}</TableHead>
-            <TableHead className="text-right">{t`Cells`}</TableHead>
+            <TableHead className="text-right">{t`All cells`}</TableHead>
           </TableRow>
         </TableHeader>
       )}
@@ -241,7 +241,7 @@ export function RegionTable({
   );
   const sorts: { key: SortKey; label: string }[] = [
     { key: "region", label: t`Region number` },
-    ...(has.named ? [{ key: "class" as const, label: t`Class` }] : []),
+    ...(has.named ? [{ key: "class" as const, label: t`Region class` }] : []),
     ...(has.mm2 ? [{ key: "area" as const, label: t`Largest area` }] : []),
     ...(has.cells ? [{ key: "cells" as const, label: t`Most cells` }] : []),
     ...(has.cells && has.mm2 ? [{ key: "density" as const, label: t`Most cells per mm²` }] : []),
@@ -302,7 +302,11 @@ export function RegionTable({
             aria-pressed={more}
             onClick={() => setMore((on) => !on)}
           >
-            {more ? <Trans>Fewer classes</Trans> : <Trans>More classes ({hiddenClasses})</Trans>}
+            {more ? (
+              <Trans>Fewer cell classes</Trans>
+            ) : (
+              <Trans>More cell classes ({hiddenClasses})</Trans>
+            )}
           </Button>
         </div>
       ) : null}
@@ -314,9 +318,9 @@ export function RegionTable({
           <TableHeader>
             <TableRow>
               {head("region", t`Region`, false)}
-              {has.named ? head("class", t`Class`, false) : null}
+              {has.named ? head("class", t`Region class`, false) : null}
               {has.mm2 ? head("area", t`Area, mm²`) : null}
-              {has.cells ? head("cells", t`Cells`) : null}
+              {has.cells ? head("cells", t`All cells`) : null}
               {has.cells
                 ? looks.classes.map((item, at) =>
                     head(

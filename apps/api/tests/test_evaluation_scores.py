@@ -13,15 +13,15 @@ from test_evaluation_exports import docx_text_of, exported, text_of
 from test_reviewed_layer import Review, review
 from workspace_support import owner
 
-from parfocal_api.evaluation_paper_scores import MISSED_BY_BOTH, NOT_MEASURED
+from parfocal_api.evaluation_paper_scores import MEASURES, NOT_MEASURED
 from parfocal_common.chunk_store import chunk_key
 from parfocal_common.result_imports import result_set_prefix
 
 pytestmark = pytest.mark.db
 
 LEAD = (
-    "Keep only the cells the AI scores 0.70 or higher: 86% of them are right, and they still "
-    "hold 71% of the cells the reviewers confirmed or added."
+    "Keep only the cells the AI scores 0.70 or higher: 86% of them are right, and 71% of all "
+    "cells the reviewers confirmed or added are kept."
 )
 HIGH, LOW, NONE = 204, 102, 0
 
@@ -180,6 +180,6 @@ def test_a_version_signed_before_the_scores_stays_as_it_was(api: ApiAs, database
     older = exported(api, r, "report.html")
     assert head.get(f"{task}/evaluation").json()["scores"] is None
     assert NOT_MEASURED.replace("'", "&#x27;") in older.text
-    assert MISSED_BY_BOTH.replace("'", "&#x27;") not in older.text
+    assert MEASURES.replace("'", "&#x27;") not in older.text
     header = "X-Parfocal-Evaluation-Checksum"
     assert older.headers[header] == before.headers[header]

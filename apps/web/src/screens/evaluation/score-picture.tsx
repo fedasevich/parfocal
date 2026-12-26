@@ -22,9 +22,16 @@ const columnsBase = 96;
 const linesTop = 116;
 const linesBase = 206;
 const nameGap = 10;
+const roomTop = 4;
+const labelRoom = 14;
 
 const xOf = (step: number) => left + (span * step) / steps;
 const yOf = (value: number) => linesBase - (linesBase - linesTop) * value;
+
+function labelX(middle: number, line: number): number {
+  if (Math.abs(middle - line) >= labelRoom) return middle;
+  return middle >= line ? line + labelRoom : line - labelRoom;
+}
 
 type Line = { name: string; ink: string; dash?: string; points: CurvePoint[] };
 
@@ -32,7 +39,7 @@ function endsOf(lines: Line[]) {
   const ends = lines
     .flatMap((line) => {
       const last = line.points.at(-1);
-      return last ? [{ ...line, x: xOf(last.step), y: yOf(last.value) }] : [];
+      return last ? [{ ...line, x: xOf(steps), y: yOf(last.value) }] : [];
     })
     .sort((a, b) => a.y - b.y);
   const [upper, lower] = ends;
@@ -58,7 +65,7 @@ export function ScorePicture({ group, cutoff }: { group: GroupQuality; cutoff: n
   return (
     <svg
       data-slot="score-picture"
-      viewBox={`0 0 ${width} ${height}`}
+      viewBox={`0 ${-roomTop} ${width} ${height + roomTop}`}
       role="img"
       aria-label={
         isRegion(group)
@@ -92,7 +99,11 @@ export function ScorePicture({ group, cutoff }: { group: GroupQuality; cutoff: n
               strokeWidth={0.5}
             />
             {band.judged ? (
-              <text x={(from + to) / 2} y={columnsBase - whole - 4} textAnchor="middle">
+              <text
+                x={labelX((from + to) / 2, xOf(at))}
+                y={columnsBase - whole - 4}
+                textAnchor="middle"
+              >
                 {band.judged.toLocaleString("en-US")}
               </text>
             ) : null}
@@ -143,6 +154,9 @@ export function ScorePicture({ group, cutoff }: { group: GroupQuality; cutoff: n
           {end.name}
         </text>
       ))}
+      <text x={key} y={64}>
+        {isRegion(group) ? t`Regions judged` : t`Cells judged`}
+      </text>
       <rect x={key} y={70} width={9} height={9} fill={blue} />
       <text x={key + 14} y={77.5}>
         {t`Right`}

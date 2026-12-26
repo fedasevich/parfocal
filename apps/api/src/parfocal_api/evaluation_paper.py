@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 from parfocal_api.decision_styles import CountsAsChange, DecisionSettings
 from parfocal_api.evaluation_paper_scores import (
-    MISSED_BY_BOTH,
+    MEASURES,
     NOT_MEASURED,
     NOTHING_JUDGED,
     band_table,
@@ -151,6 +151,7 @@ class Bars:
 @dataclass(frozen=True)
 class Lead:
     text: str
+    under: str = ""
 
 
 @dataclass(frozen=True)
@@ -757,17 +758,17 @@ class Builder:
             if not group.kept_right:
                 parts.append(Empty(too_few(group)))
                 continue
-            parts.append(Lead(lead(group, cutoff)))
-            if line := covered.get(group.kind):
-                parts.append(Note(line))
             parts += [
+                Lead(lead(group, cutoff), covered.get(group.kind) or ""),
                 Picture(picture(group, cutoff)),
                 Table(*band_table(group, self.spanned)),
             ]
             classes = [row for row in scores.classes if row.kind == group.kind]
             if len(classes) > 1:
                 parts.append(Table(*class_table(classes, cutoff)))
-        return (*parts, Note(MISSED_BY_BOTH))
+        if any(group.kept_right for group in scores.overall):
+            parts.append(Note(MEASURES))
+        return tuple(parts)
 
     def spanned(self, found: RateOut) -> str:
         return with_interval(found.value, found.interval, self.decimals)

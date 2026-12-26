@@ -21,7 +21,7 @@ test("the score block joins the report and follows the cutoff", async ({ page })
   await field.fill("0,8");
   await field.press("Enter");
   await expect(block).toContainText(
-    "Keep only the regions the AI scores 0.80 or higher: 95% of them are right, and they still hold 64% of the regions the reviewers confirmed or added.",
+    "Keep only the regions the AI scores 0.80 or higher: 95% of them are right, and 64% of all regions the reviewers confirmed or added are kept.",
   );
   await expect(block.getByRole("columnheader", { name: "Precision at 0.80" })).toBeVisible();
   await field.fill("7");

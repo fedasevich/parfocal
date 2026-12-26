@@ -278,7 +278,11 @@ def add_docx_part(document: Any, part: Part) -> None:
                     align=WD_ALIGN_PARAGRAPH.RIGHT,
                 )
         case Lead():
-            styled_paragraph(document, part.text, size=12.0, bold=True, space_after=3.0)
+            said = [styled_paragraph(document, part.text, size=12.0, bold=True, space_after=3.0)]
+            if part.under:
+                said.append(styled_paragraph(document, part.under, size=7.5, color=FAINT_RGB))
+            for paragraph in said:
+                paragraph.paragraph_format.keep_with_next = True
         case Picture():
             document.add_picture(io.BytesIO(png_of(part.svg)), width=Mm(160))
         case Lines():
@@ -556,7 +560,7 @@ table.matrix th { width: 48px; font-weight: 400; color: #444444; }
 table.matrix th.row-head { text-align: right; padding-right: 6px; }
 table.matrix td { width: 48px; height: 20px; text-align: center; }
 .bars { display: grid; gap: 6px; }
-.lead { margin: 0; font-size: 13px; line-height: 1.35; font-weight: 600; }
+.lead { margin: 0; break-after: avoid; font-size: 13px; line-height: 1.35; font-weight: 600; }
 .picture svg { display: block; width: 100%; }
 .bars-head { font-size: 9px; font-weight: 600; }
 .bar-row {
@@ -668,7 +672,8 @@ def render_html_part(part: Part) -> str:
             )
             return f'<div class="bars">{head}{rows_html}</div>'
         case Lead():
-            return f'<p class="lead">{esc(part.text)}</p>'
+            under = f'<span class="note">{esc(part.under)}</span>' if part.under else ""
+            return f'<p class="lead">{esc(part.text)}</p>{under}'
         case Picture():
             return f'<div class="picture">{part.svg}</div>'
         case Lines():

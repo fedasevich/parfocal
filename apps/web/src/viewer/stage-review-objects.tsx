@@ -1158,6 +1158,7 @@ export function StageReviewObjects({
           ) : null}
           {ready && focus === null ? (
             <StageReviewExtras
+              engine={engine}
               session={session}
               recordOf={recordOf}
               guided={guided}
