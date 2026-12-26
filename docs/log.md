@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- PILOT-141 Lead: v0.141.2 is live, 529 s from the start of the check to the end of the deploy. Live: the percent file exports as 0.8706, 0.1255 and 0.
 - PILOT-141 Lead: tried the percent question live. 87 became 0.87, 12.5 became 0.125, 140 counts as 0, and an import without an answer is refused. The slide export (GeoJSON, FlatGeobuf and our JSON) wrote scores as the stored 0 to 255, so 0.87 read as 222. It writes 0 to 1 now, also where our own import reads it. The result set download was already right.
 - PILOT-142 Lead: v0.141.1 is live with PILOT-140 (the AI's class hidden on the server), PILOT-142 (the rest of the walks) and the clearer import page. The check took 689 s with 30 browser and 30 database files. Live: the usual project run and 17 evaluations pass, and the test project is deleted.
 - TEST-065 Lead: the check stopped at 3,961,778 bytes of all code against a limit of 3,961,000. The production build shipped the pseudo locale and the switched off Czech catalogue, 217 KB that nobody could load. Both are out of the production build, all code is 3,745,936 bytes and the limit went down to 3,783,000. The permission matrix now runs beside the other database tests on its own workers.
