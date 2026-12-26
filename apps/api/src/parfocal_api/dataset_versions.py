@@ -36,7 +36,7 @@ from parfocal_api.training_exports import (
     signed_off_slides,
     zipped,
 )
-from parfocal_api.validation_split import SplitCounts, SplitSide
+from parfocal_api.validation_split import SplitChoice, SplitCounts, SplitSide
 
 NOTE_LENGTH = 500
 
@@ -83,6 +83,7 @@ class DatasetSummary(BaseModel):
 class FreezeRequest(BaseModel):
     note: str = Field(default="", max_length=NOTE_LENGTH)
     filters: DatasetFilters = Field(default_factory=DatasetFilters)
+    split: SplitChoice = SplitChoice.NONE
 
 
 class DatasetVersion(BaseModel):
@@ -161,9 +162,13 @@ async def summary_of(
 
 
 async def built(
-    connection: AsyncConnection, task: Any, results: Results, filters: DatasetFilters
+    connection: AsyncConnection,
+    task: Any,
+    results: Results,
+    filters: DatasetFilters,
+    split: SplitChoice,
 ) -> tuple[Manifest, dict[str, bytes], DatasetSummary]:
-    manifest, files = await dataset(connection, task, results, filters)
+    manifest, files = await dataset(connection, task, results, filters, split)
     signed = len(await signed_off_slides(connection, task))
     return manifest, files, await summary_of(connection, manifest, signed, task)
 
@@ -178,12 +183,13 @@ async def get_task_dataset(
     class_id: Annotated[list[uuid.UUID] | None, Query()] = None,
     slide_id: Annotated[list[uuid.UUID] | None, Query()] = None,
     include_unchecked: bool | None = None,
+    split: SplitChoice = SplitChoice.NONE,
 ) -> DatasetSummary:
     task = await whole_task(connection, principal, task_id)
     filters = DatasetFilters(
         origins=origin, class_ids=class_id, slide_ids=slide_id, include_unchecked=include_unchecked
     )
-    _, _, summary = await built(connection, task, results, filters)
+    _, _, summary = await built(connection, task, results, filters, split)
     return summary
 
 
@@ -251,7 +257,7 @@ async def freeze_dataset_version(
         layer = await status_of(connection, task)
         if layer is not None and not layer.current:
             await build_final_layer(connection, task, principal)
-    manifest, files, summary = await built(connection, task, results, body.filters)
+    manifest, files, summary = await built(connection, task, results, body.filters, body.split)
     if not manifest.slides or sum(summary.objects.values()) == 0:
         raise NothingChosenError
     latest: int = (

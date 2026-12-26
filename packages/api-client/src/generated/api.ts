@@ -3676,10 +3676,18 @@ export interface FrameSummary {
   long_frames: number;
 }
 
+export type SplitChoice = (typeof SplitChoice)[keyof typeof SplitChoice];
+
+export const SplitChoice = {
+  none: "none",
+  folder: "folder",
+} as const;
+
 export interface FreezeRequest {
   /** @maxLength 500 */
   note?: string;
   filters?: DatasetFilters;
+  split?: SplitChoice;
 }
 
 export interface FreshSignIn {
@@ -9346,11 +9354,16 @@ export type DownloadSavedStudyTemplatePreviewParams = {
   locale?: Locale;
 };
 
+export type ExportTrainingDatasetParams = {
+  split?: SplitChoice;
+};
+
 export type GetTaskDatasetParams = {
   origin?: DatasetOrigin[] | null;
   class_id?: string[] | null;
   slide_id?: string[] | null;
   include_unchecked?: boolean | null;
+  split?: SplitChoice;
 };
 
 export type GetAiCorrectionsParams = {
@@ -71682,8 +71695,23 @@ export type exportTrainingDatasetResponse =
   | exportTrainingDatasetResponseSuccess
   | exportTrainingDatasetResponseError;
 
-export const getExportTrainingDatasetUrl = (taskId: string) => {
-  return `/api/review-tasks/${taskId}/training-dataset`;
+export const getExportTrainingDatasetUrl = (
+  taskId: string,
+  params?: ExportTrainingDatasetParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/review-tasks/${taskId}/training-dataset?${stringifiedParams}`
+    : `/api/review-tasks/${taskId}/training-dataset`;
 };
 
 /**
@@ -71691,16 +71719,20 @@ export const getExportTrainingDatasetUrl = (taskId: string) => {
  */
 export const exportTrainingDataset = async (
   taskId: string,
+  params?: ExportTrainingDatasetParams,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<exportTrainingDatasetResponse> => {
-  return apiFetch<exportTrainingDatasetResponse>(getExportTrainingDatasetUrl(taskId), {
+  return apiFetch<exportTrainingDatasetResponse>(getExportTrainingDatasetUrl(taskId, params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getExportTrainingDatasetQueryKey = (taskId: string) => {
-  return [`/api/review-tasks/${taskId}/training-dataset`] as const;
+export const getExportTrainingDatasetQueryKey = (
+  taskId: string,
+  params?: ExportTrainingDatasetParams,
+) => {
+  return [`/api/review-tasks/${taskId}/training-dataset`, ...(params ? [params] : [])] as const;
 };
 
 export const getExportTrainingDatasetQueryOptions = <
@@ -71708,6 +71740,7 @@ export const getExportTrainingDatasetQueryOptions = <
   TError = Problem,
 >(
   taskId: string,
+  params?: ExportTrainingDatasetParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof exportTrainingDataset>>, TError, TData>
@@ -71717,10 +71750,10 @@ export const getExportTrainingDatasetQueryOptions = <
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getExportTrainingDatasetQueryKey(taskId);
+  const queryKey = queryOptions?.queryKey ?? getExportTrainingDatasetQueryKey(taskId, params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof exportTrainingDataset>>> = ({ signal }) =>
-    exportTrainingDataset(taskId, { signal, ...requestOptions });
+    exportTrainingDataset(taskId, params, { signal, ...requestOptions });
 
   return {
     queryKey,
@@ -71742,6 +71775,7 @@ export function useExportTrainingDataset<
   TError = Problem,
 >(
   taskId: string,
+  params: undefined | ExportTrainingDatasetParams,
   options: {
     query: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof exportTrainingDataset>>, TError, TData>
@@ -71763,6 +71797,7 @@ export function useExportTrainingDataset<
   TError = Problem,
 >(
   taskId: string,
+  params?: ExportTrainingDatasetParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof exportTrainingDataset>>, TError, TData>
@@ -71784,6 +71819,7 @@ export function useExportTrainingDataset<
   TError = Problem,
 >(
   taskId: string,
+  params?: ExportTrainingDatasetParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof exportTrainingDataset>>, TError, TData>
@@ -71801,6 +71837,7 @@ export function useExportTrainingDataset<
   TError = Problem,
 >(
   taskId: string,
+  params?: ExportTrainingDatasetParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof exportTrainingDataset>>, TError, TData>
@@ -71809,7 +71846,7 @@ export function useExportTrainingDataset<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getExportTrainingDatasetQueryOptions(taskId, options);
+  const queryOptions = getExportTrainingDatasetQueryOptions(taskId, params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

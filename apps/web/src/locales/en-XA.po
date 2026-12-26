@@ -3450,6 +3450,10 @@ msgstr ""
 msgid "About {toCheck} objects to check, roughly {0} per expert"
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "About 20% of the folders go to validation. Slides of one folder or with the same file stay on one side."
+msgstr ""
+
 #: src/viewer/slide-notice-list.tsx
 msgid "About this slide"
 msgstr ""
@@ -12539,6 +12543,10 @@ msgstr ""
 msgid "No slides yet"
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "No split"
+msgstr ""
+
 #: src/screens/admin/templates.tsx
 msgid "No study templates"
 msgstr ""
@@ -18532,6 +18540,10 @@ msgstr ""
 msgid "Split into {related}"
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Split into training and validation"
+msgstr ""
+
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Staging"
 msgstr ""
@@ -18992,6 +19004,10 @@ msgstr ""
 #. placeholder {1}: state.lead.number
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Suggested {0}. Area {1} is confirmed, measured and holds {count} tumor cells, so the smaller areas cannot change the category."
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Suggested split by folder"
 msgstr ""
 
 #: src/screens/admin/connect-model.tsx
@@ -20715,6 +20731,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/drop-overlay.tsx
 msgid "The upload page opens with them, so you can check the match before anything starts."
+msgstr ""
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "The version names no side, so you split the slides yourself."
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts

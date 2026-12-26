@@ -49,6 +49,7 @@ from parfocal_api.tables import (
 from parfocal_api.taxonomy import ProjectClass, classes_of
 from parfocal_api.validation_split import (
     PlacedSlide,
+    SplitChoice,
     SplitCounts,
     SplitSide,
     counted,
@@ -666,11 +667,22 @@ def cut_slide(
     )
 
 
+async def folder_sides(connection: AsyncConnection, task: Any) -> dict[uuid.UUID, SplitSide]:
+    placed = await connection.execute(
+        select(slides.c.id, slides.c.folder_id, slides.c.sha256).where(
+            slides.c.project_id == task.project_id
+        )
+    )
+    groups = split_groups(PlacedSlide(row.id, row.folder_id, row.sha256) for row in placed)
+    return {slide_id: side_of(task.tenant_id, group) for slide_id, group in groups.items()}
+
+
 async def dataset(
     connection: AsyncConnection,
     task: Any,
     store: ResultStore,
     filters: DatasetFilters | None = None,
+    split: SplitChoice = SplitChoice.NONE,
 ) -> tuple[Manifest, dict[str, bytes]]:
     signed = await signed_off_slides(connection, task)
     if not signed:
@@ -693,14 +705,7 @@ async def dataset(
     letters = Letters(await reviewers_of(connection, task.id))
     live = [] if task.kind == TaskKind.REVIEW else await classes_of(connection, task.project_id)
     classes = {item.id: item for item in [*live, *snapshot]}
-    groups = split_groups(
-        PlacedSlide(row.id, row.folder_id, row.sha256)
-        for row in await connection.execute(
-            select(slides.c.id, slides.c.folder_id, slides.c.sha256).where(
-                slides.c.project_id == task.project_id
-            )
-        )
-    )
+    sides = await folder_sides(connection, task) if split is SplitChoice.FOLDER else {}
     files: dict[str, bytes] = {}
     cut: list[tuple[Any, CutSlide]] = []
     for slide in chosen:
@@ -752,7 +757,7 @@ async def dataset(
                 filtered_out=facts.filtered_out,
                 marks_left_out=facts.marks,
                 zones_left_out=facts.zones,
-                split=side_of(task.tenant_id, groups[slide.slide_id]),
+                split=sides.get(slide.slide_id),
             )
         )
     manifest = Manifest(
@@ -776,7 +781,7 @@ async def dataset(
         filtered_out=sum(entry.filtered_out for entry in entries),
         zones_left_out=sum(entry.zones_left_out for entry in entries),
         filters=applied,
-        split=counted(entry.split for entry in entries),
+        split=(counted(entry.split for entry in entries) if split is SplitChoice.FOLDER else None),
     )
     return manifest, files
 
@@ -807,11 +812,12 @@ async def export_training_dataset(
     principal: CurrentPrincipal,
     connection: TenantConnection,
     results: Results,
+    split: SplitChoice = SplitChoice.NONE,
 ) -> Response:
     task, whole = await readable_task(connection, principal, task_id)
     if not whole:
         raise DatasetHiddenError
-    manifest, files = await dataset(connection, task, results)
+    manifest, files = await dataset(connection, task, results, split=split)
     return Response(
         zipped(manifest, files),
         media_type="application/zip",

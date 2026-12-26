@@ -11,6 +11,7 @@ import {
   getListPatchExportsQueryKey,
   type PatchExportEntry,
   type ProjectClass,
+  type SplitChoice,
   type SplitCounts,
   useBuildFinalLayer,
   useFreezeDatasetVersion,
@@ -30,6 +31,7 @@ import type { IconName } from "@parfocal/ui/components/icon-set";
 import { Input } from "@parfocal/ui/components/input";
 import { Loader } from "@parfocal/ui/components/loader";
 import { PageLead, PageTitle } from "@parfocal/ui/components/page-header";
+import { RadioGroup, RadioRow } from "@parfocal/ui/components/radio-group";
 import { CategoryTag, StatusTag } from "@parfocal/ui/components/tag";
 import { cn } from "@parfocal/ui/lib/utils";
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
@@ -712,6 +714,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
   const toast = useScreenToast();
   const [filters, setFilters] = useState<PageFilters>(startingFilters);
   const [note, setNote] = useState("");
+  const [split, setSplit] = useState<SplitChoice>("none");
   const [patchesOf, setPatchesOf] = useState<number | null>(null);
   const [downloading, setDownloading] = useState<string | null>(null);
   const taskQuery = useGetReviewTask(taskId);
@@ -740,9 +743,13 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
     { query: { enabled: asking } },
   );
   const base = okData(baseQuery.data);
-  const summaryQuery = useGetTaskDataset(taskId, datasetParams(filters), {
-    query: { placeholderData: keepPreviousData, enabled: asking },
-  });
+  const summaryQuery = useGetTaskDataset(
+    taskId,
+    { ...datasetParams(filters), split },
+    {
+      query: { placeholderData: keepPreviousData, enabled: asking },
+    },
+  );
   const summary = okData(summaryQuery.data);
   const versionsQuery = useListDatasetVersions(taskId);
   const patchExportsQuery = useListPatchExports(taskId);
@@ -757,11 +764,12 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
 
   const freezeNow = () => {
     freeze.mutate(
-      { taskId, data: { note, filters: freezeFilters(filters) } },
+      { taskId, data: { note, filters: freezeFilters(filters), split } },
       {
         onSuccess: (response) => {
           if (response.status !== 201) return;
           setNote("");
+          setSplit("none");
           void queryClient.invalidateQueries({ queryKey: getListDatasetVersionsQueryKey(taskId) });
           toast.show(t`Version ${response.data.number} is frozen`);
         },
@@ -941,30 +949,58 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
             }
           >
             {mayFreeze ? (
-              <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surf-panel p-3">
-                <Input
-                  id="dataset-note"
-                  data-testid="dataset-note"
-                  aria-label={t`Note for this version`}
-                  maxLength={500}
-                  value={note}
-                  placeholder={t`Note, such as the model it trains (optional)`}
-                  onChange={(event) => setNote(event.target.value)}
-                  className="min-w-60 flex-1"
-                />
-                <Button
-                  variant="primary"
-                  data-testid="dataset-freeze"
-                  disabled={totalOf(summary.objects) === 0}
-                  busy={freeze.isPending}
-                  onClick={freezeNow}
-                  className="shrink-0"
+              <div className="grid gap-4 rounded-lg border border-line bg-surf-panel p-4">
+                <RadioGroup
+                  aria-label={t`Split into training and validation`}
+                  value={split}
+                  onValueChange={(value) => setSplit(value === "folder" ? "folder" : "none")}
+                  className="grid gap-3"
                 >
-                  <Icon name="lock" />
-                  <Trans>
-                    Freeze {objectsLine(totalOf(summary.objects), summary.slides.length)}
-                  </Trans>
-                </Button>
+                  <RadioRow
+                    value="none"
+                    data-testid="dataset-split-none"
+                    title={<Trans>No split</Trans>}
+                    text={
+                      <Trans>The version names no side, so you split the slides yourself.</Trans>
+                    }
+                  />
+                  <RadioRow
+                    value="folder"
+                    data-testid="dataset-split-folder"
+                    title={<Trans>Suggested split by folder</Trans>}
+                    text={
+                      <Trans>
+                        About 20% of the folders go to validation. Slides of one folder or with the
+                        same file stay on one side.
+                      </Trans>
+                    }
+                  />
+                </RadioGroup>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Input
+                    id="dataset-note"
+                    data-testid="dataset-note"
+                    aria-label={t`Note for this version`}
+                    maxLength={500}
+                    value={note}
+                    placeholder={t`Note, such as the model it trains (optional)`}
+                    onChange={(event) => setNote(event.target.value)}
+                    className="min-w-60 flex-1"
+                  />
+                  <Button
+                    variant="primary"
+                    data-testid="dataset-freeze"
+                    disabled={totalOf(summary.objects) === 0}
+                    busy={freeze.isPending}
+                    onClick={freezeNow}
+                    className="shrink-0"
+                  >
+                    <Icon name="lock" />
+                    <Trans>
+                      Freeze {objectsLine(totalOf(summary.objects), summary.slides.length)}
+                    </Trans>
+                  </Button>
+                </div>
               </div>
             ) : (
               <InlineState

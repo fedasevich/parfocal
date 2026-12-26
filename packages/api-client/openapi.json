@@ -46174,6 +46174,15 @@
               "format": "uuid",
               "title": "Task Id"
             }
+          },
+          {
+            "name": "split",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SplitChoice",
+              "default": "none"
+            }
           }
         ],
         "responses": {
@@ -46893,6 +46902,15 @@
                 }
               ],
               "title": "Include Unchecked"
+            }
+          },
+          {
+            "name": "split",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SplitChoice",
+              "default": "none"
             }
           }
         ],
@@ -72132,6 +72150,10 @@
           },
           "filters": {
             "$ref": "#/components/schemas/DatasetFilters"
+          },
+          "split": {
+            "$ref": "#/components/schemas/SplitChoice",
+            "default": "none"
           }
         },
         "type": "object",
@@ -90844,6 +90866,14 @@
           "folder"
         ],
         "title": "SplitBy"
+      },
+      "SplitChoice": {
+        "type": "string",
+        "enum": [
+          "none",
+          "folder"
+        ],
+        "title": "SplitChoice"
       },
       "SplitCounts": {
         "properties": {

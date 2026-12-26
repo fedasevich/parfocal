@@ -31,7 +31,7 @@ from parfocal_api.training_exports import (
     qupath_feature,
     zipped,
 )
-from parfocal_api.validation_split import SplitSide
+from parfocal_api.validation_split import SplitBy, SplitSide
 from parfocal_common.jobs import StepFailedError
 from parfocal_common.object_ids import Letter, ObjectId
 from parfocal_ingest.patch_export import (
@@ -198,6 +198,22 @@ def test_the_split_of_each_slide_is_written_into_the_patch_manifest() -> None:
     assert [slide.split for slide in manifest.slides] == [SplitSide.VALIDATION]
     assert manifest.split is not None
     assert (manifest.split.training, manifest.split.validation) == (0, 1)
+
+
+def test_patches_of_a_version_without_a_split_name_no_side() -> None:
+    cell = feature("cell", 3, [[(450, 400), (482, 400), (482, 431), (450, 431)]])
+    geojson = json.dumps({"type": "FeatureCollection", "features": [cell]}).encode()
+    source = source_of(uuid.UUID(int=7), fixture_path(SLIDE), geojson)
+    assert source is not None
+    target = io.BytesIO()
+    writer = PatchWriter(target, LEVEL, TILE)
+    writer.add(source, None)
+    manifest = writer.finish(TASK, CLASSES, 1, SplitBy.SLIDE)
+    assert (manifest.tiles, manifest.dataset_version) == (1, 1)
+    assert manifest.split is None
+    assert [slide.split for slide in manifest.slides] == [None]
+    names = zipfile.ZipFile(target).namelist()
+    assert not [name for name in names if "training" in name or "validation" in name]
 
 
 def test_a_crossed_outline_still_picks_its_tiles(tmp_path: Any) -> None:
