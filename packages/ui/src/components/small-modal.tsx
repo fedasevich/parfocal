@@ -10,6 +10,7 @@ import {
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
+import { useReturnFocus } from "@parfocal/ui/hooks/use-return-focus";
 import { cn } from "@parfocal/ui/lib/utils";
 import * as React from "react";
 
@@ -76,6 +77,7 @@ function SmallModal({
   const describedBy = blockers.length > 1 ? listId : reason ? reasonId : undefined;
   const { onOpenChange, ...rootProps } = props;
   const [asking, setAsking] = React.useState(false);
+  useReturnFocus();
   const pendingClose = React.useRef<Parameters<NonNullable<typeof onOpenChange>>[1] | null>(null);
   const bodyRef = React.useRef<HTMLDivElement>(null);
 

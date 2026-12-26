@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { signInAs } from "./persona.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const rt14 = "00000000-0000-4000-8007-000000000014";
@@ -6,6 +7,8 @@ const a1 = "00000000-0000-4000-8005-000000000001";
 const tumor031 = "00000000-0000-4000-8005-000000000004";
 
 test.use({ viewport: { width: 1440, height: 900 } });
+
+test.beforeEach(({ page }) => signInAs(page, "DH"));
 
 const changeAnswer = (page: Page, ending: string, change: Record<string, unknown>) =>
   page.addInitScript(
@@ -71,4 +74,38 @@ test("the notes in the folder example are read whole", async ({ page }) => {
   const note = page.getByText("or in a folder named like the slide", { exact: true });
   await expect(note).toBeVisible();
   expect(await note.evaluate((box) => box.scrollWidth <= box.clientWidth)).toBe(true);
+});
+
+test("two quick presses create one project and send one task", async ({ page }) => {
+  const sent: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (request.method() === "POST" && /\/(projects|review-tasks)$/.test(path)) sent.push(path);
+  });
+  await page.goto("/projects/new");
+  const dialog = page.getByRole("dialog", { name: "New project" });
+  await dialog.getByRole("textbox", { name: "Name" }).fill("Liver pilot");
+  await dialog.getByRole("button", { name: /^Create and upload/ }).dblclick();
+  await expect(page).toHaveURL(/\/upload/);
+  expect(sent).toEqual(["/api/projects"]);
+
+  await page.goto(`/projects/${p07}/tasks/new?step=kind`);
+  for (const title of ["Slides", "Reviewers", "What to check", "How it runs", "Send"]) {
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(page.getByRole("button", { name: new RegExp(`^\\d ${title}`) })).toBeVisible();
+  }
+  await page.getByRole("button", { name: /^Create and notify/ }).dblclick();
+  await expect(page.getByText("RT-16 is out")).toBeVisible();
+  expect(sent).toHaveLength(2);
+});
+
+test("closing a dialog puts the focus back on the button that opened it", async ({ page }) => {
+  await page.goto(`/projects/${p07}`);
+  const button = page.getByTestId("new-folder");
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "New folder" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(button).toBeFocused();
 });
