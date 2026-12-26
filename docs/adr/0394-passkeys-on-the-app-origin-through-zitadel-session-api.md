@@ -26,3 +26,4 @@ The relying party ID is the host of `PUBLIC_ORIGIN`. The API registers passkeys 
 ## Consequences
 
 Passkeys saved on Zitadel's hosted page do not work in the app, so people save one again after a password sign-in. Moving the app to another host invalidates every passkey. Removing a passkey and a passkey list with dates are not built yet.
+- Since PILOT-133 (the files that the access and slide path rereads did not open) starting to save a passkey needs a sign-in from the last 5 minutes, the rule of [ADR 0410](0410-a-signature-needs-a-sign-in-from-the-last-5-minutes.md) (a signature needs a recent sign-in), so a stolen open session cannot be made permanent. The settings page asks for the password in the same window as a signature does.

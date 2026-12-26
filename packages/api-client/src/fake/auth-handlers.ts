@@ -2,7 +2,7 @@ import { HttpResponse, http, type RequestHandler } from "msw";
 import { z } from "zod";
 import type { PasskeyCreation, SavedPasskeySummary, SignInLanding } from "../generated/api.ts";
 import { defaultReturnPath, isSafeReturnPath } from "./admin-handlers.ts";
-import { markFakeSignIn } from "./fresh-sign-in.ts";
+import { freshSignInRefusal, markFakeSignIn } from "./fresh-sign-in.ts";
 import { people } from "./scenario.ts";
 import { signInSecrets } from "./scenario-admin.ts";
 
@@ -105,6 +105,8 @@ const passkeyHandlers = (): RequestHandler[] => [
     return new HttpResponse(null, { status: 204 });
   }),
   http.post("*/api/auth/passkeys/registration", () => {
+    const refused = freshSignInRefusal();
+    if (refused !== null) return refused;
     const creation: PasskeyCreation = {
       passkey: `passkey-${savedPasskeys.length + 1}`,
       options: {

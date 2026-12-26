@@ -26,6 +26,7 @@ from parfocal_api.auth import (
     open_session,
     renew_sign_in_time,
     safe_return_path,
+    session_of_any,
     set_cookie,
     signed_in_through_app,
 )
@@ -445,7 +446,7 @@ async def request_password_reset(reset: PasswordResetRequest, request: Request) 
 async def end_sessions_before_reset(auth: AuthState, subject: str) -> None:
     async with scoped_transaction(auth.engine, AUTH_SCOPE) as connection:
         ended = await connection.scalars(
-            delete(sessions).where(sessions.c.subject == subject).returning(sessions.c.tokens)
+            delete(sessions).where(session_of_any([subject])).returning(sessions.c.tokens)
         )
         sealed = list(ended.all())
         if sealed:

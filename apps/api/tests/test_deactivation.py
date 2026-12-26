@@ -13,6 +13,7 @@ from workspace_support import join_project, owner, person
 from parfocal_api import deactivation
 from parfocal_api.auth import CheckedSession, SessionLimits
 from parfocal_api.evaluation_exports import CHECKSUM_HEADER
+from parfocal_api.realtime import RecordedRealtime
 from parfocal_api.tables import Role
 from parfocal_common.db import create_engine
 
@@ -70,14 +71,15 @@ def add_thread(database: str, s: Study, task: dict[str, Any], who: str) -> str:
     )
 
 
-def add_session(database: str, s: Study, who: str) -> None:
+def add_session(database: str, s: Study, who: str, behind: str | None = None) -> None:
+    origin = "NULL" if behind is None else f"'{s.people[behind].subject}'"
     owner(
         database,
         "INSERT INTO sessions (id_hash, subject, tokens, access_expires_at, expires_at, "
-        "active_tenant_id) VALUES "
+        "active_tenant_id, tour_origin_subject) VALUES "
         f"(decode('{uuid.uuid4().hex}', 'hex'), '{s.people[who].subject}', "
         f"decode('{'00' * 40}', 'hex'), "
-        f"now() + interval '1 hour', now() + interval '1 day', '{s.tenant_id}')",
+        f"now() + interval '1 hour', now() + interval '1 day', '{s.tenant_id}', {origin})",
     )
 
 
@@ -88,11 +90,13 @@ def sessions_of(database: str, s: Study, who: str) -> int:
     return int(str(rows[0][0]))
 
 
-def sweep(database: str, today: date) -> list[uuid.UUID]:
+def sweep(database: str, today: date, live: RecordedRealtime | None = None) -> list[uuid.UUID]:
     async def go() -> list[uuid.UUID]:
         engine = create_engine(with_database(APP_URL, database))
         try:
-            return await deactivation.finish_due_deactivations(engine, today)
+            return await deactivation.finish_due_deactivations(
+                engine, today, live or RecordedRealtime()
+            )
         finally:
             await engine.dispose()
 
@@ -363,7 +367,9 @@ def test_a_scheduled_end_date_runs_on_a_fake_clock_and_returns_what_arrived_sinc
     assert state_of(database, s, "third") == (ends_on, False)
     assert sessions_of(database, s, "third") == 1
 
-    assert sweep(database, ends_on) == [uuid.UUID(s.user("third"))]
+    live = RecordedRealtime()
+    assert sweep(database, ends_on, live) == [uuid.UUID(s.user("third"))]
+    assert live.revoked == [(s.tenant_id, uuid.UUID(s.user("third")), None)]
     assert state_of(database, s, "third") == (ends_on, True)
     assert sessions_of(database, s, "third") == 0
     assert owner(
@@ -459,3 +465,17 @@ def test_a_signed_off_evaluation_still_verifies_after_its_reviewer_is_deactivate
         f"SELECT count(*) FROM review_decisions WHERE user_id = '{r.people['first'].user_id}'",
     )
     assert int(str(kept[0][0])) > 0
+
+
+def test_a_deactivation_ends_the_tour_sessions_the_person_switched_away(
+    api: ApiAs, database: str
+) -> None:
+    s = staffed(database)
+    add_session(database, s, "first", behind="spare")
+    add_session(database, s, "first")
+    gone = deactivate(api, s, "spare")
+    assert gone.status_code == 200, gone.text
+    assert owner(
+        database,
+        f"SELECT tour_origin_subject FROM sessions WHERE subject = '{s.people['first'].subject}'",
+    ) == [(None,)]

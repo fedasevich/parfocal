@@ -1,27 +1,36 @@
 import base64
 import binascii
+import hashlib
 import json
 import uuid
 import zlib
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated, Any
 
 import httpx2
 from fastapi import APIRouter, Path, Query, Request
 from pydantic import BaseModel, Field, StringConstraints
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, select, union_all, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, Store, TenantConnection, engine_of
-from parfocal_api.permissions import Permission, is_study_participant, member_of, require
-from parfocal_api.principals import Principal, database_scope
+from parfocal_api.permissions import (
+    Grant,
+    Permission,
+    grant_of,
+    is_study_participant,
+    member_of,
+    require,
+)
+from parfocal_api.principals import MemberPrincipal, Principal, database_scope
 from parfocal_api.problems import BadRequestError, ForbiddenError, NotFoundError
 from parfocal_api.study_recordings import (
     PAGE_PARTS,
     StudyStorageUnavailableError,
     clear_session,
+    lock_session,
     read_parts,
     save_part,
 )
@@ -32,6 +41,7 @@ PART_LIMIT = 2 * 1024 * 1024
 ANSWERS_LIMIT = 1024 * 1024
 TRACE_LIMIT = 64 * 1024 * 1024
 GZIP_MAGIC = b"\x1f\x8b"
+UNOWNED_WINDOW = timedelta(days=1)
 
 SessionKey = Annotated[str, Path(min_length=1, max_length=80, pattern=r"^[A-Za-z0-9._\-]+$")]
 Participant = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
@@ -94,6 +104,52 @@ class StudySessionNotFoundError(NotFoundError):
 class StudySeatRefusedError(ForbiddenError):
     code = "study-seat-refused"
     title = "A study participant cannot read the study results"
+
+
+class StudySessionTakenError(ForbiddenError):
+    code = "study-session-taken"
+    title = "This study session belongs to another person"
+
+
+def uploader_of(member: MemberPrincipal, session_key: str) -> bytes:
+    named = f"{member.tenant_id}:{session_key}:{member.user_id}"
+    return hashlib.sha256(named.encode()).digest()
+
+
+def keeps_study_results(member: MemberPrincipal) -> bool:
+    return (
+        not is_study_participant(member)
+        and grant_of(member, Permission.EDIT_PROJECTS) is not Grant.NONE
+    )
+
+
+async def claimed_by(
+    connection: AsyncConnection, member: MemberPrincipal, session_key: str
+) -> bytes:
+    await lock_session(connection, member.tenant_id, session_key)
+    mine = uploader_of(member, session_key)
+    stored = union_all(
+        *(
+            select(table.c.uploader_hash, table.c.created_at).where(
+                table.c.session_key == session_key
+            )
+            for table in (study_sessions, study_trace_parts)
+        )
+    ).subquery()
+    known = (
+        await connection.execute(
+            select(
+                stored.c.uploader_hash,
+                (func.min(stored.c.created_at) > func.now() - UNOWNED_WINDOW).label("recent"),
+            ).group_by(stored.c.uploader_hash)
+        )
+    ).all()
+    owners = {row.uploader_hash for row in known} - {None}
+    if not known or mine in owners or keeps_study_results(member):
+        return mine
+    if owners or not all(row.recent for row in known):
+        raise StudySessionTakenError
+    return mine
 
 
 def refuse_study_seats(principal: Principal) -> None:
@@ -172,12 +228,17 @@ async def save_study_session(
         "round": upload.round,
         "answers": answers,
     }
+    mine = await claimed_by(connection, member, session_key)
     await connection.execute(
         insert(study_sessions)
-        .values(tenant_id=member.tenant_id, session_key=session_key, **values)
+        .values(tenant_id=member.tenant_id, session_key=session_key, uploader_hash=mine, **values)
         .on_conflict_do_update(
             constraint="uq_study_sessions_tenant_id_session_key",
-            set_={**values, "updated_at": func.now()},
+            set_={
+                **values,
+                "uploader_hash": func.coalesce(study_sessions.c.uploader_hash, mine),
+                "updated_at": func.now(),
+            },
         )
     )
     return StudyUploadSaved(session_key=session_key)
@@ -196,6 +257,7 @@ async def save_study_trace_part(
     packed, raw = gunzipped(upload.events_gz, TRACE_LIMIT)
     if not isinstance(parsed_json(raw), list):
         raise NotGzipError
+    mine = await claimed_by(connection, member, session_key)
     await save_part(
         connection,
         store,
@@ -203,6 +265,7 @@ async def save_study_trace_part(
         session_key,
         seq,
         packed,
+        uploader_hash=mine,
         pictures=upload.pictures,
     )
     return StudyUploadSaved(session_key=session_key)

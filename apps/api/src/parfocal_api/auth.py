@@ -5,6 +5,7 @@ import json
 import logging
 import secrets
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, TypedDict, cast
@@ -15,7 +16,18 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel, StringConstraints
-from sqlalchemy import Select, and_, delete, exists, func, insert, select, update
+from sqlalchemy import (
+    ColumnElement,
+    Select,
+    and_,
+    delete,
+    exists,
+    func,
+    insert,
+    or_,
+    select,
+    update,
+)
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
@@ -99,7 +111,7 @@ class LoginFailedError(ProblemError):
 
 class FreshSignInNeededError(ForbiddenError):
     code = "fresh-sign-in-needed"
-    title = "Sign in again to sign. A signature needs a sign-in from the last 5 minutes"
+    title = "Sign in again to go on. This step needs a sign-in from the last 5 minutes"
 
 
 class SessionKeyError(ValueError):
@@ -159,6 +171,10 @@ class Session(BaseModel):
 
 def auth_state(request: Request) -> AuthState:
     return cast("AuthState", request.app.state.auth)
+
+
+def session_of_any(subjects: Sequence[str]) -> ColumnElement[bool]:
+    return or_(sessions.c.subject.in_(subjects), sessions.c.tour_origin_subject.in_(subjects))
 
 
 def digest(value: str) -> bytes:

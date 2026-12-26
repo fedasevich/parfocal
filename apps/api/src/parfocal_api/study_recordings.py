@@ -82,6 +82,7 @@ async def save_part(
     seq: int,
     body: bytes,
     *,
+    uploader_hash: bytes | None = None,
     pictures: bool = False,
 ) -> None:
     await lock_session(connection, tenant_id, session_key)
@@ -105,6 +106,7 @@ async def save_part(
             seq=seq,
             object_key=object_key,
             size=len(body),
+            uploader_hash=uploader_hash,
         )
         .on_conflict_do_nothing(constraint="uq_study_trace_parts_tenant_id_session_key_seq")
     )

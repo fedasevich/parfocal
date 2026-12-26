@@ -223,3 +223,42 @@ def test_another_workspace_and_a_reviewer_cannot_delete_a_session(
 
     [row] = api(people["moderator"]).get("/api/tenant/study-sessions").json()["sessions"]
     assert row["trace_parts"] == 1
+
+
+def test_only_the_uploader_or_a_researcher_writes_a_session_again(
+    api: ApiAs, people: dict[str, MemberPrincipal]
+) -> None:
+    participant, reader = people["participant"], people["reader"]
+    assert save_part(api, participant, 1, EVENTS[:1]).status_code == 200
+    taken = [save(api, reader, {"tasks": []}), save_part(api, reader, 2, EVENTS[1:])]
+    assert [(answer.status_code, answer.json()["code"]) for answer in taken] == [
+        (403, "study-session-taken")
+    ] * 2
+    assert save(api, participant, ANSWERS).status_code == 200
+    assert save(api, reader, {"tasks": []}).status_code == 403
+    assert save_part(api, people["moderator"], 2, EVENTS[1:]).status_code == 200
+    assert save(api, participant, ANSWERS).status_code == 200
+    [row] = api(people["moderator"]).get("/api/tenant/study-sessions").json()["sessions"]
+    assert (row["answers"], row["trace_parts"]) == (ANSWERS, 2)
+
+
+def test_a_session_from_before_owners_is_claimed_only_while_it_is_new(
+    api: ApiAs, database: str, people: dict[str, MemberPrincipal]
+) -> None:
+    participant, reader = people["participant"], people["reader"]
+    tenant = participant.tenant_id
+
+    def forget_owner(age: str) -> None:
+        owner(
+            database,
+            f"UPDATE study_sessions SET uploader_hash = NULL, created_at = now() - interval '{age}'"
+            f" WHERE tenant_id = '{tenant}'",
+        )
+
+    assert save(api, participant, ANSWERS).status_code == 200
+    forget_owner("2 days")
+    assert save(api, participant, ANSWERS).status_code == 403
+    assert save(api, people["moderator"], ANSWERS).status_code == 200
+    forget_owner("1 hour")
+    assert save(api, participant, ANSWERS).status_code == 200
+    assert save(api, reader, ANSWERS).status_code == 403

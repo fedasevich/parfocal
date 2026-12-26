@@ -9,6 +9,7 @@ from test_review_tasks import Study
 from workspace_support import owner
 
 from parfocal_api import deactivation
+from parfocal_api.realtime import NoRealtime
 from parfocal_api.scheduled_sweeps import reminder_due, run_sweeps
 from parfocal_common.clients import MemoryEmailSender
 from parfocal_common.db import create_engine
@@ -29,7 +30,7 @@ def sweep(database: str, sender: MemoryEmailSender, now: datetime) -> dict[str, 
     async def go() -> dict[str, int]:
         engine = create_engine(with_database(APP_URL, database))
         try:
-            return await run_sweeps(engine, sender, "https://parfocal.test", now)
+            return await run_sweeps(engine, sender, "https://parfocal.test", now, NoRealtime())
         finally:
             await engine.dispose()
 

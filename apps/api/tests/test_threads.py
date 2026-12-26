@@ -434,6 +434,32 @@ def test_only_members_who_see_the_task_slide_can_be_mentioned(api: ApiAs, databa
     assert mention_rows(database, thread["id"]) == []
 
 
+def test_a_deactivated_person_is_not_offered_and_cannot_be_mentioned(
+    api: ApiAs, database: str
+) -> None:
+    s = study(api, database, blinded=False, hidden=False)
+    first = api(s.people["first"])
+
+    def offered() -> set[str]:
+        return {item["user_id"] for item in ok(first.get(f"{s.base}/threads/mentionable")).json()}
+
+    assert s.user("second") in offered()
+    owner(
+        database,
+        f"UPDATE memberships SET deactivated_at = now() WHERE user_id = '{s.user('second')}'",
+    )
+    assert s.user("second") not in offered()
+    refused = first.post(
+        f"{s.base}/threads",
+        json={
+            "title": "Left",
+            "body": f"Hello {mention(s, 'second')}",
+            "anchor": {"kind": "point", "geometry": POINT},
+        },
+    )
+    assert (refused.status_code, code_of(refused)) == (400, "bad-mention")
+
+
 def test_a_blinded_reviewer_cannot_mention_another_reviewer(api: ApiAs, database: str) -> None:
     s = study(api, database, blinded=True, hidden=False)
     point = {"kind": "point", "geometry": POINT}

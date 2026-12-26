@@ -3,11 +3,13 @@ import logging
 import uuid
 from datetime import UTC, date, datetime, timedelta
 
+import httpx2
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from parfocal_api.deactivation import finish_due_deactivations
 from parfocal_api.notifications import deliver_pending_emails
+from parfocal_api.realtime import REALTIME_TIMEOUT_SECONDS, Realtime, realtime_for
 from parfocal_api.settings import ApiSettings
 from parfocal_api.tables import (
     NotificationKind,
@@ -123,10 +125,10 @@ async def deliver_every_workspace(
 
 
 async def run_sweeps(
-    engine: AsyncEngine, sender: EmailSender, origin: str, now: datetime
+    engine: AsyncEngine, sender: EmailSender, origin: str, now: datetime, live: Realtime
 ) -> dict[str, int]:
     today = now.astimezone(UTC).date()
-    finished = len(await finish_due_deactivations(engine, today))
+    finished = len(await finish_due_deactivations(engine, today, live))
     reminded = await remind_every_workspace(engine, today)
     emailed = await deliver_every_workspace(engine, sender, origin, now)
     counts = {"deactivated": finished, "reminded": reminded, "emailed": emailed}
@@ -143,7 +145,11 @@ async def run_once(settings: ApiSettings) -> dict[str, int]:
     try:
         await require_row_security(engine)
         clients = select_clients(settings, PRODUCTION_FACTORIES)
-        return await run_sweeps(engine, clients.email, public_origin(settings), datetime.now(UTC))
+        async with httpx2.AsyncClient(timeout=REALTIME_TIMEOUT_SECONDS) as http:
+            live = realtime_for(settings, http)
+            return await run_sweeps(
+                engine, clients.email, public_origin(settings), datetime.now(UTC), live
+            )
     finally:
         await engine.dispose()
 

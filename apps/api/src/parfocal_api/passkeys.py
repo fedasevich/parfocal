@@ -5,7 +5,15 @@ from cryptography.exceptions import InvalidTag
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, StringConstraints
 
-from parfocal_api.auth import AuthState, auth_state, clear_cookie, safe_return_path, set_cookie
+from parfocal_api.auth import (
+    AuthState,
+    SignedInAt,
+    auth_state,
+    clear_cookie,
+    require_fresh_sign_in,
+    safe_return_path,
+    set_cookie,
+)
 from parfocal_api.context import CurrentPrincipal
 from parfocal_api.password_login import (
     EmailUnverifiedError,
@@ -130,9 +138,10 @@ async def list_passkeys(request: Request, principal: CurrentPrincipal) -> list[S
     **not_for_study_participants(),
 )
 async def start_passkey_registration(
-    request: Request, principal: CurrentPrincipal
+    request: Request, principal: CurrentPrincipal, at: SignedInAt
 ) -> PasskeyCreation:
     login, subject = subject_login(request, principal)
+    require_fresh_sign_in(at)
     try:
         registration = await login.start_passkey_registration(subject)
     except LoginClientError as error:

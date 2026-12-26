@@ -44,6 +44,11 @@ test("settings remove a saved passkey", async ({ page }) => {
   const authenticator = await addVirtualAuthenticator(page);
   await page.goto("/settings/privacy");
   await page.getByRole("button", { name: "Add a passkey" }).click();
+  const confirm = page.getByRole("dialog", { name: "Confirm it is you" });
+  await expect(confirm).toContainText("A new passkey needs a sign-in from the last 5 minutes");
+  expect(await authenticator.credentials()).toHaveLength(0);
+  await confirm.getByLabel(/^Password for/).fill("correct-horse-staple");
+  await confirm.getByRole("button", { name: "Confirm" }).click();
   await expect(page.getByText("Passkey saved.", { exact: false })).toBeVisible();
   expect(await authenticator.credentials()).toHaveLength(1);
   await page.getByRole("button", { name: /^Remove the passkey/ }).click();

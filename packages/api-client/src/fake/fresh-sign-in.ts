@@ -27,7 +27,7 @@ export function freshSignInRefusal(): HttpResponse<Record<string, unknown>> | nu
   return HttpResponse.json(
     {
       type: "about:blank",
-      title: "Sign in again to sign. A signature needs a sign-in from the last 5 minutes",
+      title: "Sign in again to go on. This step needs a sign-in from the last 5 minutes",
       status: 403,
       code: "fresh-sign-in-needed",
     },

@@ -148,7 +148,11 @@ async def swap_session(request: Request, origin_subject: str, target: Target) ->
         await connection.execute(
             update(sessions)
             .where(sessions.c.id_hash == digest(session_id))
-            .values(subject=target.subject, tokens=state.cipher.seal(sealed))
+            .values(
+                subject=target.subject,
+                tour_origin_subject=origin_subject,
+                tokens=state.cipher.seal(sealed),
+            )
         )
 
 
@@ -207,7 +211,11 @@ async def return_from_tour_role(
         await connection.execute(
             update(sessions)
             .where(sessions.c.id_hash == digest(session_id))
-            .values(subject=origin.subject, tokens=state.cipher.seal(restored))
+            .values(
+                subject=origin.subject,
+                tour_origin_subject=None,
+                tokens=state.cipher.seal(restored),
+            )
         )
     await record(
         tenant,

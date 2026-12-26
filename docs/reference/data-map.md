@@ -13,7 +13,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | Class | Columns |
 |---|---|
 | `phi` | 30 |
-| `personal` | 109 |
+| `personal` | 112 |
 | `secret` | 17 |
 | `operational` | 925 |
 | `public` | 0 |
@@ -1155,6 +1155,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `id_hash` | secret |
 | `id` | operational |
 | `subject` | personal |
+| `tour_origin_subject` | personal |
 | `tokens` | secret |
 | `access_expires_at` | operational |
 | `expires_at` | operational |
@@ -1329,6 +1330,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `participant` | personal |
 | `round` | operational |
 | `answers` | personal |
+| `uploader_hash` | personal |
 | `dry_run` | operational |
 | `created_at` | operational |
 | `updated_at` | operational |
@@ -1373,6 +1375,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `body` | personal |
 | `object_key` | operational |
 | `size` | operational |
+| `uploader_hash` | personal |
 | `created_at` | operational |
 
 ## task_nudges

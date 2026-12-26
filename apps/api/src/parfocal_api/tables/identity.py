@@ -149,6 +149,7 @@ sessions = Table(
         info=OPERATIONAL,
     ),
     Column("subject", String(200), nullable=False, index=True, info=PERSONAL),
+    Column("tour_origin_subject", String(200), nullable=True, info=PERSONAL),
     Column("tokens", LargeBinary, nullable=False, info=SECRET),
     Column("access_expires_at", DateTime(timezone=True), nullable=False, info=OPERATIONAL),
     Column("expires_at", DateTime(timezone=True), nullable=False, index=True, info=OPERATIONAL),

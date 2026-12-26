@@ -60,6 +60,14 @@ def admin_in_tour_workspace(browser: Browser) -> str:
     return tenant_id
 
 
+def origins(browser: Browser) -> list[str]:
+    rows = browser.sql(
+        "SELECT tour_origin_subject FROM sessions "
+        f"WHERE tour_origin_subject = '{browser.idp.subject}'"
+    )
+    return [str(row[0]) for row in rows]
+
+
 def audit_actions(browser: Browser) -> Counter[str]:
     rows = browser.sql("SELECT action FROM audit_events WHERE action LIKE 'user.tour-role-%'")
     return Counter(str(row[0]) for row in rows)
@@ -78,6 +86,7 @@ def test_an_admin_switches_to_a_role_account_and_back(tour: Browser) -> None:
         "switched": True,
     }
     assert "password" not in switched.text
+    assert origins(tour) == [tour.idp.subject]
     session = tour.session().json()
     assert (session["subject"], session["email"]) == (role_subject, "role-reviewer-a@parfocal.eu")
     assert tour.client.get("/api/me").json()["display_name"] == "Reviewer A"
@@ -88,6 +97,7 @@ def test_an_admin_switches_to_a_role_account_and_back(tour: Browser) -> None:
     back = tour.client.delete(SWITCH)
     assert back.status_code == 200, back.text
     assert back.json()["switched"] is False
+    assert origins(tour) == []
     assert tour.session().json()["subject"] == tour.idp.subject
     assert audit_actions(tour) - before == Counter(
         {"user.tour-role-switched": 1, "user.tour-role-returned": 1}

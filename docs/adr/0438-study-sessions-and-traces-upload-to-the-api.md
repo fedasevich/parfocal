@@ -30,3 +30,4 @@ Study answers lived only in the participant browser's localStorage and traces on
 - A study is readable from any browser signed in to the workspace, and a dry run can be marked after the fact.
 - Round 4 had no recorded definition of time to first action, so the 4.8 s comparison holds only if its prototype measured the same thing. That is a TODO for the thesis text, not for the app.
 - Trace parts grow with DOM frames. The 2 MiB cap per part and the 400 frame cap per session from ADR 0376 bound one session to tens of megabytes at worst.
+- Since PILOT-133 (the files that the access and slide path rereads did not open) a session key belongs to whoever sent it first. The row keeps only a SHA-256 of the workspace, the key and the person, not the person. A researcher may still send what a participant left in a shared browser. A row from before this rule is claimed by the next sender for one day after it was made, and later only a researcher writes it.

@@ -96,7 +96,11 @@ async def attach_waiting_tasks(
     ).all()
     for call in waiting:
         task = (
-            await connection.execute(select(review_tasks).where(review_tasks.c.id == call.task_id))
+            await connection.execute(
+                select(review_tasks).where(
+                    review_tasks.c.id == call.task_id, review_tasks.c.archived_at.is_(None)
+                )
+            )
         ).one_or_none()
         if task is None:
             continue

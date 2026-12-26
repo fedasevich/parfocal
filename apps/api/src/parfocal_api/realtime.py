@@ -22,6 +22,7 @@ from parfocal_common.sli_store import SliEmitter
 
 PUBLISH_HEADER = "X-Room-Signature"
 MAX_PUBLISH_ROOMS = 100
+REALTIME_TIMEOUT_SECONDS = 5
 EVENT_KIND = r"^[a-z][a-z-]*(\.[a-z][a-z-]*)+$"
 ID_NAME = r"^[a-z][a-z_]{0,31}$"
 

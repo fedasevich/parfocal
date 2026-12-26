@@ -19,7 +19,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, forget, record
-from parfocal_api.auth import AUTH_SCOPE
+from parfocal_api.auth import AUTH_SCOPE, session_of_any
 from parfocal_api.context import (
     CurrentPrincipal,
     PlatformConnection,
@@ -275,7 +275,7 @@ async def erase_person(
         details={"memberships_removed": removed, "memberships_kept": kept},
     )
     async with scoped_transaction(engine_of(request), AUTH_SCOPE) as auth:
-        ended = await auth.execute(delete(sessions).where(sessions.c.subject == subject))
+        ended = await auth.execute(delete(sessions).where(session_of_any([subject])))
     return ErasedPerson(
         user_id=user_id,
         sessions_ended=ended.rowcount,

@@ -3,6 +3,7 @@ import json
 import secrets
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx2
@@ -18,6 +19,7 @@ from test_password_login import (
     visiting,
 )
 
+from parfocal_api import auth, password_login
 from parfocal_api.auth import SESSION_COOKIE
 from parfocal_api.passkeys import PASSKEY_COOKIE
 
@@ -218,6 +220,22 @@ def test_a_signed_in_person_saves_a_passkey_for_the_app_origin(visitor: Visitor)
     listed = visitor.client.get("/api/auth/passkeys").json()
     assert [item["name"] for item in listed] == ["Mac"]
     assert list(zitadel.passkeys) == [user_id]
+
+
+def test_an_old_sign_in_is_confirmed_before_a_passkey_is_saved(
+    visitor: Visitor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    zitadel = zitadel_of(visitor)
+    zitadel.add_user("earlier@example.test", PASSWORD, verified=True)
+    password_sign_in(visitor, "earlier@example.test")
+    later = datetime.now(UTC) + timedelta(minutes=6)
+    monkeypatch.setattr(auth, "now", lambda: later)
+    monkeypatch.setattr(password_login, "now", lambda: later)
+    refused = visitor.client.post("/api/auth/passkeys/registration")
+    assert (refused.status_code, refused.json()["code"]) == (403, "fresh-sign-in-needed")
+    confirmed = visitor.client.post("/api/auth/fresh-sign-in", json={"password": PASSWORD})
+    assert confirmed.status_code == 204, confirmed.text
+    assert save_passkey(visitor).status_code == 200
 
 
 def test_a_passkey_answering_another_challenge_is_not_saved(visitor: Visitor) -> None:

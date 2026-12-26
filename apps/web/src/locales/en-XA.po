@@ -3040,6 +3040,10 @@ msgstr ""
 msgid "A new outline is settled."
 msgstr ""
 
+#: src/session/fresh-sign-in-modal.tsx
+msgid "A new passkey needs a sign-in from the last 5 minutes"
+msgstr ""
+
 #: src/screens/developer/developer-screen.tsx
 msgid "A new random field for the synthetic source"
 msgstr ""
@@ -6238,6 +6242,7 @@ msgid "Confidence wording"
 msgstr ""
 
 #: src/screens/upload/result-problems.tsx
+#: src/session/fresh-sign-in-modal.tsx
 #: src/viewer/guided-check.tsx
 msgid "Confirm"
 msgstr ""
@@ -19268,6 +19273,10 @@ msgstr ""
 msgid "That password did not work."
 msgstr ""
 
+#: src/session/fresh-sign-in-modal.tsx
+msgid "That password did not work. No passkey was saved."
+msgstr ""
+
 #: src/screens/small-modals.tsx
 #: src/session/fresh-sign-in-modal.tsx
 msgid "That password did not work. Nothing was signed."
@@ -20574,6 +20583,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/account-menu.tsx
 msgid "Theme, settings, log out"
+msgstr ""
+
+#: src/session/fresh-sign-in-modal.tsx
+msgid "Then add the passkey on this device."
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx

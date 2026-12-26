@@ -155,7 +155,7 @@ from parfocal_api.origin_check import OriginCheck
 from parfocal_api.private_cache import PrivateByDefault
 from parfocal_api.problems import PROBLEM_RESPONSES, install_problem_handlers
 from parfocal_api.rate_limits import RateLimits
-from parfocal_api.realtime import realtime_for
+from parfocal_api.realtime import REALTIME_TIMEOUT_SECONDS, realtime_for
 from parfocal_api.request_logging import RequestLogging
 from parfocal_api.settings import ApiSettings
 from parfocal_api.zitadel_login import login_client
@@ -220,7 +220,7 @@ class ParfocalApi(FastAPI):
         self.keyring = MasterKeyring.from_setting(settings.master_keys.get_secret_value())
         self.state.engine = create_engine(str(settings.database_url))
         self.state.maintenance = maintenance.MaintenanceState(self.state.engine)
-        self.state.realtime_http = httpx2.AsyncClient(timeout=5)
+        self.state.realtime_http = httpx2.AsyncClient(timeout=REALTIME_TIMEOUT_SECONDS)
         self.state.sli = sli_emitter(settings, clients, self.state.storage)
         self.state.realtime = realtime_for(settings, self.state.realtime_http, self.state.sli)
         self.state.auth = auth.AuthState(

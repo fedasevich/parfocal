@@ -437,6 +437,25 @@ def test_a_named_review_task_takes_the_slide_once_its_result_set_is_imported(
     assert attached[0][0] == 1
 
 
+def test_a_deleted_task_is_not_found_and_takes_no_waiting_slide(
+    hooked: ApiAs, site: Site, database: str
+) -> None:
+    s = study(database)
+    task = create(hooked, s).json()
+    hook = hooked(s.people["admin"]).post(f"/api/projects/{s.project}/webhook/secret").json()
+    team = Team(s.tenant_id, s.people["admin"], s.people["first"], s.project, s.case)
+    answer = call(hooked, hook, body_of(site, team, task_id=task["id"])).json()
+    slide_upload = answer["links"][0]["upload_id"]
+    owner(database, f"UPDATE review_tasks SET archived_at = now() WHERE id = '{task['id']}'")
+    refused = call(hooked, hook, body_of(site, team, task_id=task["id"]))
+    assert (refused.status_code, refused.json()["code"]) == (404, "webhook-task-not-found")
+    before = task_slides(database, task["id"])
+    slide_id = ingested(database, s, slide_upload)
+    set_id = add_set(database, s.tenant_id, s.project, slide_id, "Pipeline", "ready")
+    ingest_finished(database, s, slide_upload, slide_id, set_id)
+    assert task_slides(database, task["id"]) == before
+
+
 def test_a_review_task_without_a_result_file_is_not_attached(
     hooked: ApiAs, site: Site, database: str
 ) -> None:

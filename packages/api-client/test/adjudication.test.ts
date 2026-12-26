@@ -136,7 +136,7 @@ test("deciding and leaving open count as resolved, and signing freezes the task"
     ["T1·C212 on A1", "T1 on CMU-1-Small-Region-tumor_031.svs"],
   );
   forgetFakeSignIn();
-  await assert.rejects(signOffReviewTask(rt14), /Sign in again to sign/);
+  await assert.rejects(signOffReviewTask(rt14), /Sign in again to go on/);
   markFakeSignIn();
   const states = await signOffReviewTask(rt14);
   assert.ok(states.status === 200 && states.data.signed_off_at);

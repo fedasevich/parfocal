@@ -460,6 +460,8 @@ async def in_project(
     statement = select(table.c.id).where(table.c.id == row_id, table.c.project_id == project_id)
     if "deleted_at" in table.c:
         statement = statement.where(table.c.deleted_at.is_(None))
+    if table is review_tasks:
+        statement = statement.where(review_tasks.c.archived_at.is_(None))
     found = await connection.scalar(statement)
     return found is not None
 

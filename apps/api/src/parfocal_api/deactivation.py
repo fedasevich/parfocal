@@ -5,19 +5,25 @@ from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Any, Self
 
+import httpx2
 from fastapi import APIRouter, BackgroundTasks, Request, Response
 from pydantic import BaseModel, model_validator
 from sqlalchemy import delete, exists, func, insert, literal_column, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from parfocal_api.audit import Actor, AuditAction, AuditTarget, actor_of, record
-from parfocal_api.auth import AUTH_SCOPE, auth_state
+from parfocal_api.auth import AUTH_SCOPE, auth_state, session_of_any
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.leaver_slides import release_slides
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
-from parfocal_api.realtime import RealtimeClient
+from parfocal_api.realtime import (
+    REALTIME_TIMEOUT_SECONDS,
+    Realtime,
+    RealtimeClient,
+    realtime_for,
+)
 from parfocal_api.retention import SYSTEM
 from parfocal_api.review_locks import claim_tasks
 from parfocal_api.review_tasks import check_reviewers, task_row
@@ -407,7 +413,7 @@ async def end_sessions(
     async with scoped_transaction(engine, AUTH_SCOPE) as connection:
         ended = await connection.scalars(
             delete(sessions)
-            .where(sessions.c.subject.in_(subjects), sessions.c.active_tenant_id == tenant_id)
+            .where(session_of_any(subjects), sessions.c.active_tenant_id == tenant_id)
             .returning(sessions.c.tokens)
         )
         return list(ended.all())
@@ -597,13 +603,14 @@ async def cancel_member_deactivation(
 
 
 async def finish_due_deactivations(
-    engine: AsyncEngine, today: date, revoke: Any = None
+    engine: AsyncEngine, today: date, live: Realtime
 ) -> list[uuid.UUID]:
     async with scoped_transaction(engine, PLATFORM) as connection:
         tenant_ids = list(await connection.scalars(select(tenants.c.id).order_by(tenants.c.id)))
     finished: list[uuid.UUID] = []
     for tenant_id in tenant_ids:
         subjects: list[str] = []
+        left: list[uuid.UUID] = []
         async with scoped_transaction(engine, DatabaseScope(tenant_id=tenant_id)) as connection:
             due = (
                 await connection.execute(
@@ -627,10 +634,11 @@ async def finish_due_deactivations(
                     await hand_over(connection, SYSTEM, leaver, returned, row.user_id)
                 await deactivate_now(connection, SYSTEM, leaver, scheduled=True)
                 subjects.append(row.subject)
-                finished.append(row.user_id)
-        sealed = await end_sessions(engine, subjects, tenant_id)
-        if revoke is not None:
-            await revoke(sealed)
+                left.append(row.user_id)
+        await end_sessions(engine, subjects, tenant_id)
+        for user_id in left:
+            await live.revoke(tenant_id, user_id, None)
+        finished += left
     return finished
 
 
@@ -638,7 +646,9 @@ async def run_once(settings: ApiSettings) -> int:
     engine = create_engine(str(settings.database_url))
     try:
         await require_row_security(engine)
-        return len(await finish_due_deactivations(engine, utc_today()))
+        async with httpx2.AsyncClient(timeout=REALTIME_TIMEOUT_SECONDS) as http:
+            live = realtime_for(settings, http)
+            return len(await finish_due_deactivations(engine, utc_today(), live))
     finally:
         await engine.dispose()
 

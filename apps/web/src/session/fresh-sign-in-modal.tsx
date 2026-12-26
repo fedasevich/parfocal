@@ -14,12 +14,16 @@ type Problem = "empty" | "wrong" | null;
 const needsOrganisation = (error: unknown) =>
   error instanceof ApiError && error.problem?.code === "sign-in-with-organisation";
 
+export type FreshSignInFor = "signature" | "passkey";
+
 export function FreshSignInModal({
   email,
+  reason = "signature",
   onConfirmed,
   onClose,
 }: {
   email: string;
+  reason?: FreshSignInFor;
   onConfirmed: () => void;
   onClose: () => void;
 }) {
@@ -30,7 +34,9 @@ export function FreshSignInModal({
     problem === "empty"
       ? t`Enter your password.`
       : problem === "wrong"
-        ? t`That password did not work. Nothing was signed.`
+        ? reason === "passkey"
+          ? t`That password did not work. No passkey was saved.`
+          : t`That password did not work. Nothing was signed.`
         : undefined;
   const confirm = () => {
     if (!password) {
@@ -55,7 +61,7 @@ export function FreshSignInModal({
   };
   function signInThroughOrganisation() {
     const path = currentPath();
-    rememberSigning(path);
+    if (reason === "signature") rememberSigning(path);
     void startNamedLogin({ returnTo: path, loginHint: email, reauth: true });
   }
   return (
@@ -66,8 +72,12 @@ export function FreshSignInModal({
       }}
       width={480}
       title={t`Confirm it is you`}
-      subtitle={t`A signature needs a sign-in from the last 5 minutes`}
-      primaryLabel={t`Confirm and sign`}
+      subtitle={
+        reason === "passkey"
+          ? t`A new passkey needs a sign-in from the last 5 minutes`
+          : t`A signature needs a sign-in from the last 5 minutes`
+      }
+      primaryLabel={reason === "passkey" ? t`Confirm` : t`Confirm and sign`}
       primaryBusy={busy}
       onPrimary={confirm}
     >
@@ -98,7 +108,11 @@ export function FreshSignInModal({
             <InlineError id="fresh-sign-in-note">{error}</InlineError>
           ) : (
             <p id="fresh-sign-in-note" className="m-0 text-body-sm text-fg-dim">
-              <Trans>Nothing is signed until it is checked.</Trans>
+              {reason === "passkey" ? (
+                <Trans>Then add the passkey on this device.</Trans>
+              ) : (
+                <Trans>Nothing is signed until it is checked.</Trans>
+              )}
             </p>
           )}
           <TextLink onClick={signInThroughOrganisation}>
