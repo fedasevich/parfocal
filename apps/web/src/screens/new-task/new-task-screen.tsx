@@ -1,6 +1,8 @@
 import { plural as pluralOf } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
+  getGetProjectQueryKey,
+  setProjectMember,
   type TaskDraft,
   useCreateReviewTask,
   useGetReviewTask,
@@ -66,6 +68,7 @@ import { ReviewersStep } from "./reviewers-step.tsx";
 import { SendStep, SentPanel } from "./send-step.tsx";
 import { KindStep, SlidesStep, styleOf } from "./steps.tsx";
 import { taskDisplayOf } from "./task-display.ts";
+import { joiningPeople, scopeFields } from "./task-scope.ts";
 import { useTaskData } from "./use-task-data.ts";
 
 export type TaskModal = "addslides" | "dpreview";
@@ -131,15 +134,6 @@ export function NewTaskScreen(props: NewTaskScreenProps) {
   return <NewTaskFlow key={`${props.scene}|${owner}`} owner={owner} data={data} {...props} />;
 }
 
-const scopeOf = (draft: Draft): NonNullable<TaskDraft["scope"]> => {
-  const kind = scopeKinds(draft)[0];
-  if (kind === "cells") return { kind: "random-cells", count: Number(draft.scopeOptions.cells) };
-  if (kind === "low") return { kind: "cells-below-score", score: Number(draft.scopeOptions.low) };
-  if (kind === "unsure") return { kind: "unsure-zones" };
-  if (draft.scope.roi) return { kind: "inside-rois" };
-  return { kind: "all-regions" };
-};
-
 const pinnedSet = (draft: Draft, data: TaskData, slideId: string) =>
   data.resultSets.find((set) => set.id === draft.resultSetId)?.slideSets[slideId] ??
   draft.resultSetId;
@@ -163,6 +157,7 @@ function annotateFields(draft: Draft, data: TaskData): Partial<TaskDraft> {
     })),
     drawn_slide_ids: [],
     scope: { kind: "whole-slide" },
+    extra_scopes: [],
     preset: checkPresetOf[draft.preset],
     ...(change ? { check: change } : {}),
   };
@@ -201,7 +196,7 @@ function toTaskDraft(draft: Draft, data: TaskData): TaskDraft {
             result_set_id: pinnedSet(draft, data, slide.id),
           })),
         }),
-    scope: scopeOf(draft),
+    ...scopeFields(draft),
     blinded: draft.blind,
     ai_hidden_first_read: draft.hide,
     start_mode: draft.start === "guided" ? "guided" : "viewer",
@@ -394,7 +389,7 @@ function NewTaskFlow({
     if (after) go(after);
   };
 
-  const send = () => {
+  const send = async () => {
     if (all.length) {
       setDraft((current) => stepKeys.reduce((acc, key) => touchStep(acc, all, key), current));
       return;
@@ -440,6 +435,21 @@ function NewTaskFlow({
           onSettled: () => holdSend(false),
         },
       );
+    const joining = joiningPeople(draft.reviewers, data);
+    if (joining.length > 0) {
+      try {
+        for (const person of joining) {
+          await setProjectMember(data.projectId, person.id, { role: "reviewer" });
+        }
+        await queryClient.invalidateQueries({ queryKey: getGetProjectQueryKey(data.projectId) });
+      } catch {
+        holdSend(false);
+        setToast(
+          t`The reviewers could not be added to the project, so no task was sent. Try again.`,
+        );
+        return;
+      }
+    }
     const own = templateOf(draft, data);
     const questions =
       !isAnnotate(draft) && own && draft.form === own.preset.form ? own.formQuestions : null;

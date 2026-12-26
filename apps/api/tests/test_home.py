@@ -250,3 +250,33 @@ def test_resume_state_is_kept_only_for_my_own_task_slides(api: ApiAs, database: 
     assert put_resume(api, s, "first", **body, extra=True).status_code == 422
     assert put_resume(api, s, "first", **body).status_code == 200
     assert home(api, s, "second")["resume"] is None
+
+
+def test_home_and_the_project_page_count_reviewed_slides_and_sets_alike(
+    api: ApiAs, database: str
+) -> None:
+    s = study(database)
+    slide = str(s.slides[0])
+    owner(
+        database,
+        "INSERT INTO result_sets (tenant_id, project_id, slide_id, name, source, status, "
+        "cell_count, region_count, zone_count) "
+        f"VALUES ('{s.tenant_id}', '{s.project}', '{slide}', 'Drawn', 'drawn', 'ready', 0, 0, 0)",
+    )
+
+    def counted() -> tuple[int, int]:
+        [card] = home(api, s, "owner")["projects"]
+        seen = api(s.people["owner"]).get(f"/api/projects/{s.project}/overview").json()
+        shown = (card["reviewed_slides"], card["result_sets"])
+        assert shown == (seen["reviewed_slides"], seen["result_sets"])
+        return shown
+
+    both = [s.user("first"), s.user("second")]
+    made = task(api, s, name="Both", slide_ids=[slide], folder_ids=[], reviewer_ids=both)
+    _, sets = counted()
+    submit(api, s, "first", made["id"], s.slides[0])
+    assert counted() == (0, sets)
+    submit(api, s, "second", made["id"], s.slides[0])
+    assert counted() == (1, sets)
+    task(api, s, name="Next", slide_ids=[slide], folder_ids=[], reviewer_ids=both)
+    assert counted() == (1, sets)

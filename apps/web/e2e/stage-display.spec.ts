@@ -75,7 +75,7 @@ test("a preset redraws the overlay and the map buttons sit under What the AI sho
   test.setTimeout(90_000);
   const panel = await openReviewDisplay(page);
   const extras = panel.getByTestId("display-ai-extras");
-  await expect(extras.getByRole("button", { name: "Colour tumor in this view" })).toBeVisible();
+  await expect(extras.getByRole("button", { name: "Color tumor in this view" })).toBeVisible();
   await expect(extras.getByRole("button", { name: /Brush your own map/ })).toBeVisible();
 
   await panel.getByRole("button", { name: /Task default/ }).click();

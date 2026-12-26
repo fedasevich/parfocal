@@ -191,6 +191,9 @@ export function useTaskData(projectId: string): {
   const awayUntil = new Map(
     availability.filter((item) => item.status === "away").map((item) => [item.user_id, item.until]),
   );
+  const reviewing = new Set(
+    project.members.filter((member) => member.role !== "viewer").map((member) => member.user_id),
+  );
   const people = workload.flatMap((load) => {
     const member = members.find((candidate) => candidate.user_id === load.user_id);
     if (!member) return [];
@@ -204,6 +207,7 @@ export function useTaskData(projectId: string): {
         title: member.title ?? "",
         openTasks: load.open_tasks,
         awayUntil: until ? shortDate(until) : null,
+        joins: !reviewing.has(member.user_id),
       },
     ];
   });

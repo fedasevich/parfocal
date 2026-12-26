@@ -199,7 +199,7 @@ export const DrawerWithFooter: Story = {
       <DrawerPanel
         label="New project"
         title="New project"
-        hint="P08 when created"
+        hint="Gets its number when created"
         width={420}
         onClose={none}
         footer={

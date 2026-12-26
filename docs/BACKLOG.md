@@ -5783,7 +5783,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner standing wish: go on improving performance when tasks run out. PILOT-146 (page speed) was measured on the Mac only, so nobody knows what a person waits for on the deployed app, after a pause and in the middle of work.
   Done when the first open after a pause and the warm open of Home, a project, the viewer, a review task and the evaluation are measured on the deployed app with the share of the server start, the database and the network, the largest causes that cost no money are fixed with tests, and the result file says what was left and why. Nothing that keeps a server running or raises spend.
   Depends on PILOT-146. Size: M.
-- [ ] PILOT-152 · The whole live app is walked again as each role after v0.143.0
+- [x] PILOT-152 · The whole live app is walked again as each role after v0.143.0
   Owner 2026-12-26: "do both autmation fix and walking app why not?". The last walks were before the dataset choices, the clearer import page, the faster opening and the erasure.
   Done when a researcher's path from upload to a frozen dataset, a reviewer's path from invitation to a submitted slide, an annotator's path and the admin pages were each walked on the deployed app on a desktop and a phone size, each finding is fixed with a test or stands in the result file with its reason, and the test data is deleted.
   Depends on PILOT-147, PILOT-150. Size: M.
@@ -5810,6 +5810,10 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Owner 2026-12-26, passed on from a side chat, fourth of four. A PNG of what the viewer shows, with the visible outlines and the scale bar.
   Done when the picture matches the view in a pixel test, holds the scale bar, waits for sharp tiles, never shows what a blind task hides, and holds neither the slide label nor a patient name, also not in the file name.
   Depends on PILOT-156. Size: S.
+- [ ] PILOT-158 · A task really covers the areas and zones picked for it
+  Found by PILOT-152 (the walk of the live app after v0.143.0): the task form shows "Only inside" ROIs and single unsure zones, but the choice is never sent, so the reviewer gets more than was picked. It needs a change of the API.
+  Done when a task for one ROI or one unsure zone holds only its objects in the review, the counts, the evaluation and the exports, an older task is unchanged, and a test covers an object on the edge. The project settings also get a way to add a member, if none exists on the project page.
+  Depends on PILOT-152. Size: M.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.

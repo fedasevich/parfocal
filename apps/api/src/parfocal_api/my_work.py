@@ -79,6 +79,7 @@ class MyTask(BaseModel):
     description: str | None = None
     project: ProjectRef
     scope: TaskScope
+    scopes: list[TaskScope]
     due_on: date | None
     blinded: bool
     start_mode: StartMode
@@ -280,6 +281,10 @@ async def my_review_tasks_with_slides(
                 description=row.description,
                 project=project_ref(row),
                 scope=TaskScope(row.scope),
+                scopes=[
+                    TaskScope(row.scope),
+                    *(TaskScope(part["kind"]) for part in row.extra_scopes),
+                ],
                 due_on=row.due_on,
                 blinded=row.blinded,
                 start_mode=StartMode(row.start_mode),

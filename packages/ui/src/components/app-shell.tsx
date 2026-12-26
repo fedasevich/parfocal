@@ -44,7 +44,7 @@ function Brand({
   const mark = (
     <>
       <BrandMark />
-      <b className="text-body font-semibold text-fg">
+      <b className="text-body font-semibold text-fg max-md:sr-only">
         <Trans>Parfocal</Trans>
       </b>
     </>

@@ -42,7 +42,11 @@ import { useFormat } from "../../format.ts";
 import { SlideViewers, useProjectViewers } from "../../presence/viewing-now.tsx";
 import { ResultSetDownloadMenu } from "../../results/result-set-download.tsx";
 import { type SlideLinkTarget, slideLink } from "../../shell/slide-link.ts";
-import { useCanRunModels, useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
+import {
+  useCanRunModels,
+  useCanStartTask,
+  useReadsWholeProject,
+} from "../../viewer/start-task-with-slide.tsx";
 import { ownsOpenProject } from "../../viewer/viewer-access.ts";
 import { dotJoin } from "../format.ts";
 import { failureText as runFailureText } from "../jobs/model.ts";
@@ -125,7 +129,8 @@ export function useProjectSlides(projectId: string): ProjectSlide[] {
 
 function useProjectSlideRows(projectId: string) {
   const rowsQuery = useListMySlides({ project_id: projectId });
-  const overviewQuery = useGetProjectOverview(projectId);
+  const whole = useReadsWholeProject(projectId);
+  const overviewQuery = useGetProjectOverview(projectId, { query: { enabled: whole } });
   const placedQuery = useListProjectSlides(projectId);
   const rows = okData(rowsQuery.data)?.slides ?? [];
   const files = okData(overviewQuery.data)?.slide_files ?? [];
@@ -140,7 +145,7 @@ function useProjectSlideRows(projectId: string) {
       folder: placed.find((item) => item.id === row.id)?.folder ?? null,
     };
   });
-  const queries = [rowsQuery, overviewQuery, placedQuery];
+  const queries = whole ? [rowsQuery, overviewQuery, placedQuery] : [rowsQuery, placedQuery];
   return {
     slides,
     queries,
@@ -150,8 +155,20 @@ function useProjectSlideRows(projectId: string) {
 
 const groupKey = (group: Pick<Group, "folder">) => group.folder?.id ?? "";
 
+function foldersOf(slides: ProjectSlide[]): ProjectOverview["folder_groups"] {
+  const folders = new Map(
+    slides.flatMap(({ folder }) => (folder === null ? [] : [[folder.id, folder.name] as const])),
+  );
+  return [...folders].map(([id, name]) => ({
+    id,
+    name,
+    slide_count: slides.filter((slide) => slide.folder?.id === id).length,
+    starts_collapsed: false,
+  }));
+}
+
 function groupSlides(slides: ProjectSlide[], overview: ProjectOverview | undefined): Group[] {
-  const known = overview?.folder_groups ?? [];
+  const known = overview?.folder_groups ?? foldersOf(slides);
   const groups: Group[] = known.map((item) => ({
     folder: { id: item.id, name: item.name },
     startsCollapsed: item.starts_collapsed,
@@ -216,7 +233,10 @@ export function SlidesTab({
 
   const { slides, loading, queries: slideQueries } = useProjectSlideRows(project.id);
   const viewersOf = useProjectViewers(project.id);
-  const overview = okData(useGetProjectOverview(project.id).data);
+  const wholeProject = useReadsWholeProject(project.id);
+  const overview = okData(
+    useGetProjectOverview(project.id, { query: { enabled: wholeProject } }).data,
+  );
   const sets = okData(useListProjectResultSets(project.id).data) ?? [];
   const queryClient = useQueryClient();
   const orderFolders = useOrderFolders();

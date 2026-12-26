@@ -615,7 +615,9 @@ function Closing({ report, queue, changes, format, nameOf }: PagesProps) {
         <span data-phi="">
           {leftOpen.length
             ? leftOpen.map((row) => t`${row.object} on ${row.slide_label}`).join(", ")
-            : t`Every queued object was decided.`}
+            : queue.length === 0 && !report.signed_at
+              ? t`No disagreements are listed yet.`
+              : t`Every queued object was decided.`}
         </span>
       </ReportBlock>
       {format.signature ? (

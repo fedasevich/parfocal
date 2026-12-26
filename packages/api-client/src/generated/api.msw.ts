@@ -936,6 +936,7 @@ export const getGetProjectOverviewResponseMock = (
   },
   import_failure: faker.helpers.arrayElement([
     {
+      upload_id: faker.string.uuid(),
       file: faker.string.alpha({ length: { min: 10, max: 20 } }),
       slide_label: faker.string.alpha({ length: { min: 10, max: 20 } }),
       objects: faker.number.int({ min: 0 }),
@@ -9631,6 +9632,7 @@ export const getGetMyHomeResponseMock = (
       name: faker.string.alpha({ length: { min: 10, max: 20 } }),
     },
     scope: faker.helpers.arrayElement(Object.values(TaskScope)),
+    scopes: faker.helpers.arrayElements(Object.values(TaskScope)),
     due_on: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
     blinded: faker.datatype.boolean(),
     start_mode: faker.helpers.arrayElement(Object.values(StartMode)),
@@ -20738,6 +20740,7 @@ export const getListMyReviewTasksResponseMock = (): MyTask[] =>
       name: faker.string.alpha({ length: { min: 10, max: 20 } }),
     },
     scope: faker.helpers.arrayElement(Object.values(TaskScope)),
+    scopes: faker.helpers.arrayElements(Object.values(TaskScope)),
     due_on: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10), null]),
     blinded: faker.datatype.boolean(),
     start_mode: faker.helpers.arrayElement(Object.values(StartMode)),

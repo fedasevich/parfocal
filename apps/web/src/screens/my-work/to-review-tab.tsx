@@ -28,7 +28,7 @@ import { okData } from "../placeholder.tsx";
 import { useSlideProgress } from "../slide-progress.ts";
 import { SlideThumb } from "../slide-thumb.tsx";
 import { FinishedSection } from "./finished-section.tsx";
-import { PreviewPanel, scopeWords, ThreadsValue, useOpenThreads } from "./parts.tsx";
+import { PreviewPanel, scopeText, ThreadsValue, useOpenThreads } from "./parts.tsx";
 import { minutesLeft, slidePosition } from "./review-progress.ts";
 import { TaskCard } from "./task-card.tsx";
 import {
@@ -192,7 +192,7 @@ function TaskPreview({
         ...(task.due_on
           ? [{ icon: "calendar" as const, label: "Due", value: formatDue(task.due_on) }]
           : []),
-        { icon: "target", label: t`To check`, value: scopeWords[task.scope] },
+        { icon: "target", label: t`To check`, value: scopeText(task) },
         {
           icon: "slides",
           label: t`Where`,

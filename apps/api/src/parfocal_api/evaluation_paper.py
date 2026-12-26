@@ -929,6 +929,8 @@ class Builder:
                         (
                             ", ".join(f"{row.object} on {row.slide_label}" for row in left_open)
                             if left_open
+                            else "No disagreements are listed yet."
+                            if not self.inputs.queue and self.report.signed_at is None
                             else "Every queued object was decided.",
                         )
                     ),

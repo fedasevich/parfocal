@@ -29,7 +29,7 @@ import { TableCard } from "@parfocal/ui/components/table-card";
 import { TabCount, Tabs, TabsList, TabsTrigger } from "@parfocal/ui/components/tabs";
 import { cn } from "@parfocal/ui/lib/utils";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { useFormat } from "../../format.ts";
 import { justAskedMs } from "../../session/ask-ahead.ts";
 import { usePageTitleDetail } from "../../shell/page-title.ts";
@@ -52,6 +52,10 @@ import { useScreenToast } from "./screen-toast.tsx";
 import { automaticImportsId, SettingsTab } from "./settings-tab.tsx";
 import { SlidesTab } from "./slides-tab.tsx";
 import { TasksTab } from "./tasks-tab.tsx";
+
+const WaitingImport = lazy(async () => ({
+  default: (await import("./waiting-import.tsx")).WaitingImport,
+}));
 
 export type ProjectTab = "slides" | "tasks" | "settings";
 
@@ -255,6 +259,15 @@ export function ProjectPage({
           , <Trans>{failure.reason}. Nothing was changed.</Trans>
         </Banner>
       ) : null}
+      {!view.importFailed && mayChange && overview?.import_failure ? (
+        <Suspense fallback={null}>
+          <WaitingImport
+            key={overview.import_failure.upload_id}
+            file={overview.import_failure}
+            projectId={projectId}
+          />
+        </Suspense>
+      ) : null}
       <div className="flex min-h-0 flex-1 flex-col pt-5.5 pr-8 pb-4.5 pl-7">
         <header className="flex flex-none flex-wrap items-start justify-between gap-x-6 gap-y-3 pt-0.5 pb-5.5">
           <div className="grid min-w-64 flex-1 basis-80 gap-2">
@@ -281,7 +294,7 @@ export function ProjectPage({
               ) : null}
             </p>
           </div>
-          <div className="flex flex-none flex-wrap items-center gap-2">
+          <div className="flex flex-none flex-wrap items-center gap-2 max-md:flex-initial">
             {mayChange ? (
               <>
                 <Button

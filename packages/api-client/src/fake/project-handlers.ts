@@ -184,6 +184,7 @@ export const toProjectOverview = (idOrCode: string): ProjectOverview => {
     storage: { used_gb: seed.storageUsedGb, allowance_gb: seed.storageAllowanceGb },
     import_failure: seed.importFailure
       ? {
+          upload_id: "00000000-0000-4000-8099-000000000001",
           file: seed.importFailure.file,
           slide_label: seed.importFailure.slide,
           objects: seed.importFailure.objects,

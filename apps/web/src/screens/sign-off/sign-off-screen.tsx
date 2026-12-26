@@ -548,10 +548,15 @@ function SignOffModal({
                           one: "The slide was reviewed by the reviewer",
                           other: "All # slides reviewed by the reviewer",
                         })
-                      : plurals(summary.reviews.slides, {
-                          one: "The slide was reviewed by both reviewers",
-                          other: "All # slides reviewed by both reviewers",
-                        })
+                      : summary.reviewer_ids.length === 2
+                        ? plurals(summary.reviews.slides, {
+                            one: "The slide was reviewed by both reviewers",
+                            other: "All # slides reviewed by both reviewers",
+                          })
+                        : plurals(summary.reviews.slides, {
+                            one: "The slide was reviewed by all its reviewers",
+                            other: "All # slides reviewed by all their reviewers",
+                          })
                   }
                   sub={t`${summary.reviews.submitted} of ${plurals(summary.reviews.total, { one: "# review", other: "# reviews" })} submitted, ${plurals(summary.reviews.opinion_forms, { one: "# opinion form", other: "# opinion forms" })}`}
                 />

@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- PILOT-152 Lead: merged. v0.143.0 was walked live as researcher, reviewer, annotator and admin, 14 findings fixed, the worst that a review task kept only the first kind of object picked. The test project is deleted. Not walked: invitations, saving admin settings, a new upload, AI runs, patches, the PDF and Word report. Left: PILOT-158 (a task really covers the areas and zones picked for it).
 - TEST-065 Lead: ci run 51966105904 of v0.143.0 passed every test, also the seed's statement limit and the bell test on GitHub's machines. Only the images job failed, a 503 while it fetched uv, and was started again alone.
 - PILOT-151 Lead: Modal used $17.16 of the $30 in December, not $27.17 as the agent read it, because $10.03 is network traffic that Modal gives on top for free. The usage limit stops everything at $30, the live app too. GPU time was $10.71, and in the last days nearly all of it came from three checks after every deploy, always on the same slide. They now run only when GPU code changed (scripts/gpu-smoke-due.sh, 0 for seven releases tried and 1 for the last one that changed workers/ml).
 - PILOT-154 Owner: "use /frontend-design:frontend-design so UI and UX is perfect and good and amazing don't make slop and mistaeks pls". It applies to the screens of PILOT-154 to PILOT-157, the four features compared with QuPath.

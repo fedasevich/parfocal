@@ -208,6 +208,7 @@ export type PersonChoice = {
   title: string;
   openTasks: number;
   awayUntil: string | null;
+  joins?: boolean;
 };
 
 export type FormChoice = {
@@ -238,6 +239,11 @@ export type TaskData = {
 
 export const taskNameFor = (resultSetName: string) =>
   resultSetName.trim() === "" ? "" : `Review of ${resultSetName.trim()}`;
+
+const suggestedStart = /^(Review|Annotation) of /;
+
+export const nameForKind = (name: string, kind: TaskKindKey) =>
+  name.replace(suggestedStart, kind === "annotate" ? "Annotation of " : "Review of ");
 
 export type Draft = {
   kind: TaskKindKey;

@@ -184,7 +184,7 @@ function LayerColour({
       <input
         ref={input}
         type="color"
-        aria-label={t`Colour of ${name}`}
+        aria-label={t`Color of ${name}`}
         value={shown ?? hex}
         onChange={(event) => setShown(event.target.value)}
         className="absolute inset-0 size-full cursor-pointer opacity-0"

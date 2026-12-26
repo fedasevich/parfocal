@@ -53,7 +53,7 @@ async function twoLayers(page: Page) {
 
 test("picking a colour in the colour window is one step to undo", async ({ page }) => {
   await twoLayers(page);
-  const colour = page.getByLabel("Colour of Layer 1");
+  const colour = page.getByLabel("Color of Layer 1");
   const before = await colour.inputValue();
   await colour.evaluate((node: HTMLInputElement) => {
     for (const value of ["#110000", "#220000", "#330000", "#440000"]) {

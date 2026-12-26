@@ -4,7 +4,7 @@ from parfocal_api.tables import TaskKind
 
 class NotAReviewTaskError(ConflictError):
     code = "not-a-review-task"
-    title = "An annotate task takes no decisions, opinion answers, review edits, order or queue"
+    title = "An annotate task takes no decisions, opinion answers, review edits or queue"
 
 
 def review_only(kind: str) -> None:

@@ -584,3 +584,24 @@ def test_the_typer_temperature_reorders_cells_when_a_task_is_made(
     run_orders(database, o.tenant)
     assert shared(api, o, raw)[:3] == ["C1", "C2", "C3"]
     assert shared(api, o, calibrated)[:3] == ["C2", "C1", "C3"]
+
+
+def test_an_annotate_task_answers_the_order_of_its_sample(api: ApiAs, database: str) -> None:
+    o = ordered(database, api)
+    response = api(o.people["owner"]).post(
+        f"/api/projects/{o.project}/review-tasks",
+        json={
+            "name": "Check a sample",
+            "kind": "annotate",
+            "slide_ids": [str(o.slides[0])],
+            "result_sets": [{"slide_id": str(o.slides[0]), "result_set_id": str(o.sets[0])}],
+            "reviewer_ids": [str(o.people["first"].user_id)],
+            "split": "everyone",
+            "blinded": False,
+            "check": {"scope": [{"kind": "random-cells", "count": 3}]},
+        },
+    )
+    assert response.status_code == 201, response.text
+    run_orders(database, o.tenant)
+    listed = objects(api, o, "first", uuid.UUID(response.json()["id"]))
+    assert (len(listed), {item[0] for item in listed}) == (3, {"C"})

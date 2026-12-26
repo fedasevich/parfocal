@@ -4,15 +4,9 @@ import { ApiError } from "@parfocal/api-client";
 import {
   failureText,
   folderDraft,
-  nextCode,
   projectDraft,
   taxonomyOptions,
 } from "../src/screens/project/new-forms-model.ts";
-
-test("the next project code is one past the highest number, padded", () => {
-  assert.equal(nextCode([]), "P01");
-  assert.equal(nextCode([{ number: 3 }, { number: 11 }, { number: 7 }]), "P12");
-});
 
 test("taxonomy templates become named options with their classes", () => {
   const options = taxonomyOptions([

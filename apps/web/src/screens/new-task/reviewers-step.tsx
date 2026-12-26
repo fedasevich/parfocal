@@ -17,6 +17,7 @@ import { TextLink } from "@parfocal/ui/components/text-link";
 import { TokenField, type TokenItem } from "@parfocal/ui/components/token-field";
 import { Zone } from "@parfocal/ui/components/zone";
 import type { ReactNode } from "react";
+import { JoiningNote } from "./joining-note.tsx";
 import {
   andJoin,
   type Draft,
@@ -132,6 +133,7 @@ export function ReviewersStep({ draft, data, update, errors }: StepProps) {
           ) : (
             <FieldNote help={t`Type a name, or an email to invite someone new.`} />
           )}
+          <JoiningNote reviewers={draft.reviewers} data={data} />
         </div>
       </Zone>
       <Zone title={t`How the work is split`} sub={t`${plural(sum.ns, "slide")} in this task.`}>

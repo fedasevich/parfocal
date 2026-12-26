@@ -188,6 +188,7 @@ export const toMyTask = (task: ScenarioReviewTask, viewer = fakeView().viewer): 
     description: task.description ?? null,
     project: toProjectRef(project),
     scope: task.scope,
+    scopes: [task.scope],
     due_on: task.dueOn,
     blinded: task.blinded,
     start_mode: "guided",

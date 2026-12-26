@@ -475,7 +475,7 @@ function LayerList({
                 {swatch}
                 <input
                   type="color"
-                  aria-label={t`Colour of ${row.name}`}
+                  aria-label={t`Color of ${row.name}`}
                   value={row.hex ?? "#888888"}
                   onChange={(event) => onColour(row.key, event.target.value)}
                   className="absolute inset-0 size-full cursor-pointer opacity-0"

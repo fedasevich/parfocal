@@ -29,7 +29,7 @@ test("a project and a folder are created through the fake API", async ({ page })
 
   await page.goto("/projects/new");
   const drawer = page.getByRole("dialog", { name: "New project" });
-  await expect(drawer).toContainText("P12 when created");
+  await expect(drawer).toContainText("Gets its number when created");
   await drawer.getByRole("button", { name: "Create and upload" }).click();
   await expect(drawer).toContainText("Give the project a name.");
 

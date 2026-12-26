@@ -36,7 +36,7 @@ test("a slide without a task shows headed groups in its Display tab", async ({ p
   await expect(card.getByRole("switch").first()).toBeChecked();
   await expect(card.getByTestId("class-legend")).toBeVisible();
   await expect(card.getByRole("slider")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Colour tumor in this view" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Color tumor in this view" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Brush your own map" })).toBeVisible();
   await expect(panel.getByText("Order", { exact: true })).toHaveCount(0);
   await expect(page.getByTestId("display-look")).toBeVisible();

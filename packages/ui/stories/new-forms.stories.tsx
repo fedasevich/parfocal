@@ -49,7 +49,7 @@ function ProjectHarness() {
   const [result, setResult] = useState<NewProjectValues | undefined>(undefined);
   return (
     <Frame result={result}>
-      <NewProjectForm code="P12" taxonomies={taxonomies} onCreate={setResult} onClose={() => {}} />
+      <NewProjectForm taxonomies={taxonomies} onCreate={setResult} onClose={() => {}} />
     </Frame>
   );
 }

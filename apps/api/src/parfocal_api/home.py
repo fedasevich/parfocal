@@ -36,6 +36,7 @@ from parfocal_api.project_access import assigned_slides, reads_whole
 from parfocal_api.projects import LIVE, NOT_SAMPLE
 from parfocal_api.projects import code_of as project_code
 from parfocal_api.reviewed_export import LETTERS
+from parfocal_api.slide_counts import MODEL_SET, reviewed
 from parfocal_api.tables import (
     DecisionValue,
     ProjectRole,
@@ -360,13 +361,6 @@ async def resume_of(
     )
 
 
-def reviewed(slide_column: Any) -> Any:
-    return exists().where(
-        review_assignments.c.slide_id == slide_column,
-        review_assignments.c.submitted_at.is_not(None),
-    )
-
-
 async def projects_of(
     connection: AsyncConnection, principal: MemberPrincipal, workspace: Grant
 ) -> tuple[list[HomeProject], int, list[uuid.UUID]]:
@@ -399,7 +393,7 @@ async def projects_of(
     )
     sets_on_slide = (
         select(func.count())
-        .where(result_sets.c.slide_id == slides.c.id, result_sets.c.deleted_at.is_(None))
+        .where(result_sets.c.slide_id == slides.c.id, MODEL_SET)
         .scalar_subquery()
     )
     ranked = (

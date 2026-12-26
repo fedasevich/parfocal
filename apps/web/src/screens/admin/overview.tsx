@@ -84,7 +84,7 @@ export function OverviewSection({ open }: { open: (section: AdminSection) => voi
           },
         ]}
       />
-      <div className="grid grid-cols-2 gap-(--space-zone)">
+      <div className="grid grid-cols-2 gap-(--space-zone) max-md:grid-cols-1">
         <Zone
           title={t`People and roles`}
           end={

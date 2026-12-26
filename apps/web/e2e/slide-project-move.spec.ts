@@ -38,8 +38,7 @@ test("an owner moves a selection to another project and sees it there", async ({
     .click();
   await page.getByRole("tab", { name: /^Slides/ }).click();
   await expect(rowOf(page, "A1-second")).toBeVisible();
-  await expect(rowOf(page, "S26-04751_A1")).toBeVisible();
-  await expect(rowOf(page, "LN-0141")).toBeVisible();
+  await expect(page.getByTestId("slide-row").filter({ hasText: /^A1(?!-second)/ })).toBeVisible();
 });
 
 test("one slide moves from its row menu and a slide with decisions is refused", async ({

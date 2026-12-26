@@ -73090,6 +73090,11 @@
       },
       "ImportFailure": {
         "properties": {
+          "upload_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Upload Id"
+          },
           "file": {
             "type": "string",
             "title": "File"
@@ -73110,6 +73115,7 @@
         },
         "type": "object",
         "required": [
+          "upload_id",
           "file",
           "slide_label",
           "objects",
@@ -77564,6 +77570,13 @@
           "scope": {
             "$ref": "#/components/schemas/TaskScope"
           },
+          "scopes": {
+            "items": {
+              "$ref": "#/components/schemas/TaskScope"
+            },
+            "type": "array",
+            "title": "Scopes"
+          },
           "due_on": {
             "anyOf": [
               {
@@ -77630,6 +77643,7 @@
           "name",
           "project",
           "scope",
+          "scopes",
           "due_on",
           "blinded",
           "start_mode",

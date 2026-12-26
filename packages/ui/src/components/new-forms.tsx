@@ -28,7 +28,6 @@ function Failure({ message }: { message: string | undefined }) {
 }
 
 type NewProjectFormProps = {
-  code: string;
   taxonomies: TaxonomyOption[];
   workspaceTaxonomy?: string | undefined;
   pending?: boolean;
@@ -38,7 +37,6 @@ type NewProjectFormProps = {
 };
 
 function NewProjectForm({
-  code,
   taxonomies,
   workspaceTaxonomy,
   pending = false,
@@ -65,7 +63,7 @@ function NewProjectForm({
     <DrawerPanel
       label={t`New project`}
       title={t`New project`}
-      hint={t`${code} when created`}
+      hint={t`Gets its number when created`}
       width={560}
       testId="project-drawer"
       onClose={onClose}

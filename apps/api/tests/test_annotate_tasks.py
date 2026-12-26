@@ -111,7 +111,6 @@ def test_review_only_endpoints_refuse_an_annotate_task(api: ApiAs, database: str
     refusals = [
         first.put(f"{on_slide}/decisions/T1", json={"value": "agree"}),
         first.get(f"{on_slide}/decisions"),
-        first.get(f"{on_slide}/order"),
         first.get(f"{on_slide}/layer"),
         first.put(f"{on_slide}/edits/T1", json={"deleted": True}),
         boss.get(f"{base}/disagreements"),
