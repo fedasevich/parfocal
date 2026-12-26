@@ -41,8 +41,8 @@ test("a reviewer of a blind task learns the AI's class only after submitting the
   const { projectId, slideId } = await projectWithSlide(page, "Blind class");
   const classes = await call(page, "PUT", `/api/projects/${projectId}/classes`, {
     classes: [
-      { key: 1, name: "Tumor", colour: "#c80000" },
-      { key: 2, name: "Stroma", colour: "#0050c8" },
+      { key: 1, name: "Tumor", colour: "#f87171" },
+      { key: 2, name: "Stroma", colour: "#6ee7b7" },
     ],
   });
   expect(classes.status, JSON.stringify(classes.json)).toBe(200);
