@@ -12,9 +12,11 @@ import pytest
 from db_support import ApiAs
 from storage_support import TEST_STORAGE
 from test_training_exports import exported, ok, worked_slide
+from workspace_support import join_project, person
 from workspace_support import owner as as_owner
 
 from parfocal_api.dataset_versions import dataset_version_key
+from parfocal_api.tables import Role
 from parfocal_api.training_exports import Manifest
 from parfocal_common.object_store import ObjectStore, StorageError
 
@@ -187,8 +189,12 @@ def test_a_frozen_version_puts_every_slide_on_one_side_of_the_split(
 ) -> None:
     o, task, _, _ = worked_slide(api, database)
     owner = api(o.people["owner"])
-    first = ok(owner.post(f"/api/review-tasks/{task}/dataset-versions", json={}), 201)
-    second = ok(owner.post(f"/api/review-tasks/{task}/dataset-versions", json={}), 201)
+    first = ok(
+        owner.post(f"/api/review-tasks/{task}/dataset-versions", json={"split": "folder"}), 201
+    )
+    second = ok(
+        owner.post(f"/api/review-tasks/{task}/dataset-versions", json={"split": "folder"}), 201
+    )
     manifest, _ = frozen(owner.get(f"/api/review-tasks/{task}/dataset-versions/1"))
     sides = [entry["split"] for entry in manifest["slides"]]
     assert set(sides) <= {"training", "validation"}
@@ -227,3 +233,63 @@ def test_a_manifest_frozen_before_zones_were_counted_still_reads() -> None:
     del old["zones_left_out"], old["slides"][0]["zones_left_out"]
     read = Manifest.model_validate(old)
     assert (read.zones_left_out, read.slides[0].zones_left_out) == (0, 0)
+
+
+@pytest.mark.parametrize("role", ["viewer", "reviewer"])
+def test_only_an_owner_freezes_and_the_others_still_download(
+    api: ApiAs, database: str, role: str
+) -> None:
+    o, task, _, _ = worked_slide(api, database)
+    versions = f"/api/review-tasks/{task}/dataset-versions"
+    frozen_one = ok(api(o.people["owner"]).post(versions, json={}), 201)
+    if role == "viewer":
+        project = as_owner(database, f"SELECT project_id FROM review_tasks WHERE id = '{task}'")
+        watcher = person(database, o.tenant, "watcher", Role.RESEARCHER)
+        join_project(database, uuid.UUID(str(project[0][0])), watcher, role)
+        refused = api(watcher).post(versions, json={})
+        assert api(watcher).get(f"{versions}/1").status_code == 200
+        assert [item["id"] for item in ok(api(watcher).get(versions))] == [frozen_one["id"]]
+    else:
+        refused = api(o.people["first"]).post(versions, json={})
+    assert refused.status_code == 403, refused.text
+    assert len(ok(api(o.people["owner"]).get(versions))) == 1
+
+
+def test_a_version_names_no_side_unless_a_split_is_asked_for(api: ApiAs, database: str) -> None:
+    o, task, _, _ = worked_slide(api, database)
+    head = api(o.people["owner"])
+    versions = f"/api/review-tasks/{task}/dataset-versions"
+    plain = ok(head.post(versions, json={}), 201)
+    before = head.get(f"{versions}/1").content
+    split = ok(head.post(versions, json={"split": "folder"}), 201)
+    assert plain["counts"]["split"] is None
+    assert {item["split"] for item in plain["counts"]["slides"]} == {None}
+    assert split["counts"]["split"]["split_by"] == "folder"
+    manifest, _ = frozen(head.get(f"{versions}/1"))
+    assert manifest["split"] is None
+    assert {item["split"] for item in manifest["slides"]} == {None}
+    assert head.get(f"{versions}/1").content == before
+    asked, _ = frozen(head.get(f"{versions}/2"))
+    assert {item["split"] for item in asked["slides"]} <= {"training", "validation"}
+    assert asked["split"] == split["counts"]["split"]
+    assert counts(api, o.people["owner"], task)["split"] is None
+    assert counts(api, o.people["owner"], task, split="folder")["split"] == split["counts"]["split"]
+    refused = head.post(versions, json={"split": "slide"})
+    assert refused.status_code == 422
+
+
+def test_a_version_frozen_with_sides_before_the_choice_still_shows_them(
+    api: ApiAs, database: str
+) -> None:
+    o, task, _, _ = worked_slide(api, database)
+    head = api(o.people["owner"])
+    versions = f"/api/review-tasks/{task}/dataset-versions"
+    old = ok(head.post(versions, json={"split": "folder"}), 201)
+    before = head.get(f"{versions}/1").content
+    ok(head.post(versions, json={}), 201)
+    listed = {item["number"]: item for item in ok(head.get(versions))}
+    assert listed[1]["counts"]["split"] == old["counts"]["split"]
+    assert listed[2]["counts"]["split"] is None
+    after = head.get(f"{versions}/1")
+    assert after.content == before
+    assert hashlib.sha256(after.content).hexdigest() == old["sha256"]

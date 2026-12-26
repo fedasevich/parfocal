@@ -22,6 +22,11 @@ class SplitBy(StrEnum):
     FOLDER = "folder"
 
 
+class SplitChoice(StrEnum):
+    NONE = "none"
+    FOLDER = "folder"
+
+
 class SplitCounts(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

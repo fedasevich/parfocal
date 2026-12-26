@@ -3377,6 +3377,10 @@ msgstr "A value has the wrong type, such as text where a number goes."
 msgid "A value is not one of the allowed choices."
 msgstr "A value is not one of the allowed choices."
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "A version an owner freezes is listed here to download."
+msgstr "A version an owner freezes is listed here to download."
+
 #: src/app-tour/tour-chapters.ts
 msgid "A viewer can look and move around but not draw. Drawing tools and decisions stay off for anyone who is not on a task."
 msgstr "A viewer can look and move around but not draw. Drawing tools and decisions stay off for anyone who is not on a task."
@@ -3447,6 +3451,10 @@ msgstr "about {rest} min left"
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "About {toCheck} objects to check, roughly {0} per expert"
 msgstr "About {toCheck} objects to check, roughly {0} per expert"
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "About 20% of the folders go to validation. Slides of one folder or with the same file stay on one side."
+msgstr "About 20% of the folders go to validation. Slides of one folder or with the same file stay on one side."
 
 #: src/viewer/slide-notice-list.tsx
 msgid "About this slide"
@@ -4589,6 +4597,14 @@ msgstr "Ask {researcher} to amend"
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Ask an adjudicator"
 msgstr "Ask an adjudicator"
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Ask an owner of this project: {owners}. You can still download every frozen version."
+msgstr "Ask an owner of this project: {owners}. You can still download every frozen version."
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Ask an owner of this project. You can still download every frozen version."
+msgstr "Ask an owner of this project. You can still download every frozen version."
 
 #: src/shell/issue-pages.tsx
 msgid "Ask for access"
@@ -12532,6 +12548,10 @@ msgstr "No slides picked yet"
 msgid "No slides yet"
 msgstr "No slides yet"
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "No split"
+msgstr "No split"
+
 #: src/screens/admin/templates.tsx
 msgid "No study templates"
 msgstr "No study templates"
@@ -13468,6 +13488,10 @@ msgstr "Only a workspace admin can prepare or remove a participant."
 msgid "Only an annotate task counts how the experts changed the AI."
 msgstr "Only an annotate task counts how the experts changed the AI."
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Only an owner freezes a version"
+msgstr "Only an owner freezes a version"
+
 #: src/screens/refusals.ts
 msgid "Only an owner of this project can do that."
 msgstr "Only an owner of this project can do that."
@@ -13475,6 +13499,10 @@ msgstr "Only an owner of this project can do that."
 #: src/screens/project/settings-zones.tsx
 msgid "Only an owner of this project changes its settings."
 msgstr "Only an owner of this project changes its settings."
+
+#: src/annotations/task-export.ts
+msgid "Only an owner of this project freezes a dataset version."
+msgstr "Only an owner of this project freezes a dataset version."
 
 #: src/screens/review/display-tab.tsx
 msgid "Only for you, on {taskCode}. Every change redraws the slide at once."
@@ -18521,6 +18549,10 @@ msgstr "Split evenly"
 msgid "Split into {related}"
 msgstr "Split into {related}"
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Split into training and validation"
+msgstr "Split into training and validation"
+
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Staging"
 msgstr "Staging"
@@ -18982,6 +19014,10 @@ msgstr "Suggested {0}. Area {1} is confirmed and measured, so the smaller areas 
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Suggested {0}. Area {1} is confirmed, measured and holds {count} tumor cells, so the smaller areas cannot change the category."
 msgstr "Suggested {0}. Area {1} is confirmed, measured and holds {count} tumor cells, so the smaller areas cannot change the category."
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Suggested split by folder"
+msgstr "Suggested split by folder"
 
 #: src/screens/admin/connect-model.tsx
 msgid "Summary"
@@ -20705,6 +20741,10 @@ msgstr "The upload keeps going if you leave this page or close the tab."
 #: ../../packages/ui/src/components/drop-overlay.tsx
 msgid "The upload page opens with them, so you can check the match before anything starts."
 msgstr "The upload page opens with them, so you can check the match before anything starts."
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "The version names no side, so you split the slides yourself."
+msgstr "The version names no side, so you split the slides yourself."
 
 #: src/app-tour/tour-chapters.ts
 msgid "The viewer and its tabs"

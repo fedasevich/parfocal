@@ -56,7 +56,7 @@ def test_a_dataset_keeps_every_folder_on_one_side(api: ApiAs, database: str) -> 
         owner(
             database, f"UPDATE slides SET folder_id = '{folder}' WHERE project_id = '{r.project}'"
         )
-        found = good(head.get(f"/api/review-tasks/{r.task}/dataset")).json()
+        found = good(head.get(f"/api/review-tasks/{r.task}/dataset?split=folder")).json()
         both = {slide["split"] for slide in found["slides"]}
         assert len(both) == 1
         assert found["split"]["split_by"] == "folder"

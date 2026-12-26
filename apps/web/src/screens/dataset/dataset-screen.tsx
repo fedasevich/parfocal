@@ -11,6 +11,7 @@ import {
   getListPatchExportsQueryKey,
   type PatchExportEntry,
   type ProjectClass,
+  type SplitChoice,
   type SplitCounts,
   useBuildFinalLayer,
   useFreezeDatasetVersion,
@@ -30,6 +31,7 @@ import type { IconName } from "@parfocal/ui/components/icon-set";
 import { Input } from "@parfocal/ui/components/input";
 import { Loader } from "@parfocal/ui/components/loader";
 import { PageLead, PageTitle } from "@parfocal/ui/components/page-header";
+import { RadioGroup, RadioRow } from "@parfocal/ui/components/radio-group";
 import { CategoryTag, StatusTag } from "@parfocal/ui/components/tag";
 import { cn } from "@parfocal/ui/lib/utils";
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
@@ -45,6 +47,7 @@ import { usePageTitleDetail } from "../../shell/page-title.ts";
 import { useRouterLink } from "../../shell/router-link.tsx";
 import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
+import { usePeople } from "../project/people.ts";
 import { useScreenToast } from "../project/screen-toast.tsx";
 import {
   type CheckedOrigin,
@@ -711,13 +714,22 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
   const toast = useScreenToast();
   const [filters, setFilters] = useState<PageFilters>(startingFilters);
   const [note, setNote] = useState("");
+  const [split, setSplit] = useState<SplitChoice>("none");
   const [patchesOf, setPatchesOf] = useState<number | null>(null);
   const [downloading, setDownloading] = useState<string | null>(null);
   const taskQuery = useGetReviewTask(taskId);
   const task = okData(taskQuery.data);
-  const project = okData(
-    useGetProject(task?.project_id ?? "", { query: { enabled: Boolean(task) } }).data,
-  );
+  const projectQuery = useGetProject(task?.project_id ?? "", {
+    query: { enabled: Boolean(task) },
+  });
+  const project = okData(projectQuery.data);
+  const people = usePeople();
+  const mayFreeze = project?.my_role === "owner";
+  const owners = (project?.members ?? [])
+    .filter((member) => member.role === "owner")
+    .map((member) => people.byId(member.user_id)?.name)
+    .filter(Boolean)
+    .join(", ");
   const statesQuery = useGetReviewTaskStates(taskId, {
     query: { enabled: task?.kind === "review" },
   });
@@ -731,9 +743,13 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
     { query: { enabled: asking } },
   );
   const base = okData(baseQuery.data);
-  const summaryQuery = useGetTaskDataset(taskId, datasetParams(filters), {
-    query: { placeholderData: keepPreviousData, enabled: asking },
-  });
+  const summaryQuery = useGetTaskDataset(
+    taskId,
+    { ...datasetParams(filters), split },
+    {
+      query: { placeholderData: keepPreviousData, enabled: asking },
+    },
+  );
   const summary = okData(summaryQuery.data);
   const versionsQuery = useListDatasetVersions(taskId);
   const patchExportsQuery = useListPatchExports(taskId);
@@ -748,11 +764,12 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
 
   const freezeNow = () => {
     freeze.mutate(
-      { taskId, data: { note, filters: freezeFilters(filters) } },
+      { taskId, data: { note, filters: freezeFilters(filters), split } },
       {
         onSuccess: (response) => {
           if (response.status !== 201) return;
           setNote("");
+          setSplit("none");
           void queryClient.invalidateQueries({ queryKey: getListDatasetVersionsQueryKey(taskId) });
           toast.show(t`Version ${response.data.number} is frozen`);
         },
@@ -829,6 +846,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
     baseQuery.error.status < 500;
   const needed = [
     taskQuery,
+    projectQuery,
     statesQuery,
     ...(refused || unsignedReview
       ? []
@@ -841,7 +859,9 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
       </main>
     );
   }
-  if (task === undefined) return <Loader label={t`Opening the task`} size="page" />;
+  if (task === undefined || project === undefined) {
+    return <Loader label={t`Opening the task`} size="page" />;
+  }
   return (
     <main
       className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col gap-8 overflow-auto px-7 pt-5 pb-10"
@@ -928,29 +948,77 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
               </Trans>
             }
           >
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surf-panel p-3">
-              <Input
-                id="dataset-note"
-                data-testid="dataset-note"
-                aria-label={t`Note for this version`}
-                maxLength={500}
-                value={note}
-                placeholder={t`Note, such as the model it trains (optional)`}
-                onChange={(event) => setNote(event.target.value)}
-                className="min-w-60 flex-1"
-              />
-              <Button
-                variant="primary"
-                data-testid="dataset-freeze"
-                disabled={totalOf(summary.objects) === 0}
-                busy={freeze.isPending}
-                onClick={freezeNow}
-                className="shrink-0"
+            {mayFreeze ? (
+              <div className="grid gap-4 rounded-lg border border-line bg-surf-panel p-4">
+                <RadioGroup
+                  aria-label={t`Split into training and validation`}
+                  value={split}
+                  onValueChange={(value) => setSplit(value === "folder" ? "folder" : "none")}
+                  className="grid gap-3"
+                >
+                  <RadioRow
+                    value="none"
+                    data-testid="dataset-split-none"
+                    title={<Trans>No split</Trans>}
+                    text={
+                      <Trans>The version names no side, so you split the slides yourself.</Trans>
+                    }
+                  />
+                  <RadioRow
+                    value="folder"
+                    data-testid="dataset-split-folder"
+                    title={<Trans>Suggested split by folder</Trans>}
+                    text={
+                      <Trans>
+                        About 20% of the folders go to validation. Slides of one folder or with the
+                        same file stay on one side.
+                      </Trans>
+                    }
+                  />
+                </RadioGroup>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Input
+                    id="dataset-note"
+                    data-testid="dataset-note"
+                    aria-label={t`Note for this version`}
+                    maxLength={500}
+                    value={note}
+                    placeholder={t`Note, such as the model it trains (optional)`}
+                    onChange={(event) => setNote(event.target.value)}
+                    className="min-w-60 flex-1"
+                  />
+                  <Button
+                    variant="primary"
+                    data-testid="dataset-freeze"
+                    disabled={totalOf(summary.objects) === 0}
+                    busy={freeze.isPending}
+                    onClick={freezeNow}
+                    className="shrink-0"
+                  >
+                    <Icon name="lock" />
+                    <Trans>
+                      Freeze {objectsLine(totalOf(summary.objects), summary.slides.length)}
+                    </Trans>
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <InlineState
+                title={t`Only an owner freezes a version`}
+                data-testid="dataset-owners-only"
               >
-                <Icon name="lock" />
-                <Trans>Freeze {objectsLine(totalOf(summary.objects), summary.slides.length)}</Trans>
-              </Button>
-            </div>
+                {owners ? (
+                  <Trans>
+                    Ask an owner of this project: {owners}. You can still download every frozen
+                    version.
+                  </Trans>
+                ) : (
+                  <Trans>
+                    Ask an owner of this project. You can still download every frozen version.
+                  </Trans>
+                )}
+              </InlineState>
+            )}
           </Step>
           <Step
             id="dataset-versions"
@@ -971,7 +1039,11 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
               </h3>
               {versions.length === 0 ? (
                 <InlineState title={t`No version is frozen yet`} data-testid="dataset-no-versions">
-                  <Trans>Freeze one above to download it or cut patches.</Trans>
+                  {mayFreeze ? (
+                    <Trans>Freeze one above to download it or cut patches.</Trans>
+                  ) : (
+                    <Trans>A version an owner freezes is listed here to download.</Trans>
+                  )}
                 </InlineState>
               ) : (
                 <ul

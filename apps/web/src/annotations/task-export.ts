@@ -52,6 +52,9 @@ export function refusalText(code: string | null): string {
   if (code === "task-not-signed-off") {
     return t`Sign off the review task first. Its final layer is built from the signed off decisions.`;
   }
+  if (code === "project-owners-only") {
+    return t`Only an owner of this project freezes a dataset version.`;
+  }
   if (code === "nothing-chosen") {
     return t`These filters leave no object. Choose more slides, classes or origins, then freeze again.`;
   }
