@@ -4251,7 +4251,7 @@ msgstr "All chapters"
 msgid "All comments"
 msgstr "All comments"
 
-#: src/viewer/stage-object-notes.tsx
+#: src/screens/review/object-comments.tsx
 msgid "All comments on this slide"
 msgstr "All comments on this slide"
 
@@ -7518,6 +7518,10 @@ msgstr "disagreements open"
 #: src/screens/viewer-tools/annotate-view.tsx
 msgid "Discard"
 msgstr "Discard"
+
+#: src/annotations/target-composer.tsx
+msgid "Discard draft"
+msgstr "Discard draft"
 
 #: src/viewer/stage-shape-edit.tsx
 msgid "Discard the change"
@@ -13548,6 +13552,10 @@ msgstr "Object <0>{position}</0> of {total} on this slide"
 #: src/screens/review/first-read.tsx
 msgid "Object added to your first read."
 msgstr "Object added to your first read."
+
+#: src/viewer/stage-objects-panel.tsx
+msgid "Object list"
+msgstr "Object list"
 
 #: src/screens/settings/settings-screen.tsx
 #: src/viewer/stage-display.tsx
@@ -19645,6 +19653,14 @@ msgstr "T regions, C cells"
 msgid "T2 on A1 · {name}"
 msgstr "T2 on A1 · {name}"
 
+#: ../../packages/ui/src/components/icon.tsx
+msgid "Table"
+msgstr "Table"
+
+#: src/viewer/stage-review-extras.tsx
+msgid "Tables under the slide"
+msgstr "Tables under the slide"
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Tablet and pen"
 msgstr "Tablet and pen"
@@ -21539,6 +21555,10 @@ msgstr "This is usually temporary. Sending the file again often works."
 #: src/screens/jobs/job-window-screen.tsx
 msgid "This job is not in your jobs list any more, or someone else started it. Model runs stay listed in <0>AI runs</0>."
 msgstr "This job is not in your jobs list any more, or someone else started it. Model runs stay listed in <0>AI runs</0>."
+
+#: src/annotations/select-layer.tsx
+msgid "This label is locked. Unlock it under Display to move or edit it."
+msgstr "This label is locked. Unlock it under Display to move or edit it."
 
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "This link does not lead to a report"
@@ -23752,6 +23772,10 @@ msgstr "You can leave this page or close the tab. The upload keeps going on the 
 msgid "You can look at the slide meanwhile. Regions join the list as they are found, and the view never moves under you."
 msgstr "You can look at the slide meanwhile. Regions join the list as they are found, and the view never moves under you."
 
+#: src/annotations/select-layer.tsx
+msgid "You can look at this layer but not change it, so nothing on it moves."
+msgstr "You can look at this layer but not change it, so nothing on it moves."
+
 #: src/viewer/annotate-task-panel.tsx
 msgid "You can look at this layer but not change it."
 msgstr "You can look at this layer but not change it."
@@ -23938,6 +23962,10 @@ msgstr "Your decision on {0}"
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "Your decisions sit next to the reviewers' answers and never replace them."
 msgstr "Your decisions sit next to the reviewers' answers and never replace them."
+
+#: src/annotations/comment-anchors.tsx
+msgid "Your draft on {label}, not sent"
+msgstr "Your draft on {label}, not sent"
 
 #: src/screens/upload/overlays.tsx
 msgid "Your endpoint"
