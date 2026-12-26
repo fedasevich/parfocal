@@ -62,9 +62,8 @@ def json_by_hand(path: Path) -> list[Seen]:
     found: list[Seen] = []
     for item in document.get("objects") or document.get("features") or []:
         properties = item.get("properties") or {}
-        kind = item.get("kind") or {"annotation": "region"}.get(
-            properties.get("objectType"), properties.get("objectType")
-        )
+        stated_kind = str(item.get("kind") or properties.get("objectType"))
+        kind = "region" if stated_kind == "annotation" else stated_kind
         name = item.get("class") or (properties.get("classification") or {}).get("name")
         found.append(Seen(kind, name, *by_hand(item["geometry"], (size, size), (dx, dy))))
     return found

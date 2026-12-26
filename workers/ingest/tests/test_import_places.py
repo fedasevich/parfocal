@@ -8,6 +8,7 @@ import pytest
 from hand_reading import Seen, imported, json_by_hand, mask_by_hand, table_by_hand
 from numpy.typing import NDArray
 from PIL import Image
+from shapely.geometry import Polygon
 
 from parfocal_common.jobs import StepFailedError
 from parfocal_common.result_imports import ImportFailure
@@ -209,7 +210,9 @@ def test_a_class_mask_keeps_its_place_its_area_and_its_holes(tmp_path: Path) -> 
     path = saved(tmp_path / "classes.png", labelled())
     parsed, _ = read_mask(path, path.name, RasterKind.CLASS_MASK, 20.0, {}, FRAME)
     same(imported(parsed), mask_by_hand(labelled(), 20.0, "region"), area=0.01, place=0.1)
-    assert len(parsed.shapes[0].geometry.interiors) == 1
+    ring = parsed.shapes[0].geometry
+    assert isinstance(ring, Polygon)
+    assert len(ring.interiors) == 1
 
 
 def test_an_instance_mask_keeps_the_area_and_the_count_of_small_objects(tmp_path: Path) -> None:
