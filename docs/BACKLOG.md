@@ -5745,6 +5745,16 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Every feature is listed with its purpose, its size in code and tests and its use, and weighed against ADR 0053 (the AI results review direction) and the thesis goals by the lead and by Gemini 4 Carbon.
   Done when a result file holds the list with keep, cut or simplify and a reason for each, and what the owner agrees to cut is out of the app, the API, the tests and the docs. The owner decided on 2026-12-26 that everything stays.
   Depends on PILOT-137. Size: L.
+- [ ] PILOT-144 · Every exported file says what the app shows, and comes back the same
+  Lead 2026-12-26, under the owner's standing wish to go on reading and improving when tasks run out. The slide export wrote scores as 0 to 255 for months, and only a live try found it. The thesis is about preparing training data, so a wrong number in a file is the worst kind of fault.
+  Every export (slide objects, result set download, reviewed layer, dataset version with patches and masks, evaluation CSV, JSON and GeoJSON, report PDF, my data) is compared field by field with the database and with its format's rules: units, scales, class names, holes and parts, coordinates, counts, dates, empty values. What our own import reads is exported, imported again and compared.
+  Done when a result file has a table of format against field with what was checked, each fault found has a test that failed before its fix, and a round trip test covers every format the import reads.
+  Depends on PILOT-141. Size: L.
+- [ ] PILOT-145 · The usability study works from the first to the last goal, for the participant and the moderator
+  Lead 2026-12-26. The second study round is planned (PILOT-005, moderated usability study, second round), and the walks skipped study goals 2 to 9. A broken goal during a session cannot be repeated.
+  Every goal of the current study plan is done as a participant, by link and from the console, with the recording, the replay, the results table and the backup checked after it, and the study and telemetry code is read once for faults.
+  Done when a result file lists each goal with what was tried and what was fixed, and each fault has a test.
+  Depends on PILOT-142. Size: M.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
