@@ -52,6 +52,7 @@ IMPORTED: list[CellRow] = [(5, 0, 5, 2100, 100), (6, 1, 250, 2300, 100)]
 CELL_CERTAINTY = {"C1": 30, "C2": 155, "C3": 240, "C4": None, "C5": None, "C6": None}
 ROI = "POLYGON((25 -5,400 -5,400 400,25 400,25 -5))"
 ZONE = "POLYGON((450 450,800 450,800 800,450 800,450 450))"
+SMALL_ZONE = "POLYGON((650 650,750 650,750 750,650 750,650 650))"
 
 
 @dataclass(frozen=True)
@@ -118,11 +119,13 @@ def result_set(
             f"VALUES ('{tenant}', '{set_id}', 'region', {number}, ST_GeomFromText('POLYGON(("
             f"{x} {y},{x + 10} {y},{x + 10} {y + 10},{x} {y + 10},{x} {y}))', 0))",
         )
-    owner(
-        database,
-        "INSERT INTO result_objects (tenant_id, result_set_id, kind, number, geometry, score) "
-        f"VALUES ('{tenant}', '{set_id}', 'zone', 1, ST_GeomFromText('{ZONE}', 0), 1)",
-    )
+    for number, shape in ((1, ZONE), (2, SMALL_ZONE)):
+        owner(
+            database,
+            "INSERT INTO result_objects "
+            "(tenant_id, result_set_id, kind, number, geometry, score) VALUES "
+            f"('{tenant}', '{set_id}', 'zone', {number}, ST_GeomFromText('{shape}', 0), 1)",
+        )
     if cells:
         prefix = result_set_prefix(tenant, slide, set_id)
         for chunk, rows, probs in ((0, TYPED, TYPED_PROBS), (1, IMPORTED, None)):
@@ -131,7 +134,7 @@ def result_set(
     owner(
         database,
         f"UPDATE result_sets SET status = 'ready', region_count = {len(regions) + len(placed)}, "
-        "zone_count = 1, "
+        "zone_count = 2, "
         f"job_id = {sql(job and str(job))} WHERE id = '{set_id}'",
     )
     return set_id
@@ -142,6 +145,7 @@ def create_task(
     o: Ordered,
     scope: dict[str, Any] | None = None,
     extra: list[dict[str, Any]] | None = None,
+    **more: Any,
 ) -> Any:
     return api(o.people["owner"]).post(
         f"/api/projects/{o.project}/review-tasks",
@@ -156,6 +160,7 @@ def create_task(
             "split": "everyone",
             "scope": scope or {"kind": "all-regions"},
             "extra_scopes": extra or [],
+            **more,
         },
     )
 
@@ -164,6 +169,15 @@ def made(api: ApiAs, o: Ordered, scope: dict[str, Any] | None = None) -> uuid.UU
     task = create_task(api, o, scope)
     assert task.status_code == 201, task.text
     return uuid.UUID(task.json()["id"])
+
+
+def add_roi(database: str, o: Ordered, number: int, shape: str) -> None:
+    owner(
+        database,
+        "INSERT INTO annotations (tenant_id, project_id, slide_id, kind, number, geometry) "
+        f"VALUES ('{o.tenant}', '{o.project}', '{o.slides[0]}', 'roi', {number}, "
+        f"ST_GeomFromText('{shape}', 0))",
+    )
 
 
 def ordered(database: str, api: ApiAs) -> Ordered:
@@ -355,8 +369,8 @@ def test_a_scope_of_two_kinds_orders_both_and_counts_both(api: ApiAs, database: 
     created = create_task(api, o, extra=[zones])
     assert created.status_code == 201, created.text
     assert created.json()["scopes"] == [
-        {"kind": "all-regions", "count": None, "score": None},
-        {"kind": "unsure-zones", "count": None, "score": None},
+        {"kind": "all-regions", "count": None, "score": None, "zones": None},
+        {"kind": "unsure-zones", "count": None, "score": None, "zones": None},
     ]
     task = uuid.UUID(created.json()["id"])
     run_orders(database, o.tenant)
@@ -605,3 +619,82 @@ def test_an_annotate_task_answers_the_order_of_its_sample(api: ApiAs, database: 
     run_orders(database, o.tenant)
     listed = objects(api, o, "first", uuid.UUID(response.json()["id"]))
     assert (len(listed), {item[0] for item in listed}) == (3, {"C"})
+
+
+def test_a_task_stays_inside_the_picked_rois(api: ApiAs, database: str) -> None:
+    o = ordered(database, api)
+    add_roi(database, o, 2, "POLYGON((450 450,550 450,550 550,450 550,450 450))")
+    everything = [{"kind": "random-cells", "count": 10}, {"kind": "unsure-zones"}]
+    first = create_task(api, o, extra=everything, only_inside=["ROI 1"])
+    assert first.status_code == 201, first.text
+    assert first.json()["only_inside"] == ["ROI 1"]
+    second = create_task(api, o, extra=everything, only_inside=["ROI 2"])
+    both = create_task(api, o, extra=everything, only_inside=["ROI 2", "ROI 1"])
+    run_orders(database, o.tenant)
+    inside = ["C1", "C2", "T3", "T4", "T5", "T6"]
+    assert sorted(shared(api, o, uuid.UUID(first.json()["id"]))) == inside
+    assert shared(api, o, uuid.UUID(second.json()["id"])) == ["C3"]
+    assert sorted(shared(api, o, uuid.UUID(both.json()["id"]))) == sorted([*inside, "C3"])
+    assert shared(api, o, uuid.UUID(both.json()["id"]), slide=1) == []
+
+
+def test_a_sample_is_drawn_from_the_cells_inside_the_picked_roi(api: ApiAs, database: str) -> None:
+    o = ordered(database, api)
+    sample = {"kind": "random-cells", "count": 2}
+    task = create_task(api, o, sample, only_inside=["ROI 1"])
+    run_orders(database, o.tenant)
+    assert sorted(shared(api, o, uuid.UUID(task.json()["id"]))) == ["C1", "C2"]
+
+
+def test_only_the_picked_unsure_zones_are_reviewed(api: ApiAs, database: str) -> None:
+    o = ordered(database, api)
+    picked = create_task(api, o, {"kind": "unsure-zones", "zones": [2]})
+    assert picked.json()["scopes"] == [
+        {"kind": "unsure-zones", "count": None, "score": None, "zones": [2]}
+    ]
+    every = made(api, o, {"kind": "unsure-zones"})
+    run_orders(database, o.tenant)
+    assert shared(api, o, uuid.UUID(picked.json()["id"])) == ["C4"]
+    assert shared(api, o, every) == ["C3", "C4"]
+
+
+def test_picking_and_dropping_a_roi_rebuilds_the_order(api: ApiAs, database: str) -> None:
+    o = ordered(database, api)
+    before = shared(api, o, o.task)
+    task = api(o.people["owner"])
+    changed = task.patch(f"/api/review-tasks/{o.task}", json={"only_inside": ["ROI 1"]})
+    assert (changed.status_code, changed.json()["only_inside"]) == (200, ["ROI 1"])
+    run_orders(database, o.tenant)
+    assert sorted(shared(api, o, o.task)) == ["T3", "T4", "T5", "T6"]
+    renamed = task.patch(f"/api/review-tasks/{o.task}", json={"name": "Again"})
+    assert renamed.json()["only_inside"] == ["ROI 1"]
+    dropped = task.patch(f"/api/review-tasks/{o.task}", json={"only_inside": None})
+    assert dropped.json()["only_inside"] is None
+    run_orders(database, o.tenant)
+    assert shared(api, o, o.task) == before
+
+
+def test_a_scope_names_zones_only_for_unsure_zones(api: ApiAs, database: str) -> None:
+    o = ordered(database, api)
+    assert create_task(api, o, {"kind": "all-regions", "zones": [1]}).status_code == 422
+    assert create_task(api, o, {"kind": "unsure-zones", "zones": []}).status_code == 422
+    assert create_task(api, o, only_inside=[]).status_code == 422
+
+
+def undecided_in(evaluation: dict[str, Any]) -> int:
+    return sum(item["undecided"] for item in evaluation["classes"])
+
+
+def test_the_review_and_the_evaluation_hold_only_the_objects_inside_the_picked_roi(
+    api: ApiAs, database: str
+) -> None:
+    o = ordered(database, api)
+    task = uuid.UUID(create_task(api, o, only_inside=["ROI 1"]).json()["id"])
+    run_orders(database, o.tenant)
+    listed = objects_of(api, o, task).json()["objects"]
+    assert sorted(item["object"] for item in listed) == ["T3", "T4", "T5", "T6"]
+    whole, picked = (
+        api(o.people["owner"]).get(f"/api/review-tasks/{name}/evaluation").json()
+        for name in (o.task, task)
+    )
+    assert [undecided_in(whole), undecided_in(picked)] == [10, 4]

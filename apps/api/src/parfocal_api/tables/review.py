@@ -89,6 +89,8 @@ review_tasks = Table(
     Column(
         "extra_scopes", JSONB, nullable=False, server_default=text("'[]'::jsonb"), info=OPERATIONAL
     ),
+    Column("scope_zones", ARRAY(Integer), nullable=True, info=OPERATIONAL),
+    Column("scope_inside", ARRAY(Text), nullable=True, info=OPERATIONAL),
     Column("opinion_form_version", SmallInteger, nullable=False, info=OPERATIONAL),
     Column("blinded", Boolean, nullable=False, server_default=text("true"), info=OPERATIONAL),
     Column(
@@ -215,6 +217,14 @@ review_tasks = Table(
         "(scope = 'cells-below-score') = (scope_score IS NOT NULL)", name="cells_below_score"
     ),
     CheckConstraint("scope_score IS NULL OR scope_score BETWEEN 0 AND 255", name="scope_score"),
+    CheckConstraint(
+        "scope_zones IS NULL OR (kind = 'review' AND cardinality(scope_zones) BETWEEN 1 AND 500)",
+        name="scope_zones",
+    ),
+    CheckConstraint(
+        "scope_inside IS NULL OR (kind = 'review' AND cardinality(scope_inside) BETWEEN 1 AND 500)",
+        name="scope_inside",
+    ),
     CheckConstraint("cardinality(reminder_days) <= 3", name="reminders"),
     CheckConstraint("outline_overlap BETWEEN 1 AND 99", name="outline_overlap"),
     tenant_unique("id", "project_id"),

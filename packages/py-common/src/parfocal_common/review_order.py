@@ -173,9 +173,16 @@ class CellPool:
     xs: array[float] = field(default_factory=lambda: array("d"))
     ys: array[float] = field(default_factory=lambda: array("d"))
 
-    def add(self, chunk: CellChunk, temperature: float = UNCALIBRATED) -> None:
-        self.numbers.extend(chunk.numbers)
-        for index in range(len(chunk)):
+    def add(
+        self,
+        chunk: CellChunk,
+        temperature: float = UNCALIBRATED,
+        only: Collection[int] | None = None,
+    ) -> None:
+        for index, number in enumerate(chunk.numbers):
+            if only is not None and number not in only:
+                continue
+            self.numbers.append(number)
             value = chunk.certainty(index, temperature)
             self.certainty.append(NO_CERTAINTY if value is None else value)
             x, y = chunk.centre(index) or (NO_CENTRE, NO_CENTRE)

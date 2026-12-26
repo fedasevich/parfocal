@@ -113,6 +113,7 @@ def test_a_new_workspace_gets_the_five_built_in_templates(api: ApiAs, database: 
         "kind": "random-cells",
         "count": 200,
         "score": None,
+        "zones": None,
     }
     assert by_key["segmentation"]["presets"]["split"] == "even"
     forms = {

@@ -38,7 +38,8 @@ test("a slide row inside a folder opens the slide fitted with its folder loaded"
   await page.goto(`/projects/${p07}?tab=slides`);
   await page
     .getByTestId("slide-row")
-    .filter({ hasText: "S26-04812_A1_HE.svs" })
+    .filter({ hasText: "A1 · H&E" })
+    .first()
     .getByTestId("slide-link")
     .click();
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]+\/slides\/[0-9a-f-]+$/);

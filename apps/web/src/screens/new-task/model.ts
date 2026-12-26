@@ -851,9 +851,9 @@ export function issues(draft: Draft, data: TaskData): Issue[] {
   if (draft.scope.low && !validLow(options.low)) {
     add("check", "scopeOpts.low", "Use a score from 0.10 to 0.95, in steps of 0.05.");
   }
-  if (draft.scope.roi && !options.roi.length)
+  if (draft.scope.roi && !data.rois.some((roi) => options.roi.includes(roi.key)))
     add("check", "scopeOpts.roi", "Pick at least one ROI.");
-  if (draft.scope.unsure && !options.unsure.length) {
+  if (draft.scope.unsure && !data.zones.some((zone) => options.unsure.includes(zone.key))) {
     add("check", "scopeOpts.unsure", "Pick at least one unsure zone.");
   }
   if (draft.decision.kind === "certainty5" && !mappingOk(draft.decision)) {

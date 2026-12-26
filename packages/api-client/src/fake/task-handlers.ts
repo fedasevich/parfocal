@@ -293,6 +293,7 @@ export const toCreatedTask = (projectId: string, draft: TaskDraft): ReviewTaskDe
   split: draft.split,
   scope: draft.scope ?? wholeSlide,
   scopes: [draft.scope ?? wholeSlide, ...(draft.extra_scopes ?? [])],
+  only_inside: draft.only_inside ?? null,
   opinion_form_version: draft.opinion_form_version ?? 1,
   blinded: draft.blinded ?? true,
   ai_hidden_first_read: draft.ai_hidden_first_read ?? false,

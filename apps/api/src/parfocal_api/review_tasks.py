@@ -113,10 +113,18 @@ type Reminders = Annotated[list[Annotated[int, Field(ge=0, le=60)]], Field(max_l
 type OutlineOverlap = Annotated[int, Field(ge=1, le=99)]
 
 
+type ZoneNumber = Annotated[int, Field(ge=1, le=2_147_483_647)]
+type InsideRois = Annotated[
+    list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]],
+    Field(min_length=1, max_length=500),
+]
+
+
 class Scope(BaseModel):
     kind: TaskScope
     count: Annotated[int, Field(ge=1, le=10_000)] | None = None
     score: Annotated[float, Field(ge=0, le=1)] | None = None
+    zones: Annotated[list[ZoneNumber], Field(min_length=1, max_length=500)] | None = None
 
     @model_validator(mode="after")
     def parameters_fit(self) -> Scope:
@@ -124,6 +132,8 @@ class Scope(BaseModel):
             raise ValueError("A random sample of cells needs a count, and only it has one")
         if (self.kind is TaskScope.CELLS_BELOW_SCORE) != (self.score is not None):
             raise ValueError("Cells below a score need a score, and only they have one")
+        if self.zones is not None and self.kind is not TaskScope.UNSURE_ZONES:
+            raise ValueError("Only a scope of unsure zones names zones")
         return self
 
 
@@ -176,6 +186,7 @@ class TaskDraft(BaseModel):
     pairs: Annotated[list[Pair], Field(max_length=MAX_SLIDES * MAX_REVIEWERS)] = []
     scope: Scope | None = None
     extra_scopes: ExtraScopes = []
+    only_inside: InsideRois | None = None
     opinion_form_version: Annotated[int, Field(ge=1)] | None = None
     blinded: bool = True
     ai_hidden_first_read: bool = False
@@ -205,6 +216,8 @@ class TaskDraft(BaseModel):
         if {pick.slide_id for pick in self.result_sets} & set(self.drawn_slide_ids):
             raise ValueError("A slide takes a result set or its drawn objects, not both")
         scope_fits(self.kind, self.scope, self.extra_scopes)
+        if self.kind is TaskKind.ANNOTATE and self.only_inside is not None:
+            raise ValueError("Only a review task stays inside regions of interest")
         if self.kind is TaskKind.REVIEW and (self.preset is not None or self.check is not None):
             raise ValueError("Only an annotate task has check options")
         if self.kind is TaskKind.REVIEW and self.blind_first:
@@ -228,6 +241,7 @@ class TaskChange(BaseModel):
     description: TaskDescription | None = None
     scope: Scope | None = None
     extra_scopes: ExtraScopes | None = None
+    only_inside: InsideRois | None = None
     blinded: bool | None = None
     ai_hidden_first_read: bool | None = None
     start_mode: StartMode | None = None
@@ -260,6 +274,7 @@ class ReviewTask(BaseModel):
     split: TaskSplit
     scope: Scope
     scopes: list[Scope]
+    only_inside: list[str] | None = None
     opinion_form_version: int
     blinded: bool
     ai_hidden_first_read: bool
@@ -313,20 +328,41 @@ def by_least_sure(row: Any) -> bool:
 
 
 def sampling_scopes(row: Any) -> list[SamplingScope]:
-    first = SamplingScope(
-        ScopeKind(row.scope), count=row.scope_count, seed=row.scope_seed, score=row.scope_score
-    )
+    first = {
+        "kind": row.scope,
+        "count": row.scope_count,
+        "seed": row.scope_seed,
+        "score": row.scope_score,
+    }
     return [
-        first,
-        *(
-            SamplingScope(
-                ScopeKind(part["kind"]),
-                count=part.get("count"),
-                seed=part.get("seed"),
-                score=part.get("score"),
-            )
-            for part in row.extra_scopes
-        ),
+        SamplingScope(
+            ScopeKind(part["kind"]),
+            count=part.get("count"),
+            seed=part.get("seed"),
+            score=part.get("score"),
+            zones=tuple(row.scope_zones)
+            if part["kind"] == ScopeKind.UNSURE_ZONES and row.scope_zones
+            else None,
+            inside=tuple(row.scope_inside) if row.scope_inside else None,
+        )
+        for part in [first, *row.extra_scopes]
+    ]
+
+
+def zones_of(parts: Sequence[Scope]) -> list[int] | None:
+    picked = {number for part in parts for number in part.zones or []}
+    return sorted(picked) or None
+
+
+def rois_of(names: Sequence[str] | None) -> list[str] | None:
+    return sorted(set(names)) if names else None
+
+
+def picked_scope(parts: Sequence[Scope], names: Sequence[str] | None) -> list[Any]:
+    return [
+        [(part.kind, part.count, part.score) for part in parts],
+        zones_of(parts),
+        rois_of(names),
     ]
 
 
@@ -362,7 +398,10 @@ async def task_sets(
 
 def scope_of(row: Any) -> Scope:
     return Scope(
-        kind=TaskScope(row.scope), count=row.scope_count, score=shown_score(row.scope_score)
+        kind=TaskScope(row.scope),
+        count=row.scope_count,
+        score=shown_score(row.scope_score),
+        zones=row.scope_zones if row.scope == TaskScope.UNSURE_ZONES else None,
     )
 
 
@@ -374,6 +413,7 @@ def scopes_of(row: Any) -> list[Scope]:
                 kind=TaskScope(part["kind"]),
                 count=part.get("count"),
                 score=shown_score(part.get("score")),
+                zones=row.scope_zones if part["kind"] == TaskScope.UNSURE_ZONES else None,
             )
             for part in row.extra_scopes
         ),
@@ -405,6 +445,7 @@ def task_of(row: Any, slide_count: int, reviewer_count: int) -> ReviewTask:
         split=TaskSplit(row.split),
         scope=scope_of(row),
         scopes=scopes_of(row),
+        only_inside=row.scope_inside,
         opinion_form_version=row.opinion_form_version,
         blinded=row.blinded,
         ai_hidden_first_read=row.ai_hidden_first_read,
@@ -851,6 +892,8 @@ async def create_review_task(
             scope_seed=seed if scope.kind is TaskScope.RANDOM_CELLS else None,
             scope_score=None if scope.score is None else stored_score(scope.score),
             extra_scopes=stored_parts(draft.extra_scopes, []),
+            scope_zones=zones_of([scope, *draft.extra_scopes]),
+            scope_inside=rois_of(draft.only_inside),
             opinion_form_version=version,
             blinded=draft.blinded if "blinded" in given else project.blinded,
             ai_hidden_first_read=(
@@ -1063,6 +1106,9 @@ async def change_review_task(
         values["reminder_days"] = sorted(set(change.reminder_days or []), reverse=True)
     first = change.scope or scope_of(row)
     extra = change.extra_scopes if change.extra_scopes is not None else scopes_of(row)[1:]
+    inside = change.only_inside if "only_inside" in change.model_fields_set else row.scope_inside
+    if TaskKind(row.kind) is TaskKind.ANNOTATE and inside:
+        raise ScopeNotForKindError
     if (TaskKind(row.kind) is TaskKind.ANNOTATE) != (first.kind is TaskScope.WHOLE_SLIDE) or (
         TaskScope.WHOLE_SLIDE in {part.kind for part in extra}
     ):
@@ -1072,9 +1118,8 @@ async def change_review_task(
     except ValueError as error:
         raise ScopeKindsRepeatedError(str(error)) from error
     rescoped = kind_switched or (
-        (change.scope is not None or change.extra_scopes is not None)
-        and [(part.kind, part.count, part.score) for part in [first, *extra]]
-        != [(part.kind, part.count, part.score) for part in scopes_of(row)]
+        bool({"scope", "extra_scopes", "only_inside"} & change.model_fields_set)
+        and picked_scope([first, *extra], inside) != picked_scope(scopes_of(row), row.scope_inside)
     )
     if rescoped and row.signed_off_at is not None:
         raise ScopeSignedOffError
@@ -1100,6 +1145,8 @@ async def change_review_task(
         if row.signed_off_at is not None:
             raise OutlineOverlapSignedOffError
         values["outline_overlap"] = change.outline_overlap
+    if rescoped:
+        values |= {"scope_zones": zones_of([first, *extra]), "scope_inside": rois_of(inside)}
     if change.extra_scopes is not None:
         values["extra_scopes"] = stored_parts(change.extra_scopes, row.extra_scopes)
     if change.scope is not None:

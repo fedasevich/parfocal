@@ -6007,6 +6007,12 @@ export const getCreateReviewTaskResponseMock = (
       faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
       null,
     ]),
+    zones: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+        faker.number.int({ min: 1, max: 2147483647 }),
+      ),
+      null,
+    ]),
   },
   scopes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
@@ -6016,8 +6022,20 @@ export const getCreateReviewTaskResponseMock = (
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
         null,
       ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
+        null,
+      ]),
     }),
   ),
+  only_inside: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    null,
+  ]),
   opinion_form_version: faker.number.int(),
   blinded: faker.datatype.boolean(),
   ai_hidden_first_read: faker.datatype.boolean(),
@@ -6166,6 +6184,12 @@ export const getListReviewTasksResponseMock = (): ReviewTask[] =>
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
         null,
       ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
+        null,
+      ]),
     },
     scopes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
       () => ({
@@ -6175,8 +6199,20 @@ export const getListReviewTasksResponseMock = (): ReviewTask[] =>
           faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
           null,
         ]),
+        zones: faker.helpers.arrayElement([
+          Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+            faker.number.int({ min: 1, max: 2147483647 }),
+          ),
+          null,
+        ]),
       }),
     ),
+    only_inside: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+      ),
+      null,
+    ]),
     opinion_form_version: faker.number.int(),
     blinded: faker.datatype.boolean(),
     ai_hidden_first_read: faker.datatype.boolean(),
@@ -6306,6 +6342,12 @@ export const getGetReviewTaskResponseMock = (
       faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
       null,
     ]),
+    zones: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+        faker.number.int({ min: 1, max: 2147483647 }),
+      ),
+      null,
+    ]),
   },
   scopes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
@@ -6315,8 +6357,20 @@ export const getGetReviewTaskResponseMock = (
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
         null,
       ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
+        null,
+      ]),
     }),
   ),
+  only_inside: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    null,
+  ]),
   opinion_form_version: faker.number.int(),
   blinded: faker.datatype.boolean(),
   ai_hidden_first_read: faker.datatype.boolean(),
@@ -6466,6 +6520,12 @@ export const getChangeReviewTaskResponseMock = (
       faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
       null,
     ]),
+    zones: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+        faker.number.int({ min: 1, max: 2147483647 }),
+      ),
+      null,
+    ]),
   },
   scopes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
@@ -6475,8 +6535,20 @@ export const getChangeReviewTaskResponseMock = (
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
         null,
       ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
+        null,
+      ]),
     }),
   ),
+  only_inside: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    null,
+  ]),
   opinion_form_version: faker.number.int(),
   blinded: faker.datatype.boolean(),
   ai_hidden_first_read: faker.datatype.boolean(),
@@ -6656,6 +6728,12 @@ export const getAddTaskReviewerResponseMock = (
       faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
       null,
     ]),
+    zones: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+        faker.number.int({ min: 1, max: 2147483647 }),
+      ),
+      null,
+    ]),
   },
   scopes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
@@ -6665,8 +6743,20 @@ export const getAddTaskReviewerResponseMock = (
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
         null,
       ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
+        null,
+      ]),
     }),
   ),
+  only_inside: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    null,
+  ]),
   opinion_form_version: faker.number.int(),
   blinded: faker.datatype.boolean(),
   ai_hidden_first_read: faker.datatype.boolean(),
@@ -6825,6 +6915,12 @@ export const getRemoveTaskReviewerResponseMock = (
       faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
       null,
     ]),
+    zones: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+        faker.number.int({ min: 1, max: 2147483647 }),
+      ),
+      null,
+    ]),
   },
   scopes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
@@ -6834,8 +6930,20 @@ export const getRemoveTaskReviewerResponseMock = (
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
         null,
       ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
+        null,
+      ]),
     }),
   ),
+  only_inside: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    null,
+  ]),
   opinion_form_version: faker.number.int(),
   blinded: faker.datatype.boolean(),
   ai_hidden_first_read: faker.datatype.boolean(),
@@ -6985,6 +7093,12 @@ export const getAddTaskSlidesResponseMock = (
       faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
       null,
     ]),
+    zones: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+        faker.number.int({ min: 1, max: 2147483647 }),
+      ),
+      null,
+    ]),
   },
   scopes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
@@ -6994,8 +7108,20 @@ export const getAddTaskSlidesResponseMock = (
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
         null,
       ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
+        null,
+      ]),
     }),
   ),
+  only_inside: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    null,
+  ]),
   opinion_form_version: faker.number.int(),
   blinded: faker.datatype.boolean(),
   ai_hidden_first_read: faker.datatype.boolean(),
@@ -7145,6 +7271,12 @@ export const getRemoveTaskSlideResponseMock = (
       faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
       null,
     ]),
+    zones: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+        faker.number.int({ min: 1, max: 2147483647 }),
+      ),
+      null,
+    ]),
   },
   scopes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
@@ -7154,8 +7286,20 @@ export const getRemoveTaskSlideResponseMock = (
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
         null,
       ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
+        null,
+      ]),
     }),
   ),
+  only_inside: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    null,
+  ]),
   opinion_form_version: faker.number.int(),
   blinded: faker.datatype.boolean(),
   ai_hidden_first_read: faker.datatype.boolean(),
@@ -7305,6 +7449,12 @@ export const getReorderTaskSlidesResponseMock = (
       faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
       null,
     ]),
+    zones: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+        faker.number.int({ min: 1, max: 2147483647 }),
+      ),
+      null,
+    ]),
   },
   scopes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
@@ -7314,8 +7464,20 @@ export const getReorderTaskSlidesResponseMock = (
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
         null,
       ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
+        null,
+      ]),
     }),
   ),
+  only_inside: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    null,
+  ]),
   opinion_form_version: faker.number.int(),
   blinded: faker.datatype.boolean(),
   ai_hidden_first_read: faker.datatype.boolean(),
@@ -7465,6 +7627,12 @@ export const getWithdrawReviewTaskResponseMock = (
       faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
       null,
     ]),
+    zones: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+        faker.number.int({ min: 1, max: 2147483647 }),
+      ),
+      null,
+    ]),
   },
   scopes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
@@ -7474,8 +7642,20 @@ export const getWithdrawReviewTaskResponseMock = (
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
         null,
       ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
+        null,
+      ]),
     }),
   ),
+  only_inside: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    null,
+  ]),
   opinion_form_version: faker.number.int(),
   blinded: faker.datatype.boolean(),
   ai_hidden_first_read: faker.datatype.boolean(),
@@ -7625,6 +7805,12 @@ export const getRestoreReviewTaskResponseMock = (
       faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
       null,
     ]),
+    zones: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+        faker.number.int({ min: 1, max: 2147483647 }),
+      ),
+      null,
+    ]),
   },
   scopes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
@@ -7634,8 +7820,20 @@ export const getRestoreReviewTaskResponseMock = (
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
         null,
       ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
+        null,
+      ]),
     }),
   ),
+  only_inside: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    null,
+  ]),
   opinion_form_version: faker.number.int(),
   blinded: faker.datatype.boolean(),
   ai_hidden_first_read: faker.datatype.boolean(),
@@ -17348,6 +17546,12 @@ export const getListStudyTemplatesResponseMock = (): StudyTemplateSummary[] =>
           faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
           null,
         ]),
+        zones: faker.helpers.arrayElement([
+          Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+            faker.number.int({ min: 1, max: 2147483647 }),
+          ),
+          null,
+        ]),
       },
       opinion_form: faker.helpers.arrayElement([
         {
@@ -17766,6 +17970,12 @@ export const getCreateStudyTemplateResponseMock = (
       count: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 10000 }), null]),
       score: faker.helpers.arrayElement([
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+        null,
+      ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
         null,
       ]),
     },
@@ -18188,6 +18398,12 @@ export const getGetStudyTemplateResponseMock = (
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
         null,
       ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
+        null,
+      ]),
     },
     opinion_form: faker.helpers.arrayElement([
       {
@@ -18606,6 +18822,12 @@ export const getEditStudyTemplateResponseMock = (
       count: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 10000 }), null]),
       score: faker.helpers.arrayElement([
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+        null,
+      ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
         null,
       ]),
     },
@@ -19036,6 +19258,12 @@ export const getGetStudyTemplateVersionResponseMock = (
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
         null,
       ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
+        null,
+      ]),
     },
     opinion_form: faker.helpers.arrayElement([
       {
@@ -19456,6 +19684,12 @@ export const getRetireStudyTemplateResponseMock = (
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
         null,
       ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
+        null,
+      ]),
     },
     opinion_form: faker.helpers.arrayElement([
       {
@@ -19874,6 +20108,12 @@ export const getRestoreStudyTemplateResponseMock = (
       count: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 10000 }), null]),
       score: faker.helpers.arrayElement([
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+        null,
+      ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
         null,
       ]),
     },
@@ -20405,6 +20645,12 @@ export const getListTemplateOffersResponseMock = (): TemplateOffer[] =>
           faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
           null,
         ]),
+        zones: faker.helpers.arrayElement([
+          Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+            faker.number.int({ min: 1, max: 2147483647 }),
+          ),
+          null,
+        ]),
       },
       opinion_form: faker.helpers.arrayElement([
         {
@@ -20819,6 +21065,12 @@ export const getOfferStudyTemplateResponseMock = (
       count: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 10000 }), null]),
       score: faker.helpers.arrayElement([
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+        null,
+      ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
         null,
       ]),
     },
@@ -21236,6 +21488,12 @@ export const getAcceptTemplateOfferResponseMock = (
       count: faker.helpers.arrayElement([faker.number.int({ min: 1, max: 10000 }), null]),
       score: faker.helpers.arrayElement([
         faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+        null,
+      ]),
+      zones: faker.helpers.arrayElement([
+        Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(() =>
+          faker.number.int({ min: 1, max: 2147483647 }),
+        ),
         null,
       ]),
     },

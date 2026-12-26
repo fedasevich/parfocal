@@ -37,6 +37,8 @@ class Scope:
     count: int | None = None
     seed: int | None = None
     score: int | None = None
+    zones: tuple[int, ...] | None = None
+    inside: tuple[str, ...] | None = None
 
 
 @dataclass(frozen=True)

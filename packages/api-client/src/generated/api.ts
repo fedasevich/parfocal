@@ -3471,10 +3471,17 @@ export const TaskScope = {
   "whole-slide": "whole-slide",
 } as const;
 
+/**
+ * @minimum 1
+ * @maximum 2147483647
+ */
+export type ZoneNumber = number;
+
 export interface Scope {
   kind: TaskScope;
   count?: number | null;
   score?: number | null;
+  zones?: ZoneNumber[] | null;
 }
 
 /**
@@ -4176,6 +4183,14 @@ export const IngestStatus = {
  * @pattern ^[A-Z]{1,3}$
  */
 export type Initials = string;
+
+/**
+ * @minItems 1
+ * @maxItems 500
+ * @items.minLength 1
+ * @items.maxLength 200
+ */
+export type InsideRois = string[];
 
 export interface Invitation {
   id: string;
@@ -7066,6 +7081,7 @@ export interface ReviewTask {
   split: TaskSplit;
   scope: Scope;
   scopes: Scope[];
+  only_inside?: string[] | null;
   opinion_form_version: number;
   blinded: boolean;
   ai_hidden_first_read: boolean;
@@ -7128,6 +7144,7 @@ export interface ReviewTaskDetail {
   split: TaskSplit;
   scope: Scope;
   scopes: Scope[];
+  only_inside?: string[] | null;
   opinion_form_version: number;
   blinded: boolean;
   ai_hidden_first_read: boolean;
@@ -8387,6 +8404,7 @@ export interface TaskChange {
   description?: TaskDescription | null;
   scope?: Scope | null;
   extra_scopes?: ExtraScopes | null;
+  only_inside?: InsideRois | null;
   blinded?: boolean | null;
   ai_hidden_first_read?: boolean | null;
   start_mode?: StartMode | null;
@@ -8443,6 +8461,7 @@ export interface TaskDraft {
   pairs?: Pair[];
   scope?: Scope | null;
   extra_scopes?: ExtraScopes;
+  only_inside?: InsideRois | null;
   opinion_form_version?: number | null;
   blinded?: boolean;
   ai_hidden_first_read?: boolean;

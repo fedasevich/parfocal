@@ -15,8 +15,10 @@ from parfocal_api.review_tasks import (
     TaskChange,
     audit,
     decision_values,
+    rois_of,
     scope_fits,
     stored_parts,
+    zones_of,
 )
 from parfocal_api.tables import TaskKind, TaskScope, review_task_slides, review_tasks
 from parfocal_api.taxonomy import classes_of
@@ -55,6 +57,8 @@ async def switch_kind(
             "scope_seed": None,
             "scope_score": None,
             "extra_scopes": [],
+            "scope_zones": None,
+            "scope_inside": None,
             "check_options": stored_check(resolved(change.preset, change.check), None),
         }
     else:
@@ -66,6 +70,8 @@ async def switch_kind(
             "scope_seed": secrets.randbits(62) if first.kind is TaskScope.RANDOM_CELLS else None,
             "scope_score": None if first.score is None else stored_score(first.score),
             "extra_scopes": stored_parts(change.extra_scopes or [], []),
+            "scope_zones": zones_of([first, *(change.extra_scopes or [])]),
+            "scope_inside": rois_of(change.only_inside),
             "check_options": None,
         }
     changed = (

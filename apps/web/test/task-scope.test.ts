@@ -12,17 +12,34 @@ const draftWith = (on: Partial<Draft["scope"]>) =>
     scopeOptions: { cells: 50, low: 0.6, roi: [], unsure: [] },
   }) as unknown as Draft;
 
+const rois = [
+  { key: "R1", name: "Tumor bed" },
+  { key: "R2", name: "ROI 2" },
+];
+
 test("every kind of object a researcher picks reaches the task", () => {
-  assert.deepEqual(scopeFields(draftWith({ regions: true, cells: true, low: true })), {
+  assert.deepEqual(scopeFields(draftWith({ regions: true, cells: true, low: true }), { rois }), {
     scope: { kind: "all-regions" },
     extra_scopes: [
       { kind: "random-cells", count: 50 },
       { kind: "cells-below-score", score: 0.6 },
     ],
+    only_inside: null,
   });
-  assert.deepEqual(scopeFields(draftWith({ cells: true })), {
+  assert.deepEqual(scopeFields(draftWith({ cells: true }), { rois }), {
     scope: { kind: "random-cells", count: 50 },
     extra_scopes: [],
+    only_inside: null,
+  });
+});
+
+test("the picked regions of interest and unsure zones reach the task", () => {
+  const draft = draftWith({ regions: true, roi: true, unsure: true });
+  draft.scopeOptions = { ...draft.scopeOptions, roi: ["R1", "R9"], unsure: ["Z2", "Z14"] };
+  assert.deepEqual(scopeFields(draft, { rois }), {
+    scope: { kind: "all-regions" },
+    extra_scopes: [{ kind: "unsure-zones", zones: [2, 14] }],
+    only_inside: ["Tumor bed"],
   });
 });
 

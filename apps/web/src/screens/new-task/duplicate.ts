@@ -38,20 +38,28 @@ export function reviewersOfTask(task: ReviewTaskDetail, data: TaskData): string[
   );
 }
 
-function withTaskScope(base: Draft, task: ReviewTaskDetail): Draft {
+function withTaskScope(base: Draft, task: ReviewTaskDetail, data: TaskData): Draft {
   const kinds = task.scopes.flatMap((scope) => scopeFlags[scope.kind] ?? []);
   if (kinds.length === 0) return base;
+  const inside = task.only_inside;
+  const roi = inside
+    ? data.rois.filter((item) => inside.includes(item.name)).map((item) => item.key)
+    : base.scopeOptions.roi;
+  const zones = task.scopes.find((scope) => scope.kind === "unsure-zones")?.zones;
+  const unsure = zones ? zones.map((zone) => `Z${zone}`) : data.zones.map((zone) => zone.key);
   return {
     ...base,
     scope: {
       regions: kinds.includes("regions"),
       cells: kinds.includes("cells"),
       low: kinds.includes("low"),
-      roi: kinds.includes("roi") && base.scopeOptions.roi.length > 0,
-      unsure: kinds.includes("unsure") && base.scopeOptions.unsure.length > 0,
+      roi: roi.length > 0 && (inside != null || kinds.includes("roi")),
+      unsure: kinds.includes("unsure") && unsure.length > 0,
     },
     scopeOptions: {
       ...base.scopeOptions,
+      roi,
+      unsure,
       cells:
         task.scopes.find((scope) => scope.kind === "random-cells")?.count ??
         base.scopeOptions.cells,
@@ -81,7 +89,7 @@ export function duplicatedDraft(
     (candidate) => candidate.id === task.study_template_id && !candidate.retired,
   );
   const fromTemplate = template && !annotate ? applyTemplate(current, template, data) : current;
-  const base = annotate ? fromTemplate : withTaskScope(fromTemplate, task);
+  const base = annotate ? fromTemplate : withTaskScope(fromTemplate, task, data);
   const reviewers = reviewersOfTask(task, data);
   const style = toReviewStyle(task.decision);
   const draft: Draft = {

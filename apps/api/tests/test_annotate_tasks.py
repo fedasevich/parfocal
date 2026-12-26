@@ -52,8 +52,8 @@ def test_an_annotate_task_takes_slides_with_no_result_set_or_one(api: ApiAs, dat
     task = made.json()
     assert (task["kind"], task["scope"], task["scopes"]) == (
         "annotate",
-        {"kind": "whole-slide", "count": None, "score": None},
-        [{"kind": "whole-slide", "count": None, "score": None}],
+        {"kind": "whole-slide", "count": None, "score": None, "zones": None},
+        [{"kind": "whole-slide", "count": None, "score": None, "zones": None}],
     )
     assert task["classes"] == classes
     assert [(x["slide_id"], x["result_set_id"]) for x in task["slides"]] == [

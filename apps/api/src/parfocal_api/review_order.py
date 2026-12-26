@@ -1,6 +1,6 @@
 import math
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from enum import StrEnum
 from typing import Annotated, Any, cast
 
@@ -33,6 +33,7 @@ from parfocal_api.tables import (
     ResultObjectKind,
     annotations,
     model_runs,
+    project_classes,
     result_chunks,
     result_objects,
     result_sets,
@@ -151,21 +152,54 @@ type Results = Annotated[ResultStore, Depends(result_store)]
 router = APIRouter(prefix="/api/review-tasks/{task_id}/slides/{slide_id}", tags=["review-tasks"])
 
 
-def roi_on(slide_id: uuid.UUID, shape: ColumnElement[Any]) -> ColumnElement[bool]:
+type Touch = Callable[[Any, ColumnElement[Any]], ColumnElement[Any]]
+
+
+def touches(area: Any, shape: ColumnElement[Any]) -> ColumnElement[Any]:
+    return func.ST_Intersects(area, shape)
+
+
+def holds(area: Any, point: ColumnElement[Any]) -> ColumnElement[Any]:
+    return func.ST_Contains(area, point)
+
+
+def roi_name() -> ColumnElement[str]:
+    named = (
+        select(project_classes.c.name)
+        .where(project_classes.c.id == annotations.c.class_id)
+        .correlate(annotations)
+        .scalar_subquery()
+    )
+    return func.coalesce(func.nullif(named, ""), func.concat("ROI ", annotations.c.number))
+
+
+def roi_on(
+    slide_id: uuid.UUID,
+    shape: ColumnElement[Any],
+    names: Sequence[str] | None = None,
+    touch: Touch = touches,
+) -> ColumnElement[bool]:
     return exists().where(
         annotations.c.slide_id == slide_id,
         annotations.c.kind == AnnotationKind.ROI,
         annotations.c.deleted_at.is_(None),
-        func.ST_Intersects(annotations.c.geometry, shape),
+        touch(annotations.c.geometry, shape),
+        *([] if names is None else [roi_name().in_(names)]),
     )
 
 
-def zone_of(set_id: uuid.UUID, shape: ColumnElement[Any]) -> ColumnElement[bool]:
+def zone_of(
+    set_id: uuid.UUID,
+    shape: ColumnElement[Any],
+    numbers: Sequence[int] | None = None,
+    touch: Touch = touches,
+) -> ColumnElement[bool]:
     zones = result_objects.alias("zones")
     return exists().where(
         zones.c.result_set_id == set_id,
         zones.c.kind == ResultObjectKind.ZONE,
-        func.ST_Intersects(zones.c.geometry, shape),
+        touch(zones.c.geometry, shape),
+        *([] if numbers is None else [zones.c.number.in_(numbers)]),
     )
 
 
@@ -195,6 +229,11 @@ async def ordered_regions(
             ).where(
                 result_objects.c.result_set_id == set_id,
                 result_objects.c.kind == ResultObjectKind.REGION,
+                *(
+                    []
+                    if scope.inside is None
+                    else [roi_on(slide_id, result_objects.c.geometry, scope.inside)]
+                ),
             )
         )
     ).all()
@@ -221,7 +260,9 @@ async def chunk_keys(
     if scope.kind is ScopeKind.INSIDE_ROIS:
         statement = statement.where(roi_on(slide_id, tile()))
     elif scope.kind is ScopeKind.UNSURE_ZONES:
-        statement = statement.where(zone_of(set_id, tile()))
+        statement = statement.where(zone_of(set_id, tile(), scope.zones))
+    if scope.inside is not None:
+        statement = statement.where(roi_on(slide_id, tile(), scope.inside))
     return list(await connection.scalars(statement.order_by(result_chunks.c.chunk)))
 
 
@@ -236,12 +277,10 @@ async def read_chunk(store: ResultStore, object_key: str) -> CellChunk:
         raise ResultFilesUnreadableError from error
 
 
-async def inside_cells(
+async def cells_within(
     connection: AsyncConnection,
-    scope: Scope,
-    slide_id: uuid.UUID,
-    set_id: uuid.UUID,
     chunk: CellChunk,
+    within: Callable[[ColumnElement[Any]], ColumnElement[bool]],
 ) -> set[int]:
     centres = [(chunk.numbers[index], chunk.centre(index)) for index in range(len(chunk))]
     placed = [(number, centre) for number, centre in centres if centre is not None]
@@ -257,22 +296,7 @@ async def inside_cells(
         .render_derived(with_types=False)
     )
     point = func.ST_SetSRID(func.ST_MakePoint(points.c.x, points.c.y), 0)
-    if scope.kind is ScopeKind.INSIDE_ROIS:
-        holds = exists().where(
-            annotations.c.slide_id == slide_id,
-            annotations.c.kind == AnnotationKind.ROI,
-            annotations.c.deleted_at.is_(None),
-            func.ST_Contains(annotations.c.geometry, point),
-        )
-    else:
-        holds = exists().where(
-            and_(
-                result_objects.c.result_set_id == set_id,
-                result_objects.c.kind == ResultObjectKind.ZONE,
-                func.ST_Contains(result_objects.c.geometry, point),
-            )
-        )
-    found = await connection.scalars(select(points.c.number).where(holds))
+    found = await connection.scalars(select(points.c.number).where(within(point)))
     return {int(number) for number in found}
 
 
@@ -320,28 +344,41 @@ async def ordered_cells(
         return []
     keys = await chunk_keys(connection, scope, slide_id, set_id)
     slide_key = str(slide_id)
+
+    async def allowed(chunk: CellChunk) -> set[int] | None:
+        if scope.inside is None:
+            return None
+        return await cells_within(
+            connection, chunk, lambda point: roi_on(slide_id, point, scope.inside, holds)
+        )
+
     if scope.kind is ScopeKind.RANDOM_CELLS:
         if scope.count is None or scope.seed is None:
             raise ValueError("A random sample needs a count and a seed")
         pool = CellPool()
         for object_key in keys:
-            pool.add(await read_chunk(store, object_key), temperature)
+            chunk = await read_chunk(store, object_key)
+            pool.add(chunk, temperature, await allowed(chunk))
         return pool.sample(scope.count, scope.seed, slide_key)
     found: list[Rated] = []
     for object_key in keys:
         chunk = await read_chunk(store, object_key)
-        if scope.kind in {ScopeKind.CELLS_BELOW_SCORE, ScopeKind.ALL_CELLS}:
-            found += scoped_cells(scope, chunk, slide_key, temperature=temperature)
-            continue
-        inside = await inside_cells(connection, scope, slide_id, set_id, chunk)
+        in_roi: set[int] = set()
+        in_zone: set[int] = set()
         if scope.kind is ScopeKind.INSIDE_ROIS:
-            found += scoped_cells(
-                scope, chunk, slide_key, inside_roi=inside, temperature=temperature
+            in_roi = await cells_within(
+                connection, chunk, lambda point: roi_on(slide_id, point, None, holds)
             )
-        else:
-            found += scoped_cells(
-                scope, chunk, slide_key, inside_zone=inside, temperature=temperature
+        elif scope.kind is ScopeKind.UNSURE_ZONES:
+            in_zone = await cells_within(
+                connection, chunk, lambda point: zone_of(set_id, point, scope.zones, holds)
             )
+        only = await allowed(chunk)
+        found += [
+            item
+            for item in scoped_cells(scope, chunk, slide_key, in_roi, in_zone, temperature)
+            if only is None or item.key[1] in only
+        ]
     return found
 
 

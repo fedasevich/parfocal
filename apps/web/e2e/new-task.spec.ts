@@ -386,3 +386,28 @@ test("a review task picks a slide's drawn outlines as its source and sends them"
   expect(draft.drawn_slide_ids).toHaveLength(1);
   expect(draft.slide_ids).toEqual(draft.drawn_slide_ids);
 });
+
+test("the picked regions of interest and unsure zones are sent with the task", async ({ page }) => {
+  await page.goto(`${newTask}?scene=check`);
+  const body = flow(page);
+  await expect(body.locator('[aria-current="step"]')).toHaveText(/What to check/);
+  for (const name of ["Regions of interest", "Unsure zones"]) {
+    const box = body.getByRole("checkbox", { name, exact: true });
+    if ((await box.getAttribute("aria-checked")) !== "true") await box.click();
+  }
+  const zones = body.getByRole("combobox", { name: "Unsure zones" });
+  await zones.press("Backspace");
+  await page.keyboard.press("Escape");
+  await body.getByRole("button", { name: "Next" }).click();
+  await body.getByRole("button", { name: "Next" }).click();
+  await expect(body.getByText(/unsure zones Z1 and Z2, only inside R1/)).toBeVisible();
+  const created = page.waitForRequest(
+    (request) => request.method() === "POST" && /\/review-tasks$/.test(request.url()),
+  );
+  await body.getByRole("button", { name: /^Create and notify/ }).click();
+  const draft: unknown = (await created).postDataJSON();
+  expect(draft).toMatchObject({
+    extra_scopes: expect.arrayContaining([{ kind: "unsure-zones", zones: [1, 2] }]),
+    only_inside: [expect.any(String), expect.any(String), expect.any(String), expect.any(String)],
+  });
+});

@@ -284,6 +284,7 @@ async def my_review_tasks_with_slides(
                 scopes=[
                     TaskScope(row.scope),
                     *(TaskScope(part["kind"]) for part in row.extra_scopes),
+                    *([TaskScope.INSIDE_ROIS] if row.scope_inside else []),
                 ],
                 due_on=row.due_on,
                 blinded=row.blinded,

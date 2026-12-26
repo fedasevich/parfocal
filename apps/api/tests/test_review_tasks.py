@@ -239,7 +239,7 @@ def test_scopes_carry_their_parameters_and_a_fixed_seed(api: ApiAs, database: st
     assert create(api, s, scope={"kind": "random-cells"}).status_code == 422
     assert create(api, s, scope={"kind": "all-regions", "count": 5}).status_code == 422
     sampled = create(api, s, scope={"kind": "random-cells", "count": 50}).json()
-    assert sampled["scope"] == {"kind": "random-cells", "count": 50, "score": None}
+    assert sampled["scope"] == {"kind": "random-cells", "count": 50, "score": None, "zones": None}
     seed = owner(database, f"SELECT scope_seed FROM review_tasks WHERE id = '{sampled['id']}'")
     assert seed[0][0] is not None
     client = api(s.people["owner"])
@@ -252,7 +252,12 @@ def test_scopes_carry_their_parameters_and_a_fixed_seed(api: ApiAs, database: st
     after = owner(database, f"SELECT scope_seed FROM review_tasks WHERE id = '{sampled['id']}'")
     assert after == seed
     below = create(api, s, scope={"kind": "cells-below-score", "score": 0.5}).json()
-    assert below["scope"] == {"kind": "cells-below-score", "count": None, "score": 0.502}
+    assert below["scope"] == {
+        "kind": "cells-below-score",
+        "count": None,
+        "score": 0.502,
+        "zones": None,
+    }
 
 
 def test_owners_edit_and_everyone_else_is_refused(api: ApiAs, database: str) -> None:

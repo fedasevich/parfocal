@@ -158,6 +158,7 @@ function annotateFields(draft: Draft, data: TaskData): Partial<TaskDraft> {
     drawn_slide_ids: [],
     scope: { kind: "whole-slide" },
     extra_scopes: [],
+    only_inside: null,
     preset: checkPresetOf[draft.preset],
     ...(change ? { check: change } : {}),
   };
@@ -196,7 +197,7 @@ function toTaskDraft(draft: Draft, data: TaskData): TaskDraft {
             result_set_id: pinnedSet(draft, data, slide.id),
           })),
         }),
-    ...scopeFields(draft),
+    ...scopeFields(draft, data),
     blinded: draft.blind,
     ai_hidden_first_read: draft.hide,
     start_mode: draft.start === "guided" ? "guided" : "viewer",

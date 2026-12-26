@@ -48,6 +48,8 @@ const data = {
       objects: { regions: true, cells: true, zones: true },
     },
   ],
+  rois: [],
+  zones: [],
   people: [{ id: "A" }, { id: "B" }],
   names: { cam: "Review of Camelyon", sam: "Review of Sam" },
   templates: [{ id: "sn", name: "Sentinel", version: "v1", kind: "", retired: false, preset }],
