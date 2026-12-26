@@ -261,6 +261,7 @@ const coverStrip = (
   own: { id: string; label: string }[],
   total: number,
   reviewedPercent: number,
+  reviewerIds: string[],
 ) => {
   const shown = Math.min(stripLength, total);
   const seen = Math.round((reviewedPercent / 100) * shown);
@@ -268,7 +269,22 @@ const coverStrip = (
     id: own[index]?.id ?? `${code}-cover-${index + 1}`,
     label: own[index]?.label ?? `${code} slide ${index + 1}`,
     reviewed: index < seen,
+    reviews:
+      index < seen
+        ? reviewerIds.map((user_id, day) => ({
+            user_id,
+            submitted_at: `2026-10-${12 + day}T09:00:00Z`,
+          }))
+        : [],
   }));
+};
+
+const reviewersOf = (project: ScenarioProject) => {
+  const keys = reviewTasks
+    .filter((task) => task.project === project.code)
+    .flatMap((task) => task.reviewers);
+  const unique = [...new Set(keys.length > 0 ? keys : [project.owner])];
+  return unique.map((key) => people[key].id);
 };
 
 const toHomeProject = (project: ScenarioProject): HomeProject => {
@@ -289,7 +305,13 @@ const toHomeProject = (project: ScenarioProject): HomeProject => {
     slides: counts.slides,
     result_sets: counts.resultSets,
     reviewed_slides: Math.round((counts.reviewedPercent / 100) * counts.slides),
-    strip: coverStrip(project.code, own, counts.slides, counts.reviewedPercent),
+    strip: coverStrip(
+      project.code,
+      own,
+      counts.slides,
+      counts.reviewedPercent,
+      reviewersOf(project),
+    ),
   };
 };
 
@@ -303,7 +325,7 @@ const sampleHomeProject = (): HomeProject => ({
   slides: sampleProject.counts.slides,
   result_sets: sampleProject.counts.resultSets,
   reviewed_slides: 0,
-  strip: coverStrip(sampleProject.code, [], sampleProject.counts.slides, 0),
+  strip: coverStrip(sampleProject.code, [], sampleProject.counts.slides, 0, []),
 });
 
 const resumeTarget = (task: ScenarioReviewTask): Home["resume"] => {

@@ -167,3 +167,21 @@ test("the activity card filters everything, mentions and jobs and opens an item"
   await card.getByText("Daniel Hruška mentioned you").click();
   await expect(page).not.toHaveURL(/\/$/);
 });
+
+test("a reviewed slide on a project card names its reviewers when the checkmark is hovered", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const card = page.getByRole("button", { name: /^Sentinel node AI evaluation P07/ });
+  const mark = card.locator('[data-slot="reviewed-mark"]').first();
+  const tooltip = page.locator('[data-slot="tooltip-content"]');
+  await mark.scrollIntoViewIfNeeded();
+  await mark.locator("xpath=..").hover({ position: { x: 6, y: 6 } });
+  await expect(mark).toBeVisible();
+  await expect(tooltip).toHaveCount(0);
+  await mark.hover();
+  await expect(tooltip).toContainText("Reviewed by");
+  await expect(tooltip).toContainText("12 Oct");
+  await expect(tooltip).not.toContainText("A reviewer");
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+});

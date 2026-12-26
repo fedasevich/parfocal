@@ -92652,6 +92652,26 @@
         ],
         "title": "StorageUsage"
       },
+      "StripReview": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "submitted_at"
+        ],
+        "title": "StripReview"
+      },
       "StripSlide": {
         "properties": {
           "id": {
@@ -92666,13 +92686,21 @@
           "reviewed": {
             "type": "boolean",
             "title": "Reviewed"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/StripReview"
+            },
+            "type": "array",
+            "title": "Reviews"
           }
         },
         "type": "object",
         "required": [
           "id",
           "label",
-          "reviewed"
+          "reviewed",
+          "reviews"
         ],
         "title": "StripSlide"
       },

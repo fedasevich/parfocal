@@ -36,7 +36,7 @@ from parfocal_api.project_access import assigned_slides, reads_whole
 from parfocal_api.projects import LIVE, NOT_SAMPLE
 from parfocal_api.projects import code_of as project_code
 from parfocal_api.reviewed_export import LETTERS
-from parfocal_api.slide_counts import MODEL_SET, reviewed
+from parfocal_api.slide_counts import MODEL_SET, finished, reviewed
 from parfocal_api.tables import (
     DecisionValue,
     ProjectRole,
@@ -110,10 +110,16 @@ class ResumeTarget(BaseModel):
     camera: ResumeCamera | None
 
 
+class StripReview(BaseModel):
+    user_id: uuid.UUID
+    submitted_at: datetime
+
+
 class StripSlide(BaseModel):
     id: uuid.UUID
     label: str
     reviewed: bool
+    reviews: list[StripReview]
 
 
 class HomeProject(BaseModel):
@@ -361,6 +367,24 @@ async def resume_of(
     )
 
 
+async def strip_reviews(
+    connection: AsyncConnection, slide_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, list[StripReview]]:
+    submitted = review_assignments.alias("submitted")
+    latest = func.max(submitted.c.submitted_at)
+    rows = await connection.execute(
+        select(submitted.c.slide_id, submitted.c.user_id, latest.label("submitted_at"))
+        .where(submitted.c.slide_id.in_(slide_ids), finished(submitted))
+        .group_by(submitted.c.slide_id, submitted.c.user_id)
+        .order_by(latest, submitted.c.user_id)
+    )
+    found: dict[uuid.UUID, list[StripReview]] = {}
+    for row in rows:
+        review = StripReview(user_id=row.user_id, submitted_at=row.submitted_at)
+        found.setdefault(row.slide_id, []).append(review)
+    return found
+
+
 async def projects_of(
     connection: AsyncConnection, principal: MemberPrincipal, workspace: Grant
 ) -> tuple[list[HomeProject], int, list[uuid.UUID]]:
@@ -430,6 +454,7 @@ async def projects_of(
             select(ranked).where(ranked.c.place <= STRIP).order_by(ranked.c.number, ranked.c.place)
         )
     ).all()
+    reviews = await strip_reviews(connection, [row.slide_id for row in rows if row.slide_reviewed])
     found: dict[uuid.UUID, HomeProject] = {}
     for row in rows:
         project = found.get(row.id)
@@ -448,7 +473,12 @@ async def projects_of(
             )
         if row.slide_id is not None:
             project.strip.append(
-                StripSlide(id=row.slide_id, label=row.slide_label, reviewed=row.slide_reviewed)
+                StripSlide(
+                    id=row.slide_id,
+                    label=row.slide_label,
+                    reviewed=row.slide_reviewed,
+                    reviews=reviews.get(row.slide_id, []),
+                )
             )
     without_results = sum(row.without_results for row in {row.id: row for row in rows}.values())
     adjudicated = [row.id for row in rows if row.my_role in reads_all and row.place == 1]
