@@ -1784,11 +1784,13 @@ MEMBER_CALLS: dict[str, Callable[[Workspace], Call]] = {
     ),
     "saveStudySession": lambda _: Call(
         "PUT",
-        "/api/me/study-sessions/matrix-session",
+        f"/api/me/study-sessions/matrix-{uuid.uuid4().hex}",
         {"participant": "P-MTRX", "round": 1, "answers_gz": STUDY_ANSWERS_GZ},
     ),
     "saveStudyTracePart": lambda _: Call(
-        "PUT", "/api/me/study-sessions/matrix-session/trace/1", {"events_gz": STUDY_EVENTS_GZ}
+        "PUT",
+        f"/api/me/study-sessions/matrix-{uuid.uuid4().hex}/trace/1",
+        {"events_gz": STUDY_EVENTS_GZ},
     ),
 }
 
