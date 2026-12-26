@@ -1,5 +1,5 @@
 import "@parfocal/ui/globals.css";
-import { getGetMeQueryOptions, setDraftsAnswered } from "@parfocal/api-client";
+import { setDraftsAnswered } from "@parfocal/api-client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
@@ -11,7 +11,7 @@ import { installDebugHandle, provideDebug } from "./debug-handle.ts";
 import { AppI18n } from "./i18n/app-i18n.tsx";
 import { createQueryClient } from "./query-client.ts";
 import { createAppRouter } from "./router.ts";
-import { locksAt } from "./session/lock-rules.ts";
+import { askAhead } from "./session/ask-ahead.ts";
 import { noteLeaving, signedOutRedirect } from "./session/sign-in-redirect.ts";
 import { installDisplayDefaults } from "./shell/display-defaults.ts";
 import { ErrorToasts, showErrorToast } from "./shell/error-toasts.tsx";
@@ -63,9 +63,7 @@ if (devTools && config.fakeApi !== "off") {
   await startFakeApi(config.fakeApi, queryClient, router);
 }
 
-if (locksAt(window.location.pathname)) {
-  queryClient.query(getGetMeQueryOptions()).catch(() => {});
-}
+askAhead(queryClient, window.location);
 
 const container = document.getElementById("root");
 if (container === null) throw new Error("index.html has no #root element");

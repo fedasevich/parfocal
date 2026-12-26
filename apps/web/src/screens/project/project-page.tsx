@@ -31,6 +31,7 @@ import { cn } from "@parfocal/ui/lib/utils";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useFormat } from "../../format.ts";
+import { justAskedMs } from "../../session/ask-ahead.ts";
 import { usePageTitleDetail } from "../../shell/page-title.ts";
 import { readDropped } from "../../upload/drop.ts";
 import { dropStore } from "../../upload/drop-store.ts";
@@ -90,7 +91,9 @@ export function ProjectPage({
   const format = useFormat();
   const wholeProject = useReadsWholeProject(projectId);
   const overview = okData(
-    useGetProjectOverview(projectId, { query: { staleTime: 0, enabled: wholeProject } }).data,
+    useGetProjectOverview(projectId, {
+      query: { staleTime: justAskedMs, enabled: wholeProject },
+    }).data,
   );
   const share = overview ? reviewedShare(overview) : null;
   const tasksQuery = useListReviewTasks(projectId);
