@@ -2434,6 +2434,20 @@ GET_ROUTES = {
     "downloadResultSet": Route(
         Exposure.TENANT, lambda a: f"/api/result-sets/{a.ids['summary_set']}/download"
     ),
+    "getRegionMeasurements": Route(
+        Exposure.TENANT,
+        lambda a: f"/api/result-sets/{a.ids['summary_set']}/region-measurements",
+    ),
+    "downloadRegionMeasurements": Route(
+        Exposure.TENANT,
+        lambda a: f"/api/result-sets/{a.ids['summary_set']}/region-measurements.csv",
+    ),
+    "getTaskRegionMeasurements": Route(
+        Exposure.TENANT, lambda a: f"/api/review-tasks/{a.ids['task']}/region-measurements"
+    ),
+    "downloadTaskRegionMeasurements": Route(
+        Exposure.TENANT, lambda a: f"/api/review-tasks/{a.ids['task']}/region-measurements.csv"
+    ),
     "getLayerGroups": Route(
         Exposure.TENANT, lambda a: f"/api/slides/{a.ids['slide']}/layer-groups"
     ),

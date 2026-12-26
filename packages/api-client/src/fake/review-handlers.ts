@@ -80,6 +80,7 @@ import { drawnPage, pageHas } from "./page-flags.ts";
 import { pagedCellSource } from "./paged-cell-source.ts";
 import { toResultSetDetail } from "./project-handlers.ts";
 import { isSentBack, liveRow } from "./queue-scene.ts";
+import { regionMeasurementHandlers } from "./region-measurements.ts";
 import {
   decisionsFor,
   editHistoryFor,
@@ -821,6 +822,7 @@ export function reviewHandlers(): RequestHandler[] {
               truncated: false,
             }),
     ),
+    ...regionMeasurementHandlers(),
     http.get<{ taskId: string }>("*/api/review-tasks/:taskId", ({ params, request }) => {
       if (params.taskId === annotateStubTaskId)
         return HttpResponse.json({

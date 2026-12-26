@@ -169,6 +169,7 @@ import type {
   QueueRow,
   ReadInPlace,
   Reassignment,
+  RegionMeasurements,
   RegionMetrics,
   RegistryEntry,
   RemovedStudyParticipant,
@@ -5014,6 +5015,150 @@ export const getDownloadResultSetResponseMock = (): Blob =>
     new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]),
     new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]),
   ]);
+
+export const getGetRegionMeasurementsResponseMock = (
+  overrideResponse: Partial<Extract<RegionMeasurements, object>> = {},
+): RegionMeasurements => ({
+  classes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      colour: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    }),
+  ),
+  slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      slide_id: faker.string.uuid(),
+      slide_label: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      result_set_id: faker.string.uuid(),
+      pixel_size_known: faker.datatype.boolean(),
+      regions: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          area_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          cells: faker.helpers.arrayElement([faker.number.int(), null]),
+          cells_by_class: Array.from(
+            { length: faker.number.int({ min: 1, max: 10 }) },
+            (_, i) => i + 1,
+          ).map(() => faker.number.int()),
+          cells_per_mm2: faker.helpers.arrayElement([
+            faker.number.float({ fractionDigits: 2 }),
+            null,
+          ]),
+          object: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          number: faker.number.int(),
+          class_name: faker.helpers.arrayElement([
+            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            null,
+          ]),
+          colour: faker.helpers.arrayElement([
+            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            null,
+          ]),
+          x: faker.number.float({ fractionDigits: 2 }),
+          y: faker.number.float({ fractionDigits: 2 }),
+          width: faker.number.float({ fractionDigits: 2 }),
+          height: faker.number.float({ fractionDigits: 2 }),
+        }),
+      ),
+      total: {
+        area_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        cells: faker.helpers.arrayElement([faker.number.int(), null]),
+        cells_by_class: Array.from(
+          { length: faker.number.int({ min: 1, max: 10 }) },
+          (_, i) => i + 1,
+        ).map(() => faker.number.int()),
+        cells_per_mm2: faker.helpers.arrayElement([
+          faker.number.float({ fractionDigits: 2 }),
+          null,
+        ]),
+      },
+    }),
+  ),
+  total: {
+    area_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    cells: faker.helpers.arrayElement([faker.number.int(), null]),
+    cells_by_class: Array.from(
+      { length: faker.number.int({ min: 1, max: 10 }) },
+      (_, i) => i + 1,
+    ).map(() => faker.number.int()),
+    cells_per_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  },
+  ...overrideResponse,
+});
+
+export const getDownloadRegionMeasurementsResponseMock = (): Blob =>
+  new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]);
+
+export const getGetTaskRegionMeasurementsResponseMock = (
+  overrideResponse: Partial<Extract<RegionMeasurements, object>> = {},
+): RegionMeasurements => ({
+  classes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      colour: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    }),
+  ),
+  slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      slide_id: faker.string.uuid(),
+      slide_label: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      result_set_id: faker.string.uuid(),
+      pixel_size_known: faker.datatype.boolean(),
+      regions: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          area_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          cells: faker.helpers.arrayElement([faker.number.int(), null]),
+          cells_by_class: Array.from(
+            { length: faker.number.int({ min: 1, max: 10 }) },
+            (_, i) => i + 1,
+          ).map(() => faker.number.int()),
+          cells_per_mm2: faker.helpers.arrayElement([
+            faker.number.float({ fractionDigits: 2 }),
+            null,
+          ]),
+          object: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          number: faker.number.int(),
+          class_name: faker.helpers.arrayElement([
+            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            null,
+          ]),
+          colour: faker.helpers.arrayElement([
+            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            null,
+          ]),
+          x: faker.number.float({ fractionDigits: 2 }),
+          y: faker.number.float({ fractionDigits: 2 }),
+          width: faker.number.float({ fractionDigits: 2 }),
+          height: faker.number.float({ fractionDigits: 2 }),
+        }),
+      ),
+      total: {
+        area_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        cells: faker.helpers.arrayElement([faker.number.int(), null]),
+        cells_by_class: Array.from(
+          { length: faker.number.int({ min: 1, max: 10 }) },
+          (_, i) => i + 1,
+        ).map(() => faker.number.int()),
+        cells_per_mm2: faker.helpers.arrayElement([
+          faker.number.float({ fractionDigits: 2 }),
+          null,
+        ]),
+      },
+    }),
+  ),
+  total: {
+    area_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    cells: faker.helpers.arrayElement([faker.number.int(), null]),
+    cells_by_class: Array.from(
+      { length: faker.number.int({ min: 1, max: 10 }) },
+      (_, i) => i + 1,
+    ).map(() => faker.number.int()),
+    cells_per_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  },
+  ...overrideResponse,
+});
+
+export const getDownloadTaskRegionMeasurementsResponseMock = (): Blob =>
+  new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]);
 
 export const getGetResultsSchemaResponseMock = (): GetResultsSchema200 => ({});
 
@@ -25818,6 +25963,102 @@ export const getDownloadResultSetMockHandler = (
   );
 };
 
+export const getGetRegionMeasurementsMockHandler = (
+  overrideResponse?:
+    | RegionMeasurements
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<RegionMeasurements> | RegionMeasurements),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/result-sets/:resultSetId/region-measurements",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetRegionMeasurementsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getDownloadRegionMeasurementsMockHandler = (
+  overrideResponse?:
+    | Blob
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Blob> | Blob),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/result-sets/:resultSetId/region-measurements.csv",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      const binaryBody =
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getDownloadRegionMeasurementsResponseMock();
+      return new HttpResponse(binaryBody, {
+        status: 200,
+        headers: { "Content-Type": "application/octet-stream" },
+      });
+    },
+    options,
+  );
+};
+
+export const getGetTaskRegionMeasurementsMockHandler = (
+  overrideResponse?:
+    | RegionMeasurements
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<RegionMeasurements> | RegionMeasurements),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/region-measurements",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetTaskRegionMeasurementsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getDownloadTaskRegionMeasurementsMockHandler = (
+  overrideResponse?:
+    | Blob
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Blob> | Blob),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/region-measurements.csv",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      const binaryBody =
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getDownloadTaskRegionMeasurementsResponseMock();
+      return new HttpResponse(binaryBody, {
+        status: 200,
+        headers: { "Content-Type": "application/octet-stream" },
+      });
+    },
+    options,
+  );
+};
+
 export const getGetResultsSchemaMockHandler = (
   overrideResponse?:
     | GetResultsSchema200
@@ -33568,6 +33809,10 @@ export const getParfocalAPIMock = () => [
   getGetHeatmapGridMockHandler(),
   getRenameProjectResultSetsMockHandler(),
   getDownloadResultSetMockHandler(),
+  getGetRegionMeasurementsMockHandler(),
+  getDownloadRegionMeasurementsMockHandler(),
+  getGetTaskRegionMeasurementsMockHandler(),
+  getDownloadTaskRegionMeasurementsMockHandler(),
   getGetResultsSchemaMockHandler(),
   getGetResultsTemplateMockHandler(),
   getValidateResultsFileMockHandler(),

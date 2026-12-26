@@ -1429,6 +1429,11 @@ export interface Candidate {
   away: boolean;
 }
 
+export interface CellClass {
+  name: string;
+  colour: string;
+}
+
 export type Certainty = (typeof Certainty)[keyof typeof Certainty];
 
 export const Certainty = {
@@ -4873,6 +4878,16 @@ export interface Me {
   workspaces: Workspace[];
 }
 
+export interface Measured {
+  /** Area without holes. Null when the slide has no known pixel size */
+  area_mm2: number | null;
+  /** Cells whose centre lies inside the region. A centre in a hole or exactly on the outline is not inside. A cell in two overlapping regions counts in both. Null when the result has no cells. */
+  cells: number | null;
+  /** In the order of the classes listed */
+  cells_by_class: number[];
+  cells_per_mm2: number | null;
+}
+
 export interface Member {
   user_id: string;
   display_name: string;
@@ -6506,6 +6521,43 @@ export const RegionOutput = {
   eu: "eu",
   us: "us",
 } as const;
+
+export interface RegionMeasurement {
+  /** Area without holes. Null when the slide has no known pixel size */
+  area_mm2: number | null;
+  /** Cells whose centre lies inside the region. A centre in a hole or exactly on the outline is not inside. A cell in two overlapping regions counts in both. Null when the result has no cells. */
+  cells: number | null;
+  /** In the order of the classes listed */
+  cells_by_class: number[];
+  cells_per_mm2: number | null;
+  object: string;
+  number: number;
+  class_name: string | null;
+  colour: string | null;
+  /** Left of the region in slide pixels */
+  x: number;
+  /** Top of the region in slide pixels */
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface SlideMeasurements {
+  slide_id: string;
+  slide_label: string;
+  result_set_id: string;
+  pixel_size_known: boolean;
+  regions: RegionMeasurement[];
+  /** Overlapping regions count once here, in the area and in the cells */
+  total: Measured;
+}
+
+export interface RegionMeasurements {
+  /** The cell classes, most cells first. Empty while the AI's class is hidden */
+  classes: CellClass[];
+  slides: SlideMeasurements[];
+  total: Measured;
+}
 
 export type RegistrationDraftCalibrationTemperatures = { [key: string]: number };
 
@@ -35778,6 +35830,822 @@ export function useDownloadResultSet<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getDownloadResultSetQueryOptions(resultSetId, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type getRegionMeasurementsResponse200 = {
+  data: RegionMeasurements;
+  status: 200;
+};
+
+export type getRegionMeasurementsResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type getRegionMeasurementsResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type getRegionMeasurementsResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type getRegionMeasurementsResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type getRegionMeasurementsResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type getRegionMeasurementsResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type getRegionMeasurementsResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type getRegionMeasurementsResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type getRegionMeasurementsResponseSuccess = getRegionMeasurementsResponse200 & {
+  headers: Headers;
+};
+export type getRegionMeasurementsResponseError = (
+  | getRegionMeasurementsResponse400
+  | getRegionMeasurementsResponse401
+  | getRegionMeasurementsResponse403
+  | getRegionMeasurementsResponse404
+  | getRegionMeasurementsResponse409
+  | getRegionMeasurementsResponse422
+  | getRegionMeasurementsResponse429
+  | getRegionMeasurementsResponse500
+) & {
+  headers: Headers;
+};
+
+export type getRegionMeasurementsResponse =
+  | getRegionMeasurementsResponseSuccess
+  | getRegionMeasurementsResponseError;
+
+export const getGetRegionMeasurementsUrl = (resultSetId: string) => {
+  return `/api/result-sets/${resultSetId}/region-measurements`;
+};
+
+/**
+ * @summary Get Region Measurements
+ */
+export const getRegionMeasurements = async (
+  resultSetId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<getRegionMeasurementsResponse> => {
+  return apiFetch<getRegionMeasurementsResponse>(getGetRegionMeasurementsUrl(resultSetId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetRegionMeasurementsQueryKey = (resultSetId: string) => {
+  return [`/api/result-sets/${resultSetId}/region-measurements`] as const;
+};
+
+export const getGetRegionMeasurementsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRegionMeasurements>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getRegionMeasurements>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetRegionMeasurementsQueryKey(resultSetId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRegionMeasurements>>> = ({ signal }) =>
+    getRegionMeasurements(resultSetId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: resultSetId !== null && resultSetId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getRegionMeasurements>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetRegionMeasurementsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getRegionMeasurements>>
+>;
+export type GetRegionMeasurementsQueryError = Problem;
+
+export function useGetRegionMeasurements<
+  TData = Awaited<ReturnType<typeof getRegionMeasurements>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getRegionMeasurements>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRegionMeasurements>>,
+          TError,
+          Awaited<ReturnType<typeof getRegionMeasurements>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRegionMeasurements<
+  TData = Awaited<ReturnType<typeof getRegionMeasurements>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getRegionMeasurements>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRegionMeasurements>>,
+          TError,
+          Awaited<ReturnType<typeof getRegionMeasurements>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRegionMeasurements<
+  TData = Awaited<ReturnType<typeof getRegionMeasurements>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getRegionMeasurements>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Region Measurements
+ */
+
+export function useGetRegionMeasurements<
+  TData = Awaited<ReturnType<typeof getRegionMeasurements>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getRegionMeasurements>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetRegionMeasurementsQueryOptions(resultSetId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type downloadRegionMeasurementsResponse200 = {
+  data: Blob;
+  status: 200;
+};
+
+export type downloadRegionMeasurementsResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type downloadRegionMeasurementsResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type downloadRegionMeasurementsResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type downloadRegionMeasurementsResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type downloadRegionMeasurementsResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type downloadRegionMeasurementsResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type downloadRegionMeasurementsResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type downloadRegionMeasurementsResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type downloadRegionMeasurementsResponseSuccess = downloadRegionMeasurementsResponse200 & {
+  headers: Headers;
+};
+export type downloadRegionMeasurementsResponseError = (
+  | downloadRegionMeasurementsResponse400
+  | downloadRegionMeasurementsResponse401
+  | downloadRegionMeasurementsResponse403
+  | downloadRegionMeasurementsResponse404
+  | downloadRegionMeasurementsResponse409
+  | downloadRegionMeasurementsResponse422
+  | downloadRegionMeasurementsResponse429
+  | downloadRegionMeasurementsResponse500
+) & {
+  headers: Headers;
+};
+
+export type downloadRegionMeasurementsResponse =
+  | downloadRegionMeasurementsResponseSuccess
+  | downloadRegionMeasurementsResponseError;
+
+export const getDownloadRegionMeasurementsUrl = (resultSetId: string) => {
+  return `/api/result-sets/${resultSetId}/region-measurements.csv`;
+};
+
+/**
+ * @summary Download Region Measurements
+ */
+export const downloadRegionMeasurements = async (
+  resultSetId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<downloadRegionMeasurementsResponse> => {
+  return apiFetch<downloadRegionMeasurementsResponse>(
+    getDownloadRegionMeasurementsUrl(resultSetId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getDownloadRegionMeasurementsQueryKey = (resultSetId: string) => {
+  return [`/api/result-sets/${resultSetId}/region-measurements.csv`] as const;
+};
+
+export const getDownloadRegionMeasurementsQueryOptions = <
+  TData = Awaited<ReturnType<typeof downloadRegionMeasurements>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof downloadRegionMeasurements>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getDownloadRegionMeasurementsQueryKey(resultSetId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadRegionMeasurements>>> = ({
+    signal,
+  }) => downloadRegionMeasurements(resultSetId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: resultSetId !== null && resultSetId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof downloadRegionMeasurements>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type DownloadRegionMeasurementsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof downloadRegionMeasurements>>
+>;
+export type DownloadRegionMeasurementsQueryError = Problem;
+
+export function useDownloadRegionMeasurements<
+  TData = Awaited<ReturnType<typeof downloadRegionMeasurements>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof downloadRegionMeasurements>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadRegionMeasurements>>,
+          TError,
+          Awaited<ReturnType<typeof downloadRegionMeasurements>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useDownloadRegionMeasurements<
+  TData = Awaited<ReturnType<typeof downloadRegionMeasurements>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof downloadRegionMeasurements>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadRegionMeasurements>>,
+          TError,
+          Awaited<ReturnType<typeof downloadRegionMeasurements>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useDownloadRegionMeasurements<
+  TData = Awaited<ReturnType<typeof downloadRegionMeasurements>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof downloadRegionMeasurements>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Download Region Measurements
+ */
+
+export function useDownloadRegionMeasurements<
+  TData = Awaited<ReturnType<typeof downloadRegionMeasurements>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof downloadRegionMeasurements>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getDownloadRegionMeasurementsQueryOptions(resultSetId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type getTaskRegionMeasurementsResponse200 = {
+  data: RegionMeasurements;
+  status: 200;
+};
+
+export type getTaskRegionMeasurementsResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type getTaskRegionMeasurementsResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type getTaskRegionMeasurementsResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type getTaskRegionMeasurementsResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type getTaskRegionMeasurementsResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type getTaskRegionMeasurementsResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type getTaskRegionMeasurementsResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type getTaskRegionMeasurementsResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type getTaskRegionMeasurementsResponseSuccess = getTaskRegionMeasurementsResponse200 & {
+  headers: Headers;
+};
+export type getTaskRegionMeasurementsResponseError = (
+  | getTaskRegionMeasurementsResponse400
+  | getTaskRegionMeasurementsResponse401
+  | getTaskRegionMeasurementsResponse403
+  | getTaskRegionMeasurementsResponse404
+  | getTaskRegionMeasurementsResponse409
+  | getTaskRegionMeasurementsResponse422
+  | getTaskRegionMeasurementsResponse429
+  | getTaskRegionMeasurementsResponse500
+) & {
+  headers: Headers;
+};
+
+export type getTaskRegionMeasurementsResponse =
+  | getTaskRegionMeasurementsResponseSuccess
+  | getTaskRegionMeasurementsResponseError;
+
+export const getGetTaskRegionMeasurementsUrl = (taskId: string) => {
+  return `/api/review-tasks/${taskId}/region-measurements`;
+};
+
+/**
+ * @summary Get Task Region Measurements
+ */
+export const getTaskRegionMeasurements = async (
+  taskId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<getTaskRegionMeasurementsResponse> => {
+  return apiFetch<getTaskRegionMeasurementsResponse>(getGetTaskRegionMeasurementsUrl(taskId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetTaskRegionMeasurementsQueryKey = (taskId: string) => {
+  return [`/api/review-tasks/${taskId}/region-measurements`] as const;
+};
+
+export const getGetTaskRegionMeasurementsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTaskRegionMeasurements>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getTaskRegionMeasurements>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetTaskRegionMeasurementsQueryKey(taskId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTaskRegionMeasurements>>> = ({
+    signal,
+  }) => getTaskRegionMeasurements(taskId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: taskId !== null && taskId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getTaskRegionMeasurements>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetTaskRegionMeasurementsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTaskRegionMeasurements>>
+>;
+export type GetTaskRegionMeasurementsQueryError = Problem;
+
+export function useGetTaskRegionMeasurements<
+  TData = Awaited<ReturnType<typeof getTaskRegionMeasurements>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getTaskRegionMeasurements>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTaskRegionMeasurements>>,
+          TError,
+          Awaited<ReturnType<typeof getTaskRegionMeasurements>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetTaskRegionMeasurements<
+  TData = Awaited<ReturnType<typeof getTaskRegionMeasurements>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getTaskRegionMeasurements>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTaskRegionMeasurements>>,
+          TError,
+          Awaited<ReturnType<typeof getTaskRegionMeasurements>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetTaskRegionMeasurements<
+  TData = Awaited<ReturnType<typeof getTaskRegionMeasurements>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getTaskRegionMeasurements>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Task Region Measurements
+ */
+
+export function useGetTaskRegionMeasurements<
+  TData = Awaited<ReturnType<typeof getTaskRegionMeasurements>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getTaskRegionMeasurements>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetTaskRegionMeasurementsQueryOptions(taskId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type downloadTaskRegionMeasurementsResponse200 = {
+  data: Blob;
+  status: 200;
+};
+
+export type downloadTaskRegionMeasurementsResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type downloadTaskRegionMeasurementsResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type downloadTaskRegionMeasurementsResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type downloadTaskRegionMeasurementsResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type downloadTaskRegionMeasurementsResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type downloadTaskRegionMeasurementsResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type downloadTaskRegionMeasurementsResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type downloadTaskRegionMeasurementsResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type downloadTaskRegionMeasurementsResponseSuccess =
+  downloadTaskRegionMeasurementsResponse200 & {
+    headers: Headers;
+  };
+export type downloadTaskRegionMeasurementsResponseError = (
+  | downloadTaskRegionMeasurementsResponse400
+  | downloadTaskRegionMeasurementsResponse401
+  | downloadTaskRegionMeasurementsResponse403
+  | downloadTaskRegionMeasurementsResponse404
+  | downloadTaskRegionMeasurementsResponse409
+  | downloadTaskRegionMeasurementsResponse422
+  | downloadTaskRegionMeasurementsResponse429
+  | downloadTaskRegionMeasurementsResponse500
+) & {
+  headers: Headers;
+};
+
+export type downloadTaskRegionMeasurementsResponse =
+  | downloadTaskRegionMeasurementsResponseSuccess
+  | downloadTaskRegionMeasurementsResponseError;
+
+export const getDownloadTaskRegionMeasurementsUrl = (taskId: string) => {
+  return `/api/review-tasks/${taskId}/region-measurements.csv`;
+};
+
+/**
+ * @summary Download Task Region Measurements
+ */
+export const downloadTaskRegionMeasurements = async (
+  taskId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<downloadTaskRegionMeasurementsResponse> => {
+  return apiFetch<downloadTaskRegionMeasurementsResponse>(
+    getDownloadTaskRegionMeasurementsUrl(taskId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getDownloadTaskRegionMeasurementsQueryKey = (taskId: string) => {
+  return [`/api/review-tasks/${taskId}/region-measurements.csv`] as const;
+};
+
+export const getDownloadTaskRegionMeasurementsQueryOptions = <
+  TData = Awaited<ReturnType<typeof downloadTaskRegionMeasurements>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof downloadTaskRegionMeasurements>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getDownloadTaskRegionMeasurementsQueryKey(taskId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadTaskRegionMeasurements>>> = ({
+    signal,
+  }) => downloadTaskRegionMeasurements(taskId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: taskId !== null && taskId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof downloadTaskRegionMeasurements>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type DownloadTaskRegionMeasurementsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof downloadTaskRegionMeasurements>>
+>;
+export type DownloadTaskRegionMeasurementsQueryError = Problem;
+
+export function useDownloadTaskRegionMeasurements<
+  TData = Awaited<ReturnType<typeof downloadTaskRegionMeasurements>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof downloadTaskRegionMeasurements>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadTaskRegionMeasurements>>,
+          TError,
+          Awaited<ReturnType<typeof downloadTaskRegionMeasurements>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useDownloadTaskRegionMeasurements<
+  TData = Awaited<ReturnType<typeof downloadTaskRegionMeasurements>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof downloadTaskRegionMeasurements>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadTaskRegionMeasurements>>,
+          TError,
+          Awaited<ReturnType<typeof downloadTaskRegionMeasurements>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useDownloadTaskRegionMeasurements<
+  TData = Awaited<ReturnType<typeof downloadTaskRegionMeasurements>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof downloadTaskRegionMeasurements>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Download Task Region Measurements
+ */
+
+export function useDownloadTaskRegionMeasurements<
+  TData = Awaited<ReturnType<typeof downloadTaskRegionMeasurements>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof downloadTaskRegionMeasurements>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getDownloadTaskRegionMeasurementsQueryOptions(taskId, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

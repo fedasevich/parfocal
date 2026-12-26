@@ -387,6 +387,11 @@ msgstr "{0, plural, one {# task} other {# tasks}}"
 msgid "{0, plural, one {An earlier upload stopped before # file finished. Choose it again to go on from where it stopped:} other {An earlier upload stopped before # files finished. Choose them again to go on from where they stopped:}}"
 msgstr "{0, plural, one {An earlier upload stopped before # file finished. Choose it again to go on from where it stopped:} other {An earlier upload stopped before # files finished. Choose them again to go on from where they stopped:}}"
 
+#. placeholder {0}: row.cells
+#: src/screens/measurements/region-table.tsx
+msgid "{0, plural, one {cell} other {cells}}"
+msgstr "{0, plural, one {cell} other {cells}}"
+
 #. placeholder {0}: row.reviewer_decisions
 #: src/screens/disagreements/adjudication-rows.tsx
 msgid "{0, plural, one {Kept beside # reviewer decision} other {Kept beside # reviewer decisions}}"
@@ -1953,6 +1958,10 @@ msgstr "{0}× at {1}, {2}"
 msgid "{added} added."
 msgstr "{added} added."
 
+#: src/screens/measurements/region-table.tsx
+msgid "{area} mm²"
+msgstr "{area} mm²"
+
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "{asker} asked you to decide"
 msgstr "{asker} asked you to decide"
@@ -2089,6 +2098,10 @@ msgstr "{decided} of {0}"
 #: ../../packages/ui/src/components/cells-panel.tsx
 msgid "{decided} of {total}"
 msgstr "{decided} of {total}"
+
+#: src/screens/measurements/region-table.tsx
+msgid "{density} per mm²"
+msgstr "{density} per mm²"
 
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "{distance} away"
@@ -2251,6 +2264,10 @@ msgstr "{loose, plural, one {Group # loose shape by {0}} other {Group # loose sh
 #: src/annotations/comment-anchors.tsx
 msgid "{mark}, comment on {0}: {1}"
 msgstr "{mark}, comment on {0}: {1}"
+
+#: src/screens/measurements/region-table.tsx
+msgid "{missing} of {all} slides have no pixel size, so their regions have no mm² values and the total has none either. Upload them in a format that stores the pixel size to get them."
+msgstr "{missing} of {all} slides have no pixel size, so their regions have no mm² values and the total has none either. Upload them in a format that stores the pixel size to get them."
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "{more, plural, one {# more conflict follows this one.} other {# more conflicts follow this one.}}"
@@ -4575,6 +4592,14 @@ msgstr "Area {0}"
 msgid "Area {0} confirmed"
 msgstr "Area {0} confirmed"
 
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "Area and cells"
+msgstr "Area and cells"
+
+#: src/screens/measurements/region-table.tsx
+msgid "Area, mm²"
+msgstr "Area, mm²"
+
 #: ../../packages/ui/src/components/findings-panel.tsx
 #: src/viewer/area-keys.tsx
 msgid "Areas"
@@ -5427,6 +5452,7 @@ msgstr "cells"
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/developer/developer-screen.tsx
+#: src/screens/measurements/region-table.tsx
 #: src/screens/project/settings-tab.tsx
 #: src/screens/review/object-card.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
@@ -5465,6 +5491,7 @@ msgstr "Cells match when their centers are at most this many µm apart"
 msgid "Cells outside the sample or areas are kept, labelled so you can filter them."
 msgstr "Cells outside the sample or areas are kept, labelled so you can filter them."
 
+#: src/screens/measurements/region-table.tsx
 #: src/viewer/stage-maps.tsx
 msgid "Cells per mm²"
 msgstr "Cells per mm²"
@@ -5864,6 +5891,7 @@ msgstr "Choose what you are told about, and by which way, in the notification se
 #: src/screens/dataset/dataset-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/evaluation/rescore-panel.tsx
+#: src/screens/measurements/region-table.tsx
 #: src/screens/new-task/how-step.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Class"
@@ -5942,7 +5970,7 @@ msgid "Classes from imports can map to it later."
 msgstr "Classes from imports can map to it later."
 
 #. placeholder {0}: set.name
-#: src/viewer/stage-result-cells.tsx
+#: src/viewer/set-legend.tsx
 msgid "Classes in {0}"
 msgstr "Classes in {0}"
 
@@ -6099,6 +6127,10 @@ msgstr "Close the outline"
 #: src/screens/my-work/parts.tsx
 msgid "Close the preview"
 msgstr "Close the preview"
+
+#: src/viewer/stage-region-table.tsx
+msgid "Close the region table"
+msgstr "Close the region table"
 
 #: src/study/console-participants.tsx
 msgid "Close the replay"
@@ -7554,6 +7586,10 @@ msgstr "Download the PDF"
 msgid "Download the results and replay a session. The replay shows where the participant pointed and clicked."
 msgstr "Download the results and replay a session. The replay shows where the participant pointed and clicked."
 
+#: src/screens/measurements/download-regions.tsx
+msgid "Download the table (CSV)"
+msgstr "Download the table (CSV)"
+
 #: src/study/study-screen.tsx
 msgid "Download this browser's sessions"
 msgstr "Download this browser's sessions"
@@ -8102,6 +8138,7 @@ msgstr "Evaluation"
 #: src/routes/issue-states.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
+#: src/screens/measurements/task-regions-screen.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 #: src/shell/page-title-names.ts
 msgid "Evaluation report"
@@ -8559,6 +8596,10 @@ msgstr "Fetching Best's outline model"
 #: src/viewer/stage-maps.tsx
 msgid "Few"
 msgstr "Few"
+
+#: src/screens/measurements/region-table.tsx
+msgid "Fewer classes"
+msgstr "Fewer classes"
 
 #: src/screens/evaluation/ai-scores.ts
 msgid "Fewer than {needed} judged"
@@ -10581,6 +10622,10 @@ msgstr "Large"
 msgid "Larger than the AI's likely range of {low} to {high}. Check the line runs across the widest part of the area."
 msgstr "Larger than the AI's likely range of {low} to {high}. Check the line runs across the widest part of the area."
 
+#: src/screens/measurements/region-table.tsx
+msgid "Largest area"
+msgstr "Largest area"
+
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/new-task/how-step.tsx
 msgid "Largest first"
@@ -11044,6 +11089,10 @@ msgstr "Loading the decision cutoff"
 msgid "Loading the defaults for new work"
 msgstr "Loading the defaults for new work"
 
+#: src/screens/measurements/region-table.tsx
+msgid "Loading the measurements"
+msgstr "Loading the measurements"
+
 #: ../../packages/ui/src/components/comment-thread-skeleton.tsx
 msgid "Loading the messages"
 msgstr "Loading the messages"
@@ -11480,6 +11529,10 @@ msgstr "Measure it"
 msgid "Measured {label}"
 msgstr "Measured {label}"
 
+#: src/screens/measurements/region-table.tsx
+msgid "Measured on the AI result, without the reviewers' changes. A cell belongs to a region when its centre lies inside. Where regions overlap, the total counts the cells and the area once."
+msgstr "Measured on the AI result, without the reviewers' changes. A cell belongs to a region when its centre lies inside. Where regions overlap, the total counts the cells and the area once."
+
 #: src/screens/review/viewer-frame.tsx
 msgid "Measurement"
 msgstr "Measurement"
@@ -11496,6 +11549,14 @@ msgstr "Measurements"
 #: src/measure/measurement-list.tsx
 msgid "Measurements <0>{0}</0>"
 msgstr "Measurements <0>{0}</0>"
+
+#: src/screens/evaluation/evaluation-screen.tsx
+#: src/screens/measurements/region-table.tsx
+#: src/screens/measurements/task-regions-screen.tsx
+#: src/shell/page-title-names.ts
+#: src/viewer/stage-region-table.tsx
+msgid "Measurements per region"
+msgstr "Measurements per region"
 
 #: src/routes/issue-states.tsx
 msgid "Measuring"
@@ -11709,6 +11770,10 @@ msgstr "More actions for folder {folderName}"
 msgid "More actions for slide {slideTitle}"
 msgstr "More actions for slide {slideTitle}"
 
+#: src/screens/measurements/region-table.tsx
+msgid "More classes ({hiddenClasses})"
+msgstr "More classes ({hiddenClasses})"
+
 #: src/screens/ai-runs/ai-runs-screen.tsx
 msgid "More filters"
 msgstr "More filters"
@@ -11729,6 +11794,14 @@ msgstr "More project actions"
 #: ../../packages/ui/src/components/review-top-bar.tsx
 msgid "More: share, focus mode, shortcuts, settings"
 msgstr "More: share, focus mode, shortcuts, settings"
+
+#: src/screens/measurements/region-table.tsx
+msgid "Most cells"
+msgstr "Most cells"
+
+#: src/screens/measurements/region-table.tsx
+msgid "Most cells per mm²"
+msgstr "Most cells per mm²"
 
 #: src/screens/team/team-screen.tsx
 msgid "Most slides left"
@@ -13671,12 +13744,12 @@ msgstr "only while held"
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/new-task/how-step.tsx
-#: src/viewer/stage-result-cells.tsx
+#: src/viewer/set-legend.tsx
 msgid "Opacity"
 msgstr "Opacity"
 
 #. placeholder {0}: set.name
-#: src/viewer/stage-result-cells.tsx
+#: src/viewer/set-legend.tsx
 msgid "Opacity of {0}"
 msgstr "Opacity of {0}"
 
@@ -13874,6 +13947,10 @@ msgstr "Open the slide bigger"
 msgid "Open the slide in the full viewer"
 msgstr "Open the slide in the full viewer"
 
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "Open the table"
+msgstr "Open the table"
+
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 #: src/shell/review-task-only.tsx
@@ -14037,6 +14114,10 @@ msgstr "Or plug in your security key and touch it."
 #: src/viewer/start-run-panel.tsx
 msgid "Order"
 msgstr "Order"
+
+#: src/screens/measurements/region-table.tsx
+msgid "Order of the regions"
+msgstr "Order of the regions"
 
 #: src/screens/new-task/steps.tsx
 msgid "Order of the slides"
@@ -15501,6 +15582,7 @@ msgid "Refreshes every 250 ms"
 msgstr "Refreshes every 250 ms"
 
 #: src/screens/developer/developer-screen.tsx
+#: src/screens/measurements/region-table.tsx
 #: src/screens/review/viewer-frame.tsx
 msgid "Region"
 msgstr "Region"
@@ -15514,9 +15596,23 @@ msgstr "Region · {regionSize}"
 msgid "Region {0}"
 msgstr "Region {0}"
 
+#: src/screens/measurements/region-table.tsx
+msgid "Region number"
+msgstr "Region number"
+
 #: src/screens/project/settings-zones.tsx
 msgid "Region overlap"
 msgstr "Region overlap"
+
+#: src/viewer/stage-result-cells.tsx
+#: src/viewer/stage-review-extras.tsx
+msgid "Region table"
+msgstr "Region table"
+
+#. placeholder {0}: set.name
+#: src/viewer/stage-result-cells.tsx
+msgid "Region table of {0}"
+msgstr "Region table of {0}"
 
 #: src/screens/evaluation/ai-scores.ts
 msgid "regions"
@@ -16192,6 +16288,7 @@ msgid "Review progress"
 msgstr "Review progress"
 
 #: src/screens/evaluation/evaluation-screen.tsx
+#: src/screens/measurements/task-regions-screen.tsx
 #: src/screens/new-task/new-task-screen.tsx
 #: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/project/project-page.tsx
@@ -16950,6 +17047,7 @@ msgstr "Saved {0} v{version}. Tasks made from the earlier version keep it."
 msgid "Saved {0} v1. Researchers can pick it in a new review task."
 msgstr "Saved {0} v1. Researchers can pick it in a new review task."
 
+#: src/screens/measurements/download-regions.tsx
 #: src/screens/review/slide-export-items.ts
 #: src/viewer/slide-export-menu.tsx
 msgid "Saved {name}"
@@ -17740,6 +17838,10 @@ msgstr "Show heatmap {0}"
 #: src/devices/device-legend.tsx
 msgid "Show input help"
 msgstr "Show input help"
+
+#: src/screens/measurements/region-table.tsx
+msgid "Show more regions ({left} left)"
+msgstr "Show more regions ({left} left)"
 
 #: src/screens/ai-runs/ai-runs-screen.tsx
 msgid "Show more runs"
@@ -19755,6 +19857,10 @@ msgstr "The annotate wizard is shorter. Pick the slides, the experts and the cla
 msgid "The annotations of this slide did not load. Trying again."
 msgstr "The annotations of this slide did not load. Trying again."
 
+#: src/screens/evaluation/evaluation-screen.tsx
+msgid "The area, the cells and the cells per mm² of every region the AI drew."
+msgstr "The area, the cells and the cells per mm² of every region the AI drew."
+
 #: src/screens/admin/audit.tsx
 msgid "The audit log could not be exported. Try again."
 msgstr "The audit log could not be exported. Try again."
@@ -20100,6 +20206,11 @@ msgstr "The magnification bar zooms the slide. Whole slide fits it to the window
 #: src/viewer/stage-maps.tsx
 msgid "The map could not be made from this result."
 msgstr "The map could not be made from this result."
+
+#: src/screens/measurements/task-regions-screen.tsx
+#: src/viewer/stage-region-table.tsx
+msgid "The measurements could not load"
+msgstr "The measurements could not load"
 
 #: src/screens/admin/workspace-settings.tsx
 msgid "The model behind Best, Good and Fast when someone asks for an outline, tumor regions or cell types."
@@ -20739,6 +20850,10 @@ msgstr "The study records only in {0}, and you are in another workspace. Switch 
 msgid "The style cannot change once a decision exists."
 msgstr "The style cannot change once a decision exists."
 
+#: src/screens/measurements/download-regions.tsx
+msgid "The table could not be downloaded. Try again."
+msgstr "The table could not be downloaded. Try again."
+
 #. placeholder {0}: unmatched.join(", ")
 #: src/screens/project/slide-project-move-dialog.tsx
 msgid "The target project has no class named {0}, so those objects lose their class."
@@ -21056,6 +21171,10 @@ msgstr "Think about the whole app. Write as much or as little as you want, or le
 msgid "Think aloud"
 msgstr "Think aloud"
 
+#: src/screens/measurements/region-table.tsx
+msgid "This AI result has no regions to measure."
+msgstr "This AI result has no regions to measure."
+
 #: src/screens/admin/join-requests.tsx
 msgid "This ask is already answered."
 msgstr "This ask is already answered."
@@ -21248,6 +21367,10 @@ msgstr "This slide has no other ready result set."
 #: src/viewer/area-keys.tsx
 msgid "This slide has no pixel size, so areas show in pixels and get no size category."
 msgstr "This slide has no pixel size, so areas show in pixels and get no size category."
+
+#: src/screens/measurements/region-table.tsx
+msgid "This slide has no pixel size, so its regions have no mm² values. Upload the slide in a format that stores the pixel size to get them."
+msgstr "This slide has no pixel size, so its regions have no mm² values. Upload the slide in a format that stores the pixel size to get them."
 
 #: src/viewer/slide-notice-list.tsx
 msgid "This slide has no pixel size, so lengths and areas show in pixels and areas get no size category."
@@ -21665,6 +21788,10 @@ msgstr "Top left to bottom right"
 #: src/screens/developer/developer-screen.tsx
 msgid "Top right"
 msgstr "Top right"
+
+#: src/screens/measurements/region-table.tsx
+msgid "Total"
+msgstr "Total"
 
 #: ../../packages/ui/src/components/auth.tsx
 msgid "Touch ID, or your computer's PIN, unlocks the passkey saved on this computer."

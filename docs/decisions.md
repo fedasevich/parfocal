@@ -18,6 +18,8 @@ Nothing waits for you today.
 
 ## Open questions
 
+- **What the region table measures** (PILOT-155, a table of measurements per region). A: the AI result as it was found, so the numbers do not move while people review (recommended, built, the table says so). B: also a second table of the reviewed regions, with the outlines and classes the reviewers corrected. Your choice:
+
 - **AI scores behind a shared report link** (PILOT-154, the evaluation shows how good the AI's scores are). Someone with a read-only link may be a reviewer from whom the task hides the score. A: leave the scores out of the shared page (recommended, built). B: show them once the version is signed. Your choice:
 
 - **AI runs page, three choices to confirm** (PILOT-059, the page that lists every AI run). Each is built with the recommended option, so an empty answer keeps it.

@@ -17,7 +17,7 @@ import {
   useListStudyTemplates,
 } from "@parfocal/api-client";
 import { Banner, InlineError } from "@parfocal/ui/components/banner";
-import { Button } from "@parfocal/ui/components/button";
+import { Button, buttonVariants } from "@parfocal/ui/components/button";
 import { Breadcrumbs } from "@parfocal/ui/components/flow-page";
 import { Icon } from "@parfocal/ui/components/icon";
 import { PageTitle } from "@parfocal/ui/components/page-header";
@@ -31,6 +31,8 @@ import {
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { FoldingZone } from "@parfocal/ui/components/zone";
+import { cn } from "@parfocal/ui/lib/utils";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { destinations } from "../../shell/destinations.ts";
 import { useRouterLink } from "../../shell/router-link.tsx";
@@ -289,7 +291,7 @@ function EvaluationBody({
     ...(arranging ? [{ label: t`Arrange blocks and format` }] : []),
   ];
   const pages = (
-    <div className="grid justify-items-[safe_center] gap-6 py-6">
+    <div className="grid justify-items-center-safe gap-6 py-6">
       {plan.map((layout, index) => (
         <ReportPage
           key={`${layout.appendix ?? "page"}-${layout.rows.flat().join(".")}-${layout.closing}`}
@@ -595,6 +597,20 @@ function EvaluationBody({
                 <AdjudicationRows rows={adjudicated} />
               </FoldingZone>
             ) : null}
+            <FoldingZone title={t`Measurements per region`} summary={t`Area and cells`} defaultOpen>
+              <p className="m-0 text-body-sm text-fg-dim">
+                <Trans>
+                  The area, the cells and the cells per mm² of every region the AI drew.
+                </Trans>
+              </p>
+              <Link
+                to="/tasks/$taskId/regions"
+                params={{ taskId }}
+                className={cn(buttonVariants({ size: "sm" }), "w-fit no-underline")}
+              >
+                <Trans>Open the table</Trans>
+              </Link>
+            </FoldingZone>
             {evaluation?.scores?.overall.length ? (
               <CutoffZone
                 taskId={taskId}

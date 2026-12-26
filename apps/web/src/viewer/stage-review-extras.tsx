@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
+import type { RegionMeasurement } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { asksAboutClaim } from "../screens/review/decision-style.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { correctionsBeforeLearning, typeLabelsOf } from "./learner-offer.ts";
@@ -15,6 +16,10 @@ const StageAiRecord = lazy(() =>
 
 const StageObjectTable = lazy(() =>
   import("./stage-object-table.tsx").then((module) => ({ default: module.StageObjectTable })),
+);
+
+const StageRegionTable = lazy(() =>
+  import("./stage-region-table.tsx").then((module) => ({ default: module.StageRegionTable })),
 );
 
 const StageLearner = lazy(() =>
@@ -40,6 +45,7 @@ export function StageReviewExtras({
   cutoff,
   showScore,
   onPick,
+  onPoint,
   onRetype,
 }: {
   session: ReviewSession;
@@ -51,10 +57,16 @@ export function StageReviewExtras({
   cutoff: number;
   showScore: boolean;
   onPick: (object: string) => void;
+  onPoint: (object: string | null) => void;
   onRetype: (object: string, typeId: string, next: string | null) => void;
 }) {
   const { t } = useLingui();
   const [tableOpen, setTableOpen] = useState(false);
+  const [regionsOpen, setRegionsOpen] = useState(false);
+  const point = useCallback(
+    (row: RegionMeasurement | null) => onPoint(row?.object ?? null),
+    [onPoint],
+  );
   const taught = typeLabelsOf(session);
   const learning =
     recordOf !== null && teachable && taught.corrections >= correctionsBeforeLearning;
@@ -88,6 +100,28 @@ export function StageReviewExtras({
         >
           {t`Object table`}
         </Button>
+      ) : null}
+      {tableOffered && recordOf !== null ? (
+        <Button
+          size="sm"
+          className="w-fit"
+          variant={regionsOpen ? "selected" : "secondary"}
+          aria-pressed={regionsOpen}
+          onClick={() => setRegionsOpen((open) => !open)}
+        >
+          {t`Region table`}
+        </Button>
+      ) : null}
+      {tableOffered && recordOf !== null && regionsOpen ? (
+        <Suspense fallback={null}>
+          <StageRegionTable
+            resultSetId={recordOf}
+            selected={/^T\d+$/.test(current ?? "") ? Number(current?.slice(1)) : null}
+            onPick={(row) => onPick(row.object)}
+            onPoint={point}
+            onClose={() => setRegionsOpen(false)}
+          />
+        </Suspense>
       ) : null}
       {tableOffered && tableOpen ? (
         <Suspense fallback={null}>

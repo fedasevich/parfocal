@@ -16,7 +16,8 @@ from workspace_support import owner
 
 from parfocal_api.evaluation import COUNTING_RULES
 from parfocal_api.evaluation_documents import docx_of
-from parfocal_api.evaluation_paper import Builder, ObjectsTable, Table, paper_of, text_of
+from parfocal_api.evaluation_paper import Builder, ObjectsTable, Table, paper_of
+from parfocal_api.evaluation_paper_text import text_of
 from parfocal_common.report_blocks import WorstObjects
 
 db = pytest.mark.db

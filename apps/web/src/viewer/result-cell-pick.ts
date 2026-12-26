@@ -77,15 +77,32 @@ export type PickedRegion = {
   readonly parts?: Shaped["parts"];
 };
 
+type RegionRow = {
+  readonly number: number;
+  readonly class_index: number | null;
+  readonly score: number | null;
+  readonly outline: readonly number[];
+  readonly whole?: unknown;
+};
+
+export function pickedRegionOf(
+  setId: string,
+  region: RegionRow,
+  paints: readonly (ClassPaint | undefined)[],
+): PickedRegion {
+  return {
+    id: `${setId}:region:${region.number}`,
+    number: region.number,
+    typeName: region.class_index === null ? null : (paints[region.class_index]?.name ?? null),
+    score: region.score,
+    ...shapedOf(region),
+    ring: [...region.outline],
+  };
+}
+
 export function regionAt(
   setId: string,
-  regions: readonly {
-    readonly number: number;
-    readonly class_index: number | null;
-    readonly score: number | null;
-    readonly outline: readonly number[];
-    readonly whole?: unknown;
-  }[],
+  regions: readonly RegionRow[],
   paints: readonly (ClassPaint | undefined)[],
   at: { readonly x: number; readonly y: number },
   hidden: HiddenIndexes = noneHidden,
@@ -99,14 +116,7 @@ export function regionAt(
     const area = shapeArea(shape);
     if (area >= bestArea) continue;
     bestArea = area;
-    best = {
-      id: `${setId}:region:${region.number}`,
-      number: region.number,
-      typeName: region.class_index === null ? null : (paints[region.class_index]?.name ?? null),
-      score: region.score,
-      ...shape,
-      ring: [...region.outline],
-    };
+    best = pickedRegionOf(setId, region, paints);
   }
   return best;
 }

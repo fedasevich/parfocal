@@ -165,6 +165,7 @@ def test_everything_is_there_after_the_submit_and_after_a_reopen(
             "listResultSetRegions",
             "getSlideResultStats",
             "downloadResultSet",
+            "getRegionMeasurements",
             "exportReviewedLayer",
             "listReviewEditHistory",
             "getMyTrackRecord",

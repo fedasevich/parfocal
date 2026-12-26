@@ -50,3 +50,16 @@ The functions take `AiObject` (slide, kind, number, AI class, each reviewer's `R
 - Drawn slides and added objects have no AI score. A cell stored with score 0 has none either, because an import writes 0 for a file without scores.
 - The score bands are `BAND_CUTOFFS`, and the limits of 20 judged objects and 5 per band are those of `track_record.py`.
 - A version signed before this has `scores` null and says so. The block `ai-scores` keeps its cutoff in the report layout, and without one it takes `score_cutoff` of the task's display settings. The shared report link leaves the scores out.
+
+## Measurements per region
+
+`region_measurements.py` answers the table and its CSV for one result set and for a whole review task (PILOT-155, a table of measurements per region). The rules are these.
+
+- A cell belongs to a region when its centre lies inside, by `ST_Contains`. The centre is the mean of the outline points that the cell summary stores. A centre in a hole or exactly on the outline is outside.
+- The area is `ST_Area` without the holes, times the pixel size in both directions.
+- A cell in two overlapping regions counts in both rows. The slide total counts it once and measures the union of the regions. The task total adds up the slide totals.
+- Zones, where the AI is unsure, are not regions and are left out.
+- Without a pixel size the mm² values are null. The task total has none either when one of its slides with regions has none.
+- It measures the AI result as it was found, without the reviewers' changes.
+- It reads only `summary.pfc`, never the cell chunks. A grid of 64 by 64 squares pairs cells with regions before PostGIS tests them, because a plain join tested every cell against every region. The times are in [the result file](../results/2026-12-26-region-measurements.md).
+- A task that hides the class gets no class names and no counts per class, and a hidden AI answers 403. The task table is only for people who may read the evaluation.
