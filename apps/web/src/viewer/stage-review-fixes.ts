@@ -39,6 +39,8 @@ export type ReviewFixes = {
   readonly fixed: ReadonlyMap<string, ReviewFix>;
   readonly fates: ReadonlyMap<string, ReviewFate>;
   readonly mark: (objectId: string) => number;
+  readonly saving: boolean;
+  readonly loaded: boolean;
   readonly change: (
     objectId: string,
     change: Partial<ReviewFix>,
@@ -162,7 +164,7 @@ export function useReviewFixes(
   useEffect(() => {
     if (layer !== undefined) saves.read(layer);
   }, [saves, layer]);
-  const { local } = useSyncExternalStore(saves.subscribe, saves.status);
+  const { local, waiting } = useSyncExternalStore(saves.subscribe, saves.status);
   const fixed = useMemo(() => {
     const all = new Map<string, ReviewFix>();
     for (const edit of layer?.edits ?? []) {
@@ -207,6 +209,8 @@ export function useReviewFixes(
     fixed,
     fates,
     mark: saves.mark,
+    saving: waiting > 0,
+    loaded: layer !== undefined,
     change,
     restore,
     restoreOutline,

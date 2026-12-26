@@ -1083,13 +1083,15 @@ export function reviewHandlers(): RequestHandler[] {
     getGetReviewedLayerMockHandler(({ params }) =>
       reviewedLayerFor(String(params["taskId"]), String(params["slideId"])),
     ),
-    getListReviewEditHistoryMockHandler(({ params }) =>
-      editHistoryFor(
+    getListReviewEditHistoryMockHandler(({ params }) => {
+      const [taskId, slideId, objectId] = [
         String(params["taskId"]),
         String(params["slideId"]),
         String(params["objectId"]),
-      ),
-    ),
+      ];
+      const listed = objectsOn(taskId, slideId).find((item) => item.object === objectId);
+      return editHistoryFor(taskId, slideId, objectId, listed?.outline);
+    }),
     http.post<{ taskId: string; slideId: string }>(
       "*/api/review-tasks/:taskId/slides/:slideId/submit",
       ({ params }) =>

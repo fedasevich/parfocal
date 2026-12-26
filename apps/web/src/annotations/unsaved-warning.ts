@@ -7,6 +7,11 @@ type Page = Pick<Window, "addEventListener" | "removeEventListener">;
 
 const stopLeaving = (event: Event) => event.preventDefault();
 
+export function warnOnLeave(page: Page = window): () => void {
+  page.addEventListener("beforeunload", stopLeaving);
+  return () => page.removeEventListener("beforeunload", stopLeaving);
+}
+
 export function warnWhileUnsaved(queue: Waiting, page: Page = window): () => void {
   let left = false;
   let warning = false;

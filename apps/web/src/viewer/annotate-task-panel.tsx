@@ -118,6 +118,7 @@ import { ReasonModal } from "../screens/small-modals.tsx";
 import { FreshSignInModal } from "../session/fresh-sign-in-modal.tsx";
 import { currentPath, needsFreshSignIn, takePendingSigning } from "../session/signature-sign-in.ts";
 import { AiObjectRow } from "./ai-object-row.tsx";
+import { EditIcon } from "./edit-icon.tsx";
 import { GuidedCheck } from "./guided-check.tsx";
 import { useClassSwitches, useHiddenClassIds, useNamedClasses } from "./hidden-classes.ts";
 import { DockCard, useDocked } from "./inspector-slots.tsx";
@@ -1059,11 +1060,13 @@ export function AnnotateTaskPanel({
                   aria-pressed={splitting !== null}
                   onClick={() => setSplitting((now) => (now === null ? soleRegion.object : null))}
                 >
+                  <EditIcon name="split" />
                   {splitting === null ? t`Split` : t`Cancel the split`}
                 </Button>
               ) : null}
               {regionCount >= 2 ? (
                 <Button size="sm" variant="secondary" onClick={() => void mergeSelected()}>
+                  <EditIcon name="merge" />
                   {t`Merge ${regionCount} objects`}
                 </Button>
               ) : null}

@@ -3,11 +3,10 @@ import type { ReviewObject } from "@parfocal/api-client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { areaGeometryOf, type Ring } from "../annotations/ai-edit.ts";
 import { loadClipper } from "../annotations/brush.ts";
-import { crossingEdges } from "../annotations/reshape.ts";
 import { outlinePoints } from "../annotations/shape-parts.ts";
 import { keeperOf, mergeRings } from "../annotations/split-merge.ts";
 import { slideAt } from "../annotations/stage-pointer.ts";
-import { mergedWhole, splitWholes } from "../annotations/whole-shape.ts";
+import { mergedWhole, splitWholes, wholeOf } from "../annotations/whole-shape.ts";
 import { isTyping } from "../keys/registry.ts";
 import { useAnswerKeys } from "../screens/review/answer-keys.ts";
 import { rawFor } from "../screens/review/decision-mapping.ts";
@@ -15,7 +14,6 @@ import {
   answerCount,
   answersOf,
   asksAboutClaim,
-  type Count,
   countIn,
   countWord,
   rawLabel,
@@ -30,6 +28,7 @@ import {
   toggleReasonLabel,
 } from "../screens/review/disagree-reasons.ts";
 import { myDisplaySettings } from "../screens/review/display-tab.tsx";
+import type { EditShape } from "../screens/review/edit-steps.ts";
 import { coachShown, useGuidedCoach } from "../screens/review/guided-coach.ts";
 import { orderObjects } from "../screens/review/guided-drive.ts";
 import { useNoteKey } from "../screens/review/note-key.ts";
@@ -62,19 +61,16 @@ import {
 import { areaOfObject, insideCurrent, useCurrentShape, wholeOfItem } from "./current-shape.ts";
 import { onSlideAs, reviewObjectOf } from "./focus-object.ts";
 import { DockCard } from "./inspector-slots.tsx";
+import { KeptOutlineNotice } from "./kept-outline-notice.tsx";
+import { keptOutlines } from "./kept-outlines.ts";
 import { flyAtOpening } from "./kept-place.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
 import {
-  type OutlineDraft,
-  outlineChanged,
-  outlineIsOriginal,
   outlineRing,
   outlineShape,
-  redrawnShape,
-  type Sketch,
-  sketchPoints,
-  startOutline,
-  startSketch,
+  pushOutline,
+  redoOutline,
+  undoOutline,
 } from "./outline-draft.ts";
 import { tellNotTakenBack, tellRefusedEdit } from "./refused-edit.ts";
 import { ringOfFix } from "./ring-of-fix.ts";
@@ -106,7 +102,8 @@ import { useStageRulers } from "./stage-measurements.tsx";
 import { StageObjectsPanel } from "./stage-objects-panel.tsx";
 import { RecordedOpinion, StageGuidedReadyCard } from "./stage-opinion.tsx";
 import { StageOpinionBack } from "./stage-opinion-back.tsx";
-import { type OutlineWork, StageOutlineTools } from "./stage-outline-tools.tsx";
+import { StageOutlineTools } from "./stage-outline-tools.tsx";
+import { StagePastOutline } from "./stage-past-outline.tsx";
 import { StageRecordPart, StageReviewExtras, StageTables } from "./stage-review-extras.tsx";
 import { type ReviewFix, useReviewFixes } from "./stage-review-fixes.ts";
 import { ObjectOutlines } from "./stage-review-outlines.tsx";
@@ -126,6 +123,7 @@ import { useZoneRest } from "./use-agree-rest.ts";
 import { useDecisionUndo } from "./use-decision-undo.ts";
 import { type MissedDrawing, useMissedMode } from "./use-missed-mode.ts";
 import { onControl, useObjectClicks } from "./use-object-clicks.ts";
+import { useOutlineWork } from "./use-outline-work.ts";
 import { usePendingAnswers } from "./use-pending-answers.ts";
 import { useReviewCellHover } from "./use-review-cell-hover.ts";
 import { useReviewConfidence } from "./use-score-hidden.ts";
@@ -209,6 +207,7 @@ export function StageReviewObjects({
   const { answersOff, readOnly } = useHandedInLock(stored, answersOffHere, lookOnly);
   const { pending, setPending, hold, letGo } = usePendingAnswers(session.decisions);
   const saves = useDecisionSaves(session, session.style, letGo);
+  const keptPlace = `${session.meId ?? ""}/${taskId}/${slideId}`;
   const fixes = useReviewFixes(
     taskId,
     slideId,
@@ -216,7 +215,10 @@ export function StageReviewObjects({
     {
       originalOf: (objectId) =>
         ringOfOutline(objects.find((item) => item.object === objectId)?.outline),
-      refused: tellRefusedEdit,
+      refused: (objectId, error, what) => {
+        keptOutlines.refuse(keptPlace, objectId);
+        tellRefusedEdit(objectId, error, what);
+      },
     },
     saves.history.seal,
   );
@@ -233,10 +235,11 @@ export function StageReviewObjects({
     readonly tool: ShapeTool;
   } | null>(null);
   const [pointed, setPointed] = useState<string | null>(null);
+  const [past, setPast] = useState<{
+    readonly object: string;
+    readonly shape: EditShape;
+  } | null>(null);
   const [merging, setMerging] = useState<readonly string[]>([]);
-  const [outline, setOutline] = useState<OutlineDraft | null>(null);
-  const [sketch, setSketch] = useState<Sketch | null>(null);
-  const [leaving, setLeaving] = useState<{ readonly go: () => void } | null>(null);
   const order = objects.map((item) => item.object);
   const decided = new Set([...session.decisions.keys(), ...pending.keys()]);
   const allDecided = order.length > 0 && order.every((id) => decided.has(id));
@@ -456,8 +459,13 @@ export function StageReviewObjects({
     if (current === null) return;
     const parent = current;
     const count = parts.length;
+    const painted = outlineNow !== null && outlineDirty ? outlineNow : null;
+    if (painted !== null) sendOutline(painted);
+    const ring = painted === null ? currentRing : outlineRing(painted);
+    const whole = painted === null ? currentWhole : wholeOf(outlineShape(painted));
+    dropOutline();
     setShaping(null);
-    void fixes.split(parent, splitWholes(currentWhole, parts), currentRing).then((result) => {
+    void fixes.split(parent, splitWholes(whole, parts), ring).then((result) => {
       if (result === "dropped") return;
       const since = fixes.mark(parent);
       if (result === "refused") {
@@ -515,105 +523,52 @@ export function StageReviewObjects({
       ? (shaping?.tool ?? null)
       : null;
   const busy = fixStep !== null || shapeTool !== null;
-  const outlineNow =
-    shapeTool === "handles" && current !== null
-      ? outline?.object === current
-        ? outline
-        : startOutline(current, currentRing, originalRing, currentWhole)
-      : null;
-  const sketchNow =
-    outlineNow === null
-      ? null
-      : (sketch ?? (outlineRing(outlineNow).length < 3 ? startSketch(true) : null));
-  const sketched = sketchNow !== null && sketchPoints(sketchNow).length > 0;
-  const outlineShown = outlineNow === null ? null : outlineRing(outlineNow);
-  const outlineCrossing = useMemo(
-    () => (outlineShown === null ? [] : crossingEdges(outlineShown)),
-    [outlineShown],
-  );
-  const outlineDirty = outlineNow !== null && outlineChanged(outlineNow);
-  const askingToLeave = leaving !== null && shapeTool === "handles";
-  const outlineWork = outlineNow === null ? null : { outline: outlineNow, sketch: sketchNow };
-  const outlineSince = useRef<number | undefined>(undefined);
-  const changeWork = (next: OutlineWork) => {
-    if (outline?.object !== next.outline.object) {
-      outlineSince.current = fixes.mark(next.outline.object);
-    }
-    setLeaving(null);
-    setOutline(next.outline);
-    setSketch(next.sketch);
-  };
-  const dropOutline = () => {
-    setOutline(null);
-    setSketch(null);
-    setLeaving(null);
-  };
-  const openOutline = (draw: boolean) => {
-    if (current === null || !(draw ? canDraw : canShape)) return;
-    setMerging([]);
-    setLeaving(null);
-    outlineSince.current = fixes.mark(current);
-    setOutline(startOutline(current, currentRing, originalRing, currentWhole));
-    setSketch(draw ? startSketch(true) : null);
-    setShaping({ object: current, tool: "handles" });
-  };
-  const keepOutline = (asFix: boolean) => {
-    if (outlineNow === null || current === null) return;
-    const object = current;
-    const back = outlineIsOriginal(outlineNow);
-    const before = currentFix;
-    const since = outline === null ? undefined : outlineSince.current;
-    fixes.change(object, { geometry: back ? null : outlineShape(outlineNow) }, since);
-    const saved = fixes.mark(object);
-    dropOutline();
-    if (asFix) setFixing({ object, step: "reasons" });
-    fixes.tell(object, {
-      message: back
-        ? t`The first outline of ${object} is back.`
-        : t`New outline saved for ${object}. The AI result is not changed.`,
-      undo: () => fixes.restoreOutline(object, before, saved),
-    });
-  };
-  const settleOutline = (go: () => void) => {
-    if (sketched) {
-      setLeaving({ go });
-      return;
-    }
-    if (!outlineDirty) {
-      dropOutline();
-      go();
-      return;
-    }
-    if (outlineCrossing.length > 0) {
-      setLeaving({ go });
-      return;
-    }
-    keepOutline(false);
-    go();
-  };
-  const finishOutline = () => {
-    if (outlineCrossing.length > 0 || sketchNow !== null) return;
-    if (outlineDirty) keepOutline(true);
-    else dropOutline();
-    setShaping(null);
-  };
-  const discardOutline = () => {
-    dropOutline();
-    setShaping(null);
-  };
-  useEffect(() => {
-    if (outline === null || (shapeTool === "handles" && outline.object === current)) return;
-    setOutline(null);
-    setSketch(null);
-    setLeaving(null);
-    if (outlineChanged(outline) && crossingEdges(outlineRing(outline)).length === 0) {
-      fixes.change(outline.object, { geometry: outlineShape(outline) }, outlineSince.current);
-    }
-  }, [outline, shapeTool, current, fixes]);
+  const {
+    outlineNow,
+    outlineShown,
+    outlineDirty,
+    outlineWork,
+    outlineCrossing,
+    sketched,
+    leaving,
+    leftOutline,
+    stay,
+    changeWork,
+    changeOutline,
+    sendOutline,
+    dropOutline,
+    openOutline,
+    settleOutline,
+    finishOutline,
+    discardOutline,
+    openLeftOutline,
+    openShape,
+    switchTool,
+  } = useOutlineWork({
+    fixes,
+    objects,
+    current,
+    currentFix,
+    originalRing,
+    currentRing,
+    currentWhole,
+    shapeTool,
+    keptPlace,
+    canFix,
+    canDraw,
+    canShape,
+    ready,
+    pick,
+    setShaping,
+    setFixing,
+    setMerging,
+  });
+  const latestOpen = useRef(openShape);
+  latestOpen.current = openShape;
   const shapeEntry = canShape && fixStep === null && shapeTool === null;
   useEffect(() => {
     if (!shapeEntry || stage === null || current === null) return;
-    const open = () => setShaping({ object: current, tool: "handles" });
+    const open = () => latestOpen.current(current);
     const key = (event: KeyboardEvent) => {
       if (event.key !== "Enter" || event.defaultPrevented) return;
       if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -852,10 +807,7 @@ export function StageReviewObjects({
     offered: canFix && session.style.kind !== "blind",
     editing: shapeTool !== null,
     shapeable: canShape,
-    onEditShape:
-      shapeEntry && current === item.object
-        ? () => setShaping({ object: item.object, tool: "handles" })
-        : null,
+    onEditShape: shapeEntry && current === item.object ? () => openShape(item.object) : null,
     typePicker:
       fixStep === "type" ? (
         <StageTypePicker
@@ -934,17 +886,18 @@ export function StageReviewObjects({
           stage={stage}
           object={current}
           classId={currentFix?.classId ?? null}
-          ring={currentRing}
+          ring={outlineShown ?? currentRing}
           edited={currentFix !== undefined}
           tool={shapeTool}
           candidates={candidates}
           merging={merging}
           onMerging={setMerging}
-          onSave={(ring) =>
-            fixes.change(current, { geometry: redrawnShape(currentWhole, currentRing, ring) })
-          }
+          onSave={(ring) => changeOutline((draft) => pushOutline(draft, ring))}
+          onUndo={() => changeOutline(undoOutline)}
+          onRedo={() => changeOutline(redoOutline)}
+          onCommit={finishOutline}
           {...(canSplit ? { onSplit: splitCurrent } : {})}
-          onClose={() => setShaping(null)}
+          onClose={discardOutline}
           onStep={(delta) => (delta === 1 ? stepNext() : stepPrevious())}
         />
       ) : null}
@@ -978,6 +931,15 @@ export function StageReviewObjects({
           session={session}
           onWholeSlide={guided ? null : wholeSlide}
         />
+      ) : null}
+      {guided &&
+      !done &&
+      shapeTool === null &&
+      stage !== null &&
+      past !== null &&
+      past.shape !== null &&
+      past.object === current ? (
+        <StagePastOutline engine={engine} stage={stage} shape={past.shape} />
       ) : null}
       {coachOn && focus === null ? (
         <StageCoachOnSlide object={current ?? ""} drawn={session.task?.drawn ?? false} />
@@ -1090,37 +1052,44 @@ export function StageReviewObjects({
               readOnly={readOnly}
               answersBelow={answersBelow}
               fix={fixFor(currentItem)}
+              micronsPerPixel={engine.getSlide()?.micronsPerPixel ?? null}
+              onPointEdit={(shape) => setPast({ object: currentItem.object, shape })}
             />
           ) : null}
+          {leftOutline === undefined ? null : (
+            <KeptOutlineNotice
+              object={leftOutline.object}
+              onOpen={() => openLeftOutline(leftOutline)}
+              onDrop={() => keptOutlines.drop(keptPlace, leftOutline.object)}
+            />
+          )}
           {shapeTool !== null && current !== null ? (
             <StageShapeEditBar
               object={current}
               tool={shapeTool}
               edited={currentFix !== undefined}
+              retyped={Boolean(currentFix?.classId)}
               work={outlineWork}
               drawn={currentItem?.drawn ?? false}
               answered={session.decisions.has(current)}
               canSplit={canSplit}
               merging={(merging.includes(current) ? merging : [current, ...merging]).length}
               crossing={outlineCrossing.length > 0}
-              asking={askingToLeave}
-              onTool={(tool) =>
-                settleOutline(() => {
-                  setMerging([]);
-                  setShaping({ object: current, tool });
-                })
-              }
+              asking={leaving !== null && shapeTool === "handles"}
+              onTool={switchTool}
               onRestore={() => {
+                keptOutlines.drop(keptPlace, current);
                 dropOutline();
                 fixes.restore(current, undefined);
               }}
               onWork={changeWork}
               onCancel={discardOutline}
               onMerge={mergeOnce}
-              onDone={shapeTool === "handles" ? finishOutline : () => setShaping(null)}
-              onKeepEditing={() => setLeaving(null)}
+              onDone={finishOutline}
+              onKeepEditing={stay}
               onDiscard={() => {
                 const go = leaving?.go;
+                keptOutlines.drop(keptPlace, current);
                 dropOutline();
                 go?.();
               }}

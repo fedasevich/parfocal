@@ -286,7 +286,9 @@ test("a saved Boundary is off reason still offers the outline after a reload, an
   for (const wanted of ["T5", "T4"]) {
     const panel = await openGuided(page, wanted);
     await boundaryIsOff(page, panel);
-    await expect(page.getByTestId("outline-cancel-note")).toContainText("reasons stay saved");
+    await expect(page.getByTestId("outline-cancel-note")).toContainText(
+      "keeps your decision and its reasons",
+    );
     await button(page, "Cancel").click();
     await expect(editor(page)).toHaveCount(0);
     const chip = panel.getByRole("button", { name: "Boundary is off" });
@@ -357,6 +359,7 @@ test.describe("with a finger", () => {
 
   test("a tapped point is removed with a button, down to the last three", async ({ page }) => {
     const panel = await openGuided(page);
+    await page.getByRole("button", { name: "Resize the panel" }).tap();
     await boundaryIsOff(page, panel);
     await expect(editor(page)).toHaveAttribute("data-points", "4");
     const remove = button(page, "Remove point");

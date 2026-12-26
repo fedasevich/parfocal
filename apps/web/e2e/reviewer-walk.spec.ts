@@ -45,10 +45,10 @@ test("a new outline on an open object is not shown as a decision", async ({ page
     panel.getByRole("heading", { name: "Do you agree that T5 is tumor?" }),
   ).toBeVisible();
   await expect(panel.getByText("You disagree with the AI on T5")).toHaveCount(0);
-  await expect(panel.getByTestId("object-edit-history")).toContainText("new outline");
+  await expect(panel.getByTestId("object-edit-history")).toContainText("Outline changed");
   await page.keyboard.press("x");
   await expect(panel.getByText("You disagree with the AI on T5")).toBeVisible();
-  await expect(panel.getByTestId("object-edit-history")).toContainText("new outline");
+  await expect(panel.getByTestId("object-edit-history")).toContainText("Outline changed");
 });
 
 test("a decision that could not be saved leaves the question open", async ({ page }) => {
@@ -84,7 +84,7 @@ test("Escape closes the type picker and the merge tool", async ({ page }) => {
   await expect(panel.getByTestId("object-edit-history")).toContainText("Stroma");
   await button(page, "Edit shape").click();
   const bar = page.getByTestId("shape-edit-bar");
-  await bar.getByRole("button", { name: "Merge", exact: true }).click();
+  await bar.getByRole("radio", { name: "Merge" }).click();
   await expect(bar).toHaveAttribute("data-tool", "merge");
   await expect(bar.getByRole("button", { name: "Merge regions" })).toBeDisabled();
   await page.keyboard.press("Escape");

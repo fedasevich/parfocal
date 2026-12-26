@@ -20,7 +20,7 @@ test("guided review has the mock's own panel and walks a slide to the done card"
   await page.getByRole("button", { name: "Got it, start" }).click();
   await expect(page.getByRole("toolbar", { name: "Tools" })).toHaveCount(0);
   const inspector = page.getByTestId("stage-inspector");
-  await expect(inspector.getByRole("tab")).toHaveText([/^Review/, /^Comments/, /^Display/]);
+  await expect(inspector.getByRole("tab")).toHaveText([/^Review/, /^Display/, /^Comments/]);
   await expect(page.getByTestId("guided-slide-chip")).toHaveAttribute(
     "title",
     /^Slide 8 of \d+\. Submit opens the next one$/,

@@ -158,8 +158,7 @@ export function viewerPanelOf(
   const readOnly = stageReadOnly(access, facts.taskKind);
   const comment = commentsAllowed(access);
   const comments: ViewerTab[] = comment || facts.comments > 0 ? ["comments"] : [];
-  const tabs: ViewerTab[] =
-    mode === "guided" ? ["objects", ...comments, "display"] : ["objects", "display", ...comments];
+  const tabs: ViewerTab[] = ["objects", "display", ...comments];
   const tools =
     mode === "guided"
       ? []

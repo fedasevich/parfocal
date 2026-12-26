@@ -435,8 +435,10 @@ export const editHistoryFor = (
   taskId: string,
   slideId: string,
   object: string,
+  shown?: number[],
 ): ReviewEditVersion[] => {
   const ai = reviewObjects.find((item) => item.object === object);
+  const outline = shown ?? ai?.outline;
   const original: ReviewEditVersion[] = ai
     ? [
         {
@@ -444,7 +446,7 @@ export const editHistoryFor = (
           change: "ai-original",
           class_id: null,
           class_name: ai.className,
-          geometry: ai.outline ? ringOf(ai.outline) : null,
+          geometry: outline ? ringOf(outline) : null,
           deleted: false,
           related: [],
           reviewer_id: null,
