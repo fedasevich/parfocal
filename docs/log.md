@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-26
 
+- PILOT-144 Lead: merged the first part. PILOT-144 (exports against the database): every export compared field by field, 14 faults fixed, and a round trip test covers Parfocal JSON, both GeoJSON files, CSV, TSV, heatmap PNG and masks. Not opened in QuPath. The agent goes on with the scale and offset of an import into an annotation task and with the zones a dataset version leaves out.
 - TEST-065 Lead: approved 18 new UI pictures on purpose, the evaluation report (three stories) and the review top bar (six), in dark and light, after PILOT-137 and PILOT-138. Taken from the failed shard of ci run 51938279574, looked at once, stored in parfocal-dev-eu under their hashes, nothing overwritten. No cost beyond 18 small files.
 - PILOT-140 Lead: tests/hidden-claim.spec.ts proves it with a second person in a browser on the real local server. Before the submit no JSON answer holds the class, the score or the probabilities, after it the objects hold both. The two-tab test and the passkey test pass there too. The least sure first order in a blind task is a question in docs/decisions.md, recommended to leave.
 - PILOT-141 Lead: v0.141.2 is live, 529 s from the start of the check to the end of the deploy. Live: the percent file exports as 0.8706, 0.1255 and 0.
