@@ -2,6 +2,38 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.147.0 (2026-12-27)
+
+### Features
+
+- PILOT-156: Name slides of stains Fluorescence and add later gallery slides on a second seed
+
+### Fixes
+
+- PILOT-156: Give skipped stains a promise like the others
+- SEC-054: Accept the approved redirect in the free resource rule
+
+### Refactoring
+
+- PILOT-156: Import the gallery from the module that holds it
+
+### Docs
+
+- PILOT-151: Log v0.146.3
+- PILOT-151: Log the first open after a real pause
+- PILOT-151: Finish the speed result with the first opens after a pause
+- PILOT-163: Add the tasks for counting stained cells on a doctor's slides
+- PILOT-156: Log the live tries and the renamed demo rows
+- PILOT-156: Log the yes to replace the storage key
+
+### Tests
+
+- PILOT-156: Approve the dropdown pictures with the new spelling
+
+### Other
+
+- PILOT-156: Add a second app storage key to replace the first
+
 ## v0.146.3 (2026-12-27)
 
 ### Fixes
