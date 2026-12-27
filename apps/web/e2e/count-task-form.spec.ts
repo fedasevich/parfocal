@@ -108,7 +108,7 @@ test("only slides with finished cells are picked and the others say why they can
   ).toBeVisible();
   const blocked = flow(page)
     .locator("label[data-slide-id]")
-    .filter({ hasText: "No finished cells, so it cannot be picked" });
+    .filter({ hasText: "No finished cells" });
   await expect(blocked.first()).toBeVisible();
   await expect(blocked.first().getByRole("checkbox")).toBeDisabled();
   await expect(blocked.getByRole("checkbox", { checked: true })).toHaveCount(0);

@@ -67,7 +67,7 @@ test("own counts show who has submitted and no number until everyone has", async
   await page.goto(`/tasks/${task.id}/results?as=DH`);
   await expect(results.getByTestId("count-person")).toHaveCount(2);
   await expect(results.getByTestId("count-share").first()).toContainText("%");
-  await expect(results.getByTestId("count-pair")).toContainText("Doubtful cells");
+  await expect(results.getByTestId("count-pair")).toContainText("Set by hand or near the cutoff");
 });
 
 test("a shared count is submitted once for everyone and gives the share with its range", async ({

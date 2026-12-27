@@ -38,8 +38,8 @@ export function AgreementHelp() {
         </Hint>
         <Hint>
           <Trans>
-            Doubtful cells were set by hand by someone, or lie close to a cutoff. Read them first,
-            because clear background cells make every agreement look good.
+            The first row holds only cells that someone set by hand or that lie close to a cutoff.
+            Read it first, because clear background cells make every agreement look good.
           </Trans>
         </Hint>
         <Hint>

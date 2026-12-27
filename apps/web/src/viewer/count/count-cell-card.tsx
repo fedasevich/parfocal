@@ -162,7 +162,7 @@ function OneCell({
               {classes[loaded.classIndex]?.name ?? <Trans>No class</Trans>}
             </Fact>
             {scoreHidden ? null : (
-              <Fact id="score" name={<Trans>Score of the model</Trans>}>
+              <Fact id="score" name={<Trans>How sure the model was</Trans>}>
                 {loaded.score.toFixed(2)}
               </Fact>
             )}

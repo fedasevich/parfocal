@@ -8093,14 +8093,6 @@ msgstr "Double tap"
 msgid "Double-click"
 msgstr "Double-click"
 
-#: src/screens/count-results/slide-agreement.tsx
-msgid "Doubtful cells"
-msgstr "Doubtful cells"
-
-#: src/screens/count-results/agreement-help.tsx
-msgid "Doubtful cells were set by hand by someone, or lie close to a cutoff. Read them first, because clear background cells make every agreement look good."
-msgstr "Doubtful cells were set by hand by someone, or lie close to a cutoff. Read them first, because clear background cells make every agreement look good."
-
 #: ../../packages/ui/src/components/icon.tsx
 msgid "Down"
 msgstr "Down"
@@ -10486,6 +10478,10 @@ msgstr "How sure are you that {code} is tumor?"
 #: src/viewer/stage-maps.tsx
 msgid "How sure the AI is"
 msgstr "How sure the AI is"
+
+#: src/viewer/count/count-cell-card.tsx
+msgid "How sure the model was"
+msgstr "How sure the model was"
 
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/new-task/how-step.tsx
@@ -13361,8 +13357,8 @@ msgstr "No final layer is built yet."
 
 #: src/screens/new-task/modals.tsx
 #: src/screens/new-task/slide-picker.tsx
-msgid "No finished cells, so it cannot be picked"
-msgstr "No finished cells, so it cannot be picked"
+msgid "No finished cells"
+msgstr "No finished cells"
 
 #: src/viewer/stain/stain-panel.tsx
 msgid "No finished count yet. In a counting task people choose where positive begins and correct single cells."
@@ -18422,10 +18418,6 @@ msgstr "Score cutoff"
 msgid "Score of at least"
 msgstr "Score of at least"
 
-#: src/viewer/count/count-cell-card.tsx
-msgid "Score of the model"
-msgstr "Score of the model"
-
 #: src/screens/viewer/object-table.tsx
 msgid "Scores"
 msgstr "Scores"
@@ -18844,6 +18836,10 @@ msgstr "Set {0} cells to {1}"
 #: src/viewer/count/count-share.tsx
 msgid "Set by hand"
 msgstr "Set by hand"
+
+#: src/screens/count-results/slide-agreement.tsx
+msgid "Set by hand or near the cutoff"
+msgstr "Set by hand or near the cutoff"
 
 #: src/viewer/count/count-cell-card.tsx
 #: src/viewer/count/count-share.tsx
@@ -21637,6 +21633,10 @@ msgstr "the first object"
 #: src/viewer/use-outline-work.ts
 msgid "The first outline of {object} is back."
 msgstr "The first outline of {object} is back."
+
+#: src/screens/count-results/agreement-help.tsx
+msgid "The first row holds only cells that someone set by hand or that lie close to a cutoff. Read it first, because clear background cells make every agreement look good."
+msgstr "The first row holds only cells that someone set by hand or that lie close to a cutoff. Read it first, because clear background cells make every agreement look good."
 
 #: src/screens/count-results/agreement-help.tsx
 msgid "The first submitted count of each person is compared."

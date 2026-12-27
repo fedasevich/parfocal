@@ -153,7 +153,7 @@ function PairsTable({ pairs }: { pairs: CountAgreement["pairs"] }) {
               </Trans>
             </TableCell>
             <TableCell>
-              <Trans>Doubtful cells</Trans>
+              <Trans>Set by hand or near the cutoff</Trans>
             </TableCell>
             <AgreementCellsOf part={pair.doubtful} />
           </TableRow>

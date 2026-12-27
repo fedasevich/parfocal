@@ -67,11 +67,7 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
   const noteSet = (slide: SlideChoice) =>
     !slideFits(draft, data, slide) ? (
       <span className="text-body-sm text-fg-dim">
-        {isCount(draft) ? (
-          <Trans>No finished cells, so it cannot be picked</Trans>
-        ) : (
-          <Trans>no {short}</Trans>
-        )}
+        {isCount(draft) ? <Trans>No finished cells</Trans> : <Trans>no {short}</Trans>}
       </span>
     ) : (
       <SetTags data={data} ids={slide.sets} />
