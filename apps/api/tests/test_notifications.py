@@ -114,7 +114,7 @@ def test_pending_emails_are_sent_once_with_a_link_and_no_details(database: str) 
     assert run(database, workspace.tenant_id, deliver) == 0
     (message,) = sender.sent
     assert message.template == "notification.task-assigned"
-    assert message.subject.startswith("New review task in ")
+    assert message.subject.startswith("New task in ")
     assert message.link in message.text
     assert "Hello ana," in message.text
     [(sent_id,)] = owner(

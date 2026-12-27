@@ -522,6 +522,7 @@ NEEDS_A_SIGNED_VERSION = frozenset(
     {"getEvaluationVersion", "exportEvaluationVersion", "getRescore"}
 )
 NEEDS_A_RESULT_SET = frozenset({"rescoreAgainstFinalLayer"})
+MOVED_TO_TASKS = frozenset({"changeStainCount", "changeStainMarks", "lockStainCount"})
 INTERACTIVE_OPERATIONS = frozenset({"scoreViewMapTile", "typeOutlines", "embedSlideView"})
 TOUR_OPERATIONS = frozenset({"switchToTourRole"})
 STUDY_SEED_OPERATIONS = frozenset(
@@ -3596,7 +3597,7 @@ def test_every_guarded_endpoint_follows_the_matrix_for_every_role(
         assert status == 403
     elif operation in NEEDS_A_SIGNED_VERSION:
         assert status == 404
-    elif operation in NEEDS_A_RESULT_SET:
+    elif operation in NEEDS_A_RESULT_SET | MOVED_TO_TASKS:
         assert status == 409
     else:
         assert 200 <= status < 300

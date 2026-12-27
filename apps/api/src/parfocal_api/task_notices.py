@@ -30,7 +30,7 @@ async def told(
         kind,
         TargetKind.TASK,
         row.id,
-        {"task_name": row.name} | payload,
+        {"task_name": row.name, "task_kind": row.kind} | payload,
     )
 
 

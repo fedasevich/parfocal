@@ -71,6 +71,7 @@ export const resultSetIdOf = (key: TaskSlideSet) => {
 };
 
 export const taskReviewers: { key: PersonKey; openTasks: number }[] = [
+  { key: "DH", openTasks: 0 },
   { key: "LM", openTasks: 3 },
   { key: "SM", openTasks: 1 },
   { key: "AK", openTasks: 2 },

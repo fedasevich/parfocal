@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditTarget
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.count_work import last_worked
 from parfocal_api.disagreements import open_count, queue_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
@@ -197,16 +198,14 @@ async def get_review_task_activity(
     events = await events_of(connection, row, before)
     if not whole:
         events = [event for event in events if own_or_shared(event, principal)]
+    worked = last_worked([task_id])
     reviewers = [
         ReviewerActivity(user_id=user_id, last_decision_at=moment)
         for user_id, moment in await connection.execute(
             select(
                 review_assignments.c.user_id,
-                select(func.max(review_decisions.c.updated_at))
-                .where(
-                    review_decisions.c.task_id == task_id,
-                    review_decisions.c.user_id == review_assignments.c.user_id,
-                )
+                select(func.max(worked.c.at))
+                .where(worked.c.user_id == review_assignments.c.user_id)
                 .scalar_subquery(),
             )
             .where(

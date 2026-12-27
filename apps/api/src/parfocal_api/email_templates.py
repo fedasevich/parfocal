@@ -65,10 +65,10 @@ TEMPLATES: Mapping[str, Template] = {
     ),
     TASK_INVITATION_TEMPLATE: Template(
         name=TASK_INVITATION_TEMPLATE,
-        subject="You have been invited to review in {workspace_name} on Parfocal",
+        subject="You have been invited to a task in {workspace_name} on Parfocal",
         lines=(
             "Hello,",
-            "{inviter_name} asked you to review {slide_count} in the task {task_name} "
+            "{inviter_name} asked you to work on {slide_count} in the task {task_name} "
             "of the project {project_name} in {workspace_name}.",
             "Due date: {due_on}.",
             "Accepting creates your account and opens your first slide. "

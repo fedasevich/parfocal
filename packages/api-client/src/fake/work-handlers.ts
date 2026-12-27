@@ -525,6 +525,7 @@ export function createInbox() {
       object_id: item.objectId ?? null,
       slide_label: item.slideLabel ?? null,
       action: item.action,
+      ...(item.kind === "task-assigned" ? { task_kind: item.taskKind ?? "review" } : {}),
     },
     ...(item.kind === "workspace-access-asked"
       ? { project_id: null, task_id: null }

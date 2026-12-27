@@ -18,6 +18,7 @@ import type {
   State,
   TaskChange,
   TaskCountState,
+  TaskDeletion,
   TaskStates,
 } from "../generated/api.ts";
 import { cellsInside, fakeCountAgreement, fakeCountTable, outlineInside } from "./count-numbers.ts";
@@ -31,6 +32,7 @@ import {
   freshCount,
   ownerOf,
   readCounts,
+  removeCountTask,
   setFakeCountRefusal,
   submittedAtOf,
   writeCounts,
@@ -159,6 +161,12 @@ const writing =
   async ({ params, request }: { params: Named; request: Request }): Promise<Response> => {
     const seat = seatOf(params);
     if (seat === null) return gone();
+    if (seat.task.withdrawn_at)
+      return refused(
+        "task-withdrawn",
+        "The task was withdrawn. There is nothing left to decide",
+        409,
+      );
     if (!seat.assigned) return notAssigned();
     if (fakeCountRefusal() === "failed")
       return refused("server-error", "Something went wrong on our side", 500);
@@ -379,6 +387,7 @@ const projectRefOf = (projectId: string) => {
 
 export const countTasksOf = (viewer: PersonKey): MyTask[] =>
   countTasks()
+    .filter((task) => !task.withdrawn_at)
     .filter((task) => task.slides.some((slide) => slide.reviewer_ids.includes(people[viewer].id)))
     .map((task) => {
       const { assigned, open, status } = progressOf(task, people[viewer].id);
@@ -522,12 +531,44 @@ const changeTask = async ({
   return HttpResponse.json(countTaskOf(task.id));
 };
 
+const withdrawnAs =
+  (withdrawn: boolean) =>
+  ({ params }: { params: { taskId: string } }) => {
+    if (countTaskOf(params.taskId) === undefined) return undefined;
+    changeCountTask(params.taskId, {
+      withdrawn_at: withdrawn ? now() : null,
+      withdrawn_by_user_id: withdrawn ? me() : null,
+    });
+    return HttpResponse.json(countTaskOf(params.taskId));
+  };
+
+const deletionOf = ({ params }: { params: { taskId: string } }) => {
+  const task = countTaskOf(params.taskId);
+  if (task === undefined) return undefined;
+  const body: TaskDeletion = {
+    decisions: 0,
+    reviewers: task.reviewer_count,
+    slides: task.slides.length,
+  };
+  return HttpResponse.json(body);
+};
+
+const removeTask = ({ params }: { params: { taskId: string } }) => {
+  if (countTaskOf(params.taskId) === undefined) return undefined;
+  removeCountTask(params.taskId);
+  return new HttpResponse(null, { status: 204 });
+};
+
 export const countTaskHandlers = (): RequestHandler[] => [
   http.get<{ taskId: string }>("*/api/review-tasks/:taskId", ({ params }) => {
     const task = countTaskOf(params.taskId);
     return task === undefined ? undefined : HttpResponse.json(task);
   }),
   http.patch<{ taskId: string }>("*/api/review-tasks/:taskId", changeTask),
+  http.delete<{ taskId: string }>("*/api/review-tasks/:taskId", removeTask),
+  http.get<{ taskId: string }>("*/api/review-tasks/:taskId/deletion", deletionOf),
+  http.post<{ taskId: string }>("*/api/review-tasks/:taskId/withdraw", withdrawnAs(true)),
+  http.post<{ taskId: string }>("*/api/review-tasks/:taskId/restore", withdrawnAs(false)),
   http.get<{ taskId: string }>("*/api/review-tasks/:taskId/states", ({ params }) => {
     const task = countTaskOf(params.taskId);
     return task === undefined ? undefined : HttpResponse.json(toCountStates(task));
