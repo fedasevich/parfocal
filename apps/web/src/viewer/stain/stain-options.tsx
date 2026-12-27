@@ -99,7 +99,7 @@ export function StainOptions({
           <Hint>
             <Trans>
               Gives the H-score, as used for ER and PR. Weak cells count once, moderate twice and
-              strong three times.
+              strong three times. The undefined band is off while grading.
             </Trans>
           </Hint>
         </div>

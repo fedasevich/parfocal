@@ -9579,8 +9579,8 @@ msgid "Give the task a name"
 msgstr "Give the task a name"
 
 #: src/viewer/stain/stain-options.tsx
-msgid "Gives the H-score, as used for ER and PR. Weak cells count once, moderate twice and strong three times."
-msgstr "Gives the H-score, as used for ER and PR. Weak cells count once, moderate twice and strong three times."
+msgid "Gives the H-score, as used for ER and PR. Weak cells count once, moderate twice and strong three times. The undefined band is off while grading."
+msgstr "Gives the H-score, as used for ER and PR. Weak cells count once, moderate twice and strong three times. The undefined band is off while grading."
 
 #: src/shell/issue-pages.tsx
 msgid "Go home"
