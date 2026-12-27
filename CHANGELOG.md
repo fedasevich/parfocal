@@ -2,6 +2,48 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.148.0 (2026-12-27)
+
+### Features
+
+- PILOT-164: Measure how dark each cell is stained in brown and blue
+- PILOT-164: Count positive, negative and undefined cells by one set of rules
+- PILOT-164: Keep stain measurements and counts in the database and measure them in a job
+- PILOT-165: Serve and change the count of stained cells
+- PILOT-165: Guard the stained cell routes and generate their client
+- PILOT-165: Count stained cells in the browser by the same rules as the server
+- PILOT-165: Draw the darkness of the cells over the brown of the slide
+- PILOT-165: Count stained cells beside the result on a slide
+- PILOT-165: Try the stain count on the demo slide and save quick changes in order
+- PILOT-166: Walk undefined cells and set many cells with one loop
+- PILOT-168: Count stained cells per region and download the numbers
+- PILOT-169: Choose the counted classes and the stain colors from example cells
+- PILOT-170: Seed an example project for counting Ki-67 cells
+
+### Fixes
+
+- PILOT-165: Say what each control of the stain count does
+- PILOT-165: Follow the kit in the stain panel
+- PILOT-170: Give the seed job the nuclei of the stained example
+- PILOT-167: Refuse a mark on a cell the result set does not have
+
+### Refactoring
+
+- PILOT-164: Type the stain tables
+
+### Docs
+
+- TEST-065: Log v0.147.4 and the first clean test run
+- PILOT-164: Decide how stain darkness is stored and measure it against marker truth
+- PILOT-165: Note the counting rules
+- PILOT-165: Note the state of the stained cell count
+- PILOT-164: Warn about ink and record what was built differently
+- PILOT-164: Add the stain tables to the data map
+
+### Tests
+
+- PILOT-165: Check the count of stained cells on the database
+
 ## v0.147.4 (2026-12-27)
 
 ### Fixes
