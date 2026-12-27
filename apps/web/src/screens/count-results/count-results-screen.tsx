@@ -10,7 +10,7 @@ import {
   useGetTaskCountTable,
   useListProjectSlides,
 } from "@parfocal/api-client";
-import { InlineState } from "@parfocal/ui/components/banner";
+import { Banner, InlineState } from "@parfocal/ui/components/banner";
 import { Breadcrumbs } from "@parfocal/ui/components/flow-page";
 import { Loader } from "@parfocal/ui/components/loader";
 import { PageLead, PageTitle } from "@parfocal/ui/components/page-header";
@@ -303,7 +303,8 @@ export function CountResultsScreen({
   const slides = okData(
     useListProjectSlides(task?.project_id ?? "", { query: { enabled: task !== undefined } }).data,
   );
-  const mayReopen = useCanStartTask(task?.project_id ?? "", false);
+  const withdrawn = task?.withdrawn_at != null;
+  const mayReopen = useCanStartTask(task?.project_id ?? "", false) && !withdrawn;
   usePageTitleDetail(task?.name);
   const rows =
     task?.slides.map((slide) => ({
@@ -343,6 +344,11 @@ export function CountResultsScreen({
           </PageLead>
         ) : null}
       </header>
+      {withdrawn ? (
+        <Banner inline tone="warn" data-testid="count-withdrawn">
+          <Trans>This task was withdrawn, so nobody can count in it any more.</Trans>
+        </Banner>
+      ) : null}
       {failedToLoad(taskQuery) || failedToLoad(statesQuery) ? (
         <LoadFailed
           title={<Trans>The results could not load</Trans>}

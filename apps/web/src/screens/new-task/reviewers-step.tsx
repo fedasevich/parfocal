@@ -3,7 +3,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { IconButton } from "@parfocal/ui/components/icon-button";
 import { Input } from "@parfocal/ui/components/input";
-import { Person } from "@parfocal/ui/components/person";
+import { Person, type PersonInfo } from "@parfocal/ui/components/person";
 import {
   Table,
   TableBody,
@@ -59,6 +59,20 @@ export function personItems(draft: Draft, data: TaskData): TokenItem[] {
     })),
   ];
 }
+
+export const withPicked = (
+  items: TokenItem[],
+  picked: string[],
+  personOf: (id: string) => PersonInfo,
+): TokenItem[] => [
+  ...items,
+  ...picked
+    .filter((id) => !items.some((item) => item.id === id))
+    .map((id) => {
+      const person = personOf(id);
+      return { id, name: person.name, sub: person.role ?? "", person };
+    }),
+];
 
 export function ReviewersStep({ draft, data, update, errors }: StepProps) {
   const { t } = useLingui();

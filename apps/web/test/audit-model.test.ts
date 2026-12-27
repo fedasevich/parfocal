@@ -40,6 +40,10 @@ test("actions read as sentences and unknown ones name their area", () => {
   assert.equal(auditLabel("tenant.session-policy-changed"), "Changed the lock times");
   assert.equal(auditLabel("project.emergency-access"), "Used emergency access");
   assert.equal(auditLabel("legal-hold.placed"), "Legal hold event");
+  assert.equal(auditLabel("task.withdrawn"), "Withdrew a task");
+  assert.equal(auditLabel("task.deleted"), "Deleted a task");
+  assert.equal(auditLabel("task.count-submitted"), "Submitted a count");
+  assert.equal(auditLabel("task.count-reopened"), "Reopened a count");
   assert.equal(auditLabel("annotation.created"), "Drew a shape");
   assert.equal(auditLabel("annotation.changed"), "Changed a drawn shape");
   assert.equal(auditLabel("annotation.deleted"), "Deleted a drawn shape");

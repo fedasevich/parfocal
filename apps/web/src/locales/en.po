@@ -7117,6 +7117,10 @@ msgstr "Counts as <0>{0}</0>"
 msgid "Counts as agree from"
 msgstr "Counts as agree from"
 
+#: src/screens/team/team-screen.tsx
+msgid "Counts in this task"
+msgstr "Counts in this task"
+
 #: src/screens/admin/workspace-settings.tsx
 msgid "Counts of what is used, never names or slide content. The lab's choice wins over what a person chose."
 msgstr "Counts of what is used, never names or slide content. The lab's choice wins over what a person chose."
@@ -22619,6 +22623,10 @@ msgstr "This task is signed off, so the overlap is locked."
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "This task reviews drawn outlines, so no AI result is scored."
 msgstr "This task reviews drawn outlines, so no AI result is scored."
+
+#: src/screens/count-results/count-results-screen.tsx
+msgid "This task was withdrawn, so nobody can count in it any more."
+msgstr "This task was withdrawn, so nobody can count in it any more."
 
 #: src/screens/refusals.ts
 msgid "This task was withdrawn, so nothing can be changed. You can look at it read only."

@@ -7115,6 +7115,10 @@ msgstr ""
 msgid "Counts as agree from"
 msgstr ""
 
+#: src/screens/team/team-screen.tsx
+msgid "Counts in this task"
+msgstr ""
+
 #: src/screens/admin/workspace-settings.tsx
 msgid "Counts of what is used, never names or slide content. The lab's choice wins over what a person chose."
 msgstr ""
@@ -22609,6 +22613,10 @@ msgstr ""
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "This task reviews drawn outlines, so no AI result is scored."
+msgstr ""
+
+#: src/screens/count-results/count-results-screen.tsx
+msgid "This task was withdrawn, so nobody can count in it any more."
 msgstr ""
 
 #: src/screens/refusals.ts

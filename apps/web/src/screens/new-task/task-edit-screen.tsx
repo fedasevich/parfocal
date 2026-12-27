@@ -34,6 +34,7 @@ import { useRouterLink } from "../../shell/router-link.tsx";
 import { SidebarToggle } from "../../shell/sidebar-toggle.tsx";
 import { FlowQueryState } from "../flow-query-state.tsx";
 import { okData } from "../placeholder.tsx";
+import { usePeople } from "../project/people.ts";
 import { recountText } from "../project/task-settings-model.ts";
 import { decisionSettings } from "../review/decision-style.ts";
 import { checkPresetOf } from "./annotate-draft.ts";
@@ -51,7 +52,7 @@ import {
 } from "./model.ts";
 import { FieldNote, RowText, SlideThumb } from "./parts.tsx";
 import { drawnSource, isDrawn } from "./result-sets.ts";
-import { personItems } from "./reviewers-step.tsx";
+import { personItems, withPicked } from "./reviewers-step.tsx";
 import { SlideOrderList } from "./slide-order-list.tsx";
 import { styleOf } from "./steps.tsx";
 import { RulesTab, useRules } from "./task-edit-rules.tsx";
@@ -108,6 +109,7 @@ function TaskEditFlow({
   onDiscard: () => void;
 }) {
   const { t } = useLingui();
+  const people = usePeople();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const renderLink = useRouterLink();
@@ -521,7 +523,7 @@ function TaskEditFlow({
         >
           <TokenField
             label={counting ? t`Who counts` : t`Who reviews`}
-            items={personItems(draft, data)}
+            items={withPicked(personItems(draft, data), keptReviewers, people.byId)}
             picked={reviewers}
             invalid={reviewers.length === 0}
             onPickedChange={setReviewers}

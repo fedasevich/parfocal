@@ -88,6 +88,14 @@ test("each reviewer row says what the mock says", () => {
     "last decision 10 min ago",
   );
   assert.equal(
+    reviewerDetail(
+      reviewer({ status: "on-track", last_decision_at: "2026-10-15T14:20:00+02:00" }),
+      asOf,
+      "count",
+    ),
+    "last change 10 min ago",
+  );
+  assert.equal(
     reviewerDetail(reviewer({ status: "not-started", slides_done: 0, assigned_at: asOf }), asOf),
     "told just now",
   );
