@@ -8,7 +8,7 @@ To answer a question, write your letter after "Your choice:", or leave it empty 
 
 ## Your steps today
 
-Nothing waits for you today.
+- **Delete the old storage key, whenever you like** (PILOT-156, contrast and the channels of fluorescence slides). The app has used the new key `parfocal-app-eu-2` since 2026-12-27 and nothing reads the old one. Part of the old one was printed into a session log on your Mac. The guard leaves deleting a cloud resource to you. In the Cloudflare dashboard open Manage account, then Account API tokens, and delete `parfocal-app-eu`, not the one ending in `-2`. It costs nothing. Tell an agent afterwards, so that it takes the key out of `infra/tofu/dev/app-key.tf` before the next apply makes it again.
 
 - **Bring the tumor share result back, or drop it** (REVIEW-017, a tumor share result for cellularity cases). The check of the Admin settings on 2026-12-24 found that no screen in the current app shows this result, so its settings did nothing and are now hidden. The code for the result and its saved values are kept. Recommended: leave it hidden until molecular testing cases are wanted (REPORT-016, tumor cell content for molecular testing). The other way is to show the result chip in the number line of cell review again, a task of size M.
 

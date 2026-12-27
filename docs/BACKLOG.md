@@ -5801,7 +5801,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Per region the area in mm2 without its holes, the cells per class inside and the cells per mm2, on screen and as CSV for one slide and for a whole task. A slide without a known pixel size gets no mm2 values and a sentence saying why.
   Done when area and counts match a case counted by hand with a hole, a cell on the edge and a slide without pixel size, a set with 100,000 cells answers in a measured time, and blind tasks keep hiding what they hide.
   Depends on PILOT-154. Size: M.
-- [ ] PILOT-156 · Contrast, and the channels of fluorescence slides
+- [x] PILOT-156 · Contrast, and the channels of fluorescence slides
   Owner 2026-12-26, passed on from a side chat, third of four. The viewer only sets brightness. The engine can already draw channels (VIEW-018, multichannel fluorescence display), but no screen offers it.
   First a contrast control next to brightness, then visibility, colour and range per channel for fluorescence slides. Showing each stain of a brightfield slide alone is a later step.
   Done when contrast is pixel tested, stored like brightness and part of what a task can lock, and a real multichannel slide shows its channels with names, colours and ranges.
