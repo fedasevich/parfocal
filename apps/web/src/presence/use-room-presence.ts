@@ -9,6 +9,7 @@ import { readBuildConfig } from "../config.ts";
 import { openFakeRoomSocket } from "./fake-room-socket.ts";
 import { nextPresence, roomSocketUrl, type Sighting } from "./presence-state.ts";
 import { roomAccess } from "./room-access.ts";
+import { type Use, whileUsed } from "./while-used.ts";
 
 const fake = readBuildConfig().fakeApi !== "off";
 const fakeLifetimeSeconds = 300;
@@ -26,6 +27,7 @@ export function useRoomEvents(
   const live = useRef<RoomClient | null>(null);
   useEffect(() => {
     if (room === null || me === undefined) return;
+    let use: Use | null = null;
     const client = new RoomClient({
       url: roomSocketUrl(room, window.location),
       ticket: fake
@@ -36,13 +38,16 @@ export function useRoomEvents(
         : (url, protocols) => new WebSocket(url, protocols) as unknown as SocketLike,
       refetch: () => handlers.current.onRefetch(),
       onEvent: (event) => handlers.current.onEvent(event),
-      onSignal: (signal) => handlers.current.onSignal(signal),
+      onSignal: (signal) => {
+        use?.touch();
+        handlers.current.onSignal(signal);
+      },
     });
     live.current = client;
-    client.start();
+    use = whileUsed({ start: () => client.start(), stop: () => client.stop() });
     return () => {
       live.current = null;
-      client.stop();
+      use?.end();
     };
   }, [room, me]);
   return useCallback((signal: RoomSignal) => live.current?.send(signal) ?? false, []);

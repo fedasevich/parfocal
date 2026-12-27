@@ -3,6 +3,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { readBuildConfig } from "../config.ts";
 import { roomSocketUrl } from "../presence/presence-state.ts";
 import { roomAccess } from "../presence/room-access.ts";
+import { whileUsed } from "../presence/while-used.ts";
 import { changesWorklist, isWorklistQuery, userRoom } from "./worklist-events.ts";
 
 export function connectWorklistLive(queryClient: QueryClient, me: string): () => void {
@@ -31,6 +32,5 @@ export function connectWorklistLive(queryClient: QueryClient, me: string): () =>
       if (changesWorklist(event)) refresh();
     },
   });
-  client.start();
-  return () => client.stop();
+  return whileUsed({ start: () => client.start(), stop: () => client.stop() }).end;
 }

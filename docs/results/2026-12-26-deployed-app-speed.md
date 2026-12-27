@@ -102,3 +102,9 @@ Measured by the lead on 2026-12-26 with the same script and 5 warm rounds, media
 | Evaluation | 1.29 | 1.12 |
 
 Which container answered was not compared, so a part of the difference can be its place. The first open after a pause was not measured again.
+
+## A window left open kept the app awake
+
+Found by the lead on 2026-12-27. Before a second try at the first open after a pause, the app was left alone for 40 minutes, and Home then opened in 1.5 s. That was no first open: the Neon compute had been awake since 2026-12-26 22:36 UTC. The API log shows one request every 150 s in that time, `GET /api/rooms/ROOM/access`, from a single open window that renewed its live connection.
+
+The live connection now rests when a window is hidden for 5 minutes or untouched for 15 (`apps/web/src/presence/while-used.ts`), and connects again with fresh data at the first use. The first open after a pause is still not measured again (TODO).
