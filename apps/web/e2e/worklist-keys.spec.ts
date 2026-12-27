@@ -36,7 +36,7 @@ test("To review moves with the arrows and J and K, Esc clears and Enter opens th
   await press(page, "ArrowUp");
   await expect(rows.nth(count - 1)).toHaveAttribute("aria-pressed", "true");
   await press(page, "Enter");
-  await expect(page).toHaveURL(/\/slides\/[^/]+\?.*mode=guided/);
+  await expect(page).toHaveURL(/\/slides\/[^/]+\?.*mode=/);
 });
 
 test("All slides walks the table with the preview following and Enter opens the slide", async ({

@@ -42,7 +42,9 @@ export type Rules = {
 
 export function useRules(task: ReviewTaskDetail): Rules {
   const signedOff = okData(useGetReviewTaskStates(task.id).data)?.signed_off_at != null;
-  const evaluation = okData(useGetTaskEvaluation(task.id).data);
+  const evaluation = okData(
+    useGetTaskEvaluation(task.id, { query: { enabled: task.kind !== "count" } }).data,
+  );
   const stored = toReviewStyle(task.decision);
   const storedRange: Range = { agreeFrom: stored.agreeFrom, disagreeTo: stored.disagreeTo };
   const [pickedRange, setRange] = useState<Range | null>(null);

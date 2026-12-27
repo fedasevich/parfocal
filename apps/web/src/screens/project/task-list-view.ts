@@ -2,10 +2,17 @@ import type { ReviewTask } from "@parfocal/api-client";
 import { daysBetween, parseDay } from "../format.ts";
 
 export const taskSorts = ["code", "changed", "finished", "due", "newest"] as const;
-export const taskKinds = ["review", "annotate"] as const;
+export const taskKinds = ["review", "annotate", "count"] as const;
 export const taskDueChoices = ["overdue", "week", "none"] as const;
 export const taskChangedChoices = ["today", "week", "month"] as const;
-export const taskStatusKeys = ["assigned", "in-review", "ready", "signed"] as const;
+export const taskStatusKeys = [
+  "assigned",
+  "in-review",
+  "counting",
+  "ready",
+  "counted",
+  "signed",
+] as const;
 
 export type TaskSort = (typeof taskSorts)[number];
 export type TaskDue = (typeof taskDueChoices)[number];
@@ -15,7 +22,9 @@ export type TaskStatusKey = (typeof taskStatusKeys)[number];
 export const taskStatusByKey: Record<TaskStatusKey, string> = {
   assigned: "Assigned",
   "in-review": "In review",
+  counting: "Counting",
   ready: "Ready to sign off",
+  counted: "Counted",
   signed: "Signed off",
 };
 
@@ -48,11 +57,14 @@ const fold = (text: string) =>
 
 const changedWithin: Record<TaskChanged, number> = { today: 1, week: 7, month: 30 };
 
+const isFinished = (look: TaskLook | undefined) =>
+  look?.status === taskStatusByKey.signed || look?.status === taskStatusByKey.counted;
+
 function isDue(task: ReviewTask, look: TaskLook | undefined, choice: TaskDue, today: Date) {
   if (choice === "none") return task.due_on === null;
   if (task.due_on === null) return false;
   const days = daysBetween(today, parseDay(task.due_on));
-  if (choice === "overdue") return days < 0 && look?.status !== taskStatusByKey.signed;
+  if (choice === "overdue") return days < 0 && !isFinished(look);
   return days >= 0 && days <= 7;
 }
 
@@ -60,7 +72,7 @@ const changedIn = (task: ReviewTask, choice: TaskChanged, today: Date) =>
   daysBetween(new Date(task.last_changed_at), today) < changedWithin[choice];
 
 const finishedShare = (look: TaskLook | undefined) => {
-  if (look?.status === taskStatusByKey.signed) return 1;
+  if (isFinished(look)) return 1;
   return look && look.total > 0 ? look.done / look.total : 0;
 };
 

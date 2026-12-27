@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { annotatePresets, ChoiceCards, PresetPicker } from "@parfocal/ui/components/annotate-task";
 import { Button } from "@parfocal/ui/components/button";
 import type { DecisionStyle } from "@parfocal/ui/components/decision-buttons";
@@ -22,19 +22,24 @@ import { LazySavedTemplatePdf } from "../evaluation/pdf-overlay-lazy.tsx";
 import {
   annotateSlideLine,
   applyTemplate,
+  countSlideLine,
   type DecisionKindKey,
   type Draft,
   detailOfChoice,
+  hasCellsOn,
   isAnnotate,
+  isCount,
   isRetired,
   nameForKind,
   pickedSlides,
   type StepKey,
+  slideFits,
   slideLine,
   slidesWithResult,
   summary,
   type TaskData,
   type TemplateChoice,
+  withKind,
 } from "./model.ts";
 import { FieldNote, fieldId, RadioRows, RowText, SlideThumb, Warn } from "./parts.tsx";
 import { isDrawn, templateFor } from "./result-sets.ts";
@@ -63,7 +68,7 @@ export const setColours = { cam: "var(--c-tumor)", sam: "#a3e635", rev: "#38bdf8
 export const rsShort = (data: TaskData, id: string) =>
   data.resultSets.find((set) => set.id === id)?.short ?? t`this result set`;
 
-export function KindStep({ draft, update }: StepProps) {
+export function KindStep({ draft, data, update }: StepProps) {
   const { t } = useLingui();
 
   return (
@@ -73,11 +78,7 @@ export function KindStep({ draft, update }: StepProps) {
           legend={t`What the experts do`}
           value={draft.kind}
           onValueChange={(kind) =>
-            update((current) => {
-              const next = kind as Draft["kind"];
-              const name = current.nameSet ? current.name : nameForKind(current.name, next);
-              return { ...current, kind: next, name };
-            })
+            update((current) => withKind(current, data, kind as Draft["kind"]))
           }
           choices={[
             {
@@ -89,6 +90,11 @@ export function KindStep({ draft, update }: StepProps) {
               value: "annotate",
               title: t`Annotate`,
               text: t`Experts draw cells and fix what the AI found. The output is training data.`,
+            },
+            {
+              value: "count",
+              title: t`Count stained cells`,
+              text: t`People set which cells are positive and correct them. The output is the share of positive cells on each slide.`,
             },
           ]}
         />
@@ -125,21 +131,28 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
   const byId = new Map(data.slides.map((slide) => [slide.id, slide]));
   const template = data.templates.find((candidate) => candidate.id === draft.templateId);
   const annotate = isAnnotate(draft);
-  const checkLabel = data.resultSets.some((set) => isDrawn(set.id))
-    ? t`Objects to check`
-    : t`AI result to check`;
+  const counting = isCount(draft);
+  const sources = data.resultSets.filter((set) =>
+    counting ? set.objects.cells : !annotate || !isDrawn(set.id),
+  );
+  const checkLabel = counting
+    ? t`Cells to count`
+    : data.resultSets.some((set) => isDrawn(set.id))
+      ? t`Objects to check`
+      : t`AI result to check`;
   const withResult = slidesWithResult(draft, data).length;
   const leftOut = data.groups
     .map((group) => ({
       group,
-      count: group.slideIds.filter(
-        (id) => draft.slideIds.includes(id) && !byId.get(id)?.sets.includes(draft.resultSetId),
-      ).length,
+      count: group.slideIds.filter((id) => {
+        const slide = byId.get(id);
+        return draft.slideIds.includes(id) && !(slide && slideFits(draft, data, slide));
+      }).length,
     }))
     .filter((item) => item.count > 0);
   return (
     <>
-      {annotate ? null : (
+      {annotate || counting ? null : (
         <Zone title={t`Study template`}>
           <div className="grid gap-1.5">
             <div className="flex items-center gap-4">
@@ -204,7 +217,13 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
       )}
       <Zone
         title={t`Slides`}
-        sub={annotate ? annotateSlideLine(sum, withResult, short) : slideLine(sum, short)}
+        sub={
+          annotate
+            ? annotateSlideLine(sum, withResult, short)
+            : counting
+              ? countSlideLine(sum)
+              : slideLine(sum, short)
+        }
       >
         <SlidePicker draft={draft} data={data} update={update} short={short} />
         <div className="flex gap-2">
@@ -231,7 +250,11 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
       {all.length > 1 ? (
         <Zone
           title={t`Order of the slides`}
-          sub={t`Reviewers walk the slides in this order. Drag a handle, or focus it and press the arrow keys.`}
+          sub={
+            counting
+              ? t`People count the slides in this order. Drag a handle, or focus it and press the arrow keys.`
+              : t`Reviewers walk the slides in this order. Drag a handle, or focus it and press the arrow keys.`
+          }
         >
           <SlideOrderList
             ids={all.map((slide) => slide.id)}
@@ -263,7 +286,7 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
                 update((current) => {
                   const objects = data.resultSets.find((set) => set.id === value)?.objects;
                   const fitting =
-                    objects && !current.touched.tplPicked && !isAnnotate(current)
+                    objects && !current.touched.tplPicked && current.kind === "review"
                       ? data.templates.find(
                           (item) =>
                             item.id === templateFor(data.templates, current.templateId, objects),
@@ -282,17 +305,23 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
                     : next;
                 })
               }
-              options={data.resultSets
-                .filter((set) => !annotate || !isDrawn(set.id))
-                .map((set) => ({
-                  value: set.id,
-                  title: set.label,
-                  sub: detailOfChoice(set, all[0]?.id),
-                  end: t`on ${all.filter((slide) => slide.sets.includes(set.id)).length} of ${sum.all}`,
-                }))}
+              options={sources.map((set) => ({
+                value: set.id,
+                title: set.label,
+                sub: detailOfChoice(set, all[0]?.id),
+                end: t`on ${all.filter((slide) => slide.sets.includes(set.id) && (!counting || hasCellsOn(set, slide.id))).length} of ${sum.all}`,
+              }))}
             />
+            {counting && sources.length === 0 ? (
+              <p className="m-0 text-body-sm text-fg-dim">
+                <Trans>
+                  No slide of this project has finished cells yet. Run a model that finds cells
+                  first.
+                </Trans>
+              </p>
+            ) : null}
             <FieldNote error={errors.get("rset")} />
-            {!annotate && !sum.ns && all.length ? (
+            {!annotate && !counting && !sum.ns && all.length ? (
               <Warn icon="smart">
                 <Trans>
                   <a href="#run-model" className="text-accent">
@@ -305,7 +334,13 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
             {sum.ns && !annotate
               ? leftOut.map(({ group, count }) => (
                   <Warn key={group.key}>
-                    {count > 1 ? (
+                    {counting ? (
+                      <Plural
+                        value={count}
+                        one={`# slide in ${group.title} has no finished cells to count and is left out.`}
+                        other={`# slides in ${group.title} have no finished cells to count and are left out.`}
+                      />
+                    ) : count > 1 ? (
                       <Trans>
                         {count} slides in {group.title} have no {short} and are left out.{" "}
                         <a href="#run-model" className="text-accent">
@@ -336,7 +371,9 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
             aria-invalid={errors.get("name") ? true : undefined}
             value={draft.name}
             maxLength={80}
-            placeholder={t`For example, Round 3 · CAMELYON v1.0`}
+            placeholder={
+              counting ? t`For example, Ki-67 round 1` : t`For example, Round 3 · CAMELYON v1.0`
+            }
             onChange={(event) => {
               const name = event.target.value;
               update((current) => ({ ...current, name, nameSet: true }));
@@ -347,7 +384,11 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
           />
           <FieldNote
             error={errors.get("name")}
-            help={t`Reviewers see this name in My work and in the email.`}
+            help={
+              counting
+                ? t`People see this name in My work and in the email.`
+                : t`Reviewers see this name in My work and in the email.`
+            }
             count={t`${draft.name.length} of 80`}
           />
         </div>
@@ -360,14 +401,22 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
             value={draft.description}
             maxLength={2000}
             rows={4}
-            placeholder={t`What the reviewer should know and look for. Optional.`}
+            placeholder={
+              counting
+                ? t`What people should know before they count. Optional.`
+                : t`What the reviewer should know and look for. Optional.`
+            }
             onChange={(event) => {
               const description = event.target.value;
               update((current) => ({ ...current, description }));
             }}
           />
           <FieldNote
-            help={t`Reviewers read this on their task card and at the top of the review.`}
+            help={
+              counting
+                ? t`People read this on their task card.`
+                : t`Reviewers read this on their task card and at the top of the review.`
+            }
             count={t`${draft.description.length} of 2000`}
           />
         </div>

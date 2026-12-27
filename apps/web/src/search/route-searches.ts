@@ -179,6 +179,11 @@ export const newTaskSearch = lenientSearch({
   slides: z.array(z.string()).optional(),
   resultSet: z.string().optional(),
   copy: z.string().optional(),
+  kind: z.enum(["count"]).optional(),
+});
+
+export const countResultsSearch = lenientSearch({
+  slide: z.string().optional(),
 });
 
 export const uploadSearch = lenientSearch({

@@ -55,6 +55,7 @@ import { Route as TasksTaskIdEditRouteImport } from "./routes/tasks.$taskId.edit
 import { Route as TasksTaskIdEvaluationRouteImport } from "./routes/tasks.$taskId.evaluation.tsx";
 import { Route as TasksTaskIdGuidedRouteImport } from "./routes/tasks.$taskId.guided.tsx";
 import { Route as TasksTaskIdRegionsRouteImport } from "./routes/tasks.$taskId.regions.tsx";
+import { Route as TasksTaskIdResultsRouteImport } from "./routes/tasks.$taskId.results.tsx";
 import { Route as TasksTaskIdSignOffRouteImport } from "./routes/tasks.$taskId.sign-off.tsx";
 import { Route as TasksTaskIdSubmittedRouteImport } from "./routes/tasks.$taskId.submitted.tsx";
 import { Route as ProjectsProjectIdJobsJobIdRouteImport } from "./routes/projects.$projectId.jobs.$jobId.tsx";
@@ -299,6 +300,11 @@ const TasksTaskIdRegionsRoute = TasksTaskIdRegionsRouteImport.update({
   path: "/tasks/$taskId/regions",
   getParentRoute: () => rootRouteImport,
 } as any);
+const TasksTaskIdResultsRoute = TasksTaskIdResultsRouteImport.update({
+  id: "/tasks/$taskId/results",
+  path: "/tasks/$taskId/results",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const TasksTaskIdSignOffRoute = TasksTaskIdSignOffRouteImport.update({
   id: "/tasks/$taskId/sign-off",
   path: "/tasks/$taskId/sign-off",
@@ -402,6 +408,7 @@ export interface FileRoutesByFullPath {
   "/tasks/$taskId/evaluation": typeof TasksTaskIdEvaluationRoute;
   "/tasks/$taskId/guided": typeof TasksTaskIdGuidedRoute;
   "/tasks/$taskId/regions": typeof TasksTaskIdRegionsRoute;
+  "/tasks/$taskId/results": typeof TasksTaskIdResultsRoute;
   "/tasks/$taskId/sign-off": typeof TasksTaskIdSignOffRoute;
   "/tasks/$taskId/submitted": typeof TasksTaskIdSubmittedRoute;
   "/flow-map/walkthrough/": typeof FlowMapWalkthroughIndexRoute;
@@ -460,6 +467,7 @@ export interface FileRoutesByTo {
   "/tasks/$taskId/evaluation": typeof TasksTaskIdEvaluationRoute;
   "/tasks/$taskId/guided": typeof TasksTaskIdGuidedRoute;
   "/tasks/$taskId/regions": typeof TasksTaskIdRegionsRoute;
+  "/tasks/$taskId/results": typeof TasksTaskIdResultsRoute;
   "/tasks/$taskId/sign-off": typeof TasksTaskIdSignOffRoute;
   "/tasks/$taskId/submitted": typeof TasksTaskIdSubmittedRoute;
   "/flow-map/walkthrough": typeof FlowMapWalkthroughIndexRoute;
@@ -519,6 +527,7 @@ export interface FileRoutesById {
   "/tasks/$taskId/evaluation": typeof TasksTaskIdEvaluationRoute;
   "/tasks/$taskId/guided": typeof TasksTaskIdGuidedRoute;
   "/tasks/$taskId/regions": typeof TasksTaskIdRegionsRoute;
+  "/tasks/$taskId/results": typeof TasksTaskIdResultsRoute;
   "/tasks/$taskId/sign-off": typeof TasksTaskIdSignOffRoute;
   "/tasks/$taskId/submitted": typeof TasksTaskIdSubmittedRoute;
   "/flow-map/walkthrough/": typeof FlowMapWalkthroughIndexRoute;
@@ -579,6 +588,7 @@ export interface FileRouteTypes {
     | "/tasks/$taskId/evaluation"
     | "/tasks/$taskId/guided"
     | "/tasks/$taskId/regions"
+    | "/tasks/$taskId/results"
     | "/tasks/$taskId/sign-off"
     | "/tasks/$taskId/submitted"
     | "/flow-map/walkthrough/"
@@ -637,6 +647,7 @@ export interface FileRouteTypes {
     | "/tasks/$taskId/evaluation"
     | "/tasks/$taskId/guided"
     | "/tasks/$taskId/regions"
+    | "/tasks/$taskId/results"
     | "/tasks/$taskId/sign-off"
     | "/tasks/$taskId/submitted"
     | "/flow-map/walkthrough"
@@ -695,6 +706,7 @@ export interface FileRouteTypes {
     | "/tasks/$taskId/evaluation"
     | "/tasks/$taskId/guided"
     | "/tasks/$taskId/regions"
+    | "/tasks/$taskId/results"
     | "/tasks/$taskId/sign-off"
     | "/tasks/$taskId/submitted"
     | "/flow-map/walkthrough/"
@@ -754,6 +766,7 @@ export interface RootRouteChildren {
   TasksTaskIdEvaluationRoute: typeof TasksTaskIdEvaluationRoute;
   TasksTaskIdGuidedRoute: typeof TasksTaskIdGuidedRoute;
   TasksTaskIdRegionsRoute: typeof TasksTaskIdRegionsRoute;
+  TasksTaskIdResultsRoute: typeof TasksTaskIdResultsRoute;
   TasksTaskIdSignOffRoute: typeof TasksTaskIdSignOffRoute;
   TasksTaskIdSubmittedRoute: typeof TasksTaskIdSubmittedRoute;
   FlowMapWalkthroughIndexRoute: typeof FlowMapWalkthroughIndexRoute;
@@ -1093,6 +1106,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof TasksTaskIdRegionsRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/tasks/$taskId/results": {
+      id: "/tasks/$taskId/results";
+      path: "/tasks/$taskId/results";
+      fullPath: "/tasks/$taskId/results";
+      preLoaderRoute: typeof TasksTaskIdResultsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     "/tasks/$taskId/sign-off": {
       id: "/tasks/$taskId/sign-off";
       path: "/tasks/$taskId/sign-off";
@@ -1210,6 +1230,7 @@ const rootRouteChildren: RootRouteChildren = {
   TasksTaskIdEvaluationRoute: TasksTaskIdEvaluationRoute,
   TasksTaskIdGuidedRoute: TasksTaskIdGuidedRoute,
   TasksTaskIdRegionsRoute: TasksTaskIdRegionsRoute,
+  TasksTaskIdResultsRoute: TasksTaskIdResultsRoute,
   TasksTaskIdSignOffRoute: TasksTaskIdSignOffRoute,
   TasksTaskIdSubmittedRoute: TasksTaskIdSubmittedRoute,
   FlowMapWalkthroughIndexRoute: FlowMapWalkthroughIndexRoute,

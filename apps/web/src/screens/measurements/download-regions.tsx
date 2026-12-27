@@ -1,11 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
+import { IconButton } from "@parfocal/ui/components/icon-button";
 import { useState } from "react";
 import { saveResponse } from "../../annotations/slide-export.ts";
 import { showUndoToast } from "../../shell/undo-toasts.tsx";
 
-export function DownloadRegions({ url }: { url: string }) {
+export function DownloadRegions({ url, iconLabel }: { url: string; iconLabel?: string }) {
   const { t } = useLingui();
   const [busy, setBusy] = useState(false);
   const save = async () => {
@@ -22,6 +23,17 @@ export function DownloadRegions({ url }: { url: string }) {
     }
     setBusy(false);
   };
+  if (iconLabel !== undefined) {
+    return (
+      <IconButton
+        icon="download"
+        size="sm"
+        label={iconLabel}
+        disabled={busy}
+        onClick={() => void save()}
+      />
+    );
+  }
   return (
     <Button size="sm" busy={busy} onClick={() => void save()}>
       <Icon name="download" />

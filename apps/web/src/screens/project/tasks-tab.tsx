@@ -117,7 +117,7 @@ export function TasksTab({
       const data = okData(states[index]?.data);
       const progress = reviewerProgress(data, me?.user_id);
       const counted = progress.filter((row) => row.counted);
-      const status = states[index]?.isPending ? "" : taskStatus(data, progress).label;
+      const status = states[index]?.isPending ? "" : taskStatus(data, progress, task.kind).label;
       const mine = progress.find((row) => row.userId === me?.user_id);
       return [
         task.id,
@@ -181,7 +181,7 @@ export function TasksTab({
     due: t`Due soonest`,
     newest: t`Newest first`,
   };
-  const kindNames = { review: t`Review`, annotate: t`Annotate` };
+  const kindNames = { review: t`Review`, annotate: t`Annotate`, count: t`Counting` };
   const dueNames: Record<TaskDue, string> = {
     overdue: t`Overdue`,
     week: t`Next 7 days`,
@@ -465,13 +465,14 @@ function TaskRow({
   const people = usePeople();
   const me = okData(useGetMe().data)?.user_id;
   const progress = reviewerProgress(states, me);
-  const status = taskStatus(states, progress);
+  const status = taskStatus(states, progress, task.kind);
   const firstSlide = detail?.slides[0]?.slide_id;
   const set = sets.find((candidate) => candidate.id === detail?.slides[0]?.result_set_id);
   const facts = [
+    task.kind === "count" ? t`Counting` : null,
     set ? resultSetName(set.name.split(" ")[0] ?? set.name, set.model_version) : null,
     `${plural(task.slide_count, "slide")}${task.split === "even" ? t`, split evenly` : ""}`,
-    task.blinded ? "blind" : null,
+    task.blinded && task.kind !== "count" ? "blind" : null,
   ].filter(Boolean);
   const teamTask = team?.open.find((item) => item.id === task.id);
   const behindTeamRows = teamTask ? behindRows([teamTask]) : [];
@@ -505,6 +506,7 @@ function TaskRow({
     !nudged &&
     status.label !== "Signed off" &&
     status.label !== "Ready to sign off" &&
+    status.label !== "Counted" &&
     targets.length > 0;
   const nudgeNames = targets.map((item) => people.byId(item.userId).name);
   const sendNudge = async () => {
@@ -611,7 +613,7 @@ function TaskRow({
             taskId={task.id}
             projectId={project.id}
             code={task.code}
-            review={task.kind !== "annotate"}
+            kind={task.kind}
             signedOff={status.label === "Signed off"}
             manages={mayManage}
             firstSlide={firstSlide}

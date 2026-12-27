@@ -17,11 +17,13 @@ import { TextLink } from "@parfocal/ui/components/text-link";
 import { TokenField, type TokenItem } from "@parfocal/ui/components/token-field";
 import { Zone } from "@parfocal/ui/components/zone";
 import type { ReactNode } from "react";
+import { CountWayZone } from "./count-steps.tsx";
 import { JoiningNote } from "./joining-note.tsx";
 import {
   andJoin,
   type Draft,
   isAnnotate,
+  isCount,
   pairKey,
   perSlideOn,
   plural,
@@ -61,6 +63,8 @@ export function personItems(draft: Draft, data: TaskData): TokenItem[] {
 export function ReviewersStep({ draft, data, update, errors }: StepProps) {
   const { t } = useLingui();
 
+  const count = isCount(draft);
+  const who = count ? t`Who counts` : isAnnotate(draft) ? t`Who annotates` : t`Who reviews`;
   const sum = summary(draft, data);
   const awayPerson = data.people.find(
     (person) => person.awayUntil && draft.reviewers.includes(person.id),
@@ -78,7 +82,7 @@ export function ReviewersStep({ draft, data, update, errors }: StepProps) {
   return (
     <>
       <Zone
-        title={isAnnotate(draft) ? t`Who annotates` : t`Who reviews`}
+        title={who}
         end={
           <span className="text-body-sm text-fg-dim">
             <Trans>{sum.n} picked</Trans>
@@ -87,7 +91,7 @@ export function ReviewersStep({ draft, data, update, errors }: StepProps) {
       >
         <div className="grid gap-1.5" id={fieldId("revs")}>
           <TokenField
-            label={isAnnotate(draft) ? t`Who annotates` : t`Who reviews`}
+            label={who}
             items={personItems(draft, data)}
             picked={whoReviews(draft)}
             invalid={Boolean(errors.get("revs"))}
@@ -136,45 +140,49 @@ export function ReviewersStep({ draft, data, update, errors }: StepProps) {
           <JoiningNote reviewers={draft.reviewers} data={data} />
         </div>
       </Zone>
-      <Zone title={t`How the work is split`} sub={t`${plural(sum.ns, "slide")} in this task.`}>
-        <div className="grid gap-1.5" id={fieldId("split")}>
-          <RadioRows
-            label={t`How the work is split`}
-            value={draft.split}
-            onChange={(value) =>
-              update((current) => ({ ...current, split: value as Draft["split"] }))
-            }
-            options={[
-              {
-                value: "all",
-                title: t`Everyone reviews all`,
-                sub: t`Each reviewer gets every slide, which gives agreement between them.`,
-                end: sum.n ? `${sum.ns} each` : "",
-              },
-              {
-                value: "even",
-                title: t`Split evenly`,
-                sub: t`Faster, with no agreement numbers.`,
-                end: t`about ${ceil} each`,
-                ...(sum.n < 2 ? { disabled: t`Needs two or more reviewers` } : {}),
-              },
-              {
-                value: "per",
-                title: t`Choose per slide`,
-                sub: t`For example an expert for the hard ones.`,
-                end:
-                  sum.n && draft.split === "per" && counts.length
-                    ? Math.min(...counts) === Math.max(...counts)
-                      ? `${counts[0]} each`
-                      : t`${Math.min(...counts)} to ${Math.max(...counts)} each`
-                    : "",
-                under: sum.n ? <PerSlideGrid {...{ draft, data, update }} /> : null,
-              },
-            ]}
-          />
-          <FieldNote error={errors.get("split")} />
-        </div>
-      </Zone>
+      {count ? (
+        <CountWayZone draft={draft} people={sum.n} update={update} />
+      ) : (
+        <Zone title={t`How the work is split`} sub={t`${plural(sum.ns, "slide")} in this task.`}>
+          <div className="grid gap-1.5" id={fieldId("split")}>
+            <RadioRows
+              label={t`How the work is split`}
+              value={draft.split}
+              onChange={(value) =>
+                update((current) => ({ ...current, split: value as Draft["split"] }))
+              }
+              options={[
+                {
+                  value: "all",
+                  title: t`Everyone reviews all`,
+                  sub: t`Each reviewer gets every slide, which gives agreement between them.`,
+                  end: sum.n ? `${sum.ns} each` : "",
+                },
+                {
+                  value: "even",
+                  title: t`Split evenly`,
+                  sub: t`Faster, with no agreement numbers.`,
+                  end: t`about ${ceil} each`,
+                  ...(sum.n < 2 ? { disabled: t`Needs two or more reviewers` } : {}),
+                },
+                {
+                  value: "per",
+                  title: t`Choose per slide`,
+                  sub: t`For example an expert for the hard ones.`,
+                  end:
+                    sum.n && draft.split === "per" && counts.length
+                      ? Math.min(...counts) === Math.max(...counts)
+                        ? `${counts[0]} each`
+                        : t`${Math.min(...counts)} to ${Math.max(...counts)} each`
+                      : "",
+                  under: sum.n ? <PerSlideGrid {...{ draft, data, update }} /> : null,
+                },
+              ]}
+            />
+            <FieldNote error={errors.get("split")} />
+          </div>
+        </Zone>
+      )}
     </>
   );
 }

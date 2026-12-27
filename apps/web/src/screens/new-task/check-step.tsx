@@ -12,11 +12,13 @@ import {
 } from "@parfocal/ui/components/select";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { Zone } from "@parfocal/ui/components/zone";
+import { CountCheckStep } from "./count-steps.tsx";
 import {
   type DecisionKindKey,
   decisionKindsFor,
   estimateText,
   isAnnotate,
+  isCount,
   questionKinds,
   roiRow,
   scopeRows,
@@ -52,6 +54,7 @@ function AnnotateCheckStep({ draft, data, update }: StepProps) {
 }
 
 export function CheckStep(props: StepProps) {
+  if (isCount(props.draft)) return <CountCheckStep {...props} />;
   return isAnnotate(props.draft) ? (
     <AnnotateCheckStep {...props} />
   ) : (

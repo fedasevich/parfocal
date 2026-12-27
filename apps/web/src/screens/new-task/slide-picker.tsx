@@ -7,8 +7,9 @@ import { useState } from "react";
 import {
   type Draft,
   groupState,
-  isAnnotate,
+  isCount,
   type SlideChoice,
+  slideFits,
   type TaskData,
   withSlides,
 } from "./model.ts";
@@ -39,7 +40,6 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
     const slide = byId.get(id);
     return slide && !grouped.has(id) ? [slide] : [];
   });
-  const needsSet = !isAnnotate(draft);
   const matches = (slide: SlideChoice, title: string) =>
     needle === "" || `${slide.name} ${title}`.toLowerCase().includes(needle);
   const whereOf = (slide: SlideChoice) =>
@@ -58,9 +58,9 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
   );
   const empty = visibleIds.length === 0;
   const noteSet = (slide: SlideChoice) =>
-    needsSet && !slide.sets.includes(draft.resultSetId) ? (
+    !slideFits(draft, data, slide) ? (
       <span className="text-body-sm text-fg-dim">
-        <Trans>no {short}</Trans>
+        {isCount(draft) ? <Trans>no cells to count</Trans> : <Trans>no {short}</Trans>}
       </span>
     ) : (
       <SetTags data={data} ids={slide.sets} />

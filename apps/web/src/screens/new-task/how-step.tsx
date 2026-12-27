@@ -22,6 +22,7 @@ import {
   detailOfChoice,
   displaySummary,
   isAnnotate,
+  isCount,
   type LockKey,
   lockKeys,
   missedKind,
@@ -400,6 +401,7 @@ function AnnotateHowStep(props: StepProps) {
 }
 
 export function HowStep(props: StepProps) {
+  if (isCount(props.draft)) return <WhenZone {...props} />;
   return isAnnotate(props.draft) ? <AnnotateHowStep {...props} /> : <ReviewHowStep {...props} />;
 }
 

@@ -6,6 +6,7 @@ import { TextLink } from "@parfocal/ui/components/text-link";
 import { Textarea } from "@parfocal/ui/components/textarea";
 import { Zone } from "@parfocal/ui/components/zone";
 import type { ReactNode } from "react";
+import { useCountWays } from "./count-steps.tsx";
 import {
   andJoin,
   decisionKindsFor,
@@ -14,6 +15,7 @@ import {
   estimateText,
   hoursText,
   isAnnotate,
+  isCount,
   mapping as mappingOf,
   mappingOk,
   numberList,
@@ -24,7 +26,7 @@ import {
   scopePhrase,
   slidesWithResult,
   splitText,
-  stepNames,
+  stepNameFor,
   summary,
 } from "./model.ts";
 import { FieldNote, GroupTitle } from "./parts.tsx";
@@ -36,6 +38,10 @@ type ReviewRow = [IconName, string, ReactNode];
 export function SendStep({ draft, data, update, goTo }: StepProps) {
   const { t } = useLingui();
 
+  const ways = useCountWays();
+  const insideNames = data.rois
+    .filter((roi) => draft.count.inside.includes(roi.key))
+    .map((roi) => roi.name);
   const sum = summary(draft, data);
   const template = data.templates.find((candidate) => candidate.id === draft.templateId);
   const set = data.resultSets.find((candidate) => candidate.id === draft.resultSetId);
@@ -191,7 +197,51 @@ export function SendStep({ draft, data, update, goTo }: StepProps) {
       ],
     ],
   ];
-  const groups = isAnnotate(draft) ? annotateGroups : reviewGroups;
+  const when: ReviewRow[] = [
+    ["calendar", t`Due`, draft.due ? dueText(draft.due) : ""],
+    [
+      "bell",
+      t`Reminders`,
+      reminderChoices.find((choice) => choice.key === draft.reminders)?.name ?? "",
+    ],
+  ];
+  const countGroups: [StepKey, ReviewRow[]][] = [
+    ["kind", [["flag", t`Kind`, t`Count stained cells`]]],
+    [
+      "slides",
+      [
+        [
+          "slides",
+          t`Slides`,
+          sum.ns
+            ? t`${sum.ns} of ${plural(sum.all, "slide")}${out ? t`, ${out} without cells to count` : ""}`
+            : "",
+        ],
+        ["layers", t`Cells from`, set?.label ?? ""],
+        ["text", t`Task name`, draft.name.trim()],
+      ],
+    ],
+    [
+      "reviewers",
+      [
+        ["users", t`Who counts`, people],
+        ["list", t`How they count`, ways[draft.count.way].title],
+      ],
+    ],
+    [
+      "check",
+      [
+        ["target", t`Start cutoff`, draft.count.cutoff.toFixed(2)],
+        [
+          "poly",
+          t`Where`,
+          insideNames.length ? t`Only inside ${andJoin(insideNames)}` : t`The whole slide`,
+        ],
+      ],
+    ],
+    ["how", when],
+  ];
+  const groups = isCount(draft) ? countGroups : isAnnotate(draft) ? annotateGroups : reviewGroups;
   return (
     <>
       <Zone title={t`Check before you send`}>
@@ -199,7 +249,7 @@ export function SendStep({ draft, data, update, goTo }: StepProps) {
           {groups.map(([step, rows]) => (
             <div key={step} className="grid gap-2.5">
               <div className="flex items-center justify-between gap-3">
-                <GroupTitle>{stepNames[step]}</GroupTitle>
+                <GroupTitle>{stepNameFor(draft.kind, step)}</GroupTitle>
                 <TextLink onClick={() => goTo(step)}>
                   <Trans>Change</Trans>
                 </TextLink>
@@ -239,14 +289,22 @@ export function SendStep({ draft, data, update, goTo }: StepProps) {
             rows={3}
             maxLength={500}
             value={draft.note}
-            placeholder={t`For example, the boundaries in A1 matter most this round.`}
+            placeholder={
+              isCount(draft)
+                ? t`For example, leave out the edge of the tissue.`
+                : t`For example, the boundaries in A1 matter most this round.`
+            }
             onChange={(event) => {
               const note = event.target.value;
               update((current) => ({ ...current, note }));
             }}
           />
           <FieldNote
-            help={t`Added to the email the reviewers get.`}
+            help={
+              isCount(draft)
+                ? t`Added to the email they get.`
+                : t`Added to the email the reviewers get.`
+            }
             count={t`${draft.note.length} of 500`}
           />
         </div>

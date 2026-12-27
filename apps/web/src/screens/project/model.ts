@@ -1,4 +1,4 @@
-import type { TaskStates } from "@parfocal/api-client";
+import type { TaskKind, TaskStates } from "@parfocal/api-client";
 
 export const automaticImportsId = "automatic-imports";
 
@@ -47,12 +47,20 @@ export function reviewerProgress(states: TaskStates | undefined, me?: string): R
 
 type TaskLook = { label: string; tone: "accent" | "neutral" | "ok" };
 
-export function taskStatus(states: TaskStates | undefined, progress: ReviewerProgress[]): TaskLook {
+export function taskStatus(
+  states: TaskStates | undefined,
+  progress: ReviewerProgress[],
+  kind?: TaskKind,
+): TaskLook {
   if (states?.signed_off_at) return { label: "Signed off", tone: "ok" };
   const complete = progress.length > 0 && progress.every((row) => row.done === row.total);
+  const started = progress.some((row) => row.done > 0);
+  if (kind === "count" && started) {
+    return complete ? { label: "Counted", tone: "ok" } : { label: "Counting", tone: "accent" };
+  }
   if (complete && states?.whole !== false) {
     return { label: "Ready to sign off", tone: "ok" };
   }
-  if (progress.some((row) => row.done > 0)) return { label: "In review", tone: "accent" };
+  if (started) return { label: "In review", tone: "accent" };
   return { label: "Assigned", tone: "neutral" };
 }

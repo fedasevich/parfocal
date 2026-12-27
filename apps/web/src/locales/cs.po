@@ -132,6 +132,10 @@ msgstr ""
 msgid ", {out} without {short}"
 msgstr ""
 
+#: src/screens/new-task/send-step.tsx
+msgid ", {out} without cells to count"
+msgstr ""
+
 #: src/screens/disagreements/queue-screen.tsx
 msgid ", after the reviewer decided. The decision is about the old outline."
 msgstr ""
@@ -203,7 +207,7 @@ msgid ": Bearer $TOKEN\n"
 "{ "
 msgstr ""
 
-#. placeholder {0}: plural(count, "thing")
+#. placeholder {0}: plural(open, "thing")
 #: src/screens/new-task/new-task-screen.tsx
 msgid ". {0} to fix"
 msgstr ""
@@ -329,6 +333,15 @@ msgstr ""
 #. placeholder {0}: others.length
 #: src/screens/settings/settings-screen.tsx
 msgid "{0, plural, one {# other device is signed in: {names}.} other {# other devices are signed in: {names}.}}"
+msgstr ""
+
+#. placeholder {0}: created?.reviewer_count ?? draft.reviewers.length
+#. placeholder {0}: task.reviewer_count
+#. placeholder {0}: task?.reviewer_count ?? 0
+#: src/screens/count-results/count-results-screen.tsx
+#: src/screens/new-task/new-task-screen.tsx
+#: src/screens/project/task-details-drawer.tsx
+msgid "{0, plural, one {# person} other {# people}}"
 msgstr ""
 
 #. placeholder {0}: set.region_count
@@ -659,12 +672,13 @@ msgid "{0} AI result sets"
 msgstr ""
 
 #. placeholder {0}: pair.first
+#. placeholder {0}: people.byId(pair.first_user_id).name
 #. placeholder {0}: plural(model.slides.length, "slide")
-#. placeholder {0}: plural(model.uploadSlides.length, "slide")
 #. placeholder {1}: pair.second
+#. placeholder {1}: people.byId(pair.second_user_id).name
 #. placeholder {1}: plural(model.uploadResults.length, "result")
-#. placeholder {1}: plural(model.uploadingResults, "result file")
 #: ../../packages/ui/src/components/analysis-cards.tsx
+#: src/screens/count-results/slide-agreement.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/progress-step.tsx
@@ -709,6 +723,11 @@ msgstr ""
 #. placeholder {0}: joinAnd(bare)
 #: src/screens/upload/progress-step.tsx
 msgid "{0} came without AI results. You can add results later."
+msgstr ""
+
+#. placeholder {0}: person.name
+#: src/screens/count-results/reopen-count.tsx
+msgid "{0} can change the count again"
 msgstr ""
 
 #. placeholder {0}: format.integer(summary.cells)
@@ -941,6 +960,11 @@ msgstr ""
 msgid "{0} in the task. Added slides go to every reviewer."
 msgstr ""
 
+#. placeholder {0}: plural(remaining.length + added.length, "slide")
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "{0} in the task. Added slides go to everyone."
+msgstr ""
+
 #. placeholder {0}: plural(sum.ns, "slide")
 #: src/screens/new-task/reviewers-step.tsx
 msgid "{0} in this task."
@@ -962,6 +986,11 @@ msgstr ""
 #. placeholder {2}: item.key
 #: src/screens/project/settings-tab.tsx
 msgid "{0} is a class in {1}, on key {2}"
+msgstr ""
+
+#. placeholder {0}: task.name
+#: src/shell/review-task-only.tsx
+msgid "{0} is a counting task. Each slide is finished when its count is submitted."
 msgstr ""
 
 #. placeholder {0}: person.name
@@ -1291,6 +1320,7 @@ msgstr ""
 #. placeholder {0}: sum.ns
 #. placeholder {1}: plural(sum.all, "slide")
 #. placeholder {2}: out ? t`, ${out} without ${short}` : ""
+#. placeholder {2}: out ? t`, ${out} without cells to count` : ""
 #: src/screens/new-task/send-step.tsx
 msgid "{0} of {1}{2}"
 msgstr ""
@@ -2042,6 +2072,12 @@ msgstr ""
 msgid "{count, plural, one {# decision was not saved and is back as it was.} other {# decisions were not saved and are back as they were.}}"
 msgstr ""
 
+#. placeholder {0}: group.title
+#. placeholder {1}: group.title
+#: src/screens/new-task/steps.tsx
+msgid "{count, plural, one {# slide in {0} has no finished cells to count and is left out.} other {# slides in {1} have no finished cells to count and are left out.}}"
+msgstr ""
+
 #: src/screens/developer/bench-section.tsx
 msgid "{count, plural, one {Export CSV, # run} other {Export CSV, # runs}}"
 msgstr ""
@@ -2494,6 +2530,14 @@ msgstr ""
 msgid "{pendingKeys} overlaps {0} ({theirKeys})"
 msgstr ""
 
+#: src/screens/count-results/count-results-screen.tsx
+msgid "{people} each make their own count."
+msgstr ""
+
+#: src/screens/count-results/count-results-screen.tsx
+msgid "{people} share one count on each slide."
+msgstr ""
+
 #. placeholder {0}: formatBytes(sent)
 #. placeholder {1}: formatBytes(total)
 #: src/screens/upload/live-wizard.tsx
@@ -2539,6 +2583,10 @@ msgstr ""
 
 #: src/annotations/smart-layer.tsx
 msgid "{queuedCount} queued"
+msgstr ""
+
+#: src/screens/count-results/count-share.tsx
+msgid "{range} with the undefined cells"
 msgstr ""
 
 #: src/screens/review/object-card.tsx
@@ -3944,6 +3992,10 @@ msgstr ""
 msgid "Added to the email the reviewers get."
 msgstr ""
 
+#: src/screens/new-task/send-step.tsx
+msgid "Added to the email they get."
+msgstr ""
+
 #. placeholder {0}: added.join(", ")
 #: ../../packages/ui/src/components/review-popovers.tsx
 msgid "Added, {0}"
@@ -4128,6 +4180,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Agreement on"
+msgstr ""
+
+#: src/screens/count-results/slide-agreement.tsx
+msgid "Agreement on {label}"
 msgstr ""
 
 #: src/viewer/stage-maps.tsx
@@ -4315,6 +4371,7 @@ msgstr ""
 msgid "All AI runs"
 msgstr ""
 
+#: src/screens/count-results/slide-agreement.tsx
 #: src/screens/measurements/region-table.tsx
 msgid "All cells"
 msgstr ""
@@ -4399,6 +4456,10 @@ msgstr ""
 #: ../../packages/ui/src/components/annotate-task.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
 msgid "Allowed with cells left unchecked"
+msgstr ""
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Already counted, so it stays in the task"
 msgstr ""
 
 #: src/screens/onboarding/sign-up-screen.tsx
@@ -5561,6 +5622,10 @@ msgstr ""
 msgid "Cancelling, keeping the finished tiles"
 msgstr ""
 
+#: src/screens/count-results/slide-agreement.tsx
+msgid "Cannot be computed"
+msgstr ""
+
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Cannot change the category"
 msgstr ""
@@ -5637,6 +5702,7 @@ msgstr ""
 #: ../../packages/ui/src/components/findings-panel.tsx
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/count-results/slide-agreement.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/measurements/region-table.tsx
 #: src/screens/project/settings-tab.tsx
@@ -5650,6 +5716,15 @@ msgstr ""
 
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Cells agreed with the AI"
+msgstr ""
+
+#. placeholder {0}: defaultCutoff.toFixed(2)
+#: src/screens/new-task/count-steps.tsx
+msgid "Cells at least this dark start as positive. {0} is the usual start, and people can move it while they count."
+msgstr ""
+
+#: src/screens/new-task/send-step.tsx
+msgid "Cells from"
 msgstr ""
 
 #. placeholder {0}: cells.length
@@ -5685,6 +5760,10 @@ msgstr ""
 
 #: src/screens/new-task/reviewers-step.tsx
 msgid "Cells per slide"
+msgstr ""
+
+#: src/screens/new-task/steps.tsx
+msgid "Cells to count"
 msgstr ""
 
 #: src/screens/review/viewer-frame.tsx
@@ -6392,6 +6471,10 @@ msgstr ""
 msgid "Cohen kappa"
 msgstr ""
 
+#: src/screens/count-results/slide-agreement.tsx
+msgid "Cohen's kappa"
+msgstr ""
+
 #: src/annotations/layers-tree.tsx
 msgid "Collapse {name}"
 msgstr ""
@@ -6759,6 +6842,14 @@ msgid "Continue <0/>"
 msgstr ""
 
 #: src/screens/my-work/to-review-tab.tsx
+msgid "Continue counting"
+msgstr ""
+
+#: src/screens/my-work/to-review-tab.tsx
+msgid "Continue counting <0/>"
+msgstr ""
+
+#: src/screens/my-work/to-review-tab.tsx
 msgid "Continue deciding"
 msgstr ""
 
@@ -6943,6 +7034,15 @@ msgstr ""
 msgid "count its tumor cells"
 msgstr ""
 
+#: src/shell/page-title-names.ts
+msgid "Count results"
+msgstr ""
+
+#: src/screens/new-task/send-step.tsx
+#: src/screens/new-task/steps.tsx
+msgid "Count stained cells"
+msgstr ""
+
 #: src/viewer/stain/stain-panel.tsx
 msgid "Count stained cells in {name}"
 msgstr ""
@@ -6955,12 +7055,35 @@ msgstr ""
 msgid "Counted as 1.0"
 msgstr ""
 
+#: src/screens/count-results/count-results-screen.tsx
+#: src/screens/count-results/slide-agreement.tsx
 #: src/viewer/stain/stain-panel.tsx
 msgid "Counted cells"
 msgstr ""
 
+#: src/screens/project/task-details-drawer.tsx
+#: src/screens/project/tasks-tab.tsx
+msgid "Counting"
+msgstr ""
+
 #: src/viewer/stain/stain-options.tsx
 msgid "Counting options"
+msgstr ""
+
+#: src/shell/review-task-only.tsx
+msgid "Counting tasks have no dataset"
+msgstr ""
+
+#: src/shell/review-task-only.tsx
+msgid "Counting tasks have no disagreements"
+msgstr ""
+
+#: src/shell/review-task-only.tsx
+msgid "Counting tasks have no evaluation"
+msgstr ""
+
+#: src/shell/review-task-only.tsx
+msgid "Counting tasks have no sign-off"
 msgstr ""
 
 #: src/screens/dataset/dataset-screen.tsx
@@ -7787,6 +7910,14 @@ msgstr ""
 msgid "Double-click"
 msgstr ""
 
+#: src/screens/count-results/slide-agreement.tsx
+msgid "Doubtful cells"
+msgstr ""
+
+#: src/screens/count-results/slide-agreement.tsx
+msgid "Doubtful cells were set by hand by someone, or lie close to a cutoff. Kappa leaves out cells that either person kept undefined. The first submitted count of each person is compared."
+msgstr ""
+
 #: ../../packages/ui/src/components/icon.tsx
 msgid "Down"
 msgstr ""
@@ -7854,6 +7985,10 @@ msgstr ""
 
 #: src/screens/measurements/download-regions.tsx
 msgid "Download the table (CSV)"
+msgstr ""
+
+#: src/screens/count-results/count-results-screen.tsx
+msgid "Download the table of {label} (CSV)"
 msgstr ""
 
 #: src/study/study-screen.tsx
@@ -8099,6 +8234,7 @@ msgstr ""
 
 #: ../../packages/ui/src/components/review-popovers.tsx
 #: src/screens/new-task/how-step.tsx
+#: src/screens/new-task/send-step.tsx
 #: src/screens/onboarding/invite-screen.tsx
 #: src/screens/project/tasks-tab.tsx
 msgid "Due"
@@ -8167,8 +8303,20 @@ msgstr ""
 msgid "Each object needs a polygon in level 0 pixels. The contract has an example for MONAI Label."
 msgstr ""
 
+#: src/screens/new-task/count-steps.tsx
+msgid "Each on their own"
+msgstr ""
+
+#: src/screens/new-task/new-task-screen.tsx
+msgid "Each person gets one email, and the task shows at the top of their My work."
+msgstr ""
+
 #: src/screens/admin/workspace-settings.tsx
 msgid "Each person lets people turn them off in their own Settings."
+msgstr ""
+
+#: src/screens/new-task/count-steps.tsx
+msgid "Each person makes their own count, and nobody sees the others until everyone has submitted."
 msgstr ""
 
 #: src/screens/upload/formats-drawer.tsx
@@ -8521,6 +8669,10 @@ msgstr ""
 msgid "Every cell of this zone has an answer"
 msgstr ""
 
+#: src/screens/new-task/count-steps.tsx
+msgid "Every cell on the slide is counted. Add a region to stay inside it."
+msgstr ""
+
 #: src/screens/project/folder-slides-editor.tsx
 #: src/screens/project/slide-edit-dialog.tsx
 msgid "Every change is kept in the audit log."
@@ -8676,6 +8828,10 @@ msgstr ""
 msgid "Everyone behind was nudged"
 msgstr ""
 
+#: src/screens/new-task/count-steps.tsx
+msgid "Everyone gets every slide. This cannot change once someone has changed a count."
+msgstr ""
+
 #: src/screens/home/announcements.tsx
 msgid "Everyone in this workspace sees it on Home."
 msgstr ""
@@ -8686,6 +8842,10 @@ msgstr ""
 
 #: src/screens/new-task/reviewers-step.tsx
 msgid "Everyone reviews all"
+msgstr ""
+
+#: src/screens/new-task/count-steps.tsx
+msgid "Everyone works on the same count and sees each change the others make."
 msgstr ""
 
 #: src/screens/home/activity-card.tsx
@@ -9318,6 +9478,14 @@ msgstr ""
 msgid "For example, Fill by score"
 msgstr ""
 
+#: src/screens/new-task/steps.tsx
+msgid "For example, Ki-67 round 1"
+msgstr ""
+
+#: src/screens/new-task/send-step.tsx
+msgid "For example, leave out the edge of the tissue."
+msgstr ""
+
 #: src/screens/admin/templates.tsx
 msgid "For example, Lymph node detection"
 msgstr ""
@@ -9424,6 +9592,11 @@ msgstr ""
 #: ../../packages/ui/src/components/team.tsx
 #: src/screens/developer/developer-screen.tsx
 msgid "From"
+msgstr ""
+
+#. placeholder {0}: cellsText(part.kappa_cells)
+#: src/screens/count-results/slide-agreement.tsx
+msgid "from {0} cells"
 msgstr ""
 
 #: src/viewer/pane-set-chooser.tsx
@@ -9607,8 +9780,8 @@ msgstr ""
 msgid "Go to {0}"
 msgstr ""
 
-#. placeholder {0}: stepNames[key]
-#. placeholder {1}: count && draft.seen.includes(key) ? t`. ${plural(count, "thing")} to fix` : ""
+#. placeholder {0}: nameOfStep(key)
+#. placeholder {1}: open && draft.seen.includes(key) ? t`. ${plural(open, "thing")} to fix` : ""
 #: src/screens/new-task/new-task-screen.tsx
 msgid "Go to {0}{1}"
 msgstr ""
@@ -10102,6 +10275,15 @@ msgstr ""
 
 #: src/screens/new-task/reviewers-step.tsx
 msgid "How the work is split"
+msgstr ""
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "how they count"
+msgstr ""
+
+#: src/screens/new-task/count-steps.tsx
+#: src/screens/new-task/send-step.tsx
+msgid "How they count"
 msgstr ""
 
 #: src/viewer/stage-display.tsx
@@ -10758,6 +10940,10 @@ msgstr ""
 msgid "Just now"
 msgstr ""
 
+#: src/screens/count-results/slide-agreement.tsx
+msgid "Kappa is the agreement beyond chance, where 1 is full agreement and 0 is what chance alone would give. Read the doubtful cells first, because clear background cells make every agreement look good."
+msgstr ""
+
 #: src/screens/evaluation/cutoff-zone.tsx
 msgid "Keep {lowest} or higher"
 msgstr ""
@@ -10769,6 +10955,10 @@ msgstr ""
 
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Keep as {className}"
+msgstr ""
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Keep at least one person"
 msgstr ""
 
 #: src/screens/new-task/task-edit-screen.tsx
@@ -11436,6 +11626,11 @@ msgstr ""
 
 #: ../../packages/ui/src/components/comment-thread-skeleton.tsx
 msgid "Loading the messages"
+msgstr ""
+
+#: src/screens/count-results/count-results-screen.tsx
+#: src/screens/count-results/slide-agreement.tsx
+msgid "Loading the numbers"
 msgstr ""
 
 #: src/screens/admin/overview.tsx
@@ -12488,6 +12683,10 @@ msgstr ""
 msgid "New classes"
 msgstr ""
 
+#: src/screens/new-task/new-task-screen.tsx
+msgid "New counting task"
+msgstr ""
+
 #: src/screens/upload/watched-folder.tsx
 msgid "New files in this folder arrive in {projectCode} on their own, checked like an upload."
 msgstr ""
@@ -12781,12 +12980,22 @@ msgstr ""
 msgid "No area visits recorded yet."
 msgstr ""
 
+#: src/screens/count-results/slide-agreement.tsx
 #: src/viewer/stain/stain-panel.tsx
 msgid "No cells"
 msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx
 msgid "No cells are counted yet."
+msgstr ""
+
+#: src/screens/count-results/count-share.tsx
+msgid "No cells counted"
+msgstr ""
+
+#: src/screens/new-task/modals.tsx
+#: src/screens/new-task/slide-picker.tsx
+msgid "no cells to count"
 msgstr ""
 
 #: src/measure/measurement-list.tsx
@@ -13085,6 +13294,10 @@ msgstr ""
 msgid "No slide matches these filters"
 msgstr ""
 
+#: src/screens/new-task/steps.tsx
+msgid "No slide of this project has finished cells yet. Run a model that finds cells first."
+msgstr ""
+
 #: src/annotations/task-export.ts
 msgid "No slide of this task is signed off yet. Only signed off slides go into the training data, so sign off at least one slide first."
 msgstr ""
@@ -13194,14 +13407,27 @@ msgstr ""
 msgid "No workspace yet"
 msgstr ""
 
+#: src/screens/count-results/count-results-screen.tsx
+msgid "Nobody"
+msgstr ""
+
 #: ../../packages/ui/src/components/comment-thread.tsx
 msgid "Nobody called \"{query}\" in this project."
+msgstr ""
+
+#: src/screens/count-results/slide-agreement.tsx
+msgid "Nobody could count this slide."
 msgstr ""
 
 #: src/screens/team/team-screen.tsx
 msgid "Nobody is behind right now"
 msgstr ""
 
+#: src/screens/count-results/count-results-screen.tsx
+msgid "Nobody sees another count, and no numbers show, until everyone on the slide has submitted."
+msgstr ""
+
+#: src/screens/count-results/count-results-screen.tsx
 #: src/screens/project/slides-tab.tsx
 msgid "Nobody yet"
 msgstr ""
@@ -13317,6 +13543,10 @@ msgstr ""
 msgid "Not connected yet. These controls show sample values."
 msgstr ""
 
+#: src/screens/count-results/count-share.tsx
+msgid "Not countable"
+msgstr ""
+
 #: src/study/console-participants.tsx
 msgid "Not counted in Analysis"
 msgstr ""
@@ -13388,7 +13618,7 @@ msgstr ""
 msgid "Not reached yet. Check the files first."
 msgstr ""
 
-#. placeholder {0}: stepNames[page === "sent" ? "send" : page]
+#. placeholder {0}: nameOfStep(page === "sent" ? "send" : page)
 #. placeholder {0}: steps[current]?.label ?? "this step"
 #: ../../packages/ui/src/components/flow-page.tsx
 #: src/screens/new-task/new-task-screen.tsx
@@ -13437,6 +13667,10 @@ msgstr ""
 #: ../../packages/ui/src/components/team.tsx
 #: src/screens/upload/server-check.tsx
 msgid "Not started"
+msgstr ""
+
+#: src/screens/count-results/count-results-screen.tsx
+msgid "Not submitted yet"
 msgstr ""
 
 #: ../../packages/ui/src/components/evaluation-report.tsx
@@ -13807,6 +14041,14 @@ msgstr ""
 msgid "Number"
 msgstr ""
 
+#: src/screens/count-results/count-results-screen.tsx
+msgid "Numbers below"
+msgstr ""
+
+#: src/screens/count-results/count-results-screen.tsx
+msgid "Numbers hidden"
+msgstr ""
+
 #: ../../packages/ui/src/components/evaluation-report.tsx
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 msgid "Object"
@@ -13997,7 +14239,7 @@ msgstr ""
 msgid "On"
 msgstr ""
 
-#. placeholder {0}: all.filter((slide) => slide.sets.includes(set.id)).length
+#. placeholder {0}: all.filter((slide) => slide.sets.includes(set.id) && (!counting || hasCellsOn(set, slide.id))).length
 #. placeholder {1}: sum.all
 #: src/screens/new-task/steps.tsx
 msgid "on {0} of {1}"
@@ -14143,12 +14385,30 @@ msgstr ""
 msgid "Only an owner of this project freezes a dataset version."
 msgstr ""
 
+#. placeholder {0}: andJoin(inside)
+#: src/screens/count-results/count-results-screen.tsx
+msgid "Only cells inside {0} are counted."
+msgstr ""
+
+#: src/screens/new-task/count-steps.tsx
+msgid "Only cells inside these regions are counted."
+msgstr ""
+
+#: src/screens/count-results/count-results-screen.tsx
+msgid "Only counting tasks have a results page."
+msgstr ""
+
 #: src/screens/review/display-tab.tsx
 msgid "Only for you, on {taskCode}. Every change redraws the slide at once."
 msgstr ""
 
 #: src/screens/new-task/check-step.tsx
 msgid "Only inside"
+msgstr ""
+
+#. placeholder {0}: andJoin(insideNames)
+#: src/screens/new-task/send-step.tsx
+msgid "Only inside {0}"
 msgstr ""
 
 #: ../../packages/ui/src/components/annotate-task.tsx
@@ -14477,6 +14737,10 @@ msgstr ""
 
 #: src/study/trace/replay-panel.tsx
 msgid "Opening the recording"
+msgstr ""
+
+#: src/screens/count-results/count-results-screen.tsx
+msgid "Opening the results"
 msgstr ""
 
 #: src/viewer/slide-address-check.tsx
@@ -14848,6 +15112,7 @@ msgstr ""
 msgid "Painted map"
 msgstr ""
 
+#: src/screens/count-results/slide-agreement.tsx
 #: src/screens/shared-report/shared-report-screen.tsx
 msgid "Pair"
 msgstr ""
@@ -15126,10 +15391,15 @@ msgstr ""
 msgid "Pen"
 msgstr ""
 
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "people"
+msgstr ""
+
 #: ../../packages/ui/src/components/icon.tsx
 #: src/screens/admin/connect-model.tsx
 #: src/screens/admin/overview.tsx
 #: src/screens/admin/people.tsx
+#: src/screens/new-task/task-edit-screen.tsx
 #: src/screens/project/project-page.tsx
 #: src/screens/team/team-screen.tsx
 msgid "People"
@@ -15149,6 +15419,10 @@ msgstr ""
 msgid "People could not load"
 msgstr ""
 
+#: src/screens/new-task/steps.tsx
+msgid "People count the slides in this order. Drag a handle, or focus it and press the arrow keys."
+msgstr ""
+
 #: src/screens/admin/join-settings.tsx
 msgid "People from the domain"
 msgstr ""
@@ -15157,12 +15431,33 @@ msgstr ""
 msgid "People from your email domain who asked to join. They join as reviewers, and you can raise their role later."
 msgstr ""
 
+#: src/screens/project/delete-task-modal.tsx
+msgid "People lose the task from their work. The deletion is written to the audit log."
+msgstr ""
+
+#: src/screens/new-task/steps.tsx
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "People read this on their task card."
+msgstr ""
+
+#: src/screens/new-task/steps.tsx
+msgid "People see this name in My work and in the email."
+msgstr ""
+
+#: src/screens/new-task/steps.tsx
+msgid "People set which cells are positive and correct them. The output is the share of positive cells on each slide."
+msgstr ""
+
 #: src/screens/admin/workspace-settings.tsx
 msgid "People unlock with their password or passkey."
 msgstr ""
 
 #: src/screens/admin/connect-model.tsx
 msgid "People who can run it"
+msgstr ""
+
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "People who started to count stay in the task."
 msgstr ""
 
 #: src/screens/admin/connect-model.tsx
@@ -15219,6 +15514,7 @@ msgstr ""
 #: src/screens/admin/audit.tsx
 #: src/screens/admin/join-requests.tsx
 #: src/screens/admin/people.tsx
+#: src/screens/count-results/slide-agreement.tsx
 #: src/screens/team/team-screen.tsx
 msgid "Person"
 msgstr ""
@@ -15460,6 +15756,8 @@ msgstr ""
 msgid "positive on the whole slide"
 msgstr ""
 
+#: src/screens/count-results/count-results-screen.tsx
+#: src/screens/count-results/slide-agreement.tsx
 #: src/viewer/stain/stain-panel.tsx
 msgid "Positive share"
 msgstr ""
@@ -16176,6 +16474,7 @@ msgstr ""
 msgid "Regions match at an overlap (IoU) of at least"
 msgstr ""
 
+#: src/screens/new-task/count-steps.tsx
 #: src/screens/new-task/reviewers-step.tsx
 msgid "Regions of interest"
 msgstr ""
@@ -16346,6 +16645,7 @@ msgid "Renderer"
 msgstr ""
 
 #: ../../packages/ui/src/components/thread-popover.tsx
+#: src/screens/count-results/reopen-count.tsx
 msgid "Reopen"
 msgstr ""
 
@@ -16355,6 +16655,19 @@ msgstr ""
 
 #: src/viewer/stage-submitted.tsx
 msgid "Reopen my review"
+msgstr ""
+
+#. placeholder {0}: person.name
+#: src/screens/count-results/reopen-count.tsx
+msgid "Reopen the count of {0}"
+msgstr ""
+
+#: src/screens/count-results/reopen-count.tsx
+msgid "Reopen this count"
+msgstr ""
+
+#: src/screens/count-results/reopen-count.tsx
+msgid "Reopening"
 msgstr ""
 
 #: src/screens/upload/files-step.tsx
@@ -16668,7 +16981,10 @@ msgstr ""
 
 #: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/ai-runs/launch-rows.tsx
+#: src/screens/count-results/count-results-screen.tsx
 #: src/screens/project/project-page.tsx
+#: src/screens/project/task-details-drawer.tsx
+#: src/screens/project/task-row-menu.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Results"
 msgstr ""
@@ -16836,6 +17152,7 @@ msgstr ""
 msgid "Review progress"
 msgstr ""
 
+#: src/screens/count-results/count-results-screen.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/measurements/task-regions-screen.tsx
 #: src/screens/new-task/new-task-screen.tsx
@@ -17446,6 +17763,10 @@ msgstr ""
 msgid "Same name only"
 msgstr ""
 
+#: src/screens/count-results/slide-agreement.tsx
+msgid "Same state"
+msgstr ""
+
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/home/home-screen.tsx
 msgid "Sample"
@@ -17883,6 +18204,10 @@ msgstr ""
 msgid "See the fix"
 msgstr ""
 
+#: src/shell/review-task-only.tsx
+msgid "See the results"
+msgstr ""
+
 #: src/viewer/stage-guided-view.tsx
 msgid "See the whole slide"
 msgstr ""
@@ -18076,11 +18401,11 @@ msgstr ""
 
 #. placeholder {0}: draft.invites.length
 #: src/screens/new-task/new-task-screen.tsx
-msgid "Sent to {reviewerCount} and {0} invited on {sentOn}"
+msgid "Sent to {sentTo} and {0} invited on {sentOn}"
 msgstr ""
 
 #: src/screens/new-task/new-task-screen.tsx
-msgid "Sent to {reviewerCount} on {sentOn}"
+msgid "Sent to {sentTo} on {sentOn}"
 msgstr ""
 
 #: src/screens/admin/connect-model.tsx
@@ -18205,6 +18530,10 @@ msgid "Settings can change later"
 msgstr ""
 
 #: src/screens/new-task/new-task-screen.tsx
+msgid "Settings can change until someone starts to count."
+msgstr ""
+
+#: src/screens/new-task/new-task-screen.tsx
 msgid "Settings can change until the first review starts."
 msgstr ""
 
@@ -18261,6 +18590,10 @@ msgstr ""
 
 #: src/presence/viewing-now.tsx
 msgid "Share my view"
+msgstr ""
+
+#: src/screens/count-results/slide-agreement.tsx
+msgid "Share per person on {label}"
 msgstr ""
 
 #: src/screens/evaluation/report-pages.tsx
@@ -18503,6 +18836,14 @@ msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Show the motion vector"
+msgstr ""
+
+#: src/screens/count-results/count-results-screen.tsx
+msgid "Show the numbers"
+msgstr ""
+
+#: src/screens/count-results/count-results-screen.tsx
+msgid "Show the numbers of {label}"
 msgstr ""
 
 #: ../../packages/ui/src/components/review-top-bar.tsx
@@ -18902,6 +19243,7 @@ msgstr ""
 #: ../../packages/ui/src/components/evaluation-report.tsx
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/screens/ai-runs/ai-run-drawer.tsx
+#: src/screens/count-results/count-results-screen.tsx
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/my-work/all-slides-tab.tsx
@@ -19035,6 +19377,7 @@ msgstr ""
 #: ../../packages/ui/src/components/icon.tsx
 #: src/screens/ai-runs/ai-run-drawer.tsx
 #: src/screens/annotate-task/new-annotate-task.tsx
+#: src/screens/count-results/count-results-screen.tsx
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/jobs/run-model-window.tsx
 #: src/screens/new-task/send-step.tsx
@@ -19271,6 +19614,10 @@ msgstr ""
 msgid "Someone else changed the groups, so they were reloaded. Your last group edit was not saved."
 msgstr ""
 
+#: src/screens/new-task/count-steps.tsx
+msgid "Someone has already changed a count, so the way of counting and the start cutoff are fixed. To count another way, duplicate the task."
+msgstr ""
+
 #: src/screens/settings/settings-screen.tsx
 #: src/shell/palette-labels.tsx
 msgid "Someone mentions me"
@@ -19486,6 +19833,15 @@ msgid "Start correcting"
 msgstr ""
 
 #: src/screens/my-work/to-review-tab.tsx
+msgid "Start counting"
+msgstr ""
+
+#: src/screens/new-task/count-steps.tsx
+#: src/screens/new-task/send-step.tsx
+msgid "Start cutoff"
+msgstr ""
+
+#: src/screens/my-work/to-review-tab.tsx
 msgid "Start deciding"
 msgstr ""
 
@@ -19621,6 +19977,7 @@ msgstr ""
 #: src/screens/admin/sections.tsx
 #: src/screens/ai-runs/ai-runs-screen.tsx
 #: src/screens/ai-runs/launch-rows.tsx
+#: src/screens/count-results/count-results-screen.tsx
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/project/tasks-tab.tsx
 msgid "Status"
@@ -19871,10 +20228,16 @@ msgid "Submit your opinion form"
 msgstr ""
 
 #: src/routes/issue-states.tsx
+#: src/screens/count-results/count-results-screen.tsx
 #: src/screens/my-work/finished-section.tsx
 #: src/shell/page-title-names.ts
 #: src/viewer/stage-opinion.tsx
 msgid "Submitted"
+msgstr ""
+
+#. placeholder {0}: people.byId(count.submitted_by).name
+#: src/screens/count-results/count-results-screen.tsx
+msgid "Submitted by {0}"
 msgstr ""
 
 #: src/viewer/live-top-bar.tsx
@@ -20401,6 +20764,10 @@ msgstr ""
 msgid "The adjudicator sees only the rows asked for and decides each. The result flows back into the queue."
 msgstr ""
 
+#: src/screens/count-results/slide-agreement.tsx
+msgid "The agreement could not load"
+msgstr ""
+
 #: ../../packages/ui/src/components/cell-hover-card.tsx
 msgid "The AI called it"
 msgstr ""
@@ -20600,6 +20967,18 @@ msgstr ""
 
 #: src/viewer/remote-slide-notice.tsx
 msgid "The copy could not be started. Try again."
+msgstr ""
+
+#: src/screens/count-results/reopen-count.tsx
+msgid "The count can be changed again"
+msgstr ""
+
+#: src/screens/count-results/reopen-count.tsx
+msgid "The count could not be reopened. Try again."
+msgstr ""
+
+#: src/screens/project/delete-task-modal.tsx
+msgid "The counts made in this task go away with it."
 msgstr ""
 
 #: ../../packages/ui/src/components/report-templates.tsx
@@ -20861,6 +21240,14 @@ msgstr ""
 
 #: src/viewer/stage-maps.tsx
 msgid "The map could not be made from this result."
+msgstr ""
+
+#: src/screens/count-results/slide-agreement.tsx
+msgid "The mean share is {mean}, and the people range from {spread}."
+msgstr ""
+
+#: src/screens/count-results/slide-agreement.tsx
+msgid "The mean share is {mean}."
 msgstr ""
 
 #: src/screens/measurements/task-regions-screen.tsx
@@ -21217,6 +21604,10 @@ msgstr ""
 msgid "The result sets {0} did not import, so their objects are not shown."
 msgstr ""
 
+#: src/screens/count-results/count-results-screen.tsx
+msgid "The results could not load"
+msgstr ""
+
 #: ../../packages/ui/src/components/slide-done-card.tsx
 msgid "The review could not be submitted. Nothing was lost, every decision is saved."
 msgstr ""
@@ -21424,6 +21815,10 @@ msgstr ""
 msgid "The shapes with their groups, notes and cell calls, which Parfocal can import again"
 msgstr ""
 
+#: src/shell/review-task-only.tsx
+msgid "The share of positive cells is in the results. Nothing was changed."
+msgstr ""
+
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "The sign-off could not load"
 msgstr ""
@@ -21603,7 +21998,7 @@ msgid "the task when they join."
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
-msgid "The task wizard has six steps, shown here. The first asks for the kind, a review of AI results or an annotate task for experts."
+msgid "The task wizard has six steps, shown here. The first asks for the kind, a review of AI results, an annotate task for experts or a count of stained cells."
 msgstr ""
 
 #: src/feedback/feedback-dialog.tsx
@@ -21731,12 +22126,17 @@ msgstr ""
 msgid "The whole session goes away for good: the task results, timings, questionnaire answers and the recording."
 msgstr ""
 
+#: src/screens/new-task/send-step.tsx
 #: src/screens/review/slide-still.tsx
 msgid "The whole slide"
 msgstr ""
 
 #: src/screens/new-task/how-step.tsx
 msgid "The whole slide with every tool and the object list."
+msgstr ""
+
+#: src/screens/new-task/count-steps.tsx
+msgid "The whole slide, or add a region"
 msgstr ""
 
 #: ../../packages/ui/src/components/smart-minimap.tsx
@@ -21944,6 +22344,10 @@ msgstr ""
 msgid "This is Home, and this list opens every other page. The ring shows the control each step is about. Press Next to go on."
 msgstr ""
 
+#: src/screens/count-results/count-results-screen.tsx
+msgid "This is not a counting task"
+msgstr ""
+
 #: src/app-tour/tour-chapters.ts
 msgid "This is the compare layout. Both slides move together, and the minimap shows where you are on the whole slide."
 msgstr ""
@@ -22013,6 +22417,10 @@ msgstr ""
 
 #: src/viewer/no-classes-card.tsx
 msgid "This project has no classes"
+msgstr ""
+
+#: src/screens/new-task/count-steps.tsx
+msgid "This project has no regions of interest, so every cell on the slide is counted."
 msgstr ""
 
 #: src/screens/annotate-task/new-annotate-task.tsx
@@ -22390,6 +22798,10 @@ msgstr ""
 msgid "To check"
 msgstr ""
 
+#: src/screens/my-work/to-review-tab.tsx
+msgid "To do"
+msgstr ""
+
 #: src/screens/admin/people.tsx
 msgid "To Fakultní nemocnice Vltava"
 msgstr ""
@@ -22442,6 +22854,10 @@ msgstr ""
 #: src/screens/project/task-details-drawer.tsx
 #: src/screens/project/tasks-tab.tsx
 msgid "Today"
+msgstr ""
+
+#: src/screens/new-task/count-steps.tsx
+msgid "Together in one count"
 msgstr ""
 
 #: src/screens/admin/api-section.tsx
@@ -22879,6 +23295,11 @@ msgstr ""
 #. placeholder {0}: at + 1
 #: src/viewer/stain/stain-panel.tsx
 msgid "Undefined cell {0} of {count}"
+msgstr ""
+
+#: src/screens/count-results/count-results-screen.tsx
+#: src/screens/count-results/slide-agreement.tsx
+msgid "Undefined cells"
 msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx
@@ -23432,6 +23853,10 @@ msgstr ""
 msgid "Waiting"
 msgstr ""
 
+#: src/screens/count-results/count-results-screen.tsx
+msgid "Waiting for"
+msgstr ""
+
 #: src/gpu/gpu-wait-notice.tsx
 msgid "Waiting for a GPU"
 msgstr ""
@@ -23693,6 +24118,11 @@ msgstr ""
 msgid "What Parfocal sends to your server and what it expects back"
 msgstr ""
 
+#: src/screens/new-task/steps.tsx
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "What people should know before they count. Optional."
+msgstr ""
+
 #: src/screens/new-task/check-step.tsx
 msgid "What reviewers answer for each object. Every answer keeps its raw value, so counts can be worked out again later."
 msgstr ""
@@ -23813,6 +24243,7 @@ msgstr ""
 
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/my-work/to-review-tab.tsx
+#: src/screens/new-task/send-step.tsx
 msgid "Where"
 msgstr ""
 
@@ -23857,8 +24288,20 @@ msgstr ""
 msgid "Where the participant was on the slide"
 msgstr ""
 
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "where to count"
+msgstr ""
+
+#: src/screens/new-task/count-steps.tsx
+msgid "Where to count"
+msgstr ""
+
 #: src/screens/jobs/run-model-window.tsx
 msgid "Where to find cells"
+msgstr ""
+
+#: src/screens/count-results/slide-agreement.tsx
+msgid "Which cells"
 msgstr ""
 
 #: src/screens/admin/sections.tsx
@@ -23896,6 +24339,12 @@ msgstr ""
 
 #: src/screens/admin/admin-shell.tsx
 msgid "Who can sign in and what each role can do"
+msgstr ""
+
+#: src/screens/new-task/reviewers-step.tsx
+#: src/screens/new-task/send-step.tsx
+#: src/screens/new-task/task-edit-screen.tsx
+msgid "Who counts"
 msgstr ""
 
 #: src/screens/disagreements/send-modal.tsx
@@ -24019,6 +24468,10 @@ msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
 msgid "With graph"
+msgstr ""
+
+#: src/screens/new-task/count-steps.tsx
+msgid "With one person there is nobody to compare with. Pick at least two."
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx
