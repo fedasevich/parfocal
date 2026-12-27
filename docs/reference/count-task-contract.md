@@ -20,7 +20,7 @@ Working contract between the server and the screen for ADR 0463 (counting is its
 | `GET "/edits"` | `listCountEdits` | `[{id, kind: "add" or "merge" or "reshape", outline: number[], hides: number[], state: "positive" or "negative", darkness: number or null, by, at}]` |
 | `POST "/edits"` | `addCountEdit` | makes one, returns it |
 | `DELETE "/edits/{edit_id}"` | `removeCountEdit` | undoes one |
-| `POST "/submit"`, `POST "/reopen"` | `submitTaskCount`, `reopenTaskCount` | lock and open again |
+| `POST "/submit"`, `POST "/reopen"` | `submitTaskCount`, `reopenTaskCount` | lock and open again. Submit takes `{not_countable: string or null}`, and `getTaskCount` returns it |
 | `GET "/table"`, `GET "/table.csv"` | `getTaskCountTable`, `downloadTaskCountTable` | `StainTable`, whole row counts only cells inside `inside`, with `share_low` and `share_high` |
 | `GET "/agreement"` | `getCountAgreement` | only for `own` and once `waiting_for` is empty, else 409 `counts-still-open` |
 

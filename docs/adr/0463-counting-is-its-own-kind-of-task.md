@@ -20,7 +20,13 @@ The owner tried the count in the plain viewer and wants viewing to stay viewing.
 8. Added, merged and reshaped cells belong to the count and never change the result of the model. A new cell gets positive or negative from the person when it is made, so it counts at once. The server measures its darkness afterwards for the record.
 9. The plain viewer shows counts read only and offers to create a counting task. Counts made there before stay readable. While a person has an unsubmitted `own` count on a slide, the viewer shows them no other count of that slide.
 
+10. A person can submit a slide as not countable with a reason, such as a failed stain or no tumor. It then has no share and stays out of the agreement.
+11. While walking the undefined cells, setting a state moves on to the next one. For a selection made by click, box or loop it does not move. Holding a key hides all outlines.
+12. Outlines are thin and lie outside the nucleus. A cell set by hand differs by the form of its line, not only by colour. The share is always shown with its number of counted cells.
+
 ## Consequences
+
+- Kept against the advice of the review: two people in one shared count, and adding, merging and reshaping cells. The owner asked for both.
 
 - Rejected: a lease that lets one person edit at a time. It is safer, but two doctors rarely sit on one slide at the same moment and it adds a state that can hang. The revision check is enough.
 - Rejected: forbidding undefined cells at submitting. It would force guesses at the boundary. The range shows what they could change.
