@@ -2,6 +2,17 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.147.2 (2026-12-27)
+
+### Fixes
+
+- TEST-065: Keep a submitted slide submitted when an older draft answer arrives late
+- TEST-065: Load nothing again after a submit unless the opinion never arrived
+
+### Docs
+
+- TEST-065: Log v0.147.1
+
 ## v0.147.1 (2026-12-27)
 
 ### Fixes
