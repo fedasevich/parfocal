@@ -116,6 +116,7 @@ export function StainOptions({
                 size="sm"
                 variant="secondary"
                 disabled={disabled}
+                busy={view.saving}
                 onClick={() => change({ ...rules, dab: example })}
               >
                 {t`Use as brown`}
@@ -124,6 +125,7 @@ export function StainOptions({
                 size="sm"
                 variant="secondary"
                 disabled={disabled}
+                busy={view.saving}
                 onClick={() => change({ ...rules, hematoxylin: example })}
               >
                 {t`Use as blue`}
@@ -136,6 +138,7 @@ export function StainOptions({
               variant="ghost"
               className="justify-self-start"
               disabled={disabled}
+              busy={view.saving}
               onClick={() => change(usual)}
             >
               {t`Use the standard colors`}

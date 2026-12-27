@@ -1,7 +1,17 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { getDownloadStainTableUrl, useGetStainTable } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
+import { Loader } from "@parfocal/ui/components/loader";
 import { NumberStepper } from "@parfocal/ui/components/number-stepper";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@parfocal/ui/components/table";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
 import { useState } from "react";
 import { DownloadRegions } from "../../screens/measurements/download-regions.tsx";
@@ -237,7 +247,7 @@ function OnlyNuclei() {
 function OutsideWarning({ outside }: { outside: number }) {
   if (outside <= outsideWarning) return null;
   return (
-    <p role="status" className="text-body-sm text-warning" data-testid="stain-outside">
+    <p role="status" className="text-body-sm text-warn" data-testid="stain-outside">
       <Trans>
         {Math.round(outside * 100)}% of the brown near the cells lies outside every cell. Check that
         no stained nuclei are missing.
@@ -275,41 +285,43 @@ function Regions({ setId }: { setId: string }) {
   if (table === undefined || table.regions.length === 0) return null;
   const more = table.regions.length - regionsShown;
   return (
-    <table className="w-full text-body-sm" data-testid="stain-regions">
-      <thead>
-        <tr className="text-left text-fg-dim">
-          <th className="font-normal">
+    <Table className="w-full text-body-sm" data-testid="stain-regions">
+      <TableHeader>
+        <TableRow>
+          <TableHead className="font-normal">
             <Trans>Region</Trans>
-          </th>
-          <th className="text-right font-normal">
+          </TableHead>
+          <TableHead className="text-right font-normal">
             <Trans>Positive share</Trans>
-          </th>
-          <th className="text-right font-normal">
+          </TableHead>
+          <TableHead className="text-right font-normal">
             <Trans>Counted cells</Trans>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
         {table.regions.slice(0, regionsShown).map((row) => (
-          <tr key={`${row.source}-${row.object}`} className="tabular-nums text-fg">
-            <td>{row.object}</td>
-            <td className="text-right">
+          <TableRow key={`${row.source}-${row.object}`} className="tabular-nums text-fg">
+            <TableCell>{row.object}</TableCell>
+            <TableCell className="text-right">
               {row.positive_share === null ? (
                 <Trans>No cells</Trans>
               ) : (
                 `${(row.positive_share * 100).toFixed(1)}%`
               )}
-            </td>
-            <td className="text-right">{(row.positive + row.negative).toLocaleString("en-GB")}</td>
-          </tr>
+            </TableCell>
+            <TableCell className="text-right">
+              {(row.positive + row.negative).toLocaleString("en-GB")}
+            </TableCell>
+          </TableRow>
         ))}
-      </tbody>
+      </TableBody>
       {more > 0 ? (
-        <caption className="caption-bottom pt-1 text-left text-fg-dim">
+        <TableCaption className="caption-bottom pt-1 text-left text-fg-dim">
           <Trans>{more} more in the CSV file</Trans>
-        </caption>
+        </TableCaption>
       ) : null}
-    </table>
+    </Table>
   );
 }
 
@@ -328,12 +340,7 @@ function Counting({
         <Trans>The stain values could not be loaded. Reload the page to try again.</Trans>
       </p>
     );
-  if (counted === null)
-    return (
-      <Hint>
-        <Trans>Loading the stain of each cell</Trans>
-      </Hint>
-    );
+  if (counted === null) return <Loader label={t`Loading the stain of each cell`} />;
   const locked = state.count.locked_at !== null;
   const still = locked || !state.can_change;
   return (
@@ -386,12 +393,17 @@ function Counting({
       <Regions setId={setId} />
       <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
         {view.canUndo && !still ? (
-          <Button size="sm" variant="secondary" onClick={view.undo}>
+          <Button size="sm" variant="secondary" busy={view.saving} onClick={view.undo}>
             {t`Undo cutoff`}
           </Button>
         ) : null}
         {state.can_lock ? (
-          <Button size="sm" variant="secondary" onClick={() => view.setLocked(!locked)}>
+          <Button
+            size="sm"
+            variant="secondary"
+            busy={view.locking}
+            onClick={() => view.setLocked(!locked)}
+          >
             {locked ? t`Unlock the count` : t`Lock the count`}
           </Button>
         ) : null}
@@ -431,7 +443,7 @@ function Asking({ view }: { view: StainCountView }) {
       </Hint>
       <OnlyNuclei />
       {state.can_change ? (
-        <Button size="sm" onClick={view.ask} data-testid="stain-measure">
+        <Button size="sm" busy={view.asking} onClick={view.ask} data-testid="stain-measure">
           {state.status === "failed" ? <Trans>Try again</Trans> : <Trans>Measure the stain</Trans>}
         </Button>
       ) : null}

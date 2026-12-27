@@ -2119,7 +2119,7 @@ msgid "{count} slides leave the project. You can restore them for 30 days."
 msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx
-msgid "{count} to look at"
+msgid "{count} undefined to look at"
 msgstr ""
 
 #. placeholder {0}: counts.total
@@ -6861,6 +6861,10 @@ msgstr ""
 
 #: src/viewer/annotate-task-panel.tsx
 msgid "Correct a signed-off slide"
+msgstr ""
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Correct an area"
 msgstr ""
 
 #: src/viewer/annotate-task-panel.tsx
@@ -15413,14 +15417,13 @@ msgstr ""
 msgid "Portrait"
 msgstr ""
 
-#: src/viewer/stain/stain-panel.tsx
 #: src/viewer/stain/state-names.ts
 msgid "Positive"
 msgstr ""
 
 #. placeholder {0}: (rules.cutoffs[0] ?? 0).toFixed(2)
 #: src/viewer/stain/stain-panel.tsx
-msgid "Positive from <0>{0}</0>"
+msgid "Positive from darkness <0>{0}</0>"
 msgstr ""
 
 #: src/viewer/stain/stain-histogram.tsx
@@ -15429,6 +15432,10 @@ msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx
 msgid "positive on the whole slide"
+msgstr ""
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Positive share"
 msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
@@ -22844,7 +22851,7 @@ msgid "Undefined cell {0} of {count}"
 msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx
-msgid "Undefined within"
+msgid "Undefined within ±"
 msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx

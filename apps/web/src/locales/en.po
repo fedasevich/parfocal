@@ -2121,8 +2121,8 @@ msgid "{count} slides leave the project. You can restore them for 30 days."
 msgstr "{count} slides leave the project. You can restore them for 30 days."
 
 #: src/viewer/stain/stain-panel.tsx
-msgid "{count} to look at"
-msgstr "{count} to look at"
+msgid "{count} undefined to look at"
+msgstr "{count} undefined to look at"
 
 #. placeholder {0}: counts.total
 #: ../../packages/ui/src/components/slide-done-card.tsx
@@ -6864,6 +6864,10 @@ msgstr "Corner"
 #: src/viewer/annotate-task-panel.tsx
 msgid "Correct a signed-off slide"
 msgstr "Correct a signed-off slide"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Correct an area"
+msgstr "Correct an area"
 
 #: src/viewer/annotate-task-panel.tsx
 msgid "Correct this slide"
@@ -15418,15 +15422,14 @@ msgstr "Polygons and points. QuPath classes and measurements are kept."
 msgid "Portrait"
 msgstr "Portrait"
 
-#: src/viewer/stain/stain-panel.tsx
 #: src/viewer/stain/state-names.ts
 msgid "Positive"
 msgstr "Positive"
 
 #. placeholder {0}: (rules.cutoffs[0] ?? 0).toFixed(2)
 #: src/viewer/stain/stain-panel.tsx
-msgid "Positive from <0>{0}</0>"
-msgstr "Positive from <0>{0}</0>"
+msgid "Positive from darkness <0>{0}</0>"
+msgstr "Positive from darkness <0>{0}</0>"
 
 #: src/viewer/stain/stain-histogram.tsx
 msgid "Positive from this darkness"
@@ -15435,6 +15438,10 @@ msgstr "Positive from this darkness"
 #: src/viewer/stain/stain-panel.tsx
 msgid "positive on the whole slide"
 msgstr "positive on the whole slide"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Positive share"
+msgstr "Positive share"
 
 #: src/screens/admin/workspace-settings.tsx
 #: src/screens/home/announcements.tsx
@@ -22853,8 +22860,8 @@ msgid "Undefined cell {0} of {count}"
 msgstr "Undefined cell {0} of {count}"
 
 #: src/viewer/stain/stain-panel.tsx
-msgid "Undefined within"
-msgstr "Undefined within"
+msgid "Undefined within ±"
+msgstr "Undefined within ±"
 
 #: src/viewer/stain/stain-panel.tsx
 msgid "Undefined, not counted"

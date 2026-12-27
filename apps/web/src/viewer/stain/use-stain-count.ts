@@ -219,6 +219,9 @@ export function useStainCount(setId: string, paged: PagedCells | null, open: boo
     marks,
     failedToLoad: file.isError,
     canUndo: earlier.length > 0,
+    asking: measure.isPending,
+    saving: change.isPending,
+    locking: lock.isPending,
     measuring: measure.isPending || state?.status === "queued",
     ask: () => void measure.mutateAsync({ resultSetId: setId }).finally(() => void reload()),
     setLocked: (locked: boolean) =>
