@@ -388,8 +388,8 @@ export function StageReviewObjects({
     settings.zoom,
   ]);
   useEffect(() => {
-    if (ready) reported.current?.(current);
-  }, [ready, current]);
+    if (ready) reported.current?.(done ? null : current);
+  }, [ready, current, done]);
   const advance = (answered: string) => {
     const next = nextOpenObject(order, new Set([...decided, answered]), answered);
     if (next === null) setDone(true);

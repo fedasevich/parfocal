@@ -145,6 +145,10 @@ for (const answers of ["at once", "late"] as const) {
         .toBe(true);
     }
     await expect(ready).toBeVisible();
+    await page.getByTestId("slide-stage").hover();
+    await page.mouse.wheel(0, -200);
+    await expect.poll(() => new URL(page.url()).searchParams.has("z")).toBe(true);
+    expect(new URL(page.url()).searchParams.get("object")).toBeNull();
     const back = page.url();
     await goInApp(page, `/projects/${p07}`);
     await expect(panel).toHaveCount(0);
