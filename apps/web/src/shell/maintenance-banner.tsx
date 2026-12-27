@@ -1,13 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useGetPlatformStatus } from "@parfocal/api-client";
 import { Banner } from "@parfocal/ui/components/banner";
+import { useWindowInUse } from "../presence/use-window-in-use.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { maintenanceCheckMs, maintenanceNotice } from "./maintenance-notice.ts";
 
 export function MaintenanceBanner() {
   const { i18n } = useLingui();
+  const inUse = useWindowInUse();
   const { data } = useGetPlatformStatus({
-    query: { refetchInterval: maintenanceCheckMs, staleTime: maintenanceCheckMs },
+    query: { refetchInterval: inUse && maintenanceCheckMs, staleTime: maintenanceCheckMs },
   });
   const notice = maintenanceNotice(okData(data));
   if (notice === null) return null;
