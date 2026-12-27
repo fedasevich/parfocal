@@ -59,10 +59,10 @@ STAIN_RESPONSE: dict[int | str, dict[str, Any]] = {
     }
 }
 
-type Density = Annotated[float, Field(ge=0, le=3, allow_inf_nan=False)]
-type ClassIndex = Annotated[int, Field(ge=0, le=255)]
-type Part = Annotated[float, Field(ge=-1, le=3, allow_inf_nan=False)]
-type StainColour = Annotated[list[Part], Field(min_length=3, max_length=3)]
+Density = Annotated[float, Field(ge=0, le=3, allow_inf_nan=False)]
+ClassIndex = Annotated[int, Field(ge=0, le=255)]
+Part = Annotated[float, Field(ge=-1, le=3, allow_inf_nan=False)]
+StainColour = Annotated[list[Part], Field(min_length=3, max_length=3)]
 
 
 class StainNotMeasuredError(NotFoundError):

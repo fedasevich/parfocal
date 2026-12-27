@@ -71325,11 +71325,6 @@
         ],
         "title": "DeletedSlide"
       },
-      "Density": {
-        "type": "number",
-        "maximum": 3.0,
-        "minimum": 0.0
-      },
       "Device": {
         "type": "string",
         "enum": [
@@ -81436,11 +81431,6 @@
           "files"
         ],
         "title": "PairingRequest"
-      },
-      "Part": {
-        "type": "number",
-        "maximum": 3.0,
-        "minimum": -1.0
       },
       "PasskeyCreation": {
         "properties": {
@@ -93696,14 +93686,6 @@
         ],
         "title": "SplitSide"
       },
-      "StainColour": {
-        "items": {
-          "$ref": "#/components/schemas/Part"
-        },
-        "type": "array",
-        "maxItems": 3,
-        "minItems": 3
-      },
       "StainCount": {
         "properties": {
           "revision": {
@@ -93871,7 +93853,9 @@
         "properties": {
           "cutoffs": {
             "items": {
-              "$ref": "#/components/schemas/Density"
+              "type": "number",
+              "maximum": 3.0,
+              "minimum": 0.0
             },
             "type": "array",
             "maxItems": 3,
@@ -93889,7 +93873,15 @@
             "default": 0.03
           },
           "hematoxylin": {
-            "$ref": "#/components/schemas/StainColour",
+            "items": {
+              "type": "number",
+              "maximum": 3.0,
+              "minimum": -1.0
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Hematoxylin",
             "default": [
               0.65,
               0.704,
@@ -93897,7 +93889,15 @@
             ]
           },
           "dab": {
-            "$ref": "#/components/schemas/StainColour",
+            "items": {
+              "type": "number",
+              "maximum": 3.0,
+              "minimum": -1.0
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Dab",
             "default": [
               0.268,
               0.57,

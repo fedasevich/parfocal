@@ -1449,37 +1449,33 @@ export const StainStatus = {
   failed: "failed",
 } as const;
 
-/**
- * @minimum 0
- * @maximum 3
- */
-export type Density = number;
-
-/**
- * @minimum -1
- * @maximum 3
- */
-export type Part = number;
-
-/**
- * @minItems 3
- * @maxItems 3
- */
-export type StainColour = Part[];
-
 export interface StainRules {
   /**
    * @minItems 1
    * @maxItems 3
+   * @items.minimum 0
+   * @items.maximum 3
    */
-  cutoffs?: Density[];
+  cutoffs?: number[];
   /**
    * @minimum 0
    * @maximum 1
    */
   undefined?: number;
-  hematoxylin?: StainColour;
-  dab?: StainColour;
+  /**
+   * @minItems 3
+   * @maxItems 3
+   * @items.minimum -1
+   * @items.maximum 3
+   */
+  hematoxylin?: number[];
+  /**
+   * @minItems 3
+   * @maxItems 3
+   * @items.minimum -1
+   * @items.maximum 3
+   */
+  dab?: number[];
   /**
    * @maxItems 256
    * @items.minimum 0

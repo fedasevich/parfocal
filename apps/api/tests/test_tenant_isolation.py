@@ -1456,7 +1456,7 @@ async def seed_stain_measurements(connection: AsyncConnection, seeded: Seeded) -
 
 
 async def seed_stain_counts(connection: AsyncConnection, seeded: Seeded) -> None:
-    seeded.ids["stain_count"] = await connection.scalar(
+    count = await connection.scalar(
         insert(stain_counts)
         .values(
             tenant_id=seeded.tenant_id,
@@ -1466,6 +1466,8 @@ async def seed_stain_counts(connection: AsyncConnection, seeded: Seeded) -> None
         )
         .returning(stain_counts.c.id)
     )
+    assert isinstance(count, uuid.UUID)
+    seeded.ids["stain_count"] = count
 
 
 async def seed_stain_count_revisions(connection: AsyncConnection, seeded: Seeded) -> None:
