@@ -14,6 +14,14 @@ export const stepNames: Record<StepKey, string> = {
   send: "Send",
 };
 
+const countStepNames: Partial<Record<StepKey, string>> = {
+  reviewers: "People",
+  check: "What to count",
+};
+
+export const stepNameFor = (kind: TaskKindKey, step: StepKey) =>
+  (kind === "count" ? countStepNames[step] : undefined) ?? stepNames[step];
+
 export const taskScenes = [
   "slides",
   "reviewers",
@@ -49,7 +57,14 @@ export const sceneStep: Record<TaskScene, PageKey> = {
   nobody: "reviewers",
 };
 
-export type TaskKindKey = "review" | "annotate";
+export type TaskKindKey = "review" | "annotate" | "count";
+export type CountWay = "together" | "own";
+export type CountSetup = { way: CountWay; cutoff: number; inside: string[] };
+
+export const defaultCutoff = 0.2;
+export const undefinedBand = 0.03;
+export const defaultCount: CountSetup = { way: "together", cutoff: defaultCutoff, inside: [] };
+
 export type AnnotatePresetKey = "hand" | "run" | "sample" | "regions" | "mixed";
 export type AnnotateCheck = {
   scope: "none" | "all" | "sample" | "regions";
@@ -175,6 +190,7 @@ export type ResultSetChoice = {
   detail: string;
   details?: Record<string, string>;
   slideSets: Record<string, string>;
+  cellSlides?: string[];
   objects: { regions: boolean; cells: boolean; zones: boolean };
 };
 
@@ -243,15 +259,22 @@ export type TaskData = {
 export const taskNameFor = (resultSetName: string) =>
   resultSetName.trim() === "" ? "" : `Review of ${resultSetName.trim()}`;
 
-const suggestedStart = /^(Review|Annotation) of /;
+const suggestedStart = /^(Review|Annotation|Cell count) of /;
+
+const nameStarts: Record<TaskKindKey, string> = {
+  review: "Review of ",
+  annotate: "Annotation of ",
+  count: "Cell count of ",
+};
 
 export const nameForKind = (name: string, kind: TaskKindKey) =>
-  name.replace(suggestedStart, kind === "annotate" ? "Annotation of " : "Review of ");
+  name.replace(suggestedStart, nameStarts[kind]);
 
 export type Draft = {
   kind: TaskKindKey;
   preset: AnnotatePresetKey;
   check: AnnotateCheck;
+  count: CountSetup;
   templateId: string;
   retired: string[];
   slideIds: string[];
@@ -360,7 +383,7 @@ export type TemplateChanges = { check: boolean; how: boolean; form: boolean };
 
 export function templateChanges(draft: Draft, data: TaskData): TemplateChanges {
   const template = templateOf(draft, data);
-  if (!template || draft.kind === "annotate") return { check: false, how: false, form: false };
+  if (!template || draft.kind !== "review") return { check: false, how: false, form: false };
   const preset = template.preset;
   const scopeKeys = scopeKindList.filter((key) => draft.scope[key]);
   const options = draft.scopeOptions;
@@ -392,6 +415,7 @@ export function initialDraft(data: TaskData): Draft {
     kind: "review",
     preset: defaultAnnotatePreset,
     check: { ...defaultAnnotateCheck },
+    count: { ...defaultCount },
     templateId: data.defaultTemplateId,
     retired: [],
     slideIds: data.groups.flatMap((group) => group.slideIds),
@@ -503,14 +527,16 @@ export function withSlides(ids: string[], slideIds: string[], on: boolean): stri
   return on ? [...rest, ...new Set(slideIds)] : rest;
 }
 
-export type SavedDraft = Omit<Draft, "slideIds"> & {
+export type SavedDraft = Omit<Draft, "slideIds" | "count"> & {
+  count?: CountSetup;
   slideIds?: string[];
   groups?: Record<string, boolean>;
   extraSlides?: string[];
 };
 
 export function restoreDraft(saved: SavedDraft, data: TaskData): Draft {
-  const { groups, extraSlides, slideIds, ...rest } = saved;
+  const { groups, extraSlides, slideIds, ...kept } = saved;
+  const rest = { ...kept, count: { ...defaultCount, ...kept.count } };
   const known = new Set(data.slides.map((slide) => slide.id));
   if (Array.isArray(slideIds)) {
     return { ...rest, slideIds: [...new Set(slideIds)].filter((id) => known.has(id)) };
@@ -527,12 +553,86 @@ export function restoreDraft(saved: SavedDraft, data: TaskData): Draft {
 
 export const isAnnotate = (draft: Draft) => draft.kind === "annotate";
 
+export const isCount = (draft: Pick<Draft, "kind">) => draft.kind === "count";
+
+export const hasCellsOn = (set: ResultSetChoice | undefined, slideId: string) =>
+  set !== undefined && (set.cellSlides?.includes(slideId) ?? set.objects.cells);
+
+export function slideFits(
+  draft: Pick<Draft, "kind" | "resultSetId">,
+  data: Pick<TaskData, "resultSets">,
+  slide: SlideChoice,
+) {
+  if (draft.kind === "annotate") return true;
+  if (!slide.sets.includes(draft.resultSetId)) return false;
+  if (draft.kind === "review") return true;
+  return hasCellsOn(
+    data.resultSets.find((set) => set.id === draft.resultSetId),
+    slide.id,
+  );
+}
+
+export function countableSet(draft: Draft, data: TaskData): string {
+  const slides = pickedSlides(draft, data);
+  const fitting = (id: string) =>
+    slides.filter((slide) => slideFits({ kind: "count", resultSetId: id }, data, slide)).length;
+  const own = data.resultSets.find((set) => set.id === draft.resultSetId);
+  if (own?.objects.cells && (fitting(own.id) > 0 || slides.length === 0)) return own.id;
+  const best = data.resultSets
+    .filter((set) => set.objects.cells)
+    .sort((a, b) => fitting(b.id) - fitting(a.id))[0];
+  return best?.id ?? draft.resultSetId;
+}
+
+const groupSlides = (data: TaskData) => [
+  ...new Set(data.groups.flatMap((group) => group.slideIds)),
+];
+
+export function countableIds(
+  data: TaskData,
+  resultSetId: string,
+  slideIds: readonly string[],
+): string[] {
+  const known = new Map(data.slides.map((slide) => [slide.id, slide]));
+  return slideIds.filter((id) => {
+    const slide = known.get(id);
+    return slide !== undefined && slideFits({ kind: "count", resultSetId }, data, slide);
+  });
+}
+
+export function withCountedSet(draft: Draft, data: TaskData, resultSetId: string): Draft {
+  const kept = draft.touched["groups"] ? countableIds(data, resultSetId, draft.slideIds) : [];
+  return {
+    ...draft,
+    resultSetId,
+    slideIds: kept.length > 0 ? kept : countableIds(data, resultSetId, groupSlides(data)),
+  };
+}
+
+function slidesForKind(draft: Draft, data: TaskData, kind: TaskKindKey, resultSetId: string) {
+  if (kind === "count") return countableIds(data, resultSetId, draft.slideIds);
+  return isCount(draft) && !draft.touched["groups"] ? groupSlides(data) : draft.slideIds;
+}
+
+export function withKind(draft: Draft, data: TaskData, kind: TaskKindKey): Draft {
+  const resultSetId = kind === "count" ? countableSet(draft, data) : draft.resultSetId;
+  const suggested =
+    resultSetId === draft.resultSetId ? draft.name : (data.names[resultSetId] ?? draft.name);
+  return {
+    ...draft,
+    kind,
+    resultSetId,
+    slideIds: slidesForKind(draft, data, kind, resultSetId),
+    name: draft.nameSet ? draft.name : nameForKind(suggested, kind),
+  };
+}
+
 export const usesResult = (draft: Draft) => !isAnnotate(draft) || draft.check.hasResult;
 
 export const slidesInTask = (draft: Draft, data: TaskData) =>
   isAnnotate(draft)
     ? pickedSlides(draft, data)
-    : pickedSlides(draft, data).filter((slide) => slide.sets.includes(draft.resultSetId));
+    : pickedSlides(draft, data).filter((slide) => slideFits(draft, data, slide));
 
 export const slidesWithResult = (draft: Draft, data: TaskData) =>
   pickedSlides(draft, data).filter((slide) => slide.sets.includes(draft.resultSetId));
@@ -574,6 +674,7 @@ function annotateObjects(draft: Draft, data: TaskData) {
 
 export function objectsPerSlide(draft: Draft, data: TaskData) {
   if (isAnnotate(draft)) return annotateObjects(draft, data);
+  if (isCount(draft)) return 0;
   const options = draft.scopeOptions;
   let count =
     (draft.scope.regions ? 5 : 0) +
@@ -593,7 +694,7 @@ export function summary(draft: Draft, data: TaskData) {
   const n = who.length;
   const slides = slidesInTask(draft, data);
   const ns = slides.length;
-  const split: SplitKey = n < 2 && draft.split === "even" ? "all" : draft.split;
+  const split: SplitKey = isCount(draft) || (n < 2 && draft.split === "even") ? "all" : draft.split;
   const counts = who.map((id) =>
     split === "all"
       ? ns
@@ -766,6 +867,20 @@ export function slideLine(sum: Summary, rsShort: string) {
   return `${picked}, all with ${rsShort}.`;
 }
 
+export function blockedLine(blocked: number) {
+  if (blocked === 0) return "";
+  return ` ${slidesOf(blocked)} without finished cells cannot be picked.`;
+}
+
+export function countSlideLine(sum: Summary) {
+  const out = sum.all - sum.ns;
+  const picked = `${slidesOf(sum.all)} picked`;
+  if (!sum.all) return "No slides picked yet.";
+  if (!sum.ns) return `${picked}, none has finished cells to count.`;
+  if (out) return `${picked}, ${sum.ns} with cells to count and ${out} left out.`;
+  return `${picked}, all with cells to count.`;
+}
+
 export function splitText(sum: Summary, nameOf: (id: string) => string) {
   if (!sum.n || !sum.ns) return "";
   if (sum.split === "all") return `Everyone reviews all ${sum.ns}`;
@@ -776,7 +891,9 @@ export function splitText(sum: Summary, nameOf: (id: string) => string) {
 export function sendLabel(draft: Draft) {
   const n = draft.reviewers.length;
   const invited = draft.invites.length;
-  const reviewers = plural(n, "reviewer");
+  const reviewers = isCount(draft)
+    ? `${n} ${n === 1 ? "person" : "people"}`
+    : plural(n, "reviewer");
   if (!invited && !n) return "Create and notify";
   if (!invited) return `Create and notify ${reviewers}`;
   if (!n) return `Create and invite ${invited}`;
@@ -800,7 +917,8 @@ export function issues(draft: Draft, data: TaskData): Issue[] {
   const rs = data.resultSets.find((set) => set.id === draft.resultSetId);
   const template = data.templates.find((candidate) => candidate.id === draft.templateId);
   const annotate = isAnnotate(draft);
-  if (!annotate && template && isRetired(draft, template)) {
+  const count = isCount(draft);
+  if (!annotate && !count && template && isRetired(draft, template)) {
     add("slides", "tpl", "The project's default template was retired. Pick another.", {
       block: true,
       blockText: "Pick a template.",
@@ -815,6 +933,11 @@ export function issues(draft: Draft, data: TaskData): Issue[] {
         : "This project has no slides yet. Upload slides first.",
       { block: true },
     );
+  } else if (count && !sum.ns) {
+    add("slides", "rset", "None of the picked slides has finished cells to count.", {
+      block: true,
+      blockText: "Pick slides with finished cells, or run a cell model first.",
+    });
   } else if (!annotate && !sum.ns) {
     add("slides", "rset", `None of the picked slides has ${rs?.short ?? "this result set"}.`, {
       block: true,
@@ -822,10 +945,18 @@ export function issues(draft: Draft, data: TaskData): Issue[] {
     });
   }
   const name = draft.name.trim();
-  if (!name) add("slides", "name", "Give the task a name. Reviewers see it in My work.");
+  if (!name)
+    add(
+      "slides",
+      "name",
+      `Give the task a name. ${count ? "People" : "Reviewers"} see it in My work.`,
+    );
   else if (name.length < 3) add("slides", "name", "Use at least 3 characters.");
-  if (!sum.n) add("reviewers", "revs", "Pick at least one reviewer.", { block: true });
-  else if (draft.split === "per") {
+  if (!sum.n) {
+    add("reviewers", "revs", `Pick at least one ${count ? "person" : "reviewer"}.`, {
+      block: true,
+    });
+  } else if (!count && draft.split === "per") {
     const empty = slidesWithoutReviewer(draft, data);
     if (empty) {
       add("reviewers", "split", `${empty} slide${empty > 1 ? "s have" : " has"} no reviewer.`, {
@@ -833,6 +964,7 @@ export function issues(draft: Draft, data: TaskData): Issue[] {
       });
     }
   }
+  if (count) return [...out, ...whenIssues(draft, data)];
   const options = draft.scopeOptions;
   if (annotate) {
     if (

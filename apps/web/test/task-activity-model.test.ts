@@ -107,6 +107,7 @@ test("comments collect the slides they were left on and the created event is hid
 test("unknown change fields read as the settings", () => {
   assert.deepEqual(changeLabels("mystery"), ["the settings"]);
   assert.deepEqual(changeLabels(null), []);
+  assert.deepEqual(changeLabels("count, only_inside"), ["the counting rules", "where to look"]);
 });
 
 const base = {

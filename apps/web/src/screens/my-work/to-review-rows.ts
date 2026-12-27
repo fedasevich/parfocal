@@ -15,6 +15,9 @@ export const scopeWords: Record<TaskScope, string> = {
 export const scopeText = (task: Pick<MyTask, "scopes">) =>
   task.scopes.map((scope) => scopeWords[scope]).join(", ");
 
+export const workText = (task: Pick<MyTask, "kind" | "scopes">) =>
+  task.kind === "count" ? "Counting stained cells" : scopeText(task);
+
 export type ReviewTag = { label: string; tone: "neutral" | "accent" | "warn" };
 
 export type ReviewRowView = {
@@ -40,6 +43,9 @@ export function startedResume(task: MyTask, resume: ResumeTarget | null): Resume
   if (resume?.task_id !== task.id) return null;
   return task.slides_submitted > 0 || resume.decisions_on_slide > 0 ? resume : null;
 }
+
+export const countStarted = (task: Pick<MyTask, "kind" | "status">) =>
+  task.kind === "count" && task.status === "in-review";
 
 export function continuePath(task: MyTask, resume: ResumeTarget | null): string {
   const here = startedResume(task, resume);
@@ -67,10 +73,11 @@ export function reviewRow(
   resume: ResumeTarget | null,
 ): ReviewRowView | undefined {
   if (!activeTasks([task]).length) return undefined;
-  const started = task.slides_submitted > 0 || startedResume(task, resume) !== null;
+  const started =
+    task.slides_submitted > 0 || countStarted(task) || startedResume(task, resume) !== null;
   const sub = [
     task.project.name,
-    scopeText(task),
+    workText(task),
     ...(task.due_on ? [`due ${formatDue(task.due_on)}`] : []),
   ].join(" · ");
   return {
@@ -82,7 +89,9 @@ export function reviewRow(
       label: `${task.slides_submitted} of ${slidesText(task.slides_assigned)}`,
     },
     tags: [
-      ...(task.blinded ? [{ label: "Blind", tone: "neutral" as const }] : []),
+      ...(task.blinded && task.kind !== "count"
+        ? [{ label: "Blind", tone: "neutral" as const }]
+        : []),
       started
         ? { label: "In progress", tone: "accent" }
         : { label: `New from ${owner ?? "the researcher"}`, tone: "warn" },

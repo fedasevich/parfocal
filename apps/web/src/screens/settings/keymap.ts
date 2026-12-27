@@ -1,7 +1,7 @@
 import type { ShortcutSource } from "@parfocal/ui/components/shortcut-editor";
 import type { ActionDef, Scope } from "../../keys/actions.ts";
 
-export type KeyContext = "all" | "review" | "compare";
+export type KeyContext = "all" | "review" | "compare" | "count";
 
 export type KeyAction = {
   id: string;
@@ -227,6 +227,29 @@ const keymap: [string, KeyContext, Scope, Row[]][] = [
       ["gnext", "Skip to the next AI object in the guided check", ["⇧E"], "new"],
       ["gdelete", "Delete the current AI object in the guided check", ["⇧X"], "new"],
       ["gclass", "Give the current AI object the next class", ["⇧Y"], "new"],
+    ],
+  ],
+  [
+    "Counting stained cells",
+    "count",
+    "count",
+    [
+      ["kselect", "Select cells by click or box", ["V"], "fig"],
+      ["kloop", "Select cells with a loop", ["L"], "new"],
+      ["kpositive", "Set to positive", ["P"], "new"],
+      ["knegative", "Set to negative", ["N"], "new"],
+      ["kundefined", "Set to undefined", ["U"], "new"],
+      ["kleftout", "Leave out of the count", ["X"], "new"],
+      ["kclear", "Let the cutoff decide again", ["⌫"], "new", { note: "removes an added cell" }],
+      ["kadd", "Add a missed cell", ["D"], "new"],
+      ["kmerge", "Merge cells", ["M"], "new"],
+      ["kreshape", "Reshape a cell", ["R"], "new"],
+      ["knext", "Next undefined cell", ["J"], "new"],
+      ["kprev", "Previous undefined cell", ["⇧J"], "new"],
+      ["klower", "Lower the cutoff", [","], "new", { note: "one step of 0.01" }],
+      ["khigher", "Raise the cutoff", ["."], "new", { note: "one step of 0.01" }],
+      ["khide", "Hide all outlines while held", ["H"], "new", { sustain: true }],
+      ["kstep", "Go to the next step, or submit", ["↵"], "new"],
     ],
   ],
   [

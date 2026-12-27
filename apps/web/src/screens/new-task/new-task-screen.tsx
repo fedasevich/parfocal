@@ -37,6 +37,7 @@ import {
   fieldErrors,
   initialDraft,
   isAnnotate,
+  isCount,
   issues,
   type PageKey,
   perSlideOn,
@@ -51,12 +52,13 @@ import {
   slidesInTask,
   slidesWithResult,
   stepKeys,
-  stepNames,
+  stepNameFor,
   stepState,
   type TaskData,
   type TaskScene,
   templateOf,
   touchStep,
+  undefinedBand,
   whoReviews,
   withSlides,
 } from "./model.ts";
@@ -163,7 +165,33 @@ function annotateFields(draft: Draft, data: TaskData): Partial<TaskDraft> {
   };
 }
 
+function countFields(draft: Draft, data: TaskData): TaskDraft {
+  const slides = slidesInTask(draft, data);
+  const inside = data.rois
+    .filter((roi) => draft.count.inside.includes(roi.key))
+    .map((roi) => roi.name);
+  return {
+    kind: "count",
+    name: draft.name.trim(),
+    ...(draft.description.trim() ? { description: draft.description.trim() } : {}),
+    reviewer_ids: draft.reviewers,
+    split: "everyone",
+    slide_ids: slides.map((slide) => slide.id),
+    result_sets: slides.map((slide) => ({
+      slide_id: slide.id,
+      result_set_id: pinnedSet(draft, data, slide.id),
+    })),
+    count: { way: draft.count.way, cutoff: draft.count.cutoff, undefined: undefinedBand },
+    only_inside: inside.length > 0 ? inside : null,
+    blinded: false,
+    start_mode: "viewer",
+    due_on: draft.due,
+    reminder_days: reminderChoices.find((choice) => choice.key === draft.reminders)?.days ?? [],
+  };
+}
+
 function toTaskDraft(draft: Draft, data: TaskData): TaskDraft {
+  if (isCount(draft)) return countFields(draft, data);
   const slides = slidesInTask(draft, data);
   const template = data.templates.find((candidate) => candidate.id === draft.templateId);
   const display = taskDisplayOf(
@@ -342,19 +370,25 @@ function NewTaskFlow({
 
   const update = (change: (current: Draft) => Draft) => setDraft(change);
   const projectHref = `/projects/${data.projectId}`;
-  const taskTitle = isAnnotate(draft) ? t`New annotate task` : t`New review task`;
+  const count = isCount(draft);
+  const taskTitle = count
+    ? t`New counting task`
+    : isAnnotate(draft)
+      ? t`New annotate task`
+      : t`New review task`;
+  const nameOfStep = (key: StepKey) => stepNameFor(draft.kind, key);
   const index = sent ? stepKeys.length : stepKeys.indexOf(page);
 
   const steps: FlowStep[] = stepKeys.map((key) => {
     const state = stepState(draft, all, key, page);
-    const count = all.filter((issue) => issue.step === key).length;
+    const open = all.filter((issue) => issue.step === key).length;
     return {
-      label: stepNames[key],
+      label: nameOfStep(key),
       state: state === "current" ? "current" : state,
       why:
         state === "todo"
-          ? t`Not reached yet. Finish ${stepNames[page === "sent" ? "send" : page]} first, then use Next.`
-          : t`Go to ${stepNames[key]}${count && draft.seen.includes(key) ? t`. ${plural(count, "thing")} to fix` : ""}`,
+          ? t`Not reached yet. Finish ${nameOfStep(page === "sent" ? "send" : page)} first, then use Next.`
+          : t`Go to ${nameOfStep(key)}${open && draft.seen.includes(key) ? t`. ${plural(open, "thing")} to fix` : ""}`,
     };
   });
 
@@ -452,7 +486,7 @@ function NewTaskFlow({
     }
     const own = templateOf(draft, data);
     const questions =
-      !isAnnotate(draft) && own && draft.form === own.preset.form ? own.formQuestions : null;
+      draft.kind === "review" && own && draft.form === own.preset.form ? own.formQuestions : null;
     if (!questions) {
       createTask(null);
       return;
@@ -474,7 +508,11 @@ function NewTaskFlow({
   if (sent) {
     bar = (
       <FlowBar
-        hint={t`Settings can change until the first review starts.`}
+        hint={
+          count
+            ? t`Settings can change until someone starts to count.`
+            : t`Settings can change until the first review starts.`
+        }
         next={
           <span className="flex gap-3">
             {renderLink({
@@ -500,7 +538,9 @@ function NewTaskFlow({
       : blockers[0]
         ? (blockers[0].blockText ?? blockers[0].text)
         : last
-          ? t`Each reviewer gets one email, and the task shows at the top of their My work.`
+          ? count
+            ? t`Each person gets one email, and the task shows at the top of their My work.`
+            : t`Each reviewer gets one email, and the task shows at the top of their My work.`
           : t`The draft is saved as you go.`;
     const before = stepKeys[index - 1];
     bar = (
@@ -553,14 +593,19 @@ function NewTaskFlow({
     one: "# reviewer",
     other: "# reviewers",
   });
+  const peopleCount = pluralOf(created?.reviewer_count ?? draft.reviewers.length, {
+    one: "# person",
+    other: "# people",
+  });
+  const sentTo = count ? peopleCount : reviewerCount;
   const sentOn = draft.sentAt ?? (created ? shortDate(created.created_at) : shortDate(data.today));
   const sentLine = (
     <p className="m-0 flex items-center gap-2 text-body-sm text-fg">
       <Icon name="check" className="text-ok" />
       <span>
         {draft.invites.length
-          ? t`Sent to ${reviewerCount} and ${draft.invites.length} invited on ${sentOn}`
-          : t`Sent to ${reviewerCount} on ${sentOn}`}
+          ? t`Sent to ${sentTo} and ${draft.invites.length} invited on ${sentOn}`
+          : t`Sent to ${sentTo} on ${sentOn}`}
       </span>
     </p>
   );

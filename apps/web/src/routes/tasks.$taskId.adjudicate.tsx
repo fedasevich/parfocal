@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AdjudicatorView } from "../screens/disagreements/adjudicator-view.tsx";
+import { ReviewTaskOnly } from "../shell/review-task-only.tsx";
 
 export const Route = createFileRoute("/tasks/$taskId/adjudicate")({
   component: Adjudicate,
@@ -7,5 +8,9 @@ export const Route = createFileRoute("/tasks/$taskId/adjudicate")({
 
 function Adjudicate() {
   const { taskId } = Route.useParams();
-  return <AdjudicatorView taskId={taskId} />;
+  return (
+    <ReviewTaskOnly taskId={taskId} what="disagreements">
+      <AdjudicatorView taskId={taskId} />
+    </ReviewTaskOnly>
+  );
 }

@@ -12,6 +12,7 @@ const screens: Record<string, Scope[]> = {
   annotate: ["viewer", "annotate"],
   review: ["viewer", "review"],
   "review with annotate": ["viewer", "review", "annotate"],
+  counting: ["viewer", "count"],
   compare: ["viewer", "compare"],
   "compare with annotate": ["viewer", "compare", "annotate"],
 };
@@ -46,4 +47,12 @@ test("the arrow tool and the link toggle share Shift+L and never meet", () => {
   assert.ok(!annotate.some((binding) => binding.action === "linkviews"));
   assert.ok(compare.some((binding) => binding.action === "linkviews"));
   assert.ok(!compare.some((binding) => binding.action === "tarrow"));
+});
+
+test("no counting key hides a key of the plain viewer", () => {
+  const apart = [
+    ...onScreen("default", ["viewer"]),
+    ...onScreen("default", ["count"]).filter((binding) => binding.action.startsWith("k")),
+  ];
+  assert.deepEqual(conflicts(apart), []);
 });

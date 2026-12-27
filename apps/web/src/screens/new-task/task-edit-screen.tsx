@@ -34,9 +34,12 @@ import { useRouterLink } from "../../shell/router-link.tsx";
 import { SidebarToggle } from "../../shell/sidebar-toggle.tsx";
 import { FlowQueryState } from "../flow-query-state.tsx";
 import { okData } from "../placeholder.tsx";
+import { usePeople } from "../project/people.ts";
 import { recountText } from "../project/task-settings-model.ts";
 import { decisionSettings } from "../review/decision-style.ts";
 import { checkPresetOf } from "./annotate-draft.ts";
+import { CountRules } from "./count-steps.tsx";
+import { countOfTask } from "./duplicate.ts";
 import { JoiningNote } from "./joining-note.tsx";
 import { AddSlidesModal } from "./modals.tsx";
 import {
@@ -49,7 +52,7 @@ import {
 } from "./model.ts";
 import { FieldNote, RowText, SlideThumb } from "./parts.tsx";
 import { drawnSource, isDrawn } from "./result-sets.ts";
-import { personItems } from "./reviewers-step.tsx";
+import { personItems, withPicked } from "./reviewers-step.tsx";
 import { SlideOrderList } from "./slide-order-list.tsx";
 import { styleOf } from "./steps.tsx";
 import { RulesTab, useRules } from "./task-edit-rules.tsx";
@@ -106,6 +109,7 @@ function TaskEditFlow({
   onDiscard: () => void;
 }) {
   const { t } = useLingui();
+  const people = usePeople();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const renderLink = useRouterLink();
@@ -134,6 +138,19 @@ function TaskEditFlow({
   const states = okData(useGetReviewTaskStates(task.id).data);
   const lock = typeLockOf(task, states);
   const typeChanged = kind !== task.kind;
+  const counting = task.kind === "count";
+  const storedCount = countOfTask(task, data);
+  const [count, setCount] = useState(storedCount);
+  const insideNames = data.rois
+    .filter((roi) => count.inside.includes(roi.key))
+    .map((roi) => roi.name);
+  const countDirty = count.way !== storedCount.way || count.cutoff !== storedCount.cutoff;
+  const insideDirty = count.inside.join() !== storedCount.inside.join();
+  const submittedSlides = new Set(
+    (states?.slides ?? [])
+      .filter((slide) => slide.reviewers.some((reviewer) => reviewer.submitted_at !== null))
+      .map((slide) => slide.slide_id),
+  );
   const [failure, setFailure] = useState<string | null>(null);
 
   const firstSet = task.slides[0]?.result_set_id ?? null;
@@ -153,6 +170,7 @@ function TaskEditFlow({
   const reordered = listed.some((id, index) => id !== natural[index]);
   const draft = {
     ...initialDraft(data),
+    kind: task.kind,
     name: task.name,
     slideIds: natural,
     resultSetId,
@@ -163,7 +181,13 @@ function TaskEditFlow({
   const blockers = [
     ...(trimmed === "" ? [{ id: "name", text: t`Give the task a name`, goTo: t`Go to` }] : []),
     ...(reviewers.length === 0
-      ? [{ id: "reviewers", text: t`Keep at least one reviewer`, goTo: t`Go to` }]
+      ? [
+          {
+            id: "reviewers",
+            text: counting ? t`Keep at least one person` : t`Keep at least one reviewer`,
+            goTo: t`Go to`,
+          },
+        ]
       : []),
     ...(current.length - removed.length + added.length === 0
       ? [{ id: "slides", text: t`Keep at least one slide`, goTo: t`Go to` }]
@@ -182,6 +206,8 @@ function TaskEditFlow({
     !typeChanged && rules.overlapDirty ? "overlap" : null,
     !typeChanged && rules.blindFirstDirty ? "blindFirst" : null,
     typeChanged ? "type" : null,
+    counting && countDirty ? "count" : null,
+    counting && insideDirty ? "inside" : null,
   ].filter((item) => item !== null);
   const needsConfirm = typeChanged || rules.rangeDirty;
   const dirty = changes.length > 0;
@@ -233,6 +259,12 @@ function TaskEditFlow({
           ? { description: description.trim() === "" ? null : description.trim() }
           : {}),
       };
+      const countChanges: TaskChange = {
+        ...(counting && countDirty ? { count: { way: count.way, cutoff: count.cutoff } } : {}),
+        ...(counting && insideDirty
+          ? { only_inside: insideNames.length > 0 ? insideNames : null }
+          : {}),
+      };
       const ruleChanges: TaskChange = typeChanged
         ? {}
         : {
@@ -242,7 +274,7 @@ function TaskEditFlow({
             ...(rules.overlapDirty ? { outline_overlap: rules.overlap } : {}),
             ...(rules.blindFirstDirty ? { blind_first: rules.blindFirst } : {}),
           };
-      const patch = { ...details, ...ruleChanges };
+      const patch = { ...details, ...ruleChanges, ...countChanges };
       if (Object.keys(patch).length > 0) {
         await change.mutateAsync({ taskId: task.id, data: patch });
       }
@@ -295,11 +327,13 @@ function TaskEditFlow({
     due: t`due date`,
     description: t`description`,
     slides: t`slides`,
-    reviewers: t`reviewers`,
+    reviewers: counting ? t`people` : t`reviewers`,
     countsAs: t`counts as`,
     overlap: t`outline overlap`,
     blindFirst: t`blind first`,
     type: t`task type`,
+    count: t`how they count`,
+    inside: t`where to count`,
   };
   const changeKeys = [...new Set(changes)];
   const summary = changeKeys.length
@@ -391,11 +425,19 @@ function TaskEditFlow({
               value={description}
               maxLength={2000}
               rows={4}
-              placeholder={t`What the reviewer should know and look for. Optional.`}
+              placeholder={
+                counting
+                  ? t`What people should know before they count. Optional.`
+                  : t`What the reviewer should know and look for. Optional.`
+              }
               onChange={(event) => setDescription(event.target.value)}
             />
             <FieldNote
-              help={t`Reviewers read this on their task card and at the top of the review.`}
+              help={
+                counting
+                  ? t`People read this on their task card.`
+                  : t`Reviewers read this on their task card and at the top of the review.`
+              }
               count={t`${description.length} of 2000`}
             />
           </Zone>
@@ -405,7 +447,11 @@ function TaskEditFlow({
           aria-label={t`Slides`}
           className="scroll-mt-4"
           title={t`Slides`}
-          sub={t`${plural(remaining.length + added.length, "slide")} in the task. Added slides go to every reviewer.`}
+          sub={
+            counting
+              ? t`${plural(remaining.length + added.length, "slide")} in the task. Added slides go to everyone.`
+              : t`${plural(remaining.length + added.length, "slide")} in the task. Added slides go to every reviewer.`
+          }
         >
           <SlideOrderList
             ids={listed}
@@ -416,6 +462,7 @@ function TaskEditFlow({
             renderRow={(id) => {
               const isNew = added.includes(id);
               const decisions = isNew ? 0 : decisionsOf(id);
+              const counted = !isNew && counting && submittedSlides.has(id);
               return (
                 <>
                   <span className="flex min-w-0 items-center gap-2.5">
@@ -425,24 +472,32 @@ function TaskEditFlow({
                       sub={isNew ? t`Added, not saved yet` : undefined}
                     />
                   </span>
-                  {decisions > 0 ? (
+                  {counted ? (
+                    <span className="text-body-sm text-fg-dim">
+                      <Trans>Already counted, so it stays in the task</Trans>
+                    </span>
+                  ) : decisions > 0 ? (
                     <span className="text-body-sm text-fg-dim">
                       <Trans>Has decisions, so it stays in the task</Trans>
                     </span>
                   ) : (
                     <span />
                   )}
-                  <IconButton
-                    icon="close"
-                    label={t`Remove ${slideName(id)}`}
-                    size="sm"
-                    disabled={decisions > 0}
-                    onClick={() =>
-                      isNew
-                        ? setAdded((now) => now.filter((item) => item !== id))
-                        : setRemoved((now) => [...now, id])
-                    }
-                  />
+                  {counted ? (
+                    <span />
+                  ) : (
+                    <IconButton
+                      icon="close"
+                      label={t`Remove ${slideName(id)}`}
+                      size="sm"
+                      disabled={decisions > 0}
+                      onClick={() =>
+                        isNew
+                          ? setAdded((now) => now.filter((item) => item !== id))
+                          : setRemoved((now) => [...now, id])
+                      }
+                    />
+                  )}
                 </>
               );
             }}
@@ -461,9 +516,9 @@ function TaskEditFlow({
         </Zone>
         <Zone
           id="task-edit-reviewers"
-          aria-label={t`Reviewers`}
+          aria-label={counting ? t`People` : t`Reviewers`}
           className="scroll-mt-4"
-          title={t`Who reviews`}
+          title={counting ? t`Who counts` : t`Who reviews`}
           end={
             <span className="text-body-sm text-fg-dim">
               <Trans>{reviewers.length} picked</Trans>
@@ -471,33 +526,54 @@ function TaskEditFlow({
           }
         >
           <TokenField
-            label={t`Who reviews`}
-            items={personItems(draft, data)}
+            label={counting ? t`Who counts` : t`Who reviews`}
+            items={withPicked(personItems(draft, data), keptReviewers, people.byId)}
             picked={reviewers}
             invalid={reviewers.length === 0}
             onPickedChange={setReviewers}
           />
           <FieldNote
-            error={reviewers.length === 0 ? t`Keep at least one reviewer` : undefined}
-            help={t`Reviewers who started stay, and nobody can be left without slides.`}
+            error={
+              reviewers.length === 0
+                ? counting
+                  ? t`Keep at least one person`
+                  : t`Keep at least one reviewer`
+                : undefined
+            }
+            help={
+              counting
+                ? t`People who started to count stay in the task.`
+                : t`Reviewers who started stay, and nobody can be left without slides.`
+            }
           />
           <JoiningNote reviewers={reviewers} data={data} />
         </Zone>
         <section aria-label={t`Rules`} className={sectionClass}>
-          <RulesTab task={task} rules={rules} resetting={typeChanged} />
+          {counting ? (
+            <CountRules
+              count={count}
+              rois={data.rois}
+              started={task.count?.started ?? false}
+              onChange={setCount}
+            />
+          ) : (
+            <RulesTab task={task} rules={rules} resetting={typeChanged} />
+          )}
         </section>
-        <section aria-label={t`Task type`} className={sectionClass}>
-          <TypeTab
-            task={task}
-            lock={lock}
-            kind={kind}
-            setKind={setKind}
-            preset={preset}
-            setPreset={setPreset}
-            style={style}
-            setStyle={setStyle}
-          />
-        </section>
+        {counting ? null : (
+          <section aria-label={t`Task type`} className={sectionClass}>
+            <TypeTab
+              task={task}
+              lock={lock}
+              kind={kind}
+              setKind={setKind}
+              preset={preset}
+              setPreset={setPreset}
+              style={style}
+              setStyle={setStyle}
+            />
+          </section>
+        )}
       </FlowPage>
       <SmallModal
         open={confirming}

@@ -1,4 +1,4 @@
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "@parfocal/ui/lib/utils";
 import { type KeyboardEvent, type PointerEvent, useMemo, useRef } from "react";
 import { brownAt, type CountRules, darknessBars, type StainDirection } from "../viewer-engine.ts";
@@ -14,6 +14,7 @@ import {
 const barCount = 60;
 const stripStops = 12;
 const bigStep = 5;
+const axisTicks = [0, 0.2, 0.4, 0.6, 0.8, 1, 1.2];
 
 const places = Array.from({ length: barCount }, (_, at) => ({
   at,
@@ -196,6 +197,20 @@ export function StainHistogram({
         className="h-3 rounded-ctl border border-line"
         style={{ background: `linear-gradient(to right, ${strip})` }}
       />
+      <div
+        aria-hidden="true"
+        data-testid="stain-axis"
+        className="relative h-4 text-caption text-fg-dim tabular-nums"
+      >
+        {axisTicks.map((tick) => (
+          <span key={tick} className="absolute -translate-x-1/2" style={{ left: percentOf(tick) }}>
+            {tick.toFixed(1)}
+          </span>
+        ))}
+      </div>
+      <span className="text-center text-caption text-fg-dim">
+        <Trans>Darkness of the brown stain</Trans>
+      </span>
     </div>
   );
 }

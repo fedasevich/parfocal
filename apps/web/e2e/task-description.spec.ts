@@ -88,7 +88,10 @@ test("a task without a description shows nothing extra", async ({ page }) => {
     .click();
   const list = page.getByRole("list", { name: "Your tasks" });
   await expect(list.getByText("Check the tumor margins first")).toHaveCount(1);
-  await list.getByRole("button", { name: /New from/ }).click();
+  await list
+    .getByRole("button", { name: /New from/ })
+    .first()
+    .click();
   const preview = page.getByRole("complementary", { name: /^Preview of/ });
   await expect(preview.getByText("Task", { exact: true })).toBeVisible();
   await expect(preview.getByText("Description")).toHaveCount(0);

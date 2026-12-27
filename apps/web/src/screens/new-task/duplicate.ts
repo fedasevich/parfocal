@@ -2,8 +2,10 @@ import type { ReviewTaskDetail } from "@parfocal/api-client";
 import { toReviewStyle } from "../review/decision-style.ts";
 import {
   applyTemplate,
+  type CountSetup,
   type DecisionKindKey,
   type Draft,
+  defaultCount,
   drawnSource,
   pairKey,
   type ReminderKey,
@@ -70,6 +72,15 @@ function withTaskScope(base: Draft, task: ReviewTaskDetail, data: TaskData): Dra
   };
 }
 
+export function countOfTask(task: ReviewTaskDetail, data: Pick<TaskData, "rois">): CountSetup {
+  const inside = task.only_inside ?? [];
+  return {
+    way: task.count?.way ?? defaultCount.way,
+    cutoff: task.count?.cutoff ?? defaultCount.cutoff,
+    inside: data.rois.filter((roi) => inside.includes(roi.name)).map((roi) => roi.key),
+  };
+}
+
 export function duplicatedDraft(
   current: Draft,
   data: TaskData,
@@ -77,6 +88,7 @@ export function duplicatedDraft(
   name: string,
 ): Draft {
   const annotate = task.kind === "annotate";
+  const count = task.kind === "count";
   const knownSlides = new Set(data.slides.map((slide) => slide.id));
   const slideIds = task.slides.map((slide) => slide.slide_id).filter((id) => knownSlides.has(id));
   const firstSet = task.slides.find((slide) => slide.result_set_id !== null)?.result_set_id;
@@ -88,13 +100,15 @@ export function duplicatedDraft(
   const template = data.templates.find(
     (candidate) => candidate.id === task.study_template_id && !candidate.retired,
   );
-  const fromTemplate = template && !annotate ? applyTemplate(current, template, data) : current;
-  const base = annotate ? fromTemplate : withTaskScope(fromTemplate, task, data);
+  const fromTemplate =
+    template && !annotate && !count ? applyTemplate(current, template, data) : current;
+  const base = annotate || count ? fromTemplate : withTaskScope(fromTemplate, task, data);
   const reviewers = reviewersOfTask(task, data);
   const style = toReviewStyle(task.decision);
   const draft: Draft = {
     ...base,
-    kind: annotate ? "annotate" : "review",
+    kind: task.kind,
+    count: count ? countOfTask(task, data) : base.count,
     check: annotate ? { ...base.check, hasResult: firstSet !== undefined } : base.check,
     blindFirst: annotate ? task.blind_first === true : base.blindFirst,
     slideIds,
@@ -123,7 +137,7 @@ export function duplicatedDraft(
   const everyone = slides.every((slide) =>
     reviewers.every((id) => pairs.get(slide.id)?.has(id) === true),
   );
-  if (everyone) return draft;
+  if (everyone || count) return draft;
   return {
     ...draft,
     split: "per",

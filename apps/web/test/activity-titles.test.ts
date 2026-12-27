@@ -19,6 +19,20 @@ test("a notification without a written title is named by its kind", () => {
   assert.equal(titleOf({ kind: "mention", payload: { title: "" } } as never), "You were mentioned");
 });
 
+test("a notice about a counting task says counting and never review", () => {
+  const kinds = [
+    ["task-assigned", "New counting task"],
+    ["task-due-soon", "Counting task due soon"],
+    ["task-nudged", "A note about your counting task"],
+    ["task-reassigned", "Counting slides moved"],
+    ["task-due-changed", "Counting task due date changed"],
+  ];
+  for (const [kind, title] of kinds) {
+    assert.equal(titleOf({ kind, payload: { task_kind: "count" } } as never), title);
+    assert.match(titleOf({ kind, payload: { task_kind: "review" } } as never), /review/i);
+  }
+});
+
 test("a finished result import is a job notice with its own title", () => {
   assert.equal(titleOf({ kind: "result-import-done", payload: {} } as never), "Import done");
   assert.ok(filterKinds.jobs?.includes("result-import-done"));

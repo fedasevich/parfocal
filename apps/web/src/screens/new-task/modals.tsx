@@ -8,7 +8,14 @@ import { FilterChip, ObjectIdTag } from "@parfocal/ui/components/tag";
 import type { AiCertainty } from "@parfocal/ui/lib/ai-call";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { useState } from "react";
-import { type Draft, decisionKindsFor, isAnnotate, mapping, type TaskData } from "./model.ts";
+import {
+  type Draft,
+  decisionKindsFor,
+  isCount,
+  mapping,
+  slideFits,
+  type TaskData,
+} from "./model.ts";
 import { CheckRow, RowText, SlideThumb } from "./parts.tsx";
 import { isDrawn } from "./result-sets.ts";
 import { SetTags, styleOf } from "./steps.tsx";
@@ -61,7 +68,7 @@ export function AddSlidesModal({
       />
       <div className="grid gap-0.5">
         {shown.map((slide) => {
-          const ok = isAnnotate(draft) || slide.sets.includes(draft.resultSetId);
+          const ok = slideFits(draft, data, slide);
           return (
             <CheckRow
               key={slide.id}
@@ -78,7 +85,11 @@ export function AddSlidesModal({
                   <SetTags data={data} ids={slide.sets} />
                 ) : (
                   <span className="text-body-sm text-fg-dim">
-                    <Trans>no {short}</Trans>
+                    {isCount(draft) ? (
+                      <Trans>No finished cells, so it cannot be picked</Trans>
+                    ) : (
+                      <Trans>no {short}</Trans>
+                    )}
                   </span>
                 )
               }

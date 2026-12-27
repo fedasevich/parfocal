@@ -40,6 +40,7 @@ export function groupResultSets(sets: readonly ResultSet[]): GroupedResultSets {
       detail: detailOfSet(first),
       details: Object.fromEntries(group.map((set) => [set.id, detailOfSet(set)])),
       slideSets: Object.fromEntries(group.map((set) => [set.slide_id, set.id])),
+      cellSlides: group.filter((set) => set.cell_count > 0).map((set) => set.slide_id),
       objects: {
         regions: group.some((set) => set.region_count > 0),
         cells: group.some((set) => set.cell_count > 0),

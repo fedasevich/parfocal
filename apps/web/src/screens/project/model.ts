@@ -1,4 +1,4 @@
-import type { TaskStates } from "@parfocal/api-client";
+import type { TaskKind, TaskStates } from "@parfocal/api-client";
 
 export const automaticImportsId = "automatic-imports";
 
@@ -27,7 +27,11 @@ type ReviewerProgress = { userId: string; done: number; total: number; counted: 
 
 export const doneStates = new Set(["submitted", "disagreement-queue", "signed-off", "exported"]);
 
-export function reviewerProgress(states: TaskStates | undefined, me?: string): ReviewerProgress[] {
+export function reviewerProgress(
+  states: TaskStates | undefined,
+  me?: string,
+  kind?: TaskKind,
+): ReviewerProgress[] {
   const tally = new Map<string, ReviewerProgress>();
   for (const slide of states?.slides ?? []) {
     for (const reviewer of slide.reviewers) {
@@ -35,7 +39,7 @@ export function reviewerProgress(states: TaskStates | undefined, me?: string): R
         userId: reviewer.user_id,
         done: 0,
         total: 0,
-        counted: states?.whole !== false || reviewer.user_id === me,
+        counted: kind === "count" || states?.whole !== false || reviewer.user_id === me,
       };
       row.total += 1;
       if (doneStates.has(reviewer.state)) row.done += 1;
@@ -47,12 +51,21 @@ export function reviewerProgress(states: TaskStates | undefined, me?: string): R
 
 type TaskLook = { label: string; tone: "accent" | "neutral" | "ok" };
 
-export function taskStatus(states: TaskStates | undefined, progress: ReviewerProgress[]): TaskLook {
+export function taskStatus(
+  states: TaskStates | undefined,
+  progress: ReviewerProgress[],
+  kind?: TaskKind,
+  countStarted = false,
+): TaskLook {
   if (states?.signed_off_at) return { label: "Signed off", tone: "ok" };
   const complete = progress.length > 0 && progress.every((row) => row.done === row.total);
+  const started = progress.some((row) => row.done > 0);
+  if (kind === "count" && (started || countStarted)) {
+    return complete ? { label: "Counted", tone: "ok" } : { label: "Counting", tone: "accent" };
+  }
   if (complete && states?.whole !== false) {
     return { label: "Ready to sign off", tone: "ok" };
   }
-  if (progress.some((row) => row.done > 0)) return { label: "In review", tone: "accent" };
+  if (started) return { label: "In review", tone: "accent" };
   return { label: "Assigned", tone: "neutral" };
 }

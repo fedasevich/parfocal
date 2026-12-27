@@ -79,7 +79,10 @@ export const kindTitles: Record<string, string> = {
 export const titleOf = (item: Pick<InboxItem, "kind" | "payload">): string => {
   const written = item.payload.title;
   if (typeof written === "string" && written !== "") return written;
-  return kindTitles[item.kind] ?? "Something happened";
+  const title = kindTitles[item.kind] ?? "Something happened";
+  return item.payload.task_kind === "count"
+    ? title.replace("Review", "Counting").replace("review", "counting")
+    : title;
 };
 
 export const inFilter = (item: Pick<InboxItem, "kind">, filter: ActivityFilter): boolean => {

@@ -15,8 +15,13 @@ function NewReviewTask() {
   const navigate = Route.useNavigate();
   const prefill = useMemo(
     () =>
-      taskPrefillOf({ slide: search.slide, slides: search.slides, resultSet: search.resultSet }),
-    [search.slide, search.slides, search.resultSet],
+      taskPrefillOf({
+        slide: search.slide,
+        slides: search.slides,
+        resultSet: search.resultSet,
+        kind: search.kind,
+      }),
+    [search.slide, search.slides, search.resultSet, search.kind],
   );
   const onPrefilled = useCallback(
     () =>
@@ -26,6 +31,7 @@ function NewReviewTask() {
           slide: undefined,
           slides: undefined,
           resultSet: undefined,
+          kind: undefined,
         }),
         replace: true,
       }),

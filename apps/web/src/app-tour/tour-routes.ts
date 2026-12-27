@@ -9,6 +9,7 @@ import {
   listProjects,
   listReviewTasks,
   listTasksAssignedByMe,
+  type TaskKind,
 } from "@parfocal/api-client";
 import { rememberedId, rememberId } from "./tour-store.ts";
 
@@ -37,6 +38,8 @@ const safely = async <T>(call: () => Promise<T[]>): Promise<T[]> => {
   }
 };
 
+const countsNothing = (task: { kind?: TaskKind }) => task.kind !== "count";
+
 async function tasks(): Promise<Task[]> {
   const mine = await safely(async () => {
     const response = await listMyReviewTasks();
@@ -46,7 +49,7 @@ async function tasks(): Promise<Task[]> {
     const response = await listTasksAssignedByMe();
     return response.status === 200 ? response.data : [];
   });
-  const own = [...mine, ...assigned].map((task) => ({
+  const own = [...mine, ...assigned].filter(countsNothing).map((task) => ({
     id: task.id,
     name: task.name,
     projectId: task.project.id,
@@ -56,7 +59,9 @@ async function tasks(): Promise<Task[]> {
       safely(async () => {
         const response = await listReviewTasks(project.id);
         return response.status === 200
-          ? response.data.map((task) => ({ id: task.id, name: task.name, projectId: project.id }))
+          ? response.data
+              .filter(countsNothing)
+              .map((task) => ({ id: task.id, name: task.name, projectId: project.id }))
           : [];
       }),
     ),

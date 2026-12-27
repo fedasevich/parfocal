@@ -10,13 +10,13 @@ const usualGradeStep = 0.2;
 export const gradeNames = ["weak", "moderate", "strong"] as const;
 
 export const stateHex: Readonly<Record<CellState, string>> = {
-  negative: "#56b4e9",
-  undefined: "#e69f00",
-  positive: "#ee3377",
-  weak: "#ffb3d1",
-  moderate: "#ee3377",
-  strong: "#a2159e",
-  "left-out": "#8a8a8a",
+  negative: "#12b76a",
+  undefined: "#ffe23d",
+  positive: "#ff3d9a",
+  weak: "#ffb8dc",
+  moderate: "#ff3d9a",
+  strong: "#b5007a",
+  "left-out": "#d4d4d8",
   unmeasured: "#8a8a8a",
 };
 

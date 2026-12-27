@@ -179,7 +179,7 @@ export const moreChapters: TourChapter[] = [
       {
         route: `/projects/${sentinel}/tasks/new?step=kind`,
         anchor: '[data-slot="stepper"]',
-        text: msg`The task wizard has six steps, shown here. The first asks for the kind, a review of AI results or an annotate task for experts.`,
+        text: msg`The task wizard has six steps, shown here. The first asks for the kind, a review of AI results, an annotate task for experts or a count of stained cells.`,
         advance: next,
       },
       {

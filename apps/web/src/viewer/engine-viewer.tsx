@@ -7,6 +7,7 @@ import {
   useGetReviewTask,
   useGetReviewTaskStates,
   useListReviewObjects,
+  useListSlideResultSets,
 } from "@parfocal/api-client";
 import { shownObjectId } from "@parfocal/ui/lib/object-id";
 import { useQuery } from "@tanstack/react-query";
@@ -35,6 +36,7 @@ import { useChromeSampling, useTaskRun } from "../telemetry/use-task-timing.ts";
 import { ReviewCommentObjects, SlideReferences } from "./comment-reach.tsx";
 import { CompareHost, useStageCompare } from "./compare-host.tsx";
 import type { CompareInput } from "./compare-panes.tsx";
+import { CountScreen } from "./count/count-screen.tsx";
 import { FirstReadGuard } from "./first-read-guard.tsx";
 import { LiveTopBar } from "./live-top-bar.tsx";
 import { useModeCorrection } from "./mode-correction.ts";
@@ -236,6 +238,11 @@ function GuardedViewer({
   );
   const withdrawn = taskDetail?.kind === "review" && isWithdrawn(taskDetail);
   const reviewTask = task !== undefined && taskDetail?.kind === "review" ? task : null;
+  const countTask = task !== undefined && taskDetail?.kind === "count" ? task : null;
+  const countedSetId = taskDetail?.slides.find((item) => item.slide_id === slideId)?.result_set_id;
+  const countedSet = okData(
+    useListSlideResultSets(slideId, { query: { enabled: countTask !== null } }).data,
+  )?.find((item) => item.id === countedSetId);
   const statesQuery = useGetReviewTaskStates(task ?? "", {
     query: { enabled: task !== undefined && taskDetail?.kind === "review" },
   });
@@ -488,18 +495,30 @@ function GuardedViewer({
         {...(reviewTask === null ? {} : { review: { taskId: reviewTask, current: currentObject } })}
         onOpen={openPeek}
       />
-      <StageResultCells
-        engine={session.engine}
-        module={session.module}
-        slideId={slideId}
-        projectId={projectId}
-        inTask={task !== undefined}
-        retype={retype}
-        reviewTaskId={reviewTask ?? undefined}
-        focusObject={task === undefined ? object : undefined}
-        chosenSetId={task === undefined ? setId : undefined}
-        onShownSets={setShownSetIds}
-      />
+      {countTask !== null && countedSet !== undefined ? (
+        <CountScreen
+          key={`${countTask}/${slideId}`}
+          stage={session}
+          set={countedSet}
+          taskId={countTask}
+          slideId={slideId}
+          onNext={openNext}
+        />
+      ) : null}
+      {modeRule.mode === "count" ? null : (
+        <StageResultCells
+          engine={session.engine}
+          module={session.module}
+          slideId={slideId}
+          projectId={projectId}
+          inTask={task !== undefined}
+          retype={retype}
+          reviewTaskId={reviewTask ?? undefined}
+          focusObject={task === undefined ? object : undefined}
+          chosenSetId={task === undefined ? setId : undefined}
+          onShownSets={setShownSetIds}
+        />
+      )}
       {reviewTask === null ? null : (
         <ReviewCommentObjects
           taskId={reviewTask}
@@ -767,7 +786,12 @@ function GuardedViewer({
               areas={areas}
               focusObject={reviewTask === null && annotateTask === null ? object : undefined}
               viewed={viewed}
-              outlines={fakeOutlines && task !== undefined && annotateTask === null}
+              outlines={
+                fakeOutlines &&
+                task !== undefined &&
+                annotateTask === null &&
+                modeRule.mode !== "count"
+              }
               workspace={workspace}
               annotateTask={annotateTask}
               reviewLayerTaskId={reviewLayerTaskId}

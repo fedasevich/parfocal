@@ -3,6 +3,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import {
   getListReviewTasksQueryKey,
   useDeleteReviewTask,
+  useGetReviewTask,
   useGetReviewTaskDeletion,
 } from "@parfocal/api-client";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
@@ -29,6 +30,7 @@ export function DeleteTaskModal({
   const remove = useDeleteReviewTask();
   const [failure, setFailure] = useState<string | null>(null);
   const decisions = removal?.decisions ?? 0;
+  const count = okData(useGetReviewTask(task.id).data)?.kind === "count";
   const confirm = () => {
     setFailure(null);
     remove.mutate(
@@ -68,7 +70,9 @@ export function DeleteTaskModal({
         />
       ) : null}
       <p className="m-0 text-body text-fg">
-        {removal === undefined && failedToLoad(removalQuery) ? null : removal === undefined ? (
+        {count ? (
+          <Trans>The counts made in this task go away with it.</Trans>
+        ) : removal === undefined && failedToLoad(removalQuery) ? null : removal === undefined ? (
           <Trans>Counting the decisions of this task.</Trans>
         ) : decisions === 0 ? (
           <Trans>No decisions were given yet, so nothing but the task itself goes away.</Trans>
@@ -77,9 +81,15 @@ export function DeleteTaskModal({
         )}
       </p>
       <p className="m-0 text-body-sm text-fg-dim">
-        <Trans>
-          Reviewers lose the task from their work. The deletion is written to the audit log.
-        </Trans>
+        {count ? (
+          <Trans>
+            People lose the task from their work. The deletion is written to the audit log.
+          </Trans>
+        ) : (
+          <Trans>
+            Reviewers lose the task from their work. The deletion is written to the audit log.
+          </Trans>
+        )}
       </p>
     </SmallModal>
   );

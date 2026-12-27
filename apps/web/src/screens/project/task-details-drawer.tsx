@@ -57,9 +57,10 @@ export function TaskDetailsDrawer({
   const [older, setOlder] = useState<{ events: ActivityEvent[]; next: string | null } | null>(null);
   const [fetching, setFetching] = useState(false);
   const me = okData(useGetMe().data)?.user_id;
-  const progress = reviewerProgress(states, me);
-  const status = taskStatus(states, progress);
-  const review = (detail?.kind ?? task.kind) !== "annotate";
+  const progress = reviewerProgress(states, me, task.kind);
+  const status = taskStatus(states, progress, task.kind, task.count?.started);
+  const review = task.kind === "review";
+  const count = task.kind === "count";
   const firstSlide = detail?.slides[0]?.slide_id;
   const lastDecision = new Map(
     (activity?.reviewers ?? []).map((row) => [row.user_id, row.last_decision_at]),
@@ -133,7 +134,7 @@ export function TaskDetailsDrawer({
   const attention = attentionOf({
     open,
     signedOff: Boolean(states?.signed_off_at ?? activity?.signed_off_at),
-    allDone: status.label === "Ready to sign off",
+    allDone: status.label === "Ready to sign off" || status.label === "Counted",
     dueOn: task.due_on ?? null,
     today: now(),
     behind: progress
@@ -174,6 +175,15 @@ export function TaskDetailsDrawer({
               <Trans>Evaluation</Trans>
             </Link>
           ) : null}
+          {count ? (
+            <Link
+              className={buttonVariants({ variant: "secondary" })}
+              to="/tasks/$taskId/results"
+              params={{ taskId: task.id }}
+            >
+              <Trans>Results</Trans>
+            </Link>
+          ) : null}
           <span className="flex-1" />
           {mayManage ? (
             <Link
@@ -193,6 +203,11 @@ export function TaskDetailsDrawer({
       <div className="grid gap-2">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-body-sm text-fg-dim">
           <span>{task.code}</span>
+          {count ? (
+            <StatusTag>
+              <Trans>Counting</Trans>
+            </StatusTag>
+          ) : null}
           <StatusTag tone={status.tone}>{status.label}</StatusTag>
           <span>{task.due_on ? t`Due ${formatDue(task.due_on)}` : t`No due date`}</span>
         </div>
@@ -223,7 +238,7 @@ export function TaskDetailsDrawer({
             : t`${plurals(attention.open, { one: "# disagreement", other: "# disagreements" })} open`}
         </Banner>
       ) : null}
-      {attention?.kind === "sign-off" ? (
+      {!count && attention?.kind === "sign-off" ? (
         <Banner
           inline
           tone="info"
@@ -260,7 +275,9 @@ export function TaskDetailsDrawer({
       >
         {progress.length === 0 ? (
           <span className="text-body-sm text-fg-dim">
-            {plurals(task.reviewer_count, { one: "# reviewer", other: "# reviewers" })}
+            {count
+              ? plurals(task.reviewer_count, { one: "# person", other: "# people" })
+              : plurals(task.reviewer_count, { one: "# reviewer", other: "# reviewers" })}
           </span>
         ) : (
           <ul className="m-0 grid list-none gap-3 p-0">

@@ -48,7 +48,7 @@ async function openWork(): Promise<{ review?: SlideOnTask; annotate?: SlideOnTas
   const details = await Promise.all(open.map((task) => answer(getReviewTask(task.id))));
   for (const [index, task] of open.entries()) {
     const kind = details[index]?.kind;
-    if (kind === undefined || task.next_slide_id === null) continue;
+    if (kind === undefined || kind === "count" || task.next_slide_id === null) continue;
     found[kind] ??= {
       projectId: task.project.id,
       slideId: task.next_slide_id,

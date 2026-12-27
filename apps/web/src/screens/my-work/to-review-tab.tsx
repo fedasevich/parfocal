@@ -28,15 +28,17 @@ import { okData } from "../placeholder.tsx";
 import { useSlideProgress } from "../slide-progress.ts";
 import { SlideThumb } from "../slide-thumb.tsx";
 import { FinishedSection } from "./finished-section.tsx";
-import { PreviewPanel, scopeText, ThreadsValue, useOpenThreads } from "./parts.tsx";
+import { PreviewPanel, ThreadsValue, useOpenThreads } from "./parts.tsx";
 import { minutesLeft, slidePosition } from "./review-progress.ts";
 import { TaskCard } from "./task-card.tsx";
 import {
   activeTasks,
   continuePath,
+  countStarted,
   heroTaskOf,
   reviewRow,
   startedResume,
+  workText,
 } from "./to-review-rows.ts";
 
 export { activeTasks };
@@ -55,7 +57,8 @@ function ContinueHero({ task, resume }: { task: MyTask; resume: ResumeTarget }) 
 
   const goTo = useGoTo();
   const open = () => void goTo(continuePath(task, resume));
-  const minutes = minutesLeft(task.slides_submitted, task.slides_assigned);
+  const count = task.kind === "count";
+  const minutes = count ? null : minutesLeft(task.slides_submitted, task.slides_assigned);
   return (
     <ZoneHero
       highlight
@@ -71,9 +74,15 @@ function ContinueHero({ task, resume }: { task: MyTask; resume: ResumeTarget }) 
       title={task.name}
       actions={
         <Button variant="primary" onClick={open}>
-          <Trans>
-            Continue reviewing <Keycap keys="↵" />
-          </Trans>
+          {count ? (
+            <Trans>
+              Continue counting <Keycap keys="↵" />
+            </Trans>
+          ) : (
+            <Trans>
+              Continue reviewing <Keycap keys="↵" />
+            </Trans>
+          )}
         </Button>
       }
     >
@@ -178,6 +187,15 @@ function TaskPreview({
   const here = startedResume(task, resume);
   const slideId = here?.slide_id ?? task.next_slide_id ?? undefined;
   const progress = useSlideProgress(task.id, slideId);
+  const count = task.kind === "count";
+  const started = task.slides_submitted > 0 || countStarted(task);
+  const startLabel = count
+    ? started
+      ? t`Continue counting`
+      : t`Start counting`
+    : started
+      ? t`Continue in guided review`
+      : t`Start in guided review`;
   const threads = useOpenThreads(here ? slideId : undefined);
   const guided = () =>
     void goTo(here ? continuePath(task, here) : destinations.guided(task.id, slideId));
@@ -192,13 +210,15 @@ function TaskPreview({
         ...(task.due_on
           ? [{ icon: "calendar" as const, label: "Due", value: formatDue(task.due_on) }]
           : []),
-        { icon: "target", label: t`To check`, value: scopeText(task) },
+        { icon: "target", label: count ? t`To do` : t`To check`, value: workText(task) },
         {
           icon: "slides",
           label: t`Where`,
           value: here
             ? t`Slide ${slidePosition(here.position, task.slides_assigned)} of ${task.slides_assigned}, folder ${here.folder_name}`
-            : t`Slide 1 of ${task.slides_assigned}, not started`,
+            : countStarted(task)
+              ? t`${task.slides_submitted} of ${task.slides_assigned} slides submitted`
+              : t`Slide 1 of ${task.slides_assigned}, not started`,
         },
         {
           icon: "comment",
@@ -208,11 +228,13 @@ function TaskPreview({
       ]}
       about={task.description ?? undefined}
       main={{
-        label: task.slides_submitted > 0 ? t`Continue in guided review` : t`Start in guided review`,
+        label: startLabel,
         run: guided,
       }}
       full={
-        slideId ? () => void goTo(destinations.slide(task.project.id, slideId, task.id)) : undefined
+        slideId && !count
+          ? () => void goTo(destinations.slide(task.project.id, slideId, task.id))
+          : undefined
       }
       onClose={onClose}
     />
