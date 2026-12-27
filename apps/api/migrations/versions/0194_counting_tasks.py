@@ -32,6 +32,35 @@ FORMER_CHECKS = {
     ),
 }
 
+NOTICE = "counts-submitted"
+NOTICE_CHECKS = (
+    ("notifications", "ck_notifications_kind"),
+    ("notification_preferences", "ck_notification_preferences_kind"),
+)
+KINDS = (
+    "mention",
+    "reply",
+    "task-assigned",
+    "model-run-finished",
+    "model-run-paused",
+    "upload-done",
+    "upload-refused",
+    "disagreements-ready",
+    "task-signed-off",
+    "task-due-soon",
+    "task-nudged",
+    "task-reassigned",
+    "task-due-changed",
+    "result-set-added",
+    "integration-down",
+    "adjudication-requested",
+    "slide-moved",
+    "workspace-access-asked",
+    "template-offered",
+    "project-access-asked",
+    "result-import-done",
+)
+
 EDITS = (
     (
         "CREATE TABLE stain_edits (id UUID DEFAULT gen_random_uuid() NOT NULL, tenant_id UUID "
@@ -83,7 +112,15 @@ def replace_checks(checks: dict[str, str]) -> None:
         )
 
 
+def replace_notices(kinds: Sequence[str]) -> None:
+    listed = ", ".join(f"'{kind}'" for kind in kinds)
+    for table, constraint in NOTICE_CHECKS:
+        op.execute(f"ALTER TABLE {table} DROP CONSTRAINT {constraint}")
+        op.execute(f"ALTER TABLE {table} ADD CONSTRAINT {constraint} CHECK (kind IN ({listed}))")
+
+
 def upgrade() -> None:
+    replace_notices((*KINDS, NOTICE))
     op.execute("ALTER TABLE review_tasks ADD COLUMN count_settings JSONB")
     replace_checks(WIDER_CHECKS)
     op.execute(
@@ -97,6 +134,9 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    for table, _ in NOTICE_CHECKS:
+        op.execute(f"DELETE FROM {table} WHERE kind = '{NOTICE}'")
+    replace_notices(KINDS)
     for statement in (
         *untrack_updated_at("stain_edits"),
         *disable_tenant_isolation("stain_edits"),

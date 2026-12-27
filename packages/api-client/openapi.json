@@ -83068,7 +83068,8 @@
           "workspace-access-asked",
           "template-offered",
           "project-access-asked",
-          "result-import-done"
+          "result-import-done",
+          "counts-submitted"
         ],
         "title": "NotificationKind"
       },

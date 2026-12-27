@@ -48,3 +48,4 @@ The browser reads the stain values from the existing `/api/result-sets/{id}/stai
 - The generic submit, reopen, sign-off and report link routes of a task answer 409 `counting-task`, and review routes answer 409 `not-a-review-task`. A count route on another kind of task answers 409 `not-a-count-task`.
 - Reopening a count that is not submitted answers 409 `count-not-submitted`. Reopening one count of an own slide hides everyone's counts again until all have submitted.
 - An outline has 3 to 400 corners and spans at most 2000 pixels. A count holds at most 1000 edits, 409 `too-many-count-edits`, and a merge joins 2 to 20 cells. A crossing outline answers 400 `invalid-shape`.
+- When the last person has submitted the last slide, the creator gets one `counts-submitted` notification with `payload.title`. It holds no number and comes once per task, also after a reopening.

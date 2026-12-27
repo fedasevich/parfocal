@@ -4384,6 +4384,7 @@ export const NotificationKind = {
   "template-offered": "template-offered",
   "project-access-asked": "project-access-asked",
   "result-import-done": "result-import-done",
+  "counts-submitted": "counts-submitted",
 } as const;
 
 export interface KindCount {
