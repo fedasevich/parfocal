@@ -17,8 +17,8 @@ export const stateHex: Readonly<Record<CellState, string>> = {
   unmeasured: "#8a8a8a",
 };
 
-const usualBlue: StainDirection = [0.65, 0.704, 0.286];
-const usualBrown: StainDirection = [0.268, 0.57, 0.776];
+export const usualBlue: StainDirection = [0.65, 0.704, 0.286];
+export const usualBrown: StainDirection = [0.268, 0.57, 0.776];
 
 const directionOf = (given: number[] | undefined, usual: StainDirection): StainDirection =>
   given?.length === 3 ? [given[0] ?? 0, given[1] ?? 0, given[2] ?? 0] : usual;
@@ -55,6 +55,13 @@ export function withCutoff(rules: CountRules, value: number): CountRules {
 
 export function withBand(rules: CountRules, value: number): CountRules {
   return { ...rules, undefined: rounded(Math.min(widestBand, Math.max(0, value))) };
+}
+
+export function withClass(rules: CountRules, index: number, counted: boolean): CountRules {
+  const left = new Set(rules.classesLeftOut);
+  if (counted) left.delete(index);
+  else left.add(index);
+  return { ...rules, classesLeftOut: left };
 }
 
 export function marksOf(marks: AllStainMarks | undefined): ReadonlyMap<number, StainMarkName> {

@@ -1,29 +1,23 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { getDownloadStainTableUrl, useGetStainTable } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { NumberStepper } from "@parfocal/ui/components/number-stepper";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
+import { useState } from "react";
+import { DownloadRegions } from "../../screens/measurements/download-regions.tsx";
+import { okData } from "../../screens/placeholder.tsx";
+import type { ClassPaint } from "../class-paint.ts";
 import { DockCard } from "../inspector-slots.tsx";
 import type { CellState, StainMarkName } from "../viewer-engine.ts";
 import { StainHistogram } from "./stain-histogram.tsx";
+import { StainOptions } from "./stain-options.tsx";
 import { cutoffStep, stateHex, widestBand, withBand } from "./stain-rules.ts";
+import { useStateNames } from "./state-names.ts";
 import type { StainCountView } from "./use-stain-count.ts";
 
 const outsideWarning = 0.25;
 const missedNucleiPoints = 2;
-
-export function useStateNames(): Readonly<Record<CellState, string>> {
-  const { t } = useLingui();
-  return {
-    negative: t`Negative`,
-    undefined: t`Undefined`,
-    positive: t`Positive`,
-    weak: t`Weak`,
-    moderate: t`Moderate`,
-    strong: t`Strong`,
-    "left-out": t`Left out`,
-    unmeasured: t`Not measured`,
-  };
-}
+const regionsShown = 6;
 
 function StateRow({ state, cells }: { state: CellState; cells: number }) {
   const names = useStateNames();
@@ -34,7 +28,9 @@ function StateRow({ state, cells }: { state: CellState; cells: number }) {
         className="size-3 shrink-0 rounded-full border border-line-strong"
         style={{ background: stateHex[state] }}
       />
-      <dt className="flex-1 text-fg-dim">{names[state]}</dt>
+      <dt className="flex-1 text-fg-dim">
+        {state === "undefined" ? <Trans>Undefined, not counted</Trans> : names[state]}
+      </dt>
       <dd className="tabular-nums text-fg" data-testid={`stain-${state}`}>
         {cells.toLocaleString("en-GB")}
       </dd>
@@ -48,6 +44,7 @@ type OnMark = (cell: number, mark: StainMarkName | null) => void;
 
 type Correcting = {
   readonly picked: number | null;
+  readonly classes: readonly ClassPaint[];
   readonly undefinedCells: readonly number[];
   readonly brush: StainMarkName | null;
   readonly onBrush: (brush: StainMarkName | null) => void;
@@ -68,7 +65,7 @@ function UndefinedWalk({ picked, undefinedCells, onGoTo }: Correcting) {
     <div className="flex items-center gap-1 text-body-sm text-fg-dim" data-testid="stain-walk">
       <span className="flex-1 tabular-nums">
         {at < 0 ? (
-          <Trans>Look at the undefined cells</Trans>
+          <Trans>{count} to look at</Trans>
         ) : (
           <Trans>
             Undefined cell {at + 1} of {count}
@@ -77,7 +74,7 @@ function UndefinedWalk({ picked, undefinedCells, onGoTo }: Correcting) {
       </span>
       <Button
         size="sm"
-        variant="ghost"
+        variant="secondary"
         aria-label={t`Previous undefined cell`}
         onClick={() => go(-1)}
       >
@@ -98,31 +95,56 @@ function UndefinedWalk({ picked, undefinedCells, onGoTo }: Correcting) {
 function BrushRow({ brush, onBrush }: Correcting) {
   const { t } = useLingui();
   const names = useStateNames();
+  const [open, setOpen] = useState(false);
+  if (!open && brush === null)
+    return (
+      <Button
+        size="sm"
+        variant="secondary"
+        className="justify-self-start"
+        onClick={() => setOpen(true)}
+      >
+        {t`Draw around cells`}
+      </Button>
+    );
   return (
-    <div className="grid gap-1.5" data-testid="stain-brush">
-      <span className="text-body-sm text-fg-dim">
-        <Trans>Draw around cells to set them</Trans>
+    <fieldset
+      aria-label={t`Draw around cells`}
+      className="grid gap-1.5 rounded-ctl border border-line p-2"
+      data-testid="stain-brush"
+    >
+      <span className="flex items-center justify-between gap-2 text-body-sm text-fg-dim">
+        {brush === null ? (
+          <Trans>Set the cells inside a loop to</Trans>
+        ) : (
+          <Trans>Draw a loop on the slide. Space moves the slide.</Trans>
+        )}
+        <Button
+          size="sm"
+          variant="ghost"
+          aria-label={t`Done drawing around cells`}
+          onClick={() => {
+            onBrush(null);
+            setOpen(false);
+          }}
+        >
+          {t`Done`}
+        </Button>
       </span>
-      <fieldset aria-label={t`Draw around cells to set them`} className="flex flex-wrap gap-1">
+      <span className="grid grid-cols-2 gap-1">
         {choices.map((choice) => (
           <Button
             key={choice}
             size="sm"
             variant={brush === choice ? "primary" : "secondary"}
             aria-pressed={brush === choice}
-            aria-label={t`Draw around cells: ${names[choice]}`}
             onClick={() => onBrush(brush === choice ? null : choice)}
           >
             {names[choice]}
           </Button>
         ))}
-      </fieldset>
-      {brush === null ? null : (
-        <Hint>
-          <Trans>Draw a loop on the slide. Hold Space to move the slide, Esc to stop.</Trans>
-        </Hint>
-      )}
-    </div>
+      </span>
+    </fieldset>
   );
 }
 
@@ -145,7 +167,7 @@ function PickedMark({
       <span className="text-body-sm text-fg">
         <Trans>Cell {cell}</Trans>
       </span>
-      <fieldset aria-label={t`Set cell ${cell} by hand`} className="flex flex-wrap gap-1">
+      <fieldset aria-label={t`Set cell ${cell} by hand`} className="grid grid-cols-2 gap-1">
         {choices.map((choice) => (
           <Button
             key={choice}
@@ -182,7 +204,7 @@ function Share({ view }: { view: StainCountView }) {
         ) : (
           <>
             <strong className="text-title tabular-nums">{(positiveShare * 100).toFixed(1)}%</strong>{" "}
-            <Trans>of the counted cells are positive</Trans>
+            <Trans>positive on the whole slide</Trans>
           </>
         )}
       </p>
@@ -197,44 +219,105 @@ function Share({ view }: { view: StainCountView }) {
           <StateRow state="unmeasured" cells={numbers.counts.unmeasured} />
         ) : null}
       </dl>
-      {numbers.undefined > 0 ? (
-        <Hint>
-          <Trans>Undefined cells are not in the percentage.</Trans>
-        </Hint>
-      ) : null}
     </div>
   );
 }
 
-function Cautions({ view }: { view: StainCountView }) {
-  const outside = view.state?.brown_outside ?? 0;
+function OnlyNuclei() {
   return (
-    <div className="grid gap-1.5">
-      {outside > outsideWarning ? (
-        <p role="status" className="text-body-sm text-warning" data-testid="stain-outside">
-          <Trans>
-            {Math.round(outside * 100)}% of the brown near the cells lies outside every cell. Check
-            that no stained nuclei are missing.
-          </Trans>
-        </p>
-      ) : null}
-      <Hint>
-        <Trans>
-          Counts every cell of the result, also outside the tumor. Missed nuclei can move the
-          percentage by about {missedNucleiPoints} points.
-        </Trans>
-      </Hint>
-      <Hint>
-        <Trans>
-          For stains in the nucleus such as Ki-67, ER and PR. Not for HER2 or PD-L1, which are read
-          on the cell membrane.
-        </Trans>
-      </Hint>
-    </div>
+    <Hint>
+      <Trans>
+        For stains in the nucleus such as Ki-67, ER and PR. Not for HER2 or PD-L1, which are read on
+        the cell membrane.
+      </Trans>
+    </Hint>
   );
 }
 
-function Counting({ view, ...correcting }: { view: StainCountView } & Correcting) {
+function OutsideWarning({ outside }: { outside: number }) {
+  if (outside <= outsideWarning) return null;
+  return (
+    <p role="status" className="text-body-sm text-warning" data-testid="stain-outside">
+      <Trans>
+        {Math.round(outside * 100)}% of the brown near the cells lies outside every cell. Check that
+        no stained nuclei are missing.
+      </Trans>
+    </p>
+  );
+}
+
+function About() {
+  return (
+    <details className="text-body-sm" data-testid="stain-about">
+      <summary className="cursor-pointer text-fg-dim hover:text-fg">
+        <Trans>What the percentage covers</Trans>
+      </summary>
+      <div className="grid gap-1.5 pt-1.5">
+        <Hint>
+          <Trans>
+            Every cell of the result counts, also outside the tumor. Draw a region on the slide to
+            get its own percentage.
+          </Trans>
+        </Hint>
+        <Hint>
+          <Trans>
+            Nuclei the model missed can move the percentage by about {missedNucleiPoints} points.
+          </Trans>
+        </Hint>
+        <OnlyNuclei />
+      </div>
+    </details>
+  );
+}
+
+function Regions({ setId }: { setId: string }) {
+  const table = okData(useGetStainTable(setId).data);
+  if (table === undefined || table.regions.length === 0) return null;
+  const more = table.regions.length - regionsShown;
+  return (
+    <table className="w-full text-body-sm" data-testid="stain-regions">
+      <thead>
+        <tr className="text-left text-fg-dim">
+          <th className="font-normal">
+            <Trans>Region</Trans>
+          </th>
+          <th className="text-right font-normal">
+            <Trans>Positive</Trans>
+          </th>
+          <th className="text-right font-normal">
+            <Trans>Counted cells</Trans>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {table.regions.slice(0, regionsShown).map((row) => (
+          <tr key={`${row.source}-${row.object}`} className="tabular-nums text-fg">
+            <td>{row.object}</td>
+            <td className="text-right">
+              {row.positive_share === null ? (
+                <Trans>No cells</Trans>
+              ) : (
+                `${(row.positive_share * 100).toFixed(1)}%`
+              )}
+            </td>
+            <td className="text-right">{(row.positive + row.negative).toLocaleString("en-GB")}</td>
+          </tr>
+        ))}
+      </tbody>
+      {more > 0 ? (
+        <caption className="caption-bottom pt-1 text-left text-fg-dim">
+          <Trans>{more} more in the CSV file</Trans>
+        </caption>
+      ) : null}
+    </table>
+  );
+}
+
+function Counting({
+  setId,
+  view,
+  ...correcting
+}: { setId: string; view: StainCountView } & Correcting) {
   const { picked, onMark } = correcting;
   const { t } = useLingui();
   const { state, rules, counted } = view;
@@ -255,6 +338,8 @@ function Counting({ view, ...correcting }: { view: StainCountView } & Correcting
   const still = locked || !state.can_change;
   return (
     <>
+      <Share view={view} />
+      <OutsideWarning outside={state.brown_outside ?? 0} />
       <StainHistogram
         darkness={counted.darkness}
         white={counted.stain.white}
@@ -293,28 +378,32 @@ function Counting({ view, ...correcting }: { view: StainCountView } & Correcting
           <Trans>0.20 is only a start. Move the line until the outlines match what you see.</Trans>
         </Hint>
       ) : null}
-      <Share view={view} />
       <UndefinedWalk {...correcting} />
-      {picked === null ? null : (
+      {picked === null || correcting.brush !== null ? null : (
         <PickedMark cell={picked} view={view} disabled={still} onMark={onMark} />
       )}
       {still ? null : <BrushRow {...correcting} />}
-      <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" variant="secondary" disabled={!view.canUndo || still} onClick={view.undo}>
-          {t`Undo cutoff`}
-        </Button>
+      <Regions setId={setId} />
+      <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+        {view.canUndo && !still ? (
+          <Button size="sm" variant="secondary" onClick={view.undo}>
+            {t`Undo cutoff`}
+          </Button>
+        ) : null}
         {state.can_lock ? (
           <Button size="sm" variant="ghost" onClick={() => view.setLocked(!locked)}>
             {locked ? t`Unlock the count` : t`Lock the count`}
           </Button>
         ) : null}
+        <DownloadRegions url={getDownloadStainTableUrl(setId)} />
         {locked ? (
           <span className="text-body-sm text-fg-dim" data-testid="stain-locked">
             <Trans>This count is locked.</Trans>
           </span>
         ) : null}
       </div>
-      <Cautions view={view} />
+      <StainOptions view={view} classes={correcting.classes} picked={picked} disabled={still} />
+      <About />
     </>
   );
 }
@@ -340,6 +429,7 @@ function Asking({ view }: { view: StainCountView }) {
           <Trans>Reads how brown each nucleus is, then you choose where positive begins.</Trans>
         )}
       </Hint>
+      <OnlyNuclei />
       {state.can_change ? (
         <Button size="sm" onClick={view.ask} data-testid="stain-measure">
           {state.status === "failed" ? <Trans>Try again</Trans> : <Trans>Measure the stain</Trans>}
@@ -350,12 +440,14 @@ function Asking({ view }: { view: StainCountView }) {
 }
 
 export function StainPanel({
+  setId,
   name,
   open,
   view,
   onToggle,
   ...correcting
 }: {
+  setId: string;
   name: string;
   open: boolean;
   view: StainCountView;
@@ -383,7 +475,7 @@ export function StainPanel({
         }
       >
         {!open ? null : view.state?.status === "ready" ? (
-          <Counting view={view} {...correcting} />
+          <Counting setId={setId} view={view} {...correcting} />
         ) : (
           <Asking view={view} />
         )}

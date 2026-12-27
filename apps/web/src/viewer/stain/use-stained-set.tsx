@@ -13,8 +13,9 @@ import {
 } from "../viewer-engine.ts";
 import { flyToCell, pickedCell } from "./go-to-cell.ts";
 import { cellsInside, StainLoopLayer } from "./stain-loop-layer.tsx";
-import { StainPanel, useStateNames } from "./stain-panel.tsx";
+import { StainPanel } from "./stain-panel.tsx";
 import { stateHex, statePaints } from "./stain-rules.ts";
+import { useStateNames } from "./state-names.ts";
 import { useStainCount } from "./use-stain-count.ts";
 
 type LiveCells = Parameters<typeof chunkCells>[1];
@@ -103,10 +104,12 @@ export function useStainedSet({
   const panel = inTask ? null : (
     <>
       <StainPanel
+        setId={set.id}
         name={set.name}
         open={open}
         view={view}
         picked={picked}
+        classes={classPaints}
         undefinedCells={undefinedCells}
         brush={drawing}
         onBrush={setBrush}

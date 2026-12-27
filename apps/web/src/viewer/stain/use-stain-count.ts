@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import {
   getGetCellStainFileUrl,
   getGetCellStainQueryKey,
+  getGetStainTableQueryKey,
   getListStainMarksQueryKey,
   type StainMark,
   useChangeStainCount,
@@ -31,6 +32,7 @@ import {
   stainNumbers,
 } from "../viewer-engine.ts";
 import { marksOf, rulesOf, sameRules, savedRules } from "./stain-rules.ts";
+import { useStateNames } from "./state-names.ts";
 
 const pollMs = 2000;
 const marksPerRequest = 5000;
@@ -47,6 +49,7 @@ export type CountedCells = {
 
 export function useStainCount(setId: string, paged: PagedCells | null, open: boolean) {
   const { t } = useLingui();
+  const names = useStateNames();
   const client = useQueryClient();
   const state = okData(
     useGetCellStain(setId, {
@@ -82,7 +85,19 @@ export function useStainCount(setId: string, paged: PagedCells | null, open: boo
   const mark = useChangeStainMarks();
   const lock = useLockStainCount();
   const reload = useCallback(
-    () => client.invalidateQueries({ queryKey: getGetCellStainQueryKey(setId) }),
+    () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: getGetCellStainQueryKey(setId) }),
+        client.invalidateQueries({ queryKey: getGetStainTableQueryKey(setId) }),
+      ]),
+    [client, setId],
+  );
+  const reloadMarks = useCallback(
+    () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: getListStainMarksQueryKey(setId) }),
+        client.invalidateQueries({ queryKey: getGetStainTableQueryKey(setId) }),
+      ]),
     [client, setId],
   );
   const move = useCallback((next: CountRules) => {
@@ -149,13 +164,17 @@ export function useStainCount(setId: string, paged: PagedCells | null, open: boo
     if (cells.length === 0) return false;
     try {
       const before = await sendMarks(cells.map((cell) => ({ cell, mark: wantedMark })));
-      await client.invalidateQueries({ queryKey: getListStainMarksQueryKey(setId) });
+      await reloadMarks();
       showUndoToast({
         message:
-          cells.length === 1 ? t`Cell ${cells[0] ?? 0} changed` : t`${cells.length} cells changed`,
+          wantedMark === null
+            ? t`The cutoff decides cell ${cells[0] ?? 0} again`
+            : cells.length === 1
+              ? t`Cell ${cells[0] ?? 0} set to ${names[wantedMark]}`
+              : t`${cells.length} cells set to ${names[wantedMark]}`,
         undo: () => {
           sendMarks(before)
-            .then(() => client.invalidateQueries({ queryKey: getListStainMarksQueryKey(setId) }))
+            .then(reloadMarks)
             .catch(() => showUndoToast({ message: t`The change could not be undone` }));
         },
       });
@@ -208,6 +227,7 @@ export function useStainCount(setId: string, paged: PagedCells | null, open: boo
     settle,
     undo,
     markCells,
+    rowOf: (cell: number) => (paged === null ? -1 : rowOfNumber(paged.summary, cell)),
   };
 }
 

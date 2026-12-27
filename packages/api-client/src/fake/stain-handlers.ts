@@ -8,7 +8,9 @@ import type {
   StainLock,
   StainMarkChanges,
   StainMarks,
+  StainRow,
   StainStatus,
+  StainTable,
 } from "../generated/api.ts";
 import { cellBytes, fakeSetCellCount, fakeSetCells } from "./fake-set-cells.ts";
 
@@ -83,6 +85,40 @@ const lockedAnswer = () => refused("stain-count-locked", "This count is locked",
 const cellsMarked = ({ marks }: Stored, wanted: Mark) =>
   marks.filter(([, mark]) => mark === wanted).map(([cell]) => cell);
 
+const rowOf = (
+  source: StainRow["source"],
+  object: string | null,
+  [positive, negative, undefined_]: readonly [number, number, number],
+  area: number | null,
+): StainRow => ({
+  source,
+  object,
+  area_mm2: area,
+  positive,
+  negative,
+  undefined: undefined_,
+  weak: null,
+  moderate: null,
+  strong: null,
+  left_out: 0,
+  unmeasured: 0,
+  positive_share: positive / (positive + negative),
+  h_score: null,
+  counted_per_mm2: area === null ? null : (positive + negative) / area,
+  positive_per_mm2: area === null ? null : positive / area,
+});
+
+const tableOf = ({ count, marks }: Stored): StainTable => ({
+  slide_label: "Demo slide",
+  pixel_size_known: true,
+  revision: count.revision,
+  locked: count.locked_at !== null,
+  rules: count.rules,
+  set_by_hand: marks.length,
+  whole: rowOf("slide", null, [250, 620, 30], null),
+  regions: [rowOf("drawn", "ROI 1", [84, 131, 9], 0.21)],
+});
+
 const base = "*/api/result-sets/:resultSetId/stain";
 type Named = { resultSetId: string };
 
@@ -99,6 +135,9 @@ export const stainHandlers = (): RequestHandler[] => [
     ),
   ),
   http.get<Named>(`${base}/cells`, async () => cellBytes(await fakeSetCells.stain(), "cell-stain")),
+  http.get<Named>(`${base}/table`, ({ params }) =>
+    HttpResponse.json(tableOf(countOf(params.resultSetId))),
+  ),
   http.put<Named, StainCountChange>(`${base}/count`, async ({ params, request }) => {
     const stored = countOf(params.resultSetId);
     const change = await request.json();

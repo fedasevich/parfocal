@@ -41,7 +41,7 @@ stain_measurements = Table(
     Column("result_set_id", Uuid[uuid.UUID](), nullable=False, info=OPERATIONAL),
     Column("status", String(10), nullable=False, info=OPERATIONAL),
     Column("measured", Integer, nullable=True, info=OPERATIONAL),
-    Column("brown_outside", Float, nullable=True, info=OPERATIONAL),
+    Column("brown_outside", Float[float](), nullable=True, info=OPERATIONAL),
     person("asked_by_user_id"),
     *timestamps(),
     UniqueConstraint("tenant_id", "result_set_id"),

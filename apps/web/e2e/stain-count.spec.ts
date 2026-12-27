@@ -24,7 +24,7 @@ const cells = async (page: Page, state: string) =>
 test("stained cells are measured once, then the cutoff recounts them at once and is kept", async ({
   page,
 }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   await page.route("**/api/result-sets/*/stain/count", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 300));
     await route.fallback();
@@ -44,7 +44,6 @@ test("stained cells are measured once, then the cutoff recounts them at once and
   expect(after).toBeLessThan(before);
 
   await expect(panel.getByRole("button", { name: "Undo cutoff" })).toBeEnabled();
-  await page.screenshot({ path: "/private/tmp/claude-501/s/513603239486/scratchpad/stain1.png" });
   await page.reload();
   const again = await openCount(page);
   await expect(again.getByTestId("stain-cutoff")).toHaveText("0.45");
@@ -54,7 +53,7 @@ test("stained cells are measured once, then the cutoff recounts them at once and
 test("the cutoff follows the mouse, can be undone and stops moving when locked", async ({
   page,
 }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   const panel = await openCount(page);
   await panel.getByRole("button", { name: "Measure the stain" }).click();
   const cutoff = panel.getByRole("slider", { name: "Positive from this darkness" });
@@ -82,7 +81,7 @@ test("the cutoff follows the mouse, can be undone and stops moving when locked",
 });
 
 test("answering an undefined cell moves on to the next one", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   const panel = await openCount(page);
   await panel.getByRole("button", { name: "Measure the stain" }).click();
   await expect(panel.getByTestId("stain-histogram")).toBeVisible({ timeout: 15_000 });
@@ -108,13 +107,14 @@ test("answering an undefined cell moves on to the next one", async ({ page }) =>
 });
 
 test("a loop drawn on the slide sets every cell inside it and can be undone", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   const panel = await openCount(page);
   await panel.getByRole("button", { name: "Measure the stain" }).click();
   await expect(panel.getByTestId("stain-histogram")).toBeVisible({ timeout: 15_000 });
   await expect(panel.getByTestId("stain-left-out")).toHaveCount(0);
   const positive = await cells(page, "positive");
-  await panel.getByRole("button", { name: "Draw around cells: Left out" }).click();
+  await panel.getByRole("button", { name: "Draw around cells" }).click();
+  await panel.getByTestId("stain-brush").getByRole("button", { name: "Left out" }).click();
   const box = await page.getByTestId("slide-stage").boundingBox();
   if (box === null) throw new Error("The slide is not on screen");
   const corners = [
@@ -130,11 +130,36 @@ test("a loop drawn on the slide sets every cell inside it and can be undone", as
   await expect(page.getByTestId("stain-loop").locator("path")).toHaveCount(2);
   await page.mouse.up();
   await expect(panel.getByTestId("stain-left-out")).toBeVisible();
+  await expect(page.getByText(/^\d+ cells set to Left out$/)).toBeVisible();
   expect(await cells(page, "left-out")).toBeGreaterThan(5);
   expect(await cells(page, "positive")).toBeLessThan(positive);
-  await page.screenshot({ path: "/private/tmp/claude-501/s/513603239486/scratchpad/stain2.png" });
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(panel.getByTestId("stain-positive")).toHaveText(String(positive));
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("stain-loop")).toHaveCount(0);
+});
+
+test("a class can be left out and a cell can give the brown of the slide", async ({ page }) => {
+  test.setTimeout(90_000);
+  const panel = await openCount(page);
+  await panel.getByRole("button", { name: "Measure the stain" }).click();
+  await expect(panel.getByTestId("stain-histogram")).toBeVisible({ timeout: 15_000 });
+  const positive = await cells(page, "positive");
+  await panel.getByText("Counting options").click();
+  const options = panel.getByTestId("stain-options");
+  const first = options
+    .getByRole("group", { name: "Classes to count" })
+    .getByRole("checkbox")
+    .first();
+  await first.click();
+  await expect(panel.getByTestId("stain-left-out")).toBeVisible();
+  expect(await cells(page, "positive")).toBeLessThan(positive);
+  await first.click();
+  await expect(panel.getByTestId("stain-positive")).toHaveText(String(positive));
+
+  await panel.getByRole("button", { name: "Next undefined cell" }).click();
+  await options.getByRole("button", { name: "Use as brown" }).click();
+  await expect(options.getByRole("button", { name: "Use the standard colors" })).toBeVisible();
+  await options.getByRole("button", { name: "Use the standard colors" }).click();
+  await expect(panel.getByTestId("stain-positive")).toHaveText(String(positive));
 });

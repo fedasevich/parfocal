@@ -721,11 +721,6 @@ msgstr ""
 msgid "{0} cells came back without a <0>geometry</0>"
 msgstr ""
 
-#. placeholder {0}: cells.length
-#: src/viewer/stain/use-stain-count.ts
-msgid "{0} cells changed"
-msgstr ""
-
 #. placeholder {0}: count(numbers.dropped)
 #: src/screens/jobs/job-window-screen.tsx
 msgid "{0} cells dropped because their centre lies outside it"
@@ -739,6 +734,12 @@ msgstr ""
 #. placeholder {0}: zone.cells
 #: src/screens/new-task/reviewers-step.tsx
 msgid "{0} cells per slide on average"
+msgstr ""
+
+#. placeholder {0}: cells.length
+#. placeholder {1}: names[wantedMark]
+#: src/viewer/stain/use-stain-count.ts
+msgid "{0} cells set to {1}"
 msgstr ""
 
 #. placeholder {0}: count(numbers.stored)
@@ -2117,6 +2118,10 @@ msgstr ""
 msgid "{count} slides leave the project. You can restore them for 30 days."
 msgstr ""
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "{count} to look at"
+msgstr ""
+
 #. placeholder {0}: counts.total
 #: ../../packages/ui/src/components/slide-done-card.tsx
 msgid "{decided} of {0}"
@@ -2302,6 +2307,10 @@ msgstr ""
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "{more, plural, one {# more conflict follows this one.} other {# more conflicts follow this one.}}"
+msgstr ""
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "{more} more in the CSV file"
 msgstr ""
 
 #: src/results/stage-result-adding.tsx
@@ -5570,8 +5579,9 @@ msgid "Cell {0}"
 msgstr ""
 
 #. placeholder {0}: cells[0] ?? 0
+#. placeholder {1}: names[wantedMark]
 #: src/viewer/stain/use-stain-count.ts
-msgid "Cell {0} changed"
+msgid "Cell {0} set to {1}"
 msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx
@@ -6155,6 +6165,10 @@ msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
 msgid "Classes of new projects"
+msgstr ""
+
+#: src/viewer/stain/stain-options.tsx
+msgid "Classes to count"
 msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
@@ -6932,6 +6946,14 @@ msgstr ""
 msgid "Counted as 1.0"
 msgstr ""
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Counted cells"
+msgstr ""
+
+#: src/viewer/stain/stain-options.tsx
+msgid "Counting options"
+msgstr ""
+
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Counting the dataset"
 msgstr ""
@@ -6959,10 +6981,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/counts-as.tsx
 msgid "Counts as agree from"
-msgstr ""
-
-#: src/viewer/stain/stain-panel.tsx
-msgid "Counts every cell of the result, also outside the tumor. Missed nuclei can move the percentage by about {missedNucleiPoints} points."
 msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
@@ -7729,7 +7747,12 @@ msgstr ""
 #: src/study/trace/replay-panel.tsx
 #: src/viewer/patch-export-dialog.tsx
 #: src/viewer/stage-outline-tools.tsx
+#: src/viewer/stain/stain-panel.tsx
 msgid "Done"
+msgstr ""
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Done drawing around cells"
 msgstr ""
 
 #: ../../packages/ui/src/components/review-top-bar.tsx
@@ -7909,7 +7932,7 @@ msgid "Draw a line across {splitting} to split it into parts."
 msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx
-msgid "Draw a loop on the slide. Hold Space to move the slide, Esc to stop."
+msgid "Draw a loop on the slide. Space moves the slide."
 msgstr ""
 
 #: src/screens/disagreements/outline-settle.tsx
@@ -7921,12 +7944,7 @@ msgid "Draw an outline or place a cell on the slide, pick its class, and edit an
 msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx
-msgid "Draw around cells to set them"
-msgstr ""
-
-#. placeholder {0}: names[choice]
-#: src/viewer/stain/stain-panel.tsx
-msgid "Draw around cells: {0}"
+msgid "Draw around cells"
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx
@@ -8484,6 +8502,10 @@ msgstr ""
 
 #: src/screens/refusals.ts
 msgid "Every assigned expert has to check the slide first."
+msgstr ""
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Every cell of the result counts, also outside the tumor. Draw a region on the slide to get its own percentage."
 msgstr ""
 
 #: src/viewer/stage-objects-panel.tsx
@@ -10203,6 +10225,10 @@ msgstr ""
 msgid "If a slide shares a label with one already outside a folder, it gets the next free label."
 msgstr ""
 
+#: src/viewer/stain/stain-options.tsx
+msgid "If blue cells count as brown, select a cell on the slide and use it as the example."
+msgstr ""
+
 #: src/study/participant-screen.tsx
 msgid "If something is hard to find, that is what we want to learn."
 msgstr ""
@@ -11091,7 +11117,7 @@ msgid "Left open on purpose"
 msgstr ""
 
 #: src/screens/dataset/dataset-screen.tsx
-#: src/viewer/stain/stain-panel.tsx
+#: src/viewer/stain/state-names.ts
 msgid "Left out"
 msgstr ""
 
@@ -11580,10 +11606,6 @@ msgstr ""
 msgid "Look at the first one"
 msgstr ""
 
-#: src/viewer/stain/stain-panel.tsx
-msgid "Look at the undefined cells"
-msgstr ""
-
 #: src/viewer/stage-issue-cards.tsx
 msgid "Look over the slide yourself, or go on to the next slide."
 msgstr ""
@@ -12043,7 +12065,7 @@ msgstr ""
 msgid "Models your lab runs on its own server. They show in every model list next to Parfocal's."
 msgstr ""
 
-#: src/viewer/stain/stain-panel.tsx
+#: src/viewer/stain/state-names.ts
 msgid "Moderate"
 msgstr ""
 
@@ -12416,7 +12438,7 @@ msgstr ""
 msgid "Needs your answer"
 msgstr ""
 
-#: src/viewer/stain/stain-panel.tsx
+#: src/viewer/stain/state-names.ts
 msgid "Negative"
 msgstr ""
 
@@ -12727,6 +12749,10 @@ msgstr ""
 
 #: src/screens/kpi/task-timing-panel.tsx
 msgid "No area visits recorded yet."
+msgstr ""
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "No cells"
 msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx
@@ -13286,7 +13312,7 @@ msgstr ""
 msgid "Not matched yet"
 msgstr ""
 
-#: src/viewer/stain/stain-panel.tsx
+#: src/viewer/stain/state-names.ts
 msgid "Not measured"
 msgstr ""
 
@@ -13705,6 +13731,10 @@ msgstr ""
 msgid "nuclei · 0.25 µm"
 msgstr ""
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Nuclei the model missed can move the percentage by about {missedNucleiPoints} points."
+msgstr ""
+
 #: ../../packages/ui/src/components/team.tsx
 #: src/screens/project/task-row-menu.tsx
 msgid "Nudge"
@@ -13864,10 +13894,6 @@ msgstr ""
 
 #: src/screens/evaluation/ai-scores.ts
 msgid "Of the {names} the AI scores {level}, {part} are right."
-msgstr ""
-
-#: src/viewer/stain/stain-panel.tsx
-msgid "of the counted cells are positive"
 msgstr ""
 
 #: src/screens/annotate-task/new-annotate-task.tsx
@@ -15388,6 +15414,7 @@ msgid "Portrait"
 msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx
+#: src/viewer/stain/state-names.ts
 msgid "Positive"
 msgstr ""
 
@@ -15398,6 +15425,10 @@ msgstr ""
 
 #: src/viewer/stain/stain-histogram.tsx
 msgid "Positive from this darkness"
+msgstr ""
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "positive on the whole slide"
 msgstr ""
 
 #: src/screens/admin/workspace-settings.tsx
@@ -16052,6 +16083,7 @@ msgstr ""
 #: src/screens/measurements/region-table.tsx
 #: src/screens/review/viewer-frame.tsx
 #: src/viewer/stage-object-notes.tsx
+#: src/viewer/stain/stain-panel.tsx
 msgid "Region"
 msgstr ""
 
@@ -18075,6 +18107,10 @@ msgstr ""
 msgid "Set password and sign in"
 msgstr ""
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Set the cells inside a loop to"
+msgstr ""
+
 #: src/screens/admin/role-permissions.tsx
 msgid "Set their own status"
 msgstr ""
@@ -19349,6 +19385,10 @@ msgstr ""
 msgid "Stain"
 msgstr ""
 
+#: src/viewer/stain/stain-options.tsx
+msgid "Stain colors"
+msgstr ""
+
 #. placeholder {0}: index + 1
 #: src/screens/project/folder-slides-editor.tsx
 msgid "Stain of slide {0}"
@@ -19692,7 +19732,7 @@ msgid "Stored, of {0}"
 msgstr ""
 
 #: src/screens/onboarding/invite-screen.tsx
-#: src/viewer/stain/stain-panel.tsx
+#: src/viewer/stain/state-names.ts
 msgid "Strong"
 msgstr ""
 
@@ -20530,6 +20570,11 @@ msgstr ""
 
 #: src/screens/evaluation/cutoff-zone.tsx
 msgid "The cutoff could not be saved. Try again."
+msgstr ""
+
+#. placeholder {0}: cells[0] ?? 0
+#: src/viewer/stain/use-stain-count.ts
+msgid "The cutoff decides cell {0} again"
 msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx
@@ -22156,6 +22201,10 @@ msgstr ""
 msgid "This workspace asks for a second factor"
 msgstr ""
 
+#: src/viewer/stain/stain-options.tsx
+msgid "Those two cells look too alike. Pick a darker brown cell."
+msgstr ""
+
 #: src/screens/my-work/parts.tsx
 msgid "thread"
 msgstr ""
@@ -22785,7 +22834,7 @@ msgstr ""
 msgid "Unchecked AI cells in the export"
 msgstr ""
 
-#: src/viewer/stain/stain-panel.tsx
+#: src/viewer/stain/state-names.ts
 msgid "Undefined"
 msgstr ""
 
@@ -22795,11 +22844,11 @@ msgid "Undefined cell {0} of {count}"
 msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx
-msgid "Undefined cells are not in the percentage."
+msgid "Undefined within"
 msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx
-msgid "Undefined within"
+msgid "Undefined, not counted"
 msgstr ""
 
 #: src/screens/evaluation/ai-scores.ts
@@ -23116,6 +23165,14 @@ msgstr ""
 msgid "Use a whole number from 1 to {sampleSizeLimit}."
 msgstr ""
 
+#: src/viewer/stain/stain-options.tsx
+msgid "Use as blue"
+msgstr ""
+
+#: src/viewer/stain/stain-options.tsx
+msgid "Use as brown"
+msgstr ""
+
 #: src/screens/viewer/save-preset-modal.tsx
 msgid "Use for"
 msgstr ""
@@ -23146,6 +23203,10 @@ msgstr ""
 
 #: src/study/study-screen.tsx
 msgid "Use the round 5 tasks"
+msgstr ""
+
+#: src/viewer/stain/stain-options.tsx
+msgid "Use the standard colors"
 msgstr ""
 
 #: src/screens/upload/result-problems.tsx
@@ -23435,7 +23496,7 @@ msgstr ""
 msgid "We test the app, not you"
 msgstr ""
 
-#: src/viewer/stain/stain-panel.tsx
+#: src/viewer/stain/state-names.ts
 msgid "Weak"
 msgstr ""
 
@@ -23620,6 +23681,10 @@ msgstr ""
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/new-task/how-step.tsx
 msgid "What the layers show"
+msgstr ""
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "What the percentage covers"
 msgstr ""
 
 #: src/screens/new-task/steps.tsx
