@@ -26,7 +26,11 @@ export class ChunkDrawings<Chunk extends { readonly index: number }> {
     return this.drawn.size;
   }
 
-  sync(chunks: Iterable<Chunk>, objectsOf: (chunk: Chunk) => DrawnObjects, key: string): number {
+  sync(
+    chunks: Iterable<Chunk>,
+    objectsOf: (chunk: Chunk) => DrawnObjects,
+    keyOf: string | ((chunk: Chunk) => string),
+  ): number {
     const resident = new Set<number>();
     let cells = 0;
     for (const chunk of chunks) {
@@ -38,6 +42,7 @@ export class ChunkDrawings<Chunk extends { readonly index: number }> {
         entry = { drawing, key: "", cells: 0 };
         this.drawn.set(chunk.index, entry);
       }
+      const key = typeof keyOf === "string" ? keyOf : keyOf(chunk);
       if (entry.key !== key) {
         const objects = objectsOf(chunk);
         entry.drawing.setObjects(objects);

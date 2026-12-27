@@ -1,6 +1,6 @@
 import { type Binding, parseKeys } from "./registry.ts";
 
-export type Scope = "global" | "viewer" | "review" | "compare" | "annotate" | "worklist";
+export type Scope = "global" | "viewer" | "review" | "compare" | "annotate" | "count" | "worklist";
 
 export type Preset = "default" | "qupath" | "figma";
 
@@ -34,6 +34,7 @@ export const scopeRank: Record<Scope, number> = {
   review: 3,
   compare: 3,
   annotate: 4,
+  count: 4,
 };
 
 const singleLetterKey = /^⇧?[A-Z0-9+\-?[\]=,.;'/\\`]$/;

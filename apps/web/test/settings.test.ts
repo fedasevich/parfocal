@@ -138,7 +138,7 @@ test("pressing a key while finding shows what it does", () => {
   assert.equal(found.findKey, "L");
   assert.deepEqual(
     visibleActions(found, "").map((action) => action.id),
-    ["truler"],
+    ["truler", "kloop"],
   );
 });
 

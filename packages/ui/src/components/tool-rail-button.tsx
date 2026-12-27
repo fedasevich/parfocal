@@ -9,6 +9,7 @@ import type * as React from "react";
 
 type ToolRailButtonProps = Omit<TogglePrimitive.Props, "children"> & {
   icon: IconName;
+  glyph?: React.ReactNode;
   label: string;
   keyHint?: string;
   hint?: string;
@@ -21,6 +22,7 @@ type ToolRailButtonProps = Omit<TogglePrimitive.Props, "children"> & {
 
 function ToolRailButton({
   icon,
+  glyph,
   label,
   keyHint: written,
   hint,
@@ -43,7 +45,7 @@ function ToolRailButton({
             data-state={state}
             aria-label={keyHint ? `${label} (${keyHint})` : label}
             className={cn(
-              "group relative grid size-9.5 cursor-pointer place-items-center rounded-ctl border-0 bg-transparent text-fg-dim outline-none hover:bg-chrome-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent data-[state=hover]:bg-chrome-2 data-[state=hover]:text-fg data-pressed:bg-accent-fill data-pressed:text-on-accent",
+              "group relative grid size-9.5 cursor-pointer place-items-center rounded-ctl border-0 bg-transparent text-fg-dim outline-none hover:bg-chrome-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent data-[state=hover]:bg-chrome-2 data-[state=hover]:text-fg data-pressed:bg-accent-fill data-pressed:text-on-accent disabled:cursor-not-allowed disabled:opacity-40",
               ai &&
                 "before:absolute before:top-0.75 before:left-0.75 before:size-1.25 before:rounded-full before:bg-(--accent) before:content-[''] data-pressed:before:bg-on-accent",
               className,
@@ -52,14 +54,15 @@ function ToolRailButton({
           />
         }
       >
-        <Icon name={icon} size="md" />
+        {glyph ?? <Icon name={icon} size="md" />}
         {keyHint ? (
           <span
             aria-hidden="true"
             data-shifted={/^(⇧|Shift\+)/.test(keyHint) || undefined}
-            className="absolute right-0.5 bottom-px font-mono text-[8px] leading-none font-medium text-fg-faint group-data-pressed:text-on-accent group-data-pressed:opacity-80 data-shifted:before:content-['⇧']"
+            data-command={/^(⌘|Ctrl\+)/.exec(keyHint)?.[0]}
+            className="absolute right-0.5 bottom-px font-mono text-[8px] leading-none font-medium text-fg-faint group-data-pressed:text-on-accent group-data-pressed:opacity-80 data-shifted:before:content-['⇧'] data-command:before:content-[attr(data-command)]"
           >
-            {keyHint.replace(/^(⇧|Shift\+)/, "")}
+            {keyHint.replace(/^(⇧|Shift\+|⌘|Ctrl\+)/, "")}
           </span>
         ) : null}
       </TooltipTrigger>

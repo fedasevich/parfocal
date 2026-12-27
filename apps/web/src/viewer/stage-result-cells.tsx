@@ -1,7 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
-  getGetCellChunkUrl,
-  getGetCellSummaryUrl,
   type RegionMeasurement,
   type ResultSet,
   type SetRegion,
@@ -73,15 +71,15 @@ import {
   viewportRect,
 } from "./stage-geometry.ts";
 import { flyToCell, pickedCell } from "./stain/go-to-cell.ts";
-import { useStainedSet } from "./stain/use-stained-set.tsx";
+import { StainPanel } from "./stain/stain-panel.tsx";
 import { StartTaskWithSlide } from "./start-task-with-slide.tsx";
+import { usePagedCells, useStageSize } from "./use-paged-cells.ts";
 import { useReviewConfidence, useScoreHidden } from "./use-score-hidden.ts";
 import { useSetCellHover } from "./use-set-cell-hover.ts";
 import {
   type CellChunk,
-  httpCellSource,
   lodDensityBelowPx,
-  PagedCells,
+  type PagedCells,
   type ViewerEngine,
 } from "./viewer-engine.ts";
 
@@ -89,78 +87,7 @@ const StageRegionTable = lazy(() =>
   import("./stage-region-table.tsx").then((module) => ({ default: module.StageRegionTable })),
 );
 
-const cellRetryMs = 2000;
-const cellRetryLimit = 5;
-
 const noObjects: ReturnType<typeof chunkCells> = [];
-
-const sameOrigin: typeof fetch = (input, init) =>
-  fetch(input, { ...init, credentials: "same-origin" });
-
-function useStageSize() {
-  const frame = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  useEffect(() => {
-    const node = frame.current;
-    if (node === null) return;
-    const measure = () => setSize({ width: node.clientWidth, height: node.clientHeight });
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-  return { frame, size };
-}
-
-function usePagedCells(setId: string, onFailed: () => void) {
-  const [paged, setPaged] = useState<PagedCells | null>(null);
-  const [version, setVersion] = useState(0);
-  const failed = useRef(onFailed);
-  failed.current = onFailed;
-  useEffect(() => {
-    let frame = 0;
-    const redraw = () => {
-      if (frame !== 0) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        setVersion((value) => value + 1);
-      });
-    };
-    const aborter = new AbortController();
-    let opened: PagedCells | null = null;
-    let timer = 0;
-    const open = (failures: number): Promise<void> =>
-      PagedCells.open(
-        httpCellSource(
-          getGetCellSummaryUrl(setId),
-          (index) => getGetCellChunkUrl(setId, index),
-          sameOrigin,
-        ),
-        { signal: aborter.signal, onChange: redraw },
-      ).then(
-        (cells) => {
-          if (aborter.signal.aborted) return cells.close();
-          opened = cells;
-          setPaged(cells);
-        },
-        (error: unknown) => {
-          if (aborter.signal.aborted) return;
-          console.error("result set cells failed", error);
-          if (failures === 0) failed.current();
-          if (failures >= cellRetryLimit) return;
-          timer = window.setTimeout(() => void open(failures + 1), cellRetryMs * 2 ** failures);
-        },
-      );
-    void open(0);
-    return () => {
-      aborter.abort();
-      window.clearTimeout(timer);
-      cancelAnimationFrame(frame);
-      opened?.close();
-    };
-  }, [setId]);
-  return { paged, version };
-}
 
 function useCellsBigEnough(
   engine: ViewerEngine,
@@ -223,7 +150,7 @@ function SetCells({
   set,
   outlines: outlinesWanted,
   zoomGated,
-  paints: classPaints,
+  paints,
   retype,
   focus,
   comments,
@@ -247,15 +174,6 @@ function SetCells({
     showUndoToast({ message: t`The cells of ${set.name} could not be loaded. Trying again.` }),
   );
   const [picked, setPicked] = useState<PickedCell | null>(null);
-  const { paints, cellsOf, stainKey, panel } = useStainedSet({
-    set,
-    paged,
-    classPaints,
-    inTask: where.inTask,
-    engine,
-    picked: picked?.number ?? null,
-    onPick: setPicked,
-  });
   const opacity = useDrawnSetOpacity(set.id);
   const host = useMapHost(engine, set.id);
   const { map } = useSlideMap(engine);
@@ -329,8 +247,8 @@ function SetCells({
     () =>
       paged === null || paged.paged || !outlines || version < 0
         ? noObjects
-        : chunkCells(set.id, cellsOf(paged), paints, hiddenIndexes),
-    [paged, outlines, version, set.id, paints, cellsOf, hiddenIndexes],
+        : chunkCells(set.id, paged, paints, hiddenIndexes),
+    [paged, outlines, version, set.id, paints, hiddenIndexes],
   );
   const paintsKey = useMemo(() => JSON.stringify(paints), [paints]);
   useEffect(() => {
@@ -343,11 +261,11 @@ function SetCells({
             (chunk) =>
               chunkCells(
                 set.id,
-                cellsOf({ forEachLive: (visit) => paged.forEachLiveIn(chunk, visit) }),
+                { forEachLive: (visit) => paged.forEachLiveIn(chunk, visit) },
                 paints,
                 hiddenIndexes,
               ),
-            `${paged.edits.version}|${stainKey}|${paintsKey}|${[...hiddenIndexes].join()}`,
+            `${paged.edits.version}|${paintsKey}|${[...hiddenIndexes].join()}`,
           )
         : 0;
       if (!outlines) chunkDrawings.clear();
@@ -400,8 +318,6 @@ function SetCells({
     set.id,
     paints,
     paintsKey,
-    cellsOf,
-    stainKey,
     opacity,
     hiddenIndexes,
     mapOn,
@@ -423,7 +339,7 @@ function SetCells({
   });
   return (
     <>
-      {panel}
+      {where.inTask ? null : <StainPanel set={set} place={where} />}
       {picked === null ? null : (
         <PickedCellCard
           key={picked.id}
