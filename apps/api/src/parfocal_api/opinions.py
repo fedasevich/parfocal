@@ -29,6 +29,7 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import BadRequestError, ConflictError
 from parfocal_api.reviewed_layer import assigned_slide, task_slide
 from parfocal_api.tables import opinion_forms, opinions, review_assignments, review_tasks
+from parfocal_api.task_kinds import not_counting
 
 MAX_ANSWERS = 12
 
@@ -185,6 +186,7 @@ async def save_opinion(
     connection: TenantConnection,
 ) -> Opinion:
     row = await assigned_slide(connection, principal, task_id, slide_id, review=False)
+    not_counting(row.kind)
     me = user_of(principal)
     assert me is not None
     current = await opinion_of(connection, task_id, slide_id, me)
