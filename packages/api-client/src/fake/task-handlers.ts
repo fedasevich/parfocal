@@ -64,7 +64,7 @@ import {
   taskToday,
   unsureZones,
 } from "./scenario-task.ts";
-import { recordSentTask } from "./sent-tasks.ts";
+import { recordSentTask, tellAssigned } from "./sent-tasks.ts";
 import { mergedStudyTemplates, studyTemplateHandlers } from "./study-template-store.ts";
 import { noteTaskEdit } from "./task-activity-handlers.ts";
 import { taskEditHandlers } from "./task-edit-handlers.ts";
@@ -441,7 +441,11 @@ export function taskHandlers(): RequestHandler[] {
     getCreateReviewTaskMockHandler(async ({ request, params }) => {
       const draft = (await request.json()) as TaskDraft;
       const created = toCreatedTask(String(params["projectId"]), draft);
-      if (draft.kind === "count") return keepCountTask(created, draft);
+      if (draft.kind === "count") {
+        const kept = keepCountTask(created, draft);
+        tellAssigned(kept, draft);
+        return kept;
+      }
       setAddMissed(created.code, created.display.add_missed !== false);
       setSentDisplay(created.code, created.display);
       recordSentTask({ id: created.id, code: created.code, projectId: created.project_id }, draft);

@@ -599,6 +599,7 @@ export type ScenarioNotification = {
     | "adjudication-requested"
     | "workspace-access-asked";
   actor: PersonKey | null;
+  taskKind?: "review" | "annotate" | "count";
   requestId?: string;
   onDecision?: boolean;
   title: string;

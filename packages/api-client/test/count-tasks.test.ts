@@ -17,9 +17,11 @@ import {
   changeTaskCount,
   changeTaskCountMarks,
   createReviewTask,
+  deleteReviewTask,
   getCountAgreement,
   getCountedCell,
   getReviewTask,
+  getReviewTaskDeletion,
   getReviewTaskStates,
   getTaskCount,
   getTaskCountTable,
@@ -27,9 +29,14 @@ import {
   listFinishedCounts,
   listMyReviewTasks,
   listTaskCountMarks,
+  type MyTask,
+  type ReviewTaskDetail,
   removeCountEdit,
   reopenTaskCount,
+  restoreReviewTask,
   submitTaskCount,
+  type TaskDeletion,
+  withdrawReviewTask,
 } from "../src/index.ts";
 
 const slideId = "00000000-0000-4000-8005-000000000001";
@@ -192,4 +199,22 @@ test("a counting task made in the form can be opened and listed", async () => {
   assert.deepEqual((await body(getTaskCount(made.id, slideId))).count.rules.cutoffs, [0.25]);
   const listed = (await body(listMyReviewTasks())).find((item) => item.id === made.id);
   assert.equal(listed?.kind, "count");
+});
+
+test("a counting task can be withdrawn, restored and deleted", async () => {
+  as("DH");
+  const taskId = togetherCountTaskId;
+  assert.equal(((await getReviewTaskDeletion(taskId)).data as TaskDeletion).slides, 2);
+  await withdrawReviewTask(taskId);
+  assert.notEqual(((await getReviewTask(taskId)).data as ReviewTaskDetail).withdrawn_at, null);
+  const refused = await submitTaskCount(taskId, slideId, {}).catch((error: unknown) => error);
+  assert.equal((refused as ApiError).problem?.code, "task-withdrawn");
+  await restoreReviewTask(taskId);
+  assert.equal(((await getReviewTask(taskId)).data as ReviewTaskDetail).withdrawn_at, null);
+  await deleteReviewTask(taskId);
+  const mine = (await listMyReviewTasks()).data as MyTask[];
+  assert.equal(
+    mine.some((task) => task.id === taskId),
+    false,
+  );
 });

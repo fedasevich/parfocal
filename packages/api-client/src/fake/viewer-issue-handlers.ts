@@ -1,4 +1,5 @@
 import { HttpResponse, http, type RequestHandler } from "msw";
+import { countTaskOf } from "./count-store.ts";
 import { projectSlideRows, toSlideResultSets } from "./project-handlers.ts";
 import { toReviewObjects } from "./review-handlers.ts";
 import { reviewTasks } from "./scenario.ts";
@@ -59,6 +60,7 @@ export const viewerIssueHandlers = (): RequestHandler[] => [
     });
   }),
   http.post<{ taskId: string }>("*/api/review-tasks/:taskId/restore", ({ params }) => {
+    if (countTaskOf(params.taskId) !== undefined) return undefined;
     restoredTasks.add(params.taskId);
     return HttpResponse.json(reviewTaskDetailOf(params.taskId));
   }),

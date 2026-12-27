@@ -248,7 +248,7 @@ export const submittedAtOf = (
   readCounts().counts[countKey(task.id, slideId, ownerOf(task, userId))]?.submittedAt ?? null;
 
 export function keepCountTask(created: ReviewTaskDetail, draft: TaskDraft): ReviewTaskDetail {
-  const number = 40 + readCounts().tasks.length;
+  const number = Math.max(39, ...readCounts().tasks.map((task) => task.number)) + 1;
   const task: ReviewTaskDetail = {
     ...created,
     id: uuid(7, number),
@@ -265,6 +265,16 @@ export function keepCountTask(created: ReviewTaskDetail, draft: TaskDraft): Revi
   };
   writeCounts((store) => ({ ...store, tasks: [...store.tasks, task] }));
   return task;
+}
+
+export function removeCountTask(taskId: string): void {
+  writeCounts((store) => ({
+    ...store,
+    tasks: store.tasks.filter((task) => task.id !== taskId),
+    counts: Object.fromEntries(
+      Object.entries(store.counts).filter(([key]) => !key.startsWith(`${taskId}/`)),
+    ),
+  }));
 }
 
 export function changeCountTask(taskId: string, change: Partial<ReviewTaskDetail>): void {

@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.availability import MemberAvailability, team_availability
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.count_work import last_worked
 from parfocal_api.notifications import member_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.projects import code_of as project_code
@@ -26,7 +27,6 @@ from parfocal_api.tables import (
     project_members,
     projects,
     review_assignments,
-    review_decisions,
     review_task_slides,
     review_tasks,
     task_nudges,
@@ -144,16 +144,7 @@ def away_until(availability: MemberAvailability | None) -> tuple[bool, date | No
 async def paces_of(
     connection: AsyncConnection, task_ids: list[uuid.UUID]
 ) -> dict[uuid.UUID, dict[uuid.UUID, Pace]]:
-    last = (
-        select(
-            review_decisions.c.task_id,
-            review_decisions.c.user_id,
-            func.max(review_decisions.c.updated_at).label("at"),
-        )
-        .where(review_decisions.c.task_id.in_(task_ids))
-        .group_by(review_decisions.c.task_id, review_decisions.c.user_id)
-        .subquery()
-    )
+    last = last_worked(task_ids)
     rows = await connection.execute(
         select(
             review_assignments.c.task_id,
