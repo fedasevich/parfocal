@@ -1,0 +1,250 @@
+{
+  "cells": [
+    {
+      "number": 1,
+      "class": 0,
+      "density": [6500, 7040, 2860]
+    },
+    {
+      "number": 2,
+      "class": 0,
+      "density": [7171, 8466, 4801]
+    },
+    {
+      "number": 3,
+      "class": 0,
+      "density": [6082, 7847, 5639]
+    },
+    {
+      "number": 4,
+      "class": 0,
+      "density": [6283, 8274, 6221]
+    },
+    {
+      "number": 5,
+      "class": 0,
+      "density": [4993, 7227, 6477]
+    },
+    {
+      "number": 6,
+      "class": 0,
+      "density": [4977, 8889, 10420]
+    },
+    {
+      "number": 7,
+      "class": 0,
+      "density": [7658, 14592, 18185]
+    },
+    {
+      "number": 8,
+      "class": 1,
+      "density": [5647, 10315, 12361]
+    },
+    {
+      "number": 9,
+      "class": 1,
+      "density": [8259, 9086, 3963]
+    },
+    {
+      "number": 10,
+      "class": 0,
+      "density": [65535, 65535, 65535]
+    },
+    {
+      "number": 11,
+      "class": 0,
+      "density": [6835, 7753, 3831]
+    },
+    {
+      "number": 12,
+      "class": 0,
+      "density": [6318, 11741, 14303]
+    },
+    {
+      "number": 13,
+      "class": 0,
+      "density": [4307, 7463, 8479]
+    },
+    {
+      "number": 14,
+      "class": 255,
+      "density": [5261, 7798, 7253]
+    }
+  ],
+  "cases": [
+    {
+      "name": "one cutoff with a band",
+      "rules": {
+        "cutoffs": [0.2],
+        "undefined": 0.03,
+        "classes_left_out": []
+      },
+      "marks": {
+        "11": "positive",
+        "12": "negative",
+        "13": "left-out"
+      },
+      "states": [
+        "negative",
+        "negative",
+        "undefined",
+        "undefined",
+        "positive",
+        "positive",
+        "positive",
+        "positive",
+        "negative",
+        "unmeasured",
+        "positive",
+        "negative",
+        "left-out",
+        "positive"
+      ],
+      "numbers": {
+        "positive": 6,
+        "negative": 4,
+        "undefined": 2,
+        "positive_share": 0.6,
+        "h_score": null
+      }
+    },
+    {
+      "name": "no band",
+      "rules": {
+        "cutoffs": [0.2],
+        "undefined": 0,
+        "classes_left_out": []
+      },
+      "marks": {},
+      "states": [
+        "negative",
+        "negative",
+        "negative",
+        "positive",
+        "positive",
+        "positive",
+        "positive",
+        "positive",
+        "negative",
+        "unmeasured",
+        "negative",
+        "positive",
+        "positive",
+        "positive"
+      ],
+      "numbers": {
+        "positive": 8,
+        "negative": 5,
+        "undefined": 0,
+        "positive_share": 0.6153846153846154,
+        "h_score": null
+      }
+    },
+    {
+      "name": "a class left out",
+      "rules": {
+        "cutoffs": [0.2],
+        "undefined": 0.03,
+        "classes_left_out": [1]
+      },
+      "marks": {
+        "11": "positive",
+        "12": "negative",
+        "13": "left-out"
+      },
+      "states": [
+        "negative",
+        "negative",
+        "undefined",
+        "undefined",
+        "positive",
+        "positive",
+        "positive",
+        "left-out",
+        "left-out",
+        "unmeasured",
+        "positive",
+        "negative",
+        "left-out",
+        "positive"
+      ],
+      "numbers": {
+        "positive": 5,
+        "negative": 3,
+        "undefined": 2,
+        "positive_share": 0.625,
+        "h_score": null
+      }
+    },
+    {
+      "name": "three cutoffs",
+      "rules": {
+        "cutoffs": [0.2, 0.4, 0.6],
+        "undefined": 0,
+        "classes_left_out": []
+      },
+      "marks": {
+        "11": "positive",
+        "12": "negative",
+        "13": "left-out"
+      },
+      "states": [
+        "negative",
+        "negative",
+        "negative",
+        "weak",
+        "weak",
+        "moderate",
+        "strong",
+        "moderate",
+        "negative",
+        "unmeasured",
+        "weak",
+        "negative",
+        "left-out",
+        "weak"
+      ],
+      "numbers": {
+        "positive": 7,
+        "negative": 5,
+        "undefined": 0,
+        "positive_share": 0.5833333333333334,
+        "h_score": 91.66666666666667
+      }
+    },
+    {
+      "name": "picked stain colors",
+      "rules": {
+        "cutoffs": [0.2],
+        "undefined": 0.03,
+        "classes_left_out": [],
+        "hematoxylin": [0.6, 0.7, 0.39],
+        "dab": [0.35, 0.6, 0.72]
+      },
+      "marks": {},
+      "states": [
+        "negative",
+        "negative",
+        "negative",
+        "undefined",
+        "positive",
+        "positive",
+        "positive",
+        "positive",
+        "negative",
+        "unmeasured",
+        "negative",
+        "positive",
+        "positive",
+        "positive"
+      ],
+      "numbers": {
+        "positive": 7,
+        "negative": 5,
+        "undefined": 1,
+        "positive_share": 0.5833333333333334,
+        "h_score": null
+      }
+    }
+  ]
+}
