@@ -117,7 +117,9 @@ export function TasksTab({
       const data = okData(states[index]?.data);
       const progress = reviewerProgress(data, me?.user_id, task.kind);
       const counted = progress.filter((row) => row.counted);
-      const status = states[index]?.isPending ? "" : taskStatus(data, progress, task.kind).label;
+      const status = states[index]?.isPending
+        ? ""
+        : taskStatus(data, progress, task.kind, task.count?.started).label;
       const mine = progress.find((row) => row.userId === me?.user_id);
       return [
         task.id,
@@ -465,7 +467,7 @@ function TaskRow({
   const people = usePeople();
   const me = okData(useGetMe().data)?.user_id;
   const progress = reviewerProgress(states, me, task.kind);
-  const status = taskStatus(states, progress, task.kind);
+  const status = taskStatus(states, progress, task.kind, task.count?.started);
   const firstSlide = detail?.slides[0]?.slide_id;
   const set = sets.find((candidate) => candidate.id === detail?.slides[0]?.result_set_id);
   const facts = [

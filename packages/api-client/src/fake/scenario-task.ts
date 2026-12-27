@@ -71,13 +71,13 @@ export const resultSetIdOf = (key: TaskSlideSet) => {
 };
 
 export const taskReviewers: { key: PersonKey; openTasks: number }[] = [
-  { key: "DH", openTasks: 0 },
   { key: "LM", openTasks: 3 },
   { key: "SM", openTasks: 1 },
   { key: "AK", openTasks: 2 },
   { key: "JR", openTasks: 0 },
   { key: "TB", openTasks: 0 },
   { key: "PK", openTasks: 0 },
+  { key: "DH", openTasks: 3 },
 ];
 
 export const away: { key: PersonKey; until: string }[] = [{ key: "PK", until: "2026-10-22" }];

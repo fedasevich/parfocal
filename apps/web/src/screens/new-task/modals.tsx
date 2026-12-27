@@ -85,7 +85,11 @@ export function AddSlidesModal({
                   <SetTags data={data} ids={slide.sets} />
                 ) : (
                   <span className="text-body-sm text-fg-dim">
-                    {isCount(draft) ? <Trans>no cells to count</Trans> : <Trans>no {short}</Trans>}
+                    {isCount(draft) ? (
+                      <Trans>No finished cells, so it cannot be picked</Trans>
+                    ) : (
+                      <Trans>no {short}</Trans>
+                    )}
                   </span>
                 )
               }

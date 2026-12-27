@@ -10,10 +10,17 @@ export function rangeText(low: number | null | undefined, high: number | null | 
   return `${from} to ${to}`;
 }
 
-export const kappaText = (kappa: number | null | undefined) =>
-  kappa === null || kappa === undefined ? null : kappa.toFixed(2);
+export function kappaText(kappa: number | null | undefined) {
+  if (kappa === null || kappa === undefined) return null;
+  const text = kappa.toFixed(2);
+  return text === "1.00" && kappa < 1 ? "over 0.99" : text;
+}
 
 export const cellsText = (cells: number) => cells.toLocaleString("en-GB");
+
+const fewCells = 30;
+
+export const standsOnFew = (cells: number) => cells > 0 && cells < fewCells;
 
 export const waitingOn = (state: SlideState | undefined): string[] =>
   (state?.reviewers ?? [])

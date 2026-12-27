@@ -22,6 +22,8 @@ import { LazySavedTemplatePdf } from "../evaluation/pdf-overlay-lazy.tsx";
 import {
   annotateSlideLine,
   applyTemplate,
+  blockedLine,
+  countableIds,
   countSlideLine,
   type DecisionKindKey,
   type Draft,
@@ -32,6 +34,7 @@ import {
   isRetired,
   nameForKind,
   pickedSlides,
+  type ResultSetChoice,
   type StepKey,
   slideFits,
   slideLine,
@@ -39,6 +42,7 @@ import {
   summary,
   type TaskData,
   type TemplateChoice,
+  withCountedSet,
   withKind,
 } from "./model.ts";
 import { FieldNote, fieldId, RadioRows, RowText, SlideThumb, Warn } from "./parts.tsx";
@@ -140,6 +144,12 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
     : data.resultSets.some((set) => isDrawn(set.id))
       ? t`Objects to check`
       : t`AI result to check`;
+  const grouped = data.groups.flatMap((group) => group.slideIds);
+  const blocked = counting
+    ? grouped.length - countableIds(data, draft.resultSetId, grouped).length
+    : 0;
+  const cellSlidesOf = (set: ResultSetChoice) =>
+    data.slides.filter((slide) => slide.sets.includes(set.id) && hasCellsOn(set, slide.id)).length;
   const withResult = slidesWithResult(draft, data).length;
   const leftOut = data.groups
     .map((group) => ({
@@ -221,7 +231,7 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
           annotate
             ? annotateSlideLine(sum, withResult, short)
             : counting
-              ? countSlideLine(sum)
+              ? countSlideLine(sum) + blockedLine(blocked)
               : slideLine(sum, short)
         }
       >
@@ -283,7 +293,8 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
               label={checkLabel}
               value={draft.resultSetId}
               onChange={(value) =>
-                update((current) => {
+                update((before) => {
+                  const current = counting ? withCountedSet(before, data, value) : before;
                   const objects = data.resultSets.find((set) => set.id === value)?.objects;
                   const fitting =
                     objects && !current.touched.tplPicked && current.kind === "review"
@@ -309,7 +320,9 @@ export function SlidesStep({ draft, data, update, errors, onTemplate, openModal 
                 value: set.id,
                 title: set.label,
                 sub: detailOfChoice(set, all[0]?.id),
-                end: t`on ${all.filter((slide) => slide.sets.includes(set.id) && (!counting || hasCellsOn(set, slide.id))).length} of ${sum.all}`,
+                end: counting
+                  ? t`on ${cellSlidesOf(set)} of ${data.slides.length} slides`
+                  : t`on ${all.filter((slide) => slide.sets.includes(set.id)).length} of ${sum.all}`,
               }))}
             />
             {counting && sources.length === 0 ? (

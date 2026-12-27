@@ -6,10 +6,12 @@ import {
   kappaText,
   rangeText,
   shareText,
+  standsOnFew,
   waitingOn,
 } from "../src/screens/count-results/count-numbers.ts";
 import { duplicatedDraft } from "../src/screens/new-task/duplicate.ts";
 import {
+  blockedLine,
   countSlideLine,
   type Draft,
   defaultCount,
@@ -21,6 +23,7 @@ import {
   stepNameFor,
   summary,
   type TaskData,
+  withCountedSet,
   withKind,
 } from "../src/screens/new-task/model.ts";
 import { prefillApplied, prefilledDraft, taskPrefillOf } from "../src/screens/new-task/prefill.ts";
@@ -85,8 +88,28 @@ test("picking the counting kind moves to a result set with cells and names the t
   assert.equal(withKind(draft, data, "review").name, "Review of Sam");
 });
 
-test("a slide whose result has no finished cells is left out and said so", () => {
+test("counting picks only slides with finished cells and gives the others back to a review", () => {
   const draft = counting();
+  assert.deepEqual(draft.slideIds, ["s2"]);
+  assert.equal(countSlideLine(summary(draft, data)), "1 slide picked, all with cells to count.");
+  assert.equal(blockedLine(2), " 2 slides without finished cells cannot be picked.");
+  assert.equal(blockedLine(0), "");
+  assert.equal(withKind(draft, data, "review").slideIds.length, 3);
+  const touched = { ...draft, touched: { groups: true } };
+  assert.deepEqual(withKind(touched, data, "review").slideIds, ["s2"]);
+  assert.deepEqual(withCountedSet({ ...draft, slideIds: [] }, data, "sam").slideIds, ["s2"]);
+});
+
+test("a slide asked for by the address that has no finished cells stays and is named", () => {
+  const prefill = taskPrefillOf({ kind: "count", slide: "s1" });
+  assert.ok(prefill !== undefined);
+  const draft = prefilledDraft(initialDraft(data), data, prefill);
+  assert.deepEqual(draft.slideIds, ["s1"]);
+  assert.equal(prefillApplied(draft, data, prefill), true);
+});
+
+test("a picked slide whose result has no finished cells is left out and said so", () => {
+  const draft = counting({ slideIds: ["s1", "s2", "s3"] });
   assert.deepEqual(
     slidesInTask(draft, data).map((slide) => slide.id),
     ["s2"],
@@ -130,12 +153,12 @@ test("the address fills in the kind, the slide and the result set", () => {
   assert.equal(prefillApplied(draft, data, prefill), true);
 });
 
-test("the kind alone in the address keeps the slides", () => {
+test("the kind alone in the address keeps the slides that can be counted", () => {
   const prefill = taskPrefillOf({ kind: "count" });
   assert.ok(prefill !== undefined);
   const draft = prefilledDraft(initialDraft(data), data, prefill);
   assert.equal(draft.kind, "count");
-  assert.equal(draft.slideIds.length, 3);
+  assert.deepEqual(draft.slideIds, ["s2"]);
   assert.equal(prefillApplied(draft, data, prefill), true);
 });
 
@@ -169,7 +192,10 @@ test("numbers read as shares with the range the undefined cells leave open", () 
   assert.equal(rangeText(0.12, 0.141), "12.0% to 14.1%");
   assert.equal(rangeText(0.12, 0.12), null);
   assert.equal(kappaText(0.856), "0.86");
+  assert.equal(kappaText(1), "1.00");
+  assert.equal(kappaText(0.997), "over 0.99");
   assert.equal(kappaText(null), null);
+  assert.deepEqual([0, 1, 29, 30].map(standsOnFew), [false, true, true, false]);
 });
 
 test("a slide is open until each person on it has submitted", () => {
@@ -207,6 +233,9 @@ test("a counting task is counted, not ready to sign off, and shows everyone's pr
     ],
   );
   assert.equal(taskStatus(states, progress, "count").label, "Counting");
+  const none = progress.map((row) => ({ ...row, done: 0 }));
+  assert.equal(taskStatus(states, none, "count").label, "Assigned");
+  assert.equal(taskStatus(states, none, "count", true).label, "Counting");
   const done = progress.map((row) => ({ ...row, done: row.total }));
   assert.equal(taskStatus(states, done, "count").label, "Counted");
   assert.equal(taskStatus({ ...states, whole: true }, done, "review").label, "Ready to sign off");

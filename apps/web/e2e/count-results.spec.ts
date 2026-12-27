@@ -99,7 +99,7 @@ test("the finished own counts show the spread, the agreement and how to read it"
   const people = page.getByTestId("count-people");
   await expect(people).toContainText(/The mean share is \d+\.\d%/);
   const pairs = page.getByTestId("count-pairs");
-  await expect(pairs).toContainText("Read the doubtful cells first");
+  await expect(pairs).toContainText("Kappa leaves out cells that either person kept undefined");
   await expect(pairs).toContainText("Cohen's kappa");
   await expect(pairs.getByTestId("count-pair").first()).toContainText("All cells");
 });

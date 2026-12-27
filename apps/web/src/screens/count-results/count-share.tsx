@@ -1,15 +1,36 @@
+import { plural } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { StatusTag } from "@parfocal/ui/components/tag";
-import { rangeText, shareText } from "./count-numbers.ts";
+import { cellsText, rangeText, shareText, standsOnFew } from "./count-numbers.ts";
+
+export function FewCells({ cells }: { cells: number }) {
+  return (
+    <small className="text-caption whitespace-nowrap text-warn" data-testid="few-cells">
+      {plural(cells, { one: "Only # cell", other: "Only # cells" })}
+    </small>
+  );
+}
+
+export function FromCells({ cells, of }: { cells: number; of: number }) {
+  if (standsOnFew(cells)) return <FewCells cells={cells} />;
+  if (cells === of) return null;
+  return (
+    <small className="text-caption whitespace-nowrap text-fg-dim">
+      <Trans>from {cellsText(cells)} cells</Trans>
+    </small>
+  );
+}
 
 export function ShareCell({
   share,
   low,
   high,
+  cells,
 }: {
   share: number | null | undefined;
   low: number | null | undefined;
   high: number | null | undefined;
+  cells: number;
 }) {
   const text = shareText(share);
   const range = rangeText(low, high);
@@ -28,6 +49,7 @@ export function ShareCell({
           <Trans>{range} with the undefined cells</Trans>
         </small>
       )}
+      {standsOnFew(cells) ? <FewCells cells={cells} /> : null}
     </span>
   );
 }

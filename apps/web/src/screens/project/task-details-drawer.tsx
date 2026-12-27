@@ -58,7 +58,7 @@ export function TaskDetailsDrawer({
   const [fetching, setFetching] = useState(false);
   const me = okData(useGetMe().data)?.user_id;
   const progress = reviewerProgress(states, me, task.kind);
-  const status = taskStatus(states, progress, task.kind);
+  const status = taskStatus(states, progress, task.kind, task.count?.started);
   const review = task.kind === "review";
   const count = task.kind === "count";
   const firstSlide = detail?.slides[0]?.slide_id;
