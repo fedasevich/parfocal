@@ -13,9 +13,9 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | Class | Columns |
 |---|---|
 | `phi` | 30 |
-| `personal` | 113 |
-| `secret` | 17 |
-| `operational` | 934 |
+| `personal` | 117 |
+| `secret` | 16 |
+| `operational` | 966 |
 | `public` | 0 |
 
 ## account_deletions
@@ -1309,18 +1309,73 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `seconds` | operational |
 | `finished_at` | operational |
 
-## study_links
+## stain_count_revisions
 
 | Column | Class |
 |---|---|
 | `id` | operational |
 | `tenant_id` | operational |
-| `participant` | personal |
-| `token_hash` | secret |
-| `created_by_user_id` | personal |
-| `expires_at` | operational |
-| `redeemed_at` | operational |
+| `count_id` | operational |
+| `revision` | operational |
+| `rules` | operational |
+| `changed_by_user_id` | personal |
 | `created_at` | operational |
+| `updated_at` | operational |
+
+## stain_counts
+
+| Column | Class |
+|---|---|
+| `id` | operational |
+| `tenant_id` | operational |
+| `result_set_id` | operational |
+| `owner_user_id` | personal |
+| `revision` | operational |
+| `rules` | operational |
+| `locked_at` | operational |
+| `locked_by_user_id` | personal |
+| `created_at` | operational |
+| `updated_at` | operational |
+
+## stain_marks
+
+| Column | Class |
+|---|---|
+| `id` | operational |
+| `tenant_id` | operational |
+| `count_id` | operational |
+| `cell_number` | operational |
+| `mark` | operational |
+| `marked_by_user_id` | personal |
+| `created_at` | operational |
+| `updated_at` | operational |
+
+## stain_marks
+
+| Column | Class |
+|---|---|
+| `id` | operational |
+| `tenant_id` | operational |
+| `count_id` | operational |
+| `cell_number` | operational |
+| `mark` | operational |
+| `marked_by_user_id` | personal |
+| `created_at` | operational |
+| `updated_at` | operational |
+
+## stain_measurements
+
+| Column | Class |
+|---|---|
+| `id` | operational |
+| `tenant_id` | operational |
+| `result_set_id` | operational |
+| `status` | operational |
+| `measured` | operational |
+| `brown_outside` | operational |
+| `asked_by_user_id` | personal |
+| `created_at` | operational |
+| `updated_at` | operational |
 
 ## study_links
 
