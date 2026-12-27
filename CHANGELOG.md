@@ -2,6 +2,16 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.147.4 (2026-12-27)
+
+### Fixes
+
+- TEST-065: Show no zero count while the disagreements load and keep traces of second tries
+
+### Tests
+
+- TEST-065: Give ten stains drawn in software time to appear
+
 ## v0.147.3 (2026-12-27)
 
 ### Fixes
