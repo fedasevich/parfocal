@@ -20,6 +20,7 @@ from parfocal_api.tables import (
     review_edits,
     review_skips,
     review_tasks,
+    stain_counts,
 )
 
 
@@ -415,6 +416,7 @@ async def task_started(connection: AsyncConnection, task_id: uuid.UUID) -> bool:
         select(review_skips.c.task_id).where(review_skips.c.task_id == task_id),
         select(opinions.c.task_id).where(opinions.c.task_id == task_id),
         select(annotations.c.task_id).where(annotations.c.task_id == task_id),
+        select(stain_counts.c.task_id).where(stain_counts.c.task_id == task_id),
     ]
     for statement in worked:
         if await connection.scalar(select(statement.exists())):

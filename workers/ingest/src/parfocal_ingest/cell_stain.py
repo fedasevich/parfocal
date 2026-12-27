@@ -197,3 +197,30 @@ def measure_stain(arguments: Mapping[str, Any], storage: ScopedStorage) -> dict[
     body = packed_stain(len(numbers), facts, (into.red, into.green, into.blue))
     (Path(arguments["out"]) / STAIN_NAME).write_bytes(body)
     return {"measured": facts.measured, "brown_outside": facts.brown_outside}
+
+
+def outline_densities(
+    source: PatchSource, outlines: Sequence[Sequence[float]]
+) -> list[tuple[int, int, int]]:
+    into = Measured.empty(len(outlines), white_of(source))
+    index = reading_level(source)
+    for row, outline in enumerate(outlines):
+        points = np.asarray(outline, np.float32).reshape(-1, 2)
+        one = Outlines(np.array([row], np.int64), np.array([0, len(points)], np.int64), points)
+        measure_chunk(source, index, one, into)
+    return [
+        (int(red), int(green), int(blue))
+        for red, green, blue in zip(into.red, into.green, into.blue, strict=True)
+    ]
+
+
+def measure_outlines(arguments: Mapping[str, Any], storage: ScopedStorage) -> dict[str, Any]:
+    slide = storage.fetch(arguments["slide"])
+    try:
+        source = open_source(slide, assumed_mpp=READ_MPP)
+        try:
+            return {"densities": outline_densities(source, arguments["outlines"])}
+        finally:
+            source.close()
+    except (ValueError, *READER_ERRORS):
+        return {"skipped": "unreadable"}

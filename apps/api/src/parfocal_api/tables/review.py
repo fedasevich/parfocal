@@ -52,6 +52,7 @@ class TaskScope(StrEnum):
 class TaskKind(StrEnum):
     REVIEW = "review"
     ANNOTATE = "annotate"
+    COUNT = "count"
 
 
 class StartMode(StrEnum):
@@ -161,6 +162,7 @@ review_tasks = Table(
     Column("check_options", JSONB(none_as_null=True), nullable=True, info=OPERATIONAL),
     Column("blind_first", Boolean, nullable=False, server_default=text("false"), info=OPERATIONAL),
     Column("blind_first_since", DateTime(timezone=True), nullable=True, info=OPERATIONAL),
+    Column("count_settings", JSONB(none_as_null=True), nullable=True, info=OPERATIONAL),
     Column("report_layout", JSONB(none_as_null=True), nullable=True, info=OPERATIONAL),
     Column(
         "outline_overlap",
@@ -196,7 +198,8 @@ review_tasks = Table(
     one_of("split", TaskSplit),
     one_of("scope", TaskScope),
     CheckConstraint("(kind = 'annotate') = (class_snapshot IS NOT NULL)", name="class_snapshot"),
-    CheckConstraint("(kind = 'annotate') = (scope = 'whole-slide')", name="whole_slide"),
+    CheckConstraint("(kind = 'review') = (scope <> 'whole-slide')", name="whole_slide"),
+    CheckConstraint("(kind = 'count') = (count_settings IS NOT NULL)", name="count_settings"),
     CheckConstraint("kind = 'annotate' OR check_options IS NULL", name="check_options"),
     CheckConstraint("kind = 'annotate' OR NOT blind_first", name="blind_first"),
     one_of("start_mode", StartMode),
@@ -222,7 +225,8 @@ review_tasks = Table(
         name="scope_zones",
     ),
     CheckConstraint(
-        "scope_inside IS NULL OR (kind = 'review' AND cardinality(scope_inside) BETWEEN 1 AND 500)",
+        "scope_inside IS NULL OR (kind IN ('review', 'count') "
+        "AND cardinality(scope_inside) BETWEEN 1 AND 500)",
         name="scope_inside",
     ),
     CheckConstraint("cardinality(reminder_days) <= 3", name="reminders"),

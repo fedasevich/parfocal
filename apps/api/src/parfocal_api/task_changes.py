@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, pseudonym_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.count_work import counting_work, follow_shared_counts
 from parfocal_api.notifications import deliver_after_commit
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
@@ -27,6 +28,7 @@ from parfocal_api.review_tasks import (
 from parfocal_api.tables import (
     NotificationKind,
     ReassignWhat,
+    TaskKind,
     annotations,
     notifications,
     opinions,
@@ -36,6 +38,7 @@ from parfocal_api.tables import (
     review_edits,
     review_skips,
     review_task_slides,
+    stain_counts,
     task_nudges,
     task_reassignments,
     users,
@@ -169,6 +172,7 @@ async def live_rows(
 async def started_slides(
     connection: AsyncConnection, task_id: uuid.UUID, user_id: uuid.UUID
 ) -> set[uuid.UUID]:
+    counted = counting_work([task_id]).subquery()
     worked = union(
         select(review_assignments.c.slide_id).where(
             review_assignments.c.task_id == task_id,
@@ -193,6 +197,7 @@ async def started_slides(
         select(opinions.c.slide_id).where(
             opinions.c.task_id == task_id, opinions.c.user_id == user_id
         ),
+        select(counted.c.slide_id).where(counted.c.user_id == user_id),
         select(annotations.c.slide_id).where(
             annotations.c.task_id == task_id, annotations.c.created_by_user_id == user_id
         ),
@@ -218,6 +223,9 @@ async def slide_worked_on(
         ),
         select(opinions.c.slide_id).where(
             opinions.c.task_id == task_id, opinions.c.slide_id == slide_id
+        ),
+        select(stain_counts.c.slide_id).where(
+            stain_counts.c.task_id == task_id, stain_counts.c.slide_id == slide_id
         ),
         select(annotations.c.slide_id).where(
             annotations.c.task_id == task_id, annotations.c.slide_id == slide_id
@@ -275,6 +283,8 @@ async def place(
                 for slide in fresh
             ],
         )
+    if row.kind == TaskKind.COUNT:
+        await follow_shared_counts(connection, row.id)
 
 
 async def person_of(connection: AsyncConnection, user_id: uuid.UUID) -> str:

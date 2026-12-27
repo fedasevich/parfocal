@@ -48,14 +48,14 @@ def distinct_kinds(first: Scope, extra: Sequence[Scope]) -> None:
 
 
 def scope_fits(kind: TaskKind, first: Scope | None, extra: Sequence[Scope]) -> None:
-    if kind is TaskKind.ANNOTATE:
+    if kind is not TaskKind.REVIEW:
         if (first is not None and first.kind is not TaskScope.WHOLE_SLIDE) or extra:
-            raise ValueError("An annotate task takes the whole slide as its scope")
+            raise ValueError("Only a review task has a scope other than the whole slide")
         return
     if first is None:
         raise ValueError("A review task needs a scope")
     if TaskScope.WHOLE_SLIDE in {first.kind, *(part.kind for part in extra)}:
-        raise ValueError("Only an annotate task takes the whole slide as its scope")
+        raise ValueError("A review task does not take the whole slide as its scope")
     distinct_kinds(first, extra)
 
 

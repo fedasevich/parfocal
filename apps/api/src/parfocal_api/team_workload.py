@@ -19,6 +19,7 @@ from parfocal_api.review_tasks import code_of as task_code
 from parfocal_api.tables import (
     Availability,
     ProjectRole,
+    TaskKind,
     TaskSplit,
     TimingEventName,
     memberships,
@@ -64,6 +65,7 @@ class TeamTask(BaseModel):
     id: uuid.UUID
     code: str
     name: str
+    kind: TaskKind = TaskKind.REVIEW
     project: TeamProject
     slides: int = Field(ge=0)
     split: Literal["all", "even"]
@@ -212,6 +214,7 @@ async def owned_tasks(connection: AsyncConnection, user_id: uuid.UUID) -> list[A
             review_tasks.c.id,
             review_tasks.c.number,
             review_tasks.c.name,
+            review_tasks.c.kind,
             review_tasks.c.split,
             review_tasks.c.due_on,
             review_tasks.c.created_at,
@@ -270,6 +273,7 @@ async def list_team_workload(
             id=task.id,
             code=task_code(task.number),
             name=task.name,
+            kind=TaskKind(task.kind),
             project=TeamProject(
                 id=task.project_id,
                 code=project_code(task.project_number),
@@ -283,13 +287,19 @@ async def list_team_workload(
             reviewers=reviewers,
         )
 
+    def finished(task: Any) -> bool:
+        if task.kind != TaskKind.COUNT:
+            return task.signed_off_at is not None
+        people = paces.get(task.id, {}).values()
+        return bool(people) and all(pace.done == pace.assigned for pace in people)
+
     open_tasks = sorted(
-        (task for task in tasks if task.signed_off_at is None),
+        (task for task in tasks if not finished(task)),
         key=lambda task: task.due_on or task.created_at.date(),
     )
     done_tasks = sorted(
-        (task for task in tasks if task.signed_off_at is not None),
-        key=lambda task: task.signed_off_at,
+        (task for task in tasks if finished(task)),
+        key=lambda task: task.signed_off_at or task.created_at,
         reverse=True,
     )
     return TeamWorkload(

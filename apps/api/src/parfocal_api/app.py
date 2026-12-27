@@ -26,6 +26,8 @@ from parfocal_api import (
     availability,
     cell_crops,
     checklist,
+    count_edits,
+    count_results,
     dataset_versions,
     deactivation,
     decision_notes,
@@ -134,6 +136,7 @@ from parfocal_api import (
     study_templates,
     task_activity,
     task_changes,
+    task_counts,
     task_edits,
     task_report_layout,
     task_runs,
@@ -329,6 +332,10 @@ def assembled_app() -> ParfocalApi:
     app.include_router(region_measurements.router)
     app.include_router(stain_counts.router)
     app.include_router(stain_table.router)
+    app.include_router(task_counts.router)
+    app.include_router(count_edits.router)
+    app.include_router(count_results.router)
+    app.include_router(task_counts.set_router)
     app.include_router(result_formats.router)
     app.include_router(uploads.router)
     app.include_router(result_pairing.router)

@@ -10,6 +10,7 @@ import { bestEmbeddingHandlers } from "./best-embedding-handlers.ts";
 import { connectModelHandlers } from "./connect-model-handlers.ts";
 import { consoleHandlers } from "./console-handlers.ts";
 import { correctionsHandlers } from "./corrections-handlers.ts";
+import { countTaskHandlers } from "./count-task-handlers.ts";
 import { coverageHandlers, tissueHandlers } from "./coverage-handlers.ts";
 import { createdRecordHandlers } from "./create-handlers.ts";
 import { datasetHandlers } from "./dataset-handlers.ts";
@@ -71,6 +72,7 @@ export function fakeApiHandlers(scope: FakeApiScope): RequestHandler[] {
     ...signUpHandlers(),
     ...passwordSignInHandlers(),
     ...tourSwitchHandlers(),
+    ...countTaskHandlers(),
     ...finishedTaskHandlers(),
     ...scenarioHandlers(),
     ...reviewHandlers(),
@@ -151,6 +153,14 @@ export {
   liveWorkspaceSettings,
   resetConsoleActions,
 } from "./console-handlers.ts";
+export {
+  type FakeCountRefusal,
+  finishedCountTaskId,
+  ownCountTaskId,
+  resetFakeTaskCounts,
+  setFakeCountRefusal,
+  togetherCountTaskId,
+} from "./count-store.ts";
 export {
   coverageHandlers,
   fakeTissueGrid,
