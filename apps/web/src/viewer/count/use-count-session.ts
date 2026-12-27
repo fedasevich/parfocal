@@ -45,6 +45,7 @@ import {
   type CountTransport,
   type SaveProblem,
 } from "./count-store.ts";
+import { saveInParts } from "./save-in-parts.ts";
 
 const pollMs = 2000;
 const otherPeopleMs = 30_000;
@@ -83,16 +84,12 @@ function transportOf(taskId: string, slideId: string): CountTransport {
       const answer = await changeTaskCount(taskId, slideId, { revision, rules: savedRules(rules) });
       return { revision: okData(answer)?.revision };
     },
-    saveMarks: async (marks) => {
-      const before: StainMark[] = [];
-      for (let from = 0; from < marks.length; from += marksPerRequest) {
-        const answer = await changeTaskCountMarks(taskId, slideId, {
-          marks: marks.slice(from, from + marksPerRequest),
-        });
-        before.push(...(okData(answer)?.marks ?? []));
-      }
-      return { before };
-    },
+    saveMarks: async (marks) => ({
+      before: await saveInParts(marks, marksPerRequest, async (part) => {
+        const answer = await changeTaskCountMarks(taskId, slideId, { marks: [...part] });
+        return okData(answer)?.marks ?? [];
+      }),
+    }),
     addEdit: async (draft) => {
       const answer = await addCountEdit(taskId, slideId, {
         ...draft,
