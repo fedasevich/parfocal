@@ -155,7 +155,7 @@ test("cells are added, merged and reshaped, each is undone, and the table agrees
 
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
-  await page.mouse.click(beside.x + 20, beside.y);
+  await page.mouse.click(spot.x - 6, spot.y);
   const size = await card(page).getByTestId("cell-size").textContent();
   await page.keyboard.press("r");
   const corner = page.locator('[data-corner="1"]');
@@ -165,11 +165,14 @@ test("cells are added, merged and reshaped, each is undone, and the table agrees
   await drag(page, [
     { x: at.x + at.width / 2, y: at.y + at.height / 2 },
     {
-      x: at.x + at.width / 2 + Math.sign(at.x - beside.x) * 25,
-      y: at.y + at.height / 2 + Math.sign(at.y - beside.y) * 15,
+      x: at.x + at.width / 2 + Math.sign(at.x - spot.x) * 25,
+      y: at.y + at.height / 2 + Math.sign(at.y - spot.y) * 15,
     },
   ]);
   await page.keyboard.press("Enter");
+  await expect(line(page)).toContainText("Is this cell positive or negative?");
+  await page.keyboard.press("p");
+  await expectAmount(page, "positive", positive + 2);
   await expect(card(page).getByTestId("cell-why")).toContainText("Reshaped by hand");
   await expect(card(page).getByTestId("cell-size")).not.toHaveText(size ?? "");
   await saved(page);
