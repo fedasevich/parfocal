@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-27
 
+- PILOT-163 Owner, 2026-12-27: the doctor's slides are not there yet. PILOT-163 (the doctor's slides) and PILOT-171 (checking the numbers against the doctor's data) wait for them.
 - TEST-065 Lead, production touch: released and deployed v0.149.1 with the finished review that reopens on its card. The live app answers, the fix itself was tested in the browser tests and not on a live review.
 - TEST-065 Lead: CI of v0.148.0 failed on the size budget and on a guided review that did not reopen on its finished card. The second was a real fault, not a shaky test: after the last answer the address kept naming the last object, so a reload or a return at human speed opened that object again. The app now drops it from the address once the finished card shows, and the test moves the slide first so the address is always written. The count of clean runs starts again at 0 of 5.
 - PILOT-170 Lead, production touch: released and deployed v0.148.0 and v0.149.0 with counting stained cells. Walked v0.149.0 live: grading gives 116 weak, 87 moderate and 135 strong of 1,993 cells and an H-score of 35, the browser and the server agree, and going back restores the single cutoff. Cost not separated, only on demand runs of a few minutes.

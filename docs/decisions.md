@@ -20,7 +20,7 @@ To answer a question, write your letter after "Your choice:", or leave it empty 
 
 - **What "update the data color difference" means** (PILOT-169, slides stained differently can be compared). From the supervisor meeting. A: the same stain looks different from slide to slide, so the app evens that out before the cutoff (recommended reading, the task is written this way). B: only the colours in which positive and negative cells are drawn should differ more, which is a small part of PILOT-165 (a doctor picks the dark cells with a cutoff). Your choice:
 
-- **The doctor's slides** (PILOT-163, the doctor's immunohistochemistry slides are received and may be used). Needed from you: do you have the files already, which marker is it, did the doctor count cells on them, and may pictures of them appear in the thesis? Please keep names and patient details out of this file. Your answer:
+- **The doctor's slides** (PILOT-163, the doctor's immunohistochemistry slides are received and may be used). Needed from you: do you have the files already, which marker is it, did the doctor count cells on them, and may pictures of them appear in the thesis? Please keep names and patient details out of this file. Your answer: 2026-12-27, not yet. The other questions stay open until the files arrive.
 
 - **What the region table measures** (PILOT-155, a table of measurements per region). A: the AI result as it was found, so the numbers do not move while people review (recommended, built, the table says so). B: also a second table of the reviewed regions, with the outlines and classes the reviewers corrected. Your choice:
 
