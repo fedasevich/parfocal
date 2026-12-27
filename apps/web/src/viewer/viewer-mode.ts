@@ -4,7 +4,7 @@ import { lookOnlyLayer, type ViewerAccess } from "./viewer-access.ts";
 import { layoutChromeOf, type StageLayout } from "./viewer-layout.ts";
 import { type SlideWorkspace, setupOf } from "./workspace.ts";
 
-export const viewerModes = ["look", "review", "guided", "cells", "annotate"] as const;
+export const viewerModes = ["look", "review", "guided", "cells", "annotate", "count"] as const;
 
 export type ViewerMode = (typeof viewerModes)[number];
 
@@ -31,10 +31,12 @@ export function startingModeOf(task: {
   readonly start_mode: StartMode;
 }): ModeChoice {
   if (task.kind === "annotate") return "annotate";
+  if (task.kind === "count") return "count";
   return task.start_mode === "viewer" ? "review" : "guided";
 }
 
 export function workspaceOf(mode: ViewerMode): SlideWorkspace {
+  if (mode === "count") return "count";
   return mode === "annotate" ? "annotate" : "look";
 }
 
@@ -65,6 +67,7 @@ function pickedModeOf(facts: ModeFacts): ModeRule {
     return rule(facts.chosen === "annotate" ? "annotate" : "look", noTaskChoices);
   }
   if (facts.taskKind === "annotate") return rule("annotate", []);
+  if (facts.taskKind === "count") return rule("count", []);
   const allowed =
     facts.chosen !== undefined &&
     reviewTaskModes.has(facts.chosen) &&

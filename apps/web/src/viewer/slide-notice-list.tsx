@@ -77,6 +77,7 @@ export function SlideNoticeList({
     guided: t`Guided`,
     cells: t`Cells`,
     annotate: t`Annotate`,
+    count: t`Count`,
   };
   const states = resultSetStates(resultSets);
   const kinds = slideNoticesOf({
