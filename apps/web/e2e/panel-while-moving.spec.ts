@@ -1,8 +1,10 @@
-import { expect, type Page, test } from "./a11y.ts";
+import { expect, type Locator, type Page, test } from "./a11y.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
 const tumor044 = "00000000-0000-4000-8005-000000000005";
 const rt14 = "00000000-0000-4000-8007-000000000014";
+
+const heldStillMs = 700;
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -19,6 +21,22 @@ async function choosePanelWhileMoving(page: Page, name: "Hides while panning" | 
   await expect(choice).toBeChecked();
 }
 
+const widestWhileHeld = (dock: Locator) =>
+  dock.evaluate(
+    (node, held) =>
+      new Promise<number>((done) => {
+        const started = performance.now();
+        let widest = 0;
+        const look = () => {
+          widest = Math.max(widest, node.getBoundingClientRect().width);
+          if (performance.now() - started < held) requestAnimationFrame(look);
+          else done(widest);
+        };
+        look();
+      }),
+    heldStillMs,
+  );
+
 async function panAndWatch(page: Page, url: string) {
   await page.goto(url);
   const stage = page.getByTestId("slide-stage");
@@ -31,6 +49,7 @@ async function panAndWatch(page: Page, url: string) {
   await page.mouse.move(box.x + 420, box.y + 360, { steps: 8 });
   await expect(dock).toHaveAttribute("data-hidden-while-panning", "true");
   await expect.poll(async () => (await dock.boundingBox())?.width ?? 0).toBeLessThan(2);
+  expect(await widestWhileHeld(dock), "the panel while the button is held still").toBeLessThan(2);
   await page.mouse.up({ button: "middle" });
   await expect(dock).not.toHaveAttribute("data-hidden-while-panning", "true");
   await expect.poll(async () => (await dock.boundingBox())?.width ?? 0).toBeGreaterThan(200);

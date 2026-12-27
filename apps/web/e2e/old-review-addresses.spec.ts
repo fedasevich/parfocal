@@ -98,8 +98,11 @@ function errorsOf(page: Page): string[] {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
-    if (message.type() === "error" && !message.text().startsWith("Failed to load resource"))
-      errors.push(message.text());
+    const text = message.text();
+    const fromTheFake =
+      text.startsWith("Failed to update a ServiceWorker") && text.includes("mockServiceWorker.js");
+    if (message.type() === "error" && !text.startsWith("Failed to load resource") && !fromTheFake)
+      errors.push(text);
   });
   return errors;
 }

@@ -131,6 +131,10 @@ jobs:
           path: ~/.cache/parfocal/fixtures
           key: fixtures-small-${{ steps.fixtures.outputs.key }}
       - run: pnpm fixtures small
+        env:
+          PARFOCAL_FIXTURES_R2_ENDPOINT: https://ecd7fda10e3d9ff42ecc86cb43073fcd.eu.r2.cloudflarestorage.com
+          PARFOCAL_FIXTURES_R2_ACCESS_KEY_ID: ${{ secrets.PARFOCAL_FIXTURES_R2_EU_ACCESS_KEY_ID }}
+          PARFOCAL_FIXTURES_R2_SECRET_ACCESS_KEY: ${{ secrets.PARFOCAL_FIXTURES_R2_EU_SECRET_ACCESS_KEY }}
       - run: pnpm turbo run test --cache-dir=.turbo/cache
         env:
           PARFOCAL_REQUIRE_FIXTURES: small
@@ -176,6 +180,10 @@ jobs:
           path: ~/.cache/parfocal/fixtures
           key: fixtures-small-${{ steps.fixtures.outputs.key }}
       - run: pnpm fixtures small
+        env:
+          PARFOCAL_FIXTURES_R2_ENDPOINT: https://ecd7fda10e3d9ff42ecc86cb43073fcd.eu.r2.cloudflarestorage.com
+          PARFOCAL_FIXTURES_R2_ACCESS_KEY_ID: ${{ secrets.PARFOCAL_FIXTURES_R2_EU_ACCESS_KEY_ID }}
+          PARFOCAL_FIXTURES_R2_SECRET_ACCESS_KEY: ${{ secrets.PARFOCAL_FIXTURES_R2_EU_SECRET_ACCESS_KEY }}
       - run: docker compose up -d --wait
       - if: matrix.shard == 0
         run: uv run pytest -m "db and budget" --durations=5
@@ -206,6 +214,10 @@ jobs:
           path: ~/.cache/parfocal/fixtures
           key: fixtures-formats-${{ steps.fixtures.outputs.key }}
       - run: pnpm fixtures small formats
+        env:
+          PARFOCAL_FIXTURES_R2_ENDPOINT: https://ecd7fda10e3d9ff42ecc86cb43073fcd.eu.r2.cloudflarestorage.com
+          PARFOCAL_FIXTURES_R2_ACCESS_KEY_ID: ${{ secrets.PARFOCAL_FIXTURES_R2_EU_ACCESS_KEY_ID }}
+          PARFOCAL_FIXTURES_R2_SECRET_ACCESS_KEY: ${{ secrets.PARFOCAL_FIXTURES_R2_EU_SECRET_ACCESS_KEY }}
       - run: uv run pytest workers/ingest/tests
         env:
           PARFOCAL_REQUIRE_FIXTURES: small,formats
@@ -233,6 +245,10 @@ jobs:
           key: fixtures-camelyon-${{ steps.fixtures.outputs.key }}
       - run: df -h "$HOME"
       - run: pnpm fixtures small camelyon
+        env:
+          PARFOCAL_FIXTURES_R2_ENDPOINT: https://ecd7fda10e3d9ff42ecc86cb43073fcd.eu.r2.cloudflarestorage.com
+          PARFOCAL_FIXTURES_R2_ACCESS_KEY_ID: ${{ secrets.PARFOCAL_FIXTURES_R2_EU_ACCESS_KEY_ID }}
+          PARFOCAL_FIXTURES_R2_SECRET_ACCESS_KEY: ${{ secrets.PARFOCAL_FIXTURES_R2_EU_SECRET_ACCESS_KEY }}
       - run: df -h "$HOME"
       - run: uv run pytest workers/ingest/tests
         env:
@@ -257,6 +273,10 @@ jobs:
           path: ~/.cache/parfocal/fixtures
           key: fixtures-small-${{ steps.fixtures.outputs.key }}
       - run: pnpm fixtures small
+        env:
+          PARFOCAL_FIXTURES_R2_ENDPOINT: https://ecd7fda10e3d9ff42ecc86cb43073fcd.eu.r2.cloudflarestorage.com
+          PARFOCAL_FIXTURES_R2_ACCESS_KEY_ID: ${{ secrets.PARFOCAL_FIXTURES_R2_EU_ACCESS_KEY_ID }}
+          PARFOCAL_FIXTURES_R2_SECRET_ACCESS_KEY: ${{ secrets.PARFOCAL_FIXTURES_R2_EU_SECRET_ACCESS_KEY }}
       - uses: opentofu/setup-opentofu@v2
         with:
           tofu_version: 1.13.x
@@ -348,6 +368,10 @@ jobs:
           key: fixtures-browser-${{ steps.fixtures.outputs.key }}
       - run: df -h "$HOME"
       - run: pnpm fixtures small viewer
+        env:
+          PARFOCAL_FIXTURES_R2_ENDPOINT: https://ecd7fda10e3d9ff42ecc86cb43073fcd.eu.r2.cloudflarestorage.com
+          PARFOCAL_FIXTURES_R2_ACCESS_KEY_ID: ${{ secrets.PARFOCAL_FIXTURES_R2_EU_ACCESS_KEY_ID }}
+          PARFOCAL_FIXTURES_R2_SECRET_ACCESS_KEY: ${{ secrets.PARFOCAL_FIXTURES_R2_EU_SECRET_ACCESS_KEY }}
       - run: df -h "$HOME"
       - run: google-chrome --version
       - if: ${{ github.event_name != 'workflow_dispatch' }}

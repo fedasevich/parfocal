@@ -8,6 +8,8 @@ type Camera = { readonly x: number; readonly y: number; readonly zoom?: number }
 
 export const panSettleMs = 300;
 
+const panButtons: readonly number[] = [0, 1];
+
 export function slidOnly(before: Camera, now: Camera): boolean {
   return (before.x !== now.x || before.y !== now.y) && before.zoom === now.zoom;
 }
@@ -34,7 +36,7 @@ export function usePanHide(
     let seen: Camera = engine.getCamera();
     let settle: ReturnType<typeof setTimeout> | undefined;
     const onDown = (event: PointerEvent) => {
-      if (event.button !== 0) return;
+      if (!panButtons.includes(event.button)) return;
       const camera = engine.getCamera();
       down = true;
       start = { x: camera.x, y: camera.y };
