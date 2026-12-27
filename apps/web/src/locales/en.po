@@ -12418,7 +12418,6 @@ msgstr "Mentions"
 msgid "Mentions and replies"
 msgstr "Mentions and replies"
 
-#: ../../packages/ui/src/components/icon.tsx
 #: src/viewer/count/count-line.tsx
 #: src/viewer/stage-shape-edit.tsx
 msgid "Merge"
@@ -17199,7 +17198,6 @@ msgstr "Reset to the template"
 msgid "Reset your password"
 msgstr "Reset your password"
 
-#: ../../packages/ui/src/components/icon.tsx
 #: src/viewer/count/count-line.tsx
 msgid "Reshape"
 msgstr "Reshape"

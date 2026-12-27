@@ -12413,7 +12413,6 @@ msgstr ""
 msgid "Mentions and replies"
 msgstr ""
 
-#: ../../packages/ui/src/components/icon.tsx
 #: src/viewer/count/count-line.tsx
 #: src/viewer/stage-shape-edit.tsx
 msgid "Merge"
@@ -17190,7 +17189,6 @@ msgstr ""
 msgid "Reset your password"
 msgstr ""
 
-#: ../../packages/ui/src/components/icon.tsx
 #: src/viewer/count/count-line.tsx
 msgid "Reshape"
 msgstr ""

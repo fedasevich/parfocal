@@ -8,6 +8,7 @@ import { useStateNames } from "../stain/state-names.ts";
 import type { StainMarkName } from "../viewer-engine.ts";
 import { CellRing } from "./cell-ring.tsx";
 import { type CountTool, keyOfMark, markNames } from "./count-tools.ts";
+import { ToolGlyph } from "./tool-glyph.tsx";
 import type { CountToolset } from "./use-count-tools.ts";
 
 export type SaveState = "saving" | "saved" | "failed" | "locked" | "viewing";
@@ -52,15 +53,10 @@ export function CountRail({
   const { tool, selected, asked } = tools;
   const canSet = (mark: StainMarkName) =>
     canChange && (asked === null ? selected.size > 0 : mark === "positive" || mark === "negative");
-  const toolButton = (
-    name: CountTool,
-    icon: IconName,
-    label: string,
-    action: string,
-    hint: string,
-  ) => (
+  const toolButton = (name: CountTool, label: string, action: string, hint: string) => (
     <ToolRailButton
-      icon={icon}
+      icon="marker"
+      glyph={<ToolGlyph tool={name} />}
       label={label}
       action={action}
       hint={hint}
@@ -82,12 +78,11 @@ export function CountRail({
           <ToolRailGroup>
             {toolButton(
               "count-select",
-              "select",
               t`Select`,
               "kselect",
               t`Click a cell or drag a box. Shift adds to the selection.`,
             )}
-            {toolButton("count-loop", "free", t`Loop`, "kloop", t`Draw around the cells you want.`)}
+            {toolButton("count-loop", t`Loop`, "kloop", t`Draw around the cells you want.`)}
           </ToolRailGroup>
           <ToolRailGroup>
             {markNames.map((mark) => (
@@ -115,17 +110,15 @@ export function CountRail({
             ))}
           </ToolRailGroup>
           <ToolRailGroup>
-            {toolButton("count-add", "plus", t`Add a cell`, "kadd", t`Draw around a missed cell.`)}
+            {toolButton("count-add", t`Add a cell`, "kadd", t`Draw around a missed cell.`)}
             {toolButton(
               "count-merge",
-              "merge",
               t`Merge cells`,
               "kmerge",
               t`Click the parts of one cell, then press Enter.`,
             )}
             {toolButton(
               "count-reshape",
-              "reshape",
               t`Reshape a cell`,
               "kreshape",
               t`Drag the points of its outline.`,

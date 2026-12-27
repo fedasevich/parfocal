@@ -47,8 +47,6 @@ const iconLabels = {
   plus: msg`Add`,
   minus: msg`Remove`,
   pause: msg`Pause`,
-  merge: msg`Merge`,
-  reshape: msg`Reshape`,
   undo: msg`Undo`,
   retry: msg`Retry`,
   target: msg`Target`,

@@ -182,7 +182,7 @@ export function CountCellCard(
   props: Omit<Parameters<typeof OneCell>[0], "cell"> & { cell: CellRef | null },
 ) {
   const { t } = useLingui();
-  const { cell, tools, session } = props;
+  const { cell, tools } = props;
   const many = tools.selected.size;
   if (many === 0 || tools.asked !== null || tools.reshaping !== null) return null;
   return (

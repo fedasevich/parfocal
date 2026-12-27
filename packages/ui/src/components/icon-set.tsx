@@ -368,31 +368,6 @@ export const iconSet = {
     svg: { fill: "none", stroke: "currentColor", strokeWidth: 1.75, strokeLinecap: "round" },
     body: <path d="M9 6v12M15 6v12" />,
   },
-  merge: {
-    svg: { fill: "none", stroke: "currentColor", strokeWidth: 1.75, strokeLinejoin: "round" },
-    body: (
-      <>
-        <path d="M12 6.6a6 6 0 110 10.8 6 6 0 110-10.8z" />
-        <path d="M12 9.5v5" strokeDasharray="1.6 1.7" strokeLinecap="round" />
-      </>
-    ),
-  },
-  reshape: {
-    svg: {
-      fill: "none",
-      stroke: "currentColor",
-      strokeWidth: 1.75,
-      strokeLinecap: "round",
-      strokeLinejoin: "round",
-    },
-    body: (
-      <>
-        <path d="M14 5.2A7.5 7.5 0 106 18.8c3 1 6.5.2 8.300-2" />
-        <path d="M14 5.200c3.500 1.200 1.300 4 5.500 6.100-3 2-2.300 3.500-5.200 5.500" />
-        <rect x="17.600" y="9.400" width="3.800" height="3.800" rx="0.6" fill="currentColor" />
-      </>
-    ),
-  },
   undo: {
     svg: {
       fill: "none",
