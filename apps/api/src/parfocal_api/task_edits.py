@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.count_settings import CountSettings
 from parfocal_api.drawn_sources import drawn_sets
 from parfocal_api.notifications import deliver_after_commit
 from parfocal_api.permissions import Permission, require
@@ -299,6 +300,11 @@ async def add_task_slides(
         draft = TaskDraft(
             name=row.name,
             kind=TaskKind(row.kind),
+            count=(
+                None
+                if row.count_settings is None
+                else CountSettings.model_validate(row.count_settings)
+            ),
             slide_ids=request.slide_ids,
             result_sets=request.result_sets,
             model_name=request.model_name,

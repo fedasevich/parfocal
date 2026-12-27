@@ -12,6 +12,7 @@ from parfocal_ingest.cell_stain import (
     HEMATOXYLIN,
     Measured,
     measured_cells,
+    outline_densities,
     unmixing,
 )
 from parfocal_ingest.patch_service import Region, Rgb, SourceLevel
@@ -154,3 +155,16 @@ def test_the_file_reads_back() -> None:
     back = stain_of(packed_stain(2, facts, columns))
     assert back.facts == facts
     assert list(back.green) == [1, UNMEASURED]
+
+
+def test_an_outline_drawn_by_hand_measures_as_the_same_cell_would() -> None:
+    pixels = canvas()
+    paint(pixels, 100, 200, shade(0.6, 0.2))
+    paint(pixels, 300, 200, shade(0.1, 0.4))
+    cells = [square(1, 100, 200), square(2, 300, 200)]
+    into, _, _ = measured(Painted(pixels), cells)
+    found = outline_densities(Painted(pixels), [*(cell.ring for cell in cells), [5000.0] * 6])
+    assert found[:2] == list(
+        zip(into.red.tolist(), into.green.tolist(), into.blue.tolist(), strict=True)
+    )
+    assert found[2] == (UNMEASURED, UNMEASURED, UNMEASURED)

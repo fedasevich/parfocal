@@ -4,7 +4,7 @@ from parfocal_api.tables import TaskKind
 
 class NotAReviewTaskError(ConflictError):
     code = "not-a-review-task"
-    title = "An annotate task takes no decisions, opinion answers, review edits or queue"
+    title = "Only a review task takes decisions, opinion answers, review edits or a queue"
 
 
 def review_only(kind: str) -> None:
@@ -20,6 +20,26 @@ class NotAnAnnotateTaskError(ConflictError):
 def annotate_only(kind: str) -> None:
     if kind != TaskKind.ANNOTATE:
         raise NotAnAnnotateTaskError
+
+
+class NotACountTaskError(ConflictError):
+    code = "not-a-count-task"
+    title = "Only a counting task has counts of cells"
+
+
+def count_only(kind: str) -> None:
+    if kind != TaskKind.COUNT:
+        raise NotACountTaskError
+
+
+class CountTaskError(ConflictError):
+    code = "counting-task"
+    title = "A counting task is submitted slide by slide and has no sign-off"
+
+
+def not_counting(kind: str) -> None:
+    if kind == TaskKind.COUNT:
+        raise CountTaskError
 
 
 class TaskSignedOffError(ConflictError):

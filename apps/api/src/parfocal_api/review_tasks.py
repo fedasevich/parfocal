@@ -57,7 +57,10 @@ from parfocal_api.review_task_errors import (
     BadPairsError,
     BlindFirstNotForKindError,
     CheckNotForKindError,
+    CountKindFixedError,
+    CountNotForKindError,
     CountsAsSignedOffError,
+    CountStartedError,
     NoResultSetError,
     NotAReviewerError,
     OutlineOverlapSignedOffError,
@@ -74,6 +77,7 @@ from parfocal_api.review_task_errors import (
 )
 from parfocal_api.tables import (
     AnalysisTemplate,
+    CountWay,
     DecisionStyle,
     ProjectRole,
     ResultStatus,
@@ -91,6 +95,7 @@ from parfocal_api.tables import (
     review_task_slides,
     review_tasks,
     slides,
+    stain_counts,
     study_template_versions,
     study_templates,
 )
@@ -181,16 +186,24 @@ class TaskDraft(BaseModel):
                 raise ValueError("Pick a result set per slide or a model name, not both")
             if self.drawn_slide_ids:
                 raise ValueError("Only a review task reviews drawn objects")
+        elif self.kind is TaskKind.COUNT and self.drawn_slide_ids:
+            raise ValueError("A counting task counts the cells of a result set")
         elif (self.model_name is None) == (not self.result_sets and not self.drawn_slide_ids):
             raise ValueError("Pick a result set per slide or a model name, not both")
         if {pick.slide_id for pick in self.result_sets} & set(self.drawn_slide_ids):
             raise ValueError("A slide takes a result set or its drawn objects, not both")
         scope_fits(self.kind, self.scope, self.extra_scopes)
+        if (self.kind is TaskKind.COUNT) != (self.count is not None):
+            raise ValueError("A counting task names its way of counting, and only it does")
+        if self.kind is TaskKind.COUNT and self.ai_hidden_first_read:
+            raise ValueError("A counting task has no first read")
         if self.kind is TaskKind.ANNOTATE and self.only_inside is not None:
-            raise ValueError("Only a review task stays inside regions of interest")
-        if self.kind is TaskKind.REVIEW and (self.preset is not None or self.check is not None):
+            raise ValueError("Only a review or counting task stays inside regions of interest")
+        if self.kind is not TaskKind.ANNOTATE and (
+            self.preset is not None or self.check is not None
+        ):
             raise ValueError("Only an annotate task has check options")
-        if self.kind is TaskKind.REVIEW and self.blind_first:
+        if self.kind is not TaskKind.ANNOTATE and self.blind_first:
             raise ValueError("Only an annotate task has blind first")
         if len(set(self.reviewer_ids)) != len(self.reviewer_ids):
             raise ValueError("A reviewer appears twice")
@@ -288,6 +301,8 @@ def code_of(number: int) -> str:
 def ordering_scopes(row: Any) -> list[SamplingScope]:
     if row.kind == TaskKind.ANNOTATE:
         return check_scopes(row.check_options)
+    if row.kind == TaskKind.COUNT:
+        return []
     return sampling_scopes(row)
 
 
@@ -355,6 +370,11 @@ def task_of(row: Any, slide_count: int, reviewer_count: int) -> ReviewTask:
         check=check_of(row.check_options) if row.kind == TaskKind.ANNOTATE else None,
         blind_first=row.blind_first,
         outline_overlap=row.outline_overlap,
+        count=(
+            None
+            if row.count_settings is None
+            else TaskCountSettings(**row.count_settings, started=row.count_started)
+        ),
         counts_as_changes=[CountsAsChange.model_validate(item) for item in row.counts_as_changes],
         created_by_user_id=row.created_by_user_id,
         created_at=row.created_at,
@@ -641,9 +661,12 @@ async def audit(
 
 
 def with_template() -> Select[Any]:
-    return select(review_tasks, projects.c.template.label("analysis_template")).join(
-        projects, projects.c.id == review_tasks.c.project_id
-    )
+    started = select(stain_counts.c.id).where(stain_counts.c.task_id == review_tasks.c.id)
+    return select(
+        review_tasks,
+        projects.c.template.label("analysis_template"),
+        started.exists().label("count_started"),
+    ).join(projects, projects.c.id == review_tasks.c.project_id)
 
 
 async def task_row(connection: AsyncConnection, task_id: uuid.UUID) -> Any:
@@ -681,6 +704,25 @@ async def readable_task(
         if not assigned and not adjudicating:
             raise NotFoundError("Review task not found")
     return row, whole
+
+
+def check_count_change(change: TaskChange) -> None:
+    fixed = {"blinded", "ai_hidden_first_read", "decision"} & change.model_fields_set
+    if fixed:
+        raise BadRequestError(f"A counting task has no {', '.join(sorted(fixed))} setting")
+
+
+def changed_count(row: Any, change: CountSettingsChange) -> dict[str, Any]:
+    before = CountSettings.model_validate(row.count_settings)
+    after = before.model_copy(update=change.model_dump(exclude_none=True))
+    if after == before:
+        return {}
+    if row.count_started:
+        raise CountStartedError
+    return {
+        "count_settings": after.model_dump(mode="json"),
+        "blinded": after.way is CountWay.OWN,
+    }
 
 
 async def decision_change(
@@ -760,6 +802,7 @@ async def create_review_task(
         display = display.model_copy(update={"add_missed": draft.add_missed})
     await check_sets(connection, project_id, display.defaults)
     annotating = draft.kind is TaskKind.ANNOTATE
+    counting = draft.count
     snapshot = (
         [item.model_dump(mode="json") for item in await classes_of(connection, project_id)]
         if annotating
@@ -790,9 +833,17 @@ async def create_review_task(
             scope_zones=zones_of([scope, *draft.extra_scopes]),
             scope_inside=rois_of(draft.only_inside),
             opinion_form_version=version,
-            blinded=draft.blinded if "blinded" in given else project.blinded,
+            blinded=(
+                counting.way is CountWay.OWN
+                if counting is not None
+                else draft.blinded
+                if "blinded" in given
+                else project.blinded
+            ),
             ai_hidden_first_read=(
-                draft.ai_hidden_first_read
+                False
+                if counting is not None
+                else draft.ai_hidden_first_read
                 if "ai_hidden_first_read" in given
                 else project.ai_hidden_first_read
             ),
@@ -805,6 +856,7 @@ async def create_review_task(
             display=stored_display(display),
             check_options=check,
             blind_first=draft.blind_first,
+            count_settings=None if counting is None else counting.model_dump(mode="json"),
             created_by_user_id=(
                 principal.user_id if isinstance(principal, MemberPrincipal) else None
             ),
@@ -866,6 +918,7 @@ async def create_review_task(
             "decision_style": decision.style.value,
             "display_locks": locked_names(display),
         }
+        | ({} if counting is None else {"count_way": counting.way.value})
         | ({} if snapshot is None else {"classes": len(snapshot)})
         | (
             {}
@@ -959,7 +1012,13 @@ async def change_review_task(
     project = await owned(connection, principal, row.project_id)
     if project.archived_at is not None:
         raise ProjectArchivedError
+    if row.kind == TaskKind.COUNT:
+        check_count_change(change)
+    elif change.count is not None:
+        raise CountNotForKindError
     kind_switched = change.kind is not None and change.kind is not TaskKind(row.kind)
+    if kind_switched and TaskKind.COUNT in {change.kind, TaskKind(row.kind)}:
+        raise CountKindFixedError
     if kind_switched and row.signed_off_at is not None:
         raise ScopeSignedOffError
     if kind_switched:
@@ -983,6 +1042,8 @@ async def change_review_task(
     switching = values.get("ai_hidden_first_read", row.ai_hidden_first_read)
     if switching != row.ai_hidden_first_read and await task_started(connection, task_id):
         raise FirstReadStartedError
+    if change.count is not None:
+        values |= changed_count(row, change.count)
     if change.decision is not None:
         values |= await decision_change(connection, principal, row, change.decision)
     display_change = None
@@ -1000,7 +1061,7 @@ async def change_review_task(
     inside = change.only_inside if "only_inside" in change.model_fields_set else row.scope_inside
     if TaskKind(row.kind) is TaskKind.ANNOTATE and inside:
         raise ScopeNotForKindError
-    if (TaskKind(row.kind) is TaskKind.ANNOTATE) != (first.kind is TaskScope.WHOLE_SLIDE) or (
+    if (TaskKind(row.kind) is not TaskKind.REVIEW) != (first.kind is TaskScope.WHOLE_SLIDE) or (
         TaskScope.WHOLE_SLIDE in {part.kind for part in extra}
     ):
         raise ScopeNotForKindError

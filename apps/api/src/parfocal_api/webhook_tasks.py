@@ -51,7 +51,7 @@ async def attach(
             slide_id=slide_id,
             position=position,
             kind=task.kind,
-            result_set_id=result_set_id if task.kind == TaskKind.REVIEW else None,
+            result_set_id=None if task.kind == TaskKind.ANNOTATE else result_set_id,
         )
         .on_conflict_do_nothing()
         .returning(review_task_slides.c.slide_id)
@@ -104,7 +104,7 @@ async def attach_waiting_tasks(
         ).one_or_none()
         if task is None:
             continue
-        if task.kind == TaskKind.REVIEW and result_set_id is None:
+        if task.kind != TaskKind.ANNOTATE and result_set_id is None:
             continue
         added = await attach(connection, task, slide_id, result_set_id)
         await connection.execute(

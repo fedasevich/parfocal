@@ -1,51 +1,46 @@
 import asyncio
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from datetime import datetime
-from typing import Annotated, Any, Self
+from typing import Annotated, Any, NoReturn, Self
 
 from fastapi import APIRouter, Response
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import delete, func, insert, select, update
+from sqlalchemy import Select, func, select
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.annotations import author_of, drawable_slide
-from parfocal_api.audit import AuditAction
 from parfocal_api.blinding import require_ai_shown
 from parfocal_api.cell_stain_jobs import queue_stain
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.count_bodies import marks_of
 from parfocal_api.permissions import Grant, Permission, require
 from parfocal_api.principals import Principal
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from parfocal_api.project_access import project_grant
-from parfocal_api.result_sets import audit, set_row
+from parfocal_api.result_sets import set_row
 from parfocal_api.review_order import Results
+from parfocal_api.stain_rules import StainNotMeasuredError, StainRules
 from parfocal_api.tables import (
+    CountWay,
     ResultStatus,
     StainStatus,
+    TaskKind,
+    review_assignments,
+    review_tasks,
     stain_count_revisions,
     stain_counts,
-    stain_marks,
     stain_measurements,
 )
-from parfocal_common.cell_stain import CellStain, stain_key, stain_of
+from parfocal_common.cell_stain import stain_key
 from parfocal_common.chunk_store import read_summary
 from parfocal_common.result_imports import result_set_prefix
 from parfocal_common.result_store import MissingObjectError, ResultStore
 from parfocal_common.stain_counting import (
-    DAB,
-    GRADES,
-    HEMATOXYLIN,
-    START_CUTOFF,
-    START_UNDEFINED,
     CellState,
-    CountRules,
     Mark,
-    SameStainColoursError,
     StainNumbers,
-    brown_weights,
-    states_of,
 )
 
 MAX_MARKS = 5_000
@@ -58,16 +53,6 @@ STAIN_RESPONSE: dict[int | str, dict[str, Any]] = {
     }
 }
 
-Density = Annotated[float, Field(ge=0, le=3, allow_inf_nan=False)]
-ClassIndex = Annotated[int, Field(ge=0, le=255)]
-Part = Annotated[float, Field(ge=-1, le=3, allow_inf_nan=False)]
-StainColour = Annotated[list[Part], Field(min_length=3, max_length=3)]
-
-
-class StainNotMeasuredError(NotFoundError):
-    code = "stain-not-measured"
-    title = "The stain of these cells is not measured yet"
-
 
 class NoCellsToMeasureError(ConflictError):
     code = "no-cells-to-measure"
@@ -79,14 +64,14 @@ class StainCountChangedError(ConflictError):
     title = "Someone else changed this count. Load it again"
 
 
-class StainCountLockedError(ConflictError):
-    code = "stain-count-locked"
-    title = "This count is locked. A project owner can open it again"
+class CountingMovedError(ConflictError):
+    code = "counting-moved-to-tasks"
+    title = "Cells are counted in a counting task now. This count can only be read"
 
 
-class LockingNotAllowedError(ForbiddenError):
-    code = "locking-count-not-allowed"
-    title = "Only a project owner locks a count or opens it again"
+class OtherCountHiddenError(ForbiddenError):
+    code = "other-count-hidden"
+    title = "Other counts of this slide stay hidden until everyone has submitted"
 
 
 class UnknownCellError(NotFoundError):
@@ -97,35 +82,6 @@ class UnknownCellError(NotFoundError):
 class SameColoursError(BadRequestError):
     code = "stain-colours-too-alike"
     title = "The two stain colors are too alike to tell apart"
-
-
-class StainRules(BaseModel):
-    cutoffs: Annotated[list[Density], Field(min_length=1, max_length=3)] = [START_CUTOFF]
-    undefined: Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)] = START_UNDEFINED
-    hematoxylin: StainColour = list(HEMATOXYLIN)
-    dab: StainColour = list(DAB)
-    classes_left_out: Annotated[
-        list[Annotated[int, Field(ge=0, le=255)]], Field(max_length=256)
-    ] = []
-
-    @model_validator(mode="after")
-    def fits_together(self) -> Self:
-        if len(self.cutoffs) == 2:
-            raise ValueError("A count has one cutoff or three")
-        if any(low >= high for low, high in zip(self.cutoffs, self.cutoffs[1:], strict=False)):
-            raise ValueError("Each cutoff is higher than the one before")
-        if len(self.cutoffs) == len(GRADES) and self.undefined > 0:
-            raise ValueError("A count with three cutoffs has no undefined band")
-        return self
-
-    def rules(self) -> CountRules:
-        return CountRules(
-            tuple(self.cutoffs),
-            self.undefined,
-            (self.hematoxylin[0], self.hematoxylin[1], self.hematoxylin[2]),
-            (self.dab[0], self.dab[1], self.dab[2]),
-            frozenset(self.classes_left_out),
-        )
 
 
 class StainCount(BaseModel):
@@ -147,6 +103,9 @@ class CellStainState(BaseModel):
     count: StainCount
     can_change: bool
     can_lock: bool
+    can_measure: bool = Field(
+        default=False, description="Whether the reader may ask for the measurement"
+    )
     count_hidden: bool = Field(
         default=False,
         description="True while the reader has an open count of their own on this slide. "
@@ -212,6 +171,7 @@ class CountedStain(BaseModel):
 
 def counted(numbers: StainNumbers, *, graded: bool) -> CountedStain:
     counts = numbers.counts
+    decidable = numbers.positive + numbers.negative + numbers.undefined
     return CountedStain(
         positive=numbers.positive,
         negative=numbers.negative,
@@ -223,6 +183,8 @@ def counted(numbers: StainNumbers, *, graded: bool) -> CountedStain:
         unmeasured=counts[CellState.UNMEASURED],
         positive_share=numbers.positive_share,
         h_score=numbers.h_score,
+        share_low=numbers.positive / decidable if decidable else None,
+        share_high=(numbers.positive + numbers.undefined) / decidable if decidable else None,
     )
 
 
@@ -230,17 +192,21 @@ async def shared_count(connection: AsyncConnection, set_id: uuid.UUID) -> Any:
     return (
         await connection.execute(
             select(stain_counts).where(
-                stain_counts.c.result_set_id == set_id, stain_counts.c.owner_user_id.is_(None)
+                stain_counts.c.result_set_id == set_id,
+                stain_counts.c.task_id.is_(None),
+                stain_counts.c.owner_user_id.is_(None),
             )
         )
     ).one_or_none()
 
 
-async def count_told(connection: AsyncConnection, row: Any) -> StainCount:
+async def count_told(
+    connection: AsyncConnection, row: Any, start: StainRules | None = None
+) -> StainCount:
     if row is None:
         return StainCount(
             revision=0,
-            rules=StainRules(),
+            rules=start or StainRules(),
             changed_by_user_id=None,
             changed_at=None,
             locked_at=None,
@@ -266,15 +232,49 @@ async def count_told(connection: AsyncConnection, row: Any) -> StainCount:
     )
 
 
-async def marks_of(connection: AsyncConnection, row: Any) -> dict[int, Mark]:
-    if row is None:
-        return {}
-    found = await connection.execute(
-        select(stain_marks.c.cell_number, stain_marks.c.mark).where(
-            stain_marks.c.count_id == row.id
+def marks_told(marks: Mapping[int, Mark]) -> AllStainMarks:
+    def cells(wanted: Mark) -> list[int]:
+        return sorted(cell for cell, mark in marks.items() if mark is wanted)
+
+    return AllStainMarks(
+        negative=cells(Mark.NEGATIVE),
+        undefined=cells(Mark.UNDEFINED),
+        positive=cells(Mark.POSITIVE),
+        left_out=cells(Mark.LEFT_OUT),
+    )
+
+
+def own_counts_open(user_id: uuid.UUID | None, slide_id: uuid.UUID) -> Select[tuple[uuid.UUID]]:
+    return (
+        select(review_assignments.c.task_id)
+        .join(review_tasks, review_tasks.c.id == review_assignments.c.task_id)
+        .where(
+            review_assignments.c.user_id == user_id,
+            review_assignments.c.slide_id == slide_id,
+            review_assignments.c.released_at.is_(None),
+            review_assignments.c.submitted_at.is_(None),
+            review_tasks.c.kind == TaskKind.COUNT,
+            review_tasks.c.count_settings["way"].astext == CountWay.OWN,
+            review_tasks.c.archived_at.is_(None),
+            review_tasks.c.withdrawn_at.is_(None),
         )
     )
-    return {item.cell_number: Mark(item.mark) for item in found}
+
+
+async def counts_hidden(
+    connection: AsyncConnection, principal: Principal, slide_id: uuid.UUID
+) -> bool:
+    mine = author_of(principal)
+    if mine is None:
+        return False
+    return bool(await connection.scalar(select(own_counts_open(mine, slide_id).exists())))
+
+
+async def require_counts_shown(
+    connection: AsyncConnection, principal: Principal, slide_id: uuid.UUID
+) -> None:
+    if await counts_hidden(connection, principal, slide_id):
+        raise OtherCountHiddenError
 
 
 async def measurement_of(connection: AsyncConnection, set_id: uuid.UUID) -> Any:
@@ -314,87 +314,19 @@ async def owns(connection: AsyncConnection, principal: Principal, project_id: uu
 
 async def state_told(connection: AsyncConnection, principal: Principal, row: Any) -> CellStainState:
     measurement = await measurement_of(connection, row.id)
-    count = await shared_count(connection, row.id)
-    drawing = await may_draw(connection, principal, row.slide_id)
+    hidden = await counts_hidden(connection, principal, row.slide_id)
+    count = None if hidden else await shared_count(connection, row.id)
     return CellStainState(
         status=StainStatus(measurement.status) if measurement else None,
         measured=measurement.measured if measurement else None,
         cells=row.cell_count or 0,
         brown_outside=measurement.brown_outside if measurement else None,
         count=await count_told(connection, count),
-        can_change=drawing,
-        can_lock=drawing and await owns(connection, principal, row.project_id),
+        can_change=False,
+        can_lock=False,
+        can_measure=await may_draw(connection, principal, row.slide_id),
+        count_hidden=hidden,
     )
-
-
-async def held_count(
-    connection: AsyncConnection, principal: Principal, row: Any, *, open_only: bool = True
-) -> Any:
-    measurement = await measurement_of(connection, row.id)
-    if measurement is None or measurement.status != StainStatus.READY:
-        raise StainNotMeasuredError
-    if await shared_count(connection, row.id) is None:
-        made = (
-            await connection.execute(
-                upsert(stain_counts)
-                .values(
-                    tenant_id=row.tenant_id,
-                    result_set_id=row.id,
-                    revision=0,
-                    rules=StainRules().model_dump(),
-                )
-                .on_conflict_do_nothing()
-                .returning(stain_counts.c.id)
-            )
-        ).one_or_none()
-        if made is not None:
-            await connection.execute(
-                insert(stain_count_revisions).values(
-                    tenant_id=row.tenant_id,
-                    count_id=made.id,
-                    revision=0,
-                    rules=StainRules().model_dump(),
-                    changed_by_user_id=author_of(principal),
-                )
-            )
-    held = (
-        await connection.execute(
-            select(stain_counts)
-            .where(stain_counts.c.result_set_id == row.id, stain_counts.c.owner_user_id.is_(None))
-            .with_for_update()
-        )
-    ).one()
-    if open_only and held.locked_at is not None:
-        raise StainCountLockedError
-    return held
-
-
-async def stored_stain(store: ResultStore, row: Any) -> CellStain:
-    prefix = result_set_prefix(row.tenant_id, row.slide_id, row.id)
-    try:
-        body = await store.get(stain_key(prefix))
-    except MissingObjectError as error:
-        raise StainNotMeasuredError from error
-    return await asyncio.to_thread(stain_of, body)
-
-
-async def cell_states(
-    connection: AsyncConnection, store: ResultStore, row: Any
-) -> tuple[StainRules, list[CellState], Mapping[str, Sequence[Any]]]:
-    count = await shared_count(connection, row.id)
-    told = StainRules() if count is None else StainRules.model_validate(count.rules)
-    marks = await marks_of(connection, count)
-    stain = await stored_stain(store, row)
-    summary = await read_summary(store, result_set_prefix(row.tenant_id, row.slide_id, row.id))
-    states = await asyncio.to_thread(
-        states_of,
-        (stain.red, stain.green, stain.blue),
-        summary.numbers(),
-        summary.arrays["class"],
-        marks,
-        told.rules(),
-    )
-    return told, states, summary.arrays
 
 
 async def check_cells(store: ResultStore, row: Any, cells: set[int]) -> None:
@@ -408,11 +340,24 @@ async def check_cells(store: ResultStore, row: Any, cells: set[int]) -> None:
         raise UnknownCellError
 
 
-def tallied(states: Sequence[CellState]) -> dict[CellState, int]:
-    counts = dict.fromkeys(CellState, 0)
-    for state in states:
-        counts[state] += 1
-    return counts
+async def ask_for_stain(connection: AsyncConnection, principal: Principal, row: Any) -> None:
+    if row.status != ResultStatus.READY or not row.cell_count:
+        raise NoCellsToMeasureError
+    values = {"status": StainStatus.QUEUED, "asked_by_user_id": author_of(principal)}
+    asked = (
+        await connection.execute(
+            upsert(stain_measurements)
+            .values(tenant_id=row.tenant_id, result_set_id=row.id, **values)
+            .on_conflict_do_update(
+                index_elements=["tenant_id", "result_set_id"],
+                set_={**values, "updated_at": func.now()},
+                where=stain_measurements.c.status == StainStatus.FAILED,
+            )
+            .returning(stain_measurements.c.id)
+        )
+    ).one_or_none()
+    if asked is not None:
+        await queue_stain(connection, row.tenant_id, row.project_id, row.id)
 
 
 router = APIRouter(prefix="/api/result-sets/{result_set_id}/stain", tags=["result-sets"])
@@ -437,23 +382,7 @@ async def measure_cell_stain(
     result_set_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
 ) -> CellStainState:
     row = await countable_set(connection, principal, result_set_id)
-    if row.status != ResultStatus.READY or not row.cell_count:
-        raise NoCellsToMeasureError
-    values = {"status": StainStatus.QUEUED, "asked_by_user_id": author_of(principal)}
-    asked = (
-        await connection.execute(
-            upsert(stain_measurements)
-            .values(tenant_id=row.tenant_id, result_set_id=result_set_id, **values)
-            .on_conflict_do_update(
-                index_elements=["tenant_id", "result_set_id"],
-                set_={**values, "updated_at": func.now()},
-                where=stain_measurements.c.status == StainStatus.FAILED,
-            )
-            .returning(stain_measurements.c.id)
-        )
-    ).one_or_none()
-    if asked is not None:
-        await queue_stain(connection, row.tenant_id, row.project_id, result_set_id)
+    await ask_for_stain(connection, principal, row)
     return await state_told(connection, principal, row)
 
 
@@ -489,6 +418,13 @@ async def get_cell_stain_file(
     )
 
 
+async def refuse_change(
+    connection: AsyncConnection, principal: Principal, set_id: uuid.UUID
+) -> NoReturn:
+    await countable_set(connection, principal, set_id)
+    raise CountingMovedError
+
+
 @router.put("/count", operation_id="changeStainCount", **require(Permission.REVIEW, write=True))
 async def change_stain_count(
     result_set_id: uuid.UUID,
@@ -496,39 +432,7 @@ async def change_stain_count(
     principal: CurrentPrincipal,
     connection: TenantConnection,
 ) -> StainCount:
-    try:
-        brown_weights(change.rules.rules().hematoxylin, change.rules.rules().dab)
-    except SameStainColoursError as error:
-        raise SameColoursError from error
-    row = await countable_set(connection, principal, result_set_id)
-    held = await held_count(connection, principal, row)
-    if held.revision != change.revision:
-        raise StainCountChangedError
-    rules = change.rules.model_dump()
-    revision = held.revision + 1
-    await connection.execute(
-        update(stain_counts)
-        .where(stain_counts.c.id == held.id)
-        .values(rules=rules, revision=revision)
-    )
-    await connection.execute(
-        insert(stain_count_revisions).values(
-            tenant_id=row.tenant_id,
-            count_id=held.id,
-            revision=revision,
-            rules=rules,
-            changed_by_user_id=author_of(principal),
-        )
-    )
-    await audit(
-        connection,
-        principal,
-        AuditAction.RESULT_SET_CHANGED,
-        row.tenant_id,
-        result_set_id,
-        {"slide_id": str(row.slide_id), "stain_count": revision},
-    )
-    return await count_told(connection, await shared_count(connection, result_set_id))
+    await refuse_change(connection, principal, result_set_id)
 
 
 @router.put("/lock", operation_id="lockStainCount", **require(Permission.EDIT_PROJECTS, write=True))
@@ -538,46 +442,7 @@ async def lock_stain_count(
     principal: CurrentPrincipal,
     connection: TenantConnection,
 ) -> StainCount:
-    row = await countable_set(connection, principal, result_set_id)
-    if not await owns(connection, principal, row.project_id):
-        raise LockingNotAllowedError
-    held = await held_count(connection, principal, row, open_only=False)
-    if lock.locked != (held.locked_at is not None):
-        await connection.execute(
-            update(stain_counts)
-            .where(stain_counts.c.id == held.id)
-            .values(
-                locked_at=func.now() if lock.locked else None,
-                locked_by_user_id=author_of(principal) if lock.locked else None,
-            )
-        )
-        await audit(
-            connection,
-            principal,
-            AuditAction.RESULT_SET_CHANGED,
-            row.tenant_id,
-            result_set_id,
-            {"slide_id": str(row.slide_id), "stain_count_locked": lock.locked},
-        )
-    return await count_told(connection, await shared_count(connection, result_set_id))
-
-
-@router.get("/marks", operation_id="listStainMarks", **require(Permission.SEE_SLIDES))
-async def list_stain_marks(
-    result_set_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
-) -> AllStainMarks:
-    await readable_set(connection, principal, result_set_id)
-    marks = await marks_of(connection, await shared_count(connection, result_set_id))
-
-    def cells(wanted: Mark) -> list[int]:
-        return sorted(cell for cell, mark in marks.items() if mark is wanted)
-
-    return AllStainMarks(
-        negative=cells(Mark.NEGATIVE),
-        undefined=cells(Mark.UNDEFINED),
-        positive=cells(Mark.POSITIVE),
-        left_out=cells(Mark.LEFT_OUT),
-    )
+    await refuse_change(connection, principal, result_set_id)
 
 
 @router.put("/marks", operation_id="changeStainMarks", **require(Permission.REVIEW, write=True))
@@ -586,48 +451,14 @@ async def change_stain_marks(
     changes: StainMarkChanges,
     principal: CurrentPrincipal,
     connection: TenantConnection,
-    results: Results,
 ) -> StainMarks:
-    row = await countable_set(connection, principal, result_set_id)
-    await check_cells(results, row, {item.cell for item in changes.marks if item.mark is not None})
-    held = await held_count(connection, principal, row)
-    cells = [item.cell for item in changes.marks]
-    known = {
-        item.cell_number: Mark(item.mark)
-        for item in await connection.execute(
-            select(stain_marks.c.cell_number, stain_marks.c.mark).where(
-                stain_marks.c.count_id == held.id, stain_marks.c.cell_number.in_(cells)
-            )
-        )
-    }
-    gone = [item.cell for item in changes.marks if item.mark is None]
-    if gone:
-        await connection.execute(
-            delete(stain_marks).where(
-                stain_marks.c.count_id == held.id, stain_marks.c.cell_number.in_(gone)
-            )
-        )
-    kept = [
-        {
-            "tenant_id": row.tenant_id,
-            "count_id": held.id,
-            "cell_number": item.cell,
-            "mark": item.mark,
-            "marked_by_user_id": author_of(principal),
-        }
-        for item in changes.marks
-        if item.mark is not None
-    ]
-    if kept:
-        writing = upsert(stain_marks).values(kept)
-        await connection.execute(
-            writing.on_conflict_do_update(
-                index_elements=["tenant_id", "count_id", "cell_number"],
-                set_={
-                    "mark": writing.excluded.mark,
-                    "marked_by_user_id": writing.excluded.marked_by_user_id,
-                    "updated_at": func.now(),
-                },
-            )
-        )
-    return StainMarks(marks=[StainMark(cell=cell, mark=known.get(cell)) for cell in cells])
+    await refuse_change(connection, principal, result_set_id)
+
+
+@router.get("/marks", operation_id="listStainMarks", **require(Permission.SEE_SLIDES))
+async def list_stain_marks(
+    result_set_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
+) -> AllStainMarks:
+    row = await readable_set(connection, principal, result_set_id)
+    await require_counts_shown(connection, principal, row.slide_id)
+    return marks_told(await marks_of(connection, await shared_count(connection, result_set_id)))

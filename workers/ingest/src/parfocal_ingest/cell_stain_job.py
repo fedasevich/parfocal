@@ -15,6 +15,8 @@ from parfocal_api.tables import (
     StainStatus,
     result_sets,
     slides,
+    stain_counts,
+    stain_edits,
     stain_measurements,
 )
 from parfocal_common.cell_stain import STAIN_NAME, stain_key
@@ -87,6 +89,83 @@ async def measured_facts(
     return facts
 
 
+async def edits_measured(
+    step: StepRun, resources: Resources, slide_id: uuid.UUID, original: str, outlines: list[Any]
+) -> list[Any] | None:
+    folder = resources.work_dir / f"stain-{step.job_id}"
+    async with httpx2.AsyncClient(timeout=120) as http:
+        store = resources.store_class(resources.storage, http)
+
+        async def fetcher(wanted: str) -> Path:
+            local = folder / PurePosixPath(wanted).name
+            await store.download(wanted, local)
+            return local
+
+        try:
+            facts = await parse_isolated(
+                "parfocal_ingest.cell_stain:measure_outlines",
+                {"slide": original, "outlines": outlines},
+                JobScope(step.tenant_id, slide_id, (original,)),
+                fetcher,
+                folder,
+                resources.parse_limits,
+                resources.parse_tokens,
+            )
+        except StepFailedError:
+            return None
+        except StorageError as error:
+            if error.status != NOT_FOUND:
+                raise
+            return None
+        finally:
+            await asyncio.to_thread(shutil.rmtree, folder, True)
+    return facts.get("densities")
+
+
+async def measure_edits(step: StepRun, resources: Resources) -> Mapping[str, Any]:
+    async with step.transaction() as connection:
+        if not await still_mine(connection, step):
+            raise JobStoppedError
+        found = (
+            await connection.execute(
+                select(
+                    stain_edits.c.id,
+                    stain_edits.c.outline,
+                    stain_counts.c.slide_id,
+                    slides.c.original_key,
+                )
+                .join(stain_counts, stain_counts.c.id == stain_edits.c.count_id)
+                .join(slides, slides.c.id == stain_counts.c.slide_id)
+                .where(
+                    stain_counts.c.id == uuid.UUID(step.input["count_id"]),
+                    stain_edits.c.density.is_(None),
+                    slides.c.original_key.is_not(None),
+                    slides.c.deleted_at.is_(None),
+                )
+                .order_by(stain_edits.c.created_at, stain_edits.c.id)
+            )
+        ).all()
+    if not found:
+        return {"state": "gone"}
+    densities = await edits_measured(
+        step,
+        resources,
+        found[0].slide_id,
+        found[0].original_key,
+        [list(row.outline) for row in found],
+    )
+    if densities is None:
+        return {"state": "failed"}
+    async with step.transaction() as connection:
+        if not await still_mine(connection, step):
+            raise JobStoppedError
+        for row, density in zip(found, densities, strict=True):
+            await connection.execute(
+                update(stain_edits).where(stain_edits.c.id == row.id).values(density=density)
+            )
+    return {"state": "measured", "edits": len(found)}
+
+
 async def measure_cells(step: StepRun, resources: Resources) -> Mapping[str, Any]:
     result_set_id = uuid.UUID(step.input["result_set_id"])
     async with step.transaction() as connection:
@@ -126,6 +205,8 @@ async def measure_cells(step: StepRun, resources: Resources) -> Mapping[str, Any
 
 def cell_stain_workflow(resources: Callable[[], Resources]) -> Workflow:
     async def measure_step(step: StepRun) -> Mapping[str, Any]:
+        if "count_id" in step.input:
+            return await measure_edits(step, resources())
         return await measure_cells(step, resources())
 
     return Workflow(

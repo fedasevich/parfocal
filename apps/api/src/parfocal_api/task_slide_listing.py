@@ -9,6 +9,7 @@ from parfocal_api.blinding import sees_reviewer
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.project_access import adjudicated_slides
 from parfocal_api.tables import (
+    TaskKind,
     adjudications,
     review_assignments,
     review_decisions,
@@ -69,7 +70,8 @@ async def task_slides_of(
             ids = [
                 user
                 for user in ids
-                if await sees_reviewer(
+                if row.kind == TaskKind.COUNT
+                or await sees_reviewer(
                     connection, principal, row.project_id, row.id, slide.slide_id, user
                 )
             ]

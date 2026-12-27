@@ -363,7 +363,7 @@ async def task_annotation_rows(
     if task_id is None:
         return await annotation_rows(connection, slide_id, names)
     task = await task_slide(connection, principal, task_id, slide_id)
-    if task.kind == TaskKind.REVIEW:
+    if task.kind != TaskKind.ANNOTATE:
         mine = [annotations.c.created_by_user_id == user_of(principal)]
         return [
             *await annotation_rows(connection, slide_id, names),
