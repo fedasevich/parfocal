@@ -80,3 +80,15 @@ Aperio compression 33003 is stored as YCbCr and ingest's decoder returns it as Y
 tifffile writes a `CYX` stack as one tiled page per channel with `SamplesPerPixel` 1, and the pyramid of each channel in that page's SubIFDs. `largestPyramid` sees one run per channel and takes the first, so the source showed a single grey channel until `ome-channels.ts` read the channel list from the OME XML. The channel `c` of a level is the page `base + c` at the same sub level. The colour is a signed 32-bit RGBA integer in the XML, so `-16776961` is red. A file whose `Pixels` element has a Z or T stack and a dimension order that does not start with `XYC`, or whose channels have more than one sample, is not read as channels. Source: VIEW-012, [result](../results/2026-10-26-ome-channel-contrast-through-viv.md).
 
 The Viv route sends every slide whose source is not labelled `rgb` to its channel levels. A one-sample BlackIsZero TIFF and a one-channel OME-Zarr are labelled `grey` and draw as one white channel over the full sample range, so they look grey. Before VIEW-062 only `channels` went that way and a grey slide failed to open. A 16-bit RGB TIFF is still labelled `rgb`, and the RGB levels still refuse it with an error the screen shows. The fixture is `synthetic-grey.tiff` and the golden is `viv-synthetic-grey-tiff-fit`. Source: VIEW-062, [viewer engine review](../results/2026-11-09-viewer-engine-review.md), finding 3.
+
+## Fluorescence slides with many stains
+
+A real 39-channel PhenoCycler file and a 22-channel Orion file showed four faults that the synthetic slides with 3 and 4 channels hid (PILOT-156, contrast and fluorescence channels, 2026-12-27).
+
+- Viv mixes at most 10 channels. A slide with more loads only the shown ones into fixed slots (`channelSlots` in `viv-channel-levels.ts`), starts with the first 4 and refuses an 11th.
+- The TIFF source read every channel for each channel asked. `getRaster` now takes `channels` and reads only those pages. The OME-Zarr source ignores it and still reads all.
+- geotiff 3.0.5 crashes on valid LZW data when its table fills up, because its arrays end at 4,093 entries. `tiff/lzw.ts` replaces that decoder. It gave the same bytes as imagecodecs on 252 blocks, 219 of the real file and 33 made up ones.
+- The range of a stain is measured over samples above 0, from the 10th percentile to 99.8, because most of a scan is empty. The server preview (`channel_colours.py`) uses the same rule, and needs `imagecodecs` to read LZW with tifffile.
+
+The Orion slide sends about 80 MB for its first view of 4 stains, because its 16-bit tiles are 1,024 px wide and barely compress.
+

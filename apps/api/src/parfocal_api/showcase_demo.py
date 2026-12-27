@@ -85,7 +85,7 @@ async def add_demo_sets(
             principal.tenant_id,
             slide,
             ResultSetDraft(
-                name="Tumour detector v1",
+                name="Tumor detector v1",
                 model_version=REGIONS_MODEL,
                 classes=real_regions.classes,
                 source_file=REGIONS_FILE,

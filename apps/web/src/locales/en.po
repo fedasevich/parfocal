@@ -2562,6 +2562,10 @@ msgstr "{seenPercent}% of the tissue seen at 10x or more"
 msgid "{shortcutFileName} saved to Downloads, with {0}"
 msgstr "{shortcutFileName} saved to Downloads, with {0}"
 
+#: src/viewer/slide-channels-zone.tsx
+msgid "{shownCount} of {count} shown"
+msgstr "{shownCount} of {count} shown"
+
 #: src/screens/review/ai-claim.tsx
 msgid "{size} across"
 msgstr "{size} across"
@@ -3755,6 +3759,10 @@ msgstr "Add a result set"
 #: src/viewer/annotate-task-panel.tsx
 msgid "Add a run to a signed-off slide"
 msgstr "Add a run to a signed-off slide"
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "Add a stain"
+msgstr "Add a stain"
 
 #: src/screens/new-task/reviewers-step.tsx
 msgid "Add a zone"
@@ -13015,13 +13023,13 @@ msgstr "No title"
 msgid "No tokens yet"
 msgstr "No tokens yet"
 
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+msgid "No tumor"
+msgstr "No tumor"
+
 #: ../../packages/ui/src/components/systematic-scan.tsx
 msgid "No tumor flagged"
 msgstr "No tumor flagged"
-
-#: ../../packages/ui/src/components/report-editor-pages.tsx
-msgid "No tumour"
-msgstr "No tumour"
 
 #: src/screens/settings/shortcuts-section.tsx
 msgid "No two actions share a key."
@@ -18134,11 +18142,12 @@ msgstr "Shoulder buttons"
 msgid "Show"
 msgstr "Show"
 
+#. placeholder {0}: channel.name
 #. placeholder {0}: model.name
 #. placeholder {0}: row.name
-#. placeholder {0}: set.name
 #: ../../packages/ui/src/components/visualize.tsx
 #: src/screens/admin/sections.tsx
+#: src/viewer/slide-channels-zone.tsx
 #: src/viewer/stage-result-cells.tsx
 msgid "Show {0}"
 msgstr "Show {0}"
@@ -19227,6 +19236,10 @@ msgstr "Stain of slide {0}"
 #: src/viewer/slide-channels-zone.tsx
 msgid "Stains"
 msgstr "Stains"
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "Stains not shown"
+msgstr "Stains not shown"
 
 #: src/screens/settings/settings-screen.tsx
 #: src/viewer/stage-display.tsx
@@ -21464,6 +21477,10 @@ msgstr "The version names no side, so you split the slides yourself."
 #: src/app-tour/tour-chapters.ts
 msgid "The viewer and its tabs"
 msgstr "The viewer and its tabs"
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "The viewer mixes up to {channelsDrawnAtOnce} stains at once. Hide one to add another."
+msgstr "The viewer mixes up to {channelsDrawnAtOnce} stains at once. Hide one to add another."
 
 #: src/routes/flow-map.walkthrough.index.tsx
 msgid "The walkthrough follows the map from upload to the signed evaluation report. Play all runs the chapters in order, and each chapter also starts on its own."

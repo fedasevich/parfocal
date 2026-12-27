@@ -230,6 +230,13 @@
       "sha256": "1c619c1bf9642a3e8b52ecdf75f0a117d91768d81081b22b040997290613cc63",
       "bytes": 477513231,
       "groups": ["tumor-eval"]
+    },
+    {
+      "file": "Orion-kidney-XT375.ome.tif",
+      "url": "https://zenodo.org/api/records/19355873/files/XT375.ome.tif/content",
+      "sha256": "52309b93c640785d3201333ffb79fb48c2bf1903b0453a1441196150b2b47276",
+      "bytes": 681773226,
+      "groups": ["fluorescence"]
     }
   ],
   "synthetic": [
@@ -292,6 +299,11 @@
       "file": "synthetic-grey.tiff",
       "sha256": "aafe4638a6fbfd35e817a53d3e4ba8f62997e7da53cbd40080861b99eef9c527",
       "bytes": 14838
+    },
+    {
+      "file": "synthetic-stains-12.ome.tiff",
+      "sha256": "8ff2f4c3018ec10dd854ab55b60781bc52eeee8dbfcd7252618d03bf68ab3cfe",
+      "bytes": 250475
     }
   ]
 }

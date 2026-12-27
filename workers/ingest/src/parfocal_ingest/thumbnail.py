@@ -1,13 +1,16 @@
 import io
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 import openslide
 import tifffile
 from PIL import Image
 from wsidicom import WsiDicom
 
+from parfocal_ingest.channel_colours import channel_colours, shown_channels, stain_range
 from parfocal_ingest.identify import Format
 from parfocal_ingest.pyramid import Level, Pyramid, Reader, main_series
 
@@ -82,12 +85,34 @@ def dicom_region(path: Path, level: Level) -> Image.Image:
     return flattened(image, WHITE)
 
 
+def stained(
+    planes: Sequence[tifffile.TiffPage | tifffile.TiffFrame | None],
+    colours: Sequence[tuple[int, int, int]],
+    level: Level,
+) -> Image.Image:
+    light = np.zeros((level.height, level.width, 3), np.float32)
+    for index, plane in enumerate(planes):
+        if plane is None:
+            continue
+        pixels = plane.asarray()[: level.height, : level.width]
+        low, high = stain_range(pixels)
+        shown = np.clip((pixels.astype(np.float32) - low) / (high - low), 0, 1)
+        light += shown[..., np.newaxis] * np.asarray(colours[index % len(colours)], np.float32)
+    return Image.fromarray(np.clip(light, 0, 255).astype(np.uint8))
+
+
 def ome_region(path: Path, level: Level) -> Image.Image:
     with tifffile.TiffFile(path) as tiff:
         series = main_series(tiff)
         if series is None:
             raise ValueError("no slide series")
-        pixels = series.levels[level.index].asarray()
+        stored = series.levels[level.index]
+        if stored.axes == "CYX":
+            colours = channel_colours(tiff.ome_metadata or "", tiff.series.index(series))
+            return stained(
+                [stored.pages[c] for c in range(shown_channels(stored.shape[0]))], colours, level
+            )
+        pixels = stored.asarray()
     return flattened(Image.fromarray(pixels[: level.height, : level.width]), WHITE)
 
 

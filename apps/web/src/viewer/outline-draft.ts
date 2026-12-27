@@ -125,6 +125,12 @@ export type Sketch = {
 
 export const startSketch = (alone: boolean): Sketch => ({ alone, steps: [[]], cursor: 0 });
 
+export const sketchFrom = (alone: boolean, points: PolygonDraft): Sketch => ({
+  alone,
+  steps: [[], points],
+  cursor: 1,
+});
+
 export const sketchPoints = (sketch: Sketch): PolygonDraft => sketch.steps[sketch.cursor] ?? [];
 
 export function pushSketch(sketch: Sketch, draft: PolygonDraft): Sketch {

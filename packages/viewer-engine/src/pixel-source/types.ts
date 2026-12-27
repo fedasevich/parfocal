@@ -90,6 +90,7 @@ export interface TileRequest {
 export interface RasterRequest {
   readonly level: number;
   readonly window?: PixelWindow;
+  readonly channels?: readonly number[];
   readonly signal?: AbortSignal;
 }
 

@@ -664,7 +664,7 @@ export const toEvaluationReport = (taskId: string): EvaluationReport => {
         question_key: "diagnosis",
         question: "Your diagnosis for this slide",
         reviewer_id: idOf(key),
-        answer: "No tumour",
+        answer: "No tumor",
         stayed: 6 - index,
         changed: 2 + index,
         raised: 0,

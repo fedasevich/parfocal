@@ -180,6 +180,7 @@ export async function readVivChannelRegion(
   const result = await source.getRaster({
     level: region.backing,
     window: region.window,
+    channels: [region.channel],
     ...(signal ? { signal } : {}),
   });
   return toChannelTile(result, vivChannelDtype(source), region);
@@ -313,23 +314,51 @@ export interface VivChannelLayerProps {
   readonly dtype: VivChannelDtype;
 }
 
+export const channelsDrawnAtOnce = 10;
+const shownOfMany = 4;
+
+export const startsVisible = (channel: number, count: number): boolean =>
+  count <= channelsDrawnAtOnce || channel < shownOfMany;
+
+export function channelSlots(
+  previous: readonly number[],
+  visible: readonly boolean[],
+): readonly number[] {
+  if (visible.length <= channelsDrawnAtOnce) return visible.map((_, channel) => channel);
+  const slots = [...previous];
+  for (const [channel, shown] of visible.entries()) {
+    if (!shown || slots.includes(channel)) continue;
+    if (slots.length < channelsDrawnAtOnce) {
+      slots.push(channel);
+      continue;
+    }
+    const hidden = slots.findIndex((held) => !visible[held]);
+    if (hidden === -1) break;
+    slots[hidden] = channel;
+  }
+  return slots.length === 0 ? [0] : slots;
+}
+
 const fallbackColor: readonly [number, number, number] = [255, 255, 255];
 
 export function vivChannelLayerProps(
   levels: Pick<VivChannelLevels, "channels" | "dtype">,
   display: readonly ChannelDisplay[] = [],
+  held: readonly number[] = [],
 ): VivChannelLayerProps {
   const top = maxSampleValue[levels.dtype];
+  const visible = levels.channels.map(
+    (_, c) => display[c]?.visible ?? startsVisible(c, levels.channels.length),
+  );
+  const slots = channelSlots(held, visible);
   return {
     dtype: levels.dtype,
-    selections: levels.channels.map((_, c) => ({ c, z: 0, t: 0 })),
-    contrastLimits: levels.channels.map((channel, c) => {
-      const chosen = display[c]?.contrast ?? channel.window ?? [0, top];
+    selections: slots.map((c) => ({ c, z: 0, t: 0 })),
+    contrastLimits: slots.map((c) => {
+      const chosen = display[c]?.contrast ?? levels.channels[c]?.window ?? [0, top];
       return [Math.max(0, chosen[0]), Math.min(top, chosen[1])] as const;
     }),
-    colors: levels.channels.map(
-      (channel, c) => display[c]?.color ?? channel.color ?? fallbackColor,
-    ),
-    channelsVisible: levels.channels.map((_, c) => display[c]?.visible ?? true),
+    colors: slots.map((c) => display[c]?.color ?? levels.channels[c]?.color ?? fallbackColor),
+    channelsVisible: slots.map((c) => visible[c] ?? false),
   };
 }

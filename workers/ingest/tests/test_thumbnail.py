@@ -8,6 +8,7 @@ from PIL import Image
 from slide_support import opened
 from test_pyramid import TABLES
 
+from parfocal_ingest.channel_colours import stain_range
 from parfocal_ingest.pyramid import Pyramid, Refusal, read_pyramid
 from parfocal_ingest.thumbnail import OVERVIEW_SIDE, THUMBNAIL_SIDE, Previews, previews
 from parfocal_ingest.thumbnail_backfill import thumbnail_from
@@ -91,3 +92,22 @@ def test_ycbcr_shown_as_rgb_fails_the_golden_check(tmp_path: Path) -> None:
     golden = Image.open(GOLDEN / "JP2K-33003-1.svs.png")
     assert difference(reduced, golden) <= TOLERANCE
     assert difference(misread, golden) > 10 * TOLERANCE
+
+
+def test_a_slide_with_many_stains_shows_its_first_four_in_colour(tmp_path: Path) -> None:
+    pyramid, made = previews_of("synthetic-stains-12.ome.tiff", tmp_path)
+    overview = np.asarray(decoded(made.overview), dtype=np.int64)
+    scale = overview.shape[1] / pyramid.levels[0].width
+    shown = [
+        tuple(int(v) for v in overview[round((160 + row * 220) * scale), round(x * scale)])
+        for row, x in ((0, 160), (0, 380), (0, 600), (0, 820), (1, 160))
+    ]
+    wanted = [(0, 0, 255), (0, 255, 0), (255, 0, 0), (255, 255, 0), (0, 0, 0)]
+    for found, colour in zip(shown, wanted, strict=True):
+        assert max(abs(a - b) for a, b in zip(found, colour, strict=True)) < 12
+
+
+def test_an_empty_stain_has_a_range_and_a_flat_one_is_not_stretched() -> None:
+    assert stain_range(np.zeros((4, 4), np.uint16)) == (0.0, 1.0)
+    low, high = stain_range(np.full((4, 4), 200, np.uint16))
+    assert (low, high) == (200.0, 208.0)

@@ -4,6 +4,7 @@ import { lookOf } from "../src/viewer/look-lock.ts";
 import {
   channelView,
   displayOf,
+  freeColor,
   parseKept,
   spreadOf,
   withChoices,
@@ -12,10 +13,11 @@ import { contrastAfterKey } from "../src/viewer/slide-contrast.ts";
 
 const dapi = { name: "DAPI", color: [0, 0, 255], window: null } as const;
 
-test("the spread leaves out the darkest and the brightest few samples", () => {
-  const samples = Uint16Array.from({ length: 1001 }, (_, index) => index);
-  assert.deepEqual(spreadOf(samples), { low: 10, high: 998, max: 1000 });
-  assert.deepEqual(spreadOf(new Uint16Array(4)), { low: 0, high: 1, max: 0 });
+test("the spread is measured where light fell and leaves out haze and the brightest few", () => {
+  const lit = Uint16Array.from({ length: 1001 }, (_, index) => index + 1);
+  assert.deepEqual(spreadOf(lit), { low: 101, high: 999, max: 1001 });
+  assert.deepEqual(spreadOf([...new Uint16Array(50_000), ...lit]), spreadOf(lit));
+  assert.deepEqual(spreadOf(new Uint16Array(4)), { low: 0, high: 8, max: 0 });
 });
 
 test("a 16-bit channel without a range in the file shows the range its pixels use", () => {
@@ -36,7 +38,7 @@ test("the range of the file wins over the measured one and the person's own over
   assert.deepEqual(displayOf([own]), [{ visible: false, color: [0, 0, 255], contrast: [1, 20] }]);
 });
 
-test("an 8-bit channel keeps its full range and a channel without a color is white", () => {
+test("a single 8-bit channel keeps its full range and a channel without a color is white", () => {
   const view = channelView(
     { ...dapi, color: null },
     0,
@@ -45,6 +47,27 @@ test("an 8-bit channel keeps its full range and a channel without a color is whi
     255,
   );
   assert.deepEqual([view.range, view.top, view.color], [[0, 255], 255, [255, 255, 255]]);
+});
+
+test("one of several 8-bit stains shows the range its pixels use", () => {
+  const spread = { low: 3, high: 86, max: 220 };
+  assert.deepEqual(channelView(dapi, 0, undefined, spread, 255, 4).range, [3, 86]);
+  assert.equal(channelView(dapi, 0, undefined, spread, 255, 4).top, 172);
+});
+
+test("of more than 10 stains only the first 4 start shown and a choice wins over that", () => {
+  const visible = (index: number, count: number, choice?: { visible: boolean }) =>
+    channelView(dapi, index, choice, undefined, 255, count).visible;
+  assert.deepEqual([visible(9, 10), visible(3, 22), visible(4, 22)], [true, true, false]);
+  assert.equal(visible(20, 22, { visible: true }), true);
+});
+
+test("an added stain takes the first color no shown stain has", () => {
+  const blue = [0, 0, 255] as const;
+  const green = [0, 255, 0] as const;
+  assert.deepEqual(freeColor([blue, green], blue, [blue]), green);
+  assert.deepEqual(freeColor([blue, green], green, [blue]), green);
+  assert.deepEqual(freeColor([blue, green], blue, [blue, green]), blue);
 });
 
 test("damaged stored choices are dropped and only the last 20 slides are kept", () => {

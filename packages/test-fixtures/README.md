@@ -20,6 +20,7 @@ pnpm fixtures all             # everything, about 25 GB
 | `big` | Whole scanned slides at native magnification, 0.3 to 3.9 GB each |
 | `huge` | `Hamamatsu-1.ndpi`, 6.9 GB |
 | `camelyon` | CAMELYON16 `tumor_009.tif` (a training slide), `test_001.tif` and both annotation XML files |
+| `fluorescence` | `Orion-kidney-XT375.ome.tif`, a kidney section with 22 named 16-bit stains from a RareCyte Orion scanner, 682 MB. From the dataset [Multiplex Immunofluorescence Whole-Slide Imaging of Porcine Kidney Xenografts in Nonhuman Primates](https://doi.org/10.5281/zenodo.19355873) by Jia-Yun Chen and Sandro Santagata, licensed CC BY 4.0, unchanged. Never fetched in CI |
 | `tumor-eval` | The CAMELYON16 test slides the tumor map evaluation of MLEVAL-005 runs on, about 3.3 GB: `test_001` (large deposits), `test_065` and `test_013` (only small deposits) with their outlines, and `test_062` (no metastases). Never fetched in CI |
 
 Files land in `~/.cache/parfocal/fixtures`, or `$XDG_CACHE_HOME/parfocal/fixtures`, or `$PARFOCAL_FIXTURES_DIR` when set. Downloads go to a `.part` file first, resume with range requests after a dropped connection and are renamed only after the SHA-256 matches. A `.sha256` file next to each fixture records that it was verified, so later runs skip hashing. Run the command again to resume anything that failed.
@@ -58,6 +59,7 @@ const tiny = syntheticPath("synthetic-jpeg.tiff");
 | `synthetic-channels-uint8.ome.tiff` | OME-TIFF with three 8-bit channels (DAPI, FITC, TRITC) as separate zlib pages, two SubIFD levels each |
 | `synthetic-channels-uint16.ome.tiff` | The same with 16-bit samples |
 | `synthetic-mxif-uint16-be.ome.tiff` | Big-endian BigTIFF OME with four 16-bit channels named like the Vanderbilt kidney MxIF scan (Hoechst, Laminin, Synaptopodin, THP), two SubIFD levels each in 32 px zlib tiles, so the tile offset arrays lie outside the first directory read. The first three channels equal `synthetic-channels-uint16.ome.tiff` |
+| `synthetic-stains-12.ome.tiff` | OME-TIFF with 12 named 16-bit stains and no colours in the file, LZW with the horizontal predictor, two SubIFD levels each. Every stain has a background of 200 and one square of 9,000 at its own place. Made by `scripts/make_synthetic_stains.py` |
 | `synthetic-grey.tiff` | Generic tiled TIFF with one 8-bit BlackIsZero sample, the luma of the same image, three levels in 256 px deflate tiles. Made by `scripts/make_synthetic_grey.py` |
 | `synthetic-jpeg.ome.zarr/` | OME-Zarr 0.4 folder (Zarr version 2) of the same pyramid, one JPEG chunk of 256 px per tile with all three channels, quality 90 and 4:4:4 chroma, compressor `imagecodecs_jpeg` |
 | `synthetic-jpeg-sharded.ome.zarr/` | OME-Zarr 0.5 folder (Zarr version 3) with the same JPEG chunks in shards of 2 × 2 chunks, with a crc32c shard index at the end. It stands in for the output of INGEST-015 (conversion fallback worker) |

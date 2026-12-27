@@ -2560,6 +2560,10 @@ msgstr ""
 msgid "{shortcutFileName} saved to Downloads, with {0}"
 msgstr ""
 
+#: src/viewer/slide-channels-zone.tsx
+msgid "{shownCount} of {count} shown"
+msgstr ""
+
 #: src/screens/review/ai-claim.tsx
 msgid "{size} across"
 msgstr ""
@@ -3752,6 +3756,10 @@ msgstr ""
 
 #: src/viewer/annotate-task-panel.tsx
 msgid "Add a run to a signed-off slide"
+msgstr ""
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "Add a stain"
 msgstr ""
 
 #: src/screens/new-task/reviewers-step.tsx
@@ -13010,12 +13018,12 @@ msgstr ""
 msgid "No tokens yet"
 msgstr ""
 
-#: ../../packages/ui/src/components/systematic-scan.tsx
-msgid "No tumor flagged"
+#: ../../packages/ui/src/components/report-editor-pages.tsx
+msgid "No tumor"
 msgstr ""
 
-#: ../../packages/ui/src/components/report-editor-pages.tsx
-msgid "No tumour"
+#: ../../packages/ui/src/components/systematic-scan.tsx
+msgid "No tumor flagged"
 msgstr ""
 
 #: src/screens/settings/shortcuts-section.tsx
@@ -18125,11 +18133,12 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
+#. placeholder {0}: channel.name
 #. placeholder {0}: model.name
 #. placeholder {0}: row.name
-#. placeholder {0}: set.name
 #: ../../packages/ui/src/components/visualize.tsx
 #: src/screens/admin/sections.tsx
+#: src/viewer/slide-channels-zone.tsx
 #: src/viewer/stage-result-cells.tsx
 msgid "Show {0}"
 msgstr ""
@@ -19217,6 +19226,10 @@ msgstr ""
 
 #: src/viewer/slide-channels-zone.tsx
 msgid "Stains"
+msgstr ""
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "Stains not shown"
 msgstr ""
 
 #: src/screens/settings/settings-screen.tsx
@@ -21454,6 +21467,10 @@ msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "The viewer and its tabs"
+msgstr ""
+
+#: src/viewer/slide-channels-zone.tsx
+msgid "The viewer mixes up to {channelsDrawnAtOnce} stains at once. Hide one to add another."
 msgstr ""
 
 #: src/routes/flow-map.walkthrough.index.tsx

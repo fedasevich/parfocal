@@ -1,0 +1,310 @@
+{
+  "reader": "tifffile",
+  "levels": [
+    {
+      "index": 0,
+      "downsample": 1,
+      "width": 1024,
+      "height": 768,
+      "stored": {
+        "width": 1024,
+        "height": 768,
+        "tile_width": 256,
+        "tile_height": 256,
+        "compression": "lzw",
+        "photometric": "grey"
+      },
+      "page": 0,
+      "subIfd": null,
+      "ifdOffset": 8,
+      "ifdBytes": 210,
+      "valueRanges": [[324, 246, 48], [325, 294, 48]],
+      "siblings": [
+        {
+          "page": 1,
+          "subIfd": null,
+          "ifdOffset": 14190,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 14392, 48], [325, 14440, 48]]
+        },
+        {
+          "page": 2,
+          "subIfd": null,
+          "ifdOffset": 28488,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 28690, 48], [325, 28738, 48]]
+        },
+        {
+          "page": 3,
+          "subIfd": null,
+          "ifdOffset": 42550,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 42752, 48], [325, 42800, 48]]
+        },
+        {
+          "page": 4,
+          "subIfd": null,
+          "ifdOffset": 56974,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 57176, 48], [325, 57224, 48]]
+        },
+        {
+          "page": 5,
+          "subIfd": null,
+          "ifdOffset": 70848,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 71050, 48], [325, 71098, 48]]
+        },
+        {
+          "page": 6,
+          "subIfd": null,
+          "ifdOffset": 85194,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 85396, 48], [325, 85444, 48]]
+        },
+        {
+          "page": 7,
+          "subIfd": null,
+          "ifdOffset": 99052,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 99254, 48], [325, 99302, 48]]
+        },
+        {
+          "page": 8,
+          "subIfd": null,
+          "ifdOffset": 113168,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 113370, 48], [325, 113418, 48]]
+        },
+        {
+          "page": 9,
+          "subIfd": null,
+          "ifdOffset": 127104,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 127306, 48], [325, 127354, 48]]
+        },
+        {
+          "page": 10,
+          "subIfd": null,
+          "ifdOffset": 141178,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 141380, 48], [325, 141428, 48]]
+        },
+        {
+          "page": 11,
+          "subIfd": null,
+          "ifdOffset": 155026,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 155228, 48], [325, 155276, 48]]
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "downsample": 2,
+      "width": 512,
+      "height": 384,
+      "stored": {
+        "width": 512,
+        "height": 384,
+        "tile_width": 256,
+        "tile_height": 256,
+        "compression": "lzw",
+        "photometric": "grey"
+      },
+      "page": 0,
+      "subIfd": 0,
+      "ifdOffset": 169292,
+      "ifdBytes": 198,
+      "valueRanges": [[324, 169518, 16], [325, 169534, 16]],
+      "siblings": [
+        {
+          "page": 1,
+          "subIfd": 0,
+          "ifdOffset": 174294,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 174496, 16], [325, 174512, 16]]
+        },
+        {
+          "page": 2,
+          "subIfd": 0,
+          "ifdOffset": 179370,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 179572, 16], [325, 179588, 16]]
+        },
+        {
+          "page": 3,
+          "subIfd": 0,
+          "ifdOffset": 184100,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 184302, 16], [325, 184318, 16]]
+        },
+        {
+          "page": 4,
+          "subIfd": 0,
+          "ifdOffset": 188978,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 189180, 16], [325, 189196, 16]]
+        },
+        {
+          "page": 5,
+          "subIfd": 0,
+          "ifdOffset": 193974,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 194176, 16], [325, 194192, 16]]
+        },
+        {
+          "page": 6,
+          "subIfd": 0,
+          "ifdOffset": 199070,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 199272, 16], [325, 199288, 16]]
+        },
+        {
+          "page": 7,
+          "subIfd": 0,
+          "ifdOffset": 203728,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 203930, 16], [325, 203946, 16]]
+        },
+        {
+          "page": 8,
+          "subIfd": 0,
+          "ifdOffset": 208700,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 208902, 16], [325, 208918, 16]]
+        },
+        {
+          "page": 9,
+          "subIfd": 0,
+          "ifdOffset": 213452,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 213654, 16], [325, 213670, 16]]
+        },
+        {
+          "page": 10,
+          "subIfd": 0,
+          "ifdOffset": 218360,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 218562, 16], [325, 218578, 16]]
+        },
+        {
+          "page": 11,
+          "subIfd": 0,
+          "ifdOffset": 223146,
+          "ifdBytes": 186,
+          "valueRanges": [[324, 223348, 16], [325, 223364, 16]]
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "downsample": 4,
+      "width": 256,
+      "height": 192,
+      "stored": {
+        "width": 256,
+        "height": 192,
+        "tile_width": 256,
+        "tile_height": 256,
+        "compression": "lzw",
+        "photometric": "grey"
+      },
+      "page": 0,
+      "subIfd": 1,
+      "ifdOffset": 228072,
+      "ifdBytes": 198,
+      "valueRanges": [],
+      "siblings": [
+        {
+          "page": 1,
+          "subIfd": 1,
+          "ifdOffset": 229760,
+          "ifdBytes": 186,
+          "valueRanges": []
+        },
+        {
+          "page": 2,
+          "subIfd": 1,
+          "ifdOffset": 231472,
+          "ifdBytes": 186,
+          "valueRanges": []
+        },
+        {
+          "page": 3,
+          "subIfd": 1,
+          "ifdOffset": 233192,
+          "ifdBytes": 186,
+          "valueRanges": []
+        },
+        {
+          "page": 4,
+          "subIfd": 1,
+          "ifdOffset": 234932,
+          "ifdBytes": 186,
+          "valueRanges": []
+        },
+        {
+          "page": 5,
+          "subIfd": 1,
+          "ifdOffset": 236738,
+          "ifdBytes": 186,
+          "valueRanges": []
+        },
+        {
+          "page": 6,
+          "subIfd": 1,
+          "ifdOffset": 238578,
+          "ifdBytes": 186,
+          "valueRanges": []
+        },
+        {
+          "page": 7,
+          "subIfd": 1,
+          "ifdOffset": 240040,
+          "ifdBytes": 186,
+          "valueRanges": []
+        },
+        {
+          "page": 8,
+          "subIfd": 1,
+          "ifdOffset": 241912,
+          "ifdBytes": 186,
+          "valueRanges": []
+        },
+        {
+          "page": 9,
+          "subIfd": 1,
+          "ifdOffset": 243634,
+          "ifdBytes": 186,
+          "valueRanges": []
+        },
+        {
+          "page": 10,
+          "subIfd": 1,
+          "ifdOffset": 245352,
+          "ifdBytes": 186,
+          "valueRanges": []
+        },
+        {
+          "page": 11,
+          "subIfd": 1,
+          "ifdOffset": 247060,
+          "ifdBytes": 186,
+          "valueRanges": []
+        }
+      ]
+    }
+  ],
+  "scale": {
+    "mpp_x": 0.5,
+    "mpp_y": 0.5,
+    "objective_power": 20.0,
+    "notices": ["objective-estimated"],
+    "mpp_source": "stated"
+  },
+  "planes": 1,
+  "notices": ["objective-estimated"],
+  "littleEndian": true,
+  "bigTiff": false
+}

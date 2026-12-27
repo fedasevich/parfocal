@@ -5,6 +5,7 @@ description = "Slide validation, indexing and thumbnails"
 requires-python = ">=3.14,<3.15"
 dependencies = [
     "httpx2>=2.13,<3",
+    "imagecodecs>=2026.1.14,<2028",
     "msgspec>=0.21,<0.22",
     "opencv-python-headless>=5,<6",
     "openslide-bin>=4.0.1,<5",

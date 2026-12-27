@@ -266,7 +266,7 @@ test("an unaided against aided block is added and counts how answers changed", a
   await expect(block).toBeVisible();
   await expect(block.getByRole("columnheader", { name: "Stayed" })).toBeVisible();
   await expect(block.getByRole("columnheader", { name: "Changed share" })).toBeVisible();
-  await expect(block).toContainText("No tumour");
+  await expect(block).toContainText("No tumor");
   await expect(block).toContainText("2 raised, 1 lowered");
   await expect(block).toContainText("2 to Macrometastasis");
 });

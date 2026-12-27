@@ -156,7 +156,7 @@ export function reportPreviewHandlers(): RequestHandler[] {
     ),
     http.get("*/api/review-tasks/:taskId/evaluation/exports/first-reads.csv", () =>
       HttpResponse.text(
-        "evaluation_version,question,unaided_answer,aided_answer,outcome\n1,diagnosis,No tumour,Macrometastasis,changed\n",
+        "evaluation_version,question,unaided_answer,aided_answer,outcome\n1,diagnosis,No tumor,Macrometastasis,changed\n",
         { headers: { "content-type": "text/csv; charset=utf-8" } },
       ),
     ),

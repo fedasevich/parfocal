@@ -15,6 +15,7 @@ import {
   vivChannelDtype,
   vivChannelLayerProps,
 } from "../../src/viv/index.ts";
+import { channelSlots } from "../../src/viv/viv-channel-levels.ts";
 import { vivSignalAborted } from "../../src/viv/viv-levels.ts";
 import { serve } from "../pixel-source/serve.ts";
 
@@ -344,4 +345,33 @@ describe("Viv levels over a multichannel PixelSource", () => {
     assert.equal(viv.pending(), 0);
     source.close();
   });
+});
+
+it("a slide with up to 10 channels loads them all and one with more only the shown ones", () => {
+  assert.deepEqual(channelSlots([], [true, false, true]), [0, 1, 2]);
+  const many = (...shown: number[]) => Array.from({ length: 22 }, (_, c) => shown.includes(c));
+  assert.deepEqual(channelSlots([], many(0, 1, 2, 3)), [0, 1, 2, 3]);
+  assert.deepEqual(channelSlots([0, 1, 2, 3], many(0, 2, 3, 15)), [0, 1, 2, 3, 15]);
+  const full = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  assert.deepEqual(
+    channelSlots(full, many(0, 1, 2, 4, 5, 6, 7, 8, 9, 20)),
+    [0, 1, 2, 20, 4, 5, 6, 7, 8, 9],
+  );
+  assert.deepEqual(channelSlots(full, many(...full, 20)), full);
+  assert.deepEqual(channelSlots([], many()), [0]);
+});
+
+it("reads only the pages of the asked stain", async () => {
+  const source = await open("synthetic-stains-12.ome.tiff");
+  const read = (channels: number[]) =>
+    source.getRaster({ level: 0, window: [80, 300, 112, 332], channels }) as Promise<Raster>;
+  const { planes } = await read([4]);
+  assert.deepEqual(
+    planes.map(({ length }) => length),
+    Array.from({ length: 12 }, (_, channel) => (channel === 4 ? 32 * 32 : 0)),
+  );
+  assert.equal(planes[4]?.[0], 9000);
+  const viv = createVivChannelLevels(source);
+  const tile = await levelOf(viv, 0).getTile({ x: 0, y: 0, selection: { c: 1 } });
+  assert.ok(tile.data.length > 0);
 });

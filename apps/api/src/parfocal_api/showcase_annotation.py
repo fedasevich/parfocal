@@ -56,7 +56,7 @@ from parfocal_common.result_store import ResultStore
 
 EXAMPLE_TASK = "Annotation example"
 EXAMPLE_SLIDE = "Philips-3.tiff"
-OUTLINES_GROUP = "Tumour outlines"
+OUTLINES_GROUP = "Tumor outlines"
 CELLS_GROUP = "Typed cells"
 EXAMPLE_NOTE = "Check this border with a second expert"
 AI_CELLS_USED = 5

@@ -89,6 +89,7 @@ This table feeds the data columns above and the dataset rules in AIP-002 (model 
 | MoNuSeg | CC BY-NC-SA 4.0 | restricted | [Challenge data page](https://monuseg.grand-challenge.org/Data/) |
 | CoNSeP | Not stated on the pages reachable without a login | unconfirmed | `TODO`, open the [HoVer-Net data page](https://warwick.ac.uk/fac/cross_fac/tia/data/hovernet) with a Warwick account or ask the authors |
 | CAMELYON16 | CC0 on one page and CC BY-NC-ND 4.0 on another | unconfirmed | [Data page](https://camelyon17.grand-challenge.org/Data/) and [download page](https://camelyon17.grand-challenge.org/Download). `TODO` ask the organisers or check the GigaScience record |
+| Orion kidney xenograft slide `XT375` (Chen and Santagata, 2026) | CC BY 4.0 | yes, with credit | [Zenodo record](https://doi.org/10.5281/zenodo.19355873). Used unchanged as a fixture and demo slide |
 | TNBC | CC BY 4.0 | permitted | [Zenodo 2579118](https://zenodo.org/records/2579118) |
 | NuInsSeg | CC BY 4.0 | permitted | [Zenodo 10518968](https://zenodo.org/records/10518968) |
 | CryoNuSeg | Not stated. The [repository](https://github.com/masih4/CryoNuSeg) is MIT, which covers code only | unconfirmed | `TODO`, read the Kaggle page |

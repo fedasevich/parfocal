@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 
-type ChannelSlide = "synthetic-channels-uint16" | "synthetic-mxif-uint16-be";
+type ChannelSlide =
+  | "synthetic-channels-uint16"
+  | "synthetic-mxif-uint16-be"
+  | "synthetic-stains-12";
 
 export async function serveChannelSlide(
   page: Page,

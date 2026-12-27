@@ -55,6 +55,7 @@ import type { TileLoadState } from "./tile-wait.ts";
 import {
   type ChannelDisplay,
   createVivChannelLevels,
+  type VivChannelLayerProps,
   type VivChannelLevels,
   vivChannelLayerProps,
 } from "./viv-channel-levels.ts";
@@ -69,13 +70,28 @@ const stableSelections = [{ z: 0, t: 0, c: 0 }];
 
 const channelInputs = new WeakMap<
   VivChannelLevels,
-  { readonly loader: readonly unknown[]; readonly selections: readonly object[] }
+  {
+    readonly loader: readonly unknown[];
+    readonly selections: readonly object[];
+    readonly slots: readonly number[];
+  }
 >();
 
-function stableChannelInputs(levels: VivChannelLevels, selections: readonly object[]) {
+function stableChannelInputs(
+  levels: VivChannelLevels,
+  selections: VivChannelLayerProps["selections"],
+) {
   const known = channelInputs.get(levels);
-  if (known) return known;
-  const created = { loader: [...levels.levels], selections: selections.map((s) => ({ ...s })) };
+  if (
+    known?.slots.length === selections.length &&
+    selections.every(({ c }, slot) => c === known.slots[slot])
+  )
+    return known;
+  const created = {
+    loader: known?.loader ?? [...levels.levels],
+    selections: selections.map((s) => ({ ...s })),
+    slots: selections.map(({ c }) => c),
+  };
   channelInputs.set(levels, created);
   return created;
 }
@@ -396,7 +412,11 @@ export function createVivRoute(
       [slideLookProp]: slideLookOf(brightness, contrast),
     };
     if (current.channelLevels !== null) {
-      const props = vivChannelLayerProps(current.channelLevels, channelDisplay);
+      const props = vivChannelLayerProps(
+        current.channelLevels,
+        channelDisplay,
+        channelInputs.get(current.channelLevels)?.slots,
+      );
       const stable = stableChannelInputs(current.channelLevels, props.selections);
       return new MultiscaleImageLayer<[]>({
         id: `slide-${current.slide.id}`,

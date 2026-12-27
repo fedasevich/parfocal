@@ -68,7 +68,7 @@ LEFT_OPEN_NOTE = "Left open on purpose, the border needs a deeper level"
 LOOK_AGAIN_NOTE = "The outline moved, please look again"
 ADJUDICATOR_NOTE = "The capsule is intact here"
 DATASET_NOTE = "First frozen training set"
-LATE_REASON = "A pathologist meeting found tumour on the deeper level"
+LATE_REASON = "A pathologist meeting found tumor on the deeper level"
 SUBMITTED_EARLIER = timedelta(minutes=5)
 CASES_PER_TASK = 6
 
@@ -666,7 +666,7 @@ async def seed_outcomes(
 
 SCOPED_TASK = "Scoped cells review"
 SCOPE_SCORE = 0.6
-THREAD_TITLE = "Is this the same tumour as the next region"
+THREAD_TITLE = "Is this the same tumor as the next region"
 THREAD_BODY = "please compare it with the region below before we sign off"
 
 

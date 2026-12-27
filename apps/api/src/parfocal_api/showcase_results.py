@@ -15,7 +15,7 @@ from parfocal_common.repository import repository_root
 MODEL_RESULTS = repository_root(__file__) / "packages/test-fixtures/model-results"
 REGIONS_FILE = "regions.parfocal.json"
 CELLS_FILE = "cells.geojson"
-REGIONS_MODEL = "MONAI tumour detection 0.6.4, ONNX"
+REGIONS_MODEL = "MONAI tumor detection 0.6.4, ONNX"
 CELLS_MODEL = "InstanSeg v0.1.1, HoVer-NeXt PanNuke typer"
 SCORE_SCALE = 255
 

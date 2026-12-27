@@ -17,7 +17,11 @@ async function openSlide(page: Page, patience = 15_000) {
 async function colourAt(page: Page, x: number, y: number): Promise<number[]> {
   const box = await page.getByTestId("slide-host").boundingBox();
   if (box === null) throw new Error("No stage");
-  const clip = { x: box.x + box.width * x, y: box.y + box.height * y, width: 4, height: 4 };
+  return colourOfPoint(page, box.x + box.width * x, box.y + box.height * y);
+}
+
+async function colourOfPoint(page: Page, x: number, y: number): Promise<number[]> {
+  const clip = { x, y, width: 4, height: 4 };
   const shot = (await page.screenshot({ clip })).toString("base64");
   return page.evaluate(async (data) => {
     const image = new Image();
@@ -104,6 +108,41 @@ test("a 16-bit slide with four stains and no ranges in the file opens visible", 
   const rows = page.getByTestId("display-channels").getByTestId("slide-channel");
   await expect(rows).toHaveCount(4);
   await expect(rows.first()).not.toContainText("0 to 65,535");
+});
+
+test("a slide with 12 stains opens with 4, adds one in a free color and stops at 10", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await serveChannelSlide(page, "synthetic-stains-12");
+  await openSlide(page, 60_000);
+  const zone = page.getByTestId("display-channels");
+  const rows = zone.getByTestId("slide-channel");
+  const more = zone.getByTestId("more-stains");
+  await expect(rows).toHaveCount(4);
+  await expect(more).toContainText("4 of 12 shown");
+  await expect(rows.first()).toContainText("Range 200 to 9,000");
+  const lit = async (x: number, y: number) => Math.max(...(await colourOfPoint(page, x, y)));
+  await expect.poll(() => lit(216, 243)).toBeGreaterThan(200);
+  expect(await lit(216, 468)).toBeLessThan(20);
+
+  await more.getByRole("button", { name: "Show CD20" }).click();
+  await expect(rows).toHaveCount(5);
+  await expect(zone.getByRole("button", { name: "Color of CD20: Cyan" })).toBeVisible();
+  await expect.poll(() => lit(216, 468)).toBeGreaterThan(200);
+  await zone.getByRole("button", { name: "Hide CD20" }).click();
+  await expect.poll(() => lit(216, 468)).toBeLessThan(20);
+
+  for (const name of ["CD20", "CD163", "CD8a", "CD4", "FOXP3", "CD68"])
+    await more.getByRole("button", { name: `Show ${name}` }).click();
+  await expect(rows).toHaveCount(10);
+  await expect(more).toContainText("Hide one to add another");
+  await expect(more.getByRole("button", { name: "Show SMA" })).toBeDisabled();
+  await zone.getByRole("button", { name: "Hide DNA" }).click();
+  await more.getByRole("button", { name: "Show SMA" }).click();
+  await expect.poll(() => lit(891, 693)).toBeGreaterThan(200);
+  await expect.poll(() => lit(216, 243)).toBeLessThan(20);
 });
 
 test("a contrast locked by the task holds, says why and leaves brightness free", async ({

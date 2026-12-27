@@ -17,6 +17,7 @@ import {
   UnsupportedCodecError,
 } from "../types.ts";
 import { jpeg2000Compressions, registerJpeg2000Decoders } from "./jpeg2000/register.ts";
+import { registerLzwDecoder } from "./lzw-register.ts";
 import { primedTiff } from "./primed-tiff.ts";
 
 export const TIFF_BLOCK_SIZE = 1024 * 1024;
@@ -73,6 +74,7 @@ export async function openTiff(
   index?: SlideIndex,
 ): Promise<GeoTIFF> {
   registerJpeg2000Decoders();
+  registerLzwDecoder();
   const primed = primedTiff(url, index, fetcher, signal);
   if (primed !== null) return primed;
   const options: RemoteSourceOptions & { blockSize: number } = { blockSize: TIFF_BLOCK_SIZE };

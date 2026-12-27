@@ -1,11 +1,13 @@
 import { useLingui } from "@lingui/react/macro";
+import { Button } from "@parfocal/ui/components/button";
+import { Icon } from "@parfocal/ui/components/icon";
 import { IconButton } from "@parfocal/ui/components/icon-button";
 import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components/popover";
 import { RadioGroup, RadioGroupItem } from "@parfocal/ui/components/radio-group";
 import { Slider } from "@parfocal/ui/components/slider";
 import { Hint } from "@parfocal/ui/components/zone";
 import { cn } from "@parfocal/ui/lib/utils";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DockCard } from "./inspector-slots.tsx";
 import { LookZone } from "./look-zone.tsx";
 import {
@@ -14,11 +16,17 @@ import {
   type ChannelView,
   channelView,
   displayOf,
+  freeColor,
   type Rgb,
   spreadOf,
   useChannelChoices,
 } from "./slide-channels.ts";
-import type { VivChannelLevels, VivRoute } from "./viewer-engine.ts";
+import {
+  channelsDrawnAtOnce,
+  startsVisible,
+  type VivChannelLevels,
+  type VivRoute,
+} from "./viewer-engine.ts";
 
 const Swatch = ({ color }: { color: Rgb }) => (
   <span
@@ -30,24 +38,39 @@ const Swatch = ({ color }: { color: Rgb }) => (
 
 const sameColor = (a: Rgb, b: Rgb) => a.every((value, index) => value === b[index]);
 
-function useSpreads(levels: VivChannelLevels): readonly ChannelSpread[] | null {
-  const [spreads, setSpreads] = useState<readonly ChannelSpread[] | null>(null);
+type Spreads = Readonly<Record<number, ChannelSpread>>;
+
+function useSpreads(levels: VivChannelLevels, shown: string): Spreads {
+  const [spreads, setSpreads] = useState<Spreads>({});
+  const asked = useRef(new Set<number>());
+  const gone = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const stop = new AbortController();
+    gone.current = stop;
+    const known = asked.current;
+    return () => {
+      stop.abort();
+      known.clear();
+    };
+  }, []);
   useEffect(() => {
     const smallest = levels.levels.at(-1);
-    if (smallest === undefined) return;
-    const stop = new AbortController();
-    Promise.all(
-      levels.channels.map((_, c) =>
-        smallest.getRaster({ selection: { c }, signal: stop.signal }).then(({ data }) => data),
-      ),
-    ).then(
-      (planes) => {
-        if (!stop.signal.aborted) setSpreads(planes.map(spreadOf));
-      },
-      () => undefined,
-    );
-    return () => stop.abort();
-  }, [levels]);
+    const signal = gone.current?.signal;
+    if (smallest === undefined || signal === undefined || shown === "") return;
+    const missing = shown
+      .split(",")
+      .map(Number)
+      .filter((c) => !asked.current.has(c));
+    for (const c of missing) asked.current.add(c);
+    for (const c of missing) {
+      smallest.getRaster({ selection: { c }, signal }).then(
+        ({ data }) => {
+          if (!signal.aborted) setSpreads((held) => ({ ...held, [c]: spreadOf(data) }));
+        },
+        () => asked.current.delete(c),
+      );
+    }
+  }, [levels, shown]);
   return spreads;
 }
 
@@ -185,18 +208,36 @@ export function SlideChannels({
 }) {
   const { t } = useLingui();
   const [choices, choose] = useChannelChoices(slideId);
-  const spreads = useSpreads(levels);
+  const palette = useColorNames();
+  const count = levels.channels.length;
+  const many = count > channelsDrawnAtOnce;
+  const shownNow = levels.channels
+    .map((_, index) => index)
+    .filter((index) => choices[index]?.visible ?? startsVisible(index, count));
+  const spreads = useSpreads(levels, shownNow.join(","));
   const sampleTop = levels.dtype === "Uint8" ? 255 : 65_535;
   const views = useMemo(
     () =>
       levels.channels.map((channel, index) =>
-        channelView(channel, index, choices[index], spreads?.[index], sampleTop),
+        channelView(channel, index, choices[index], spreads[index], sampleTop, count),
       ),
-    [levels, choices, spreads, sampleTop],
+    [levels, choices, spreads, sampleTop, count],
   );
   useEffect(() => route.setChannelDisplay(displayOf(views)), [route, views]);
   const change = (index: number, part: ChannelChoice) =>
     choose(levels.channels.map((_, at) => ({ ...choices[at], ...(at === index ? part : {}) })));
+  const add = (index: number) => {
+    const wanted = views[index];
+    if (wanted === undefined) return;
+    const color = freeColor(
+      palette.map((item) => item.color),
+      wanted.color,
+      views.filter(({ visible }) => visible).map((view) => view.color),
+    );
+    change(index, sameColor(color, wanted.color) ? { visible: true } : { visible: true, color });
+  };
+  const full = shownNow.length >= channelsDrawnAtOnce;
+  const shownCount = shownNow.length;
   return (
     <DockCard section="display" order={-1}>
       <LookZone
@@ -208,15 +249,52 @@ export function SlideChannels({
         testId="display-channels"
       >
         <ul className="m-0 grid min-w-0 list-none gap-3 p-0">
-          {views.map((channel, index) => (
-            <ChannelRow
-              key={channel.id}
-              channel={channel}
-              inFile={levels.channels[index]?.color ?? null}
-              onChange={(part) => change(index, part)}
-            />
-          ))}
+          {views.map((channel, index) =>
+            many && !channel.visible ? null : (
+              <ChannelRow
+                key={channel.id}
+                channel={channel}
+                inFile={levels.channels[index]?.color ?? null}
+                onChange={(part) => change(index, part)}
+              />
+            ),
+          )}
         </ul>
+        {many ? (
+          <section
+            className="grid min-w-0 gap-2"
+            aria-label={t`Stains not shown`}
+            data-testid="more-stains"
+          >
+            <p className="m-0 flex items-baseline justify-between gap-2 text-body-sm font-medium">
+              {t`Add a stain`}
+              <span className="text-caption font-normal text-fg-dim">{t`${shownCount} of ${count} shown`}</span>
+            </p>
+            <div className="flex min-w-0 flex-wrap gap-1.5">
+              {views.map((channel, index) =>
+                channel.visible ? null : (
+                  <Button
+                    key={channel.id}
+                    size="sm"
+                    variant="outline"
+                    disabled={full}
+                    aria-label={t`Show ${channel.name}`}
+                    onClick={() => add(index)}
+                    className="max-w-full"
+                  >
+                    <Icon name="plus" />
+                    <span className="truncate">{channel.name}</span>
+                  </Button>
+                ),
+              )}
+            </div>
+            {full ? (
+              <Hint>
+                {t`The viewer mixes up to ${channelsDrawnAtOnce} stains at once. Hide one to add another.`}
+              </Hint>
+            ) : null}
+          </section>
+        ) : null}
         <Hint>
           {t`The range is how much light the slide gave, from black to full color. Move the right end left to make a weak stain brighter, the left end right to darken haze.`}
         </Hint>

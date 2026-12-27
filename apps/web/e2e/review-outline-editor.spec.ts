@@ -198,6 +198,33 @@ test("an outline is still there after the window closed in the middle", async ({
   await expect(notice).toHaveCount(0);
 });
 
+test("a half drawn outline is still there after the window closed", async ({ page, context }) => {
+  const panel = await openGuided(page);
+  const bar = await openEditor(page, panel);
+  await bar.getByRole("button", { name: "Draw from scratch" }).click();
+  for (const [x, y] of [
+    [420, 300],
+    [520, 300],
+    [520, 400],
+  ] as const)
+    await page.mouse.click(x, y);
+  await expect(bar.getByRole("button", { name: "Undo" })).toBeEnabled();
+  await page.close();
+
+  const again = await context.newPage();
+  const sent = editsSent(again);
+  const reopened = await openGuided(again, "T5");
+  const notice = reopened.getByTestId("kept-outline");
+  await expect(notice).toContainText("The outline of T3 was not saved");
+  await notice.getByRole("button", { name: "Go on editing" }).click();
+  const later = reopened.getByTestId("shape-edit-bar");
+  await expect(later.getByRole("button", { name: "Undo" })).toBeEnabled();
+  await later.getByRole("button", { name: "Finish outline" }).click();
+  await later.getByRole("button", { name: "Done" }).click();
+  await expect.poll(() => sent).toEqual(["PUT"]);
+  await expect(notice).toHaveCount(0);
+});
+
 test("a window as narrow as a phone does not lose an open outline", async ({ page }) => {
   const panel = await openGuided(page);
   const bar = await openEditor(page, panel);

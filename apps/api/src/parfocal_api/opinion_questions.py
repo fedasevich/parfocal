@@ -112,8 +112,8 @@ READER_STUDY_QUESTIONS: list[Question] = [
         required=True,
         quick=True,
         options=[
-            "No tumour",
-            "Isolated tumour cells",
+            "No tumor",
+            "Isolated tumor cells",
             "Micrometastasis",
             "Macrometastasis",
             "Cannot assess",
@@ -159,7 +159,7 @@ OUTLINE_QUALITY_QUESTIONS: list[Question] = [
         asked="aided",
         options=[
             "Nowhere",
-            "Tumour edge",
+            "Tumor edge",
             "Small regions",
             "Necrosis or artefact",
             "Fat or capsule",

@@ -26,7 +26,7 @@ role = "researcher"
 title = "The Review tasks tab"
 url = "/projects/{project:Sentinel node metastasis study}?tab=tasks"
 click = "Open the Review tasks tab. Each row has the task code such as RT-10, its name, progress and buttons Disagreements and Evaluation."
-expect = "Every seeded task shows, from Every state review to Class decision queue example, with the annotate task Tumour annotation marked as annotate."
+expect = "Every seeded task shows, from Every state review to Class decision queue example, with the annotate task Tumor annotation marked as annotate."
 why = "From here a researcher reaches the queue, the sign-off and the report of every task."
 api = ["/api/projects/{project:Sentinel node metastasis study}/review-tasks"]
 

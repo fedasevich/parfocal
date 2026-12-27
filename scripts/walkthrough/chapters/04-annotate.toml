@@ -35,7 +35,7 @@ gpu = true
 role = "annotator"
 title = "Auto region"
 url = "/projects/{task_project:Role account annotation}/slides/{task_slide:Role account annotation|1}?task={task:Role account annotation}&mode=annotate"
-click = "Press U for Auto region and drag a box over a tumour area."
+click = "Press U for Auto region and drag a box over a tumor area."
 expect = "The app proposes a region outline inside the box, which you keep or discard."
 why = "Large regions are tedious to trace by hand."
 api = ["/api/slides/{task_slide:Role account annotation|1}/ai-progress"]
@@ -89,11 +89,11 @@ api = ["/api/review-tasks/{task:Checked annotation example}/states"]
 [[chapter.step]]
 role = "owner"
 title = "An empty slide to practise on"
-url = "/tasks/{task:Tumour outline practice}/guided"
-click = "Draw a tumour outline, confirm it and mark the slide checked."
+url = "/tasks/{task:Tumor outline practice}/guided"
+click = "Draw a tumor outline, confirm it and mark the slide checked."
 expect = "The slide starts empty and keeps what you draw. A reseed clears it."
 why = "A safe place to try every tool without touching the examples."
-api = ["/api/review-tasks/{task:Tumour outline practice}"]
+api = ["/api/review-tasks/{task:Tumor outline practice}"]
 
 [[chapter.step]]
 role = "researcher"

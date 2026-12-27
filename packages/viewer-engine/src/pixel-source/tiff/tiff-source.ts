@@ -304,6 +304,7 @@ function paintAbsent(
     const right = Math.min(x1, tileLeft + level.tileWidth);
     const bottom = Math.min(y1, tileTop + level.tileHeight);
     for (const plane of planes) {
+      if (plane.length === 0) continue;
       for (let y = top; y < bottom; y++) {
         const start = (y - y0) * width + (left - x0);
         plane.fill(background, start, start + (right - left));
@@ -422,6 +423,7 @@ export async function openTiffSource(request: OpenRequest): Promise<PixelSource>
     level: TiffLevel,
     window: PixelWindow,
     signal?: AbortSignal,
+    channels?: readonly number[],
   ): Promise<PixelArray[]> => {
     const options = {
       window: [...window],
@@ -430,8 +432,10 @@ export async function openTiffSource(request: OpenRequest): Promise<PixelSource>
     };
     if (level.siblings.length > 0) {
       const perChannel = await Promise.all(
-        [level.image, ...level.siblings].map((image) =>
-          image.readRasters({ ...options, samples: [0] }),
+        [level.image, ...level.siblings].map((image, channel) =>
+          channels === undefined || channels.includes(channel)
+            ? image.readRasters({ ...options, samples: [0] })
+            : Promise.resolve([new Uint8Array(0)]),
         ),
       );
       return perChannel.flatMap((planes) => Array.from(planes as ArrayLike<PixelArray>));
@@ -539,6 +543,7 @@ export async function openTiffSource(request: OpenRequest): Promise<PixelSource>
     levelIndex: number,
     window: PixelWindow,
     signal?: AbortSignal,
+    channels?: readonly number[],
   ): Promise<PixelResult> => {
     if (closed) throw new SourceClosedError();
     signal?.throwIfAborted();
@@ -560,7 +565,7 @@ export async function openTiffSource(request: OpenRequest): Promise<PixelSource>
       }
     }
     if (planes === null) {
-      planes = await scriptPlanes(level, window, signal);
+      planes = await scriptPlanes(level, window, signal, channels);
       scriptReads++;
     }
     paintAbsent(level, window, planes, layout.background);
@@ -571,13 +576,14 @@ export async function openTiffSource(request: OpenRequest): Promise<PixelSource>
     levelIndex: number,
     window: PixelWindow,
     signal?: AbortSignal,
+    channels?: readonly number[],
   ): Promise<PixelResult> => {
-    if (frames === null) return read(levelIndex, window, signal);
+    if (frames === null) return read(levelIndex, window, signal, channels);
     const level = levelAt(levels, levelIndex);
     const [x0, y0, x1, y1] = window;
     const across = sampleAxis(frames.across, level.downsample, level.image.getWidth(), x0, x1);
     const down = sampleAxis(frames.down, level.downsample, level.image.getHeight(), y0, y1);
-    const raw = await read(levelIndex, rawWindow(across, down), signal);
+    const raw = await read(levelIndex, rawWindow(across, down), signal, channels);
     const width = x1 - x0;
     const height = y1 - y0;
     if (raw.absent) return { absent: true, width, height };
@@ -600,7 +606,7 @@ export async function openTiffSource(request: OpenRequest): Promise<PixelSource>
     },
     async getRaster(raster: RasterRequest) {
       const level = levelAt(levels, raster.level);
-      return place(raster.level, checkWindow(level, raster.window), raster.signal);
+      return place(raster.level, checkWindow(level, raster.window), raster.signal, raster.channels);
     },
     async decodeReport(): Promise<DecodeReport> {
       const decided = await decide();

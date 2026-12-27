@@ -1,11 +1,14 @@
 import { useSyncExternalStore } from "react";
 import type { Ring } from "../annotations/ai-edit.ts";
 
+export type KeptSketch = { readonly alone: boolean; readonly points: Ring };
+
 export type KeptOutline = {
   readonly object: string;
   readonly ring: Ring;
   readonly at: string;
   readonly sending: boolean;
+  readonly sketch?: KeptSketch;
 };
 
 export type OutlineStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -25,17 +28,24 @@ const deviceStorage = (): OutlineStorage | undefined => {
   }
 };
 
-const isRing = (value: unknown): value is Ring =>
+const isPath = (value: unknown, fewest: number): value is Ring =>
   Array.isArray(value) &&
-  value.length >= 3 &&
+  value.length >= fewest &&
   value.every(
     (point) => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite),
   );
 
+const isSketch = (value: unknown): value is KeptSketch => {
+  if (typeof value !== "object" || value === null) return false;
+  const { alone, points } = value as Partial<Record<keyof KeptSketch, unknown>>;
+  return typeof alone === "boolean" && isPath(points, 1);
+};
+
 const isKept = (value: unknown): value is KeptOutline => {
   if (typeof value !== "object" || value === null) return false;
-  const { object, ring, at } = value as Partial<Record<keyof KeptOutline, unknown>>;
-  return typeof object === "string" && typeof at === "string" && isRing(ring);
+  const { object, ring, at, sketch } = value as Partial<Record<keyof KeptOutline, unknown>>;
+  if (typeof object !== "string" || typeof at !== "string") return false;
+  return sketch === undefined ? isPath(ring, 3) : isPath(ring, 0) && isSketch(sketch);
 };
 
 const parsed = (raw: string | null): Stored => {
@@ -117,8 +127,23 @@ export function createKeptOutlines(storage: () => OutlineStorage | undefined = d
       views.set(place, view);
       return view;
     },
-    keep: (place: string, object: string, ring: Ring, at = new Date().toISOString()) =>
-      write({ ...read(), [slot(place, object)]: { object, ring, at, sending: false } }),
+    keep: (
+      place: string,
+      object: string,
+      ring: Ring,
+      sketch?: KeptSketch,
+      at = new Date().toISOString(),
+    ) =>
+      write({
+        ...read(),
+        [slot(place, object)]: {
+          object,
+          ring,
+          at,
+          sending: false,
+          ...(sketch === undefined ? {} : { sketch }),
+        },
+      }),
     send: (place: string, object: string) =>
       change(place, (item) => (item.object === object ? { ...item, sending: true } : item)),
     refuse: (place: string, object: string) =>

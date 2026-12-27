@@ -30,6 +30,7 @@ REAL = {
     "CMU-1.tiff": True,
     "CMU-1-JP2K-33005-v2.zip": True,
 }
+FLUORESCENT = {"Orion-kidney-XT375.ome.tif"}
 UNREADABLE_BY_THE_MODELS = {"CMU-1-Saved-1_16.zip", "synthetic-zlib.ome.tiff"}
 
 
@@ -41,7 +42,7 @@ def test_every_result_folder_belongs_to_a_seeded_slide() -> None:
     labels = {VIEWER_SAMPLE, *(slide.file for slide in FORMAT_GALLERY)}
     folders = {path.name for path in MODEL_RESULTS.iterdir() if path.is_dir()}
     assert folders == {folder_of(label).name for label in REAL}
-    assert set(REAL) | UNREADABLE_BY_THE_MODELS == labels
+    assert set(REAL) | UNREADABLE_BY_THE_MODELS | FLUORESCENT == labels
 
 
 @pytest.mark.parametrize("label", sorted(REAL))

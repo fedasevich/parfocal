@@ -103,9 +103,11 @@ export {
 export {
   boxDownsamplePlane,
   type ChannelDisplay,
+  channelsDrawnAtOnce,
   createVivChannelLevels,
   maxSampleValue,
   readVivChannelRegion,
+  startsVisible,
   type VivChannelArray,
   type VivChannelDtype,
   type VivChannelLayerProps,

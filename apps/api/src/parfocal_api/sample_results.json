@@ -1,5 +1,5 @@
 {
-  "model": "MONAI tumour detection 0.6.4, ONNX",
+  "model": "MONAI tumor detection 0.6.4, ONNX",
   "cell_model": "InstanSeg v0.1.1, HoVer-NeXt PanNuke typer",
   "slides": [
     {

@@ -70,6 +70,7 @@ from parfocal_api.showcase_reviews import (
 )
 from parfocal_api.showcase_samples import SamplePool, sample_pool
 from parfocal_api.showcase_timing import Timed, took
+from parfocal_api.showcase_workspaces import FORMAT_GALLERY, WORKSPACES, GallerySlide, Workspace
 from parfocal_api.study_templates import seed_built_ins
 from parfocal_api.tables import (
     AnalysisTemplate,
@@ -148,60 +149,6 @@ PEOPLE = (
 )
 
 
-@dataclass(frozen=True)
-class Workspace:
-    slug: str
-    name: str
-    study: str
-    gallery: str
-
-
-WORKSPACES = (
-    Workspace(
-        "cvut-biomedical",
-        "ČVUT · Biomedical Engineering",
-        "Sentinel node metastasis study",
-        "Scanner format comparison",
-    ),
-    Workspace(
-        "cvut-imaging",
-        "ČVUT · Medical Imaging Group",
-        "Lymph node segmentation benchmark",
-        "Whole-slide format survey",
-    ),
-    Workspace(
-        "cvut-ml",
-        "ČVUT · Machine Learning Lab",
-        "Metastasis detector validation",
-        "Vendor format robustness",
-    ),
-)
-
-
-@dataclass(frozen=True)
-class GallerySlide:
-    file: str
-    format: str
-    variant: str
-
-
-FORMAT_GALLERY = (
-    GallerySlide("CMU-1-Small-Region.svs", "aperio-svs", "jpeg"),
-    GallerySlide("JP2K-33003-1.svs", "aperio-svs", "jpeg2000-ycbcr"),
-    GallerySlide("CMU-1-JP2K-33005.svs", "aperio-svs", "jpeg2000-rgb"),
-    GallerySlide("CMU-1.ndpi", "hamamatsu-ndpi", "tiff"),
-    GallerySlide("Leica-1.scn", "leica-scn", "bigtiff"),
-    GallerySlide("OS-1.bif", "ventana-bif", "bigtiff"),
-    GallerySlide("Philips-4.tiff", "philips-tiff", "bigtiff"),
-    GallerySlide("Philips-3.tiff", "philips-tiff", "bigtiff"),
-    GallerySlide("Huron-1-40x.tif", "huron-tiff", "bigtiff"),
-    GallerySlide("Argos-1.avs", "argos-avs", "bigtiff"),
-    GallerySlide("CMU-1.tiff", "generic-tiff", "tiff"),
-    GallerySlide("CMU-1-Saved-1_16.zip", "mirax", "zip"),
-    GallerySlide("CMU-1-JP2K-33005-v2.zip", "dicom", "zip"),
-    GallerySlide("synthetic-zlib.ome.tiff", "ome-tiff", "tiff"),
-)
-
 STATE_SLIDES = (
     "ready",
     "assigned",
@@ -223,7 +170,7 @@ VIEWER_SAMPLE_RANGES = {
 CELL_TOUR = "Cell typing tour"
 HALF_DONE = "Half done review"
 SUBMITTED = "Submitted review"
-ANNOTATE_DEMO = "Tumour outline practice"
+ANNOTATE_DEMO = "Tumor outline practice"
 QUEUE_SLIDES = ("Slide queue 1", "Slide queue 2")
 DRAWN_SLIDE = "Slide drawn outlines"
 DEMO_TASKS = (role_seeds.GALLERY_TOUR, CELL_TOUR, HALF_DONE, SUBMITTED, ANNOTATE_DEMO)
@@ -392,7 +339,7 @@ async def ready_set(
     source_file: str,
     source: ResultSource = ResultSource.IMPORT,
     job_id: uuid.UUID | None = None,
-    name: str = "Tumour detector v1",
+    name: str = "Tumor detector v1",
 ) -> uuid.UUID:
     found = model_regions(file)
     assert found is not None
@@ -541,7 +488,7 @@ async def seed_states(
         "run.geojson",
         ResultSource.RUN,
         job_ids[JobStatus.RUNNING],
-        "Tumour detector rerun",
+        "Tumor detector rerun",
     )
     broken = await insert_result_set(
         connection,
@@ -670,7 +617,7 @@ async def seed_styles(
         principal,
         results,
         project_id,
-        "Tumour annotation",
+        "Tumor annotation",
         {slide.id: None},
         [seeded.people["rhea"]],
         DecisionStyle.CERTAINTY,
@@ -725,6 +672,36 @@ async def seed_gallery(
             gallery_label(slide.file, slide.format),
             gallery_facts(slide, manifest, stored),
         )
+
+
+async def add_missing_gallery_slides(
+    connection: AsyncConnection,
+    seeded: Seeded,
+    store: ObjectStore,
+    manifest: Mapping[str, Mapping[str, Any]],
+    gallery: str,
+) -> list[str]:
+    project_id = await connection.scalar(
+        select(projects.c.id).where(
+            projects.c.tenant_id == seeded.tenant_id, projects.c.name == gallery
+        )
+    )
+    if project_id is None:
+        return []
+    known = set(
+        await connection.scalars(select(slides.c.label).where(slides.c.project_id == project_id))
+    )
+    added: list[str] = []
+    for slide in FORMAT_GALLERY:
+        label = gallery_label(slide.file, slide.format)
+        if label in known:
+            continue
+        stored = await stored_facts(store, fixture_folder(slide.file))
+        await add_slide(
+            connection, seeded, project_id, label, gallery_facts(slide, manifest, stored)
+        )
+        added.append(label)
+    return added
 
 
 async def seed_gallery_tour(
@@ -1081,6 +1058,14 @@ async def seed_tenant(
                 await seed_projects(
                     connection, workspace, Seeded(tenant_id, people), store, results, facts
                 )
+    else:
+        people = await people_of(engine, tenant_id)
+        async with scoped_transaction(
+            engine, DatabaseScope(tenant_id=tenant_id, user_id=people["ada"])
+        ) as connection:
+            await add_missing_gallery_slides(
+                connection, Seeded(tenant_id, people), store, facts, workspace.gallery
+            )
     if owner is None:
         return
     people = await people_of(engine, tenant_id)

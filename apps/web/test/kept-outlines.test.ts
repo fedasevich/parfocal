@@ -29,6 +29,16 @@ test("an outline that was not saved is still there after the window closed", () 
   assert.deepEqual(reopened.of("other/task/slide"), []);
 });
 
+test("a drawing that only has its first points is kept, and a damaged one is dropped", () => {
+  const storage = memory();
+  const sketch = { alone: true, points: [[1, 2]] as const };
+  createKeptOutlines(() => storage).keep("place", "T3", [], sketch);
+  assert.deepEqual(createKeptOutlines(() => storage).of("place")[0]?.sketch, sketch);
+  const raw = storage.getItem("parfocal.outline-drafts") ?? "";
+  storage.setItem("parfocal.outline-drafts", raw.replace("[[1,2]]", "[]"));
+  assert.deepEqual(createKeptOutlines(() => storage).of("place"), []);
+});
+
 test("a sent outline goes when it is saved and stays when it is refused", () => {
   const storage = memory();
   const kept = createKeptOutlines(() => storage);
@@ -64,7 +74,13 @@ test("broken or full storage never throws and only the newest twenty stay", () =
   const kept = createKeptOutlines(() => storage);
   assert.deepEqual(kept.of("place"), []);
   for (let index = 1; index <= 25; index += 1)
-    kept.keep("place", `T${index}`, ring, `2026-12-26T10:00:${String(index).padStart(2, "0")}Z`);
+    kept.keep(
+      "place",
+      `T${index}`,
+      ring,
+      undefined,
+      `2026-12-26T10:00:${String(index).padStart(2, "0")}Z`,
+    );
   assert.equal(kept.of("place").length, 20);
   const full = createKeptOutlines(() => ({
     getItem: () => null,

@@ -55,7 +55,7 @@ export const Open: Story = {
 
 const resultSets = [
   { label: "Any result set", value: "any" },
-  { label: "Tumour MONAI tumour detection 0.6.4, ONNX", value: "monai" },
+  { label: "Tumor MONAI tumor detection 0.6.4, ONNX", value: "monai" },
   { label: "Cell InstanSeg v0.1.1, HoVer-NeXt PanNuke typer", value: "instanseg" },
 ];
 

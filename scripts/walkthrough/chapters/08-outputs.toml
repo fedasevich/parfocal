@@ -54,7 +54,7 @@ role = "owner"
 title = "Changes after sign off"
 url = "/tasks/{task:Every outcome review}/evaluation"
 click = "Scroll to the change table, or Switch to another version."
-expect = "One change after sign off, with the reason A pathologist meeting found tumour on the deeper level. The signed checksum still belongs to the version as signed."
+expect = "One change after sign off, with the reason A pathologist meeting found tumor on the deeper level. The signed checksum still belongs to the version as signed."
 why = "The owner can still correct data after signing, and every change leaves a trace."
 api = ["/api/review-tasks/{task:Every outcome review}/evaluation-changes"]
 

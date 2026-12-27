@@ -11,6 +11,7 @@ export const groups = [
   "huge",
   "camelyon",
   "tumor-eval",
+  "fluorescence",
 ] as const;
 export type Group = (typeof groups)[number];
 

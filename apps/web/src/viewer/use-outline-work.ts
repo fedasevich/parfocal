@@ -16,6 +16,7 @@ import {
   pushOutline,
   type Sketch,
   sameOutline,
+  sketchFrom,
   sketchPoints,
   startOutline,
   startSketch,
@@ -93,9 +94,15 @@ export function useOutlineWork({
     setLeaving(null);
     setOutline(next.outline);
     setSketch(next.sketch);
-    if (outlineChanged(next.outline)) {
+    const drawn = next.sketch === null ? [] : sketchPoints(next.sketch);
+    if (next.sketch !== null && drawn.length > 0) {
+      keptOutlines.keep(keptPlace, next.outline.object, outlineRing(next.outline), {
+        alone: next.sketch.alone,
+        points: drawn.map(({ x, y }) => [x, y] as const),
+      });
+    } else if (outlineChanged(next.outline)) {
       keptOutlines.keep(keptPlace, next.outline.object, outlineRing(next.outline));
-    } else if (outline !== null && outlineChanged(outline)) {
+    } else if (sketched || (outline !== null && outlineChanged(outline))) {
       keptOutlines.drop(keptPlace, next.outline.object);
     }
   };
@@ -116,7 +123,7 @@ export function useOutlineWork({
   };
   const openOutline = (draw: boolean) => {
     if (current === null || !(draw ? canDraw : canShape)) return;
-    if (!draw && leftHere !== undefined) {
+    if (leftHere !== undefined && (!draw || leftHere.sketch !== undefined)) {
       openLeftOutline(leftHere);
       return;
     }
@@ -228,10 +235,19 @@ export function useOutlineWork({
     if (current !== left.object) pick(left.object);
     setFixing(null);
     outlineSince.current = fixes.mark(left.object);
-    setSketch(null);
+    const { sketch: drawn } = left;
+    setSketch(
+      drawn === undefined
+        ? null
+        : sketchFrom(
+            drawn.alone,
+            drawn.points.map(([x, y]) => ({ x, y })),
+          ),
+    );
     setLeaving(null);
+    const start = startOutline(left.object, now, original, wholeOfItem(item, fix));
     setOutline(
-      pushOutline(startOutline(left.object, now, original, wholeOfItem(item, fix)), left.ring),
+      left.ring.length < 3 || sameOutline(now, left.ring) ? start : pushOutline(start, left.ring),
     );
     setShaping({ object: left.object, tool: "handles" });
   };
