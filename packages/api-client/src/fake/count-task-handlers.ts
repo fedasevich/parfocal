@@ -120,6 +120,7 @@ const stateOf = (seat: Seat, wanted: string | null): TaskCountState => {
     count: toCount(count),
     can_change: assigned && count.submittedAt === null && (!own || whose === me()),
     can_lock: isOwner(task),
+    can_measure: assigned,
     count_hidden: false,
     way: own ? "own" : "together",
     result_set_id: slide.result_set_id ?? "",
@@ -275,7 +276,7 @@ const reopen = ({ params, request }: { params: Named; request: Request }): Respo
   const seat = seatOf(params);
   if (seat === null) return gone();
   if (!isOwner(seat.task))
-    return refused("locking-count-not-allowed", "Only a project owner opens a count again", 403);
+    return refused("project-owners-only", "Only an owner of this project changes it", 403);
   const wanted = wantedOf(request);
   const owner = seat.own ? (wanted ?? (seat.assigned ? me() : null)) : "shared";
   if (owner === null) return refused("name-a-person", "Say whose count to open again", 400);
@@ -391,7 +392,7 @@ export const countTasksOf = (viewer: PersonKey): MyTask[] =>
         scope: "whole-slide",
         scopes: ["whole-slide"],
         due_on: task.due_on,
-        blinded: false,
+        blinded: task.count?.way === "own",
         start_mode: "viewer",
         slides_submitted: assigned - open.length,
         slides_assigned: assigned,

@@ -12,10 +12,10 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 
 | Class | Columns |
 |---|---|
-| `phi` | 30 |
-| `personal` | 117 |
+| `phi` | 32 |
+| `personal` | 118 |
 | `secret` | 16 |
-| `operational` | 966 |
+| `operational` | 985 |
 | `public` | 0 |
 
 ## account_deletions
@@ -1135,6 +1135,7 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `check_options` | operational |
 | `blind_first` | operational |
 | `blind_first_since` | operational |
+| `count_settings` | operational |
 | `report_layout` | operational |
 | `outline_overlap` | operational |
 | `created_at` | operational |
@@ -1329,24 +1330,50 @@ Generated from the table models in `apps/api/src/parfocal_api/tables/` by `pnpm 
 | `id` | operational |
 | `tenant_id` | operational |
 | `result_set_id` | operational |
+| `task_id` | operational |
+| `slide_id` | operational |
 | `owner_user_id` | personal |
 | `revision` | operational |
 | `rules` | operational |
 | `locked_at` | operational |
 | `locked_by_user_id` | personal |
+| `not_countable` | phi |
+| `submitted_numbers` | operational |
+| `first_submitted` | phi |
 | `created_at` | operational |
 | `updated_at` | operational |
 
-## stain_marks
+## stain_edits
 
 | Column | Class |
 |---|---|
 | `id` | operational |
 | `tenant_id` | operational |
 | `count_id` | operational |
-| `cell_number` | operational |
-| `mark` | operational |
-| `marked_by_user_id` | personal |
+| `kind` | operational |
+| `outline` | operational |
+| `hides` | operational |
+| `state` | operational |
+| `density` | operational |
+| `edited_by_user_id` | personal |
+| `edited_at` | operational |
+| `created_at` | operational |
+| `updated_at` | operational |
+
+## stain_edits
+
+| Column | Class |
+|---|---|
+| `id` | operational |
+| `tenant_id` | operational |
+| `count_id` | operational |
+| `kind` | operational |
+| `outline` | operational |
+| `hides` | operational |
+| `state` | operational |
+| `density` | operational |
+| `edited_by_user_id` | personal |
+| `edited_at` | operational |
 | `created_at` | operational |
 | `updated_at` | operational |
 

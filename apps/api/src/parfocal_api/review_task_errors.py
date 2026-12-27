@@ -8,7 +8,22 @@ class ScopeKindsRepeatedError(BadRequestError):
 
 class ScopeNotForKindError(BadRequestError):
     code = "scope-not-for-task-kind"
-    title = "Only an annotate task takes the whole slide, and it takes nothing else"
+    title = "A review task names what to check. Other tasks take the whole slide and nothing else"
+
+
+class CountNotForKindError(BadRequestError):
+    code = "count-not-for-task-kind"
+    title = "Only a counting task has a way of counting"
+
+
+class CountKindFixedError(ConflictError):
+    code = "count-kind-fixed"
+    title = "A counting task keeps its type, and no other task becomes one"
+
+
+class CountStartedError(ConflictError):
+    code = "count-started"
+    title = "Someone has started counting, so the way and the start cutoff stay as they are"
 
 
 class TaskNeedsSlidesError(BadRequestError):

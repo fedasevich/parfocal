@@ -557,11 +557,12 @@ def task_outcome(task_id: uuid.UUID, kind: TaskKind, links: list[LinkOutcome]) -
         return TaskOutcome(
             id=task_id, outcome="not-attached", message="The slide was not imported."
         )
-    if kind is TaskKind.REVIEW and UploadKind.RESULT not in started:
+    if kind is not TaskKind.ANNOTATE and UploadKind.RESULT not in started:
         return TaskOutcome(
             id=task_id,
             outcome="not-attached",
-            message="A review task needs a result file with the slide.",
+            message=f"A {'counting' if kind is TaskKind.COUNT else 'review'} task needs "
+            "a result file with the slide.",
         )
     return TaskOutcome(
         id=task_id, outcome="waiting", message="The slide joins the task once it is imported."

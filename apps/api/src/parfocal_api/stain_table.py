@@ -1,3 +1,4 @@
+import asyncio
 import csv
 import io
 import uuid
@@ -13,22 +14,30 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.annotations import code_of
 from parfocal_api.audit import AuditAction
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.count_bodies import (
+    CountBody,
+    ModelCells,
+    PlacedCells,
+    body_of,
+    model_cells_of,
+    placed_cells,
+    places_inside,
+)
 from parfocal_api.csv_safe import cell_safe
 from parfocal_api.permissions import Permission, require
+from parfocal_api.principals import Principal
 from parfocal_api.region_measurements import CSV_RESPONSE, GRID, pixel_area
 from parfocal_api.result_set_downloads import stem_of
 from parfocal_api.result_sets import audit
 from parfocal_api.review_order import Results
 from parfocal_api.stain_counts import (
     CountedStain,
-    StainRules,
-    cell_states,
     counted,
-    marks_of,
     readable_set,
+    require_counts_shown,
     shared_count,
-    tallied,
 )
+from parfocal_api.stain_rules import StainRules
 from parfocal_api.tables import AnnotationKind, slides
 from parfocal_common.object_ids import Letter, ObjectId
 from parfocal_common.result_store import ResultStore
@@ -90,6 +99,12 @@ CSV_HEAD = (
     "undefined_cells",
     "count_version",
     "locked",
+    "lowest_percent",
+    "highest_percent",
+    "cells_edited",
+    "inside",
+    "not_countable",
+    "counted_by",
 )
 
 
@@ -155,10 +170,45 @@ def region_name(source: str, number: int) -> str:
     return code_of(AnnotationKind(source), number)
 
 
-async def stain_table(connection: AsyncConnection, store: ResultStore, row: Any) -> StainTable:
-    count = await shared_count(connection, row.id)
-    rules, states, arrays = await cell_states(connection, store, row)
-    marks = await marks_of(connection, count)
+def tallied(states: Sequence[CellState]) -> dict[CellState, int]:
+    counts = dict.fromkeys(CellState, 0)
+    for state in states:
+        counts[state] += 1
+    return counts
+
+
+async def whole_numbers(
+    connection: AsyncConnection,
+    slide_id: uuid.UUID,
+    placed: PlacedCells,
+    body: CountBody,
+    inside: Sequence[str] | None,
+) -> CountedStain:
+    states: Sequence[CellState] = placed.states
+    if inside is not None:
+        within = await places_inside(connection, slide_id, inside, placed.xs, placed.ys)
+        states = [state for at, state in enumerate(placed.states) if at in within]
+    return counted_stain(tallied(states), body)
+
+
+def counted_stain(counts: dict[CellState, int], body: CountBody) -> CountedStain:
+    graded = len(body.rules.cutoffs) == len(GRADES)
+    told = counted(numbers_from(counts, graded=graded), graded=graded)
+    if body.not_countable is None:
+        return told
+    return told.model_copy(
+        update={"positive_share": None, "share_low": None, "share_high": None, "h_score": None}
+    )
+
+
+async def stain_table(
+    connection: AsyncConnection,
+    cells: ModelCells,
+    row: Any,
+    body: CountBody,
+    inside: list[str] | None = None,
+) -> StainTable:
+    placed = await asyncio.to_thread(placed_cells, cells, body)
     slide = (
         await connection.execute(
             select(slides.c.label, slides.c.mpp_x, slides.c.mpp_y).where(
@@ -170,16 +220,16 @@ async def stain_table(connection: AsyncConnection, store: ResultStore, row: Any)
     areas = list(
         await connection.execute(REGION_AREAS, {"set_id": row.id, "slide_id": row.slide_id})
     )
-    inside = await states_inside(connection, row, arrays["x"], arrays["y"], states) if areas else {}
-    graded = len(rules.cutoffs) == len(GRADES)
+    in_regions = (
+        await states_inside(connection, row, placed.xs, placed.ys, placed.states) if areas else {}
+    )
 
     def told(
         source: Literal["slide", "drawn", "result"],
         name: str | None,
-        counts: dict[CellState, int],
+        numbers: CountedStain,
         area: float | None,
     ) -> StainRow:
-        numbers = counted(numbers_from(counts, graded=graded), graded=graded)
         return StainRow(
             source=source,
             object=name,
@@ -192,16 +242,24 @@ async def stain_table(connection: AsyncConnection, store: ResultStore, row: Any)
     return StainTable(
         slide_label=slide.label or "",
         pixel_size_known=scale is not None,
-        revision=0 if count is None else count.revision,
-        locked=count is not None and count.locked_at is not None,
-        rules=rules,
-        set_by_hand=len(marks),
-        whole=told("slide", None, tallied(states), None),
+        revision=body.revision,
+        locked=body.locked,
+        rules=body.rules,
+        set_by_hand=len(body.marks),
+        inside=inside,
+        edited=len(body.edits),
+        not_countable=body.not_countable,
+        whole=told(
+            "slide",
+            None,
+            await whole_numbers(connection, row.slide_id, placed, body, inside),
+            None,
+        ),
         regions=[
             told(
                 "result" if item.source == RESULT_REGION else "drawn",
                 region_name(item.source, item.number),
-                inside.get((item.source, item.number), {}),
+                counted_stain(in_regions.get((item.source, item.number), {}), body),
                 None if scale is None else item.area * scale,
             )
             for item in areas
@@ -209,12 +267,26 @@ async def stain_table(connection: AsyncConnection, store: ResultStore, row: Any)
     )
 
 
-def as_csv(table: StainTable) -> str:
+async def shared_table(
+    connection: AsyncConnection, principal: Principal, store: ResultStore, row: Any
+) -> StainTable:
+    await require_counts_shown(connection, principal, row.slide_id)
+    count = await shared_count(connection, row.id)
+    body = await body_of(connection, count, StainRules())
+    return await stain_table(connection, await model_cells_of(store, row), row, body)
+
+
+def percent(share: float | None) -> float | None:
+    return None if share is None else round(100 * share, 2)
+
+
+def as_csv(tables: Sequence[tuple[str, StainTable]]) -> str:
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(CSV_HEAD)
-    for row in (table.whole, *table.regions):
-        share = row.positive_share
+    for person, table, row in (
+        (name, told, line) for name, told in tables for line in (told.whole, *told.regions)
+    ):
         values = (
             cell_safe(table.slide_label),
             row.object or "whole slide",
@@ -227,7 +299,7 @@ def as_csv(table: StainTable) -> str:
             row.strong,
             row.left_out,
             row.unmeasured,
-            None if share is None else round(100 * share, 2),
+            percent(row.positive_share),
             None if row.h_score is None else round(row.h_score, 1),
             row.counted_per_mm2,
             row.positive_per_mm2,
@@ -237,6 +309,12 @@ def as_csv(table: StainTable) -> str:
             "not in the percentage",
             table.revision,
             "yes" if table.locked else "no",
+            percent(row.share_low),
+            percent(row.share_high),
+            table.edited,
+            None if table.inside is None else cell_safe(", ".join(table.inside)),
+            None if table.not_countable is None else cell_safe(table.not_countable),
+            cell_safe(person),
         )
         writer.writerow(["" if value is None else value for value in values])
     return out.getvalue()
@@ -253,7 +331,7 @@ async def get_stain_table(
     results: Results,
 ) -> StainTable:
     row = await readable_set(connection, principal, result_set_id)
-    return await stain_table(connection, results, row)
+    return await shared_table(connection, principal, results, row)
 
 
 @router.get(
@@ -270,7 +348,7 @@ async def download_stain_table(
     results: Results,
 ) -> Response:
     row = await readable_set(connection, principal, result_set_id)
-    table = await stain_table(connection, results, row)
+    table = await shared_table(connection, principal, results, row)
     await audit(
         connection,
         principal,
@@ -280,7 +358,7 @@ async def download_stain_table(
         {"slide_id": str(row.slide_id), "format": "stained-cells.csv"},
     )
     return Response(
-        as_csv(table),
+        as_csv([("", table)]),
         media_type="text/csv; charset=utf-8",
         headers={
             "Content-Disposition": (

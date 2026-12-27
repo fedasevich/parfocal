@@ -41,3 +41,10 @@ The browser reads the stain values from the existing `/api/result-sets/{id}/stai
 - `MyTask`, `AssignedTask` and `TeamTask` have `kind`. `TaskStatus` has `submitted`, for a counting task that everyone has submitted, because it has no sign-off.
 - `GET /api/result-sets/{id}/stain/finished-counts`, `listFinishedCounts`, lists the submitted counts of a result set with their numbers, for the plain viewer. It is empty while the reader has an open own count on that slide.
 - `CellStainState.count_hidden` is true in the old result set route during that time, and the old marks and tables answer 403 `other-count-hidden`. The old routes that change or lock a count answer 409 `counting-moved-to-tasks`.
+- `can_measure`, on `TaskCountState` and on `CellStainState`, says that the reader may ask for the stain measurement. On the old route `can_change` and `can_lock` are always false.
+- A task with `way` `own` always answers `blinded: true`, whatever the draft said, so other people's comments and drawings stay hidden while they count.
+- The darkness of a new or reshaped cell is measured once, after the count is submitted, because every measurement downloads the whole slide. `darkness` is null until then. The state that the person chose counts at once.
+- A table, a mark, an edit or a submission before the stain is measured answers 404 `stain-not-measured`. Submitting as not countable needs no measurement.
+- The generic submit, reopen, sign-off and report link routes of a task answer 409 `counting-task`, and review routes answer 409 `not-a-review-task`. A count route on another kind of task answers 409 `not-a-count-task`.
+- Reopening a count that is not submitted answers 409 `count-not-submitted`. Reopening one count of an own slide hides everyone's counts again until all have submitted.
+- An outline has 3 to 400 corners and spans at most 2000 pixels. A count holds at most 1000 edits, 409 `too-many-count-edits`, and a merge joins 2 to 20 cells. A crossing outline answers 400 `invalid-shape`.
