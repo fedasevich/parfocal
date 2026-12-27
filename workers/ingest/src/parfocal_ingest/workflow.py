@@ -432,6 +432,7 @@ async def publish(context: Context) -> Mapping[str, Any]:
         file_bytes=file_bytes,
         sha256=sha256,
         original_key=target,
+        fluorescent=validated.get("fluorescent", False),
     )
     async with context.step.transaction() as connection:
         published = await publish_slide(connection, upload.row, facts)

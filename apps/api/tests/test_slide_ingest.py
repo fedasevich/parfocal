@@ -11,6 +11,7 @@ import threading
 import time
 import uuid
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -385,7 +386,8 @@ def test_uploads_published_at_once_get_different_labels(
         async def publish(upload_id: uuid.UUID) -> None:
             async with tenant_transaction(engine, lab.tenant_id) as connection:
                 upload = await upload_of(connection, upload_id)
-                assert await publish_slide(connection, upload, facts_of(uuid.uuid4()))
+                facts = replace(facts_of(uuid.uuid4()), fluorescent=upload_id == ids[0])
+                assert await publish_slide(connection, upload, facts)
                 await asyncio.sleep(0.2)
 
         try:
@@ -396,6 +398,8 @@ def test_uploads_published_at_once_get_different_labels(
     asyncio.run(publish_all())
     labels = owner(database, f"SELECT label FROM slides WHERE project_id = '{lab.project}'")
     assert sorted(labels) == [(f"Slide {n}",) for n in range(1, 9)]
+    stains = owner(database, f"SELECT stain FROM slides WHERE project_id = '{lab.project}'")
+    assert sorted(stains) == [("Fluorescence",), *[("H&E",)] * 7]
 
 
 def test_an_aborted_upload_reads_as_failed(api: ApiAs, lab: Lab) -> None:

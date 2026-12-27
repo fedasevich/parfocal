@@ -36,6 +36,7 @@ class GallerySlide:
     file: str
     format: str
     variant: str
+    stain: str = "H&E"
 
 
 FORMAT_GALLERY = (
@@ -53,5 +54,5 @@ FORMAT_GALLERY = (
     GallerySlide("CMU-1-Saved-1_16.zip", "mirax", "zip"),
     GallerySlide("CMU-1-JP2K-33005-v2.zip", "dicom", "zip"),
     GallerySlide("synthetic-zlib.ome.tiff", "ome-tiff", "tiff"),
-    GallerySlide("Orion-kidney-XT375.ome.tif", "ome-tiff", "bigtiff"),
+    GallerySlide("Orion-kidney-XT375.ome.tif", "ome-tiff", "bigtiff", "Fluorescence"),
 )

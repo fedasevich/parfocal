@@ -299,9 +299,10 @@ def gallery_facts(
     stored: SampleFile | None = None,
 ) -> dict[str, Any]:
     if stored is not None:
-        return sample_facts(stored)
+        return {**sample_facts(stored), "stain": slide.stain}
     entry = manifest[slide.file]
     return {
+        "stain": slide.stain,
         "format": slide.format,
         "variant": slide.variant,
         "file_bytes": int(entry["bytes"]),

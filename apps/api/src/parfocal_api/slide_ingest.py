@@ -24,6 +24,9 @@ LABEL_ATTEMPTS = 5
 DOUBLE_SUFFIXES = (".ome.tiff", ".ome.tif")
 
 
+FLUORESCENCE = "Fluorescence"
+
+
 @dataclass(frozen=True)
 class SlideFacts:
     slide_id: uuid.UUID
@@ -40,6 +43,7 @@ class SlideFacts:
     file_bytes: int
     sha256: str
     original_key: str
+    fluorescent: bool = False
 
 
 async def upload_of(connection: AsyncConnection, upload_id: uuid.UUID) -> Any:
@@ -121,6 +125,7 @@ async def insert_slide(connection: AsyncConnection, upload: Any, facts: SlideFac
                         folder_id=folder_id,
                         label=label,
                         upload_id=upload.id,
+                        **({"stain": FLUORESCENCE} if facts.fluorescent else {}),
                         format=facts.format,
                         variant=facts.variant,
                         reader=facts.reader,

@@ -17,6 +17,7 @@ from parfocal_ingest.pyramid import (
     Pyramid,
     Reader,
     Stored,
+    is_fluorescent,
     ladder,
     read_pyramid,
     scale_of,
@@ -569,3 +570,17 @@ def test_an_archive_that_escapes_its_folder_is_refused(tmp_path: Path) -> None:
 def test_a_refused_identification_stays_refused(tmp_path: Path) -> None:
     refused = Identified(None, None, Refusal.PLAIN_IMAGE)
     assert read_pyramid(tmp_path / "photo.jpg", refused) == Refusal.PLAIN_IMAGE
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [("synthetic-stains-12.ome.tiff", True), ("synthetic-zlib.ome.tiff", False)],
+)
+def test_a_slide_of_stains_is_told_from_a_colour_one(
+    name: str, expected: bool, tmp_path: Path
+) -> None:
+    slide = opened(name, tmp_path)
+    assert isinstance(slide, tuple), slide
+    found = read_pyramid(*slide)
+    assert isinstance(found, Pyramid)
+    assert is_fluorescent(found) is expected

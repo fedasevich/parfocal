@@ -19,7 +19,7 @@ from parfocal_ingest.integrity import check_integrity
 from parfocal_ingest.isolated_child import ScopedStorage
 from parfocal_ingest.level_directories import directories_in, located
 from parfocal_ingest.overview_levels import OVERVIEW_LEVELS_NAME, overview_levels
-from parfocal_ingest.pyramid import Pyramid, read_pyramid, restated, unpack
+from parfocal_ingest.pyramid import Pyramid, is_fluorescent, read_pyramid, restated, unpack
 from parfocal_ingest.thumbnail import previews
 from parfocal_ingest.tile_index import index_document, tile_index
 from parfocal_ingest.tissue import tissue_mask
@@ -113,6 +113,7 @@ def validate_upload(arguments: Mapping[str, Any], storage: ScopedStorage) -> dic
             "levels": len(found.levels),
             "mpp_x": found.scale.mpp_x,
             "mpp_y": found.scale.mpp_y,
+            "fluorescent": is_fluorescent(found),
             "objective_power": found.scale.objective_power,
             "mpp_source": source_value(found.scale.mpp_source),
             "notices": [notice.value for notice in found.notices],

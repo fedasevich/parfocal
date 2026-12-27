@@ -92,3 +92,4 @@ A real 39-channel PhenoCycler file and a 22-channel Orion file showed four fault
 
 The Orion slide sends about 80 MB for its first view of 4 stains, because its 16-bit tiles are 1,024 px wide and barely compress.
 
+An uploaded OME-TIFF whose first level is grey gets the stain name "Fluorescence" instead of the default "H&E" (`is_fluorescent` in `pyramid.py`). A person can still change it.

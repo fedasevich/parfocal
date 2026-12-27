@@ -225,6 +225,10 @@ def compression_name(page: tifffile.TiffPage) -> str:
     return COMPRESSIONS.get(name, name.lower().replace("_", "-"))
 
 
+def is_fluorescent(found: Pyramid) -> bool:
+    return found.reader is Reader.TIFFFILE and found.levels[0].stored.photometric == "grey"
+
+
 def photometric_name(page: tifffile.TiffPage) -> str:
     if int(page.compression) == APERIO_YCBCR_JPEG2000:
         return "ycbcr"
