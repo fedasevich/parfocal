@@ -54,7 +54,7 @@ from parfocal_api.showcase_results import (
     model_regions,
 )
 from parfocal_api.showcase_roles import GALLERY_TOUR
-from parfocal_api.showcase_stains import STAIN_PROJECT
+from parfocal_api.showcase_stains import COUNTING_TASK, STAIN_PROJECT
 from parfocal_api.showcase_workspaces import FORMAT_GALLERY, STAINED_SLIDE, WORKSPACES
 from parfocal_api.slide_result_stats import get_slide_result_stats
 from parfocal_api.slide_threads import list_slide_threads, list_thread_comments
@@ -996,4 +996,17 @@ def test_the_stain_example_is_added_once_and_only_when_its_slide_is_stored() -> 
                 f"WHERE projects.name = '{STAIN_PROJECT}' AND project_members.role = 'owner'",
             )
         )
+        counting = asyncio.run(
+            values(
+                url,
+                "SELECT t.name || ', ' || (t.count_settings->>'way') || ', ' || "
+                "(SELECT count(*) FROM review_assignments a WHERE a.task_id = t.id) || ', ' || "
+                "(SELECT count(*) FROM stain_measurements m "
+                " JOIN review_task_slides s ON s.result_set_id = m.result_set_id "
+                " WHERE s.task_id = t.id) FROM review_tasks t WHERE t.kind = 'count'",
+            )
+        )
+        assert counting == {f"{COUNTING_TASK}, together, 2, 1"}
+        tasks_named = "SELECT count(*) FROM review_tasks WHERE kind = 'count'"
+        assert asyncio.run(values(url, tasks_named)) == {str(len(WORKSPACES))}
         assert "owner@example.test" in owners

@@ -4,10 +4,6 @@ import type {
   CellStainState,
   Mark,
   StainCount,
-  StainCountChange,
-  StainLock,
-  StainMarkChanges,
-  StainMarks,
   StainRow,
   StainStatus,
   StainTable,
@@ -70,8 +66,9 @@ const stateOf = ({ status, count }: Stored): CellStainState => ({
   cells: fakeSetCellCount,
   brown_outside: status === "ready" ? 0.08 : null,
   count,
-  can_change: true,
-  can_lock: true,
+  can_change: false,
+  can_lock: false,
+  can_measure: true,
 });
 
 const refused = (code: string, title: string, status: number) =>
@@ -80,7 +77,8 @@ const refused = (code: string, title: string, status: number) =>
     { status, headers: { "content-type": "application/problem+json" } },
   );
 
-const lockedAnswer = () => refused("stain-count-locked", "This count is locked", 409);
+const movedToTasks = () =>
+  refused("counting-moved-to-tasks", "Cells are counted in a counting task", 409);
 
 const cellsMarked = ({ marks }: Stored, wanted: Mark) =>
   marks.filter(([, mark]) => mark === wanted).map(([cell]) => cell);
@@ -138,28 +136,8 @@ export const stainHandlers = (): RequestHandler[] => [
   http.get<Named>(`${base}/table`, ({ params }) =>
     HttpResponse.json(tableOf(countOf(params.resultSetId))),
   ),
-  http.put<Named, StainCountChange>(`${base}/count`, async ({ params, request }) => {
-    const stored = countOf(params.resultSetId);
-    const change = await request.json();
-    if (stored.count.locked_at !== null) return lockedAnswer();
-    if (change.revision !== stored.count.revision)
-      return refused("stain-count-changed", "Someone else changed this count", 409);
-    const count: StainCount = {
-      ...stored.count,
-      revision: change.revision + 1,
-      rules: change.rules,
-      changed_at: new Date().toISOString(),
-    };
-    keep(params.resultSetId, { ...stored, count });
-    return HttpResponse.json(count);
-  }),
-  http.put<Named, StainLock>(`${base}/lock`, async ({ params, request }) => {
-    const stored = countOf(params.resultSetId);
-    const { locked } = await request.json();
-    const count = { ...stored.count, locked_at: locked ? new Date().toISOString() : null };
-    keep(params.resultSetId, { ...stored, count });
-    return HttpResponse.json(count);
-  }),
+  http.put(`${base}/count`, movedToTasks),
+  http.put(`${base}/lock`, movedToTasks),
   http.get<Named>(`${base}/marks`, ({ params }) => {
     const stored = countOf(params.resultSetId);
     const marks: AllStainMarks = {
@@ -170,19 +148,5 @@ export const stainHandlers = (): RequestHandler[] => [
     };
     return HttpResponse.json(marks);
   }),
-  http.put<Named, StainMarkChanges>(`${base}/marks`, async ({ params, request }) => {
-    const stored = countOf(params.resultSetId);
-    if (stored.count.locked_at !== null) return lockedAnswer();
-    const { marks } = await request.json();
-    const kept = new Map(stored.marks);
-    const before: StainMarks = {
-      marks: marks.map(({ cell }) => ({ cell, mark: kept.get(cell) ?? null })),
-    };
-    for (const { cell, mark } of marks) {
-      if (mark === null) kept.delete(cell);
-      else kept.set(cell, mark);
-    }
-    keep(params.resultSetId, { ...stored, marks: [...kept] });
-    return HttpResponse.json(before);
-  }),
+  http.put(`${base}/marks`, movedToTasks),
 ];

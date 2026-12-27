@@ -92,6 +92,8 @@ from parfocal_api.tables import (
     slide_counters,
     slides,
     source_watches,
+    stain_counts,
+    stain_edits,
     stain_measurements,
     study_sessions,
     task_nudges,
@@ -341,6 +343,12 @@ class Workspace:
     adjudicator: uuid.UUID = field(default_factory=uuid.uuid4)
     report_link: uuid.UUID = field(default_factory=uuid.uuid4)
     annotate_task: uuid.UUID = field(default_factory=uuid.uuid4)
+    count_tasks: dict[str, uuid.UUID] = field(
+        default_factory=lambda: {
+            name: uuid.uuid4() for name in ("own", "submitted", "to_submit", "open")
+        }
+    )
+    count_edits: list[uuid.UUID] = field(default_factory=lambda: [uuid.uuid4(), uuid.uuid4()])
     checked_annotate_task: uuid.UUID = field(default_factory=uuid.uuid4)
     ready_annotate_task: uuid.UUID = field(default_factory=uuid.uuid4)
     signed_annotate_task: uuid.UUID = field(default_factory=uuid.uuid4)
@@ -391,6 +399,11 @@ class Call:
     body: dict[str, Any] | None = None
 
 
+def on_count(w: Workspace, method: str, tail: str = "", body: Any = None, of: str = "open") -> Call:
+    path = f"/api/review-tasks/{w.count_tasks[of]}/slides/{w.slide}/count{tail}"
+    return Call(method, path, body)
+
+
 SAMPLE_NAME = "Matrix sample"
 SQUARE = {"type": "Polygon", "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]]}
 EMPTY_PAINTED_MAP = "UEZQTQEAEAAAAQAAABAAAAAIAAAAAAAA"
@@ -400,6 +413,13 @@ NEEDS_A_TASK = frozenset(
         "createAnnotations",
         "changeStainCount",
         "changeStainMarks",
+        "measureTaskCount",
+        "changeTaskCount",
+        "changeTaskCountMarks",
+        "addCountEdit",
+        "changeCountEdit",
+        "removeCountEdit",
+        "submitTaskCount",
         "createPaintedMap",
         "measureCellStain",
         "savePaintedMap",
@@ -1049,6 +1069,34 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "getResultSet": lambda w: Call("GET", f"/api/result-sets/{w.result_set}"),
     "getCellSummary": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/cell-summary"),
     "getCellChunk": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/cell-chunks/0"),
+    "getTaskCount": lambda w: on_count(w, "GET"),
+    "measureTaskCount": lambda w: on_count(w, "POST", "/measure"),
+    "changeTaskCount": lambda w: on_count(w, "PUT", "/rules", {"revision": 0, "rules": {}}),
+    "listTaskCountMarks": lambda w: on_count(w, "GET", "/marks"),
+    "changeTaskCountMarks": lambda w: on_count(
+        w, "PUT", "/marks", {"marks": [{"cell": 1, "mark": "positive"}]}
+    ),
+    "getCountedCell": lambda w: on_count(w, "GET", "/cells/1"),
+    "listCellsInside": lambda w: on_count(w, "GET", "/inside"),
+    "listCountEdits": lambda w: on_count(w, "GET", "/edits"),
+    "addCountEdit": lambda w: on_count(
+        w,
+        "POST",
+        "/edits",
+        {"kind": "add", "outline": [1, 1, 5, 1, 5, 5], "state": "positive"},
+    ),
+    "changeCountEdit": lambda w: on_count(
+        w, "PATCH", f"/edits/{w.count_edits[0]}", {"state": "negative"}
+    ),
+    "removeCountEdit": lambda w: on_count(w, "DELETE", f"/edits/{w.count_edits[1]}"),
+    "submitTaskCount": lambda w: on_count(w, "POST", "/submit", {}, "to_submit"),
+    "reopenTaskCount": lambda w: on_count(w, "POST", "/reopen", None, "submitted"),
+    "getTaskCountTable": lambda w: on_count(w, "GET", "/table"),
+    "downloadTaskCountTable": lambda w: on_count(w, "GET", "/table.csv"),
+    "getCountAgreement": lambda w: on_count(w, "GET", "/agreement", None, "own"),
+    "listFinishedCounts": lambda w: Call(
+        "GET", f"/api/result-sets/{w.result_set}/stain/finished-counts"
+    ),
     "getCellStain": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/stain"),
     "measureCellStain": lambda w: Call("POST", f"/api/result-sets/{w.result_set}/stain"),
     "getCellStainFile": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/stain/cells"),
@@ -2069,6 +2117,86 @@ async def seed_annotation(
     return annotation_id
 
 
+async def seed_count_task(
+    connection: AsyncConnection,
+    tenant_id: uuid.UUID,
+    project_id: uuid.UUID,
+    slide_id: uuid.UUID,
+    result_set_id: uuid.UUID,
+    user_id: uuid.UUID,
+    number: int,
+    way: str,
+    submitted: bool,
+) -> tuple[uuid.UUID, list[uuid.UUID]]:
+    task_id = await connection.scalar(
+        insert(review_tasks)
+        .values(
+            tenant_id=tenant_id,
+            project_id=project_id,
+            number=number,
+            name="Seeded counting task",
+            kind="count",
+            count_settings={"way": way, "cutoff": 0.2, "undefined": 0.03},
+            split="everyone",
+            scope="whole-slide",
+            opinion_form_version=1,
+            start_mode="viewer",
+        )
+        .returning(review_tasks.c.id)
+    )
+    assert isinstance(task_id, uuid.UUID)
+    on_slide = {"tenant_id": tenant_id, "task_id": task_id, "slide_id": slide_id}
+    now = func.now() if submitted else None
+    await connection.execute(
+        insert(review_task_slides).values(
+            **on_slide,
+            project_id=project_id,
+            position=0,
+            kind="count",
+            result_set_id=result_set_id,
+        )
+    )
+    await connection.execute(
+        insert(review_assignments).values(**on_slide, user_id=user_id, submitted_at=now)
+    )
+    count_rules = {"cutoffs": [0.2], "undefined": 0.03}
+    first: dict[str, Any] = {
+        "revision": 0,
+        "rules": count_rules,
+        "marks": {},
+        "edits": [],
+        "not_countable": None,
+    }
+    count_id = await connection.scalar(
+        insert(stain_counts)
+        .values(
+            **on_slide,
+            result_set_id=result_set_id,
+            owner_user_id=user_id if way == "own" else None,
+            revision=0,
+            rules=count_rules,
+            locked_at=now,
+            first_submitted=first if submitted else None,
+        )
+        .returning(stain_counts.c.id)
+    )
+    edits = await connection.scalars(
+        insert(stain_edits).returning(stain_edits.c.id),
+        [
+            {
+                "tenant_id": tenant_id,
+                "count_id": count_id,
+                "kind": "add",
+                "outline": [1.0, 1.0, 5.0, 1.0, 5.0, 5.0],
+                "hides": [],
+                "state": "positive",
+            }
+            for _ in range(2)
+        ],
+    )
+    return task_id, list(edits)
+
+
 async def seed_annotate_task(
     connection: AsyncConnection,
     tenant_id: uuid.UUID,
@@ -2519,6 +2647,28 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                 result_set,
                 people[lead],
             )
+            count_tasks: dict[str, uuid.UUID] = {}
+            count_edits: list[uuid.UUID] = []
+            for number, (name, way) in enumerate(
+                {
+                    "own": "own",
+                    "submitted": "together",
+                    "to_submit": "together",
+                    "open": "together",
+                }.items(),
+                start=801,
+            ):
+                count_tasks[name], count_edits = await seed_count_task(
+                    connection,
+                    tenant_id,
+                    case.project_id,
+                    case.loose_slide_id,
+                    result_set,
+                    people[lead],
+                    number,
+                    way,
+                    name in {"own", "submitted"},
+                )
             checked_annotate_task, ready_annotate_task = [
                 (
                     await seed_annotate_task(
@@ -3200,6 +3350,8 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
             scheduled_leaver=scheduled_leaver,
             report_link=report_link,
             annotate_task=annotate_task,
+            count_tasks=count_tasks,
+            count_edits=count_edits,
             slide_thread=slide_thread,
             doomed_slide_thread=doomed_slide_thread,
             checked_annotate_task=checked_annotate_task,

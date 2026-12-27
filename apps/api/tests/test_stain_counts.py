@@ -36,7 +36,10 @@ def base(m: Made) -> str:
 
 
 def measured_set(database: str) -> Made:
-    m = made(database, [AREA], CELLS)
+    return with_stain(database, made(database, [AREA], CELLS))
+
+
+def with_stain(database: str, m: Made) -> Made:
     columns = [
         np.array([cell["density"][at] for cell in EXAMPLE["cells"]], np.uint16) for at in range(3)
     ]
@@ -55,27 +58,40 @@ def rules(**changed: Any) -> dict[str, Any]:
     return {"cutoffs": [0.2], "undefined": 0.03, "classes_left_out": [], **changed}
 
 
-@pytest.mark.parametrize("case", EXAMPLE["cases"], ids=lambda case: case["name"])
-def test_the_numbers_match_the_shared_example(
-    api: ApiAs, database: str, case: dict[str, Any]
+def viewer_count(
+    database: str, m: Made, marks: list[tuple[int, str]] = HAND_MARKS, **changed: Any
 ) -> None:
+    tenant = m.workspace.tenant_id
+    [[count]] = owner(
+        database,
+        "INSERT INTO stain_counts (tenant_id, result_set_id, revision, rules) "
+        f"VALUES ('{tenant}', '{m.layer}', 1, '{json.dumps(rules(**changed))}') RETURNING id",
+    )
+    for cell, mark in marks:
+        owner(
+            database,
+            "INSERT INTO stain_marks (tenant_id, count_id, cell_number, mark) "
+            f"VALUES ('{tenant}', '{count}', {cell}, '{mark}')",
+        )
+
+
+def test_a_count_made_in_the_viewer_can_be_read_and_not_changed(api: ApiAs, database: str) -> None:
     m = measured_set(database)
+    viewer_count(database, m)
     client = api(m.workspace.people["owner"])
-    good(client.put(f"{base(m)}/count", json={"revision": 0, "rules": case["rules"]}))
-    if case["marks"]:
-        marks = [{"cell": int(cell), "mark": mark} for cell, mark in case["marks"].items()]
-        good(client.put(f"{base(m)}/marks", json={"marks": marks}))
-    table = good(client.get(f"{base(m)}/table")).json()
-    found = table["whole"]
-    assert table["set_by_hand"] == len(case["marks"])
-    [region] = table["regions"]
-    assert (region["source"], region["object"]) == ("result", "T1")
-    for name in ("positive", "negative", "undefined", "h_score", "positive_share"):
-        assert region[name] == found[name]
-    for name, value in case["numbers"].items():
-        assert found[name] == value
-    assert found["unmeasured"] == case["states"].count("unmeasured")
-    assert found["left_out"] == case["states"].count("left-out")
+    for answer in (
+        client.put(f"{base(m)}/count", json={"revision": 1, "rules": rules()}),
+        client.put(f"{base(m)}/marks", json={"marks": [{"cell": 1, "mark": "negative"}]}),
+        client.put(f"{base(m)}/lock", json={"locked": True}),
+    ):
+        assert (answer.status_code, answer.json()["code"]) == (409, "counting-moved-to-tasks")
+    state = good(client.get(base(m))).json()
+    assert (state["count"]["revision"], state["can_change"], state["can_measure"]) == (
+        1,
+        False,
+        True,
+    )
+    assert good(client.get(f"{base(m)}/marks")).json()["positive"] == [1, 2]
 
 
 def test_asking_queues_one_job_and_asking_again_none(api: ApiAs, database: str) -> None:
@@ -103,90 +119,8 @@ def test_nothing_is_counted_before_the_stain_is_measured(api: ApiAs, database: s
     for answer in (
         client.get(f"{base(m)}/table"),
         client.get(f"{base(m)}/cells"),
-        client.put(f"{base(m)}/count", json={"revision": 0, "rules": rules()}),
-        client.put(f"{base(m)}/marks", json={"marks": [{"cell": 1, "mark": "positive"}]}),
     ):
         assert (answer.status_code, answer.json()["code"]) == (404, "stain-not-measured")
-
-
-def test_a_stale_change_is_refused_and_every_revision_is_kept(api: ApiAs, database: str) -> None:
-    m = measured_set(database)
-    client = api(m.workspace.people["owner"])
-    first = good(
-        client.put(f"{base(m)}/count", json={"revision": 0, "rules": rules(cutoffs=[0.3])})
-    ).json()
-    assert first["revision"] == 1
-    assert first["changed_by_user_id"] == str(m.workspace.people["owner"].user_id)
-    late = client.put(f"{base(m)}/count", json={"revision": 0, "rules": rules(cutoffs=[0.5])})
-    assert (late.status_code, late.json()["code"]) == (409, "stain-count-changed")
-    good(client.put(f"{base(m)}/count", json={"revision": 1, "rules": rules()}))
-    kept = owner(
-        database,
-        "SELECT r.revision, r.rules->'cutoffs'->>0 FROM stain_count_revisions r "
-        f"JOIN stain_counts c ON c.id = r.count_id WHERE c.result_set_id = '{m.layer}' ORDER BY 1",
-    )
-    assert [tuple(row) for row in kept] == [(0, "0.2"), (1, "0.3"), (2, "0.2")]
-
-
-def test_marks_tell_what_they_replaced_and_can_be_taken_away(api: ApiAs, database: str) -> None:
-    m = measured_set(database)
-    client = api(m.workspace.people["owner"])
-
-    def change(cell: int, mark: str | None) -> Any:
-        body = {"marks": [{"cell": cell, "mark": mark}]}
-        return good(client.put(f"{base(m)}/marks", json=body)).json()["marks"][0]["mark"]
-
-    assert change(1, "positive") is None
-    assert change(1, "undefined") == "positive"
-    assert good(client.get(f"{base(m)}/marks")).json()["undefined"] == [1]
-    good(client.put(f"{base(m)}/count", json={"revision": 0, "rules": rules(cutoffs=[0.9])}))
-    assert good(client.get(f"{base(m)}/marks")).json()["undefined"] == [1]
-    assert change(1, None) == "undefined"
-    assert good(client.get(f"{base(m)}/marks")).json()["undefined"] == []
-    stray = {"marks": [{"cell": 1, "mark": "positive"}, {"cell": 4_000_000, "mark": "positive"}]}
-    refused = client.put(f"{base(m)}/marks", json=stray)
-    assert (refused.status_code, refused.json()["code"]) == (404, "no-such-cell")
-    assert good(client.get(f"{base(m)}/marks")).json()["positive"] == []
-
-
-def test_a_locked_count_changes_only_after_an_owner_opens_it(api: ApiAs, database: str) -> None:
-    m = measured_set(database)
-    client = api(m.workspace.people["owner"])
-    good(client.put(f"{base(m)}/lock", json={"locked": True}))
-    for answer in (
-        client.put(f"{base(m)}/count", json={"revision": 0, "rules": rules()}),
-        client.put(f"{base(m)}/marks", json={"marks": [{"cell": 1, "mark": "positive"}]}),
-    ):
-        assert (answer.status_code, answer.json()["code"]) == (409, "stain-count-locked")
-    assert good(client.put(f"{base(m)}/lock", json={"locked": False})).json()["locked_at"] is None
-    good(client.put(f"{base(m)}/count", json={"revision": 0, "rules": rules()}))
-
-
-@pytest.mark.parametrize(
-    "wrong",
-    [
-        rules(cutoffs=[0.2, 0.4]),
-        rules(cutoffs=[0.4, 0.3, 0.6], undefined=0),
-        rules(cutoffs=[0.2, 0.4, 0.6]),
-        rules(cutoffs=[]),
-        rules(undefined=-0.1),
-    ],
-)
-def test_rules_that_make_no_sense_are_refused(
-    api: ApiAs, database: str, wrong: dict[str, Any]
-) -> None:
-    m = measured_set(database)
-    client = api(m.workspace.people["owner"])
-    answer = client.put(f"{base(m)}/count", json={"revision": 0, "rules": wrong})
-    assert answer.status_code == 422
-
-
-def test_two_colors_too_alike_are_refused(api: ApiAs, database: str) -> None:
-    m = measured_set(database)
-    client = api(m.workspace.people["owner"])
-    alike = rules(hematoxylin=[0.5, 0.5, 0.5], dab=[0.5, 0.5, 0.5])
-    answer = client.put(f"{base(m)}/count", json={"revision": 0, "rules": alike})
-    assert (answer.status_code, answer.json()["code"]) == (400, "stain-colours-too-alike")
 
 
 def test_a_reviewer_without_a_task_on_the_slide_sees_nothing(api: ApiAs, database: str) -> None:
@@ -206,8 +140,7 @@ def draw(m: Made, client: Any, shape: list[list[int]]) -> None:
 def test_a_drawn_region_counts_only_the_cells_inside_it(api: ApiAs, database: str) -> None:
     m = measured_set(database)
     client = api(m.workspace.people["owner"])
-    marks = [{"cell": cell, "mark": mark} for cell, mark in HAND_MARKS]
-    good(client.put(f"{base(m)}/marks", json={"marks": marks}))
+    viewer_count(database, m)
     draw(m, client, [[50, 50], [450, 50], [450, 150], [50, 150]])
     table = good(client.get(f"{base(m)}/table")).json()
     drawn, result = table["regions"]
@@ -224,9 +157,7 @@ def test_the_file_says_what_the_table_says_and_how_it_was_counted(
 ) -> None:
     m = measured_set(database)
     client = api(m.workspace.people["owner"])
-    marks = [{"cell": cell, "mark": mark} for cell, mark in HAND_MARKS]
-    good(client.put(f"{base(m)}/marks", json={"marks": marks}))
-    good(client.put(f"{base(m)}/count", json={"revision": 0, "rules": rules(cutoffs=[0.25])}))
+    viewer_count(database, m, cutoffs=[0.25])
     draw(m, client, [[50, 50], [450, 50], [450, 150], [50, 150]])
     table = good(client.get(f"{base(m)}/table")).json()
     answer = good(client.get(f"{base(m)}/table.csv"))

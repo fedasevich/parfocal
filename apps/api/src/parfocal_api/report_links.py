@@ -42,7 +42,7 @@ from parfocal_api.tables import (
     review_tasks,
     tenants,
 )
-from parfocal_api.task_kinds import TaskWithdrawnError
+from parfocal_api.task_kinds import TaskWithdrawnError, not_counting
 from parfocal_common.agreement import BOOTSTRAP_RESAMPLES, BOOTSTRAP_SEED
 from parfocal_common.db import DatabaseScope, scoped_transaction
 from parfocal_common.result_store import ResultStore
@@ -194,6 +194,7 @@ async def create_report_link(
     draft: ReportLinkDraft | None = None,
 ) -> CreatedReportLink:
     task = await owned_task(connection, principal, task_id)
+    not_counting(task.kind)
     if task.withdrawn_at is not None:
         raise TaskWithdrawnError
     pinned = await pinned_version(connection, task.id, draft.version if draft else None)

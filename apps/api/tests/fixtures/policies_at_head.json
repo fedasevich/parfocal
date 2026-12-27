@@ -73,6 +73,7 @@
     "stage_throughput",
     "stain_count_revisions",
     "stain_counts",
+    "stain_edits",
     "stain_marks",
     "stain_measurements",
     "study_links",

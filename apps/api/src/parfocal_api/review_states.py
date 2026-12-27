@@ -15,6 +15,7 @@ from parfocal_api.auth import SignedInAt, require_fresh_sign_in
 from parfocal_api.blinding import first_read_open, sees_reviewer
 from parfocal_api.check_options import requires_all_checked
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.count_work import counting_work
 from parfocal_api.decision_notes import tell_mentioned_on_slide
 from parfocal_api.disagreements import (
     left_open_count,
@@ -61,6 +62,7 @@ from parfocal_api.tables import (
     review_tasks,
     slides,
 )
+from parfocal_api.task_kinds import not_counting
 from parfocal_api.worklist_events import announce_worklist, task_people
 
 
@@ -322,6 +324,7 @@ async def assignment_rows_of(
             select(opinions.c.task_id, opinions.c.slide_id, opinions.c.user_id).where(
                 opinions.c.task_id.in_(task_ids)
             ),
+            counting_work(task_ids),
         )
         .subquery()
     )
@@ -387,7 +390,7 @@ async def states_of_many(
         .order_by(review_task_slides.c.task_id, review_task_slides.c.position)
     ):
         slide_rows.setdefault(row.task_id, []).append(row)
-    reviewing = [task.id for task in tasks if task.kind != TaskKind.ANNOTATE]
+    reviewing = [task.id for task in tasks if task.kind == TaskKind.REVIEW]
     queues = await queues_of(connection, reviewing) if reviewing else {}
     assignments = await assignment_rows_of(connection, task_ids)
     return {
@@ -498,6 +501,7 @@ async def review_move(
     await hold_task(connection, task_id)
     task = await task_of(connection, task_id)
     await readable_task(connection, principal, task_id)
+    not_counting(task.kind)
     mine = await assignment_held(connection, task_id, slide_id, user_of(principal), changing=True)
     facts = MoveFacts(
         actor=await actor_for(connection, principal, task, slide_id),
@@ -514,7 +518,7 @@ async def review_move(
     reviewer = user_of(principal)
     if (
         move is Move.SUBMIT
-        and task.kind != TaskKind.ANNOTATE
+        and task.kind == TaskKind.REVIEW
         and reviewer is not None
         and check_move(move, facts) is None
     ):
@@ -593,7 +597,8 @@ async def states_shown(
         seen = [
             r
             for r in slide.reviewers
-            if await sees_reviewer(
+            if task.kind == TaskKind.COUNT
+            or await sees_reviewer(
                 connection, principal, task.project_id, task.id, slide.slide_id, r.user_id
             )
         ]
@@ -647,6 +652,7 @@ async def task_move(
     await claim_task(connection, task_id)
     task = await task_of(connection, task_id)
     await visible(connection, principal, task.project_id)
+    not_counting(task.kind)
     states = await states_of(connection, task)
     unsubmitted = any(r.submitted_at is None for slide in states.slides for r in slide.reviewers)
     facts = MoveFacts(

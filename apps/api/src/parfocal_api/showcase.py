@@ -1072,7 +1072,7 @@ async def seed_tenant(
     async with scoped_transaction(
         engine, DatabaseScope(tenant_id=tenant_id, user_id=people["ada"])
     ) as connection:
-        await add_stain_example(connection, creator, store, results, owner)
+        await add_stain_example(connection, creator, store, results, owner, people["rhea"])
     if owner is None:
         return
     people = await people_of(engine, tenant_id)

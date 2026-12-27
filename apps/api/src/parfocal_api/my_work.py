@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.blinding import claim_hidden
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.count_work import counting_work
 from parfocal_api.disagreements import queue_of
 from parfocal_api.finished_reviews import FinishedReview, finished_reviews, reviews_from
 from parfocal_api.notifications import member_of
@@ -187,6 +188,7 @@ def worked_on(states: TaskStates, user_id: uuid.UUID) -> bool:
 async def my_assignments(
     connection: AsyncConnection, me: uuid.UUID, task_ids: list[uuid.UUID]
 ) -> dict[uuid.UUID, list[tuple[uuid.UUID, bool, bool]]]:
+    counted = counting_work(task_ids).subquery()
     worked = union(
         *(
             select(table.c.task_id, table.c.slide_id).where(
@@ -199,7 +201,8 @@ async def my_assignments(
                 (review_skips, review_skips.c.user_id),
                 (opinions, opinions.c.user_id),
             )
-        )
+        ),
+        select(counted.c.task_id, counted.c.slide_id).where(counted.c.user_id == me),
     ).subquery()
     has_work = (
         select(worked.c.slide_id)

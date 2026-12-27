@@ -1514,6 +1514,8 @@ export interface CellStainState {
   count: StainCount;
   can_change: boolean;
   can_lock: boolean;
+  /** Whether the reader may ask for the measurement */
+  can_measure?: boolean;
   /** True while the reader has an open count of their own on this slide. The count then shows the start values */
   count_hidden?: boolean;
 }
@@ -8805,6 +8807,8 @@ export interface TaskCountState {
   count: StainCount;
   can_change: boolean;
   can_lock: boolean;
+  /** Whether the reader may ask for the measurement */
+  can_measure?: boolean;
   /** True while the reader has an open count of their own on this slide. The count then shows the start values */
   count_hidden?: boolean;
   way: CountWay;
@@ -9630,16 +9634,16 @@ export type GetCountedCellParams = {
   user_id?: string | null;
 };
 
-export type ListCountEditsParams = {
+export type ReopenTaskCountParams = {
   /**
-   * Whose own count to read. Without it, the reader's own
+   * Whose own count to open. Not for a shared count
    */
   user_id?: string | null;
 };
 
-export type ReopenTaskCountParams = {
+export type ListCountEditsParams = {
   /**
-   * Whose own count to open. Not for a shared count
+   * Whose own count to read. Without it, the reader's own
    */
   user_id?: string | null;
 };
@@ -37976,6 +37980,175 @@ export const useLockStainCount = <TError = Problem, TContext = unknown>(
   return useMutation(getLockStainCountMutationOptions(options), queryClient);
 };
 
+export type changeStainMarksResponse200 = {
+  data: StainMarks;
+  status: 200;
+};
+
+export type changeStainMarksResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type changeStainMarksResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type changeStainMarksResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type changeStainMarksResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type changeStainMarksResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type changeStainMarksResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type changeStainMarksResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type changeStainMarksResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type changeStainMarksResponseSuccess = changeStainMarksResponse200 & {
+  headers: Headers;
+};
+export type changeStainMarksResponseError = (
+  | changeStainMarksResponse400
+  | changeStainMarksResponse401
+  | changeStainMarksResponse403
+  | changeStainMarksResponse404
+  | changeStainMarksResponse409
+  | changeStainMarksResponse422
+  | changeStainMarksResponse429
+  | changeStainMarksResponse500
+) & {
+  headers: Headers;
+};
+
+export type changeStainMarksResponse =
+  | changeStainMarksResponseSuccess
+  | changeStainMarksResponseError;
+
+export const getChangeStainMarksUrl = (resultSetId: string) => {
+  return `/api/result-sets/${resultSetId}/stain/marks`;
+};
+
+/**
+ * @summary Change Stain Marks
+ */
+export const changeStainMarks = async (
+  resultSetId: string,
+  stainMarkChanges: StainMarkChanges,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<changeStainMarksResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<changeStainMarksResponse>(getChangeStainMarksUrl(resultSetId), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(stainMarkChanges),
+  });
+};
+
+export const getChangeStainMarksMutationKey = () => ["changeStainMarks"] as const;
+
+export const getChangeStainMarksMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof changeStainMarks>>,
+    TError,
+    ChangeStainMarksMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof changeStainMarks>>,
+  TError,
+  ChangeStainMarksMutationVariables,
+  TContext
+> => {
+  const mutationKey = getChangeStainMarksMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof changeStainMarks>>,
+    ChangeStainMarksMutationVariables
+  > = (props) => {
+    const { resultSetId, data } = props ?? {};
+
+    return changeStainMarks(resultSetId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ChangeStainMarksMutationResult = NonNullable<
+  Awaited<ReturnType<typeof changeStainMarks>>
+>;
+export type ChangeStainMarksMutationBody = StainMarkChanges;
+export type ChangeStainMarksMutationError = Problem;
+export type ChangeStainMarksMutationVariables = { resultSetId: string; data: StainMarkChanges };
+
+/**
+ * @summary Change Stain Marks
+ */
+export const useChangeStainMarks = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof changeStainMarks>>,
+      TError,
+      ChangeStainMarksMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof changeStainMarks>>,
+  TError,
+  ChangeStainMarksMutationVariables,
+  TContext
+> => {
+  return useMutation(getChangeStainMarksMutationOptions(options), queryClient);
+};
+
 export type listStainMarksResponse200 = {
   data: AllStainMarks;
   status: 200;
@@ -38162,175 +38335,6 @@ export function useListStainMarks<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
-
-export type changeStainMarksResponse200 = {
-  data: StainMarks;
-  status: 200;
-};
-
-export type changeStainMarksResponse400 = {
-  data: Problem;
-  status: 400;
-};
-
-export type changeStainMarksResponse401 = {
-  data: Problem;
-  status: 401;
-};
-
-export type changeStainMarksResponse403 = {
-  data: Problem;
-  status: 403;
-};
-
-export type changeStainMarksResponse404 = {
-  data: Problem;
-  status: 404;
-};
-
-export type changeStainMarksResponse409 = {
-  data: Problem;
-  status: 409;
-};
-
-export type changeStainMarksResponse422 = {
-  data: Problem;
-  status: 422;
-};
-
-export type changeStainMarksResponse429 = {
-  data: Problem;
-  status: 429;
-};
-
-export type changeStainMarksResponse500 = {
-  data: Problem;
-  status: 500;
-};
-
-export type changeStainMarksResponseSuccess = changeStainMarksResponse200 & {
-  headers: Headers;
-};
-export type changeStainMarksResponseError = (
-  | changeStainMarksResponse400
-  | changeStainMarksResponse401
-  | changeStainMarksResponse403
-  | changeStainMarksResponse404
-  | changeStainMarksResponse409
-  | changeStainMarksResponse422
-  | changeStainMarksResponse429
-  | changeStainMarksResponse500
-) & {
-  headers: Headers;
-};
-
-export type changeStainMarksResponse =
-  | changeStainMarksResponseSuccess
-  | changeStainMarksResponseError;
-
-export const getChangeStainMarksUrl = (resultSetId: string) => {
-  return `/api/result-sets/${resultSetId}/stain/marks`;
-};
-
-/**
- * @summary Change Stain Marks
- */
-export const changeStainMarks = async (
-  resultSetId: string,
-  stainMarkChanges: StainMarkChanges,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<changeStainMarksResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-  return apiFetch<changeStainMarksResponse>(getChangeStainMarksUrl(resultSetId), {
-    ...options,
-    method: "PUT",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(stainMarkChanges),
-  });
-};
-
-export const getChangeStainMarksMutationKey = () => ["changeStainMarks"] as const;
-
-export const getChangeStainMarksMutationOptions = <TError = Problem, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof changeStainMarks>>,
-    TError,
-    ChangeStainMarksMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof changeStainMarks>>,
-  TError,
-  ChangeStainMarksMutationVariables,
-  TContext
-> => {
-  const mutationKey = getChangeStainMarksMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof changeStainMarks>>,
-    ChangeStainMarksMutationVariables
-  > = (props) => {
-    const { resultSetId, data } = props ?? {};
-
-    return changeStainMarks(resultSetId, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type ChangeStainMarksMutationResult = NonNullable<
-  Awaited<ReturnType<typeof changeStainMarks>>
->;
-export type ChangeStainMarksMutationBody = StainMarkChanges;
-export type ChangeStainMarksMutationError = Problem;
-export type ChangeStainMarksMutationVariables = { resultSetId: string; data: StainMarkChanges };
-
-/**
- * @summary Change Stain Marks
- */
-export const useChangeStainMarks = <TError = Problem, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof changeStainMarks>>,
-      TError,
-      ChangeStainMarksMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof changeStainMarks>>,
-  TError,
-  ChangeStainMarksMutationVariables,
-  TContext
-> => {
-  return useMutation(getChangeStainMarksMutationOptions(options), queryClient);
-};
 
 export type getStainTableResponse200 = {
   data: StainTable;
@@ -40077,6 +40081,345 @@ export function useListCellsInside<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export type submitTaskCountResponse200 = {
+  data: TaskCountState;
+  status: 200;
+};
+
+export type submitTaskCountResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type submitTaskCountResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type submitTaskCountResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type submitTaskCountResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type submitTaskCountResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type submitTaskCountResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type submitTaskCountResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type submitTaskCountResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type submitTaskCountResponseSuccess = submitTaskCountResponse200 & {
+  headers: Headers;
+};
+export type submitTaskCountResponseError = (
+  | submitTaskCountResponse400
+  | submitTaskCountResponse401
+  | submitTaskCountResponse403
+  | submitTaskCountResponse404
+  | submitTaskCountResponse409
+  | submitTaskCountResponse422
+  | submitTaskCountResponse429
+  | submitTaskCountResponse500
+) & {
+  headers: Headers;
+};
+
+export type submitTaskCountResponse = submitTaskCountResponseSuccess | submitTaskCountResponseError;
+
+export const getSubmitTaskCountUrl = (taskId: string, slideId: string) => {
+  return `/api/review-tasks/${taskId}/slides/${slideId}/count/submit`;
+};
+
+/**
+ * @summary Submit Task Count
+ */
+export const submitTaskCount = async (
+  taskId: string,
+  slideId: string,
+  countSubmission: CountSubmission,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<submitTaskCountResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<submitTaskCountResponse>(getSubmitTaskCountUrl(taskId, slideId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(countSubmission),
+  });
+};
+
+export const getSubmitTaskCountMutationKey = () => ["submitTaskCount"] as const;
+
+export const getSubmitTaskCountMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitTaskCount>>,
+    TError,
+    SubmitTaskCountMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof submitTaskCount>>,
+  TError,
+  SubmitTaskCountMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSubmitTaskCountMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof submitTaskCount>>,
+    SubmitTaskCountMutationVariables
+  > = (props) => {
+    const { taskId, slideId, data } = props ?? {};
+
+    return submitTaskCount(taskId, slideId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubmitTaskCountMutationResult = NonNullable<
+  Awaited<ReturnType<typeof submitTaskCount>>
+>;
+export type SubmitTaskCountMutationBody = CountSubmission;
+export type SubmitTaskCountMutationError = Problem;
+export type SubmitTaskCountMutationVariables = {
+  taskId: string;
+  slideId: string;
+  data: CountSubmission;
+};
+
+/**
+ * @summary Submit Task Count
+ */
+export const useSubmitTaskCount = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof submitTaskCount>>,
+      TError,
+      SubmitTaskCountMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof submitTaskCount>>,
+  TError,
+  SubmitTaskCountMutationVariables,
+  TContext
+> => {
+  return useMutation(getSubmitTaskCountMutationOptions(options), queryClient);
+};
+
+export type reopenTaskCountResponse200 = {
+  data: TaskCountState;
+  status: 200;
+};
+
+export type reopenTaskCountResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type reopenTaskCountResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type reopenTaskCountResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type reopenTaskCountResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type reopenTaskCountResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type reopenTaskCountResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type reopenTaskCountResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type reopenTaskCountResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type reopenTaskCountResponseSuccess = reopenTaskCountResponse200 & {
+  headers: Headers;
+};
+export type reopenTaskCountResponseError = (
+  | reopenTaskCountResponse400
+  | reopenTaskCountResponse401
+  | reopenTaskCountResponse403
+  | reopenTaskCountResponse404
+  | reopenTaskCountResponse409
+  | reopenTaskCountResponse422
+  | reopenTaskCountResponse429
+  | reopenTaskCountResponse500
+) & {
+  headers: Headers;
+};
+
+export type reopenTaskCountResponse = reopenTaskCountResponseSuccess | reopenTaskCountResponseError;
+
+export const getReopenTaskCountUrl = (
+  taskId: string,
+  slideId: string,
+  params?: ReopenTaskCountParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/review-tasks/${taskId}/slides/${slideId}/count/reopen?${stringifiedParams}`
+    : `/api/review-tasks/${taskId}/slides/${slideId}/count/reopen`;
+};
+
+/**
+ * @summary Reopen Task Count
+ */
+export const reopenTaskCount = async (
+  taskId: string,
+  slideId: string,
+  params?: ReopenTaskCountParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<reopenTaskCountResponse> => {
+  return apiFetch<reopenTaskCountResponse>(getReopenTaskCountUrl(taskId, slideId, params), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getReopenTaskCountMutationKey = () => ["reopenTaskCount"] as const;
+
+export const getReopenTaskCountMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof reopenTaskCount>>,
+    TError,
+    ReopenTaskCountMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof reopenTaskCount>>,
+  TError,
+  ReopenTaskCountMutationVariables,
+  TContext
+> => {
+  const mutationKey = getReopenTaskCountMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof reopenTaskCount>>,
+    ReopenTaskCountMutationVariables
+  > = (props) => {
+    const { taskId, slideId, params } = props ?? {};
+
+    return reopenTaskCount(taskId, slideId, params, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReopenTaskCountMutationResult = NonNullable<
+  Awaited<ReturnType<typeof reopenTaskCount>>
+>;
+
+export type ReopenTaskCountMutationError = Problem;
+export type ReopenTaskCountMutationVariables = {
+  taskId: string;
+  slideId: string;
+  params?: ReopenTaskCountParams;
+};
+
+/**
+ * @summary Reopen Task Count
+ */
+export const useReopenTaskCount = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof reopenTaskCount>>,
+      TError,
+      ReopenTaskCountMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof reopenTaskCount>>,
+  TError,
+  ReopenTaskCountMutationVariables,
+  TContext
+> => {
+  return useMutation(getReopenTaskCountMutationOptions(options), queryClient);
+};
+
 export type listCountEditsResponse200 = {
   data: CountEdit[];
   status: 200;
@@ -40788,345 +41131,6 @@ export const useRemoveCountEdit = <TError = Problem, TContext = unknown>(
   TContext
 > => {
   return useMutation(getRemoveCountEditMutationOptions(options), queryClient);
-};
-
-export type submitTaskCountResponse200 = {
-  data: TaskCountState;
-  status: 200;
-};
-
-export type submitTaskCountResponse400 = {
-  data: Problem;
-  status: 400;
-};
-
-export type submitTaskCountResponse401 = {
-  data: Problem;
-  status: 401;
-};
-
-export type submitTaskCountResponse403 = {
-  data: Problem;
-  status: 403;
-};
-
-export type submitTaskCountResponse404 = {
-  data: Problem;
-  status: 404;
-};
-
-export type submitTaskCountResponse409 = {
-  data: Problem;
-  status: 409;
-};
-
-export type submitTaskCountResponse422 = {
-  data: Problem;
-  status: 422;
-};
-
-export type submitTaskCountResponse429 = {
-  data: Problem;
-  status: 429;
-};
-
-export type submitTaskCountResponse500 = {
-  data: Problem;
-  status: 500;
-};
-
-export type submitTaskCountResponseSuccess = submitTaskCountResponse200 & {
-  headers: Headers;
-};
-export type submitTaskCountResponseError = (
-  | submitTaskCountResponse400
-  | submitTaskCountResponse401
-  | submitTaskCountResponse403
-  | submitTaskCountResponse404
-  | submitTaskCountResponse409
-  | submitTaskCountResponse422
-  | submitTaskCountResponse429
-  | submitTaskCountResponse500
-) & {
-  headers: Headers;
-};
-
-export type submitTaskCountResponse = submitTaskCountResponseSuccess | submitTaskCountResponseError;
-
-export const getSubmitTaskCountUrl = (taskId: string, slideId: string) => {
-  return `/api/review-tasks/${taskId}/slides/${slideId}/count/submit`;
-};
-
-/**
- * @summary Submit Task Count
- */
-export const submitTaskCount = async (
-  taskId: string,
-  slideId: string,
-  countSubmission: CountSubmission,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<submitTaskCountResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-  return apiFetch<submitTaskCountResponse>(getSubmitTaskCountUrl(taskId, slideId), {
-    ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(countSubmission),
-  });
-};
-
-export const getSubmitTaskCountMutationKey = () => ["submitTaskCount"] as const;
-
-export const getSubmitTaskCountMutationOptions = <TError = Problem, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof submitTaskCount>>,
-    TError,
-    SubmitTaskCountMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof submitTaskCount>>,
-  TError,
-  SubmitTaskCountMutationVariables,
-  TContext
-> => {
-  const mutationKey = getSubmitTaskCountMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof submitTaskCount>>,
-    SubmitTaskCountMutationVariables
-  > = (props) => {
-    const { taskId, slideId, data } = props ?? {};
-
-    return submitTaskCount(taskId, slideId, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type SubmitTaskCountMutationResult = NonNullable<
-  Awaited<ReturnType<typeof submitTaskCount>>
->;
-export type SubmitTaskCountMutationBody = CountSubmission;
-export type SubmitTaskCountMutationError = Problem;
-export type SubmitTaskCountMutationVariables = {
-  taskId: string;
-  slideId: string;
-  data: CountSubmission;
-};
-
-/**
- * @summary Submit Task Count
- */
-export const useSubmitTaskCount = <TError = Problem, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof submitTaskCount>>,
-      TError,
-      SubmitTaskCountMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof submitTaskCount>>,
-  TError,
-  SubmitTaskCountMutationVariables,
-  TContext
-> => {
-  return useMutation(getSubmitTaskCountMutationOptions(options), queryClient);
-};
-
-export type reopenTaskCountResponse200 = {
-  data: TaskCountState;
-  status: 200;
-};
-
-export type reopenTaskCountResponse400 = {
-  data: Problem;
-  status: 400;
-};
-
-export type reopenTaskCountResponse401 = {
-  data: Problem;
-  status: 401;
-};
-
-export type reopenTaskCountResponse403 = {
-  data: Problem;
-  status: 403;
-};
-
-export type reopenTaskCountResponse404 = {
-  data: Problem;
-  status: 404;
-};
-
-export type reopenTaskCountResponse409 = {
-  data: Problem;
-  status: 409;
-};
-
-export type reopenTaskCountResponse422 = {
-  data: Problem;
-  status: 422;
-};
-
-export type reopenTaskCountResponse429 = {
-  data: Problem;
-  status: 429;
-};
-
-export type reopenTaskCountResponse500 = {
-  data: Problem;
-  status: 500;
-};
-
-export type reopenTaskCountResponseSuccess = reopenTaskCountResponse200 & {
-  headers: Headers;
-};
-export type reopenTaskCountResponseError = (
-  | reopenTaskCountResponse400
-  | reopenTaskCountResponse401
-  | reopenTaskCountResponse403
-  | reopenTaskCountResponse404
-  | reopenTaskCountResponse409
-  | reopenTaskCountResponse422
-  | reopenTaskCountResponse429
-  | reopenTaskCountResponse500
-) & {
-  headers: Headers;
-};
-
-export type reopenTaskCountResponse = reopenTaskCountResponseSuccess | reopenTaskCountResponseError;
-
-export const getReopenTaskCountUrl = (
-  taskId: string,
-  slideId: string,
-  params?: ReopenTaskCountParams,
-) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? "null" : String(value));
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0
-    ? `/api/review-tasks/${taskId}/slides/${slideId}/count/reopen?${stringifiedParams}`
-    : `/api/review-tasks/${taskId}/slides/${slideId}/count/reopen`;
-};
-
-/**
- * @summary Reopen Task Count
- */
-export const reopenTaskCount = async (
-  taskId: string,
-  slideId: string,
-  params?: ReopenTaskCountParams,
-  options?: Parameters<typeof apiFetch>[1],
-): Promise<reopenTaskCountResponse> => {
-  return apiFetch<reopenTaskCountResponse>(getReopenTaskCountUrl(taskId, slideId, params), {
-    ...options,
-    method: "POST",
-  });
-};
-
-export const getReopenTaskCountMutationKey = () => ["reopenTaskCount"] as const;
-
-export const getReopenTaskCountMutationOptions = <TError = Problem, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof reopenTaskCount>>,
-    TError,
-    ReopenTaskCountMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof apiFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof reopenTaskCount>>,
-  TError,
-  ReopenTaskCountMutationVariables,
-  TContext
-> => {
-  const mutationKey = getReopenTaskCountMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof reopenTaskCount>>,
-    ReopenTaskCountMutationVariables
-  > = (props) => {
-    const { taskId, slideId, params } = props ?? {};
-
-    return reopenTaskCount(taskId, slideId, params, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type ReopenTaskCountMutationResult = NonNullable<
-  Awaited<ReturnType<typeof reopenTaskCount>>
->;
-
-export type ReopenTaskCountMutationError = Problem;
-export type ReopenTaskCountMutationVariables = {
-  taskId: string;
-  slideId: string;
-  params?: ReopenTaskCountParams;
-};
-
-/**
- * @summary Reopen Task Count
- */
-export const useReopenTaskCount = <TError = Problem, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof reopenTaskCount>>,
-      TError,
-      ReopenTaskCountMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof apiFetch>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof reopenTaskCount>>,
-  TError,
-  ReopenTaskCountMutationVariables,
-  TContext
-> => {
-  return useMutation(getReopenTaskCountMutationOptions(options), queryClient);
 };
 
 export type getTaskCountTableResponse200 = {

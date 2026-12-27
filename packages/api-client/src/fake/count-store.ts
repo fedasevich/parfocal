@@ -92,7 +92,7 @@ const taskWith = (
   scopes: [wholeSlide],
   only_inside: null,
   opinion_form_version: 1,
-  blinded: false,
+  blinded: count.way === "own",
   ai_hidden_first_read: false,
   start_mode: "viewer",
   due_on: "2026-10-30",
@@ -255,7 +255,7 @@ export function keepCountTask(created: ReviewTaskDetail, draft: TaskDraft): Revi
     number,
     code: `RT-${number}`,
     classes: null,
-    blinded: false,
+    blinded: draft.count?.way === "own",
     count: {
       cutoff: 0.2,
       undefined: 0.03,

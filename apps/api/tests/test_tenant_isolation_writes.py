@@ -298,13 +298,41 @@ def import_source(_: Seeded) -> object:
     return {"name": "Second source", "kind": "https", "address": LINK_SITE.url(SHARED_FOLDER)}
 
 
+ON_COUNT_TASK = {"task_id": seeded("count_task")}
+ON_COUNT_EDIT = {**ON_COUNT_TASK, "edit_id": seeded("count_edit")}
+
+
 WRITE_ROUTES: dict[str, Write] = {
+    "measureTaskCount": Write(path=ON_COUNT_TASK),
+    "changeTaskCount": Write(
+        path=ON_COUNT_TASK, body=constant({"revision": 0, "rules": {"cutoffs": [0.4]}})
+    ),
+    "changeTaskCountMarks": Write(
+        path=ON_COUNT_TASK,
+        body=lambda a: {"marks": [{"cell": a.stained_cell[0], "mark": "negative"}]},
+    ),
+    "addCountEdit": Write(
+        path=ON_COUNT_TASK,
+        body=lambda a: {
+            "kind": "reshape",
+            "outline": [1, 1, 5, 1, 5, 5],
+            "hides": a.stained_cell[:1],
+            "state": "positive",
+        },
+    ),
+    "changeCountEdit": Write(path=ON_COUNT_EDIT, body=constant({"state": "negative"})),
+    "removeCountEdit": Write(path=ON_COUNT_EDIT),
+    "submitTaskCount": Write(path=ON_COUNT_TASK, body=constant({"not_countable": None})),
+    "reopenTaskCount": Write(path={"task_id": seeded("done_count_task")}),
     "measureCellStain": Write(path=ON_COUNTED_SET),
     "changeStainCount": Write(
-        path=ON_COUNTED_SET, body=constant({"revision": 0, "rules": {"cutoffs": [0.4]}})
+        path=ON_COUNTED_SET,
+        body=constant({"revision": 0, "rules": {"cutoffs": [0.4]}}),
+        owner=CONFLICT,
     ),
-    "lockStainCount": Write(path=ON_COUNTED_SET, body=constant({"locked": True})),
+    "lockStainCount": Write(path=ON_COUNTED_SET, body=constant({"locked": True}), owner=CONFLICT),
     "changeStainMarks": Write(
+        owner=CONFLICT,
         path=ON_COUNTED_SET,
         body=lambda a: {"marks": [{"cell": a.stained_cell[0], "mark": "negative"}]},
     ),

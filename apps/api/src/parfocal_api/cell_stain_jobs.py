@@ -23,3 +23,12 @@ async def queue_stain(
     return await enqueue(
         connection, STAIN_PLAN, tenant_id, project_id, {"result_set_id": str(result_set_id)}
     )
+
+
+async def queue_edit_stain(
+    connection: AsyncConnection,
+    tenant_id: uuid.UUID,
+    project_id: uuid.UUID | None,
+    count_id: uuid.UUID,
+) -> uuid.UUID:
+    return await enqueue(connection, STAIN_PLAN, tenant_id, project_id, {"count_id": str(count_id)})

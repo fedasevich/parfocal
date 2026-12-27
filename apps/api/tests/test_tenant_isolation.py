@@ -115,6 +115,7 @@ from parfocal_api.tables import (
     stage_throughput,
     stain_count_revisions,
     stain_counts,
+    stain_edits,
     stain_marks,
     stain_measurements,
     study_links,
@@ -213,6 +214,10 @@ class Route:
     linked: bool = False
     counts_only: bool = False
     counted: str = "people"
+
+
+def count_path(a: Seeded, tail: str = "", task: str = "count_task") -> str:
+    return f"/api/review-tasks/{a.ids[task]}/slides/{a.ids['slide']}/count{tail}"
 
 
 LINK_SITE = Site()
@@ -1494,6 +1499,112 @@ async def seed_stain_marks(connection: AsyncConnection, seeded: Seeded) -> None:
     )
 
 
+async def seed_count_task(
+    connection: AsyncConnection, seeded: Seeded, number: int, way: str, *, submitted: bool
+) -> tuple[uuid.UUID, uuid.UUID]:
+    slide_id, set_id = seeded.ids["slide"], seeded.ids["summary_set"]
+    task_id = await connection.scalar(
+        insert(review_tasks)
+        .values(
+            tenant_id=seeded.tenant_id,
+            project_id=seeded.ids["project"],
+            number=number,
+            name=f"Count {uuid.uuid4().hex[:8]}",
+            kind="count",
+            count_settings={"way": way, "cutoff": 0.2, "undefined": 0.03},
+            split="everyone",
+            scope="whole-slide",
+            opinion_form_version=1,
+            start_mode="viewer",
+            created_by_user_id=seeded.ids["user"],
+        )
+        .returning(review_tasks.c.id)
+    )
+    assert isinstance(task_id, uuid.UUID)
+    await connection.execute(
+        insert(review_task_slides).values(
+            tenant_id=seeded.tenant_id,
+            project_id=seeded.ids["project"],
+            task_id=task_id,
+            slide_id=slide_id,
+            position=0,
+            kind="count",
+            result_set_id=set_id,
+        )
+    )
+    now = func.now() if submitted else None
+    await connection.execute(
+        insert(review_assignments).values(
+            tenant_id=seeded.tenant_id,
+            task_id=task_id,
+            slide_id=slide_id,
+            user_id=seeded.ids["user"],
+            submitted_at=now,
+        )
+    )
+    count_rules = {"cutoffs": [0.2], "undefined": 0.03}
+    marks = {"positive": seeded.stained_cell[:1]}
+    count_id = await connection.scalar(
+        insert(stain_counts)
+        .values(
+            tenant_id=seeded.tenant_id,
+            result_set_id=set_id,
+            task_id=task_id,
+            slide_id=slide_id,
+            owner_user_id=seeded.ids["user"] if way == "own" else None,
+            revision=0,
+            rules=count_rules,
+            locked_at=now,
+            locked_by_user_id=seeded.ids["user"] if submitted else None,
+            first_submitted=(
+                {
+                    "revision": 0,
+                    "rules": count_rules,
+                    "marks": marks,
+                    "edits": [],
+                    "not_countable": None,
+                }
+                if submitted
+                else None
+            ),
+        )
+        .returning(stain_counts.c.id)
+    )
+    assert isinstance(count_id, uuid.UUID)
+    await connection.execute(
+        insert(stain_marks).values(
+            tenant_id=seeded.tenant_id,
+            count_id=count_id,
+            cell_number=seeded.stained_cell[0],
+            mark="positive",
+            marked_by_user_id=seeded.ids["user"],
+        )
+    )
+    seeded.markers.add(str(task_id))
+    return task_id, count_id
+
+
+async def seed_stain_edits(connection: AsyncConnection, seeded: Seeded) -> None:
+    task_id, count_id = await seed_count_task(connection, seeded, 801, "together", submitted=False)
+    done_id, _ = await seed_count_task(connection, seeded, 802, "own", submitted=True)
+    edit_id = await connection.scalar(
+        insert(stain_edits)
+        .values(
+            tenant_id=seeded.tenant_id,
+            count_id=count_id,
+            kind="add",
+            outline=[1, 1, 5, 1, 5, 5],
+            hides=[],
+            state="positive",
+            edited_by_user_id=seeded.ids["user"],
+        )
+        .returning(stain_edits.c.id)
+    )
+    assert isinstance(edit_id, uuid.UUID)
+    seeded.ids.update(count_task=task_id, done_count_task=done_id, count_edit=edit_id)
+    seeded.markers.add(str(edit_id))
+
+
 async def seed_hidden_models(connection: AsyncConnection, seeded: Seeded) -> None:
     user = seeded.ids["user"]
     await connection.execute(
@@ -1957,6 +2068,7 @@ SEEDERS: dict[str, Seeder] = {
     "stain_counts": seed_stain_counts,
     "stain_count_revisions": seed_stain_count_revisions,
     "stain_marks": seed_stain_marks,
+    "stain_edits": seed_stain_edits,
     "hidden_models": seed_hidden_models,
     "lab_models": seed_lab_models,
     "lab_model_projects": seed_lab_model_projects,
@@ -2504,6 +2616,29 @@ GET_ROUTES = {
     ),
     "downloadStainTable": Route(
         Exposure.TENANT, lambda a: f"/api/result-sets/{a.ids['summary_set']}/stain/table.csv"
+    ),
+    "getTaskCount": Route(Exposure.TENANT, lambda a: count_path(a)),
+    "listTaskCountMarks": Route(Exposure.TENANT, lambda a: count_path(a, "/marks")),
+    "getCountedCell": Route(
+        Exposure.TENANT, lambda a: count_path(a, f"/cells/{a.stained_cell[0]}")
+    ),
+    "listCellsInside": Route(
+        Exposure.TENANT, lambda a: count_path(a, "/inside"), counts_only=True, counted="cells"
+    ),
+    "listCountEdits": Route(Exposure.TENANT, lambda a: count_path(a, "/edits")),
+    "getTaskCountTable": Route(
+        Exposure.TENANT,
+        lambda a: count_path(a, "/table"),
+        counts_only=True,
+        counted="set_by_hand",
+    ),
+    "downloadTaskCountTable": Route(Exposure.TENANT, lambda a: count_path(a, "/table.csv")),
+    "getCountAgreement": Route(
+        Exposure.TENANT, lambda a: count_path(a, "/agreement", "done_count_task")
+    ),
+    "listFinishedCounts": Route(
+        Exposure.TENANT,
+        lambda a: f"/api/result-sets/{a.ids['summary_set']}/stain/finished-counts",
     ),
     "listStainMarks": Route(
         Exposure.TENANT, lambda a: f"/api/result-sets/{a.ids['summary_set']}/stain/marks"
