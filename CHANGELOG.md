@@ -2,6 +2,18 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.146.1 (2026-12-27)
+
+### Fixes
+
+- PILOT-156: Keep the light chip inside a narrow magnification bar
+- PILOT-159: Let the viewer panel follow the density setting again
+
+### Tests
+
+- TEST-065: Keep places in the release check for specs that were not edited
+- TEST-065: Approve the new reference pictures and follow the new viewer panel
+
 ## v0.146.0 (2026-12-26)
 
 ### Features
