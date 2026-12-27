@@ -23,7 +23,8 @@ export default defineConfig({
     headless: true,
     timezoneId: "Europe/Prague",
     locale: "en-GB",
-    trace: process.env.CI ? "off" : "retain-on-failure",
+    trace: process.env.CI ? "on-first-retry" : "retain-on-failure",
+    screenshot: process.env.CI ? "only-on-failure" : "off",
   },
   webServer: {
     command: process.env["PARFOCAL_E2E_SERVER"] === "dev" ? devServer : builtApp,

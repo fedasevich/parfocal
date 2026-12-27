@@ -404,6 +404,16 @@ jobs:
           path: flaky/flaky.json
           retention-days: 14
           if-no-files-found: ignore
+      - if: ${{ always() && github.event_name != 'workflow_dispatch' && matrix.package == 'web' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-second-tries-${{ matrix.shard }}
+          path: |
+            apps/web/test-results/**/trace.zip
+            apps/web/test-results/**/*.png
+            apps/web/test-results/**/error-context.md
+          retention-days: 7
+          if-no-files-found: ignore
       - if: ${{ failure() && github.event_name != 'workflow_dispatch' && matrix.package == 'ui' }}
         uses: actions/upload-artifact@v7
         with:

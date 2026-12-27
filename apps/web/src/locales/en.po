@@ -429,7 +429,7 @@ msgstr "{0} - offline"
 
 #. placeholder {0}: task?.name ?? ""
 #. placeholder {1}: rows.length - resolved
-#. placeholder {2}: queue?.total_objects ?? 0
+#. placeholder {2}: queue.total_objects
 #. placeholder {3}: withAdjudicator ? t` · ${withAdjudicator} with the adjudicator` : ""
 #: src/screens/disagreements/queue-screen.tsx
 msgid "{0} · {1, plural, one {# object needs} other {# objects need}} a decision out of {2} · {resolved} resolved{3}"
