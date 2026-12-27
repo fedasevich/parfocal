@@ -25,6 +25,7 @@ DEFAULT_WORKFLOWS = (
     "parfocal_api.review_order_job:REVIEW_ORDER",
     "parfocal_ingest.patch_export:PATCH_EXPORT",
     "parfocal_ingest.cell_crop_job:CELL_CROPS",
+    "parfocal_ingest.cell_stain_job:CELL_STAIN",
 )
 
 
