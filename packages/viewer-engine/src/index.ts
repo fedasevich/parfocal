@@ -434,6 +434,24 @@ export {
 export { CellEdits } from "./nuclei/cell-edits.ts";
 export type { CellField, FieldCells } from "./nuclei/cell-fields.ts";
 export { cellField } from "./nuclei/cell-fields.ts";
+export type {
+  CellStain,
+  CellState,
+  CountRules,
+  StainDirection,
+  StainMarkName,
+  StainNumbers,
+} from "./nuclei/cell-stain.ts";
+export {
+  brownAt,
+  brownWeights,
+  cellDarkness,
+  cellStateIndexes,
+  cellStates,
+  darknessBars,
+  readCellStain,
+  stainNumbers,
+} from "./nuclei/cell-stain.ts";
 export type { CellSummary, ChunkEntry, Rect as CellRect } from "./nuclei/cell-summary.ts";
 export {
   NO_ALTERNATIVE,
