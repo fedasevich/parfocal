@@ -1,4 +1,4 @@
-import type { TeamReviewer, TeamTask, TeamWorkload } from "@parfocal/api-client";
+import type { TaskKind, TeamReviewer, TeamTask, TeamWorkload } from "@parfocal/api-client";
 import {
   andJoin,
   daysBetween,
@@ -39,7 +39,7 @@ function decisionWhen(at: string, asOf: string): string {
   return formatDayMonth(then);
 }
 
-export function reviewerDetail(row: TeamReviewer, asOf: string): string {
+export function reviewerDetail(row: TeamReviewer, asOf: string, kind?: TaskKind): string {
   const left = row.slides_assigned - row.slides_done;
   if (row.status === "done") return `all ${row.slides_assigned} submitted`;
   if (row.status === "away") return row.away_until ? `until ${formatDue(row.away_until)}` : "";
@@ -50,7 +50,10 @@ export function reviewerDetail(row: TeamReviewer, asOf: string): string {
   }
   const sinceAssigned = (new Date(asOf).getTime() - new Date(row.assigned_at).getTime()) / 60000;
   if (row.slides_done === 0 && sinceAssigned <= justNowMinutes) return "told just now";
-  if (row.last_decision_at) return `last decision ${decisionWhen(row.last_decision_at, asOf)}`;
+  if (row.last_decision_at) {
+    const last = kind === "count" ? "last change" : "last decision";
+    return `${last} ${decisionWhen(row.last_decision_at, asOf)}`;
+  }
   return "not opened yet";
 }
 

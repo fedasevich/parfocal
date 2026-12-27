@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import type { TaskKind } from "@parfocal/api-client";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,7 +23,7 @@ import { dataFiles, dataFormats, saveExports } from "../evaluation/task-outputs.
 export function TaskRowMenu({
   taskId,
   code,
-  review,
+  kind,
   signedOff,
   manages,
   projectId,
@@ -47,7 +48,7 @@ export function TaskRowMenu({
   onReassign?: (() => void) | undefined;
   taskId: string;
   code: string;
-  review: boolean | undefined;
+  kind: TaskKind | undefined;
   signedOff: boolean;
   manages: boolean;
   notify?: ((message: ReactNode) => void) | undefined;
@@ -66,8 +67,9 @@ export function TaskRowMenu({
     await saveExports(taskId, formats, notify ?? (() => {}));
     setBusy(false);
   };
+  const review = kind === "review";
   const outputs = review && signedOff;
-  const hasDataset = review === false || signedOff;
+  const hasDataset = kind === "annotate" || (signedOff && kind !== "count");
   const count = dataFiles.length;
   const hasTeamActions = onNudge !== undefined || onReassign !== undefined;
   return (
@@ -124,6 +126,15 @@ export function TaskRowMenu({
                 </DropdownMenuItem>
               ) : null}
             </>
+          ) : null}
+          {kind === "count" ? (
+            <DropdownMenuItem
+              data-testid="task-results-item"
+              onClick={() => void navigate({ to: "/tasks/$taskId/results", params: { taskId } })}
+            >
+              <Icon name="board" />
+              <Trans>Results</Trans>
+            </DropdownMenuItem>
           ) : null}
           {hasDataset ? (
             <DropdownMenuItem

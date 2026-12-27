@@ -40,6 +40,8 @@ const fieldPhrase: Record<string, string> = {
   slide_ids: "the slides",
   result_sets: "the slides",
   reviewers: "the reviewers",
+  count: "the counting rules",
+  only_inside: "where to look",
 };
 
 export function changeLabels(detail: string | null | undefined): string[] {

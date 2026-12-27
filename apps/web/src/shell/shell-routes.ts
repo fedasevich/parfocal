@@ -18,6 +18,7 @@ export const shellRouteIds: ReadonlySet<string> = new Set([
   "/tasks/$taskId/sign-off",
   "/tasks/$taskId/evaluation",
   "/tasks/$taskId/regions",
+  "/tasks/$taskId/results",
   "/tasks/$taskId/dataset",
   "/kpi",
   "/study/console",
@@ -30,6 +31,7 @@ export const foldedShellRouteIds: ReadonlySet<string> = new Set<string>([
   "/tasks/$taskId/edit",
   "/tasks/$taskId/evaluation",
   "/tasks/$taskId/regions",
+  "/tasks/$taskId/results",
 ]);
 
 export function inGlobalShell(match: { routeId: string }): boolean {

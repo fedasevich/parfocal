@@ -14,7 +14,7 @@ export function ReviewTaskOnly({
   children,
 }: {
   taskId: string;
-  what: "evaluation" | "disagreements";
+  what: "evaluation" | "disagreements" | "dataset" | "sign-off";
   children: ReactNode;
 }) {
   const { t } = useLingui();
@@ -29,7 +29,34 @@ export function ReviewTaskOnly({
     );
   }
   if (query.isPending) return <Loader label={t`Opening the task`} size="page" />;
-  if (task?.kind !== "annotate") return children;
+  if (task?.kind === "count") {
+    const titles = {
+      evaluation: t`Counting tasks have no evaluation`,
+      disagreements: t`Counting tasks have no disagreements`,
+      dataset: t`Counting tasks have no dataset`,
+      "sign-off": t`Counting tasks have no sign-off`,
+    };
+    return (
+      <IssuePage
+        testId="issue-count-task-has-none"
+        icon="warn"
+        title={titles[what]}
+        happened={t`${task.name} is a counting task. Each slide is finished when its count is submitted.`}
+        stillWorks={t`The share of positive cells is in the results. Nothing was changed.`}
+        actions={
+          <Button
+            variant="primary"
+            onClick={() =>
+              void navigate({ to: "/tasks/$taskId/results", params: { taskId }, replace: true })
+            }
+          >
+            <Trans>See the results</Trans>
+          </Button>
+        }
+      />
+    );
+  }
+  if (task?.kind !== "annotate" || what === "dataset" || what === "sign-off") return children;
   return (
     <IssuePage
       testId="issue-annotate-task-has-none"

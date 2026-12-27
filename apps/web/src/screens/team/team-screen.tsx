@@ -325,7 +325,9 @@ export function TeamScreen({
             item.user_id === modal.fromId
               ? t`Has these slides now`
               : modalTask.reviewers.some((row) => row.user_id === item.user_id)
-                ? t`Reviews this task`
+                ? modalTask.kind === "count"
+                  ? t`Counts in this task`
+                  : t`Reviews this task`
                 : undefined;
           return {
             id: item.user_id,
@@ -624,7 +626,7 @@ function PersonLoadBlock({
             overdue={due.overdue}
             done={row.slides_done}
             of={row.slides_assigned}
-            last={reviewerDetail(row, team.as_of)}
+            last={reviewerDetail(row, team.as_of, task.kind)}
             status={row.status}
             nudged={row.nudged_at !== null}
             highlight={state.task === task.id && (state.focus === undefined || focused)}
@@ -671,13 +673,12 @@ function TeamTaskLineMenu({
   const detail = okData(useGetReviewTask(task.id).data);
   const mayManage = useCanStartTask(task.project.id, false);
   const firstSlide = detail?.slides[0]?.slide_id;
-  const review = detail === undefined ? undefined : detail.kind !== "annotate";
   return (
     <TaskRowMenu
       taskId={task.id}
       projectId={task.project.id}
       code={task.code}
-      review={review}
+      kind={detail?.kind}
       signedOff={false}
       manages={mayManage}
       firstSlide={firstSlide}
