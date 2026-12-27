@@ -21,8 +21,9 @@ import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { DownloadRegions } from "../measurements/download-regions.tsx";
 import { okData } from "../placeholder.tsx";
 import { usePeople } from "../project/people.ts";
+import { AgreementHelp } from "./agreement-help.tsx";
 import { cellsText, kappaText, rangeText, shareText } from "./count-numbers.ts";
-import { NotCountable, ShareCell } from "./count-share.tsx";
+import { FromCells, NotCountable, ShareCell } from "./count-share.tsx";
 import { ReopenCount } from "./reopen-count.tsx";
 
 const number = "text-right tabular-nums";
@@ -67,7 +68,12 @@ function PeopleTable({
             ) : (
               <>
                 <TableCell>
-                  <ShareCell share={row.positive_share} low={row.share_low} high={row.share_high} />
+                  <ShareCell
+                    share={row.positive_share}
+                    low={row.share_low}
+                    high={row.share_high}
+                    cells={row.positive + row.negative}
+                  />
                 </TableCell>
                 <TableCell className={number}>{cellsText(row.positive + row.negative)}</TableCell>
                 <TableCell className={number}>{cellsText(row.undefined)}</TableCell>
@@ -87,18 +93,23 @@ function AgreementCellsOf({ part }: { part: PairNumbers }) {
   return (
     <>
       <TableCell className={number}>{cellsText(part.cells)}</TableCell>
-      <TableCell className={number}>{same ?? <Trans>No cells</Trans>}</TableCell>
+      <TableCell className={number}>
+        {same === null ? (
+          <Trans>No cells</Trans>
+        ) : (
+          <span className="grid">
+            {same}
+            <FromCells cells={part.cells} of={part.cells} />
+          </span>
+        )}
+      </TableCell>
       <TableCell className={number}>
         {kappa === null ? (
           <Trans>Cannot be computed</Trans>
         ) : (
           <span className="grid">
             {kappa}
-            {part.kappa_cells < part.cells ? (
-              <small className="text-caption text-fg-dim">
-                <Trans>from {cellsText(part.kappa_cells)} cells</Trans>
-              </small>
-            ) : null}
+            <FromCells cells={part.kappa_cells} of={part.cells} />
           </span>
         )}
       </TableCell>
@@ -215,19 +226,12 @@ export function SlideAgreement({
         <TableCard
           data-testid="count-pairs"
           title={<Trans>Agreement on {label}</Trans>}
-          sub={
-            <Trans>
-              Kappa is the agreement beyond chance, where 1 is full agreement and 0 is what chance
-              alone would give. Read the doubtful cells first, because clear background cells make
-              every agreement look good.
-            </Trans>
-          }
+          end={<AgreementHelp />}
           footer={
             <span>
               <Trans>
-                Doubtful cells were set by hand by someone, or lie close to a cutoff. Kappa leaves
-                out cells that either person kept undefined. The first submitted count of each
-                person is compared.
+                Same state covers every cell in its row. Kappa leaves out cells that either person
+                kept undefined.
               </Trans>
             </span>
           }

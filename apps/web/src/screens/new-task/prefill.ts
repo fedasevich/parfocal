@@ -1,4 +1,4 @@
-import { applyTemplate, type Draft, type TaskData, withKind } from "./model.ts";
+import { applyTemplate, countableIds, type Draft, type TaskData, withKind } from "./model.ts";
 import { templateFor } from "./result-sets.ts";
 
 export type TaskPrefill = {
@@ -35,12 +35,18 @@ const knownSlideIds = (data: TaskData, prefill: TaskPrefill) => [
   ...new Set(prefill.slideIds.filter((id) => data.slides.some((slide) => slide.id === id))),
 ];
 
+function askedToCount(draft: Draft, data: TaskData, wanted: string[]) {
+  const fitting = countableIds(data, draft.resultSetId, wanted);
+  return fitting.length > 0 ? fitting : wanted;
+}
+
 export function prefillApplied(draft: Draft, data: TaskData, prefill: TaskPrefill) {
   if (prefill.kind !== undefined && draft.kind !== prefill.kind) return false;
   const wanted = knownSlideIds(data, prefill);
   if (prefill.kind !== undefined && wanted.length === 0) return true;
+  const expected = prefill.kind === "count" ? askedToCount(draft, data, wanted) : wanted;
   return (
-    wanted.length === draft.slideIds.length && wanted.every((id) => draft.slideIds.includes(id))
+    expected.length === draft.slideIds.length && expected.every((id) => draft.slideIds.includes(id))
   );
 }
 
@@ -57,7 +63,8 @@ export function prefilledDraft(draft: Draft, data: TaskData, prefill: TaskPrefil
     const named = asked.nameSet
       ? asked
       : { ...asked, name: data.names[asked.resultSetId] ?? asked.name };
-    return withKind(named, data, "count");
+    const counted = withKind(named, data, "count");
+    return { ...counted, slideIds: askedToCount(counted, data, slideIds) };
   }
   if (set === undefined) return picked;
   const fitting =

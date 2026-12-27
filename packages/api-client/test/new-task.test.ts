@@ -111,7 +111,7 @@ test("Petra Králová is away until 22 October and has no open tasks", async () 
     );
   }
   assert.equal(workload.find((item) => item.user_id === pk)?.open_tasks, 0);
-  assert.equal(workload.length, 6);
+  assert.equal(workload.length, 7);
 });
 
 test("the project offers five ROIs and five unsure zones", async () => {

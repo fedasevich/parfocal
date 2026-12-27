@@ -5,6 +5,7 @@ import { SearchField } from "@parfocal/ui/components/search-field";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useState } from "react";
 import {
+  countableIds,
   type Draft,
   groupState,
   isCount,
@@ -32,7 +33,13 @@ const touchGroups = (draft: Draft, slideIds: string[]): Draft => ({
 export function SlidePicker({ draft, data, update, short }: PickerProps) {
   const { t } = useLingui();
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<string[]>([]);
+  const pickable = (ids: string[]) =>
+    isCount(draft) ? countableIds(data, draft.resultSetId, ids) : ids;
+  const [open, setOpen] = useState<string[]>(() =>
+    data.groups
+      .filter((group) => pickable(group.slideIds).length < group.slideIds.length)
+      .map((group) => group.key),
+  );
   const needle = query.trim().toLowerCase();
   const byId = new Map(data.slides.map((slide) => [slide.id, slide]));
   const grouped = new Set(data.groups.flatMap((group) => group.slideIds));
@@ -60,7 +67,11 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
   const noteSet = (slide: SlideChoice) =>
     !slideFits(draft, data, slide) ? (
       <span className="text-body-sm text-fg-dim">
-        {isCount(draft) ? <Trans>no cells to count</Trans> : <Trans>no {short}</Trans>}
+        {isCount(draft) ? (
+          <Trans>No finished cells, so it cannot be picked</Trans>
+        ) : (
+          <Trans>no {short}</Trans>
+        )}
       </span>
     ) : (
       <SetTags data={data} ids={slide.sets} />
@@ -81,7 +92,7 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
           disabled={empty}
           onClick={() =>
             update((current) =>
-              touchGroups(current, withSlides(current.slideIds, visibleIds, true)),
+              touchGroups(current, withSlides(current.slideIds, pickable(visibleIds), true)),
             )
           }
         >
@@ -101,7 +112,8 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
       </div>
       <div id={fieldId("groups")} tabIndex={-1} className="grid gap-0.5 outline-none">
         {shownGroups.map(({ group, slides }) => {
-          const state = groupState(draft, group);
+          const choices = pickable(group.slideIds);
+          const state = groupState(draft, { ...group, slideIds: choices });
           const expanded = needle !== "" || open.includes(group.key);
           const count = group.slideIds.filter((id) => draft.slideIds.includes(id)).length;
           return (
@@ -112,12 +124,10 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
                   label={group.title}
                   checked={state === "all"}
                   indeterminate={state === "some"}
+                  disabled={choices.length === 0}
                   onChange={() =>
                     update((current) =>
-                      touchGroups(
-                        current,
-                        withSlides(current.slideIds, group.slideIds, state !== "all"),
-                      ),
+                      touchGroups(current, withSlides(current.slideIds, choices, state !== "all")),
                     )
                   }
                   end={t`${count} of ${group.slideIds.length} slides`}
@@ -149,6 +159,11 @@ export function SlidePicker({ draft, data, update, short }: PickerProps) {
                       className="min-h-10"
                       label={slide.name}
                       checked={draft.slideIds.includes(slide.id)}
+                      disabled={
+                        isCount(draft) &&
+                        !slideFits(draft, data, slide) &&
+                        !draft.slideIds.includes(slide.id)
+                      }
                       onChange={(checked) =>
                         update((current) =>
                           touchGroups(current, withSlides(current.slideIds, [slide.id], checked)),

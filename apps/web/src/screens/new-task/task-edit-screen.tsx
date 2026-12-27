@@ -483,17 +483,21 @@ function TaskEditFlow({
                   ) : (
                     <span />
                   )}
-                  <IconButton
-                    icon="close"
-                    label={t`Remove ${slideName(id)}`}
-                    size="sm"
-                    disabled={decisions > 0 || counted}
-                    onClick={() =>
-                      isNew
-                        ? setAdded((now) => now.filter((item) => item !== id))
-                        : setRemoved((now) => [...now, id])
-                    }
-                  />
+                  {counted ? (
+                    <span />
+                  ) : (
+                    <IconButton
+                      icon="close"
+                      label={t`Remove ${slideName(id)}`}
+                      size="sm"
+                      disabled={decisions > 0}
+                      onClick={() =>
+                        isNew
+                          ? setAdded((now) => now.filter((item) => item !== id))
+                          : setRemoved((now) => [...now, id])
+                      }
+                    />
+                  )}
                 </>
               );
             }}

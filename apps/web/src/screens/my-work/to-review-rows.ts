@@ -44,6 +44,9 @@ export function startedResume(task: MyTask, resume: ResumeTarget | null): Resume
   return task.slides_submitted > 0 || resume.decisions_on_slide > 0 ? resume : null;
 }
 
+export const countStarted = (task: Pick<MyTask, "kind" | "status">) =>
+  task.kind === "count" && task.status === "in-review";
+
 export function continuePath(task: MyTask, resume: ResumeTarget | null): string {
   const here = startedResume(task, resume);
   if (here !== null) return destinations.guided(task.id, here.slide_id, here.object_id);
@@ -70,7 +73,8 @@ export function reviewRow(
   resume: ResumeTarget | null,
 ): ReviewRowView | undefined {
   if (!activeTasks([task]).length) return undefined;
-  const started = task.slides_submitted > 0 || startedResume(task, resume) !== null;
+  const started =
+    task.slides_submitted > 0 || countStarted(task) || startedResume(task, resume) !== null;
   const sub = [
     task.project.name,
     workText(task),

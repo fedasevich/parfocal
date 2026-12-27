@@ -5,6 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget
+from parfocal_api.count_work import last_counted
 from parfocal_api.tables import (
     audit_events,
     review_assignments,
@@ -86,6 +87,8 @@ async def last_changes(
         .where(review_decisions.c.task_id.in_(task_ids))
         .group_by(review_decisions.c.task_id)
     ):
+        later(task_id, moment)
+    for task_id, _, moment in await connection.execute(last_counted(task_ids)):
         later(task_id, moment)
     for task_id, moment in await connection.execute(
         select(task_nudges.c.task_id, func.max(task_nudges.c.sent_at))

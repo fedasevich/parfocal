@@ -34,6 +34,7 @@ import { TaskCard } from "./task-card.tsx";
 import {
   activeTasks,
   continuePath,
+  countStarted,
   heroTaskOf,
   reviewRow,
   startedResume,
@@ -187,7 +188,7 @@ function TaskPreview({
   const slideId = here?.slide_id ?? task.next_slide_id ?? undefined;
   const progress = useSlideProgress(task.id, slideId);
   const count = task.kind === "count";
-  const started = task.slides_submitted > 0;
+  const started = task.slides_submitted > 0 || countStarted(task);
   const startLabel = count
     ? started
       ? t`Continue counting`
@@ -215,7 +216,9 @@ function TaskPreview({
           label: t`Where`,
           value: here
             ? t`Slide ${slidePosition(here.position, task.slides_assigned)} of ${task.slides_assigned}, folder ${here.folder_name}`
-            : t`Slide 1 of ${task.slides_assigned}, not started`,
+            : countStarted(task)
+              ? t`${task.slides_submitted} of ${task.slides_assigned} slides submitted`
+              : t`Slide 1 of ${task.slides_assigned}, not started`,
         },
         {
           icon: "comment",

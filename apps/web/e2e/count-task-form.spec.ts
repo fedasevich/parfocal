@@ -93,16 +93,26 @@ test("each on their own, with a cutoff and a region, is sent as chosen", async (
   expect(body.only_inside).toHaveLength(1);
 });
 
-test("slides without finished cells are named and left out", async ({ page }) => {
+test("only slides with finished cells are picked and the others say why they cannot be", async ({
+  page,
+}) => {
   await page.goto(`${form}?step=kind&as=DH`);
   await flow(page)
     .getByRole("radio", { name: /Count stained cells/ })
     .click();
   await next(page);
-  await expect(flow(page).getByText(/with cells to count and \d+ left out/)).toBeVisible();
   await expect(
-    flow(page)
-      .getByText(/no finished cells to count and (is|are) left out/)
-      .first(),
+    flow(page).getByText(
+      /^\d+ slides? picked, all with cells to count\. \d+ slides without finished cells cannot be picked\.$/,
+    ),
   ).toBeVisible();
+  const blocked = flow(page)
+    .locator("label[data-slide-id]")
+    .filter({ hasText: "No finished cells, so it cannot be picked" });
+  await expect(blocked.first()).toBeVisible();
+  await expect(blocked.first().getByRole("checkbox")).toBeDisabled();
+  await expect(blocked.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  await flow(page).getByRole("button", { name: "Select all" }).click();
+  await expect(blocked.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  await expect(flow(page).getByText(/left out/)).toHaveCount(0);
 });

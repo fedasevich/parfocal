@@ -24,7 +24,7 @@ test("a notice about a counting task says counting and never review", () => {
     ["task-assigned", "New counting task"],
     ["task-due-soon", "Counting task due soon"],
     ["task-nudged", "A note about your counting task"],
-    ["task-reassigned", "Slides to count moved"],
+    ["task-reassigned", "Counting slides moved"],
     ["task-due-changed", "Counting task due date changed"],
   ];
   for (const [kind, title] of kinds) {

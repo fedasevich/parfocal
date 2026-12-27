@@ -76,19 +76,13 @@ export const kindTitles: Record<string, string> = {
   "project-access-asked": "Someone asked to join your project",
 };
 
-const countKindTitles: Record<string, string> = {
-  "task-assigned": "New counting task",
-  "task-due-soon": "Counting task due soon",
-  "task-nudged": "A note about your counting task",
-  "task-reassigned": "Slides to count moved",
-  "task-due-changed": "Counting task due date changed",
-};
-
 export const titleOf = (item: Pick<InboxItem, "kind" | "payload">): string => {
   const written = item.payload.title;
   if (typeof written === "string" && written !== "") return written;
-  const counting = item.payload.task_kind === "count" ? countKindTitles[item.kind] : undefined;
-  return counting ?? kindTitles[item.kind] ?? "Something happened";
+  const title = kindTitles[item.kind] ?? "Something happened";
+  return item.payload.task_kind === "count"
+    ? title.replace("Review", "Counting").replace("review", "counting")
+    : title;
 };
 
 export const inFilter = (item: Pick<InboxItem, "kind">, filter: ActivityFilter): boolean => {

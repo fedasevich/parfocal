@@ -55,11 +55,12 @@ export function taskStatus(
   states: TaskStates | undefined,
   progress: ReviewerProgress[],
   kind?: TaskKind,
+  countStarted = false,
 ): TaskLook {
   if (states?.signed_off_at) return { label: "Signed off", tone: "ok" };
   const complete = progress.length > 0 && progress.every((row) => row.done === row.total);
   const started = progress.some((row) => row.done > 0);
-  if (kind === "count" && started) {
+  if (kind === "count" && (started || countStarted)) {
     return complete ? { label: "Counted", tone: "ok" } : { label: "Counting", tone: "accent" };
   }
   if (complete && states?.whole !== false) {

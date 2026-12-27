@@ -107,6 +107,7 @@ function SharedRow(props: SlideRowProps) {
                 share={whole.positive_share}
                 low={whole.share_low}
                 high={whole.share_high}
+                cells={whole.positive + whole.negative}
               />
             )}
           </TableCell>
@@ -172,7 +173,11 @@ function OwnRow({
             <Trans>Numbers below</Trans>
           </span>
         ) : done ? (
-          <TextLink onClick={onSelect} aria-label={t`Show the numbers of ${label}`}>
+          <TextLink
+            className="whitespace-nowrap"
+            onClick={onSelect}
+            aria-label={t`Show the numbers of ${label}`}
+          >
             <Trans>Show the numbers</Trans>
           </TextLink>
         ) : (

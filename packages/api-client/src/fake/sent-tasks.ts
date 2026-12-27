@@ -27,6 +27,10 @@ export function recordSentTask(
     dueOn: draft.due_on ?? null,
     reviewerIds: draft.reviewer_ids,
   });
+  tellAssigned(task, draft);
+}
+
+export function tellAssigned(task: { code: string }, draft: TaskDraft) {
   for (const userId of draft.reviewer_ids) {
     const to = personOf(userId);
     if (to === undefined) continue;
@@ -34,8 +38,9 @@ export function recordSentTask(
       to,
       id: crypto.randomUUID(),
       kind: "task-assigned",
+      taskKind: draft.kind ?? "review",
       actor: "DH",
-      title: "Daniel Hruška gave you a review task",
+      title: `Daniel Hruška gave you a ${draft.kind === "count" ? "counting" : "review"} task`,
       detail: `${task.code} · ${draft.name}`,
       action: "Continue",
       createdAt: scenarioNow,

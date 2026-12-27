@@ -490,6 +490,14 @@ def test_the_file_holds_everyone_once_all_have_submitted(api: ApiAs, database: s
     assert (lines[0]["lowest_percent"], lines[0]["highest_percent"]) == ("53.85", "69.23")
 
 
+def last_active(c: Counting) -> dict[str, bool]:
+    activity = good(c.at("owner", "GET", f"/api/review-tasks/{c.task}/activity")).json()
+    [task] = good(c.at("owner", "GET", "/api/me/team")).json()["open"]
+    seen = {item["user_id"]: item["last_decision_at"] for item in task["reviewers"]}
+    assert seen == {item["user_id"]: item["last_decision_at"] for item in activity["reviewers"]}
+    return {who: seen[c.id_of(who)] is not None for who in ("ann", "ben")}
+
+
 def test_a_counting_task_is_no_review(api: ApiAs, database: str) -> None:
     c = counting(api, database, "together")
     task = f"/api/review-tasks/{c.task}"
@@ -502,7 +510,15 @@ def test_a_counting_task_is_no_review(api: ApiAs, database: str) -> None:
     ) == (409, "counting-task")
     assert refused(c.at("owner", "GET", f"{task}/disagreement-queue")) == (409, "not-a-review-task")
     assert good(c.at("owner", "GET", f"{task}/activity")).json()["open_disagreements"] == 0
+    [told] = [
+        item["payload"]
+        for item in good(c.at("ann", "GET", "/api/me/notifications")).json()["notifications"]
+        if item["kind"] == "task-assigned"
+    ]
+    assert told["task_kind"] == "count"
+    assert last_active(c) == {"ann": False, "ben": False}
     good(c.mark("ann", {1: "positive"}))
+    assert last_active(c) == {"ann": True, "ben": False}
     [mine] = good(c.at("ann", "GET", "/api/me/review-tasks")).json()
     assert (mine["kind"], mine["status"]) == ("count", "in-review")
     good(c.submit("ann"))

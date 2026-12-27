@@ -584,6 +584,36 @@ export function countableSet(draft: Draft, data: TaskData): string {
   return best?.id ?? draft.resultSetId;
 }
 
+const groupSlides = (data: TaskData) => [
+  ...new Set(data.groups.flatMap((group) => group.slideIds)),
+];
+
+export function countableIds(
+  data: TaskData,
+  resultSetId: string,
+  slideIds: readonly string[],
+): string[] {
+  const known = new Map(data.slides.map((slide) => [slide.id, slide]));
+  return slideIds.filter((id) => {
+    const slide = known.get(id);
+    return slide !== undefined && slideFits({ kind: "count", resultSetId }, data, slide);
+  });
+}
+
+export function withCountedSet(draft: Draft, data: TaskData, resultSetId: string): Draft {
+  const kept = draft.touched["groups"] ? countableIds(data, resultSetId, draft.slideIds) : [];
+  return {
+    ...draft,
+    resultSetId,
+    slideIds: kept.length > 0 ? kept : countableIds(data, resultSetId, groupSlides(data)),
+  };
+}
+
+function slidesForKind(draft: Draft, data: TaskData, kind: TaskKindKey, resultSetId: string) {
+  if (kind === "count") return countableIds(data, resultSetId, draft.slideIds);
+  return isCount(draft) && !draft.touched["groups"] ? groupSlides(data) : draft.slideIds;
+}
+
 export function withKind(draft: Draft, data: TaskData, kind: TaskKindKey): Draft {
   const resultSetId = kind === "count" ? countableSet(draft, data) : draft.resultSetId;
   const suggested =
@@ -592,6 +622,7 @@ export function withKind(draft: Draft, data: TaskData, kind: TaskKindKey): Draft
     ...draft,
     kind,
     resultSetId,
+    slideIds: slidesForKind(draft, data, kind, resultSetId),
     name: draft.nameSet ? draft.name : nameForKind(suggested, kind),
   };
 }
@@ -834,6 +865,11 @@ export function slideLine(sum: Summary, rsShort: string) {
   if (!sum.ns) return `${picked}, none has ${rsShort}.`;
   if (out) return `${picked}, ${sum.ns} with ${rsShort} and ${out} left out.`;
   return `${picked}, all with ${rsShort}.`;
+}
+
+export function blockedLine(blocked: number) {
+  if (blocked === 0) return "";
+  return ` ${slidesOf(blocked)} without finished cells cannot be picked.`;
 }
 
 export function countSlideLine(sum: Summary) {

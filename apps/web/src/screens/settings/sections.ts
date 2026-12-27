@@ -311,7 +311,7 @@ export const sectionRows: Record<Exclude<SettingsSection, "shortcuts">, SettingR
     ),
   ],
   notifications: [
-    row("noticeTask", "A task is given to me", "personal", "A new review task or an adjudication."),
+    row("noticeTask", "A task is given to me", "personal", "A new task or an adjudication."),
     row(
       "noticeMention",
       "Someone mentions me",

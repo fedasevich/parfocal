@@ -1318,6 +1318,12 @@ msgstr ""
 msgid "{0} of {1} shown. At least one researcher keeps admin rights, and giving or removing them is in the audit log."
 msgstr ""
 
+#. placeholder {0}: task.slides_submitted
+#. placeholder {1}: task.slides_assigned
+#: src/screens/my-work/to-review-tab.tsx
+msgid "{0} of {1} slides submitted"
+msgstr ""
+
 #. placeholder {0}: view.tasks.length
 #. placeholder {1}: tasks.length
 #: src/screens/project/tasks-tab.tsx
@@ -2063,6 +2069,10 @@ msgstr ""
 #. placeholder {0}: templates.length - builtIn
 #: src/screens/admin/templates.tsx
 msgid "{builtIn} come with Parfocal, {0} made here"
+msgstr ""
+
+#: src/screens/count-results/count-share.tsx
+msgid "{cells, plural, one {Only # cell} other {Only # cells}}"
 msgstr ""
 
 #: src/screens/review/viewer-frame.tsx
@@ -3280,6 +3290,10 @@ msgstr ""
 
 #: src/screens/review/ai-claim.tsx
 msgid "A cell in the sample"
+msgstr ""
+
+#: src/screens/count-results/agreement-help.tsx
+msgid "A cell that one person kept undefined lowers Same state but is not in kappa, so kappa can be higher."
 msgstr ""
 
 #: src/annotations/conflict-preview.tsx
@@ -8070,8 +8084,8 @@ msgstr ""
 msgid "Doubtful cells"
 msgstr ""
 
-#: src/screens/count-results/slide-agreement.tsx
-msgid "Doubtful cells were set by hand by someone, or lie close to a cutoff. Kappa leaves out cells that either person kept undefined. The first submitted count of each person is compared."
+#: src/screens/count-results/agreement-help.tsx
+msgid "Doubtful cells were set by hand by someone, or lie close to a cutoff. Read them first, because clear background cells make every agreement look good."
 msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
@@ -9778,8 +9792,8 @@ msgstr ""
 msgid "From"
 msgstr ""
 
-#. placeholder {0}: cellsText(part.kappa_cells)
-#: src/screens/count-results/slide-agreement.tsx
+#. placeholder {0}: cellsText(cells)
+#: src/screens/count-results/count-share.tsx
 msgid "from {0} cells"
 msgstr ""
 
@@ -10486,6 +10500,10 @@ msgstr ""
 msgid "How things look"
 msgstr ""
 
+#: src/screens/count-results/agreement-help.tsx
+msgid "How to read the agreement"
+msgstr ""
+
 #: src/screens/upload/result-problems.tsx
 msgid "How to read the class probabilities"
 msgstr ""
@@ -11144,8 +11162,8 @@ msgstr ""
 msgid "Just now"
 msgstr ""
 
-#: src/screens/count-results/slide-agreement.tsx
-msgid "Kappa is the agreement beyond chance, where 1 is full agreement and 0 is what chance alone would give. Read the doubtful cells first, because clear background cells make every agreement look good."
+#: src/screens/count-results/agreement-help.tsx
+msgid "Kappa is the agreement beyond chance. 1 is full agreement and 0 is what chance alone would give."
 msgstr ""
 
 #: src/screens/evaluation/cutoff-zone.tsx
@@ -13242,11 +13260,6 @@ msgstr ""
 msgid "No cells counted"
 msgstr ""
 
-#: src/screens/new-task/modals.tsx
-#: src/screens/new-task/slide-picker.tsx
-msgid "no cells to count"
-msgstr ""
-
 #: src/viewer/stain/stain-panel.tsx
 msgid "No cells were counted."
 msgstr ""
@@ -13328,6 +13341,11 @@ msgstr ""
 
 #: src/screens/dataset/dataset-screen.tsx
 msgid "No final layer is built yet."
+msgstr ""
+
+#: src/screens/new-task/modals.tsx
+#: src/screens/new-task/slide-picker.tsx
+msgid "No finished cells, so it cannot be picked"
 msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx
@@ -14522,10 +14540,16 @@ msgstr ""
 msgid "On"
 msgstr ""
 
-#. placeholder {0}: all.filter((slide) => slide.sets.includes(set.id) && (!counting || hasCellsOn(set, slide.id))).length
+#. placeholder {0}: all.filter((slide) => slide.sets.includes(set.id)).length
 #. placeholder {1}: sum.all
 #: src/screens/new-task/steps.tsx
 msgid "on {0} of {1}"
+msgstr ""
+
+#. placeholder {0}: cellSlidesOf(set)
+#. placeholder {1}: data.slides.length
+#: src/screens/new-task/steps.tsx
+msgid "on {0} of {1} slides"
 msgstr ""
 
 #: src/screens/my-work/to-review-tab.tsx
@@ -18095,6 +18119,10 @@ msgstr ""
 msgid "Same state"
 msgstr ""
 
+#: src/screens/count-results/slide-agreement.tsx
+msgid "Same state covers every cell in its row. Kappa leaves out cells that either person kept undefined."
+msgstr ""
+
 #: src/screens/developer/developer-screen.tsx
 #: src/screens/home/home-screen.tsx
 msgid "Sample"
@@ -21585,6 +21613,10 @@ msgstr ""
 
 #: src/viewer/use-outline-work.ts
 msgid "The first outline of {object} is back."
+msgstr ""
+
+#: src/screens/count-results/agreement-help.tsx
+msgid "The first submitted count of each person is compared."
 msgstr ""
 
 #: src/screens/project/folder-slides-editor.tsx
