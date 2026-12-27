@@ -51,6 +51,7 @@ class NotificationKind(StrEnum):
     TEMPLATE_OFFERED = "template-offered"
     PROJECT_ACCESS_ASKED = "project-access-asked"
     RESULT_IMPORT_DONE = "result-import-done"
+    COUNTS_SUBMITTED = "counts-submitted"
 
 
 class EmailStatus(StrEnum):

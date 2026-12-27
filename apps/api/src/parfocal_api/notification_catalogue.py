@@ -131,6 +131,13 @@ CATALOGUE: Mapping[NotificationKind, Entry] = {
         ALL,
         breaks_mute=False,
     ),
+    NotificationKind.COUNTS_SUBMITTED: Entry(
+        TargetKind.TASK,
+        "Everyone has submitted their count",
+        "Everyone in a counting task of yours has submitted. The results are ready to read.",
+        ALL,
+        breaks_mute=False,
+    ),
     NotificationKind.TASK_SIGNED_OFF: Entry(
         TargetKind.EVALUATION,
         "Task signed off",

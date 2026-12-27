@@ -36,6 +36,7 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
 from parfocal_api.problems import ConflictError, NotFoundError
 from parfocal_api.realtime import RealtimeClient
+from parfocal_api.review_locks import claim_task
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import audit, code_of
 from parfocal_api.stain_counts import (
@@ -78,6 +79,7 @@ from parfocal_api.task_count_models import (
     InsideCells,
     TaskCountState,
 )
+from parfocal_api.task_notices import tell_all_submitted
 from parfocal_api.worklist_events import announce_worklist, task_people
 from parfocal_common.result_store import ResultStore
 from parfocal_common.stain_counting import Mark, SameStainColoursError, brown_weights
@@ -345,6 +347,7 @@ async def submit_task_count(
     background: BackgroundTasks,
     live: RealtimeClient,
 ) -> TaskCountState:
+    await claim_task(connection, task_id)
     seat = await seat_to_change(connection, principal, task_id, slide_id)
     reason = submission.not_countable
     if reason is None:
@@ -367,6 +370,7 @@ async def submit_task_count(
     )
     people = [seat.me] if seat.own and seat.me is not None else list(seat.people)
     await mark_submitted(connection, seat, people, submitted=True)
+    await tell_all_submitted(connection, task_id, seat.me)
     if any(edit.density is None for edit in body.edits):
         await queue_edit_stain(connection, held.tenant_id, seat.task.project_id, held.id)
     await audit(

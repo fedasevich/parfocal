@@ -528,6 +528,35 @@ def test_a_counting_task_is_no_review(api: ApiAs, database: str) -> None:
     assert ([item["kind"] for item in team["done"]], team["open"]) == (["count"], [])
 
 
+def notices(c: Counting, who: str) -> list[dict[str, Any]]:
+    listed = good(c.at(who, "GET", "/api/me/notifications")).json()["notifications"]
+    return [item for item in listed if item["kind"] != "task-assigned"]
+
+
+def test_the_creator_hears_once_that_everyone_has_submitted(api: ApiAs, database: str) -> None:
+    c = counting(api, database, "own")
+    good(c.submit("ann"))
+    assert notices(c, "owner") == []
+    good(c.submit("ben"))
+    [told] = notices(c, "owner")
+    assert (told["kind"], told["task_id"]) == ("counts-submitted", c.task)
+    assert told["payload"] == {
+        "task_name": "Ki-67",
+        "task_kind": "count",
+        "title": "Everyone has submitted their count",
+    }
+    good(c.reopen("owner", "ann"))
+    good(c.submit("ann"))
+    assert len(notices(c, "owner")) == 1
+
+
+def test_opening_a_count_again_sends_no_notice_as_for_a_review(api: ApiAs, database: str) -> None:
+    c = counting(api, database, "own")
+    good(c.submit("ann"))
+    good(c.reopen("owner", "ann"))
+    assert notices(c, "ann") == []
+
+
 def test_a_person_added_after_a_shared_submission_has_nothing_to_do(
     api: ApiAs, database: str
 ) -> None:
