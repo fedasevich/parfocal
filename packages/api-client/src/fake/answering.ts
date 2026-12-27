@@ -1,6 +1,6 @@
 import { type HttpHandler, HttpResponse, http } from "msw";
 
-const readyPath = "/api/fake-ready";
+const readyPath = "/fake-ready";
 const readyHeader = "x-fake-api";
 const reloadedKey = "parfocal.fake-api-reloaded";
 const tries = 20;
