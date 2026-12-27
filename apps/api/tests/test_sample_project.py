@@ -20,7 +20,7 @@ from parfocal_api.sample_project import (
     sample_outline,
     sample_results,
 )
-from parfocal_api.showcase import FORMAT_GALLERY, VIEWER_SAMPLE, fixture_facts, viewer_sample_facts
+from parfocal_api.showcase import VIEWER_SAMPLE, fixture_facts, viewer_sample_facts
 from parfocal_api.showcase_results import (
     CELLS_MODEL,
     REGIONS_MODEL,
@@ -31,6 +31,7 @@ from parfocal_api.showcase_results import (
     model_regions,
     sample_bundle,
 )
+from parfocal_api.showcase_workspaces import FORMAT_GALLERY
 from parfocal_common.ingest import SAMPLE_FACTS_NAME, fixture_folder, fixture_original_key
 from parfocal_common.object_store import ObjectStore, StorageLocation
 

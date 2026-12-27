@@ -8,7 +8,7 @@ import httpx2
 import modal
 import pytest
 
-from parfocal_api.showcase import FORMAT_GALLERY
+from parfocal_api.showcase_workspaces import FORMAT_GALLERY
 from parfocal_common.object_store import ListedObject, ObjectStore, StorageError, StorageLocation
 from parfocal_deploy import reset as reset_module
 from parfocal_deploy.deploy import MIGRATE

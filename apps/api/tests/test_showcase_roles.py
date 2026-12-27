@@ -11,7 +11,7 @@ from parfocal_api.adjudications import list_my_adjudications
 from parfocal_api.my_work import MyStatus, list_tasks_assigned_by_me, my_review_tasks
 from parfocal_api.permissions import Grant, Permission, grant_for
 from parfocal_api.principals import MemberPrincipal
-from parfocal_api.showcase import WORKSPACES, seed
+from parfocal_api.showcase import seed
 from parfocal_api.showcase_comments import (
     BORDER_TITLE,
     FOCUS_TITLE,
@@ -27,6 +27,7 @@ from parfocal_api.showcase_roles import (
     account_of,
     role_emails_of,
 )
+from parfocal_api.showcase_workspaces import WORKSPACES
 from parfocal_api.tables import Role, TaskKind, review_tasks
 from parfocal_common.db import DatabaseScope, create_engine, scoped_transaction
 

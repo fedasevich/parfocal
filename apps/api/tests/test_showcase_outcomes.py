@@ -10,7 +10,6 @@ from test_showcase_annotation import example
 from parfocal_api.disagreement_queue import QueueRowState, QueueTag, get_disagreement_queue
 from parfocal_api.evaluation_report import get_evaluation_report
 from parfocal_api.principals import MemberPrincipal
-from parfocal_api.showcase import WORKSPACES
 from parfocal_api.showcase_annotation import CHECKED_TASK, EXAMPLE_TASK
 from parfocal_api.showcase_outcomes import (
     ADJUDICATOR_NOTE,
@@ -21,6 +20,7 @@ from parfocal_api.showcase_outcomes import (
     OUTCOME_TASK,
     THREAD_TITLE,
 )
+from parfocal_api.showcase_workspaces import WORKSPACES
 from parfocal_api.tables import Role, TaskScope
 from parfocal_common.db import DatabaseScope, create_engine, scoped_transaction
 

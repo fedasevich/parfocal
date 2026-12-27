@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from parfocal_api.showcase import FORMAT_GALLERY, VIEWER_SAMPLE
+from parfocal_api.showcase import VIEWER_SAMPLE
 from parfocal_api.showcase_results import (
     MODEL_RESULTS,
     folder_of,
@@ -13,6 +13,7 @@ from parfocal_api.showcase_results import (
     model_cells,
     model_regions,
 )
+from parfocal_api.showcase_workspaces import FORMAT_GALLERY
 from parfocal_common.chunk_store import build_cells
 
 REAL = {

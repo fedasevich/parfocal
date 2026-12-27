@@ -23,7 +23,7 @@ from parfocal_api.my_jobs import MyJobKind, list_my_jobs
 from parfocal_api.my_work import list_my_review_tasks
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.report_links import EXPIRED, shared_report
-from parfocal_api.showcase import WORKSPACES, seed
+from parfocal_api.showcase import seed
 from parfocal_api.showcase_folder import (
     AGENT_UPLOAD_FOLDER,
     BROKEN_SLIDE,
@@ -38,6 +38,7 @@ from parfocal_api.showcase_folder import (
     seed_http,
 )
 from parfocal_api.showcase_reviews import DRAWN_TASK, QUEUE_TASK
+from parfocal_api.showcase_workspaces import WORKSPACES
 from parfocal_api.tables import (
     Role,
     TaskKind,

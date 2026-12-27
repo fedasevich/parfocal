@@ -15,7 +15,8 @@ from parfocal_api.outline_types import (
 )
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.result_sets import list_slide_result_sets
-from parfocal_api.showcase import VIEWER_SAMPLE, WORKSPACES, seed
+from parfocal_api.showcase import VIEWER_SAMPLE, seed
+from parfocal_api.showcase_workspaces import WORKSPACES
 from parfocal_api.study_projects import STUDY_WORKSPACE
 from parfocal_api.tables import Role
 from parfocal_common.db import DatabaseScope, create_engine, scoped_transaction

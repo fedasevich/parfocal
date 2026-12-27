@@ -9,7 +9,8 @@ from test_showcase import RESULTS, EmptyStore
 from parfocal_api.my_work import list_my_review_tasks
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.review_objects import list_review_objects
-from parfocal_api.showcase import CELL_TOUR, CELLS_CHECKED, WORKSPACES, seed
+from parfocal_api.showcase import CELL_TOUR, CELLS_CHECKED, seed
+from parfocal_api.showcase_workspaces import WORKSPACES
 from parfocal_api.tables import Role
 from parfocal_common.db import DatabaseScope, create_engine, scoped_transaction
 

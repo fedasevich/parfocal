@@ -20,9 +20,7 @@ from parfocal_api.review_order import cancel_order_jobs
 from parfocal_api.review_order_job import order_one_slide
 from parfocal_api.sample_files import stored_facts
 from parfocal_api.showcase import (
-    FORMAT_GALLERY,
     PEOPLE,
-    Workspace,
     add_slide,
     join,
     lock,
@@ -46,6 +44,7 @@ from parfocal_api.showcase_reviews import (
     submit,
 )
 from parfocal_api.showcase_samples import PoolSlide, SamplePool, sample_pool
+from parfocal_api.showcase_workspaces import FORMAT_GALLERY, Workspace
 from parfocal_api.study_seats import STUDY_SEAT_DOMAIN, STUDY_SEAT_PREFIX
 from parfocal_api.tables import (
     BuiltInTemplate,

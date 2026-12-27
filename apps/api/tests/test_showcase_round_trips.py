@@ -11,7 +11,8 @@ from sqlalchemy.pool import Pool
 from test_showcase import EmptyStore, MemoryResults
 
 from parfocal_api import showcase
-from parfocal_api.showcase import WORKSPACES, seed
+from parfocal_api.showcase import seed
+from parfocal_api.showcase_workspaces import WORKSPACES
 
 pytestmark = pytest.mark.db
 

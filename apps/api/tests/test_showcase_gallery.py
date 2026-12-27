@@ -1,5 +1,6 @@
 from parfocal_api.sample_files import SampleFile, stored_facts
-from parfocal_api.showcase import FORMAT_GALLERY, fixture_facts, gallery_facts
+from parfocal_api.showcase import fixture_facts, gallery_facts
+from parfocal_api.showcase_workspaces import FORMAT_GALLERY
 from parfocal_common.ingest import fixture_folder, fixture_original_key
 from parfocal_common.object_store import StorageError
 

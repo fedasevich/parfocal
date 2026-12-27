@@ -14,8 +14,9 @@ from test_showcase import OPENABLE, RESULTS, EmptyStore, counts
 from test_showcase_outcomes import as_owner
 
 from parfocal_api.model_estimates import estimate_model_run
-from parfocal_api.showcase import FIXTURE_PREFIX, FORMAT_GALLERY, VIEWER_SAMPLE_FILE, seed
+from parfocal_api.showcase import FIXTURE_PREFIX, VIEWER_SAMPLE_FILE, seed
 from parfocal_api.showcase_outcomes import OUTCOME_TASK
+from parfocal_api.showcase_workspaces import FORMAT_GALLERY
 from parfocal_api.slide_tissue import read_mask
 from parfocal_common.ingest import fixture_original_key, sample_original_key
 from parfocal_common.object_store import StorageError

@@ -27,7 +27,7 @@ from parfocal_api.layer_groups import get_shared_layer_groups
 from parfocal_api.my_work import list_my_review_tasks
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.realtime import NoRealtime
-from parfocal_api.showcase import WORKSPACES, seed
+from parfocal_api.showcase import seed
 from parfocal_api.showcase_annotation import (
     CELLS_GROUP,
     EXAMPLE_NOTE,
@@ -35,6 +35,7 @@ from parfocal_api.showcase_annotation import (
     EXAMPLE_TASK,
     OUTLINES_GROUP,
 )
+from parfocal_api.showcase_workspaces import WORKSPACES
 from parfocal_api.tables import AnnotationChange, AnnotationKind, AnnotationOrigin, Role
 from parfocal_common import flatgeobuf
 from parfocal_common.db import DatabaseScope, create_engine, scoped_transaction

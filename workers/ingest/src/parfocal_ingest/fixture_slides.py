@@ -13,7 +13,7 @@ from pathlib import Path, PurePosixPath
 
 import httpx2
 
-from parfocal_api.showcase import FORMAT_GALLERY
+from parfocal_api.showcase_workspaces import FORMAT_GALLERY
 from parfocal_common.ingest import (
     FIXTURES_PREFIX,
     SAMPLE_FACTS_NAME,
