@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { ReviewTaskDetail, SlideState } from "@parfocal/api-client";
+import type { ReviewTaskDetail, SlideState, TaskStates } from "@parfocal/api-client";
 import {
   everyoneSubmitted,
   kappaText,
@@ -24,6 +24,7 @@ import {
   withKind,
 } from "../src/screens/new-task/model.ts";
 import { prefillApplied, prefilledDraft, taskPrefillOf } from "../src/screens/new-task/prefill.ts";
+import { reviewerProgress, taskStatus } from "../src/screens/project/model.ts";
 import { newTaskSearch } from "../src/search/route-searches.ts";
 
 const preset = {
@@ -181,4 +182,32 @@ test("a slide is open until each person on it has submitted", () => {
   assert.equal(everyoneSubmitted(state(["2026-12-01", null])), false);
   assert.equal(everyoneSubmitted(state(["2026-12-01", "2026-12-02"])), true);
   assert.equal(everyoneSubmitted(state([])), false);
+});
+
+test("a counting task is counted, not ready to sign off, and shows everyone's progress", () => {
+  const states = {
+    whole: false,
+    signed_off_at: null,
+    slides: [
+      {
+        slide_id: "s1",
+        reviewers: [
+          { user_id: "A", state: "submitted" },
+          { user_id: "B", state: "assigned" },
+        ],
+      },
+    ],
+  } as unknown as TaskStates;
+  const progress = reviewerProgress(states, "A", "count");
+  assert.deepEqual(
+    progress.map((row) => [row.userId, row.done, row.counted]),
+    [
+      ["A", 1, true],
+      ["B", 0, true],
+    ],
+  );
+  assert.equal(taskStatus(states, progress, "count").label, "Counting");
+  const done = progress.map((row) => ({ ...row, done: row.total }));
+  assert.equal(taskStatus(states, done, "count").label, "Counted");
+  assert.equal(taskStatus({ ...states, whole: true }, done, "review").label, "Ready to sign off");
 });

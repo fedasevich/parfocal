@@ -40,7 +40,7 @@ test("home shows the week, what is coming up and the projects, and links onward"
 }) => {
   await page.goto("/");
   await expect(
-    page.getByText("Thursday 15 October · 3 tasks in progress · 2 mentions"),
+    page.getByText("Thursday 15 October · 2 tasks in progress · 2 mentions"),
   ).toBeVisible();
   const week = page.getByRole("region", { name: "This week in your projects" });
   await expect(week).toContainText("147");

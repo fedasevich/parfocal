@@ -27,7 +27,11 @@ type ReviewerProgress = { userId: string; done: number; total: number; counted: 
 
 export const doneStates = new Set(["submitted", "disagreement-queue", "signed-off", "exported"]);
 
-export function reviewerProgress(states: TaskStates | undefined, me?: string): ReviewerProgress[] {
+export function reviewerProgress(
+  states: TaskStates | undefined,
+  me?: string,
+  kind?: TaskKind,
+): ReviewerProgress[] {
   const tally = new Map<string, ReviewerProgress>();
   for (const slide of states?.slides ?? []) {
     for (const reviewer of slide.reviewers) {
@@ -35,7 +39,7 @@ export function reviewerProgress(states: TaskStates | undefined, me?: string): R
         userId: reviewer.user_id,
         done: 0,
         total: 0,
-        counted: states?.whole !== false || reviewer.user_id === me,
+        counted: kind === "count" || states?.whole !== false || reviewer.user_id === me,
       };
       row.total += 1;
       if (doneStates.has(reviewer.state)) row.done += 1;

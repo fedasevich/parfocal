@@ -11,7 +11,7 @@ test("the greeting names the date, the tasks in progress, the mentions and the n
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Good afternoon, Lenka" })).toBeVisible();
   await expect(
-    page.getByText("Thursday 15 October · 3 tasks in progress · 2 mentions · Round 2 due Friday"),
+    page.getByText("Thursday 15 October · 2 tasks in progress · 2 mentions · Round 2 due Friday"),
   ).toBeVisible();
 });
 

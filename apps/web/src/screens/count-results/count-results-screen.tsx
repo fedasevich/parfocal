@@ -94,11 +94,19 @@ function SharedRow(props: SlideRowProps) {
           <TableCell>
             {tableQuery.isPending ? (
               <Loader label={t`Loading the numbers`} />
+            ) : whole === undefined ? (
+              <span className="text-fg-dim">
+                {count !== undefined && count.status !== "ready" ? (
+                  <Trans>The stain is not measured yet</Trans>
+                ) : (
+                  <Trans>The numbers could not load</Trans>
+                )}
+              </span>
             ) : (
               <ShareCell
-                share={whole?.positive_share}
-                low={whole?.share_low}
-                high={whole?.share_high}
+                share={whole.positive_share}
+                low={whole.share_low}
+                high={whole.share_high}
               />
             )}
           </TableCell>

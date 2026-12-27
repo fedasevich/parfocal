@@ -729,8 +729,8 @@ msgstr "{0} came without AI results. You can add results later."
 
 #. placeholder {0}: person.name
 #: src/screens/count-results/reopen-count.tsx
-msgid "{0} can change the count again"
-msgstr "{0} can change the count again"
+msgid "{0} can change the count again. The numbers are hidden until it is submitted."
+msgstr "{0} can change the count again. The numbers are hidden until it is submitted."
 
 #. placeholder {0}: format.integer(summary.cells)
 #: src/screens/project/slides-tab.tsx
@@ -21353,6 +21353,10 @@ msgstr "The next step is done as the {who}."
 msgid "The notifications page lists them all, newest first. Press one to open its target."
 msgstr "The notifications page lists them all, newest first. Press one to open its target."
 
+#: src/screens/count-results/count-results-screen.tsx
+msgid "The numbers could not load"
+msgstr "The numbers could not load"
+
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "The object in focus"
 msgstr "The object in focus"
@@ -21916,6 +21920,10 @@ msgstr "The split is saved as soon as you draw the line."
 #: src/viewer/stain/stain-panel.tsx
 msgid "The stain could not be measured. It works on slides in normal light, not on fluorescence."
 msgstr "The stain could not be measured. It works on slides in normal light, not on fluorescence."
+
+#: src/screens/count-results/count-results-screen.tsx
+msgid "The stain is not measured yet"
+msgstr "The stain is not measured yet"
 
 #: src/viewer/stain/stain-panel.tsx
 msgid "The stain values could not be loaded. Reload the page to try again."

@@ -57,7 +57,7 @@ export function TaskDetailsDrawer({
   const [older, setOlder] = useState<{ events: ActivityEvent[]; next: string | null } | null>(null);
   const [fetching, setFetching] = useState(false);
   const me = okData(useGetMe().data)?.user_id;
-  const progress = reviewerProgress(states, me);
+  const progress = reviewerProgress(states, me, task.kind);
   const status = taskStatus(states, progress, task.kind);
   const review = task.kind === "review";
   const count = task.kind === "count";

@@ -727,7 +727,7 @@ msgstr ""
 
 #. placeholder {0}: person.name
 #: src/screens/count-results/reopen-count.tsx
-msgid "{0} can change the count again"
+msgid "{0} can change the count again. The numbers are hidden until it is submitted."
 msgstr ""
 
 #. placeholder {0}: format.integer(summary.cells)
@@ -21344,6 +21344,10 @@ msgstr ""
 msgid "The notifications page lists them all, newest first. Press one to open its target."
 msgstr ""
 
+#: src/screens/count-results/count-results-screen.tsx
+msgid "The numbers could not load"
+msgstr ""
+
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "The object in focus"
 msgstr ""
@@ -21906,6 +21910,10 @@ msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx
 msgid "The stain could not be measured. It works on slides in normal light, not on fluorescence."
+msgstr ""
+
+#: src/screens/count-results/count-results-screen.tsx
+msgid "The stain is not measured yet"
 msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx
