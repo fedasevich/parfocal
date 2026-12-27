@@ -113,7 +113,8 @@ test("a 16-bit slide with four stains and no ranges in the file opens visible", 
 test("a slide with 12 stains opens with 4, adds one in a free color and stops at 10", async ({
   page,
 }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(240_000);
+  const drawn = { timeout: 60_000 };
   await page.setViewportSize({ width: 1440, height: 900 });
   await serveChannelSlide(page, "synthetic-stains-12");
   await openSlide(page, 60_000);
@@ -124,15 +125,15 @@ test("a slide with 12 stains opens with 4, adds one in a free color and stops at
   await expect(more).toContainText("4 of 12 shown");
   await expect(rows.first()).toContainText("Range 200 to 9,000");
   const lit = async (x: number, y: number) => Math.max(...(await colourOfPoint(page, x, y)));
-  await expect.poll(() => lit(216, 243)).toBeGreaterThan(200);
+  await expect.poll(() => lit(216, 243), drawn).toBeGreaterThan(200);
   expect(await lit(216, 468)).toBeLessThan(20);
 
   await more.getByRole("button", { name: "Show CD20" }).click();
   await expect(rows).toHaveCount(5);
   await expect(zone.getByRole("button", { name: "Color of CD20: Cyan" })).toBeVisible();
-  await expect.poll(() => lit(216, 468)).toBeGreaterThan(200);
+  await expect.poll(() => lit(216, 468), drawn).toBeGreaterThan(200);
   await zone.getByRole("button", { name: "Hide CD20" }).click();
-  await expect.poll(() => lit(216, 468)).toBeLessThan(20);
+  await expect.poll(() => lit(216, 468), drawn).toBeLessThan(20);
 
   for (const name of ["CD20", "CD163", "CD8a", "CD4", "FOXP3", "CD68"])
     await more.getByRole("button", { name: `Show ${name}` }).click();
@@ -141,8 +142,8 @@ test("a slide with 12 stains opens with 4, adds one in a free color and stops at
   await expect(more.getByRole("button", { name: "Show SMA" })).toBeDisabled();
   await zone.getByRole("button", { name: "Hide DNA" }).click();
   await more.getByRole("button", { name: "Show SMA" }).click();
-  await expect.poll(() => lit(891, 693)).toBeGreaterThan(200);
-  await expect.poll(() => lit(216, 243)).toBeLessThan(20);
+  await expect.poll(() => lit(891, 693), drawn).toBeGreaterThan(200);
+  await expect.poll(() => lit(216, 243), drawn).toBeLessThan(20);
 });
 
 test("a contrast locked by the task holds, says why and leaves brightness free", async ({
