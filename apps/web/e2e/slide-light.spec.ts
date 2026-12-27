@@ -132,15 +132,15 @@ test("a slide with 12 stains opens with 4, adds one in a free color and stops at
   await expect(rows).toHaveCount(5);
   await expect(zone.getByRole("button", { name: "Color of CD20: Cyan" })).toBeVisible();
   await expect.poll(() => lit(216, 468), drawn).toBeGreaterThan(200);
-  await zone.getByRole("button", { name: "Hide CD20" }).click();
+  await zone.getByRole("button", { name: "Remove CD20" }).click();
   await expect.poll(() => lit(216, 468), drawn).toBeLessThan(20);
 
   for (const name of ["CD20", "CD163", "CD8a", "CD4", "FOXP3", "CD68"])
     await more.getByRole("button", { name: `Show ${name}` }).click();
   await expect(rows).toHaveCount(10);
-  await expect(more).toContainText("Hide one to add another");
+  await expect(more).toContainText("Remove one to add another");
   await expect(more.getByRole("button", { name: "Show SMA" })).toBeDisabled();
-  await zone.getByRole("button", { name: "Hide DNA" }).click();
+  await zone.getByRole("button", { name: "Remove DNA" }).click();
   await more.getByRole("button", { name: "Show SMA" }).click();
   await expect.poll(() => lit(891, 693), drawn).toBeGreaterThan(200);
   await expect.poll(() => lit(216, 243), drawn).toBeLessThan(20);

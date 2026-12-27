@@ -16250,6 +16250,7 @@ msgid "Remove {0} from the workspace"
 msgstr "Remove {0} from the workspace"
 
 #: src/screens/upload/files-step.tsx
+#: src/viewer/slide-channels-zone.tsx
 msgid "Remove {name}"
 msgstr "Remove {name}"
 
@@ -21724,8 +21725,8 @@ msgid "The viewer and its tabs"
 msgstr "The viewer and its tabs"
 
 #: src/viewer/slide-channels-zone.tsx
-msgid "The viewer mixes up to {channelsDrawnAtOnce} stains at once. Hide one to add another."
-msgstr "The viewer mixes up to {channelsDrawnAtOnce} stains at once. Hide one to add another."
+msgid "The viewer mixes up to {channelsDrawnAtOnce} stains at once. Remove one to add another."
+msgstr "The viewer mixes up to {channelsDrawnAtOnce} stains at once. Remove one to add another."
 
 #: src/routes/flow-map.walkthrough.index.tsx
 msgid "The walkthrough follows the map from upload to the signed evaluation report. Play all runs the chapters in order, and each chapter also starts on its own."

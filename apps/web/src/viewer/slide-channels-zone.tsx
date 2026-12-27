@@ -145,10 +145,12 @@ function ColorPick({
 function ChannelRow({
   channel,
   inFile,
+  removable,
   onChange,
 }: {
   channel: ChannelView;
   inFile: Rgb | null;
+  removable: boolean;
   onChange: (change: ChannelChoice) => void;
 }) {
   const { t, i18n } = useLingui();
@@ -156,6 +158,7 @@ function ChannelRow({
   const numbers = new Intl.NumberFormat(i18n.locale);
   const low = numbers.format(Math.round(range[0]));
   const high = numbers.format(Math.round(range[1]));
+  const hiding = visible ? t`Hide ${name}` : t`Show ${name}`;
   return (
     <li className="grid min-w-0 gap-0.5" data-testid="slide-channel" data-visible={visible}>
       <div className="flex min-w-0 items-center gap-2">
@@ -170,8 +173,8 @@ function ChannelRow({
           {name}
         </span>
         <IconButton
-          icon={visible ? "eye" : "eye-off"}
-          label={visible ? t`Hide ${name}` : t`Show ${name}`}
+          icon={removable ? "close" : visible ? "eye" : "eye-off"}
+          label={removable ? t`Remove ${name}` : hiding}
           size="sm"
           onClick={() => onChange({ visible: !visible })}
         />
@@ -254,6 +257,7 @@ export function SlideChannels({
               <ChannelRow
                 key={channel.id}
                 channel={channel}
+                removable={many}
                 inFile={levels.channels[index]?.color ?? null}
                 onChange={(part) => change(index, part)}
               />
@@ -290,7 +294,7 @@ export function SlideChannels({
             </div>
             {full ? (
               <Hint>
-                {t`The viewer mixes up to ${channelsDrawnAtOnce} stains at once. Hide one to add another.`}
+                {t`The viewer mixes up to ${channelsDrawnAtOnce} stains at once. Remove one to add another.`}
               </Hint>
             ) : null}
           </section>

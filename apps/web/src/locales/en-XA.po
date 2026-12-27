@@ -16241,6 +16241,7 @@ msgid "Remove {0} from the workspace"
 msgstr ""
 
 #: src/screens/upload/files-step.tsx
+#: src/viewer/slide-channels-zone.tsx
 msgid "Remove {name}"
 msgstr ""
 
@@ -21715,7 +21716,7 @@ msgid "The viewer and its tabs"
 msgstr ""
 
 #: src/viewer/slide-channels-zone.tsx
-msgid "The viewer mixes up to {channelsDrawnAtOnce} stains at once. Hide one to add another."
+msgid "The viewer mixes up to {channelsDrawnAtOnce} stains at once. Remove one to add another."
 msgstr ""
 
 #: src/routes/flow-map.walkthrough.index.tsx

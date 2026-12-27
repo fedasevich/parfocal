@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-27
 
+- PILOT-172 Owner request 2026-12-27: work in parallel where possible, the counting tasks must be done by 9:00 on 2026-12-28.
 - PILOT-172 Owner request 2026-12-27: start building all the new counting tasks (PILOT-172 to PILOT-179, counting as its own task type with its tools), consulted with Gemini 4 Carbon.
 - PILOT-180 Owner 2026-12-27: does not like the three redesigns of the task form, so the task is dropped and taken off the board. The task form stays as it is. Counting still gets its own kind of task in it (PILOT-172).
 - PILOT-156 Owner, 2026-12-27: a cross instead of the eye on each stain. On slides with more than 10 stains the button takes the stain out of the list, so it shows a cross named Remove. Slides with fewer keep the eye, because their stains stay in the list. Not committed or released yet.
