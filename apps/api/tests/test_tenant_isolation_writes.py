@@ -279,6 +279,7 @@ def dropped(a: Seeded) -> object:
     return {"project_id": str(a.ids["project"]), "files": [{"path": "case-1/slide.svs"}]}
 
 
+ON_COUNTED_SET = {"result_set_id": seeded("summary_set")}
 ON_SLIDE = {"thread_id": seeded("slide_thread")}
 ON_ANNOTATE_TASK = {"task_id": seeded("annotate_task")}
 SHARED_OBJECT = {**ON_ANNOTATE_TASK, "annotation_id": seeded("shared_object")}
@@ -298,6 +299,15 @@ def import_source(_: Seeded) -> object:
 
 
 WRITE_ROUTES: dict[str, Write] = {
+    "measureCellStain": Write(path=ON_COUNTED_SET),
+    "changeStainCount": Write(
+        path=ON_COUNTED_SET, body=constant({"revision": 0, "rules": {"cutoffs": [0.4]}})
+    ),
+    "lockStainCount": Write(path=ON_COUNTED_SET, body=constant({"locked": True})),
+    "changeStainMarks": Write(
+        path=ON_COUNTED_SET,
+        body=lambda a: {"marks": [{"cell": a.stained_cell[0], "mark": "negative"}]},
+    ),
     "reorderFolderSlides": Write(body=lambda a: {"slide_ids": case_slides(a)}),
     "changeSlideDetails": Write(body=constant({"stain": "HE"})),
     "createAnnotation": Write(body=constant({"kind": "measurement", "geometry": LINE})),

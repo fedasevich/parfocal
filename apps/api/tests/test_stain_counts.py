@@ -143,6 +143,10 @@ def test_marks_tell_what_they_replaced_and_can_be_taken_away(api: ApiAs, databas
     assert good(client.get(f"{base(m)}/marks")).json()["undefined"] == [1]
     assert change(1, None) == "undefined"
     assert good(client.get(f"{base(m)}/marks")).json()["undefined"] == []
+    stray = {"marks": [{"cell": 1, "mark": "positive"}, {"cell": 4_000_000, "mark": "positive"}]}
+    refused = client.put(f"{base(m)}/marks", json=stray)
+    assert (refused.status_code, refused.json()["code"]) == (404, "no-such-cell")
+    assert good(client.get(f"{base(m)}/marks")).json()["positive"] == []
 
 
 def test_a_locked_count_changes_only_after_an_owner_opens_it(api: ApiAs, database: str) -> None:

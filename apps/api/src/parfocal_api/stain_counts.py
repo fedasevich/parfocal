@@ -89,6 +89,11 @@ class LockingNotAllowedError(ForbiddenError):
     title = "Only a project owner locks a count or opens it again"
 
 
+class UnknownCellError(NotFoundError):
+    code = "no-such-cell"
+    title = "This result set has no cell with that number"
+
+
 class SameColoursError(BadRequestError):
     code = "stain-colours-too-alike"
     title = "The two stain colors are too alike to tell apart"
@@ -381,6 +386,17 @@ async def cell_states(
     return told, states, summary.arrays
 
 
+async def check_cells(store: ResultStore, row: Any, cells: set[int]) -> None:
+    if not cells:
+        return
+    try:
+        summary = await read_summary(store, result_set_prefix(row.tenant_id, row.slide_id, row.id))
+    except MissingObjectError as error:
+        raise StainNotMeasuredError from error
+    if await asyncio.to_thread(cells.difference, summary.numbers()):
+        raise UnknownCellError
+
+
 def tallied(states: Sequence[CellState]) -> dict[CellState, int]:
     counts = dict.fromkeys(CellState, 0)
     for state in states:
@@ -559,8 +575,10 @@ async def change_stain_marks(
     changes: StainMarkChanges,
     principal: CurrentPrincipal,
     connection: TenantConnection,
+    results: Results,
 ) -> StainMarks:
     row = await countable_set(connection, principal, result_set_id)
+    await check_cells(results, row, {item.cell for item in changes.marks if item.mark is not None})
     held = await held_count(connection, principal, row)
     cells = [item.cell for item in changes.marks]
     known = {
