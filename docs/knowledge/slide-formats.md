@@ -93,3 +93,11 @@ A real 39-channel PhenoCycler file and a 22-channel Orion file showed four fault
 The Orion slide sends about 80 MB for its first view of 4 stains, because its 16-bit tiles are 1,024 px wide and barely compress.
 
 An uploaded OME-TIFF whose first level is grey gets the stain name "Fluorescence" instead of the default "H&E" (`is_fluorescent` in `pyramid.py`). A person can still change it.
+
+## Counting stained cells on immunohistochemistry slides
+
+- The darkness of a cell is the mean optical density inside its outline, unmixed with fixed white and fixed stain colors ([ADR 0462](../adr/0462-stain-darkness-is-a-side-file-of-mean-optical-density.md), stain darkness as a side file). It lives in its own file beside the cells, so the cell tiles stay as they were.
+- Black marking ink, pigment and red blood cells also absorb blue light and count as brown. An inked public slide had 87% of its brown outside every nucleus, a good one 27%, so the panel warns from 40%.
+- One cutoff does not fit every slide. A person looks at each slide and sets it there.
+- Look at a slide before using it as an example. Of three public Ki-67 slides only one was clear enough.
+- Data the seed reads must be listed in `SEED_DATA` of `modal_app.py`. The seed skips a missing example without a message.
