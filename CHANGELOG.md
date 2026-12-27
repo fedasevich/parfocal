@@ -2,6 +2,12 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.147.3 (2026-12-27)
+
+### Fixes
+
+- TEST-065: Wait for the saved answers before choosing where a review opens
+
 ## v0.147.2 (2026-12-27)
 
 ### Fixes
