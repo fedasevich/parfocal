@@ -2,6 +2,18 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.149.1 (2026-12-27)
+
+### Fixes
+
+- PILOT-168: Say that grading turns the undefined band off
+- TEST-065: Reopen a finished review on its card and not on the last object
+
+### Docs
+
+- PILOT-170: Record the live walk of counting stained cells
+- PILOT-164: Write down what counting stained cells taught
+
 ## v0.149.0 (2026-12-27)
 
 ### Features
