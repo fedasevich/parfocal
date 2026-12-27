@@ -2,11 +2,14 @@ import csv
 import io
 import uuid
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import pytest
 from db_support import ApiAs
 from hand_case_support import good
+from order_support import run_orders
+from storage_support import TEST_STORAGE, with_store
 from test_region_measurements import Made, add_layer
 from test_stain_counts import (
     AREA,
@@ -20,7 +23,11 @@ from test_stain_counts import (
 )
 from workspace_support import join_project, make_project, make_workspace, owner
 
+from parfocal_api.showcase_stains import STAIN_EXAMPLE
 from parfocal_api.tables import Role
+from parfocal_common.ingest import slide_prefix
+from parfocal_ingest.cell_stain_job import cell_stain_workflow
+from parfocal_ingest.workflow import Resources
 
 pytestmark = [pytest.mark.db, pytest.mark.usefixtures("storage")]
 
@@ -436,6 +443,22 @@ def test_submitting_asks_once_for_the_darkness_of_new_cells(api: ApiAs, database
     assert told["at"] == made["at"]
 
 
+def test_the_worker_measures_the_new_cells_of_a_submitted_count(
+    api: ApiAs, database: str, tmp_path: Path
+) -> None:
+    c = counting(api, database, "together")
+    key = f"{slide_prefix(c.made.workspace.tenant_id, c.made.slide)}Ki67-fields.tiff"
+    content = (STAIN_EXAMPLE / "Ki67-fields.tiff").read_bytes()
+    with_store(lambda store: store.put_object(key, content, "image/tiff"))
+    owner(database, f"UPDATE slides SET original_key = '{key}' WHERE id = '{c.made.slide}'")
+    good(c.edit("ann", outline=[100.0, 40.0, 900.0, 40.0, 900.0, 160.0, 100.0, 160.0]), 201)
+    good(c.submit("ann"))
+    stain = cell_stain_workflow(lambda: Resources(storage=TEST_STORAGE, work_dir=tmp_path))
+    run_orders(database, c.made.workspace.tenant_id, stain)
+    [measured] = good(c.get("ann", "/edits")).json()
+    assert 0 < measured["darkness"] < 1
+
+
 def test_a_count_stays_inside_the_chosen_regions(api: ApiAs, database: str) -> None:
     m = workspace(database)
     draw(m, api(m.workspace.people["owner"]), [[50, 50], [450, 50], [450, 150], [50, 150]])
@@ -472,6 +495,8 @@ def test_a_counting_task_is_no_review(api: ApiAs, database: str) -> None:
     task = f"/api/review-tasks/{c.task}"
     slide = f"{task}/slides/{c.made.slide}"
     assert refused(c.at("ann", "POST", f"{slide}/submit")) == (409, "counting-task")
+    opinion = c.at("ann", "PUT", f"{slide}/opinion", json={"answers": {}})
+    assert refused(opinion) == (409, "counting-task")
     assert refused(
         c.at("owner", "POST", f"{task}/reopen", json={"reason": "Counted wrong", "change": "none"})
     ) == (409, "counting-task")
@@ -483,6 +508,8 @@ def test_a_counting_task_is_no_review(api: ApiAs, database: str) -> None:
     good(c.submit("ann"))
     given = good(c.at("owner", "GET", "/api/me/assigned-tasks")).json()
     assert [(item["kind"], item["status"]) for item in given] == [("count", "submitted")]
+    team = good(c.at("owner", "GET", "/api/me/team")).json()
+    assert ([item["kind"] for item in team["done"]], team["open"]) == (["count"], [])
 
 
 def test_a_person_added_after_a_shared_submission_has_nothing_to_do(

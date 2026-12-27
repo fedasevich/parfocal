@@ -287,13 +287,19 @@ async def list_team_workload(
             reviewers=reviewers,
         )
 
+    def finished(task: Any) -> bool:
+        if task.kind != TaskKind.COUNT:
+            return task.signed_off_at is not None
+        people = paces.get(task.id, {}).values()
+        return bool(people) and all(pace.done == pace.assigned for pace in people)
+
     open_tasks = sorted(
-        (task for task in tasks if task.signed_off_at is None),
+        (task for task in tasks if not finished(task)),
         key=lambda task: task.due_on or task.created_at.date(),
     )
     done_tasks = sorted(
-        (task for task in tasks if task.signed_off_at is not None),
-        key=lambda task: task.signed_off_at,
+        (task for task in tasks if finished(task)),
+        key=lambda task: task.signed_off_at or task.created_at,
         reverse=True,
     )
     return TeamWorkload(

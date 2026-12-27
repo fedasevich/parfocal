@@ -136,10 +136,7 @@ test("submitting a shared count locks it for everyone until an owner opens it", 
   );
   const states = await body(getReviewTaskStates(togetherCountTaskId));
   assert.equal(states.slides[0]?.state, "submitted");
-  assert.equal(
-    await code(reopenTaskCount(togetherCountTaskId, slideId)),
-    "locking-count-not-allowed",
-  );
+  assert.equal(await code(reopenTaskCount(togetherCountTaskId, slideId)), "project-owners-only");
   as("DH");
   const open = await body(reopenTaskCount(togetherCountTaskId, slideId));
   assert.deepEqual([open.submitted_at, open.can_change], [null, true]);
