@@ -7913,6 +7913,10 @@ msgstr "Draw a line across {object} to split it into parts."
 msgid "Draw a line across {splitting} to split it into parts."
 msgstr "Draw a line across {splitting} to split it into parts."
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Draw a loop on the slide. Hold Space to move the slide, Esc to stop."
+msgstr "Draw a loop on the slide. Hold Space to move the slide, Esc to stop."
+
 #: src/screens/disagreements/outline-settle.tsx
 msgid "Draw a new outline"
 msgstr "Draw a new outline"
@@ -7920,6 +7924,15 @@ msgstr "Draw a new outline"
 #: src/app-tour/tour-chapters.ts
 msgid "Draw an outline or place a cell on the slide, pick its class, and edit any imported or AI object. Every change saves at once."
 msgstr "Draw an outline or place a cell on the slide, pick its class, and edit any imported or AI object. Every change saves at once."
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Draw around cells to set them"
+msgstr "Draw around cells to set them"
+
+#. placeholder {0}: names[choice]
+#: src/viewer/stain/stain-panel.tsx
+msgid "Draw around cells: {0}"
+msgstr "Draw around cells: {0}"
 
 #: ../../packages/ui/src/components/display-panel.tsx
 #: src/screens/new-task/how-step.tsx
@@ -11572,6 +11585,10 @@ msgstr "Look"
 msgid "Look at the first one"
 msgstr "Look at the first one"
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Look at the undefined cells"
+msgstr "Look at the undefined cells"
+
 #: src/viewer/stage-issue-cards.tsx
 msgid "Look over the slide yourself, or go on to the next slide."
 msgstr "Look over the slide yourself, or go on to the next slide."
@@ -12563,6 +12580,7 @@ msgstr "Newest first"
 #: src/screens/upload/viewer-flow.tsx
 #: src/study/participant-screen.tsx
 #: src/viewer/stage-guided-card.tsx
+#: src/viewer/stain/stain-panel.tsx
 msgid "Next"
 msgstr "Next"
 
@@ -12607,6 +12625,10 @@ msgstr "Next step"
 #: src/study/trace/replay-panel.tsx
 msgid "Next task"
 msgstr "Next task"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Next undefined cell"
+msgstr "Next undefined cell"
 
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Next version"
@@ -15538,6 +15560,7 @@ msgstr "Preview the report"
 
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/viewer/stage-guided-card.tsx
+#: src/viewer/stain/stain-panel.tsx
 msgid "Previous"
 msgstr "Previous"
 
@@ -15556,6 +15579,10 @@ msgstr "Previous step"
 #: src/study/trace/replay-panel.tsx
 msgid "Previous task"
 msgstr "Previous task"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Previous undefined cell"
+msgstr "Previous undefined cell"
 
 #. placeholder {0}: target.object
 #: src/viewer/stage-edge-cues.tsx
@@ -22770,6 +22797,11 @@ msgstr "Unchecked AI cells in the export"
 #: src/viewer/stain/stain-panel.tsx
 msgid "Undefined"
 msgstr "Undefined"
+
+#. placeholder {0}: at + 1
+#: src/viewer/stain/stain-panel.tsx
+msgid "Undefined cell {0} of {count}"
+msgstr "Undefined cell {0} of {count}"
 
 #: src/viewer/stain/stain-panel.tsx
 msgid "Undefined cells are not in the percentage."

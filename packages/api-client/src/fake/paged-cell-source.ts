@@ -174,7 +174,13 @@ export function pagedCellSource(options: PagedCellSourceOptions): PagedCellSourc
     const green = new Uint16Array(count);
     const blue = new Uint16Array(count);
     for (let cell = 0; cell < count; cell++) {
-      const brown = hash(cell, 40) < 0.3 ? 0.35 + hash(cell, 41) * 0.6 : hash(cell, 42) * 0.12;
+      const kind = hash(cell, 40);
+      const brown =
+        kind < 0.25
+          ? 0.35 + hash(cell, 41) * 0.6
+          : kind < 0.34
+            ? 0.12 + hash(cell, 41) * 0.23
+            : hash(cell, 42) * 0.12;
       const counterstain = 0.25 + hash(cell, 43) * 0.2;
       const steps = (blueShare: number, brownShare: number) =>
         Math.round((counterstain * blueShare + brown * brownShare) * 25_000);

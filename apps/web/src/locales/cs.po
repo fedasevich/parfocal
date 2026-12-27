@@ -7908,12 +7908,25 @@ msgstr ""
 msgid "Draw a line across {splitting} to split it into parts."
 msgstr ""
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Draw a loop on the slide. Hold Space to move the slide, Esc to stop."
+msgstr ""
+
 #: src/screens/disagreements/outline-settle.tsx
 msgid "Draw a new outline"
 msgstr ""
 
 #: src/app-tour/tour-chapters.ts
 msgid "Draw an outline or place a cell on the slide, pick its class, and edit any imported or AI object. Every change saves at once."
+msgstr ""
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Draw around cells to set them"
+msgstr ""
+
+#. placeholder {0}: names[choice]
+#: src/viewer/stain/stain-panel.tsx
+msgid "Draw around cells: {0}"
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx
@@ -11567,6 +11580,10 @@ msgstr ""
 msgid "Look at the first one"
 msgstr ""
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Look at the undefined cells"
+msgstr ""
+
 #: src/viewer/stage-issue-cards.tsx
 msgid "Look over the slide yourself, or go on to the next slide."
 msgstr ""
@@ -12558,6 +12575,7 @@ msgstr ""
 #: src/screens/upload/viewer-flow.tsx
 #: src/study/participant-screen.tsx
 #: src/viewer/stage-guided-card.tsx
+#: src/viewer/stain/stain-panel.tsx
 msgid "Next"
 msgstr ""
 
@@ -12601,6 +12619,10 @@ msgstr ""
 #: src/study/participant-screen.tsx
 #: src/study/trace/replay-panel.tsx
 msgid "Next task"
+msgstr ""
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Next undefined cell"
 msgstr ""
 
 #: src/screens/sign-off/sign-off-screen.tsx
@@ -15529,6 +15551,7 @@ msgstr ""
 
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/viewer/stage-guided-card.tsx
+#: src/viewer/stain/stain-panel.tsx
 msgid "Previous"
 msgstr ""
 
@@ -15546,6 +15569,10 @@ msgstr ""
 
 #: src/study/trace/replay-panel.tsx
 msgid "Previous task"
+msgstr ""
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Previous undefined cell"
 msgstr ""
 
 #. placeholder {0}: target.object
@@ -22760,6 +22787,11 @@ msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx
 msgid "Undefined"
+msgstr ""
+
+#. placeholder {0}: at + 1
+#: src/viewer/stain/stain-panel.tsx
+msgid "Undefined cell {0} of {count}"
 msgstr ""
 
 #: src/viewer/stain/stain-panel.tsx

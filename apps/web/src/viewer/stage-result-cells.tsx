@@ -72,6 +72,7 @@ import {
   setRegions,
   viewportRect,
 } from "./stage-geometry.ts";
+import { flyToCell, pickedCell } from "./stain/go-to-cell.ts";
 import { useStainedSet } from "./stain/use-stained-set.tsx";
 import { StartTaskWithSlide } from "./start-task-with-slide.tsx";
 import { useReviewConfidence, useScoreHidden } from "./use-score-hidden.ts";
@@ -245,7 +246,16 @@ function SetCells({
   const { paged, version } = usePagedCells(set.id, () =>
     showUndoToast({ message: t`The cells of ${set.name} could not be loaded. Trying again.` }),
   );
-  const { paints, cellsOf, stainKey, panel } = useStainedSet(set, paged, classPaints, where);
+  const [picked, setPicked] = useState<PickedCell | null>(null);
+  const { paints, cellsOf, stainKey, panel } = useStainedSet({
+    set,
+    paged,
+    classPaints,
+    inTask: where.inTask,
+    engine,
+    picked: picked?.number ?? null,
+    onPick: setPicked,
+  });
   const opacity = useDrawnSetOpacity(set.id);
   const host = useMapHost(engine, set.id);
   const { map } = useSlideMap(engine);
@@ -280,24 +290,15 @@ function SetCells({
       .catch((error: unknown) => console.error("result set cells did not page in", error));
   }, [paged, outlines, left, top, width, height]);
   const [drawn, setDrawn] = useState({ cells: 0, as: "none" });
-  const [picked, setPicked] = useState<PickedCell | null>(null);
   useCellCommentObjects(comments, set.id, outlines ? paged : null, picked);
   useEffect(() => {
     if (paged === null || focus === null) return;
     let current = true;
-    paged.cell(focus.number).then(
+    pickedCell(set.id, paged, paints, focus.number).then(
       (cell) => {
-        if (!current || cell === null || cell.removed || !focus.claim()) return;
-        const ring = Array.from(cell.ring);
-        setPicked({
-          id: `${set.id}:${cell.number}`,
-          number: cell.number,
-          typeName: paints[cell.classIndex]?.name ?? null,
-          score: cell.score / 255,
-          ring,
-        });
-        const area = outlineArea(ring);
-        if (area !== null && !opensAtPlace(engine, focus.object)) void engine.flyToArea(area);
+        if (!current || cell === null || !focus.claim()) return;
+        setPicked(cell);
+        if (!opensAtPlace(engine, focus.object)) flyToCell(engine, cell);
       },
       (error: unknown) => console.error("the searched cell did not load", error),
     );
@@ -422,7 +423,7 @@ function SetCells({
   });
   return (
     <>
-      {panel(picked?.number ?? null)}
+      {panel}
       {picked === null ? null : (
         <PickedCellCard
           key={picked.id}

@@ -42,19 +42,104 @@ function StateRow({ state, cells }: { state: CellState; cells: number }) {
   );
 }
 
+const choices: readonly StainMarkName[] = ["positive", "negative", "undefined", "left-out"];
+
+type OnMark = (cell: number, mark: StainMarkName | null) => void;
+
+type Correcting = {
+  readonly picked: number | null;
+  readonly undefinedCells: readonly number[];
+  readonly brush: StainMarkName | null;
+  readonly onBrush: (brush: StainMarkName | null) => void;
+  readonly onGoTo: (cell: number) => void;
+  readonly onMark: OnMark;
+};
+
+function UndefinedWalk({ picked, undefinedCells, onGoTo }: Correcting) {
+  const { t } = useLingui();
+  const count = undefinedCells.length;
+  if (count === 0) return null;
+  const at = picked === null ? -1 : undefinedCells.indexOf(picked);
+  const go = (step: number) => {
+    const next = undefinedCells[(at < 0 ? (step > 0 ? 0 : count - 1) : at + step + count) % count];
+    if (next !== undefined) onGoTo(next);
+  };
+  return (
+    <div className="flex items-center gap-1 text-body-sm text-fg-dim" data-testid="stain-walk">
+      <span className="flex-1 tabular-nums">
+        {at < 0 ? (
+          <Trans>Look at the undefined cells</Trans>
+        ) : (
+          <Trans>
+            Undefined cell {at + 1} of {count}
+          </Trans>
+        )}
+      </span>
+      <Button
+        size="sm"
+        variant="ghost"
+        aria-label={t`Previous undefined cell`}
+        onClick={() => go(-1)}
+      >
+        {t`Previous`}
+      </Button>
+      <Button
+        size="sm"
+        variant="secondary"
+        aria-label={t`Next undefined cell`}
+        onClick={() => go(1)}
+      >
+        {t`Next`}
+      </Button>
+    </div>
+  );
+}
+
+function BrushRow({ brush, onBrush }: Correcting) {
+  const { t } = useLingui();
+  const names = useStateNames();
+  return (
+    <div className="grid gap-1.5" data-testid="stain-brush">
+      <span className="text-body-sm text-fg-dim">
+        <Trans>Draw around cells to set them</Trans>
+      </span>
+      <fieldset aria-label={t`Draw around cells to set them`} className="flex flex-wrap gap-1">
+        {choices.map((choice) => (
+          <Button
+            key={choice}
+            size="sm"
+            variant={brush === choice ? "primary" : "secondary"}
+            aria-pressed={brush === choice}
+            aria-label={t`Draw around cells: ${names[choice]}`}
+            onClick={() => onBrush(brush === choice ? null : choice)}
+          >
+            {names[choice]}
+          </Button>
+        ))}
+      </fieldset>
+      {brush === null ? null : (
+        <Hint>
+          <Trans>Draw a loop on the slide. Hold Space to move the slide, Esc to stop.</Trans>
+        </Hint>
+      )}
+    </div>
+  );
+}
+
 function PickedMark({
   cell,
   view,
   disabled,
+  onMark,
 }: {
   cell: number;
   view: StainCountView;
   disabled: boolean;
+  onMark: OnMark;
 }) {
   const { t } = useLingui();
   const names = useStateNames();
   const mark = view.marks.get(cell);
-  const choices: readonly StainMarkName[] = ["positive", "negative", "undefined", "left-out"];
   return (
     <div className="grid gap-1.5 border-t border-line pt-3" data-testid="stain-picked">
       <span className="text-body-sm text-fg">
@@ -68,7 +153,7 @@ function PickedMark({
             variant={mark === choice ? "primary" : "secondary"}
             aria-pressed={mark === choice}
             disabled={disabled}
-            onClick={() => void view.markCells([cell], mark === choice ? null : choice)}
+            onClick={() => onMark(cell, mark === choice ? null : choice)}
           >
             {names[choice]}
           </Button>
@@ -149,7 +234,8 @@ function Cautions({ view }: { view: StainCountView }) {
   );
 }
 
-function Counting({ view, picked }: { view: StainCountView; picked: number | null }) {
+function Counting({ view, ...correcting }: { view: StainCountView } & Correcting) {
+  const { picked, onMark } = correcting;
   const { t } = useLingui();
   const { state, rules, counted } = view;
   if (state === undefined || rules === null) return null;
@@ -208,7 +294,11 @@ function Counting({ view, picked }: { view: StainCountView; picked: number | nul
         </Hint>
       ) : null}
       <Share view={view} />
-      {picked === null ? null : <PickedMark cell={picked} view={view} disabled={still} />}
+      <UndefinedWalk {...correcting} />
+      {picked === null ? null : (
+        <PickedMark cell={picked} view={view} disabled={still} onMark={onMark} />
+      )}
+      {still ? null : <BrushRow {...correcting} />}
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="secondary" disabled={!view.canUndo || still} onClick={view.undo}>
           {t`Undo cutoff`}
@@ -263,15 +353,14 @@ export function StainPanel({
   name,
   open,
   view,
-  picked,
   onToggle,
+  ...correcting
 }: {
   name: string;
   open: boolean;
   view: StainCountView;
-  picked: number | null;
   onToggle: () => void;
-}) {
+} & Correcting) {
   const { t } = useLingui();
   return (
     <DockCard section="objects" order={open ? -1 : 8}>
@@ -294,7 +383,7 @@ export function StainPanel({
         }
       >
         {!open ? null : view.state?.status === "ready" ? (
-          <Counting view={view} picked={picked} />
+          <Counting view={view} {...correcting} />
         ) : (
           <Asking view={view} />
         )}

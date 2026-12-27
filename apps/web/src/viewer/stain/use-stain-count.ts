@@ -3,6 +3,7 @@ import {
   getGetCellStainFileUrl,
   getGetCellStainQueryKey,
   getListStainMarksQueryKey,
+  type StainMark,
   useChangeStainCount,
   useChangeStainMarks,
   useGetCellStain,
@@ -32,6 +33,7 @@ import {
 import { marksOf, rulesOf, sameRules, savedRules } from "./stain-rules.ts";
 
 const pollMs = 2000;
+const marksPerRequest = 5000;
 
 const sameOrigin: typeof fetch = (input, init) =>
   fetch(input, { ...init, credentials: "same-origin" });
@@ -129,30 +131,38 @@ export function useStainCount(setId: string, paged: PagedCells | null, open: boo
     wanted.current = back;
     void persist();
   };
-  const markCells = async (
-    cells: readonly number[],
-    wanted: StainMarkName | null,
-  ): Promise<void> => {
-    if (cells.length === 0) return;
-    try {
+  const sendMarks = async (marks: readonly StainMark[]): Promise<StainMark[]> => {
+    const before: StainMark[] = [];
+    for (let from = 0; from < marks.length; from += marksPerRequest) {
       const answer = await mark.mutateAsync({
         resultSetId: setId,
-        data: { marks: cells.map((cell) => ({ cell, mark: wanted })) },
+        data: { marks: marks.slice(from, from + marksPerRequest) },
       });
-      const before = okData(answer)?.marks ?? [];
+      before.push(...(okData(answer)?.marks ?? []));
+    }
+    return before;
+  };
+  const markCells = async (
+    cells: readonly number[],
+    wantedMark: StainMarkName | null,
+  ): Promise<boolean> => {
+    if (cells.length === 0) return false;
+    try {
+      const before = await sendMarks(cells.map((cell) => ({ cell, mark: wantedMark })));
       await client.invalidateQueries({ queryKey: getListStainMarksQueryKey(setId) });
       showUndoToast({
         message:
           cells.length === 1 ? t`Cell ${cells[0] ?? 0} changed` : t`${cells.length} cells changed`,
         undo: () => {
-          mark
-            .mutateAsync({ resultSetId: setId, data: { marks: before } })
+          sendMarks(before)
             .then(() => client.invalidateQueries({ queryKey: getListStainMarksQueryKey(setId) }))
             .catch(() => showUndoToast({ message: t`The change could not be undone` }));
         },
       });
+      return true;
     } catch {
       showUndoToast({ message: t`The cells were not changed. Try again.` });
+      return false;
     }
   };
   const weights = useMemo(
