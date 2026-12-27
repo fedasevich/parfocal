@@ -2,6 +2,16 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.147.1 (2026-12-27)
+
+### Fixes
+
+- TEST-065: Keep the panel hidden in a middle button pan and load test slides from R2
+
+### Docs
+
+- PILOT-156: Log v0.147.0, the live kidney slide and the new storage key
+
 ## v0.147.0 (2026-12-27)
 
 ### Features
