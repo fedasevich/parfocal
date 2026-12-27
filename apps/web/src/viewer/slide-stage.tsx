@@ -1167,11 +1167,7 @@ function OpenedSlide({
                   </div>
                   {compare?.panes}
                 </div>
-                <DockPlace
-                  section="under-slide"
-                  onSlot={placeSlot}
-                  className="shrink-0 empty:hidden"
-                />
+                <DockPlace section="under-slide" onSlot={placeSlot} />
               </div>
               {bare ? null : (
                 <StageInspector

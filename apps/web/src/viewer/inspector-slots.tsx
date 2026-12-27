@@ -37,11 +37,11 @@ export function useInspectorSlots(): readonly [InspectorSlots, PlaceSlot] {
 export function DockPlace({
   section,
   onSlot,
-  className,
+  className = "shrink-0 empty:hidden",
 }: {
   section: InspectorSection;
   onSlot: PlaceSlot;
-  className: string;
+  className?: string;
 }) {
   const place = useCallback(
     (node: HTMLDivElement | null) => onSlot(section, node),
