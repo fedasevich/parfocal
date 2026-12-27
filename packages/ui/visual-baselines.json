@@ -4662,13 +4662,13 @@
     },
     {
       "file": "controls-select--long-names--dark--comfortable.png",
-      "sha256": "1f1c4c3beaf29590e0c35d9637b695bf56c0a5e43ab68b8724136b00c867896c",
-      "bytes": 24060
+      "sha256": "2948900d276097cd2f5eb5dbd01ec966b403a29f5e72fe5fe5257c217ba66341",
+      "bytes": 23849
     },
     {
       "file": "controls-select--long-names--light--comfortable.png",
-      "sha256": "d08ec9f80d82da65d4d253f9fd3b17e845ec54d72a926f8de7f1f11ca980b3ce",
-      "bytes": 27051
+      "sha256": "51af17d6a6104d45947994ae42f44e44a5ab1d32f1eecdd029933f07406e3d73",
+      "bytes": 26908
     },
     {
       "file": "controls-select--open--dark--comfortable.png",
