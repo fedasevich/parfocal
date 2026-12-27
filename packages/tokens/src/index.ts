@@ -238,7 +238,7 @@ export const densitySpacingPx = {
   "cell-y": { comfortable: 8, compact: 4 },
   "head-h": { comfortable: 32, compact: 28 },
   "head-y": { comfortable: 7, compact: 4 },
-  "panel-gap": { comfortable: 22, compact: 14 },
+  "panel-gap": { comfortable: 12, compact: 8 },
   "panel-pad": { comfortable: 20, compact: 14 },
   "foot-x": { comfortable: 20, compact: 14 },
   "foot-top": { comfortable: 14, compact: 10 },

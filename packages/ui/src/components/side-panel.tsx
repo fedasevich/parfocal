@@ -77,7 +77,7 @@ function SidePanel({
             <ScrollArea className="min-h-0 flex-1">
               <div
                 data-slot="side-panel-body"
-                className="flex flex-col gap-3 p-(--density-panel-pad) [--space-zone:12px] max-sm:p-3"
+                className="flex flex-col gap-(--density-panel-gap) p-(--density-panel-pad) [--space-zone:12px] max-sm:p-3"
               >
                 {tab.body}
               </div>
