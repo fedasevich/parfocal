@@ -2,6 +2,16 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.149.0 (2026-12-27)
+
+### Features
+
+- PILOT-168: Grade positive cells with three cutoffs and an H-score
+
+### Other
+
+- PILOT-168: Raise the size budget of all app code
+
 ## v0.148.0 (2026-12-27)
 
 ### Features
