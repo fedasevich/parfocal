@@ -2,6 +2,16 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.146.2 (2026-12-27)
+
+### Fixes
+
+- PILOT-151: Let the live connection of an unused window rest
+
+### Docs
+
+- TEST-065: Log v0.146.1
+
 ## v0.146.1 (2026-12-27)
 
 ### Fixes
