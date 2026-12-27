@@ -4,6 +4,9 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-27
 
+- PILOT-170 Lead, production touch: added the project Counting Ki-67 cells to the three demo workspaces with a one-off run of the seed image on Modal, gave it the members of the format gallery (30 rows) and one class Nucleus (3 rows). No reset. Walked live on v0.148.0: opens in 2.6 s, measuring took 20 s, cutoff 0.30 gives 16.5% against 16.2% marked by the dataset, a mark by hand, the CSV and a reload keep the numbers. The walk found that the owner had no seat on the project and that going to a cell zoomed far too close, both fixed.
+- PILOT-169 Lead: measured on 47 labelled fields, picking the stain colors from two cells changes the error of the share from 3.8 to 3.7 points at the start cutoff, so the app offers it and does not recommend it.
+- PILOT-168 Lead: positive cells can now be graded as weak, moderate and strong with three cutoffs, which gives the H-score in the panel. The control sits in the counting options. Three cutoffs never cross, and the undefined band is off while grading.
 - PILOT-170 Lead, production touch: 8 new files under fixture-slides/Ki67-fields-tiff in parfocal-dev-eu, nothing overwritten, about 3 MB, no cost worth naming.
 - PILOT-167 Lead: the test that attacks every write from another workspace now covers measuring, the cutoff, the lock and the marks. It showed that a mark was accepted for a cell number the result set does not have. Such a mark is refused now.
 - PILOT-165 Lead: a recount of 1,000,000 cells takes 8 ms in the browser (result file 2026-12-27-stain-recount-speed.md). The seed job on Modal now carries the nuclei of the Ki-67 example, without which it would have skipped the project silently.

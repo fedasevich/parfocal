@@ -163,3 +163,39 @@ test("a class can be left out and a cell can give the brown of the slide", async
   await options.getByRole("button", { name: "Use the standard colors" }).click();
   await expect(panel.getByTestId("stain-positive")).toHaveText(String(positive));
 });
+
+test("positive cells can be graded with three cutoffs that never cross", async ({ page }) => {
+  test.setTimeout(90_000);
+  const panel = await openCount(page);
+  await panel.getByRole("button", { name: "Measure the stain" }).click();
+  await expect(panel.getByTestId("stain-histogram")).toBeVisible({ timeout: 15_000 });
+  await panel.getByText("Counting options").click();
+  const grading = panel.getByRole("checkbox", {
+    name: "Grade positive cells as weak, moderate or strong",
+  });
+  await grading.click();
+  await expect(panel.getByTestId("stain-from-weak")).toHaveText("0.20");
+  await expect(panel.getByTestId("stain-from-moderate")).toHaveText("0.40");
+  await expect(panel.getByTestId("stain-from-strong")).toHaveText("0.60");
+  const grades = [
+    await cells(page, "weak"),
+    await cells(page, "moderate"),
+    await cells(page, "strong"),
+  ];
+  const negative = await cells(page, "negative");
+  const [weak = 0, moderate = 0, strong = 0] = grades;
+  const counted = weak + moderate + strong + negative;
+  expect(counted).toBe(900);
+  await expect(panel.getByTestId("stain-h-score")).toHaveText(
+    String(Math.round((100 * (weak + 2 * moderate + 3 * strong)) / counted)),
+  );
+
+  await panel.getByRole("slider", { name: "Weak from this darkness" }).focus();
+  await page.keyboard.press("End");
+  await expect(panel.getByTestId("stain-from-weak")).toHaveText("0.39");
+  await expect(panel.getByTestId("stain-from-moderate")).toHaveText("0.40");
+
+  await grading.click();
+  await expect(panel.getByTestId("stain-cutoff")).toHaveText("0.39");
+  await expect(panel.getByTestId("stain-h-score")).toHaveCount(0);
+});

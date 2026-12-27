@@ -21,7 +21,7 @@ import { DockCard } from "../inspector-slots.tsx";
 import type { CellState, StainMarkName } from "../viewer-engine.ts";
 import { StainHistogram } from "./stain-histogram.tsx";
 import { StainOptions } from "./stain-options.tsx";
-import { cutoffStep, stateHex, widestBand, withBand } from "./stain-rules.ts";
+import { cutoffStep, gradeNames, isGraded, stateHex, widestBand, withBand } from "./stain-rules.ts";
 import { useStateNames } from "./state-names.ts";
 import type { StainCountView } from "./use-stain-count.ts";
 
@@ -193,7 +193,7 @@ function PickedMark({
       </fieldset>
       <Hint>
         {mark === undefined ? (
-          <Trans>The cutoff decides. A choice here stays when the cutoff moves.</Trans>
+          <Trans>Set by the cutoff. Choose a state to fix this cell by hand.</Trans>
         ) : (
           <Trans>Set by hand. Press it again to let the cutoff decide.</Trans>
         )}
@@ -205,7 +205,7 @@ function PickedMark({
 function Share({ view }: { view: StainCountView }) {
   const numbers = view.counted?.numbers;
   if (numbers === undefined) return null;
-  const { positiveShare } = numbers;
+  const { positiveShare, hScore } = numbers;
   return (
     <div className="grid gap-2">
       <p className="text-body text-fg" data-testid="stain-share">
@@ -218,10 +218,29 @@ function Share({ view }: { view: StainCountView }) {
           </>
         )}
       </p>
+      {hScore === null ? null : (
+        <p className="text-body-sm text-fg-dim">
+          <Trans>
+            H-score{" "}
+            <b className="tabular-nums text-fg" data-testid="stain-h-score">
+              {Math.round(hScore)}
+            </b>{" "}
+            of 300
+          </Trans>
+        </p>
+      )}
       <dl className="grid gap-1">
-        <StateRow state="positive" cells={numbers.positive} />
+        {hScore === null ? (
+          <StateRow state="positive" cells={numbers.positive} />
+        ) : (
+          gradeNames
+            .toReversed()
+            .map((grade) => <StateRow key={grade} state={grade} cells={numbers.counts[grade]} />)
+        )}
         <StateRow state="negative" cells={numbers.negative} />
-        <StateRow state="undefined" cells={numbers.undefined} />
+        {hScore === null || numbers.undefined > 0 ? (
+          <StateRow state="undefined" cells={numbers.undefined} />
+        ) : null}
         {numbers.counts["left-out"] > 0 ? (
           <StateRow state="left-out" cells={numbers.counts["left-out"]} />
         ) : null}
@@ -230,6 +249,24 @@ function Share({ view }: { view: StainCountView }) {
         ) : null}
       </dl>
     </div>
+  );
+}
+
+function GradeCutoffs({ cutoffs }: { cutoffs: readonly number[] }) {
+  const names = useStateNames();
+  return (
+    <dl className="flex flex-wrap gap-x-4 gap-y-1 text-body-sm text-fg-dim">
+      {gradeNames.map((grade, at) => (
+        <div key={grade} className="flex gap-1">
+          <dt>
+            <Trans>{names[grade]} from</Trans>
+          </dt>
+          <dd className="font-medium tabular-nums text-fg" data-testid={`stain-from-${grade}`}>
+            {(cutoffs[at] ?? 0).toFixed(2)}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -361,31 +398,35 @@ function Counting({
         onChange={view.move}
         onDone={view.settle}
       />
-      <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm text-fg-dim">
-        <span>
-          <Trans>
-            Positive from darkness{" "}
-            <b className="tabular-nums text-fg" data-testid="stain-cutoff">
-              {(rules.cutoffs[0] ?? 0).toFixed(2)}
-            </b>
-          </Trans>
-        </span>
-        <span className="flex items-center gap-2">
-          <Trans>Undefined within ±</Trans>
-          <NumberStepper
-            label={t`Width of the undefined band`}
-            className="[&_input]:w-9"
-            value={rules.undefined}
-            min={0}
-            max={widestBand}
-            step={cutoffStep}
-            format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}
-            disabled={still}
-            onValueChange={(next) => next !== null && view.move(withBand(rules, next))}
-            onValueCommitted={view.settle}
-          />
-        </span>
-      </div>
+      {isGraded(rules) ? (
+        <GradeCutoffs cutoffs={rules.cutoffs} />
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm text-fg-dim">
+          <span>
+            <Trans>
+              Positive from darkness{" "}
+              <b className="tabular-nums text-fg" data-testid="stain-cutoff">
+                {(rules.cutoffs[0] ?? 0).toFixed(2)}
+              </b>
+            </Trans>
+          </span>
+          <span className="flex items-center gap-2">
+            <Trans>Undefined within ±</Trans>
+            <NumberStepper
+              label={t`Width of the undefined band`}
+              className="[&_input]:w-9"
+              value={rules.undefined}
+              min={0}
+              max={widestBand}
+              step={cutoffStep}
+              format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}
+              disabled={still}
+              onValueChange={(next) => next !== null && view.move(withBand(rules, next))}
+              onValueCommitted={view.settle}
+            />
+          </span>
+        </div>
+      )}
       {state.count.revision === 0 && !still ? (
         <Hint>
           <Trans>0.20 is only a start. Move the line until the outlines match what you see.</Trans>

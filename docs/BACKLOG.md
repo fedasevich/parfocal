@@ -5851,34 +5851,34 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   Done when the slides open in a private project of the app, a result file names the format, stain, number of slides and cells without anything about a patient, and the log says what may be shown where.
   Depends on nothing. Size: S.
   Needs: owner.
-- [ ] PILOT-164 · Every cell knows how dark its stain is
+- [x] PILOT-164 · Every cell knows how dark its stain is
   Supervisor meeting, passed on by the owner 2026-12-27: select dark cells. A cell has an outline, a class and a score today, but no colour value, so nothing can be sorted or cut by darkness.
   Separate the brown marker (DAB) from the blue counterstain (hematoxylin) by colour deconvolution and store the mean optical density of both per cell, inside the nucleus, for cells from a model run and for imported cells. First check on public immunohistochemistry slides with a fitting licence that InstanSeg finds both brown and blue nuclei, since a detector that misses one kind makes every percentage wrong.
   Built without the ring around the nucleus, because the evaluation showed no gain for nuclear markers and the ring reads neighbours. Membrane markers such as HER2 and PD-L1 are not supported and the app says so (ADR 0462, stain darkness as a side file).
 Done when unit tests cover the separation on known colours, a result file gives the share of brown and blue nuclei found on public slides, and a result set stores the values without slowing down the cell tiles measurably.
   Depends on nothing. Size: L.
-- [ ] PILOT-165 · A doctor picks the dark cells with a cutoff and sees them change at once
+- [x] PILOT-165 · A doctor picks the dark cells with a cutoff and sees them change at once
   Supervisor meeting, passed on by the owner 2026-12-27: select dark cells, update the colour thresholding. There is a cutoff for AI scores in the evaluation (PILOT-154, how good the AI's scores are), but none for colour.
-  In the viewer a slider over a histogram of the cells' darkness sets where positive begins. The outlines change colour and the counts change while it moves. One cutoff gives positive and negative, three give negative, weak, moderate and strong. The cutoff belongs to the slide or the whole project, is saved with who set it, can be undone and can be locked by a task as the slide light is.
+  In the viewer a slider over a histogram of the cells' darkness sets where positive begins. The outlines change colour and the counts change while it moves. One cutoff gives positive and negative, three give negative, weak, moderate and strong. The cutoff belongs to one result on one slide, because one cutoff does not fit every slide, is saved with who set it, can be undone and can be locked by a project owner.
   Done when browser tests move the cutoff by mouse and keyboard and check colours, counts, saving, undo and the lock, and a slide with 100,000 cells follows the slider without a visible delay, measured in a result file.
   Depends on PILOT-164. Size: L.
-- [ ] PILOT-166 · A cell can stay undefined
+- [x] PILOT-166 · A cell can stay undefined
   Supervisor meeting, passed on by the owner 2026-12-27: the doctor defines something, and there should be undefined things. A decision can be Unsure today, but a cell has no class that says neither positive nor negative.
   Cells close to the cutoff start as undefined, in a band the doctor can widen, narrow or switch off. The doctor can also mark any cell undefined or define it. Undefined cells have their own colour, are counted on their own and never slip into the positive or negative share without saying so. A button goes through them one by one.
   Done when tests cover the band, marking by hand, the walk through undefined cells and the counts, and an export keeps undefined as its own value.
   Depends on PILOT-165. Size: M.
-- [ ] PILOT-167 · The doctor corrects cells
+- [x] PILOT-167 · The doctor corrects cells
   Supervisor meeting, passed on by the owner 2026-12-27: give doctors interactive possibilities in the segmentation of cells.
   A click, or a box or freehand line around several cells, makes them positive, negative or undefined. Missed cells can be added and wrong ones removed with the tools that exist. A correction by hand always wins over the cutoff. Look first at what the similar cells panel and the cell typing bar already do and reuse them.
   The suggested cutoff was dropped after the review with Gemini 4 Carbon: corrections gather at the doubtful cells, so a cutoff fitted to them would be biased. A loop replaces the separate box and freehand tools.
 Done when browser tests cover single and group corrections, undo, and a later cutoff change that leaves corrections alone.
   Depends on PILOT-165, PILOT-166. Size: L.
-- [ ] PILOT-168 · The numbers of positive, negative and undefined cells
+- [x] PILOT-168 · The numbers of positive, negative and undefined cells
   Supervisor meeting, passed on by the owner 2026-12-27: the numbers of the cells.
   The viewer panel, its table of regions and the CSV give the count of positive, negative and undefined cells, the positive share, cells per mm2 and, with three cutoffs, the H-score. Each number says which cutoff it used, whether it was corrected by hand and how undefined cells were treated.
   Done when API tests check every number on a small slide counted by hand, and the panel, the region table and the CSV show the same values.
   Depends on PILOT-166, PILOT-167. Size: M.
-- [ ] PILOT-169 · Slides stained differently can be compared
+- [x] PILOT-169 · Slides stained differently can be compared
   Supervisor meeting, passed on by the owner 2026-12-27: "update the data color difference". Read as: the same stain looks different from slide to slide, so one cutoff does not fit all. The owner confirms this reading in decisions.md.
   Let the doctor set the stain colours of a slide by picking a clearly brown and a clearly blue cell, and recompute the darkness. The slide itself is never changed, only the values and, if wanted, the view.
   An automatic estimate was dropped, because it fails without a message on slides with little brown. The result file shows that one cutoff does not carry over between slides, so each slide keeps its own.

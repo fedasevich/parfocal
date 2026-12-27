@@ -112,6 +112,20 @@ async def add_account(
     )
 
 
+async def seat_on_project(
+    connection: AsyncConnection,
+    tenant_id: uuid.UUID,
+    user_id: uuid.UUID,
+    role: ProjectRole,
+    project_id: uuid.UUID,
+) -> None:
+    await connection.execute(
+        upsert(project_members)
+        .values(tenant_id=tenant_id, project_id=project_id, user_id=user_id, role=role)
+        .on_conflict_do_nothing()
+    )
+
+
 async def seat_on_projects(
     connection: AsyncConnection, tenant_id: uuid.UUID, user_id: uuid.UUID, role: ProjectRole
 ) -> None:
@@ -119,11 +133,7 @@ async def seat_on_projects(
         select(projects.c.id).where(projects.c.tenant_id == tenant_id)
     )
     for project_id in project_ids.all():
-        await connection.execute(
-            upsert(project_members)
-            .values(tenant_id=tenant_id, project_id=project_id, user_id=user_id, role=role)
-            .on_conflict_do_nothing()
-        )
+        await seat_on_project(connection, tenant_id, user_id, role, project_id)
 
 
 async def seat_accounts(

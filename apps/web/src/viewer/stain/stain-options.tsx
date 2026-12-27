@@ -6,28 +6,35 @@ import { useId } from "react";
 import { showUndoToast } from "../../shell/undo-toasts.tsx";
 import type { ClassPaint } from "../class-paint.ts";
 import { brownAt, brownWeights, type CountRules, type StainDirection } from "../viewer-engine.ts";
-import { sameRules, usualBlue, usualBrown, withClass } from "./stain-rules.ts";
+import {
+  isGraded,
+  sameRules,
+  usualBlue,
+  usualBrown,
+  withClass,
+  withGrades,
+} from "./stain-rules.ts";
 import type { StainCountView } from "./use-stain-count.ts";
 
 const swatchDensity = 0.6;
 
-function ClassChoice({
+function Choice({
   name,
-  counted,
+  checked,
   disabled,
   onChange,
 }: {
   name: string;
-  counted: boolean;
+  checked: boolean;
   disabled: boolean;
-  onChange: (counted: boolean) => void;
+  onChange: (checked: boolean) => void;
 }) {
   const id = useId();
   return (
     <label htmlFor={id} className="flex min-h-6 items-center gap-2 text-fg">
       <Checkbox
         id={id}
-        checked={counted}
+        checked={checked}
         disabled={disabled}
         onCheckedChange={(next) => onChange(next)}
       />
@@ -82,16 +89,30 @@ export function StainOptions({
         <Trans>Counting options</Trans>
       </summary>
       <div className="grid gap-3 pt-2">
+        <div className="grid gap-1">
+          <Choice
+            name={t`Grade positive cells as weak, moderate or strong`}
+            checked={isGraded(rules)}
+            disabled={disabled}
+            onChange={(wanted) => change(withGrades(rules, wanted))}
+          />
+          <Hint>
+            <Trans>
+              Gives the H-score, as used for ER and PR. Weak cells count once, moderate twice and
+              strong three times.
+            </Trans>
+          </Hint>
+        </div>
         {classes.length > 1 ? (
           <fieldset aria-label={t`Classes to count`} className="grid gap-1">
             <span className="text-fg-dim">
               <Trans>Classes to count</Trans>
             </span>
             {classes.map((item, at) => (
-              <ClassChoice
+              <Choice
                 key={item.name}
                 name={item.name}
-                counted={!rules.classesLeftOut.has(at)}
+                checked={!rules.classesLeftOut.has(at)}
                 disabled={disabled}
                 onChange={(wanted) => change(withClass(rules, at, wanted))}
               />

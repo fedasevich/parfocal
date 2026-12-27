@@ -860,6 +860,11 @@ msgstr ""
 msgid "{0} found"
 msgstr ""
 
+#. placeholder {0}: names[grade]
+#: src/viewer/stain/stain-panel.tsx
+msgid "{0} from"
+msgstr ""
+
 #. placeholder {0}: space.gb
 #: src/screens/admin/sections.tsx
 msgid "{0} GB"
@@ -9568,6 +9573,10 @@ msgstr ""
 msgid "Give the task a name"
 msgstr ""
 
+#: src/viewer/stain/stain-options.tsx
+msgid "Gives the H-score, as used for ER and PR. Weak cells count once, moderate twice and strong three times."
+msgstr ""
+
 #: src/shell/issue-pages.tsx
 msgid "Go home"
 msgstr ""
@@ -9701,6 +9710,10 @@ msgstr ""
 msgid "GPU"
 msgstr ""
 
+#: src/viewer/stain/stain-options.tsx
+msgid "Grade positive cells as weak, moderate or strong"
+msgstr ""
+
 #: src/viewer/slide-channels-zone.tsx
 msgid "Green"
 msgstr ""
@@ -9755,6 +9768,11 @@ msgstr ""
 
 #: src/app-tour/short-tour-steps.ts
 msgid "Guided review shows one object of your task at a time. Agree, Disagree or Not sure saves at once and moves to the next object."
+msgstr ""
+
+#. placeholder {0}: Math.round(hScore)
+#: src/viewer/stain/stain-panel.tsx
+msgid "H-score <0>{0}</0> of 300"
 msgstr ""
 
 #: ../../packages/ui/src/components/report-editor.tsx
@@ -12075,6 +12093,10 @@ msgstr ""
 
 #: src/viewer/stain/state-names.ts
 msgid "Moderate"
+msgstr ""
+
+#: src/viewer/stain/stain-histogram.tsx
+msgid "Moderate from this darkness"
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
@@ -18094,6 +18116,10 @@ msgstr ""
 msgid "Set by hand. Press it again to let the cutoff decide."
 msgstr ""
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Set by the cutoff. Choose a state to fix this cell by hand."
+msgstr ""
+
 #: ../../packages/ui/src/components/settings-dialog.tsx
 msgid "Set by your lab"
 msgstr ""
@@ -19747,6 +19773,10 @@ msgstr ""
 msgid "Strong"
 msgstr ""
 
+#: src/viewer/stain/stain-histogram.tsx
+msgid "Strong from this darkness"
+msgstr ""
+
 #: src/study/study-copy.ts
 msgid "Strongly agree"
 msgstr ""
@@ -20586,10 +20616,6 @@ msgstr ""
 #. placeholder {0}: cells[0] ?? 0
 #: src/viewer/stain/use-stain-count.ts
 msgid "The cutoff decides cell {0} again"
-msgstr ""
-
-#: src/viewer/stain/stain-panel.tsx
-msgid "The cutoff decides. A choice here stays when the cutoff moves."
 msgstr ""
 
 #: src/viewer/stain/use-stain-count.ts
@@ -23509,6 +23535,10 @@ msgstr ""
 
 #: src/viewer/stain/state-names.ts
 msgid "Weak"
+msgstr ""
+
+#: src/viewer/stain/stain-histogram.tsx
+msgid "Weak from this darkness"
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx

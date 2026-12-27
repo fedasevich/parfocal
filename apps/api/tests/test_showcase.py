@@ -987,3 +987,13 @@ def test_the_stain_example_is_added_once_and_only_when_its_slide_is_stored() -> 
             )
         )
         assert made == {"Ki-67, ready, true"}
+        owners = asyncio.run(
+            values(
+                url,
+                "SELECT users.email FROM project_members "
+                "JOIN projects ON projects.id = project_members.project_id "
+                "JOIN users ON users.id = project_members.user_id "
+                f"WHERE projects.name = '{STAIN_PROJECT}' AND project_members.role = 'owner'",
+            )
+        )
+        assert "owner@example.test" in owners

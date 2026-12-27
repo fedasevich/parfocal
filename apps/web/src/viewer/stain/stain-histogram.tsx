@@ -2,7 +2,14 @@ import { useLingui } from "@lingui/react/macro";
 import { cn } from "@parfocal/ui/lib/utils";
 import { type KeyboardEvent, type PointerEvent, useMemo, useRef } from "react";
 import { brownAt, type CountRules, darknessBars, type StainDirection } from "../viewer-engine.ts";
-import { cutoffStep, darkestShown, stateHex, withCutoff } from "./stain-rules.ts";
+import {
+  cutoffStep,
+  darkestShown,
+  gradeNames,
+  isGraded,
+  stateHex,
+  withCutoff,
+} from "./stain-rules.ts";
 
 const barCount = 60;
 const stripStops = 12;
@@ -100,6 +107,10 @@ export function StainHistogram({
   const { bars } = useMemo(() => darknessBars(darkness, barCount, darkestShown), [darkness]);
   const highest = Math.sqrt(Math.max(1, ...bars));
   const cutoff = rules.cutoffs[0] ?? 0;
+  const graded = isGraded(rules);
+  const labels = graded
+    ? [t`Weak from this darkness`, t`Moderate from this darkness`, t`Strong from this darkness`]
+    : [t`Positive from this darkness`];
   const strip = useMemo(
     () =>
       Array.from({ length: stripStops + 1 }, (_, at) => {
@@ -108,12 +119,16 @@ export function StainHistogram({
       }).join(", "),
     [rules.dab, white],
   );
+  const gradeAt = (value: number) =>
+    stateHex[gradeNames[rules.cutoffs.findLastIndex((from) => value >= from)] ?? "negative"];
   const stateAt = (value: number) =>
-    value < cutoff - rules.undefined
-      ? stateHex.negative
-      : value >= cutoff + rules.undefined
-        ? stateHex.positive
-        : stateHex.undefined;
+    graded
+      ? gradeAt(value)
+      : value < cutoff - rules.undefined
+        ? stateHex.negative
+        : value >= cutoff + rules.undefined
+          ? stateHex.positive
+          : stateHex.undefined;
   const grab = (move: (value: number) => CountRules) => (event: PointerEvent<HTMLElement>) => {
     const box = track.current?.getBoundingClientRect();
     if (disabled || event.button !== 0 || box === undefined) return;
@@ -132,7 +147,6 @@ export function StainHistogram({
     handle.addEventListener("pointermove", follow);
     handle.addEventListener("lostpointercapture", stop);
   };
-  const toCutoff = (value: number) => withCutoff(rules, value);
   return (
     <div className="grid gap-1 px-2" data-testid="stain-histogram">
       <div ref={track} className="relative h-20">
@@ -162,17 +176,20 @@ export function StainHistogram({
             }}
           />
         ) : null}
-        <Handle
-          label={t`Positive from this darkness`}
-          value={cutoff}
-          most={darkestShown}
-          at={cutoff}
-          disabled={disabled}
-          testId="stain-cutoff-handle"
-          onMove={(value) => onChange(withCutoff(rules, value))}
-          onDone={onDone}
-          onGrab={grab(toCutoff)}
-        />
+        {labels.map((label, at) => (
+          <Handle
+            key={label}
+            label={label}
+            value={rules.cutoffs[at] ?? 0}
+            most={darkestShown}
+            at={rules.cutoffs[at] ?? 0}
+            disabled={disabled}
+            testId="stain-cutoff-handle"
+            onMove={(value) => onChange(withCutoff(rules, value, at))}
+            onDone={onDone}
+            onGrab={grab((value) => withCutoff(rules, value, at))}
+          />
+        ))}
       </div>
       <div
         aria-hidden="true"

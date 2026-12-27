@@ -5,14 +5,17 @@ import { type ClassPaint, hexToRgba } from "../class-paint.ts";
 export const darkestShown = 1.2;
 export const cutoffStep = 0.01;
 export const widestBand = 0.3;
+const usualBand = 0.03;
+const usualGradeStep = 0.2;
+export const gradeNames = ["weak", "moderate", "strong"] as const;
 
 export const stateHex: Readonly<Record<CellState, string>> = {
   negative: "#56b4e9",
   undefined: "#e69f00",
   positive: "#ee3377",
-  weak: "#f0e442",
-  moderate: "#e69f00",
-  strong: "#ee3377",
+  weak: "#ffb3d1",
+  moderate: "#ee3377",
+  strong: "#a2159e",
   "left-out": "#8a8a8a",
   unmeasured: "#8a8a8a",
 };
@@ -26,7 +29,7 @@ const directionOf = (given: number[] | undefined, usual: StainDirection): StainD
 export function rulesOf(rules: StainRules): CountRules {
   return {
     cutoffs: rules.cutoffs ?? [0.2],
-    undefined: rules.undefined ?? 0.03,
+    undefined: rules.undefined ?? usualBand,
     hematoxylin: directionOf(rules.hematoxylin, usualBlue),
     dab: directionOf(rules.dab, usualBrown),
     classesLeftOut: new Set(rules.classes_left_out ?? []),
@@ -49,8 +52,28 @@ export const sameRules = (a: CountRules, b: CountRules) =>
 const toStep = (value: number) => Math.round(value / cutoffStep) * cutoffStep;
 const rounded = (value: number) => Number(toStep(value).toFixed(2));
 
-export function withCutoff(rules: CountRules, value: number): CountRules {
-  return { ...rules, cutoffs: [rounded(Math.min(darkestShown, Math.max(0, value)))] };
+export const isGraded = (rules: CountRules) => rules.cutoffs.length === gradeNames.length;
+
+export function withCutoff(rules: CountRules, value: number, at = 0): CountRules {
+  const lowest = at === 0 ? 0 : (rules.cutoffs[at - 1] ?? 0) + cutoffStep;
+  const highest =
+    at === rules.cutoffs.length - 1
+      ? darkestShown
+      : (rules.cutoffs[at + 1] ?? darkestShown) - cutoffStep;
+  const next = rounded(Math.min(highest, Math.max(lowest, value)));
+  return {
+    ...rules,
+    cutoffs: rules.cutoffs.map((cutoff, index) => (index === at ? next : cutoff)),
+  };
+}
+
+export function withGrades(rules: CountRules, graded: boolean): CountRules {
+  if (graded === isGraded(rules)) return rules;
+  const first = rules.cutoffs[0] ?? 0;
+  if (!graded) return { ...rules, cutoffs: [first], undefined: usualBand };
+  const start = Math.min(first, darkestShown - 2 * cutoffStep);
+  const step = Math.min(usualGradeStep, (darkestShown - start) / 2);
+  return { ...rules, cutoffs: gradeNames.map((_, at) => rounded(start + at * step)), undefined: 0 };
 }
 
 export function withBand(rules: CountRules, value: number): CountRules {

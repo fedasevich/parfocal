@@ -1,6 +1,6 @@
 import type { ClassPaint } from "../class-paint.ts";
 import type { PickedCell } from "../result-cell-pick.ts";
-import { outlineArea } from "../stage-geometry.ts";
+import { guidedZoomLimit, outlineArea } from "../stage-geometry.ts";
 import type { PagedCells, ViewerEngine } from "../viewer-engine.ts";
 
 export async function pickedCell(
@@ -22,5 +22,5 @@ export async function pickedCell(
 
 export function flyToCell(engine: ViewerEngine, cell: PickedCell): void {
   const area = outlineArea(cell.ring);
-  if (area !== null) void engine.flyToArea(area);
+  if (area !== null) void engine.flyToArea(area, guidedZoomLimit);
 }

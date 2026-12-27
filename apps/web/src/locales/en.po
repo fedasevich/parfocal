@@ -862,6 +862,11 @@ msgstr "{0} for {1}"
 msgid "{0} found"
 msgstr "{0} found"
 
+#. placeholder {0}: names[grade]
+#: src/viewer/stain/stain-panel.tsx
+msgid "{0} from"
+msgstr "{0} from"
+
 #. placeholder {0}: space.gb
 #: src/screens/admin/sections.tsx
 msgid "{0} GB"
@@ -9573,6 +9578,10 @@ msgstr "Give the stain."
 msgid "Give the task a name"
 msgstr "Give the task a name"
 
+#: src/viewer/stain/stain-options.tsx
+msgid "Gives the H-score, as used for ER and PR. Weak cells count once, moderate twice and strong three times."
+msgstr "Gives the H-score, as used for ER and PR. Weak cells count once, moderate twice and strong three times."
+
 #: src/shell/issue-pages.tsx
 msgid "Go home"
 msgstr "Go home"
@@ -9706,6 +9715,10 @@ msgstr "Got it, start"
 msgid "GPU"
 msgstr "GPU"
 
+#: src/viewer/stain/stain-options.tsx
+msgid "Grade positive cells as weak, moderate or strong"
+msgstr "Grade positive cells as weak, moderate or strong"
+
 #: src/viewer/slide-channels-zone.tsx
 msgid "Green"
 msgstr "Green"
@@ -9761,6 +9774,11 @@ msgstr "Guided review shows one object at a time. Agree, Disagree or Not sure sa
 #: src/app-tour/short-tour-steps.ts
 msgid "Guided review shows one object of your task at a time. Agree, Disagree or Not sure saves at once and moves to the next object."
 msgstr "Guided review shows one object of your task at a time. Agree, Disagree or Not sure saves at once and moves to the next object."
+
+#. placeholder {0}: Math.round(hScore)
+#: src/viewer/stain/stain-panel.tsx
+msgid "H-score <0>{0}</0> of 300"
+msgstr "H-score <0>{0}</0> of 300"
 
 #: ../../packages/ui/src/components/report-editor.tsx
 #: ../../packages/ui/src/components/report-templates.tsx
@@ -12081,6 +12099,10 @@ msgstr "Models your lab runs on its own server. They show in every model list ne
 #: src/viewer/stain/state-names.ts
 msgid "Moderate"
 msgstr "Moderate"
+
+#: src/viewer/stain/stain-histogram.tsx
+msgid "Moderate from this darkness"
+msgstr "Moderate from this darkness"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "MONAI address"
@@ -18103,6 +18125,10 @@ msgstr "Sessions and data"
 msgid "Set by hand. Press it again to let the cutoff decide."
 msgstr "Set by hand. Press it again to let the cutoff decide."
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Set by the cutoff. Choose a state to fix this cell by hand."
+msgstr "Set by the cutoff. Choose a state to fix this cell by hand."
+
 #: ../../packages/ui/src/components/settings-dialog.tsx
 msgid "Set by your lab"
 msgstr "Set by your lab"
@@ -19756,6 +19782,10 @@ msgstr "Stored, of {0}"
 msgid "Strong"
 msgstr "Strong"
 
+#: src/viewer/stain/stain-histogram.tsx
+msgid "Strong from this darkness"
+msgstr "Strong from this darkness"
+
 #: src/study/study-copy.ts
 msgid "Strongly agree"
 msgstr "Strongly agree"
@@ -20596,10 +20626,6 @@ msgstr "The cutoff could not be saved. Try again."
 #: src/viewer/stain/use-stain-count.ts
 msgid "The cutoff decides cell {0} again"
 msgstr "The cutoff decides cell {0} again"
-
-#: src/viewer/stain/stain-panel.tsx
-msgid "The cutoff decides. A choice here stays when the cutoff moves."
-msgstr "The cutoff decides. A choice here stays when the cutoff moves."
 
 #: src/viewer/stain/use-stain-count.ts
 msgid "The cutoff was not saved. Someone else may have changed it."
@@ -23519,6 +23545,10 @@ msgstr "We test the app, not you"
 #: src/viewer/stain/state-names.ts
 msgid "Weak"
 msgstr "Weak"
+
+#: src/viewer/stain/stain-histogram.tsx
+msgid "Weak from this darkness"
+msgstr "Weak from this darkness"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "WebGPU only"
