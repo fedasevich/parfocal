@@ -65,7 +65,7 @@ function UndefinedWalk({ picked, undefinedCells, onGoTo }: Correcting) {
     <div className="flex items-center gap-1 text-body-sm text-fg-dim" data-testid="stain-walk">
       <span className="flex-1 tabular-nums">
         {at < 0 ? (
-          <Trans>{count} to look at</Trans>
+          <Trans>{count} undefined to look at</Trans>
         ) : (
           <Trans>
             Undefined cell {at + 1} of {count}
@@ -104,7 +104,7 @@ function BrushRow({ brush, onBrush }: Correcting) {
         className="justify-self-start"
         onClick={() => setOpen(true)}
       >
-        {t`Draw around cells`}
+        {t`Correct an area`}
       </Button>
     );
   return (
@@ -282,7 +282,7 @@ function Regions({ setId }: { setId: string }) {
             <Trans>Region</Trans>
           </th>
           <th className="text-right font-normal">
-            <Trans>Positive</Trans>
+            <Trans>Positive share</Trans>
           </th>
           <th className="text-right font-normal">
             <Trans>Counted cells</Trans>
@@ -351,14 +351,14 @@ function Counting({
       <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm text-fg-dim">
         <span>
           <Trans>
-            Positive from{" "}
+            Positive from darkness{" "}
             <b className="tabular-nums text-fg" data-testid="stain-cutoff">
               {(rules.cutoffs[0] ?? 0).toFixed(2)}
             </b>
           </Trans>
         </span>
         <span className="flex items-center gap-2">
-          <Trans>Undefined within</Trans>
+          <Trans>Undefined within ±</Trans>
           <NumberStepper
             label={t`Width of the undefined band`}
             className="[&_input]:w-9"
@@ -391,7 +391,7 @@ function Counting({
           </Button>
         ) : null}
         {state.can_lock ? (
-          <Button size="sm" variant="ghost" onClick={() => view.setLocked(!locked)}>
+          <Button size="sm" variant="secondary" onClick={() => view.setLocked(!locked)}>
             {locked ? t`Unlock the count` : t`Lock the count`}
           </Button>
         ) : null}

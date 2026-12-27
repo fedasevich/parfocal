@@ -113,7 +113,7 @@ test("a loop drawn on the slide sets every cell inside it and can be undone", as
   await expect(panel.getByTestId("stain-histogram")).toBeVisible({ timeout: 15_000 });
   await expect(panel.getByTestId("stain-left-out")).toHaveCount(0);
   const positive = await cells(page, "positive");
-  await panel.getByRole("button", { name: "Draw around cells" }).click();
+  await panel.getByRole("button", { name: "Correct an area" }).click();
   await panel.getByTestId("stain-brush").getByRole("button", { name: "Left out" }).click();
   const box = await page.getByTestId("slide-stage").boundingBox();
   if (box === null) throw new Error("The slide is not on screen");
