@@ -12,8 +12,11 @@ root_of(path) := root if {
 
 deny contains msg if {
 	some file in input
-	some type, _ in file.contents.resource
+	some type, named in file.contents.resource
 	not allowed.resource_type(type)
+	some blocks in named
+	some block in blocks
+	not allowed.redirect_ruleset(type, object.get(block, "phase", ""))
 	msg := sprintf("%s declares %s, which is not on the free resource list in policy/allowed.rego", [file.path, type])
 }
 

@@ -96,6 +96,21 @@ test_paid_resource_type_fails if {
 	denied(files, "not on the free resource list")
 }
 
+test_redirect_ruleset_passes if {
+	files := with_file("global/redirect.tf", {"resource": {"cloudflare_ruleset": {"apex": [{"phase": "http_request_dynamic_redirect"}]}}})
+	count(static.deny) == 0 with input as files
+}
+
+test_other_ruleset_fails if {
+	files := with_file("global/limits.tf", {"resource": {"cloudflare_ruleset": {"limits": [{"phase": "http_ratelimit"}]}}})
+	denied(files, "not on the free resource list")
+}
+
+test_ruleset_without_phase_fails if {
+	files := with_file("global/limits.tf", {"resource": {"cloudflare_ruleset": {"limits": [{}]}}})
+	denied(files, "not on the free resource list")
+}
+
 test_bucket_without_prevent_destroy_fails if {
 	files := with_file("modules/environment/main.tf", {"resource": {"cloudflare_r2_bucket": {"slides": [{}]}}})
 	denied(files, "must set prevent_destroy")

@@ -32,3 +32,13 @@ test_create_before_destroy_fails if {
 test_paid_resource_type_fails if {
 	count(plan.deny) == 1 with input as {"resource_changes": [change("cloudflare_workers_kv_namespace", ["create"])]}
 }
+
+ruleset(phase) := {"address": "cloudflare_ruleset.x", "mode": "managed", "type": "cloudflare_ruleset", "change": {"actions": ["create"], "after": {"phase": phase}}}
+
+test_redirect_ruleset_passes if {
+	count(plan.deny) == 0 with input as {"resource_changes": [ruleset("http_request_dynamic_redirect")]}
+}
+
+test_other_ruleset_fails if {
+	count(plan.deny) == 1 with input as {"resource_changes": [ruleset("http_ratelimit")]}
+}

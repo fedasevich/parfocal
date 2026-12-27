@@ -16,6 +16,11 @@ resource_type(type) if type in free_resource_types
 
 resource_type(type) if startswith(type, "zitadel_")
 
+redirect_ruleset(type, phase) if {
+	type == "cloudflare_ruleset"
+	phase == "http_request_dynamic_redirect"
+}
+
 provider_sources := {"cloudflare/cloudflare", "zitadel/zitadel"}
 
 lifecycle_prefix := "t/"
