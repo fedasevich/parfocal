@@ -15,6 +15,11 @@ const barCount = 60;
 const stripStops = 12;
 const bigStep = 5;
 
+const places = Array.from({ length: barCount }, (_, at) => ({
+  at,
+  place: ((at / barCount) * darkestShown).toFixed(2),
+}));
+
 const percentOf = (value: number) =>
   `${(Math.min(darkestShown, Math.max(0, value)) / darkestShown) * 100}%`;
 
@@ -144,17 +149,19 @@ export function StainHistogram({
     <div className="grid gap-1 px-2" data-testid="stain-histogram">
       <div ref={track} className="relative h-20">
         <div aria-hidden="true" className="absolute inset-0 flex items-end gap-px">
-          {Array.from(bars, (cells, at) => (
-            <span
-              // biome-ignore lint/suspicious/noArrayIndexKey: the bars are fixed places on one axis
-              key={at}
-              className="min-w-0 flex-1"
-              style={{
-                height: cells === 0 ? 0 : `max(2px, ${(Math.sqrt(cells) / highest) * 100}%)`,
-                background: stateAt(((at + 0.5) / barCount) * darkestShown),
-              }}
-            />
-          ))}
+          {places.map(({ place, at }) => {
+            const cells = bars[at] ?? 0;
+            return (
+              <span
+                key={place}
+                className="min-w-0 flex-1"
+                style={{
+                  height: cells === 0 ? 0 : `max(2px, ${(Math.sqrt(cells) / highest) * 100}%)`,
+                  background: stateAt(((at + 0.5) / barCount) * darkestShown),
+                }}
+              />
+            );
+          })}
         </div>
         {rules.undefined > 0 ? (
           <span

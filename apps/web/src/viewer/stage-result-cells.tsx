@@ -72,6 +72,7 @@ import {
   setRegions,
   viewportRect,
 } from "./stage-geometry.ts";
+import { useStainedSet } from "./stain/use-stained-set.tsx";
 import { StartTaskWithSlide } from "./start-task-with-slide.tsx";
 import { useReviewConfidence, useScoreHidden } from "./use-score-hidden.ts";
 import { useSetCellHover } from "./use-set-cell-hover.ts";
@@ -221,7 +222,7 @@ function SetCells({
   set,
   outlines: outlinesWanted,
   zoomGated,
-  paints,
+  paints: classPaints,
   retype,
   focus,
   comments,
@@ -244,6 +245,7 @@ function SetCells({
   const { paged, version } = usePagedCells(set.id, () =>
     showUndoToast({ message: t`The cells of ${set.name} could not be loaded. Trying again.` }),
   );
+  const { paints, cellsOf, stainKey, panel } = useStainedSet(set, paged, classPaints, where);
   const opacity = useDrawnSetOpacity(set.id);
   const host = useMapHost(engine, set.id);
   const { map } = useSlideMap(engine);
@@ -326,8 +328,8 @@ function SetCells({
     () =>
       paged === null || paged.paged || !outlines || version < 0
         ? noObjects
-        : chunkCells(set.id, paged, paints, hiddenIndexes),
-    [paged, outlines, version, set.id, paints, hiddenIndexes],
+        : chunkCells(set.id, cellsOf(paged), paints, hiddenIndexes),
+    [paged, outlines, version, set.id, paints, cellsOf, hiddenIndexes],
   );
   const paintsKey = useMemo(() => JSON.stringify(paints), [paints]);
   useEffect(() => {
@@ -340,11 +342,11 @@ function SetCells({
             (chunk) =>
               chunkCells(
                 set.id,
-                { forEachLive: (visit) => paged.forEachLiveIn(chunk, visit) },
+                cellsOf({ forEachLive: (visit) => paged.forEachLiveIn(chunk, visit) }),
                 paints,
                 hiddenIndexes,
               ),
-            `${paged.edits.version}|${paintsKey}|${[...hiddenIndexes].join()}`,
+            `${paged.edits.version}|${stainKey}|${paintsKey}|${[...hiddenIndexes].join()}`,
           )
         : 0;
       if (!outlines) chunkDrawings.clear();
@@ -397,6 +399,8 @@ function SetCells({
     set.id,
     paints,
     paintsKey,
+    cellsOf,
+    stainKey,
     opacity,
     hiddenIndexes,
     mapOn,
@@ -418,6 +422,7 @@ function SetCells({
   });
   return (
     <>
+      {panel(picked?.number ?? null)}
       {picked === null ? null : (
         <PickedCellCard
           key={picked.id}
