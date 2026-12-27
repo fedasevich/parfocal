@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-27
 
+- TEST-065 Lead: main CI is green on af45dded. One test needed a second try: for one page load the fake API of the test build did not answer, so 4 requests for the signed in person went to a server that is not there. The page now asks the fake API one question before the app starts, waits up to 2 seconds and reloads once if it stays silent. Only the demo and test builds hold this code. The count of clean runs is 0 of 5.
 - TEST-065 Lead: the full CI run of v0.149.0 was clean with no second try. The run of v0.149.1 failed on one test, twice: the notice of an answer must stay 4 seconds, and the test started its stopwatch only when it noticed the notice, a second late on a slow machine. The page now records the times itself, also in the test of the slow tile server, which measured the same way. The app was right. The count of clean runs is 0 of 5 again.
 - PILOT-163 Owner, 2026-12-27: the doctor's slides are not there yet. PILOT-163 (the doctor's slides) and PILOT-171 (checking the numbers against the doctor's data) wait for them.
 - TEST-065 Lead, production touch: released and deployed v0.149.1 with the finished review that reopens on its card. The live app answers, the fix itself was tested in the browser tests and not on a live review.
