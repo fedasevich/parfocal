@@ -78,7 +78,7 @@ import { AreaKeys } from "./area-keys.tsx";
 import { CellHoverLayer } from "./cell-hover-layer.tsx";
 import { compareGridProps, type StageCompare } from "./compare-panes.tsx";
 import { useHiddenClassIds } from "./hidden-classes.ts";
-import { DockCard, type InspectorSection, type InspectorSlots } from "./inspector-slots.tsx";
+import { DockCard, DockPlace, useInspectorSlots } from "./inspector-slots.tsx";
 import { followLabPrefetch, labRouteOptions, labRouteSource } from "./lab-route.ts";
 import { loadViewerEngine } from "./load-engine.ts";
 import type { ViewerModule } from "./magnification-control.tsx";
@@ -348,18 +348,9 @@ function OpenedSlide({
     hostNode?.parentElement ?? null,
     inspectorLayout,
   );
-  const [slots, setSlots] = useState<InspectorSlots>({});
-  const placeSlot = useCallback((section: InspectorSection, node: HTMLElement | null) => {
-    setSlots((current) => (current[section] === node ? current : { ...current, [section]: node }));
-  }, []);
-  const placeUnder = useCallback(
-    (node: HTMLDivElement | null) => placeSlot("under-slide", node),
-    [placeSlot],
-  );
-  const placeRail = useCallback(
-    (node: HTMLDivElement | null) => placeSlot("rail", node),
-    [placeSlot],
-  );
+  const [slots, placeSlot] = useInspectorSlots();
+  const counting = workspace === "count";
+  const railLayout = bare || inspector.guided || counting ? null : toolsLayout;
   const chosenDevice = useMemo(() => readDeviceSettings().device, []);
   const sharedTaskId = annotateTask?.taskId ?? null;
   const snapshot = annotateTask?.classes ?? null;
@@ -448,9 +439,7 @@ function OpenedSlide({
   });
   const contextModel = selectionTakesClass ? { ...contextBase, classStrip: true } : contextBase;
   const wantsHints =
-    phase.state !== "failed" &&
-    workspace !== "count" &&
-    (workspace === "annotate" || tool !== restingTool);
+    phase.state !== "failed" && !counting && (workspace === "annotate" || tool !== restingTool);
   const { shown: hintsShown, dismiss: dismissHints } = useHintsOnce(tool, wantsHints);
   const hintBindings = useBindings(["viewer"], ["hidehint"], hintsShown);
   const onHintKey = useCallback(
@@ -697,13 +686,10 @@ function OpenedSlide({
         <ContextExtrasHost>
           <TopStackProvider node={topStackNode}>
             <div data-slot="viewer-body" className="relative flex size-full min-h-0 bg-chrome">
-              {workspace === "count" && !bare ? (
-                <div ref={placeRail} data-slot="count-rail" className="flex min-h-0 shrink-0" />
+              {counting && !bare ? (
+                <DockPlace section="rail" onSlot={placeSlot} className="flex min-h-0 shrink-0" />
               ) : null}
-              {bare ||
-              inspector.guided ||
-              toolsLayout === "dock" ||
-              workspace === "count" ? null : (
+              {railLayout === null || railLayout === "dock" ? null : (
                 <StageSideRail {...railProps} />
               )}
               <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -1001,12 +987,7 @@ function OpenedSlide({
                             onShowPanel={showObjectsPanel}
                           />
                         ) : null}
-                        {!bare &&
-                        !inspector.guided &&
-                        workspace !== "count" &&
-                        toolsLayout === "dock" ? (
-                          <StageDockTools {...railProps} />
-                        ) : null}
+                        {railLayout === "dock" ? <StageDockTools {...railProps} /> : null}
                         <DockCard section="display" order={1}>
                           {workspace === "annotate" ? (
                             <LayersPanel
@@ -1051,7 +1032,7 @@ function OpenedSlide({
                             />
                           ) : null}
                         </DockCard>
-                        {inspector.guided ? null : (
+                        {inspector.guided || counting ? null : (
                           <StageMeasurementCard
                             document={annotations}
                             micronsPerPixel={session.engine.getSlide()?.micronsPerPixel ?? null}
@@ -1186,7 +1167,11 @@ function OpenedSlide({
                   </div>
                   {compare?.panes}
                 </div>
-                <div ref={placeUnder} data-slot="under-slide" className="shrink-0 empty:hidden" />
+                <DockPlace
+                  section="under-slide"
+                  onSlot={placeSlot}
+                  className="shrink-0 empty:hidden"
+                />
               </div>
               {bare ? null : (
                 <StageInspector

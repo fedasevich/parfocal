@@ -327,6 +327,7 @@ export function useCountSession({
     state,
     unseen,
     failedToLoad: stateQuery.isError || file.isError || marksQuery.isError || editsQuery.isError,
+    retrying: stateQuery.isFetching || file.isFetching,
     retry: () => {
       void stateQuery.refetch();
       void file.refetch();

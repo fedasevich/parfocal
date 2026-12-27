@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Zone } from "@parfocal/ui/components/zone";
 import { cn } from "@parfocal/ui/lib/utils";
@@ -30,15 +31,15 @@ function GroupRow({
   const { t } = useLingui();
   const on = shown === group;
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
       aria-pressed={on}
       title={on ? t`Show all cells again` : t`Show only these cells`}
       data-testid={`count-${group}`}
       data-cells={cells}
       onClick={() => onGroup(on ? "all" : group)}
       className={cn(
-        "group/row flex h-6.5 cursor-pointer items-center gap-2 rounded-ctl border-0 bg-transparent px-1.5 text-left text-body-sm text-fg-dim outline-none hover:bg-chrome-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent",
+        "group/row flex h-6.5 w-full items-center justify-start gap-2 px-1.5 text-left font-normal text-fg-dim",
         on && "bg-accent-soft text-fg",
         shown !== "all" && !on && "opacity-60",
       )}
@@ -54,7 +55,7 @@ function GroupRow({
         )}
       />
       <span className="tabular-nums text-fg">{cells.toLocaleString("en-GB")}</span>
-    </button>
+    </Button>
   );
 }
 

@@ -102,6 +102,7 @@ function Measuring({ session, onCannot }: { session: CountSession; onCannot: () 
       <OnlyNuclei />
       {state.can_measure ? (
         <Button
+          busy={session.sending === "measure"}
           variant="primary"
           className="justify-self-start"
           onClick={() => void session.measure().catch(() => undefined)}
@@ -426,7 +427,7 @@ export function CountScreen({ stage, set, taskId, slideId, onNext }: CountScreen
             <p role="alert" className="m-0 text-body-sm text-fg">
               <Trans>The count could not be loaded.</Trans>
             </p>
-            <Button className="justify-self-start" onClick={session.retry}>
+            <Button className="justify-self-start" busy={session.retrying} onClick={session.retry}>
               <Trans>Try again</Trans>
             </Button>
           </Zone>
