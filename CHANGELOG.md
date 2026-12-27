@@ -2,6 +2,12 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.146.3 (2026-12-27)
+
+### Fixes
+
+- PILOT-151: Stop the maintenance check in an unused window
+
 ## v0.146.2 (2026-12-27)
 
 ### Fixes
