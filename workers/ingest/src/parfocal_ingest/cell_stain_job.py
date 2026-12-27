@@ -57,7 +57,7 @@ async def measured_facts(
 ) -> Mapping[str, Any] | None:
     results = ObjectResultStore(store)
     summary = await read_summary(results, prefix)
-    chunks = [chunk_key(prefix, entry.chunk) for entry in summary.entries if entry.count]
+    chunks = [chunk_key(prefix, entry.chunk) for entry in summary.entries if entry.cell_count]
     keys = (original, summary_key(prefix), *chunks)
     folder = resources.work_dir / f"stain-{step.job_id}"
     out = await asyncio.to_thread(output_folder, folder, "stain")

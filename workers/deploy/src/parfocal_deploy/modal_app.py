@@ -97,6 +97,7 @@ INGEST_DRAINED_KINDS = frozenset(
         "review-order",
         "patch-export",
         "cell-crops",
+        "cell-stain",
     }
 )
 INGEST_OPTIONS: dict[str, Any] = {
