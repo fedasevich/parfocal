@@ -160,6 +160,7 @@ type AvatarStackProps = React.ComponentProps<"span"> & {
 };
 
 function AvatarStack({ people, max = 3, size = 24, className, ...props }: AvatarStackProps) {
+  if (people.length === 0) return null;
   const shown = people.slice(0, max);
   const hidden = people.length - shown.length;
   return (

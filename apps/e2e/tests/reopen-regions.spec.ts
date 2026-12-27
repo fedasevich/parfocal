@@ -67,7 +67,7 @@ test("a reviewer redraws, splits and merges regions, submits, reopens, changes t
   const xs = points.map(({ x }) => x);
   const ys = points.map(({ y }) => y);
   const middle = (Math.min(...xs) + Math.max(...xs)) / 2;
-  await bar.getByRole("button", { name: "Split", exact: true }).click();
+  await bar.getByRole("radio", { name: "Split" }).click();
   await expect(bar).toHaveAttribute("data-tool", "cut");
   await drag(page, { x: middle, y: Math.min(...ys) - 30 }, { x: middle, y: Math.max(...ys) + 30 });
   const fate = guided(page).getByTestId("shape-fate-bar");
@@ -75,7 +75,7 @@ test("a reviewer redraws, splits and merges regions, submits, reopens, changes t
 
   await openRegion(page, path, "T3");
   await editOutline(page, "T3");
-  await bar.getByRole("button", { name: "Merge", exact: true }).click();
+  await bar.getByRole("radio", { name: "Merge" }).click();
   await expect(bar).toHaveAttribute("data-tool", "merge");
   const other = page.locator('[data-testid="ai-object"][data-object="T4"]');
   const frame = (await other.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };

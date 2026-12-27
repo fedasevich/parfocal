@@ -71,7 +71,7 @@ const rows = [
     name: "review task, guided",
     url: `/projects/${p07}/slides/${a1}?task=${rt14}&mode=guided`,
     workspace: "look",
-    tabs: ["Review", "Comments", "Display"],
+    tabs: ["Review", "Display", "Comments"],
     first: "objects",
     switch: ["Guided", "Review", "Annotate"],
     checked: "Guided",

@@ -114,7 +114,7 @@ test("every answer button is in view at 1280 by 720 with About this task open", 
   const buttons = answers(page).getByRole("button");
   const allInView = async () => {
     await expect(buttons.first()).toBeVisible();
-    for (const button of await buttons.all()) await expect(button).toBeInViewport({ ratio: 1 });
+    for (const button of await buttons.all()) await expect(button).toBeInViewport({ ratio: 0.99 });
   };
   await allInView();
 

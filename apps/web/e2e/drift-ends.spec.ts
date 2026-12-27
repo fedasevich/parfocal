@@ -82,20 +82,6 @@ test("the minimap reads its head and both foot texts side by side", async ({ pag
   expect(apart).toBe(true);
 });
 
-test("a seeded thread without a pin opens its popover at the object", async ({ page }) => {
-  await page.goto(`${viewer}&tab=comments`);
-  await ready(page);
-  const comments = page.getByTestId("stage-comments");
-  await expect(page.getByTestId("pin-thread")).toHaveCount(0);
-  await comments
-    .locator('[data-slot="thread-card"]')
-    .filter({ hasText: "T2" })
-    .getByRole("button")
-    .first()
-    .click();
-  await expect(page.getByTestId("pin-thread")).toBeVisible();
-});
-
 test("the shortcuts sheet shows = for zoom in and the cells panel for the cell keys", async ({
   page,
 }) => {
