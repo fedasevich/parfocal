@@ -1,6 +1,5 @@
 import uuid
 from enum import StrEnum
-from typing import Any
 
 from sqlalchemy import (
     BigInteger,
@@ -31,7 +30,7 @@ class StainStatus(StrEnum):
     FAILED = "failed"
 
 
-def person(name: str) -> Column[Any]:
+def person(name: str) -> Column[uuid.UUID]:
     return Column(name, Uuid[uuid.UUID](), ForeignKey("users.id"), nullable=True, info=PERSONAL)
 
 
@@ -57,7 +56,7 @@ stain_counts = Table(
     Column("result_set_id", Uuid[uuid.UUID](), nullable=False, info=OPERATIONAL),
     person("owner_user_id"),
     Column("revision", Integer, nullable=False, info=OPERATIONAL),
-    Column("rules", JSONB, nullable=False, info=OPERATIONAL),
+    Column("rules", JSONB(), nullable=False, info=OPERATIONAL),
     Column("locked_at", DateTime(timezone=True), nullable=True, info=OPERATIONAL),
     person("locked_by_user_id"),
     *timestamps(),
@@ -77,7 +76,7 @@ stain_count_revisions = Table(
     *owned_ids(),
     Column("count_id", Uuid[uuid.UUID](), nullable=False, info=OPERATIONAL),
     Column("revision", Integer, nullable=False, info=OPERATIONAL),
-    Column("rules", JSONB, nullable=False, info=OPERATIONAL),
+    Column("rules", JSONB(), nullable=False, info=OPERATIONAL),
     person("changed_by_user_id"),
     *timestamps(),
     UniqueConstraint("tenant_id", "count_id", "revision"),
