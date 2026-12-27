@@ -36,9 +36,31 @@ test("a reload of the draft that answers after the submit does not open the slid
   answers[0]?.();
   await settle();
   assert.equal(isDraft(client, key), false);
+  assert.equal(answers.length, 1);
+  stop();
+  client.clear();
+});
 
+test("an opinion that was still loading for the first time is loaded again after the submit", async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const key = getGetOpinionQueryKey("task", "slide");
+  const answers: ((value: ReturnType<typeof opinion>) => void)[] = [];
+  const observer = new QueryObserver(client, {
+    queryKey: key,
+    queryFn: () =>
+      new Promise<ReturnType<typeof opinion>>((done) => {
+        answers.push(done);
+      }),
+  });
+  const stop = observer.subscribe(() => undefined);
+  const settle = () => new Promise((done) => setTimeout(done, 5));
+
+  await settle();
+  await markOpinionSubmitted(client, "task", "slide");
+  await settle();
   assert.equal(answers.length, 2);
-  answers[1]?.();
+  answers[0]?.(opinion(true));
+  answers[1]?.(opinion(false));
   await settle();
   assert.equal(isDraft(client, key), false);
   stop();

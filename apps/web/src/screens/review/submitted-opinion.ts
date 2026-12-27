@@ -11,5 +11,7 @@ export async function markOpinionSubmitted(
   queryClient.setQueryData<getOpinionResponse>(queryKey, (before) =>
     before?.status === 200 ? { ...before, data: { ...before.data, draft: false } } : before,
   );
-  void queryClient.invalidateQueries({ queryKey });
+  if (queryClient.getQueryData(queryKey) === undefined) {
+    void queryClient.invalidateQueries({ queryKey });
+  }
 }
