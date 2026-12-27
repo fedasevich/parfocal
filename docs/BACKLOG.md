@@ -5779,7 +5779,7 @@ Scopes: personal (follows the user), this device (stays with the computer), set 
   With no split the manifest and the Dataset page name no side for any slide. The suggested split works as today, about 20 percent validation with slides of one folder or with the same file on one side (ADR 0459, dataset sides go by folder), which gets a superseding note. Whatever needs a side, such as the patch export and the recalibration on held out slides (ADR 0315, a round is recalibrated on held-out slides before promotion), keeps working without one.
   Done when both choices are frozen, shown and downloaded in tests, a version frozen before stays byte for byte as it is, and the patch export and the recalibration are tested on a version without a split.
   Depends on PILOT-126. Size: S.
-- [ ] PILOT-151 · The deployed app answers fast where people wait
+- [x] PILOT-151 · The deployed app answers fast where people wait
   Owner standing wish: go on improving performance when tasks run out. PILOT-146 (page speed) was measured on the Mac only, so nobody knows what a person waits for on the deployed app, after a pause and in the middle of work.
   Done when the first open after a pause and the warm open of Home, a project, the viewer, a review task and the evaluation are measured on the deployed app with the share of the server start, the database and the network, the largest causes that cost no money are fixed with tests, and the result file says what was left and why. Nothing that keeps a server running or raises spend.
   Depends on PILOT-146. Size: M.

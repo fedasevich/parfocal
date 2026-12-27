@@ -1,4 +1,4 @@
-# Result: the deployed app opens in 0.8 to 2.2 s when warm and in 6 to 7 s after a pause, and where Modal places the server decides the database time
+# Result: the deployed app opens in 0.8 to 2.2 s when warm and in about 5 s after a pause (6 to 7 s before v0.143.1), and where Modal places the server decides the database time
 
 - Date: 2026-12-26
 - Backlog: PILOT-151 (the deployed app answers fast where people wait)
@@ -101,10 +101,32 @@ Measured by the lead on 2026-12-26 with the same script and 5 warm rounds, media
 | Review task | 2.21 | 1.95 |
 | Evaluation | 1.29 | 1.12 |
 
-Which container answered was not compared, so a part of the difference can be its place. The first open after a pause was not measured again.
+Which container answered was not compared, so a part of the difference can be its place. The first open after a pause was measured again on 2026-12-27, see the last section.
 
 ## A window left open kept the app awake
 
 Found by the lead on 2026-12-27. Before a second try at the first open after a pause, the app was left alone for 40 minutes, and Home then opened in 1.5 s. That was no first open: the Neon compute had been awake since 2026-12-26 22:36 UTC. The API log shows one request every 150 s in that time, `GET /api/rooms/ROOM/access`, from a single open window that renewed its live connection.
 
-The live connection now rests when a window is hidden for 5 minutes or untouched for 15 (`apps/web/src/presence/while-used.ts`), and connects again with fresh data at the first use. The first open after a pause is still not measured again (TODO).
+The live connection now rests when a window is hidden for 5 minutes or untouched for 15 (`apps/web/src/presence/while-used.ts`), and connects again with fresh data at the first use. The check for maintenance, one request every 30 s in a visible window, rests with it since v0.146.3.
+
+## First opens after a pause, measured again on v0.146.3
+
+Home on 2026-12-27, 3 samples. Each began when Modal listed no container and at least 330 s more had passed. "Ready" is the first project link on the screen, read by a short script and not by `deployed-speed.ts`, so it compares only roughly with the 6.4 and 7.0 s above.
+
+| | 02:52 UTC | 03:05 UTC | 03:17 UTC |
+|---|---|---|---|
+| Ready | 11.1 s | 5.1 s | 5.2 s |
+| `/api/me` as the browser saw it | 10.5 s | 4.4 s | 4.2 s |
+| `/api/me` as Modal logged it | 10.2 s | 4.28 s | 3.71 s |
+| Of that, creating the web app | 0.02 s | 0.02 s | 0.01 s |
+| Of that, the start with the wake up of Neon | 0.89 s | 1.27 s | 1.31 s |
+| Of that, the request itself | 0.42 s | 0.36 s | 0.37 s |
+| Left for Modal | about 8.9 s | about 2.6 s | about 2.0 s |
+| Memory snapshot | made new | restored | restored |
+
+The second and third opens of each round took 0.94 to 1.0 s.
+
+- An ordinary first open takes about 5 s. The 1.2 to 1.6 s of route building are gone, as expected.
+- A start that makes a new snapshot takes about 11 s. That was seen once, after a release. How many starts after a release do this was not measured.
+- Only Home was opened first. The server's start is the same for every page, so the other pages should wait about as much longer than when warm. That is an estimate.
+- What is left is Modal's start and the wake up of Neon. Only a server that never sleeps removes them, which the owner declined (decision 145, a warm API container).

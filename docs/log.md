@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-27
 
+- PILOT-151 Lead: two more first opens of Home from a restored snapshot took 5.1 and 5.2 s, against 6.4 and 7.0 s before the speed work, and 0.94 to 1.0 s warm. The start with a new snapshot took 11.1 s. The app's own part is 1.6 to 1.7 s, the rest is Modal. The result file says what is left and why. First opens of the other pages were not timed, the server start is the same for all. Cost TODO.
 - PILOT-151 Lead: after v0.146.3 the app fell asleep for the first time (no Modal container at 02:45 UTC, Neon started anew at 02:52:22). Until 02:37 the old window of the owner still renewed its pass every 150 seconds. The first open of Home took 11.1 s, of which /api/me 10.2 s. The app's own part was about 1.3 s (web app 0.02, lifespan 0.89, request 0.42), the rest was Modal, which made a new memory snapshot in this start. Two more samples from a saved snapshot are running.
 - TEST-065 Lead: ci runs 52037828229 of v0.146.2 and 52039319660 of v0.146.3 are green. With 52032156421 of v0.146.1 that is three green release runs in a row of the five this task asks for. The two runs between them were cancelled by the next push and do not count.
 - PILOT-151 Production touch: released and deployed v0.146.3, the maintenance check rests in an unused window. The first open after a pause is measured next. Cost TODO.
