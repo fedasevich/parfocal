@@ -13,7 +13,7 @@ from pathlib import Path, PurePosixPath
 
 import httpx2
 
-from parfocal_api.showcase_workspaces import FORMAT_GALLERY
+from parfocal_api.showcase_workspaces import FORMAT_GALLERY, STAINED_SLIDE
 from parfocal_common.ingest import (
     FIXTURES_PREFIX,
     SAMPLE_FACTS_NAME,
@@ -43,6 +43,7 @@ COPY_PART_BYTES = 256 * 1024 * 1024
 HASH_CHUNK_BYTES = 8 * 1024 * 1024
 FINISHED = frozenset({"stored", "kept", "planned"})
 SYNTHETIC_FOLDER = repository_root(__file__) / "packages/test-fixtures/synthetic"
+STAIN_FOLDER = repository_root(__file__) / "packages/test-fixtures/stain-example"
 
 
 class FixtureConflictError(RuntimeError):
@@ -70,7 +71,7 @@ def cache_folder() -> Path:
 
 
 def gallery_files() -> list[str]:
-    return [slide.file for slide in FORMAT_GALLERY]
+    return [slide.file for slide in (*FORMAT_GALLERY, STAINED_SLIDE)]
 
 
 def local_copy(name: str, folders: Sequence[Path]) -> Path | None:
@@ -251,7 +252,7 @@ async def main() -> None:
     parser.add_argument("--into", type=Path)
     parser.add_argument("names", nargs="*")
     arguments = parser.parse_args()
-    folders = [*arguments.folders, cache_folder(), SYNTHETIC_FOLDER]
+    folders = [*arguments.folders, cache_folder(), SYNTHETIC_FOLDER, STAIN_FOLDER]
     names = arguments.names or gallery_files()
     if arguments.into is not None:
         for name in names:

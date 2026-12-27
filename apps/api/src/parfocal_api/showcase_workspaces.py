@@ -56,3 +56,5 @@ FORMAT_GALLERY = (
     GallerySlide("synthetic-zlib.ome.tiff", "ome-tiff", "tiff"),
     GallerySlide("Orion-kidney-XT375.ome.tif", "ome-tiff", "bigtiff", "Fluorescence"),
 )
+
+STAINED_SLIDE = GallerySlide("Ki67-fields.tiff", "generic-tiff", "tiff", "Ki-67")

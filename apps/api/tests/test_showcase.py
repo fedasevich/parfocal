@@ -54,7 +54,8 @@ from parfocal_api.showcase_results import (
     model_regions,
 )
 from parfocal_api.showcase_roles import GALLERY_TOUR
-from parfocal_api.showcase_workspaces import FORMAT_GALLERY, WORKSPACES
+from parfocal_api.showcase_stains import STAIN_PROJECT
+from parfocal_api.showcase_workspaces import FORMAT_GALLERY, STAINED_SLIDE, WORKSPACES
 from parfocal_api.slide_result_stats import get_slide_result_stats
 from parfocal_api.slide_threads import list_slide_threads, list_thread_comments
 from parfocal_api.slide_viewer import (
@@ -961,3 +962,28 @@ async def test_every_seeded_ai_result_comes_from_a_model_run(seeded: str) -> Non
     )
     assert shapes
     assert {points_of(str(row[0])) for row in shapes} <= rings
+
+
+def test_the_stain_example_is_added_once_and_only_when_its_slide_is_stored() -> None:
+    projects_named = f"SELECT count(*) FROM projects WHERE name = '{STAIN_PROJECT}'"
+    with migrated_database() as name:
+        url = with_database(OWNER_URL, name)
+        asyncio.run(run_seed(url))
+        assert asyncio.run(values(url, projects_named)) == {"0"}
+        store = EmptyStore()
+        store.facts[f"{fixture_folder(STAINED_SLIDE.file)}{SAMPLE_FACTS_NAME}"] = stored_fixture(
+            STAINED_SLIDE.file
+        )
+        for _ in range(2):
+            asyncio.run(run_seed(url, store=store))
+        assert asyncio.run(values(url, projects_named)) == {str(len(WORKSPACES))}
+        made = asyncio.run(
+            values(
+                url,
+                "SELECT slides.stain || ', ' || result_sets.status || ', ' || "
+                "(result_sets.cell_count > 1000) FROM result_sets "
+                "JOIN slides ON slides.id = result_sets.slide_id "
+                f"WHERE slides.label = '{STAINED_SLIDE.file}'",
+            )
+        )
+        assert made == {"Ki-67, ready, true"}

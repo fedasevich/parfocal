@@ -25,7 +25,7 @@ import { cutoffStep, stateHex, widestBand, withBand } from "./stain-rules.ts";
 import { useStateNames } from "./state-names.ts";
 import type { StainCountView } from "./use-stain-count.ts";
 
-const outsideWarning = 0.25;
+const outsideWarning = 0.4;
 const missedNucleiPoints = 2;
 const regionsShown = 6;
 

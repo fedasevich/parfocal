@@ -69,6 +69,7 @@ from parfocal_api.showcase_reviews import (
     submit,
 )
 from parfocal_api.showcase_samples import SamplePool, sample_pool
+from parfocal_api.showcase_stains import add_stain_example
 from parfocal_api.showcase_timing import Timed, took
 from parfocal_api.showcase_workspaces import FORMAT_GALLERY, WORKSPACES, GallerySlide, Workspace
 from parfocal_api.study_templates import seed_built_ins
@@ -1067,6 +1068,11 @@ async def seed_tenant(
             await add_missing_gallery_slides(
                 connection, Seeded(tenant_id, people), store, facts, workspace.gallery
             )
+    creator = principal_of(Seeded(tenant_id, people), "ada", Role.RESEARCHER, True)
+    async with scoped_transaction(
+        engine, DatabaseScope(tenant_id=tenant_id, user_id=people["ada"])
+    ) as connection:
+        await add_stain_example(connection, creator, store, results)
     if owner is None:
         return
     people = await people_of(engine, tenant_id)
