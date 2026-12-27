@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-27
 
+- PILOT-172 Lead: ADR 0463 (counting is its own kind of task) decided after a review by Gemini 4 Carbon, which changed five points: regions of interest, own counts stay hidden until everyone submitted, agreement also over the doubtful cells only, a new cell gets its state from the person at once, and a range for undefined cells. The contract is docs/reference/count-task-contract.md.
 - PILOT-172 Owner request 2026-12-27: work in parallel where possible, the counting tasks must be done by 9:00 on 2026-12-28.
 - PILOT-172 Owner request 2026-12-27: start building all the new counting tasks (PILOT-172 to PILOT-179, counting as its own task type with its tools), consulted with Gemini 4 Carbon.
 - PILOT-180 Owner 2026-12-27: does not like the three redesigns of the task form, so the task is dropped and taken off the board. The task form stays as it is. Counting still gets its own kind of task in it (PILOT-172).
