@@ -5,7 +5,13 @@ import { Hint } from "@parfocal/ui/components/zone";
 import { useId } from "react";
 import { showUndoToast } from "../../shell/undo-toasts.tsx";
 import type { ClassPaint } from "../class-paint.ts";
-import { brownAt, brownWeights, type CountRules, type StainDirection } from "../viewer-engine.ts";
+import {
+  brownAt,
+  brownWeights,
+  type CellStain,
+  type CountRules,
+  type StainDirection,
+} from "../viewer-engine.ts";
 import {
   isGraded,
   sameRules,
@@ -14,7 +20,18 @@ import {
   withClass,
   withGrades,
 } from "./stain-rules.ts";
-import type { StainCountView } from "./use-stain-count.ts";
+
+export type RulesControl = {
+  readonly rules: CountRules | null;
+  readonly counted: {
+    readonly stain: CellStain;
+    readonly darkness: Float64Array;
+  } | null;
+  readonly saving: boolean;
+  readonly rowOf: (cell: number) => number;
+  readonly move: (rules: CountRules) => void;
+  readonly settle: () => void;
+};
 
 const swatchDensity = 0.6;
 
@@ -59,7 +76,7 @@ export function StainOptions({
   picked,
   disabled,
 }: {
-  view: StainCountView;
+  view: RulesControl;
   classes: readonly ClassPaint[];
   picked: number | null;
   disabled: boolean;

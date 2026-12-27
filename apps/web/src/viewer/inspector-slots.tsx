@@ -9,6 +9,7 @@ export const inspectorSections = [
   "classes",
   "ai",
   "under-slide",
+  "rail",
 ] as const;
 
 export type InspectorSection = (typeof inspectorSections)[number];

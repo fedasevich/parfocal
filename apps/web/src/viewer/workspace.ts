@@ -1,14 +1,14 @@
 import type { RailTool } from "../screens/review/viewer-frame.tsx";
 import { annotateRail, reviewRail } from "../screens/viewer-tools/rails.ts";
 
-export const workspaces = ["look", "annotate"] as const;
+export const workspaces = ["look", "annotate", "count"] as const;
 
 export type SlideWorkspace = (typeof workspaces)[number];
 
 export type WorkspaceSetup = {
   readonly label: string;
   readonly rail: RailTool[][];
-  readonly restingTool: "hand" | "select";
+  readonly restingTool: "hand" | "select" | "count-select";
   readonly countPanel: "when-counting" | "when-markers";
 };
 
@@ -25,6 +25,12 @@ export const workspaceSetups: Record<SlideWorkspace, WorkspaceSetup> = {
     restingTool: "select",
     countPanel: "when-counting",
   },
+  count: {
+    label: "Count",
+    rail: [],
+    restingTool: "count-select",
+    countPanel: "when-markers",
+  },
 };
 
 const readOnlyTools = new Set(["select", "hand", "ruler"]);
@@ -37,6 +43,7 @@ const lookOnly = (rail: RailTool[][]): RailTool[][] =>
 export const readOnlySetups: Record<SlideWorkspace, WorkspaceSetup> = {
   look: { ...workspaceSetups.look, rail: lookOnly(reviewRail) },
   annotate: { ...workspaceSetups.annotate, rail: lookOnly(annotateRail) },
+  count: workspaceSetups.count,
 };
 
 export function setupOf(workspace: SlideWorkspace, readOnly: boolean): WorkspaceSetup {

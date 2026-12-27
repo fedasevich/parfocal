@@ -286,6 +286,7 @@ function TopBar({
     review: t`Review`,
     guided: t`Guided`,
     annotate: t`Annotate`,
+    count: t`Count`,
   };
   const me = okData(useGetMe().data);
   const reviewTask = task?.kind === "review";

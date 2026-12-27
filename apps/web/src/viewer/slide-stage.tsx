@@ -356,6 +356,10 @@ function OpenedSlide({
     (node: HTMLDivElement | null) => placeSlot("under-slide", node),
     [placeSlot],
   );
+  const placeRail = useCallback(
+    (node: HTMLDivElement | null) => placeSlot("rail", node),
+    [placeSlot],
+  );
   const chosenDevice = useMemo(() => readDeviceSettings().device, []);
   const sharedTaskId = annotateTask?.taskId ?? null;
   const snapshot = annotateTask?.classes ?? null;
@@ -443,7 +447,10 @@ function OpenedSlide({
     counted: markerTotal,
   });
   const contextModel = selectionTakesClass ? { ...contextBase, classStrip: true } : contextBase;
-  const wantsHints = phase.state !== "failed" && (workspace === "annotate" || tool !== restingTool);
+  const wantsHints =
+    phase.state !== "failed" &&
+    workspace !== "count" &&
+    (workspace === "annotate" || tool !== restingTool);
   const { shown: hintsShown, dismiss: dismissHints } = useHintsOnce(tool, wantsHints);
   const hintBindings = useBindings(["viewer"], ["hidehint"], hintsShown);
   const onHintKey = useCallback(
@@ -690,7 +697,13 @@ function OpenedSlide({
         <ContextExtrasHost>
           <TopStackProvider node={topStackNode}>
             <div data-slot="viewer-body" className="relative flex size-full min-h-0 bg-chrome">
-              {bare || inspector.guided || toolsLayout === "dock" ? null : (
+              {workspace === "count" && !bare ? (
+                <div ref={placeRail} data-slot="count-rail" className="flex min-h-0 shrink-0" />
+              ) : null}
+              {bare ||
+              inspector.guided ||
+              toolsLayout === "dock" ||
+              workspace === "count" ? null : (
                 <StageSideRail {...railProps} />
               )}
               <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -988,7 +1001,10 @@ function OpenedSlide({
                             onShowPanel={showObjectsPanel}
                           />
                         ) : null}
-                        {!bare && !inspector.guided && toolsLayout === "dock" ? (
+                        {!bare &&
+                        !inspector.guided &&
+                        workspace !== "count" &&
+                        toolsLayout === "dock" ? (
                           <StageDockTools {...railProps} />
                         ) : null}
                         <DockCard section="display" order={1}>
