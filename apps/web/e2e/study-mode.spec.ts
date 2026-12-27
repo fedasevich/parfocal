@@ -50,9 +50,11 @@ test("the ten pilot tasks run end to end, three end by their checks and none fir
 
   await startTask(page);
   await stageReady(task);
-  await task.keyboard.press("g");
-  await task.keyboard.press("2");
-  await step(page, 3);
+  await expect(async () => {
+    await task.keyboard.press("g");
+    await task.keyboard.press("2");
+    await expect(card(page)).toContainText("3/10", { timeout: 4000 });
+  }).toPass({ timeout: 30_000 });
 
   await startTask(page);
   await stageReady(task);

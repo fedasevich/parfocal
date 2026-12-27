@@ -1,9 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import {
-  getGetOpinionQueryKey,
-  type getOpinionResponse,
-  useSubmitSlideReview,
-} from "@parfocal/api-client";
+import { useSubmitSlideReview } from "@parfocal/api-client";
 import { InlineError } from "@parfocal/ui/components/banner";
 import { BeforeYouList, type Blocker } from "@parfocal/ui/components/before-you-list";
 import { Button } from "@parfocal/ui/components/button";
@@ -29,6 +25,7 @@ import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { addToSplit, type Count, countOf, emptySplit } from "../screens/review/decision-style.ts";
 import { opinionQuestions, unsureBlockers } from "../screens/review/guided-blockers.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
+import { markOpinionSubmitted } from "../screens/review/submitted-opinion.ts";
 import { useOpenThreadsWarning } from "../screens/review/threads-tab.tsx";
 import { decisionQueueFor } from "../screens/review/use-decision-queue.ts";
 import { opinionQueueFor, useOpinionDraft } from "../screens/review/use-opinion-draft.ts";
@@ -105,11 +102,7 @@ export function useSlideSubmit(
         return;
       }
       await submitReview.mutateAsync({ taskId, slideId });
-      queryClient.setQueryData<getOpinionResponse>(
-        getGetOpinionQueryKey(taskId, slideId),
-        (before) =>
-          before?.status === 200 ? { ...before, data: { ...before.data, draft: false } } : before,
-      );
+      await markOpinionSubmitted(queryClient, taskId, slideId);
       if (shownSlide.current !== slideId) return;
       onSubmitted();
       setSubmittedSlide(slideId);

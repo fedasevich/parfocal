@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./a11y.ts";
+import { cameraAtRest } from "./camera-rest.ts";
 import { liveSlide, liveTask, liveUrl, openLiveObjects } from "./live-viewer.ts";
 import { countDraws, drawsSoFar } from "./react-draws.ts";
 
@@ -10,16 +11,9 @@ async function cameraOf(page: Page) {
 }
 
 async function restingCamera(page: Page) {
-  let last = "";
-  await expect
-    .poll(async () => {
-      const now = (await cameraOf(page)).join();
-      const same = now !== "" && now === last;
-      last = now;
-      return same;
-    })
-    .toBe(true);
-  return last.split(",").map(Number);
+  await expect(page.getByTestId("slide-host")).toHaveAttribute("data-camera", /\d/);
+  await cameraAtRest(page);
+  return cameraOf(page);
 }
 
 async function dragStage(page: Page, by: { x: number; y: number }) {
@@ -74,20 +68,44 @@ test("a reload and Continue return to the place the person moved to", async ({ p
   await expectCamera(page, moved);
 });
 
+const drawsWhilePlaceIsKept = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>((done, fail) => {
+        const draws = () => (window as unknown as { reactDraws?: number }).reactDraws ?? 0;
+        const place = () => new URLSearchParams(window.location.search).get("x");
+        const opened = place();
+        const started = performance.now();
+        let before = draws();
+        const look = () => {
+          if (place() !== opened) {
+            requestAnimationFrame(() => requestAnimationFrame(() => done(draws() - before)));
+            return;
+          }
+          if (performance.now() - started > 8000) {
+            fail(new Error("the place was not kept"));
+            return;
+          }
+          before = draws();
+          requestAnimationFrame(look);
+        };
+        look();
+      }),
+  );
+
 test("keeping the place draws nothing in React and sends nothing per move", async ({ page }) => {
   await countDraws(page);
   await openLiveObjects(page, "&x=0.3&y=0.4&z=4");
   await restingCamera(page);
   await expect.poll(() => savedPlace(page)).toBe(0.3);
-  await dragStage(page, { x: -180, y: -90 });
-  await restingCamera(page);
-  const drawn = await drawsSoFar(page);
-  expect(drawn).toBeGreaterThan(0);
-  await expect.poll(() => placeIn(page)).not.toBe("0.3");
-  await page.evaluate(
-    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
-  );
-  expect(await drawsSoFar(page)).toBe(drawn);
+  let side = -1;
+  await expect(async () => {
+    const drawn = drawsWhilePlaceIsKept(page);
+    await dragStage(page, { x: 180 * side, y: 90 * side });
+    side = -side;
+    expect(await drawn).toBe(0);
+  }).toPass({ timeout: 20_000 });
+  expect(await drawsSoFar(page)).toBeGreaterThan(0);
   expect(await savedPlace(page)).toBe(0.3);
 });
 

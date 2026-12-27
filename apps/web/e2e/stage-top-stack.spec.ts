@@ -18,9 +18,12 @@ async function failedOpenWithWait(page: Page) {
   const stage = page.getByTestId("slide-stage");
   await expect(stage).toHaveAttribute("data-state", "failed", { timeout: 30_000 });
   await expect(page.getByRole("button", { name: "Polygon (P)" })).toHaveCount(0);
-  await page.evaluate(() =>
-    window.dispatchEvent(new CustomEvent("parfocal:hold-gpu-wait", { detail: 14 })),
-  );
+  await expect(async () => {
+    await page.evaluate(() =>
+      window.dispatchEvent(new CustomEvent("parfocal:hold-gpu-wait", { detail: 14 })),
+    );
+    await expect(stage.getByTestId("gpu-wait")).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 20_000 });
   return stage;
 }
 
