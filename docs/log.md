@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-27
 
+- TEST-065 Lead: the full CI run of v0.149.0 was clean with no second try. The run of v0.149.1 failed on one test, twice: the notice of an answer must stay 4 seconds, and the test started its stopwatch only when it noticed the notice, a second late on a slow machine. The page now records the times itself, also in the test of the slow tile server, which measured the same way. The app was right. The count of clean runs is 0 of 5 again.
 - PILOT-163 Owner, 2026-12-27: the doctor's slides are not there yet. PILOT-163 (the doctor's slides) and PILOT-171 (checking the numbers against the doctor's data) wait for them.
 - TEST-065 Lead, production touch: released and deployed v0.149.1 with the finished review that reopens on its card. The live app answers, the fix itself was tested in the browser tests and not on a live review.
 - TEST-065 Lead: CI of v0.148.0 failed on the size budget and on a guided review that did not reopen on its finished card. The second was a real fault, not a shaky test: after the last answer the address kept naming the last object, so a reload or a return at human speed opened that object again. The app now drops it from the address once the finished card shows, and the test moves the slide first so the address is always written. The count of clean runs starts again at 0 of 5.

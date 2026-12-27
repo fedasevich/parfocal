@@ -15,6 +15,19 @@ test("a delayed tile server labels the stage as loading before the first tile an
       return original(input, init);
     };
   });
+  await page.addInitScript(() => {
+    const seen = { loading: 0, slow: 0 };
+    Object.assign(window, { seen });
+    new MutationObserver(() => {
+      if (seen.loading === 0 && document.querySelector('[data-testid="stage-loading"]') !== null)
+        seen.loading = performance.now();
+      if (
+        seen.slow === 0 &&
+        document.querySelector('[data-testid="tile-hint"][data-kind="slow"]') !== null
+      )
+        seen.slow = performance.now();
+    }).observe(document, { attributes: true, childList: true, subtree: true });
+  });
   await page.goto(`${livePath}?as=DH`);
   const stage = page.getByTestId("slide-stage");
   const hint = page.getByTestId("tile-hint");
@@ -22,9 +35,12 @@ test("a delayed tile server labels the stage as loading before the first tile an
   await expect(stage).toHaveAttribute("data-state", "loading", { timeout: 15_000 });
   await expect(label).toBeVisible({ timeout: 4000 });
   await expect(label).toContainText("Loading the slide");
-  const sawOpening = Date.now();
   await expect(hint).toHaveAttribute("data-kind", "slow", { timeout: 7000 });
-  expect(Date.now() - sawOpening).toBeGreaterThanOrEqual(3000);
+  const waited = await page.evaluate(() => {
+    const { seen } = window as unknown as { seen: { loading: number; slow: number } };
+    return seen.slow - seen.loading;
+  });
+  expect(waited).toBeGreaterThanOrEqual(3000);
   await expect(hint).toContainText(/Slow source\. The slide storage answers in \d+\.\d s\./);
   await expect(hint.getByRole("button", { name: "Source status" })).toBeVisible();
   await expect(stage).toHaveAttribute("data-state", "ready", { timeout: 15_000 });

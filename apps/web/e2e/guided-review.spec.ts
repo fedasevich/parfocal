@@ -11,7 +11,8 @@ test.describe.configure({ timeout: 120_000 });
 const panel = (page: Page) => page.getByTestId("stage-review-objects");
 const answers = (page: Page) => panel(page).getByRole("group", { name: /^Your answer on / });
 const readyCard = (page: Page) => page.getByTestId("guided-ready-card");
-const toast = (page: Page) => page.locator('[data-slot="undo-toast-host"] [data-slot="toast"]');
+const toastSelector = '[data-slot="undo-toast-host"] [data-slot="toast"]';
+const toast = (page: Page) => page.locator(toastSelector);
 const dot = (page: Page, object: string) =>
   panel(page)
     .getByRole("group", { name: "Objects" })
@@ -127,12 +128,29 @@ test("every answer button is in view at 1280 by 720 with About this task open", 
   await allInView();
 });
 
+async function timeOnScreen(page: Page, selector: string) {
+  await page.evaluate((wanted) => {
+    const seen = { from: 0, to: 0 };
+    Object.assign(window, { seen });
+    new MutationObserver(() => {
+      const there = document.querySelector(wanted) !== null;
+      if (there && seen.from === 0) seen.from = performance.now();
+      if (!there && seen.from > 0 && seen.to === 0) seen.to = performance.now();
+    }).observe(document.body, { childList: true, subtree: true });
+  }, selector);
+  return () =>
+    page.evaluate(() => {
+      const { seen } = window as unknown as { seen: { from: number; to: number } };
+      return seen.to - seen.from;
+    });
+}
+
 test("the notice of an answer goes after 4 seconds and the answer stays", async ({ page }) => {
   await openGuided(page);
+  const shownFor = await timeOnScreen(page, toastSelector);
   await answers(page).getByRole("button").first().click();
   await expect(toast(page)).toContainText("T5");
-  const shown = Date.now();
   await expect(toast(page)).toHaveCount(0, { timeout: 8_000 });
-  expect(Date.now() - shown).toBeGreaterThan(3_000);
+  expect(await shownFor()).toBeGreaterThan(3_900);
   await expect(dot(page, "T5").locator('[data-icon-name="check"]')).toHaveCount(1);
 });
