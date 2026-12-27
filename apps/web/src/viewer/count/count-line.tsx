@@ -1,21 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
-import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { IntoTopStack } from "@parfocal/ui/components/top-stack";
 import type { ReactNode } from "react";
 import { useStateNames } from "../stain/state-names.ts";
 import { CellRing } from "./cell-ring.tsx";
 import { type CountTool, keyOfMark, markNames } from "./count-tools.ts";
+import { ToolGlyph } from "./tool-glyph.tsx";
 import type { CountToolset } from "./use-count-tools.ts";
-
-const icons: Readonly<Record<CountTool, IconName>> = {
-  "count-select": "select",
-  "count-loop": "free",
-  "count-add": "plus",
-  "count-merge": "merge",
-  "count-reshape": "reshape",
-};
 
 function Stop({ children }: { children: ReactNode }) {
   return (
@@ -173,7 +165,7 @@ export function CountLine({
         className="flex max-w-full flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[10px] border border-line bg-chrome py-1.5 pr-3 pl-2.5 text-body-sm text-fg shadow-pop"
       >
         <strong className="inline-flex items-center gap-1.5 font-semibold">
-          <Icon name={icons[tool]} size="sm" />
+          <ToolGlyph tool={tool} small />
           {toolNames[tool]}
         </strong>
         {body}

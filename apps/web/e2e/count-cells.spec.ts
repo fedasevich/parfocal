@@ -196,6 +196,46 @@ test("cells are added, merged and reshaped, each is undone, and the table agrees
   expect(shown).toContain(`${Number(row.positive_percent).toFixed(1)}%`);
 });
 
+test("two cells of the model that touch are merged into one and the merge is undone", async ({
+  page,
+}) => {
+  await openCount(page);
+  const cells = drawnCells(page);
+  await expect(async () => {
+    await page.keyboard.press("j");
+    await expect(cells).toHaveAttribute("data-picked", "375", { timeout: 300 });
+  }).toPass({ timeout: 20_000 });
+  await pickedSpot(page);
+  const [open, positive, negative] = [
+    await amount(page, "undefined"),
+    await amount(page, "positive"),
+    await amount(page, "negative"),
+  ];
+  await page.keyboard.press("j");
+  await expect(cells).toHaveAttribute("data-picked", "376");
+  const second = await pickedSpot(page);
+  await page.keyboard.press("Shift+J");
+  await expect(cells).toHaveAttribute("data-picked", "375");
+  const first = await pickedSpot(page);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("m");
+  await page.mouse.click(second.x + 2, second.y);
+  await page.mouse.click(first.x - 2, first.y);
+  await expect(cells).toHaveAttribute("data-selected", "2");
+  await page.keyboard.press("Enter");
+  await expect(line(page)).toContainText("Is this cell positive or negative?");
+  await page.keyboard.press("p");
+  await expect(card(page).getByTestId("cell-why")).toContainText("Merged by hand");
+  await expectAmount(page, "undefined", open - 2);
+  await expectAmount(page, "positive", positive + 1);
+  await saved(page);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expectAmount(page, "undefined", open);
+  await expectAmount(page, "positive", positive);
+  await expectAmount(page, "negative", negative);
+  await saved(page);
+});
+
 test("cells set by hand have a double outline, a tally and a filter of their own", async ({
   page,
 }) => {
@@ -249,7 +289,8 @@ test("a click on a cell tells its state, who decided it and what was measured", 
   await expect(details.getByTestId("cell-class")).not.toBeEmpty();
   await expect(details.getByTestId("cell-score")).toHaveText(/^0\.\d\d$/);
 
-  await details.getByRole("button", { name: "Negative" }).click();
+  await expect(details.getByRole("button", { name: "Negative" })).toHaveCount(0);
+  await railButton(page, "Negative").click();
   await expect(details.getByTestId("cell-state")).toHaveText("Negative");
   await expect(details.getByTestId("cell-why")).toContainText("Set by hand, Lenka Malá");
   await expect(details.getByTestId("cell-darkness")).toHaveText(darkness.toFixed(2));

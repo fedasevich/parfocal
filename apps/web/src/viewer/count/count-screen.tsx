@@ -255,7 +255,17 @@ function RegionsCard({
   const table = okData(useGetTaskCountTable(taskId, slideId, session.params).data);
   return (
     <DockCard section="objects" order={-3}>
-      <Zone title={<Trans>Regions and table</Trans>} aria-label={t`Regions and table`}>
+      <Zone
+        title={<Trans>Table and single regions</Trans>}
+        aria-label={t`Table and single regions`}
+      >
+        {table === undefined || table.regions.length === 0 ? null : (
+          <Hint>
+            <Trans>
+              Each region on its own, only to compare. The result is the number at the top.
+            </Trans>
+          </Hint>
+        )}
         <RegionShares table={table} />
         <div>
           <DownloadRegions url={getDownloadTaskCountTableUrl(taskId, slideId, session.params)} />

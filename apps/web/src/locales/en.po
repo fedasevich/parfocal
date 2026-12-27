@@ -4586,6 +4586,10 @@ msgstr "Also writes annotations.json in COCO form, one polygon per object clippe
 msgid "Always"
 msgstr "Always"
 
+#: src/viewer/count/count-rail.tsx
+msgid "An added cell is positive or negative."
+msgstr "An added cell is positive or negative."
+
 #: src/app-tour/tour-chapters.ts
 msgid "An annotate task gives an expert a slide to draw on. The task panel shows what is asked and how many objects are checked."
 msgstr "An annotate task gives an expert a slide to draw on. The task panel shows what is asked and how many objects are checked."
@@ -7476,6 +7480,10 @@ msgstr "Dark"
 msgid "Darkness"
 msgstr "Darkness"
 
+#: src/viewer/stain/stain-histogram.tsx
+msgid "Darkness of the brown stain"
+msgstr "Darkness of the brown stain"
+
 #: ../../packages/ui/src/components/icon.tsx
 msgid "Data"
 msgstr "Data"
@@ -8517,6 +8525,10 @@ msgstr "Each person makes their own count, and nobody sees the others until ever
 #: src/screens/upload/formats-drawer.tsx
 msgid "Each problem names its line and one of these codes."
 msgstr "Each problem names its line and one of these codes."
+
+#: src/viewer/count/count-screen.tsx
+msgid "Each region on its own, only to compare. The result is the number at the top."
+msgstr "Each region on its own, only to compare. The result is the number at the top."
 
 #: src/screens/new-task/reviewers-step.tsx
 msgid "Each reviewer gets every slide, which gives agreement between them."
@@ -12424,7 +12436,6 @@ msgstr "Mentions"
 msgid "Mentions and replies"
 msgstr "Mentions and replies"
 
-#: ../../packages/ui/src/components/icon.tsx
 #: src/viewer/count/count-line.tsx
 #: src/viewer/stage-shape-edit.tsx
 msgid "Merge"
@@ -14701,11 +14712,6 @@ msgstr "Only an owner of this project changes its settings."
 msgid "Only an owner of this project freezes a dataset version."
 msgstr "Only an owner of this project freezes a dataset version."
 
-#. placeholder {0}: inside.join(", ")
-#: src/viewer/count/count-share.tsx
-msgid "Only cells inside {0}"
-msgstr "Only cells inside {0}"
-
 #. placeholder {0}: andJoin(inside)
 #: src/screens/count-results/count-results-screen.tsx
 msgid "Only cells inside {0} are counted."
@@ -16805,10 +16811,6 @@ msgstr "Regions"
 msgid "Regions and cells"
 msgstr "Regions and cells"
 
-#: src/viewer/count/count-screen.tsx
-msgid "Regions and table"
-msgstr "Regions and table"
-
 #: src/screens/evaluation/report-pages.tsx
 #: src/screens/evaluation/score-picture.tsx
 msgid "Regions judged"
@@ -17220,7 +17222,6 @@ msgstr "Reset to the template"
 msgid "Reset your password"
 msgstr "Reset your password"
 
-#: ../../packages/ui/src/components/icon.tsx
 #: src/viewer/count/count-line.tsx
 msgid "Reshape"
 msgstr "Reshape"
@@ -17302,6 +17303,15 @@ msgstr "Result file"
 #: src/screens/upload/result-problems.tsx
 msgid "Result files"
 msgstr "Result files"
+
+#. placeholder {0}: inside.join(", ")
+#: src/viewer/count/count-share.tsx
+msgid "Result of this task, only inside {0}"
+msgstr "Result of this task, only inside {0}"
+
+#: src/viewer/count/count-share.tsx
+msgid "Result of this task, the whole slide"
+msgstr "Result of this task, the whole slide"
 
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/project/slides-tab.tsx
@@ -18659,6 +18669,10 @@ msgstr "Select and show it"
 msgid "Select cells first, then set a state"
 msgstr "Select cells first, then set a state"
 
+#: src/viewer/count/count-rail.tsx
+msgid "Select cells first."
+msgstr "Select cells first."
+
 #. placeholder {0}: typeof title === "string" ? title : ""
 #: ../../packages/ui/src/components/evaluation-report.tsx
 msgid "Select the block {0}"
@@ -18860,10 +18874,6 @@ msgstr "Set password and sign in"
 #: src/viewer/count/use-count-tools.ts
 msgid "Set the cell to {0}"
 msgstr "Set the cell to {0}"
-
-#: src/viewer/count/count-cell-card.tsx
-msgid "Set the selected cells"
-msgstr "Set the selected cells"
 
 #: src/screens/admin/role-permissions.tsx
 msgid "Set their own status"
@@ -20848,6 +20858,10 @@ msgstr "T regions, C cells"
 #: src/screens/new-task/modals.tsx
 msgid "T2 on A1 · {name}"
 msgstr "T2 on A1 · {name}"
+
+#: src/viewer/count/count-screen.tsx
+msgid "Table and single regions"
+msgstr "Table and single regions"
 
 #: src/viewer/stage-review-extras.tsx
 msgid "Tables under the slide"
@@ -22837,6 +22851,10 @@ msgstr "This computer"
 #: src/app-tour/tour-host.tsx
 msgid "This control is not on the page now, so the tour cannot point at it. Press Next."
 msgstr "This control is not on the page now, so the tour cannot point at it. Press Next."
+
+#: src/viewer/count/count-rail.tsx
+msgid "This count cannot be changed."
+msgstr "This count cannot be changed."
 
 #: src/viewer/count/count-line.tsx
 msgid "This count is locked. Click a cell to see its details"

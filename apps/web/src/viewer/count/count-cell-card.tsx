@@ -11,10 +11,9 @@ import type { ClassPaint } from "../class-paint.ts";
 import { DockCard } from "../inspector-slots.tsx";
 import { useStateNames } from "../stain/state-names.ts";
 import { useScoreHidden } from "../use-score-hidden.ts";
-import { cellStates, type PagedCells, type StainMarkName } from "../viewer-engine.ts";
+import { cellStates, type PagedCells } from "../viewer-engine.ts";
 import { CellRing } from "./cell-ring.tsx";
 import { type CellRef, cutoffAt, ringArea } from "./count-model.ts";
-import { keyOfMark, markNames } from "./count-tools.ts";
 import type { CountSession } from "./use-count-session.ts";
 import type { CountToolset } from "./use-count-tools.ts";
 
@@ -28,32 +27,6 @@ function Fact({ name, id, children }: { name: ReactNode; id: string; children: R
         {children}
       </dd>
     </>
-  );
-}
-
-function StateButtons({ tools, current }: { tools: CountToolset; current: StainMarkName | null }) {
-  const { t } = useLingui();
-  const names = useStateNames();
-  return (
-    <fieldset
-      aria-label={t`Set the selected cells`}
-      className="m-0 grid grid-cols-2 gap-1.5 border-0 p-0"
-    >
-      {markNames.map((mark) => (
-        <Button
-          key={mark}
-          variant={current === mark ? "selected" : "secondary"}
-          aria-pressed={current === mark}
-          data-mark={mark}
-          onClick={() => tools.setState(mark)}
-          className="justify-start gap-1.5 px-2"
-        >
-          <CellRing state={mark} className="size-4" />
-          <span className="flex-1 text-left">{names[mark]}</span>
-          <Keycap size="sm" action={keyOfMark[mark]} />
-        </Button>
-      ))}
-    </fieldset>
   );
 }
 
@@ -140,9 +113,6 @@ function OneCell({
           </span>
         </div>
       </div>
-      {session.canChange ? (
-        <StateButtons tools={tools} current={mark ?? edit?.state ?? null} />
-      ) : null}
       {session.canChange && byHand ? (
         <Button
           size="sm"
@@ -212,19 +182,16 @@ export function CountCellCard(
   props: Omit<Parameters<typeof OneCell>[0], "cell"> & { cell: CellRef | null },
 ) {
   const { t } = useLingui();
-  const { cell, tools, session } = props;
+  const { cell, tools } = props;
   const many = tools.selected.size;
   if (many === 0 || tools.asked !== null || tools.reshaping !== null) return null;
   return (
     <DockCard section="objects" order={-4}>
       <Zone aria-label={t`Selected cells`} data-testid="count-cell" data-cell={cell ?? ""}>
         {cell === null ? (
-          <>
-            <strong className="text-body font-semibold text-fg">
-              <Trans>{many.toLocaleString("en-GB")} cells selected</Trans>
-            </strong>
-            {session.canChange ? <StateButtons tools={tools} current={null} /> : null}
-          </>
+          <strong className="text-body font-semibold text-fg">
+            <Trans>{many.toLocaleString("en-GB")} cells selected</Trans>
+          </strong>
         ) : (
           <OneCell key={cell} {...props} cell={cell} />
         )}

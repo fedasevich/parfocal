@@ -52,7 +52,8 @@ export function LiveProgress({
   const me = okData(useGetMe().data)?.user_id;
   const position = list.position;
   const timeLeft = timeLeftText(position, list.total);
-  const inTask = task !== undefined && load?.task != null && position > 0;
+  const counts = task?.kind === "count";
+  const inTask = !counts && task !== undefined && load?.task != null && position > 0;
   const showsTimeLeft = review !== undefined || inTask;
   const heading = (
     <span className="grid leading-tight text-left max-[960px]:sr-only">

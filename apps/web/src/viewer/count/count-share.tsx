@@ -98,6 +98,13 @@ export function CountShare({
         end={<ShareHelp />}
       >
         <div className="grid gap-1">
+          <p className="m-0 text-body-sm font-medium text-fg" data-testid="count-scope">
+            {inside === null ? (
+              <Trans>Result of this task, the whole slide</Trans>
+            ) : (
+              <Trans>Result of this task, only inside {inside.join(", ")}</Trans>
+            )}
+          </p>
           <p className="m-0 text-body text-fg" data-testid="count-share">
             {numbers.positiveShare === null ? (
               <Trans>No cells are counted yet.</Trans>
@@ -127,11 +134,6 @@ export function CountShare({
                 </b>{" "}
                 of 300
               </Trans>
-            </p>
-          )}
-          {inside === null ? null : (
-            <p className="m-0 text-body-sm text-fg-dim">
-              <Trans>Only cells inside {inside.join(", ")}</Trans>
             </p>
           )}
         </div>

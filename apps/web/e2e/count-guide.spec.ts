@@ -18,6 +18,7 @@ import {
   togetherTask,
   walkToCell,
 } from "./counting.ts";
+import { onSystem } from "./on-system.ts";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 test.describe.configure({ timeout: 120_000 });
@@ -168,4 +169,38 @@ test("the plain viewer shows finished counts and leads to a counting task", asyn
   await panel.getByRole("button", { name: /^Show the counts of stained cells in / }).click();
   await panel.getByRole("button", { name: "Create a counting task" }).click();
   await expect(page).toHaveURL(/\/tasks\/new\?kind=count&slide=.+&resultSet=.+/);
+});
+
+test("the header counts the slides of the task and says which number is the result", async ({
+  page,
+}) => {
+  await openCount(page);
+  const progress = page.getByTestId("slide-progress");
+  await expect(progress).toContainText(/Slide 1 of \d+/);
+  await expect(progress).not.toContainText("Slide 8 of 12");
+  await expect(progress).not.toContainText("left");
+  await expect(page.getByTestId("count-scope")).toHaveText(/^Result of this task, /);
+  await noFocus(page);
+  const positive = railButton(page, "Positive");
+  await expect(positive).toHaveAttribute("aria-disabled", "true");
+  await positive.hover();
+  await expect(page.getByText("Select cells first.")).toBeVisible();
+  await guide(page).getByText("1. Cutoff").click();
+  await expect(page.getByTestId("stain-axis")).toHaveText("0.00.20.40.60.81.01.2");
+});
+
+test("on Windows every key is written the Windows way and works", async ({ page }) => {
+  await onSystem(page, "Win32");
+  await openCount(page);
+  await noFocus(page);
+  const rail = page.getByTestId("count-rail");
+  await expect(rail.getByRole("button", { name: "Undo (Ctrl+Z)" })).toBeVisible();
+  const positive = await amount(page, "positive");
+  await page.keyboard.press("j");
+  await expect(guide(page)).toContainText("Shift+J");
+  await expect(page.locator("body")).not.toContainText(/[⌘⇧⌥⌃⌫]/);
+  await page.keyboard.press("p");
+  await expectAmount(page, "positive", positive + 1);
+  await page.keyboard.press("Control+z");
+  await expectAmount(page, "positive", positive);
 });
