@@ -36,6 +36,7 @@ type MagnificationBarProps = Omit<React.ComponentProps<"div">, "onChange"> & {
 };
 
 const nearestPreset = nearestMagnificationPreset;
+const closeToPreset = 0.1;
 
 const presetDropClasses = [
   "@max-[470px]:hidden",
@@ -126,6 +127,7 @@ function MagnificationBar({
   );
   const presets: readonly number[] = relative ? relativeZoomPresets : magnificationPresets;
   const near = relative ? nearestRelativeZoom(magnification) : nearestPreset(magnification);
+  const atPreset = Math.abs(Math.log(magnification / near)) < closeToPreset;
   const labelPreset = (preset: number) =>
     relative ? formatScreenScale(preset) : formatMagnification(preset, labelAs);
   const current = relative
@@ -198,7 +200,7 @@ function MagnificationBar({
                 key={preset}
                 type="button"
                 title={keyText(`⌥${index + 1}`)}
-                aria-pressed={preset === near}
+                aria-pressed={atPreset && preset === near}
                 onClick={() => onPreset?.(preset as MagnificationPreset)}
                 className={cn(
                   "cursor-pointer rounded-md border-0 bg-transparent px-1.5 py-1 font-mono text-caption text-fg-dim hover:text-fg aria-pressed:bg-accent-soft aria-pressed:text-fg",

@@ -213,15 +213,13 @@ export function LiveTopBar(props: LiveTopBarProps) {
     { query: { enabled: scopeKnown } },
   );
   const neighbours = okData(neighboursQuery.data);
-  const list = withNeighbours(
-    liveSlideList({
-      slideId,
-      slides: projectSlides,
-      taskSlideIds: task?.slides.map((slide) => slide.slide_id),
-      folderSlideIds: load?.folder?.slideIds,
-    }),
-    neighbours,
-  );
+  const listed = liveSlideList({
+    slideId,
+    slides: projectSlides,
+    taskSlideIds: task?.slides.map((slide) => slide.slide_id),
+    folderSlideIds: load?.folder?.slideIds,
+  });
+  const list = task?.kind === "count" ? listed : withNeighbours(listed, neighbours);
   const ownOrderKnown = list.scope === "task" || !awaited(mySlidesQuery);
   const placeKnown =
     scopeKnown &&

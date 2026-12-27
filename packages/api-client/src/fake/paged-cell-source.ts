@@ -10,6 +10,8 @@ export interface PagedCellSourceOptions {
   readonly sides?: number;
   readonly spacing?: number;
   readonly tileCells?: number;
+  readonly scale?: number;
+  readonly touching?: readonly [number, number];
 }
 
 type Typed = Uint8Array | Uint16Array | Uint32Array | Float32Array;
@@ -62,7 +64,8 @@ export function pagedCellSource(options: PagedCellSourceOptions): PagedCellSourc
   const count = options.cells;
   const classes = options.classes ?? 4;
   const sides = options.sides ?? 12;
-  const spacing = options.spacing ?? 30;
+  const scale = options.scale ?? 1;
+  const spacing = (options.spacing ?? 30) * scale;
   const perTile = options.tileCells ?? 68;
   const grid = perTile * spacing;
   const columns = Math.ceil(Math.sqrt(count));
@@ -70,11 +73,17 @@ export function pagedCellSource(options: PagedCellSourceOptions): PagedCellSourc
   const tileColumns = Math.ceil(columns / perTile);
   const tileRows = Math.ceil(rows / perTile);
 
-  const position = (cell: number) => ({
-    x: (cell % columns) * spacing + spacing / 2 + (hash(cell, 1) - 0.5) * 16,
-    y: Math.floor(cell / columns) * spacing + spacing / 2 + (hash(cell, 2) - 0.5) * 16,
+  const radius = (cell: number) => (2 + hash(cell, 3) * 2.5) * scale;
+  const placeOf = (cell: number) => ({
+    x: (cell % columns) * spacing + spacing / 2 + (hash(cell, 1) - 0.5) * 16 * scale,
+    y: Math.floor(cell / columns) * spacing + spacing / 2 + (hash(cell, 2) - 0.5) * 16 * scale,
   });
-  const radius = (cell: number) => 2 + hash(cell, 3) * 2.5;
+  const [touched, toucher] = options.touching ?? [0, 0];
+  const position = (cell: number) => {
+    if (cell + 1 !== toucher) return placeOf(cell);
+    const { x, y } = placeOf(touched - 1);
+    return { x: x + 0.85 * (radius(touched - 1) + radius(cell)), y };
+  };
   const shares = (cell: number) => {
     const weights = Array.from({ length: classes }, (_, k) => hash(cell, 10 + k) ** 3 + 0.02);
     const total = weights.reduce((sum, weight) => sum + weight, 0);
@@ -131,7 +140,7 @@ export function pagedCellSource(options: PagedCellSourceOptions): PagedCellSourc
       seen.set(tile, local + 1);
       x[cell] = at.x;
       y[cell] = at.y;
-      diagonal[cell] = Math.round(radius(cell) * 2.83);
+      diagonal[cell] = Math.max(1, Math.round(radius(cell) * 2.83));
       classIndex[cell] = top;
       score[cell] = values[top] ?? 0;
       chunkOf[cell] = chunkOfTile.get(tile) ?? 0;

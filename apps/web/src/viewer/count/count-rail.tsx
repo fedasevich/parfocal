@@ -97,10 +97,18 @@ export function CountRail({
                 glyph={<CellRing state={mark} />}
                 label={names[mark]}
                 action={keyOfMark[mark]}
-                hint={t`Sets the selected cells.`}
+                hint={
+                  canChange
+                    ? canSet(mark)
+                      ? t`Sets the selected cells.`
+                      : asked === null
+                        ? t`Select cells first.`
+                        : t`An added cell is positive or negative.`
+                    : t`This count cannot be changed.`
+                }
                 data-mark={mark}
                 className={compact}
-                disabled={!canSet(mark)}
+                aria-disabled={!canSet(mark) || undefined}
                 pressed={false}
                 onPressedChange={() => tools.setState(mark)}
               />
