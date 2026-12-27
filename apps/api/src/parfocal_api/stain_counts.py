@@ -505,7 +505,7 @@ async def change_stain_count(
     return await count_told(connection, await shared_count(connection, result_set_id))
 
 
-@router.put("/lock", operation_id="lockStainCount", **require(Permission.REVIEW, write=True))
+@router.put("/lock", operation_id="lockStainCount", **require(Permission.EDIT_PROJECTS, write=True))
 async def lock_stain_count(
     result_set_id: uuid.UUID,
     lock: StainLock,
@@ -594,7 +594,7 @@ async def change_stain_marks(
         writing = upsert(stain_marks).values(kept)
         await connection.execute(
             writing.on_conflict_do_update(
-                index_elements=["count_id", "cell_number"],
+                index_elements=["tenant_id", "count_id", "cell_number"],
                 set_={
                     "mark": writing.excluded.mark,
                     "marked_by_user_id": writing.excluded.marked_by_user_id,

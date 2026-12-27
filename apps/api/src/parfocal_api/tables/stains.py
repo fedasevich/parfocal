@@ -80,7 +80,7 @@ stain_count_revisions = Table(
     Column("rules", JSONB, nullable=False, info=OPERATIONAL),
     person("changed_by_user_id"),
     *timestamps(),
-    UniqueConstraint("count_id", "revision"),
+    UniqueConstraint("tenant_id", "count_id", "revision"),
     tenant_foreign_key("count_id", "stain_counts", ondelete="CASCADE"),
 )
 
@@ -93,7 +93,7 @@ stain_marks = Table(
     Column("mark", String(10), nullable=False, info=OPERATIONAL),
     person("marked_by_user_id"),
     *timestamps(),
-    UniqueConstraint("count_id", "cell_number"),
+    UniqueConstraint("tenant_id", "count_id", "cell_number"),
     one_of("mark", Mark),
     tenant_foreign_key("count_id", "stain_counts", ondelete="CASCADE"),
 )

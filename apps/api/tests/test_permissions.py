@@ -7,6 +7,7 @@ import json
 import threading
 import uuid
 import zipfile
+from array import array
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime
@@ -91,6 +92,7 @@ from parfocal_api.tables import (
     slide_counters,
     slides,
     source_watches,
+    stain_measurements,
     study_sessions,
     task_nudges,
     task_reassignments,
@@ -105,6 +107,7 @@ from parfocal_api.tables import (
 )
 from parfocal_api.users import RoleChange
 from parfocal_common.cell_crops import crop_key
+from parfocal_common.cell_stain import StainFacts, packed_stain, stain_key
 from parfocal_common.chunk_store import Cell, build_cells, packed, write_cells
 from parfocal_common.db import async_database_url, metadata
 from parfocal_common.embedding_cache import (
@@ -395,7 +398,10 @@ NEEDS_A_TASK = frozenset(
     {
         "createAnnotation",
         "createAnnotations",
+        "changeStainCount",
+        "changeStainMarks",
         "createPaintedMap",
+        "measureCellStain",
         "savePaintedMap",
         "deletePaintedMap",
         "changeAnnotation",
@@ -1043,6 +1049,22 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "getResultSet": lambda w: Call("GET", f"/api/result-sets/{w.result_set}"),
     "getCellSummary": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/cell-summary"),
     "getCellChunk": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/cell-chunks/0"),
+    "getCellStain": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/stain"),
+    "measureCellStain": lambda w: Call("POST", f"/api/result-sets/{w.result_set}/stain"),
+    "getCellStainFile": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/stain/cells"),
+    "getStainNumbers": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/stain/numbers"),
+    "listStainMarks": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/stain/marks"),
+    "changeStainMarks": lambda w: Call(
+        "PUT",
+        f"/api/result-sets/{w.result_set}/stain/marks",
+        {"marks": [{"cell": 1, "mark": "positive"}]},
+    ),
+    "changeStainCount": lambda w: Call(
+        "PUT", f"/api/result-sets/{w.result_set}/stain/count", {"revision": 0, "rules": {}}
+    ),
+    "lockStainCount": lambda w: Call(
+        "PUT", f"/api/result-sets/{w.result_set}/stain/lock", {"locked": True}
+    ),
     "listResultSetRegions": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/regions"),
     "getHeatmap": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/heatmap"),
     "getHeatmapGrid": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/heatmap/grid"),
@@ -2414,6 +2436,11 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
                 1,
             )
             await connection.execute(
+                insert(stain_measurements).values(
+                    tenant_id=tenant_id, result_set_id=result_set, status="ready", measured=1
+                )
+            )
+            await connection.execute(
                 insert(result_chunks),
                 [
                     {
@@ -3021,6 +3048,15 @@ async def seed(database: str, lead: Seat = RESEARCHER, presets_for: Seat = RESEA
             async with httpx2.AsyncClient(timeout=30) as http:
                 store = ObjectStore(TEST_STORAGE, http)
                 await write_cells(ObjectResultStore(store), matrix_cells)
+                stain_columns = [array("H", [9000])] * 3
+                await ObjectResultStore(store).put(
+                    stain_key(matrix_cells.prefix),
+                    packed_stain(
+                        1,
+                        StainFacts((240, 240, 240), 0.5, 1, None),
+                        stain_columns,
+                    ),
+                )
                 heat_prefix = result_set_prefix(tenant_id, case.loose_slide_id, result_set)
                 await ObjectResultStore(store).put(
                     f"{heat_prefix}heatmap.bin", gzip.compress(bytes(4))

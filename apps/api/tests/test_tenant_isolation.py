@@ -7,6 +7,7 @@ import json
 import threading
 import uuid
 import zipfile
+from array import array
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
@@ -112,6 +113,10 @@ from parfocal_api.tables import (
     source_watches,
     sso_connections,
     stage_throughput,
+    stain_count_revisions,
+    stain_counts,
+    stain_marks,
+    stain_measurements,
     study_links,
     study_sessions,
     study_template_versions,
@@ -132,6 +137,7 @@ from parfocal_api.tables import (
     workspace_settings,
 )
 from parfocal_common.cell_crops import crop_key
+from parfocal_common.cell_stain import StainFacts, packed_stain, stain_key
 from parfocal_common.chunk_store import Cell, build_cells, cells_in, chunk_of, packed, write_cells
 from parfocal_common.db import SET_SCOPE, DatabaseScope, async_database_url, scoped_transaction
 from parfocal_common.embedding_cache import (
@@ -169,6 +175,7 @@ class Seeded:
     subject: str
     ids: dict[str, uuid.UUID] = field(default_factory=dict[str, uuid.UUID])
     markers: set[str] = field(default_factory=set[str])
+    stained_cell: list[int] = field(default_factory=list[int])
 
     def member(self, admin_rights: bool = False) -> MemberPrincipal:
         return MemberPrincipal(
@@ -717,6 +724,11 @@ async def seed_folders(connection: AsyncConnection, seeded: Seeded) -> None:
         storage = ObjectStore(TEST_STORAGE, http)
         entries = await write_cells(ObjectResultStore(storage), built)
         heat_prefix = result_set_prefix(seeded.tenant_id, case.loose_slide_id, summary_set)
+        stained = StainFacts((240, 240, 240), 0.5, cell_number, None)
+        columns = [array("H", [9000])] * 3
+        await ObjectResultStore(storage).put(
+            stain_key(heat_prefix), packed_stain(1, stained, columns)
+        )
         await ObjectResultStore(storage).put(
             f"{heat_prefix}heatmap.bin", gzip.compress(str(cell_number).encode())
         )
@@ -757,6 +769,7 @@ async def seed_folders(connection: AsyncConnection, seeded: Seeded) -> None:
         update(result_sets).where(result_sets.c.id == summary_set).values(status="ready")
     )
     seeded.ids["summary_set"] = summary_set
+    seeded.stained_cell.append(cell_number)
     task_name = f"Task {uuid.uuid4().hex[:8]}"
     first_read = f"First read {uuid.uuid4().hex[:8]}"
     task_id = await connection.scalar(
@@ -1430,6 +1443,55 @@ async def seed_ai_run_names(connection: AsyncConnection, seeded: Seeded) -> None
     seeded.markers.add(marker)
 
 
+async def seed_stain_measurements(connection: AsyncConnection, seeded: Seeded) -> None:
+    await connection.execute(
+        insert(stain_measurements).values(
+            tenant_id=seeded.tenant_id,
+            result_set_id=seeded.ids["summary_set"],
+            status="ready",
+            measured=1,
+            asked_by_user_id=seeded.ids["user"],
+        )
+    )
+
+
+async def seed_stain_counts(connection: AsyncConnection, seeded: Seeded) -> None:
+    seeded.ids["stain_count"] = await connection.scalar(
+        insert(stain_counts)
+        .values(
+            tenant_id=seeded.tenant_id,
+            result_set_id=seeded.ids["summary_set"],
+            revision=0,
+            rules={"cutoffs": [0.2]},
+        )
+        .returning(stain_counts.c.id)
+    )
+
+
+async def seed_stain_count_revisions(connection: AsyncConnection, seeded: Seeded) -> None:
+    await connection.execute(
+        insert(stain_count_revisions).values(
+            tenant_id=seeded.tenant_id,
+            count_id=seeded.ids["stain_count"],
+            revision=0,
+            rules={},
+            changed_by_user_id=seeded.ids["user"],
+        )
+    )
+
+
+async def seed_stain_marks(connection: AsyncConnection, seeded: Seeded) -> None:
+    await connection.execute(
+        insert(stain_marks).values(
+            tenant_id=seeded.tenant_id,
+            count_id=seeded.ids["stain_count"],
+            cell_number=seeded.stained_cell[0],
+            mark="positive",
+            marked_by_user_id=seeded.ids["user"],
+        )
+    )
+
+
 async def seed_hidden_models(connection: AsyncConnection, seeded: Seeded) -> None:
     user = seeded.ids["user"]
     await connection.execute(
@@ -1889,6 +1951,10 @@ SEEDERS: dict[str, Seeder] = {
     "site_validations": seed_site_validations,
     "model_tiers": seed_model_tiers,
     "ai_run_names": seed_ai_run_names,
+    "stain_measurements": seed_stain_measurements,
+    "stain_counts": seed_stain_counts,
+    "stain_count_revisions": seed_stain_count_revisions,
+    "stain_marks": seed_stain_marks,
     "hidden_models": seed_hidden_models,
     "lab_models": seed_lab_models,
     "lab_model_projects": seed_lab_model_projects,
@@ -2421,6 +2487,21 @@ GET_ROUTES = {
     ),
     "getCellChunk": Route(
         Exposure.TENANT, lambda a: f"/api/result-sets/{a.ids['summary_set']}/cell-chunks/0"
+    ),
+    "getCellStain": Route(
+        Exposure.TENANT, lambda a: f"/api/result-sets/{a.ids['summary_set']}/stain"
+    ),
+    "getCellStainFile": Route(
+        Exposure.TENANT, lambda a: f"/api/result-sets/{a.ids['summary_set']}/stain/cells"
+    ),
+    "getStainNumbers": Route(
+        Exposure.TENANT,
+        lambda a: f"/api/result-sets/{a.ids['summary_set']}/stain/numbers",
+        counts_only=True,
+        counted="positive",
+    ),
+    "listStainMarks": Route(
+        Exposure.TENANT, lambda a: f"/api/result-sets/{a.ids['summary_set']}/stain/marks"
     ),
     "listResultSetRegions": Route(
         Exposure.TENANT, lambda a: f"/api/result-sets/{a.ids['summary_set']}/regions"

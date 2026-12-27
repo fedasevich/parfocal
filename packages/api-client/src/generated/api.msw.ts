@@ -22,6 +22,7 @@ import type {
   AiRunsPage,
   AiScores,
   AiUsage,
+  AllStainMarks,
   AnnotateSlideStatus,
   Annotation,
   AnnotationLayers,
@@ -31,6 +32,7 @@ import type {
   AssignedTask,
   AuditExport,
   Candidate,
+  CellStainState,
   ChangedAiObjects,
   Checklist,
   ChoiceQuestion,
@@ -40,6 +42,7 @@ import type {
   CompletedUpload,
   ConfusionMatrix,
   CopyAsked,
+  CountedStain,
   CreatedReportLink,
   CreatedServiceAccount,
   CreatedUpload,
@@ -243,6 +246,8 @@ import type {
   Sorting,
   SourceListing,
   SourceWatch,
+  StainCount,
+  StainMarks,
   StorageUsage,
   StudyDryRun,
   StudyLink,
@@ -353,6 +358,7 @@ import {
   Layer,
   LicenceClass,
   LinkRefusal,
+  Mark,
   Metric,
   ModelHost,
   ModelMakes,
@@ -401,6 +407,7 @@ import {
   SlideStorage,
   SplitBy,
   SplitSide,
+  StainStatus,
   StartMode,
   State,
   StepKey,
@@ -5160,6 +5167,205 @@ export const getGetTaskRegionMeasurementsResponseMock = (
 
 export const getDownloadTaskRegionMeasurementsResponseMock = (): Blob =>
   new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]);
+
+export const getGetCellStainResponseMock = (
+  overrideResponse: Partial<Extract<CellStainState, object>> = {},
+): CellStainState => ({
+  status: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(Object.values(StainStatus)),
+    null,
+  ]),
+  measured: faker.helpers.arrayElement([faker.number.int(), null]),
+  cells: faker.number.int(),
+  brown_outside: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  count: {
+    revision: faker.number.int(),
+    rules: {
+      cutoffs: Array.from({ length: faker.number.int({ min: 1, max: 3 }) }, (_, i) => i + 1).map(
+        () => faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+      ),
+      undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      hematoxylin: Array.from(
+        { length: faker.number.int({ min: 3, max: 3 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.number.float({ min: -1, max: 3, fractionDigits: 2 })),
+      dab: Array.from({ length: faker.number.int({ min: 3, max: 3 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ min: -1, max: 3, fractionDigits: 2 }),
+      ),
+      classes_left_out: Array.from(
+        { length: faker.number.int({ min: 1, max: 256 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.number.int({ min: 0, max: 255 })),
+    },
+    changed_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    changed_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    locked_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    locked_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  },
+  can_change: faker.datatype.boolean(),
+  can_lock: faker.datatype.boolean(),
+  ...overrideResponse,
+});
+
+export const getMeasureCellStainResponseMock = (
+  overrideResponse: Partial<Extract<CellStainState, object>> = {},
+): CellStainState => ({
+  status: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(Object.values(StainStatus)),
+    null,
+  ]),
+  measured: faker.helpers.arrayElement([faker.number.int(), null]),
+  cells: faker.number.int(),
+  brown_outside: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  count: {
+    revision: faker.number.int(),
+    rules: {
+      cutoffs: Array.from({ length: faker.number.int({ min: 1, max: 3 }) }, (_, i) => i + 1).map(
+        () => faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+      ),
+      undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      hematoxylin: Array.from(
+        { length: faker.number.int({ min: 3, max: 3 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.number.float({ min: -1, max: 3, fractionDigits: 2 })),
+      dab: Array.from({ length: faker.number.int({ min: 3, max: 3 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ min: -1, max: 3, fractionDigits: 2 }),
+      ),
+      classes_left_out: Array.from(
+        { length: faker.number.int({ min: 1, max: 256 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.number.int({ min: 0, max: 255 })),
+    },
+    changed_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    changed_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    locked_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    locked_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  },
+  can_change: faker.datatype.boolean(),
+  can_lock: faker.datatype.boolean(),
+  ...overrideResponse,
+});
+
+export const getGetCellStainFileResponseMock = (): Blob =>
+  new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]);
+
+export const getChangeStainCountResponseMock = (
+  overrideResponse: Partial<Extract<StainCount, object>> = {},
+): StainCount => ({
+  revision: faker.number.int(),
+  rules: {
+    cutoffs: Array.from({ length: faker.number.int({ min: 1, max: 3 }) }, (_, i) => i + 1).map(() =>
+      faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+    ),
+    undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+    hematoxylin: Array.from({ length: faker.number.int({ min: 3, max: 3 }) }, (_, i) => i + 1).map(
+      () => faker.number.float({ min: -1, max: 3, fractionDigits: 2 }),
+    ),
+    dab: Array.from({ length: faker.number.int({ min: 3, max: 3 }) }, (_, i) => i + 1).map(() =>
+      faker.number.float({ min: -1, max: 3, fractionDigits: 2 }),
+    ),
+    classes_left_out: Array.from(
+      { length: faker.number.int({ min: 1, max: 256 }) },
+      (_, i) => i + 1,
+    ).map(() => faker.number.int({ min: 0, max: 255 })),
+  },
+  changed_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  changed_at: faker.helpers.arrayElement([
+    faker.date.past().toISOString().slice(0, 19) + "Z",
+    null,
+  ]),
+  locked_at: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + "Z", null]),
+  locked_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  ...overrideResponse,
+});
+
+export const getLockStainCountResponseMock = (
+  overrideResponse: Partial<Extract<StainCount, object>> = {},
+): StainCount => ({
+  revision: faker.number.int(),
+  rules: {
+    cutoffs: Array.from({ length: faker.number.int({ min: 1, max: 3 }) }, (_, i) => i + 1).map(() =>
+      faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+    ),
+    undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+    hematoxylin: Array.from({ length: faker.number.int({ min: 3, max: 3 }) }, (_, i) => i + 1).map(
+      () => faker.number.float({ min: -1, max: 3, fractionDigits: 2 }),
+    ),
+    dab: Array.from({ length: faker.number.int({ min: 3, max: 3 }) }, (_, i) => i + 1).map(() =>
+      faker.number.float({ min: -1, max: 3, fractionDigits: 2 }),
+    ),
+    classes_left_out: Array.from(
+      { length: faker.number.int({ min: 1, max: 256 }) },
+      (_, i) => i + 1,
+    ).map(() => faker.number.int({ min: 0, max: 255 })),
+  },
+  changed_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  changed_at: faker.helpers.arrayElement([
+    faker.date.past().toISOString().slice(0, 19) + "Z",
+    null,
+  ]),
+  locked_at: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + "Z", null]),
+  locked_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  ...overrideResponse,
+});
+
+export const getListStainMarksResponseMock = (
+  overrideResponse: Partial<Extract<AllStainMarks, object>> = {},
+): AllStainMarks => ({
+  negative: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+    faker.number.int(),
+  ),
+  undefined: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => faker.number.int(),
+  ),
+  positive: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+    faker.number.int(),
+  ),
+  left_out: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+    faker.number.int(),
+  ),
+  ...overrideResponse,
+});
+
+export const getChangeStainMarksResponseMock = (
+  overrideResponse: Partial<Extract<StainMarks, object>> = {},
+): StainMarks => ({
+  marks: Array.from({ length: faker.number.int({ min: 1, max: 5000 }) }, (_, i) => i + 1).map(
+    () => ({
+      cell: faker.number.int({ min: 1, max: 4294967295 }),
+      mark: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(Mark)), null]),
+    }),
+  ),
+  ...overrideResponse,
+});
+
+export const getGetStainNumbersResponseMock = (
+  overrideResponse: Partial<Extract<CountedStain, object>> = {},
+): CountedStain => ({
+  positive: faker.number.int(),
+  negative: faker.number.int(),
+  undefined: faker.number.int(),
+  weak: faker.helpers.arrayElement([faker.number.int(), null]),
+  moderate: faker.helpers.arrayElement([faker.number.int(), null]),
+  strong: faker.helpers.arrayElement([faker.number.int(), null]),
+  left_out: faker.number.int(),
+  unmeasured: faker.number.int(),
+  positive_share: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  h_score: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  ...overrideResponse,
+});
 
 export const getGetResultsSchemaResponseMock = (): GetResultsSchema200 => ({});
 
@@ -26470,6 +26676,192 @@ export const getDownloadTaskRegionMeasurementsMockHandler = (
   );
 };
 
+export const getGetCellStainMockHandler = (
+  overrideResponse?:
+    | CellStainState
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<CellStainState> | CellStainState),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/result-sets/:resultSetId/stain",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetCellStainResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getMeasureCellStainMockHandler = (
+  overrideResponse?:
+    | CellStainState
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<CellStainState> | CellStainState),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/api/result-sets/:resultSetId/stain",
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getMeasureCellStainResponseMock(),
+        { status: 202 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetCellStainFileMockHandler = (
+  overrideResponse?:
+    | Blob
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Blob> | Blob),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/result-sets/:resultSetId/stain/cells",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      const binaryBody =
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetCellStainFileResponseMock();
+      return new HttpResponse(binaryBody, {
+        status: 200,
+        headers: { "Content-Type": "application/octet-stream" },
+      });
+    },
+    options,
+  );
+};
+
+export const getChangeStainCountMockHandler = (
+  overrideResponse?:
+    | StainCount
+    | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<StainCount> | StainCount),
+  options?: RequestHandlerOptions,
+) => {
+  return http.put(
+    "*/api/result-sets/:resultSetId/stain/count",
+    async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getChangeStainCountResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getLockStainCountMockHandler = (
+  overrideResponse?:
+    | StainCount
+    | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<StainCount> | StainCount),
+  options?: RequestHandlerOptions,
+) => {
+  return http.put(
+    "*/api/result-sets/:resultSetId/stain/lock",
+    async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getLockStainCountResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListStainMarksMockHandler = (
+  overrideResponse?:
+    | AllStainMarks
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<AllStainMarks> | AllStainMarks),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/result-sets/:resultSetId/stain/marks",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListStainMarksResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getChangeStainMarksMockHandler = (
+  overrideResponse?:
+    | StainMarks
+    | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<StainMarks> | StainMarks),
+  options?: RequestHandlerOptions,
+) => {
+  return http.put(
+    "*/api/result-sets/:resultSetId/stain/marks",
+    async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getChangeStainMarksResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetStainNumbersMockHandler = (
+  overrideResponse?:
+    | CountedStain
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<CountedStain> | CountedStain),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/result-sets/:resultSetId/stain/numbers",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetStainNumbersResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getGetResultsSchemaMockHandler = (
   overrideResponse?:
     | GetResultsSchema200
@@ -34224,6 +34616,14 @@ export const getParfocalAPIMock = () => [
   getDownloadRegionMeasurementsMockHandler(),
   getGetTaskRegionMeasurementsMockHandler(),
   getDownloadTaskRegionMeasurementsMockHandler(),
+  getGetCellStainMockHandler(),
+  getMeasureCellStainMockHandler(),
+  getGetCellStainFileMockHandler(),
+  getChangeStainCountMockHandler(),
+  getLockStainCountMockHandler(),
+  getListStainMarksMockHandler(),
+  getChangeStainMarksMockHandler(),
+  getGetStainNumbersMockHandler(),
   getGetResultsSchemaMockHandler(),
   getGetResultsTemplateMockHandler(),
   getValidateResultsFileMockHandler(),

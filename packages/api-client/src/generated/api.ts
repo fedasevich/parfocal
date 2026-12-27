@@ -913,6 +913,13 @@ export interface AiUsage {
   recent_jobs: AiUsageJob[];
 }
 
+export interface AllStainMarks {
+  negative: number[];
+  undefined: number[];
+  positive: number[];
+  left_out: number[];
+}
+
 export type AnalysisTemplate = (typeof AnalysisTemplate)[keyof typeof AnalysisTemplate];
 
 export const AnalysisTemplate = {
@@ -1434,6 +1441,75 @@ export interface CellClass {
   colour: string;
 }
 
+export type StainStatus = (typeof StainStatus)[keyof typeof StainStatus];
+
+export const StainStatus = {
+  queued: "queued",
+  ready: "ready",
+  failed: "failed",
+} as const;
+
+/**
+ * @minimum 0
+ * @maximum 3
+ */
+export type Density = number;
+
+/**
+ * @minimum -1
+ * @maximum 3
+ */
+export type Part = number;
+
+/**
+ * @minItems 3
+ * @maxItems 3
+ */
+export type StainColour = Part[];
+
+export interface StainRules {
+  /**
+   * @minItems 1
+   * @maxItems 3
+   */
+  cutoffs?: Density[];
+  /**
+   * @minimum 0
+   * @maximum 1
+   */
+  undefined?: number;
+  hematoxylin?: StainColour;
+  dab?: StainColour;
+  /**
+   * @maxItems 256
+   * @items.minimum 0
+   * @items.maximum 255
+   */
+  classes_left_out?: number[];
+}
+
+export interface StainCount {
+  /** 0 while nobody has changed the start values */
+  revision: number;
+  rules: StainRules;
+  changed_by_user_id: string | null;
+  changed_at: string | null;
+  locked_at: string | null;
+  locked_by_user_id: string | null;
+}
+
+export interface CellStainState {
+  /** Null until someone asks for the measurement */
+  status: StainStatus | null;
+  measured: number | null;
+  cells: number;
+  /** Share of clearly brown tissue that lies outside every cell, near the cells */
+  brown_outside: number | null;
+  count: StainCount;
+  can_change: boolean;
+  can_lock: boolean;
+}
+
 export type Certainty = (typeof Certainty)[keyof typeof Certainty];
 
 export const Certainty = {
@@ -1869,6 +1945,22 @@ export type Content = string;
 
 export interface CopyAsked {
   job_id: string;
+}
+
+export interface CountedStain {
+  positive: number;
+  negative: number;
+  /** Neither positive nor negative, and not in the share */
+  undefined: number;
+  weak: number | null;
+  moderate: number | null;
+  strong: number | null;
+  left_out: number;
+  unmeasured: number;
+  /** Positive cells of all positive and negative ones. Null when there are none */
+  positive_share: number | null;
+  /** 0 to 300, only with three cutoffs */
+  h_score: number | null;
 }
 
 /**
@@ -4865,6 +4957,15 @@ export interface MappingChange {
    */
   mappings: ClassMapping[];
 }
+
+export type Mark = (typeof Mark)[keyof typeof Mark];
+
+export const Mark = {
+  negative: "negative",
+  undefined: "undefined",
+  positive: "positive",
+  "left-out": "left-out",
+} as const;
 
 export interface MarkRead {
   /** @maxItems 200 */
@@ -8092,6 +8193,39 @@ export interface SplitDraft {
   parts: SplitPart[];
   /** The version of the object this change is based on, which is the sum of the numbers in `versions` for the object and for every part it was split into. Left out, it counts as 0, so the change is refused once the reviewer has changed the object before. */
   version?: number | null;
+}
+
+export interface StainCountChange {
+  /** @minimum 0 */
+  revision: number;
+  rules: StainRules;
+}
+
+export interface StainLock {
+  locked: boolean;
+}
+
+export interface StainMark {
+  /**
+   * @minimum 1
+   * @maximum 4294967295
+   */
+  cell: number;
+  /** Null takes the mark away, so the cutoff decides again */
+  mark: Mark | null;
+}
+
+export interface StainMarkChanges {
+  /**
+   * @minItems 1
+   * @maxItems 5000
+   */
+  marks: StainMark[];
+}
+
+export interface StainMarks {
+  /** @maxItems 5000 */
+  marks: StainMark[];
 }
 
 export interface StoragePart {
@@ -36690,6 +36824,1394 @@ export function useDownloadTaskRegionMeasurements<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getDownloadTaskRegionMeasurementsQueryOptions(taskId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type getCellStainResponse200 = {
+  data: CellStainState;
+  status: 200;
+};
+
+export type getCellStainResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type getCellStainResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type getCellStainResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type getCellStainResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type getCellStainResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type getCellStainResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type getCellStainResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type getCellStainResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type getCellStainResponseSuccess = getCellStainResponse200 & {
+  headers: Headers;
+};
+export type getCellStainResponseError = (
+  | getCellStainResponse400
+  | getCellStainResponse401
+  | getCellStainResponse403
+  | getCellStainResponse404
+  | getCellStainResponse409
+  | getCellStainResponse422
+  | getCellStainResponse429
+  | getCellStainResponse500
+) & {
+  headers: Headers;
+};
+
+export type getCellStainResponse = getCellStainResponseSuccess | getCellStainResponseError;
+
+export const getGetCellStainUrl = (resultSetId: string) => {
+  return `/api/result-sets/${resultSetId}/stain`;
+};
+
+/**
+ * @summary Get Cell Stain
+ */
+export const getCellStain = async (
+  resultSetId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<getCellStainResponse> => {
+  return apiFetch<getCellStainResponse>(getGetCellStainUrl(resultSetId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCellStainQueryKey = (resultSetId: string) => {
+  return [`/api/result-sets/${resultSetId}/stain`] as const;
+};
+
+export const getGetCellStainQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCellStain>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCellStain>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCellStainQueryKey(resultSetId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCellStain>>> = ({ signal }) =>
+    getCellStain(resultSetId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: resultSetId !== null && resultSetId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getCellStain>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetCellStainQueryResult = NonNullable<Awaited<ReturnType<typeof getCellStain>>>;
+export type GetCellStainQueryError = Problem;
+
+export function useGetCellStain<TData = Awaited<ReturnType<typeof getCellStain>>, TError = Problem>(
+  resultSetId: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCellStain>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCellStain>>,
+          TError,
+          Awaited<ReturnType<typeof getCellStain>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCellStain<TData = Awaited<ReturnType<typeof getCellStain>>, TError = Problem>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCellStain>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCellStain>>,
+          TError,
+          Awaited<ReturnType<typeof getCellStain>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCellStain<TData = Awaited<ReturnType<typeof getCellStain>>, TError = Problem>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCellStain>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Cell Stain
+ */
+
+export function useGetCellStain<TData = Awaited<ReturnType<typeof getCellStain>>, TError = Problem>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCellStain>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetCellStainQueryOptions(resultSetId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type measureCellStainResponse202 = {
+  data: CellStainState;
+  status: 202;
+};
+
+export type measureCellStainResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type measureCellStainResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type measureCellStainResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type measureCellStainResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type measureCellStainResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type measureCellStainResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type measureCellStainResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type measureCellStainResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type measureCellStainResponseSuccess = measureCellStainResponse202 & {
+  headers: Headers;
+};
+export type measureCellStainResponseError = (
+  | measureCellStainResponse400
+  | measureCellStainResponse401
+  | measureCellStainResponse403
+  | measureCellStainResponse404
+  | measureCellStainResponse409
+  | measureCellStainResponse422
+  | measureCellStainResponse429
+  | measureCellStainResponse500
+) & {
+  headers: Headers;
+};
+
+export type measureCellStainResponse =
+  | measureCellStainResponseSuccess
+  | measureCellStainResponseError;
+
+export const getMeasureCellStainUrl = (resultSetId: string) => {
+  return `/api/result-sets/${resultSetId}/stain`;
+};
+
+/**
+ * @summary Measure Cell Stain
+ */
+export const measureCellStain = async (
+  resultSetId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<measureCellStainResponse> => {
+  return apiFetch<measureCellStainResponse>(getMeasureCellStainUrl(resultSetId), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getMeasureCellStainMutationKey = () => ["measureCellStain"] as const;
+
+export const getMeasureCellStainMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof measureCellStain>>,
+    TError,
+    MeasureCellStainMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof measureCellStain>>,
+  TError,
+  MeasureCellStainMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMeasureCellStainMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof measureCellStain>>,
+    MeasureCellStainMutationVariables
+  > = (props) => {
+    const { resultSetId } = props ?? {};
+
+    return measureCellStain(resultSetId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MeasureCellStainMutationResult = NonNullable<
+  Awaited<ReturnType<typeof measureCellStain>>
+>;
+
+export type MeasureCellStainMutationError = Problem;
+export type MeasureCellStainMutationVariables = { resultSetId: string };
+
+/**
+ * @summary Measure Cell Stain
+ */
+export const useMeasureCellStain = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof measureCellStain>>,
+      TError,
+      MeasureCellStainMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof measureCellStain>>,
+  TError,
+  MeasureCellStainMutationVariables,
+  TContext
+> => {
+  return useMutation(getMeasureCellStainMutationOptions(options), queryClient);
+};
+
+export type getCellStainFileResponse200 = {
+  data: Blob;
+  status: 200;
+};
+
+export type getCellStainFileResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type getCellStainFileResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type getCellStainFileResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type getCellStainFileResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type getCellStainFileResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type getCellStainFileResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type getCellStainFileResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type getCellStainFileResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type getCellStainFileResponseSuccess = getCellStainFileResponse200 & {
+  headers: Headers;
+};
+export type getCellStainFileResponseError = (
+  | getCellStainFileResponse400
+  | getCellStainFileResponse401
+  | getCellStainFileResponse403
+  | getCellStainFileResponse404
+  | getCellStainFileResponse409
+  | getCellStainFileResponse422
+  | getCellStainFileResponse429
+  | getCellStainFileResponse500
+) & {
+  headers: Headers;
+};
+
+export type getCellStainFileResponse =
+  | getCellStainFileResponseSuccess
+  | getCellStainFileResponseError;
+
+export const getGetCellStainFileUrl = (resultSetId: string) => {
+  return `/api/result-sets/${resultSetId}/stain/cells`;
+};
+
+/**
+ * @summary Get Cell Stain File
+ */
+export const getCellStainFile = async (
+  resultSetId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<getCellStainFileResponse> => {
+  return apiFetch<getCellStainFileResponse>(getGetCellStainFileUrl(resultSetId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCellStainFileQueryKey = (resultSetId: string) => {
+  return [`/api/result-sets/${resultSetId}/stain/cells`] as const;
+};
+
+export const getGetCellStainFileQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCellStainFile>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCellStainFile>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCellStainFileQueryKey(resultSetId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCellStainFile>>> = ({ signal }) =>
+    getCellStainFile(resultSetId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: resultSetId !== null && resultSetId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getCellStainFile>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetCellStainFileQueryResult = NonNullable<Awaited<ReturnType<typeof getCellStainFile>>>;
+export type GetCellStainFileQueryError = Problem;
+
+export function useGetCellStainFile<
+  TData = Awaited<ReturnType<typeof getCellStainFile>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCellStainFile>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCellStainFile>>,
+          TError,
+          Awaited<ReturnType<typeof getCellStainFile>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCellStainFile<
+  TData = Awaited<ReturnType<typeof getCellStainFile>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCellStainFile>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCellStainFile>>,
+          TError,
+          Awaited<ReturnType<typeof getCellStainFile>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCellStainFile<
+  TData = Awaited<ReturnType<typeof getCellStainFile>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCellStainFile>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Cell Stain File
+ */
+
+export function useGetCellStainFile<
+  TData = Awaited<ReturnType<typeof getCellStainFile>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCellStainFile>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetCellStainFileQueryOptions(resultSetId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type changeStainCountResponse200 = {
+  data: StainCount;
+  status: 200;
+};
+
+export type changeStainCountResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type changeStainCountResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type changeStainCountResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type changeStainCountResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type changeStainCountResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type changeStainCountResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type changeStainCountResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type changeStainCountResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type changeStainCountResponseSuccess = changeStainCountResponse200 & {
+  headers: Headers;
+};
+export type changeStainCountResponseError = (
+  | changeStainCountResponse400
+  | changeStainCountResponse401
+  | changeStainCountResponse403
+  | changeStainCountResponse404
+  | changeStainCountResponse409
+  | changeStainCountResponse422
+  | changeStainCountResponse429
+  | changeStainCountResponse500
+) & {
+  headers: Headers;
+};
+
+export type changeStainCountResponse =
+  | changeStainCountResponseSuccess
+  | changeStainCountResponseError;
+
+export const getChangeStainCountUrl = (resultSetId: string) => {
+  return `/api/result-sets/${resultSetId}/stain/count`;
+};
+
+/**
+ * @summary Change Stain Count
+ */
+export const changeStainCount = async (
+  resultSetId: string,
+  stainCountChange: StainCountChange,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<changeStainCountResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<changeStainCountResponse>(getChangeStainCountUrl(resultSetId), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(stainCountChange),
+  });
+};
+
+export const getChangeStainCountMutationKey = () => ["changeStainCount"] as const;
+
+export const getChangeStainCountMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof changeStainCount>>,
+    TError,
+    ChangeStainCountMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof changeStainCount>>,
+  TError,
+  ChangeStainCountMutationVariables,
+  TContext
+> => {
+  const mutationKey = getChangeStainCountMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof changeStainCount>>,
+    ChangeStainCountMutationVariables
+  > = (props) => {
+    const { resultSetId, data } = props ?? {};
+
+    return changeStainCount(resultSetId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ChangeStainCountMutationResult = NonNullable<
+  Awaited<ReturnType<typeof changeStainCount>>
+>;
+export type ChangeStainCountMutationBody = StainCountChange;
+export type ChangeStainCountMutationError = Problem;
+export type ChangeStainCountMutationVariables = { resultSetId: string; data: StainCountChange };
+
+/**
+ * @summary Change Stain Count
+ */
+export const useChangeStainCount = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof changeStainCount>>,
+      TError,
+      ChangeStainCountMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof changeStainCount>>,
+  TError,
+  ChangeStainCountMutationVariables,
+  TContext
+> => {
+  return useMutation(getChangeStainCountMutationOptions(options), queryClient);
+};
+
+export type lockStainCountResponse200 = {
+  data: StainCount;
+  status: 200;
+};
+
+export type lockStainCountResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type lockStainCountResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type lockStainCountResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type lockStainCountResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type lockStainCountResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type lockStainCountResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type lockStainCountResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type lockStainCountResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type lockStainCountResponseSuccess = lockStainCountResponse200 & {
+  headers: Headers;
+};
+export type lockStainCountResponseError = (
+  | lockStainCountResponse400
+  | lockStainCountResponse401
+  | lockStainCountResponse403
+  | lockStainCountResponse404
+  | lockStainCountResponse409
+  | lockStainCountResponse422
+  | lockStainCountResponse429
+  | lockStainCountResponse500
+) & {
+  headers: Headers;
+};
+
+export type lockStainCountResponse = lockStainCountResponseSuccess | lockStainCountResponseError;
+
+export const getLockStainCountUrl = (resultSetId: string) => {
+  return `/api/result-sets/${resultSetId}/stain/lock`;
+};
+
+/**
+ * @summary Lock Stain Count
+ */
+export const lockStainCount = async (
+  resultSetId: string,
+  stainLock: StainLock,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<lockStainCountResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<lockStainCountResponse>(getLockStainCountUrl(resultSetId), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(stainLock),
+  });
+};
+
+export const getLockStainCountMutationKey = () => ["lockStainCount"] as const;
+
+export const getLockStainCountMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof lockStainCount>>,
+    TError,
+    LockStainCountMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof lockStainCount>>,
+  TError,
+  LockStainCountMutationVariables,
+  TContext
+> => {
+  const mutationKey = getLockStainCountMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof lockStainCount>>,
+    LockStainCountMutationVariables
+  > = (props) => {
+    const { resultSetId, data } = props ?? {};
+
+    return lockStainCount(resultSetId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LockStainCountMutationResult = NonNullable<Awaited<ReturnType<typeof lockStainCount>>>;
+export type LockStainCountMutationBody = StainLock;
+export type LockStainCountMutationError = Problem;
+export type LockStainCountMutationVariables = { resultSetId: string; data: StainLock };
+
+/**
+ * @summary Lock Stain Count
+ */
+export const useLockStainCount = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof lockStainCount>>,
+      TError,
+      LockStainCountMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof lockStainCount>>,
+  TError,
+  LockStainCountMutationVariables,
+  TContext
+> => {
+  return useMutation(getLockStainCountMutationOptions(options), queryClient);
+};
+
+export type listStainMarksResponse200 = {
+  data: AllStainMarks;
+  status: 200;
+};
+
+export type listStainMarksResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type listStainMarksResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type listStainMarksResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type listStainMarksResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type listStainMarksResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type listStainMarksResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type listStainMarksResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type listStainMarksResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type listStainMarksResponseSuccess = listStainMarksResponse200 & {
+  headers: Headers;
+};
+export type listStainMarksResponseError = (
+  | listStainMarksResponse400
+  | listStainMarksResponse401
+  | listStainMarksResponse403
+  | listStainMarksResponse404
+  | listStainMarksResponse409
+  | listStainMarksResponse422
+  | listStainMarksResponse429
+  | listStainMarksResponse500
+) & {
+  headers: Headers;
+};
+
+export type listStainMarksResponse = listStainMarksResponseSuccess | listStainMarksResponseError;
+
+export const getListStainMarksUrl = (resultSetId: string) => {
+  return `/api/result-sets/${resultSetId}/stain/marks`;
+};
+
+/**
+ * @summary List Stain Marks
+ */
+export const listStainMarks = async (
+  resultSetId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<listStainMarksResponse> => {
+  return apiFetch<listStainMarksResponse>(getListStainMarksUrl(resultSetId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListStainMarksQueryKey = (resultSetId: string) => {
+  return [`/api/result-sets/${resultSetId}/stain/marks`] as const;
+};
+
+export const getListStainMarksQueryOptions = <
+  TData = Awaited<ReturnType<typeof listStainMarks>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listStainMarks>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListStainMarksQueryKey(resultSetId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listStainMarks>>> = ({ signal }) =>
+    listStainMarks(resultSetId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: resultSetId !== null && resultSetId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listStainMarks>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListStainMarksQueryResult = NonNullable<Awaited<ReturnType<typeof listStainMarks>>>;
+export type ListStainMarksQueryError = Problem;
+
+export function useListStainMarks<
+  TData = Awaited<ReturnType<typeof listStainMarks>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listStainMarks>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listStainMarks>>,
+          TError,
+          Awaited<ReturnType<typeof listStainMarks>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListStainMarks<
+  TData = Awaited<ReturnType<typeof listStainMarks>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listStainMarks>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listStainMarks>>,
+          TError,
+          Awaited<ReturnType<typeof listStainMarks>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListStainMarks<
+  TData = Awaited<ReturnType<typeof listStainMarks>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listStainMarks>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Stain Marks
+ */
+
+export function useListStainMarks<
+  TData = Awaited<ReturnType<typeof listStainMarks>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listStainMarks>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListStainMarksQueryOptions(resultSetId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type changeStainMarksResponse200 = {
+  data: StainMarks;
+  status: 200;
+};
+
+export type changeStainMarksResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type changeStainMarksResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type changeStainMarksResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type changeStainMarksResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type changeStainMarksResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type changeStainMarksResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type changeStainMarksResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type changeStainMarksResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type changeStainMarksResponseSuccess = changeStainMarksResponse200 & {
+  headers: Headers;
+};
+export type changeStainMarksResponseError = (
+  | changeStainMarksResponse400
+  | changeStainMarksResponse401
+  | changeStainMarksResponse403
+  | changeStainMarksResponse404
+  | changeStainMarksResponse409
+  | changeStainMarksResponse422
+  | changeStainMarksResponse429
+  | changeStainMarksResponse500
+) & {
+  headers: Headers;
+};
+
+export type changeStainMarksResponse =
+  | changeStainMarksResponseSuccess
+  | changeStainMarksResponseError;
+
+export const getChangeStainMarksUrl = (resultSetId: string) => {
+  return `/api/result-sets/${resultSetId}/stain/marks`;
+};
+
+/**
+ * @summary Change Stain Marks
+ */
+export const changeStainMarks = async (
+  resultSetId: string,
+  stainMarkChanges: StainMarkChanges,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<changeStainMarksResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<changeStainMarksResponse>(getChangeStainMarksUrl(resultSetId), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(stainMarkChanges),
+  });
+};
+
+export const getChangeStainMarksMutationKey = () => ["changeStainMarks"] as const;
+
+export const getChangeStainMarksMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof changeStainMarks>>,
+    TError,
+    ChangeStainMarksMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof changeStainMarks>>,
+  TError,
+  ChangeStainMarksMutationVariables,
+  TContext
+> => {
+  const mutationKey = getChangeStainMarksMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof changeStainMarks>>,
+    ChangeStainMarksMutationVariables
+  > = (props) => {
+    const { resultSetId, data } = props ?? {};
+
+    return changeStainMarks(resultSetId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ChangeStainMarksMutationResult = NonNullable<
+  Awaited<ReturnType<typeof changeStainMarks>>
+>;
+export type ChangeStainMarksMutationBody = StainMarkChanges;
+export type ChangeStainMarksMutationError = Problem;
+export type ChangeStainMarksMutationVariables = { resultSetId: string; data: StainMarkChanges };
+
+/**
+ * @summary Change Stain Marks
+ */
+export const useChangeStainMarks = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof changeStainMarks>>,
+      TError,
+      ChangeStainMarksMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof changeStainMarks>>,
+  TError,
+  ChangeStainMarksMutationVariables,
+  TContext
+> => {
+  return useMutation(getChangeStainMarksMutationOptions(options), queryClient);
+};
+
+export type getStainNumbersResponse200 = {
+  data: CountedStain;
+  status: 200;
+};
+
+export type getStainNumbersResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type getStainNumbersResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type getStainNumbersResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type getStainNumbersResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type getStainNumbersResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type getStainNumbersResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type getStainNumbersResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type getStainNumbersResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type getStainNumbersResponseSuccess = getStainNumbersResponse200 & {
+  headers: Headers;
+};
+export type getStainNumbersResponseError = (
+  | getStainNumbersResponse400
+  | getStainNumbersResponse401
+  | getStainNumbersResponse403
+  | getStainNumbersResponse404
+  | getStainNumbersResponse409
+  | getStainNumbersResponse422
+  | getStainNumbersResponse429
+  | getStainNumbersResponse500
+) & {
+  headers: Headers;
+};
+
+export type getStainNumbersResponse = getStainNumbersResponseSuccess | getStainNumbersResponseError;
+
+export const getGetStainNumbersUrl = (resultSetId: string) => {
+  return `/api/result-sets/${resultSetId}/stain/numbers`;
+};
+
+/**
+ * @summary Get Stain Numbers
+ */
+export const getStainNumbers = async (
+  resultSetId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<getStainNumbersResponse> => {
+  return apiFetch<getStainNumbersResponse>(getGetStainNumbersUrl(resultSetId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetStainNumbersQueryKey = (resultSetId: string) => {
+  return [`/api/result-sets/${resultSetId}/stain/numbers`] as const;
+};
+
+export const getGetStainNumbersQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStainNumbers>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStainNumbers>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetStainNumbersQueryKey(resultSetId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getStainNumbers>>> = ({ signal }) =>
+    getStainNumbers(resultSetId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: resultSetId !== null && resultSetId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getStainNumbers>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetStainNumbersQueryResult = NonNullable<Awaited<ReturnType<typeof getStainNumbers>>>;
+export type GetStainNumbersQueryError = Problem;
+
+export function useGetStainNumbers<
+  TData = Awaited<ReturnType<typeof getStainNumbers>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStainNumbers>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getStainNumbers>>,
+          TError,
+          Awaited<ReturnType<typeof getStainNumbers>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetStainNumbers<
+  TData = Awaited<ReturnType<typeof getStainNumbers>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStainNumbers>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getStainNumbers>>,
+          TError,
+          Awaited<ReturnType<typeof getStainNumbers>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetStainNumbers<
+  TData = Awaited<ReturnType<typeof getStainNumbers>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStainNumbers>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Stain Numbers
+ */
+
+export function useGetStainNumbers<
+  TData = Awaited<ReturnType<typeof getStainNumbers>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStainNumbers>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetStainNumbersQueryOptions(resultSetId, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;
