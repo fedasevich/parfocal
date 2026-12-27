@@ -11,6 +11,9 @@ from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 import parfocal_common.jobs
+from parfocal_api.showcase_results import folder_of
+from parfocal_api.showcase_stains import STAIN_EXAMPLE
+from parfocal_api.showcase_workspaces import STAINED_SLIDE
 from parfocal_common.db import POOL_OVERFLOW, POOL_SIZE
 from parfocal_common.jobs import WAKE_AFTER_COMMIT, enqueue, load_workflow, no_job_wake
 from parfocal_common.repository import repository_root
@@ -658,6 +661,8 @@ def test_the_seed_runs_on_demand_in_the_eu_beside_the_database() -> None:
 def test_the_seed_image_carries_the_fixture_data_the_seed_reads() -> None:
     root = repository_root(__file__, depth=3)
     assert all((root / relative).exists() for relative in SEED_DATA)
+    example = folder_of(STAINED_SLIDE.file, STAIN_EXAMPLE).relative_to(root)
+    assert str(example) in SEED_DATA
     assert SEED_ROOT == "/repo"
 
 

@@ -310,3 +310,4 @@ One file per measured run, named `YYYY-MM-DD-short-topic.md`. Copy [_template.md
 | 2026-12-26 | [The deployed app opens in 0.8 to 2.2 s when warm and in 6 to 7 s after a pause, and where Modal places the server decides the database time](2026-12-26-deployed-app-speed.md) | PILOT-151 | production measurement |
 | 2026-12-26 | [The walk of v0.143.0 as each role, with review tasks that lost the cells a researcher picked and thirteen more findings fixed](2026-12-26-live-walk-v0-143-0.md) | PILOT-152 | deployed walk |
 | 2026-12-27 | [Stain darkness per nucleus against marker truth](2026-12-27-stain-darkness-against-marker-truth.md) | PILOT-164 | evaluation |
+| 2026-12-27 | [Recounting stained cells in the browser](2026-12-27-stain-recount-speed.md) | PILOT-165 | speed |

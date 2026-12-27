@@ -122,7 +122,11 @@ EVENTS_OPTIONS: dict[str, Any] = {
 }
 SEED_ARGUMENTS = ("-m", "parfocal_ingest.showcase_seed")
 SEED_ROOT = "/repo"
-SEED_DATA = ("packages/test-fixtures/fixtures.json", "packages/test-fixtures/model-results")
+SEED_DATA = (
+    "packages/test-fixtures/fixtures.json",
+    "packages/test-fixtures/model-results",
+    "packages/test-fixtures/stain-example/ki67-fields-tiff",
+)
 SEED_OPTIONS: dict[str, Any] = {
     "name": SEED_FUNCTION,
     "region": WORKER_REGION,
