@@ -32,6 +32,7 @@ import type {
   WatchedFolder,
 } from "../generated/api.ts";
 import { annotateBlindFirst } from "./annotate-task-listing.ts";
+import { countTasks } from "./count-store.ts";
 import { countsAsChangesFor, decisionSettingsFor } from "./decision-settings.ts";
 import { withoutDeleted } from "./deleted-result-sets.ts";
 import { taskDisplayFor } from "./display-settings.ts";
@@ -253,7 +254,12 @@ export const toProjectReviewTasks = (idOrCode: string): ReviewTask[] => {
   const listed = [...reviewTasks, rt13, rt18]
     .filter((task) => task.project === project.code)
     .map(toReviewTask);
-  return project.code === rt13.project ? [...listed, toAnnotateReviewTask()] : listed;
+  const counting = countTasks()
+    .filter((task) => task.project_id === project.id)
+    .map(({ slides: _, ...task }): ReviewTask => task);
+  return project.code === rt13.project
+    ? [...listed, toAnnotateReviewTask(), ...counting]
+    : [...listed, ...counting];
 };
 
 export const toSlideResultSets = (

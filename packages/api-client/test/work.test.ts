@@ -93,6 +93,9 @@ test("Daniel's assigned tasks show RT-14 waiting on its disagreements", async ()
       ["RT-15", "not-started"],
       ["RT-11", "signed-off"],
       ["RT-09", "signed-off"],
+      ["RT-31", "in-review"],
+      ["RT-32", "in-review"],
+      ["RT-33", "submitted"],
     ],
   );
   assert.equal(tasks[0]?.open_disagreements, 7);

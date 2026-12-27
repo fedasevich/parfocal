@@ -42,6 +42,9 @@ import type {
   CompletedUpload,
   ConfusionMatrix,
   CopyAsked,
+  CountAgreement,
+  CountEdit,
+  CountedCell,
   CreatedReportLink,
   CreatedServiceAccount,
   CreatedUpload,
@@ -69,6 +72,7 @@ import type {
   ExportReviewedLayer200,
   FeedbackSent,
   FinalLayerStatus,
+  FinishedCount,
   FinishedTaskPage,
   FirstRead,
   FirstReadChanges,
@@ -90,6 +94,7 @@ import type {
   ImportSources,
   InboxCounts,
   InboxPage,
+  InsideCells,
   Invitation,
   InvitePreview,
   IssuedToken,
@@ -265,6 +270,7 @@ import type {
   Target,
   TaskActivity,
   TaskAdjudication,
+  TaskCountState,
   TaskDeletion,
   TaskDisplay,
   TaskReportLayout,
@@ -327,6 +333,8 @@ import {
   ColourBy,
   ConfidenceBand,
   ConfidenceShown,
+  CountEditKind,
+  CountWay,
   DatasetOrigin,
   DeactivationState,
   Decision,
@@ -337,6 +345,7 @@ import {
   Download,
   DrawAs,
   DrawingTool,
+  EditedState,
   EmailDigest,
   EstimateGap,
   EventKind,
@@ -5210,6 +5219,7 @@ export const getGetCellStainResponseMock = (
   },
   can_change: faker.datatype.boolean(),
   can_lock: faker.datatype.boolean(),
+  count_hidden: faker.datatype.boolean(),
   ...overrideResponse,
 });
 
@@ -5255,6 +5265,7 @@ export const getMeasureCellStainResponseMock = (
   },
   can_change: faker.datatype.boolean(),
   can_lock: faker.datatype.boolean(),
+  count_hidden: faker.datatype.boolean(),
   ...overrideResponse,
 });
 
@@ -5375,6 +5386,17 @@ export const getGetStainTableResponseMock = (
     ).map(() => faker.number.int({ min: 0, max: 255 })),
   },
   set_by_hand: faker.number.int(),
+  inside: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    null,
+  ]),
+  edited: faker.number.int(),
+  not_countable: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
   whole: {
     positive: faker.number.int(),
     negative: faker.number.int(),
@@ -5386,6 +5408,8 @@ export const getGetStainTableResponseMock = (
     unmeasured: faker.number.int(),
     positive_share: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
     h_score: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    share_low: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    share_high: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
     source: faker.helpers.arrayElement(["slide", "drawn", "result"] as const),
     object: faker.helpers.arrayElement([
       faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -5407,6 +5431,8 @@ export const getGetStainTableResponseMock = (
       unmeasured: faker.number.int(),
       positive_share: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
       h_score: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      share_low: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      share_high: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
       source: faker.helpers.arrayElement(["slide", "drawn", "result"] as const),
       object: faker.helpers.arrayElement([
         faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -5428,6 +5454,601 @@ export const getGetStainTableResponseMock = (
 
 export const getDownloadStainTableResponseMock = (): Blob =>
   new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]);
+
+export const getGetTaskCountResponseMock = (
+  overrideResponse: Partial<Extract<TaskCountState, object>> = {},
+): TaskCountState => ({
+  status: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(Object.values(StainStatus)),
+    null,
+  ]),
+  measured: faker.helpers.arrayElement([faker.number.int(), null]),
+  cells: faker.number.int(),
+  brown_outside: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  count: {
+    revision: faker.number.int(),
+    rules: {
+      cutoffs: Array.from({ length: faker.number.int({ min: 1, max: 3 }) }, (_, i) => i + 1).map(
+        () => faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+      ),
+      undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      hematoxylin: Array.from(
+        { length: faker.number.int({ min: 3, max: 3 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.number.float({ min: -1, max: 3, fractionDigits: 2 })),
+      dab: Array.from({ length: faker.number.int({ min: 3, max: 3 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ min: -1, max: 3, fractionDigits: 2 }),
+      ),
+      classes_left_out: Array.from(
+        { length: faker.number.int({ min: 1, max: 256 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.number.int({ min: 0, max: 255 })),
+    },
+    changed_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    changed_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    locked_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    locked_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  },
+  can_change: faker.datatype.boolean(),
+  can_lock: faker.datatype.boolean(),
+  count_hidden: faker.datatype.boolean(),
+  way: faker.helpers.arrayElement(Object.values(CountWay)),
+  result_set_id: faker.string.uuid(),
+  user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  submitted_at: faker.helpers.arrayElement([
+    faker.date.past().toISOString().slice(0, 19) + "Z",
+    null,
+  ]),
+  submitted_by: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  waiting_for: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => faker.string.uuid(),
+  ),
+  people: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      user_id: faker.string.uuid(),
+      submitted_at: faker.helpers.arrayElement([
+        faker.date.past().toISOString().slice(0, 19) + "Z",
+        null,
+      ]),
+    }),
+  ),
+  inside: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    null,
+  ]),
+  not_countable: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  ...overrideResponse,
+});
+
+export const getMeasureTaskCountResponseMock = (
+  overrideResponse: Partial<Extract<TaskCountState, object>> = {},
+): TaskCountState => ({
+  status: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(Object.values(StainStatus)),
+    null,
+  ]),
+  measured: faker.helpers.arrayElement([faker.number.int(), null]),
+  cells: faker.number.int(),
+  brown_outside: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  count: {
+    revision: faker.number.int(),
+    rules: {
+      cutoffs: Array.from({ length: faker.number.int({ min: 1, max: 3 }) }, (_, i) => i + 1).map(
+        () => faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+      ),
+      undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      hematoxylin: Array.from(
+        { length: faker.number.int({ min: 3, max: 3 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.number.float({ min: -1, max: 3, fractionDigits: 2 })),
+      dab: Array.from({ length: faker.number.int({ min: 3, max: 3 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ min: -1, max: 3, fractionDigits: 2 }),
+      ),
+      classes_left_out: Array.from(
+        { length: faker.number.int({ min: 1, max: 256 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.number.int({ min: 0, max: 255 })),
+    },
+    changed_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    changed_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    locked_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    locked_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  },
+  can_change: faker.datatype.boolean(),
+  can_lock: faker.datatype.boolean(),
+  count_hidden: faker.datatype.boolean(),
+  way: faker.helpers.arrayElement(Object.values(CountWay)),
+  result_set_id: faker.string.uuid(),
+  user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  submitted_at: faker.helpers.arrayElement([
+    faker.date.past().toISOString().slice(0, 19) + "Z",
+    null,
+  ]),
+  submitted_by: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  waiting_for: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => faker.string.uuid(),
+  ),
+  people: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      user_id: faker.string.uuid(),
+      submitted_at: faker.helpers.arrayElement([
+        faker.date.past().toISOString().slice(0, 19) + "Z",
+        null,
+      ]),
+    }),
+  ),
+  inside: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    null,
+  ]),
+  not_countable: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  ...overrideResponse,
+});
+
+export const getChangeTaskCountResponseMock = (
+  overrideResponse: Partial<Extract<StainCount, object>> = {},
+): StainCount => ({
+  revision: faker.number.int(),
+  rules: {
+    cutoffs: Array.from({ length: faker.number.int({ min: 1, max: 3 }) }, (_, i) => i + 1).map(() =>
+      faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+    ),
+    undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+    hematoxylin: Array.from({ length: faker.number.int({ min: 3, max: 3 }) }, (_, i) => i + 1).map(
+      () => faker.number.float({ min: -1, max: 3, fractionDigits: 2 }),
+    ),
+    dab: Array.from({ length: faker.number.int({ min: 3, max: 3 }) }, (_, i) => i + 1).map(() =>
+      faker.number.float({ min: -1, max: 3, fractionDigits: 2 }),
+    ),
+    classes_left_out: Array.from(
+      { length: faker.number.int({ min: 1, max: 256 }) },
+      (_, i) => i + 1,
+    ).map(() => faker.number.int({ min: 0, max: 255 })),
+  },
+  changed_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  changed_at: faker.helpers.arrayElement([
+    faker.date.past().toISOString().slice(0, 19) + "Z",
+    null,
+  ]),
+  locked_at: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + "Z", null]),
+  locked_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  ...overrideResponse,
+});
+
+export const getListTaskCountMarksResponseMock = (
+  overrideResponse: Partial<Extract<AllStainMarks, object>> = {},
+): AllStainMarks => ({
+  negative: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+    faker.number.int(),
+  ),
+  undefined: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => faker.number.int(),
+  ),
+  positive: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+    faker.number.int(),
+  ),
+  left_out: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+    faker.number.int(),
+  ),
+  ...overrideResponse,
+});
+
+export const getChangeTaskCountMarksResponseMock = (
+  overrideResponse: Partial<Extract<StainMarks, object>> = {},
+): StainMarks => ({
+  marks: Array.from({ length: faker.number.int({ min: 1, max: 5000 }) }, (_, i) => i + 1).map(
+    () => ({
+      cell: faker.number.int({ min: 1, max: 4294967295 }),
+      mark: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(Mark)), null]),
+    }),
+  ),
+  ...overrideResponse,
+});
+
+export const getGetCountedCellResponseMock = (
+  overrideResponse: Partial<Extract<CountedCell, object>> = {},
+): CountedCell => ({
+  cell: faker.number.int(),
+  mark: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(Mark)), null]),
+  marked_by: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  marked_at: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + "Z", null]),
+  ...overrideResponse,
+});
+
+export const getListCellsInsideResponseMock = (
+  overrideResponse: Partial<Extract<InsideCells, object>> = {},
+): InsideCells => ({
+  cells: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.number.int(),
+    ),
+    null,
+  ]),
+  ...overrideResponse,
+});
+
+export const getListCountEditsResponseMock = (): CountEdit[] =>
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.string.uuid(),
+    kind: faker.helpers.arrayElement(Object.values(CountEditKind)),
+    outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+      () => faker.number.float({ fractionDigits: 2 }),
+    ),
+    hides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.number.int(),
+    ),
+    state: faker.helpers.arrayElement(Object.values(EditedState)),
+    darkness: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    inside: faker.datatype.boolean(),
+    by: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  }));
+
+export const getAddCountEditResponseMock = (
+  overrideResponse: Partial<Extract<CountEdit, object>> = {},
+): CountEdit => ({
+  id: faker.string.uuid(),
+  kind: faker.helpers.arrayElement(Object.values(CountEditKind)),
+  outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+    faker.number.float({ fractionDigits: 2 }),
+  ),
+  hides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+    faker.number.int(),
+  ),
+  state: faker.helpers.arrayElement(Object.values(EditedState)),
+  darkness: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  inside: faker.datatype.boolean(),
+  by: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  ...overrideResponse,
+});
+
+export const getChangeCountEditResponseMock = (
+  overrideResponse: Partial<Extract<CountEdit, object>> = {},
+): CountEdit => ({
+  id: faker.string.uuid(),
+  kind: faker.helpers.arrayElement(Object.values(CountEditKind)),
+  outline: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+    faker.number.float({ fractionDigits: 2 }),
+  ),
+  hides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+    faker.number.int(),
+  ),
+  state: faker.helpers.arrayElement(Object.values(EditedState)),
+  darkness: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  inside: faker.datatype.boolean(),
+  by: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  at: faker.date.past().toISOString().slice(0, 19) + "Z",
+  ...overrideResponse,
+});
+
+export const getSubmitTaskCountResponseMock = (
+  overrideResponse: Partial<Extract<TaskCountState, object>> = {},
+): TaskCountState => ({
+  status: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(Object.values(StainStatus)),
+    null,
+  ]),
+  measured: faker.helpers.arrayElement([faker.number.int(), null]),
+  cells: faker.number.int(),
+  brown_outside: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  count: {
+    revision: faker.number.int(),
+    rules: {
+      cutoffs: Array.from({ length: faker.number.int({ min: 1, max: 3 }) }, (_, i) => i + 1).map(
+        () => faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+      ),
+      undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      hematoxylin: Array.from(
+        { length: faker.number.int({ min: 3, max: 3 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.number.float({ min: -1, max: 3, fractionDigits: 2 })),
+      dab: Array.from({ length: faker.number.int({ min: 3, max: 3 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ min: -1, max: 3, fractionDigits: 2 }),
+      ),
+      classes_left_out: Array.from(
+        { length: faker.number.int({ min: 1, max: 256 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.number.int({ min: 0, max: 255 })),
+    },
+    changed_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    changed_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    locked_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    locked_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  },
+  can_change: faker.datatype.boolean(),
+  can_lock: faker.datatype.boolean(),
+  count_hidden: faker.datatype.boolean(),
+  way: faker.helpers.arrayElement(Object.values(CountWay)),
+  result_set_id: faker.string.uuid(),
+  user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  submitted_at: faker.helpers.arrayElement([
+    faker.date.past().toISOString().slice(0, 19) + "Z",
+    null,
+  ]),
+  submitted_by: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  waiting_for: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => faker.string.uuid(),
+  ),
+  people: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      user_id: faker.string.uuid(),
+      submitted_at: faker.helpers.arrayElement([
+        faker.date.past().toISOString().slice(0, 19) + "Z",
+        null,
+      ]),
+    }),
+  ),
+  inside: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    null,
+  ]),
+  not_countable: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  ...overrideResponse,
+});
+
+export const getReopenTaskCountResponseMock = (
+  overrideResponse: Partial<Extract<TaskCountState, object>> = {},
+): TaskCountState => ({
+  status: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(Object.values(StainStatus)),
+    null,
+  ]),
+  measured: faker.helpers.arrayElement([faker.number.int(), null]),
+  cells: faker.number.int(),
+  brown_outside: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  count: {
+    revision: faker.number.int(),
+    rules: {
+      cutoffs: Array.from({ length: faker.number.int({ min: 1, max: 3 }) }, (_, i) => i + 1).map(
+        () => faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+      ),
+      undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      hematoxylin: Array.from(
+        { length: faker.number.int({ min: 3, max: 3 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.number.float({ min: -1, max: 3, fractionDigits: 2 })),
+      dab: Array.from({ length: faker.number.int({ min: 3, max: 3 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ min: -1, max: 3, fractionDigits: 2 }),
+      ),
+      classes_left_out: Array.from(
+        { length: faker.number.int({ min: 1, max: 256 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.number.int({ min: 0, max: 255 })),
+    },
+    changed_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    changed_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    locked_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    locked_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  },
+  can_change: faker.datatype.boolean(),
+  can_lock: faker.datatype.boolean(),
+  count_hidden: faker.datatype.boolean(),
+  way: faker.helpers.arrayElement(Object.values(CountWay)),
+  result_set_id: faker.string.uuid(),
+  user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  submitted_at: faker.helpers.arrayElement([
+    faker.date.past().toISOString().slice(0, 19) + "Z",
+    null,
+  ]),
+  submitted_by: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  waiting_for: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => faker.string.uuid(),
+  ),
+  people: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      user_id: faker.string.uuid(),
+      submitted_at: faker.helpers.arrayElement([
+        faker.date.past().toISOString().slice(0, 19) + "Z",
+        null,
+      ]),
+    }),
+  ),
+  inside: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    null,
+  ]),
+  not_countable: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  ...overrideResponse,
+});
+
+export const getGetTaskCountTableResponseMock = (
+  overrideResponse: Partial<Extract<StainTable, object>> = {},
+): StainTable => ({
+  slide_label: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  pixel_size_known: faker.datatype.boolean(),
+  revision: faker.number.int(),
+  locked: faker.datatype.boolean(),
+  rules: {
+    cutoffs: Array.from({ length: faker.number.int({ min: 1, max: 3 }) }, (_, i) => i + 1).map(() =>
+      faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+    ),
+    undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+    hematoxylin: Array.from({ length: faker.number.int({ min: 3, max: 3 }) }, (_, i) => i + 1).map(
+      () => faker.number.float({ min: -1, max: 3, fractionDigits: 2 }),
+    ),
+    dab: Array.from({ length: faker.number.int({ min: 3, max: 3 }) }, (_, i) => i + 1).map(() =>
+      faker.number.float({ min: -1, max: 3, fractionDigits: 2 }),
+    ),
+    classes_left_out: Array.from(
+      { length: faker.number.int({ min: 1, max: 256 }) },
+      (_, i) => i + 1,
+    ).map(() => faker.number.int({ min: 0, max: 255 })),
+  },
+  set_by_hand: faker.number.int(),
+  inside: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ),
+    null,
+  ]),
+  edited: faker.number.int(),
+  not_countable: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  whole: {
+    positive: faker.number.int(),
+    negative: faker.number.int(),
+    undefined: faker.number.int(),
+    weak: faker.helpers.arrayElement([faker.number.int(), null]),
+    moderate: faker.helpers.arrayElement([faker.number.int(), null]),
+    strong: faker.helpers.arrayElement([faker.number.int(), null]),
+    left_out: faker.number.int(),
+    unmeasured: faker.number.int(),
+    positive_share: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    h_score: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    share_low: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    share_high: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    source: faker.helpers.arrayElement(["slide", "drawn", "result"] as const),
+    object: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    area_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    counted_per_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    positive_per_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  },
+  regions: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      positive: faker.number.int(),
+      negative: faker.number.int(),
+      undefined: faker.number.int(),
+      weak: faker.helpers.arrayElement([faker.number.int(), null]),
+      moderate: faker.helpers.arrayElement([faker.number.int(), null]),
+      strong: faker.helpers.arrayElement([faker.number.int(), null]),
+      left_out: faker.number.int(),
+      unmeasured: faker.number.int(),
+      positive_share: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      h_score: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      share_low: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      share_high: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      source: faker.helpers.arrayElement(["slide", "drawn", "result"] as const),
+      object: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      area_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      counted_per_mm2: faker.helpers.arrayElement([
+        faker.number.float({ fractionDigits: 2 }),
+        null,
+      ]),
+      positive_per_mm2: faker.helpers.arrayElement([
+        faker.number.float({ fractionDigits: 2 }),
+        null,
+      ]),
+    }),
+  ),
+  ...overrideResponse,
+});
+
+export const getDownloadTaskCountTableResponseMock = (): Blob =>
+  new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]);
+
+export const getGetCountAgreementResponseMock = (
+  overrideResponse: Partial<Extract<CountAgreement, object>> = {},
+): CountAgreement => ({
+  people: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      user_id: faker.string.uuid(),
+      positive: faker.number.int(),
+      negative: faker.number.int(),
+      undefined: faker.number.int(),
+      left_out: faker.number.int(),
+      positive_share: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      share_low: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      share_high: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      not_countable: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    }),
+  ),
+  mean_share: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  lowest_share: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  highest_share: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  pairs: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    first_user_id: faker.string.uuid(),
+    second_user_id: faker.string.uuid(),
+    all: {
+      cells: faker.number.int(),
+      same_share: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      kappa: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      kappa_cells: faker.number.int(),
+    },
+    doubtful: {
+      cells: faker.number.int(),
+      same_share: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      kappa: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      kappa_cells: faker.number.int(),
+    },
+  })),
+  ...overrideResponse,
+});
+
+export const getListFinishedCountsResponseMock = (): FinishedCount[] =>
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    task_id: faker.string.uuid(),
+    task_code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    task_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    way: faker.helpers.arrayElement(Object.values(CountWay)),
+    user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    submitted_at: faker.date.past().toISOString().slice(0, 19) + "Z",
+    not_countable: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    positive: faker.number.int(),
+    negative: faker.number.int(),
+    undefined: faker.number.int(),
+    positive_share: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    share_low: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    share_high: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  }));
 
 export const getGetResultsSchemaResponseMock = (): GetResultsSchema200 => ({});
 
@@ -6383,6 +7004,15 @@ export const getCreateReviewTaskResponseMock = (
   ]),
   blind_first: faker.datatype.boolean(),
   outline_overlap: faker.number.int(),
+  count: faker.helpers.arrayElement([
+    {
+      way: faker.helpers.arrayElement(Object.values(CountWay)),
+      cutoff: faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+      undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      started: faker.datatype.boolean(),
+    },
+    null,
+  ]),
   counts_as_changes: Array.from(
     { length: faker.number.int({ min: 1, max: 10 }) },
     (_, i) => i + 1,
@@ -6569,6 +7199,15 @@ export const getListReviewTasksResponseMock = (): ReviewTask[] =>
     ]),
     blind_first: faker.datatype.boolean(),
     outline_overlap: faker.number.int(),
+    count: faker.helpers.arrayElement([
+      {
+        way: faker.helpers.arrayElement(Object.values(CountWay)),
+        cutoff: faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+        undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+        started: faker.datatype.boolean(),
+      },
+      null,
+    ]),
     counts_as_changes: Array.from(
       { length: faker.number.int({ min: 1, max: 10 }) },
       (_, i) => i + 1,
@@ -6734,6 +7373,15 @@ export const getGetReviewTaskResponseMock = (
   ]),
   blind_first: faker.datatype.boolean(),
   outline_overlap: faker.number.int(),
+  count: faker.helpers.arrayElement([
+    {
+      way: faker.helpers.arrayElement(Object.values(CountWay)),
+      cutoff: faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+      undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      started: faker.datatype.boolean(),
+    },
+    null,
+  ]),
   counts_as_changes: Array.from(
     { length: faker.number.int({ min: 1, max: 10 }) },
     (_, i) => i + 1,
@@ -6920,6 +7568,15 @@ export const getChangeReviewTaskResponseMock = (
   ]),
   blind_first: faker.datatype.boolean(),
   outline_overlap: faker.number.int(),
+  count: faker.helpers.arrayElement([
+    {
+      way: faker.helpers.arrayElement(Object.values(CountWay)),
+      cutoff: faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+      undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      started: faker.datatype.boolean(),
+    },
+    null,
+  ]),
   counts_as_changes: Array.from(
     { length: faker.number.int({ min: 1, max: 10 }) },
     (_, i) => i + 1,
@@ -7136,6 +7793,15 @@ export const getAddTaskReviewerResponseMock = (
   ]),
   blind_first: faker.datatype.boolean(),
   outline_overlap: faker.number.int(),
+  count: faker.helpers.arrayElement([
+    {
+      way: faker.helpers.arrayElement(Object.values(CountWay)),
+      cutoff: faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+      undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      started: faker.datatype.boolean(),
+    },
+    null,
+  ]),
   counts_as_changes: Array.from(
     { length: faker.number.int({ min: 1, max: 10 }) },
     (_, i) => i + 1,
@@ -7331,6 +7997,15 @@ export const getRemoveTaskReviewerResponseMock = (
   ]),
   blind_first: faker.datatype.boolean(),
   outline_overlap: faker.number.int(),
+  count: faker.helpers.arrayElement([
+    {
+      way: faker.helpers.arrayElement(Object.values(CountWay)),
+      cutoff: faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+      undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      started: faker.datatype.boolean(),
+    },
+    null,
+  ]),
   counts_as_changes: Array.from(
     { length: faker.number.int({ min: 1, max: 10 }) },
     (_, i) => i + 1,
@@ -7517,6 +8192,15 @@ export const getAddTaskSlidesResponseMock = (
   ]),
   blind_first: faker.datatype.boolean(),
   outline_overlap: faker.number.int(),
+  count: faker.helpers.arrayElement([
+    {
+      way: faker.helpers.arrayElement(Object.values(CountWay)),
+      cutoff: faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+      undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      started: faker.datatype.boolean(),
+    },
+    null,
+  ]),
   counts_as_changes: Array.from(
     { length: faker.number.int({ min: 1, max: 10 }) },
     (_, i) => i + 1,
@@ -7703,6 +8387,15 @@ export const getRemoveTaskSlideResponseMock = (
   ]),
   blind_first: faker.datatype.boolean(),
   outline_overlap: faker.number.int(),
+  count: faker.helpers.arrayElement([
+    {
+      way: faker.helpers.arrayElement(Object.values(CountWay)),
+      cutoff: faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+      undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      started: faker.datatype.boolean(),
+    },
+    null,
+  ]),
   counts_as_changes: Array.from(
     { length: faker.number.int({ min: 1, max: 10 }) },
     (_, i) => i + 1,
@@ -7889,6 +8582,15 @@ export const getReorderTaskSlidesResponseMock = (
   ]),
   blind_first: faker.datatype.boolean(),
   outline_overlap: faker.number.int(),
+  count: faker.helpers.arrayElement([
+    {
+      way: faker.helpers.arrayElement(Object.values(CountWay)),
+      cutoff: faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+      undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      started: faker.datatype.boolean(),
+    },
+    null,
+  ]),
   counts_as_changes: Array.from(
     { length: faker.number.int({ min: 1, max: 10 }) },
     (_, i) => i + 1,
@@ -8075,6 +8777,15 @@ export const getWithdrawReviewTaskResponseMock = (
   ]),
   blind_first: faker.datatype.boolean(),
   outline_overlap: faker.number.int(),
+  count: faker.helpers.arrayElement([
+    {
+      way: faker.helpers.arrayElement(Object.values(CountWay)),
+      cutoff: faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+      undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      started: faker.datatype.boolean(),
+    },
+    null,
+  ]),
   counts_as_changes: Array.from(
     { length: faker.number.int({ min: 1, max: 10 }) },
     (_, i) => i + 1,
@@ -8261,6 +8972,15 @@ export const getRestoreReviewTaskResponseMock = (
   ]),
   blind_first: faker.datatype.boolean(),
   outline_overlap: faker.number.int(),
+  count: faker.helpers.arrayElement([
+    {
+      way: faker.helpers.arrayElement(Object.values(CountWay)),
+      cutoff: faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+      undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+      started: faker.datatype.boolean(),
+    },
+    null,
+  ]),
   counts_as_changes: Array.from(
     { length: faker.number.int({ min: 1, max: 10 }) },
     (_, i) => i + 1,
@@ -10326,6 +11046,7 @@ export const getGetMyHomeResponseMock = (
       faker.string.alpha({ length: { min: 10, max: 20 } }),
       null,
     ]),
+    kind: faker.helpers.arrayElement(Object.values(TaskKind)),
     project: {
       id: faker.string.uuid(),
       code: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -21977,6 +22698,7 @@ export const getListMyReviewTasksResponseMock = (): MyTask[] =>
       faker.string.alpha({ length: { min: 10, max: 20 } }),
       null,
     ]),
+    kind: faker.helpers.arrayElement(Object.values(TaskKind)),
     project: {
       id: faker.string.uuid(),
       code: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -22000,6 +22722,7 @@ export const getListTasksAssignedByMeResponseMock = (): AssignedTask[] =>
     id: faker.string.uuid(),
     code: faker.string.alpha({ length: { min: 10, max: 20 } }),
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    kind: faker.helpers.arrayElement(Object.values(TaskKind)),
     project: {
       id: faker.string.uuid(),
       code: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -22178,6 +22901,7 @@ export const getListTeamWorkloadResponseMock = (
     id: faker.string.uuid(),
     code: faker.string.alpha({ length: { min: 10, max: 20 } }),
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    kind: faker.helpers.arrayElement(Object.values(TaskKind)),
     project: {
       id: faker.string.uuid(),
       code: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -22215,6 +22939,7 @@ export const getListTeamWorkloadResponseMock = (
     id: faker.string.uuid(),
     code: faker.string.alpha({ length: { min: 10, max: 20 } }),
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    kind: faker.helpers.arrayElement(Object.values(TaskKind)),
     project: {
       id: faker.string.uuid(),
       code: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -26941,6 +27666,393 @@ export const getDownloadStainTableMockHandler = (
         status: 200,
         headers: { "Content-Type": "application/octet-stream" },
       });
+    },
+    options,
+  );
+};
+
+export const getGetTaskCountMockHandler = (
+  overrideResponse?:
+    | TaskCountState
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<TaskCountState> | TaskCountState),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/slides/:slideId/count",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetTaskCountResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getMeasureTaskCountMockHandler = (
+  overrideResponse?:
+    | TaskCountState
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<TaskCountState> | TaskCountState),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/api/review-tasks/:taskId/slides/:slideId/count/measure",
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getMeasureTaskCountResponseMock(),
+        { status: 202 },
+      );
+    },
+    options,
+  );
+};
+
+export const getChangeTaskCountMockHandler = (
+  overrideResponse?:
+    | StainCount
+    | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<StainCount> | StainCount),
+  options?: RequestHandlerOptions,
+) => {
+  return http.put(
+    "*/api/review-tasks/:taskId/slides/:slideId/count/rules",
+    async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getChangeTaskCountResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListTaskCountMarksMockHandler = (
+  overrideResponse?:
+    | AllStainMarks
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<AllStainMarks> | AllStainMarks),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/slides/:slideId/count/marks",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListTaskCountMarksResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getChangeTaskCountMarksMockHandler = (
+  overrideResponse?:
+    | StainMarks
+    | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<StainMarks> | StainMarks),
+  options?: RequestHandlerOptions,
+) => {
+  return http.put(
+    "*/api/review-tasks/:taskId/slides/:slideId/count/marks",
+    async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getChangeTaskCountMarksResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetCountedCellMockHandler = (
+  overrideResponse?:
+    | CountedCell
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<CountedCell> | CountedCell),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/slides/:slideId/count/cells/:cell",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetCountedCellResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListCellsInsideMockHandler = (
+  overrideResponse?:
+    | InsideCells
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<InsideCells> | InsideCells),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/slides/:slideId/count/inside",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListCellsInsideResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListCountEditsMockHandler = (
+  overrideResponse?:
+    | CountEdit[]
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<CountEdit[]> | CountEdit[]),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/slides/:slideId/count/edits",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListCountEditsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getAddCountEditMockHandler = (
+  overrideResponse?:
+    | CountEdit
+    | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<CountEdit> | CountEdit),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/api/review-tasks/:taskId/slides/:slideId/count/edits",
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getAddCountEditResponseMock(),
+        { status: 201 },
+      );
+    },
+    options,
+  );
+};
+
+export const getChangeCountEditMockHandler = (
+  overrideResponse?:
+    | CountEdit
+    | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<CountEdit> | CountEdit),
+  options?: RequestHandlerOptions,
+) => {
+  return http.patch(
+    "*/api/review-tasks/:taskId/slides/:slideId/count/edits/:editId",
+    async (info: Parameters<Parameters<typeof http.patch>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getChangeCountEditResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getRemoveCountEditMockHandler = (
+  overrideResponse?:
+    | void
+    | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.delete(
+    "*/api/review-tasks/:taskId/slides/:slideId/count/edits/:editId",
+    async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
+      if (typeof overrideResponse === "function") {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
+
+export const getSubmitTaskCountMockHandler = (
+  overrideResponse?:
+    | TaskCountState
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<TaskCountState> | TaskCountState),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/api/review-tasks/:taskId/slides/:slideId/count/submit",
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getSubmitTaskCountResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getReopenTaskCountMockHandler = (
+  overrideResponse?:
+    | TaskCountState
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<TaskCountState> | TaskCountState),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/api/review-tasks/:taskId/slides/:slideId/count/reopen",
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getReopenTaskCountResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetTaskCountTableMockHandler = (
+  overrideResponse?:
+    | StainTable
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<StainTable> | StainTable),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/slides/:slideId/count/table",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetTaskCountTableResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getDownloadTaskCountTableMockHandler = (
+  overrideResponse?:
+    | Blob
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Blob> | Blob),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/slides/:slideId/count/table.csv",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      const binaryBody =
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getDownloadTaskCountTableResponseMock();
+      return new HttpResponse(binaryBody, {
+        status: 200,
+        headers: { "Content-Type": "application/octet-stream" },
+      });
+    },
+    options,
+  );
+};
+
+export const getGetCountAgreementMockHandler = (
+  overrideResponse?:
+    | CountAgreement
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<CountAgreement> | CountAgreement),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/slides/:slideId/count/agreement",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetCountAgreementResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListFinishedCountsMockHandler = (
+  overrideResponse?:
+    | FinishedCount[]
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<FinishedCount[]> | FinishedCount[]),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/result-sets/:resultSetId/stain/finished-counts",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListFinishedCountsResponseMock(),
+        { status: 200 },
+      );
     },
     options,
   );
@@ -34709,6 +35821,23 @@ export const getParfocalAPIMock = () => [
   getChangeStainMarksMockHandler(),
   getGetStainTableMockHandler(),
   getDownloadStainTableMockHandler(),
+  getGetTaskCountMockHandler(),
+  getMeasureTaskCountMockHandler(),
+  getChangeTaskCountMockHandler(),
+  getListTaskCountMarksMockHandler(),
+  getChangeTaskCountMarksMockHandler(),
+  getGetCountedCellMockHandler(),
+  getListCellsInsideMockHandler(),
+  getListCountEditsMockHandler(),
+  getAddCountEditMockHandler(),
+  getChangeCountEditMockHandler(),
+  getRemoveCountEditMockHandler(),
+  getSubmitTaskCountMockHandler(),
+  getReopenTaskCountMockHandler(),
+  getGetTaskCountTableMockHandler(),
+  getDownloadTaskCountTableMockHandler(),
+  getGetCountAgreementMockHandler(),
+  getListFinishedCountsMockHandler(),
   getGetResultsSchemaMockHandler(),
   getGetResultsTemplateMockHandler(),
   getValidateResultsFileMockHandler(),

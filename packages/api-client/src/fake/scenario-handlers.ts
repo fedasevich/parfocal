@@ -23,6 +23,7 @@ import type {
 } from "../generated/api.ts";
 import { viewerPartsOf } from "./analysis-templates.ts";
 import { currentAnnouncements } from "./announcement-board.ts";
+import { countTasksOf } from "./count-task-handlers.ts";
 import { changedMember } from "./people-actions.ts";
 import { profileChangeHandler, withProfileChanges } from "./profile-changes.ts";
 import { importSourcesHandler, linkImportHandler, sourceFilesHandler } from "./project-handlers.ts";
@@ -250,6 +251,7 @@ export const myTasks = () => {
     ...reviewTasks
       .filter((task) => task.reviewers.includes(viewer))
       .map((task) => toMyTask(task, viewer)),
+    ...countTasksOf(viewer),
     ...arrivedTasks(viewer),
     ...sentToViewer(viewer),
   ];

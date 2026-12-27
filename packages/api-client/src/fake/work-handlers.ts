@@ -40,6 +40,7 @@ import {
   postAnnouncement,
   resetAnnouncementBoard,
 } from "./announcement-board.ts";
+import { countTasksGivenBy } from "./count-task-handlers.ts";
 import { countsAsChangesFor, decisionSettingsFor } from "./decision-settings.ts";
 import { withoutDeleted } from "./deleted-result-sets.ts";
 import { taskDisplayFor } from "./display-settings.ts";
@@ -147,6 +148,7 @@ export const tasksAssignedBy = (viewer: PersonKey) => [
     .filter((task) => projectByCode(task.project).owner === viewer)
     .map(toAssignedTask)
     .sort((a, b) => order(a) - order(b)),
+  ...countTasksGivenBy(viewer),
   ...(viewer === "DH" ? sentTasks.map(toSentAssignedTask) : []),
 ];
 

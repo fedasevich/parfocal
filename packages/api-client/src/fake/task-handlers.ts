@@ -25,6 +25,7 @@ import type {
   TemplateReviewDefaults,
 } from "../generated/api.ts";
 import { setAnnotateBlindFirst } from "./annotate-task-listing.ts";
+import { keepCountTask } from "./count-store.ts";
 import {
   changeCountsAs,
   decisionSettingsFor,
@@ -440,6 +441,7 @@ export function taskHandlers(): RequestHandler[] {
     getCreateReviewTaskMockHandler(async ({ request, params }) => {
       const draft = (await request.json()) as TaskDraft;
       const created = toCreatedTask(String(params["projectId"]), draft);
+      if (draft.kind === "count") return keepCountTask(created, draft);
       setAddMissed(created.code, created.display.add_missed !== false);
       setSentDisplay(created.code, created.display);
       recordSentTask({ id: created.id, code: created.code, projectId: created.project_id }, draft);

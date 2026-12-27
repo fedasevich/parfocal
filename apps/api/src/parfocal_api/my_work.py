@@ -27,6 +27,7 @@ from parfocal_api.tables import (
     ResultStatus,
     SlideStorage,
     StartMode,
+    TaskKind,
     TaskScope,
     annotations,
     folders,
@@ -61,6 +62,7 @@ class TaskStatus(StrEnum):
     IN_REVIEW = "in-review"
     DISAGREEMENTS = "disagreements"
     READY_TO_SIGN_OFF = "ready-to-sign-off"
+    SUBMITTED = "submitted"
     SIGNED_OFF = "signed-off"
 
 
@@ -78,6 +80,7 @@ class MyTask(BaseModel):
     code: str
     name: str
     description: str | None = None
+    kind: TaskKind = TaskKind.REVIEW
     project: ProjectRef
     scope: TaskScope
     scopes: list[TaskScope]
@@ -103,6 +106,7 @@ class AssignedTask(BaseModel):
     id: uuid.UUID
     code: str
     name: str
+    kind: TaskKind = TaskKind.REVIEW
     project: ProjectRef
     due_on: date | None
     status: TaskStatus
@@ -281,6 +285,7 @@ async def my_review_tasks_with_slides(
                 code=task_code(row.number),
                 name=row.name,
                 description=row.description,
+                kind=TaskKind(row.kind),
                 project=project_ref(row),
                 scope=TaskScope(row.scope),
                 scopes=[
@@ -355,6 +360,8 @@ async def list_tasks_assigned_by_me(
         everyone_done = all(item.state is MyStatus.SUBMITTED for item in progress)
         if signed:
             status = TaskStatus.SIGNED_OFF
+        elif progress and everyone_done and row.kind == TaskKind.COUNT:
+            status = TaskStatus.SUBMITTED
         elif progress and everyone_done:
             status = TaskStatus.DISAGREEMENTS if queue else TaskStatus.READY_TO_SIGN_OFF
         elif any(item.state is not MyStatus.NOT_STARTED for item in progress):
@@ -366,6 +373,7 @@ async def list_tasks_assigned_by_me(
                 id=row.id,
                 code=task_code(row.number),
                 name=row.name,
+                kind=TaskKind(row.kind),
                 project=project_ref(row),
                 due_on=row.due_on,
                 status=status,

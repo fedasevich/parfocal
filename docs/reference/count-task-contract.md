@@ -25,3 +25,19 @@ Working contract between the server and the screen for ADR 0463 (counting is its
 | `GET "/agreement"` | `getCountAgreement` | only for `own` and once `waiting_for` is empty, else 409 `counts-still-open` |
 
 The browser reads the stain values from the existing `/api/result-sets/{id}/stain/cells`.
+
+## Added while building the server
+
+- `getTaskCount`, `listTaskCountMarks`, `getCountedCell`, `listCountEdits`, `getTaskCountTable` and `downloadTaskCountTable` take `?user_id=` to read another person's own count. Before everyone on the slide has submitted it answers 403 `other-count-hidden`. A reader who has no count and names nobody gets 409 `counts-still-open` while counts are open, and 400 `name-a-person` after that. `getTaskCount` instead answers with `user_id` null and the start values.
+- `TaskCountState` also has `result_set_id`, `user_id` and `people` (`{user_id, submitted_at}`). `can_change` is false once submitted and for anyone not assigned. `can_lock` says that the reader may reopen.
+- `GET "/inside"`, `listCellsInside`, answers `{cells: number[] | null}`, the model's cells inside `only_inside`, null for the whole slide. An edit has its own `inside`.
+- `PATCH "/edits/{edit_id}"`, `changeCountEdit`, takes `{state}`. A cell that another edit already hides gives 409 `cell-already-edited`.
+- Marks and edits do not raise the revision. Only `/rules` checks it.
+- Writing to a submitted count gives 409 `count-submitted`. Writing without being assigned gives 403 `not-assigned`.
+- `POST "/reopen"` takes `?user_id=` for an own count. Without it, the owner's own count is opened.
+- `table.csv` of an own count holds one set of rows per person once everyone has submitted.
+- `CountAgreement` is `{people, mean_share, lowest_share, highest_share, pairs}`. A pair is `{first_user_id, second_user_id, all, doubtful}`, each `{cells, same_share, kappa, kappa_cells}`. A shared count answers 409 `count-is-shared`.
+- `ReviewTask.count` also has `started`. `TaskChange.count` is `{way?, cutoff?, undefined?}`, 409 `count-started` once anyone has counted. Changing the kind to or from `count` gives 409 `count-kind-fixed`.
+- `MyTask`, `AssignedTask` and `TeamTask` have `kind`. `TaskStatus` has `submitted`, for a counting task that everyone has submitted, because it has no sign-off.
+- `GET /api/result-sets/{id}/stain/finished-counts`, `listFinishedCounts`, lists the submitted counts of a result set with their numbers, for the plain viewer. It is empty while the reader has an open own count on that slide.
+- `CellStainState.count_hidden` is true in the old result set route during that time, and the old marks and tables answer 403 `other-count-hidden`. The old routes that change or lock a count answer 409 `counting-moved-to-tasks`.

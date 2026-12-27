@@ -1150,6 +1150,14 @@ export const Asked = {
   both: "both",
 } as const;
 
+export type TaskKind = (typeof TaskKind)[keyof typeof TaskKind];
+
+export const TaskKind = {
+  review: "review",
+  annotate: "annotate",
+  count: "count",
+} as const;
+
 export type TaskStatus = (typeof TaskStatus)[keyof typeof TaskStatus];
 
 export const TaskStatus = {
@@ -1157,6 +1165,7 @@ export const TaskStatus = {
   "in-review": "in-review",
   disagreements: "disagreements",
   "ready-to-sign-off": "ready-to-sign-off",
+  submitted: "submitted",
   "signed-off": "signed-off",
 } as const;
 
@@ -1180,6 +1189,7 @@ export interface AssignedTask {
   id: string;
   code: string;
   name: string;
+  kind?: TaskKind;
   project: ProjectRef;
   due_on: string | null;
   status: TaskStatus;
@@ -1504,6 +1514,8 @@ export interface CellStainState {
   count: StainCount;
   can_change: boolean;
   can_lock: boolean;
+  /** True while the reader has an open count of their own on this slide. The count then shows the start values */
+  count_hidden?: boolean;
 }
 
 export type Certainty = (typeof Certainty)[keyof typeof Certainty];
@@ -1941,6 +1953,155 @@ export type Content = string;
 
 export interface CopyAsked {
   job_id: string;
+}
+
+export interface PersonCounted {
+  user_id: string;
+  positive: number;
+  negative: number;
+  undefined: number;
+  left_out: number;
+  positive_share: number | null;
+  /** The share if every undefined cell were negative */
+  share_low: number | null;
+  /** The share if every undefined cell were positive */
+  share_high: number | null;
+  not_countable: string | null;
+}
+
+export interface PairNumbers {
+  /** The model's cells the two people are compared on */
+  cells: number;
+  /** 0 to 1. Null when there are no cells */
+  same_share: number | null;
+  /** Cohen's kappa over positive, negative and left out. Cells that either person left undefined are not in it. Null when it is not defined */
+  kappa: number | null;
+  kappa_cells: number;
+}
+
+export interface CountPair {
+  first_user_id: string;
+  second_user_id: string;
+  all: PairNumbers;
+  /** Only the cells that anyone set by hand or that lie within an undefined band */
+  doubtful: PairNumbers;
+}
+
+export interface CountAgreement {
+  /** As each person first submitted */
+  people: PersonCounted[];
+  mean_share: number | null;
+  lowest_share: number | null;
+  highest_share: number | null;
+  /** Without the people who could not count the slide */
+  pairs: CountPair[];
+}
+
+export type CountEditKind = (typeof CountEditKind)[keyof typeof CountEditKind];
+
+export const CountEditKind = {
+  add: "add",
+  merge: "merge",
+  reshape: "reshape",
+} as const;
+
+export type EditedState = (typeof EditedState)[keyof typeof EditedState];
+
+export const EditedState = {
+  positive: "positive",
+  negative: "negative",
+} as const;
+
+export interface CountEdit {
+  id: string;
+  kind: CountEditKind;
+  outline: number[];
+  hides: number[];
+  state: EditedState;
+  /** Null until the server has measured it */
+  darkness: number | null;
+  /** False when it lies outside the regions the count stays in */
+  inside: boolean;
+  by: string | null;
+  at: string;
+}
+
+export interface CountEditChange {
+  state: EditedState;
+}
+
+export interface CountEditDraft {
+  kind: CountEditKind;
+  /**
+   * Corners as x, y, x, y in pixels of the full slide
+   * @minItems 6
+   * @maxItems 800
+   * @items.minimum 0
+   * @items.maximum 10000000
+   */
+  outline: number[];
+  /**
+   * The model's cells that this one replaces
+   * @maxItems 20
+   * @items.minimum 1
+   * @items.maximum 4294967295
+   */
+  hides?: number[];
+  state: EditedState;
+}
+
+export type CountWay = (typeof CountWay)[keyof typeof CountWay];
+
+export const CountWay = {
+  together: "together",
+  own: "own",
+} as const;
+
+export interface CountSettings {
+  /** One shared count per slide, or one count per person */
+  way: CountWay;
+  /**
+   * @minimum 0
+   * @maximum 3
+   */
+  cutoff?: number;
+  /**
+   * @minimum 0
+   * @maximum 1
+   */
+  undefined?: number;
+}
+
+export interface CountSettingsChange {
+  way?: CountWay | null;
+  cutoff?: number | null;
+  undefined?: number | null;
+}
+
+export interface CountSubmission {
+  not_countable?: string | null;
+}
+
+export type Mark = (typeof Mark)[keyof typeof Mark];
+
+export const Mark = {
+  negative: "negative",
+  undefined: "undefined",
+  positive: "positive",
+  "left-out": "left-out",
+} as const;
+
+export interface CountedCell {
+  cell: number;
+  /** Null when the cutoff decides */
+  mark: Mark | null;
+  marked_by: string | null;
+  marked_at: string | null;
+}
+
+export interface CountingPerson {
+  user_id: string;
+  submitted_at: string | null;
 }
 
 /**
@@ -3608,6 +3769,23 @@ export interface FieldError {
  */
 export type FileName = string;
 
+export interface FinishedCount {
+  task_id: string;
+  task_code: string;
+  task_name: string;
+  way: CountWay;
+  /** Null for a shared count */
+  user_id: string | null;
+  submitted_at: string;
+  not_countable: string | null;
+  positive: number;
+  negative: number;
+  undefined: number;
+  positive_share: number | null;
+  share_low: number | null;
+  share_high: number | null;
+}
+
 export interface ReviewDecisions {
   agree: number;
   disagree: number;
@@ -3986,6 +4164,7 @@ export interface MyTask {
   code: string;
   name: string;
   description?: string | null;
+  kind?: TaskKind;
   project: ProjectRef;
   scope: TaskScope;
   scopes: TaskScope[];
@@ -4277,6 +4456,11 @@ export const IngestStatus = {
  * @pattern ^[A-Z]{1,3}$
  */
 export type Initials = string;
+
+export interface InsideCells {
+  /** The model's cells inside the regions. Null when the whole slide counts */
+  cells: number[] | null;
+}
 
 /**
  * @minItems 1
@@ -4937,15 +5121,6 @@ export interface MappingChange {
    */
   mappings: ClassMapping[];
 }
-
-export type Mark = (typeof Mark)[keyof typeof Mark];
-
-export const Mark = {
-  negative: "negative",
-  undefined: "undefined",
-  positive: "positive",
-  "left-out": "left-out",
-} as const;
 
 export interface MarkRead {
   /** @maxItems 200 */
@@ -7165,12 +7340,22 @@ export interface ReviewOrder {
   objects: OrderedObject[];
 }
 
-export type TaskKind = (typeof TaskKind)[keyof typeof TaskKind];
-
-export const TaskKind = {
-  review: "review",
-  annotate: "annotate",
-} as const;
+export interface TaskCountSettings {
+  /** One shared count per slide, or one count per person */
+  way: CountWay;
+  /**
+   * @minimum 0
+   * @maximum 3
+   */
+  cutoff?: number;
+  /**
+   * @minimum 0
+   * @maximum 1
+   */
+  undefined?: number;
+  /** True once anyone changed or submitted a count */
+  started: boolean;
+}
 
 export interface ReviewTask {
   id: string;
@@ -7199,6 +7384,7 @@ export interface ReviewTask {
   check?: CheckOptions | null;
   blind_first?: boolean;
   outline_overlap?: number;
+  count?: TaskCountSettings | null;
   counts_as_changes: CountsAsChange[];
   created_by_user_id: string | null;
   created_at: string;
@@ -7262,6 +7448,7 @@ export interface ReviewTaskDetail {
   check?: CheckOptions | null;
   blind_first?: boolean;
   outline_overlap?: number;
+  count?: TaskCountSettings | null;
   counts_as_changes: CountsAsChange[];
   created_by_user_id: string | null;
   created_at: string;
@@ -8230,6 +8417,10 @@ export interface StainRow {
   positive_share: number | null;
   /** 0 to 300, only with three cutoffs */
   h_score: number | null;
+  /** The share if every undefined cell were negative */
+  share_low?: number | null;
+  /** The share if every undefined cell were positive */
+  share_high?: number | null;
   source: StainRowSource;
   /** Null for the whole slide */
   object: string | null;
@@ -8247,6 +8438,11 @@ export interface StainTable {
   rules: StainRules;
   /** Cells whose state a person chose */
   set_by_hand: number;
+  /** Regions the whole row stays inside. Null for the whole slide */
+  inside?: string[] | null;
+  /** Cells a person added, merged or reshaped */
+  edited?: number;
+  not_countable?: string | null;
   whole: StainRow;
   /** Regions drawn on the slide first, then those of the result. A cell in two overlapping regions counts in both */
   regions: StainRow[];
@@ -8596,6 +8792,34 @@ export interface TaskChange {
   check?: CheckChange | null;
   blind_first?: boolean | null;
   outline_overlap?: OutlineOverlap | null;
+  count?: CountSettingsChange | null;
+}
+
+export interface TaskCountState {
+  /** Null until someone asks for the measurement */
+  status: StainStatus | null;
+  measured: number | null;
+  cells: number;
+  /** Share of clearly brown tissue that lies outside every cell, near the cells */
+  brown_outside: number | null;
+  count: StainCount;
+  can_change: boolean;
+  can_lock: boolean;
+  /** True while the reader has an open count of their own on this slide. The count then shows the start values */
+  count_hidden?: boolean;
+  way: CountWay;
+  result_set_id: string;
+  /** Whose count this is. Null for a shared count, and for someone who has none */
+  user_id: string | null;
+  submitted_at: string | null;
+  submitted_by: string | null;
+  /** People who have not submitted this slide */
+  waiting_for: string[];
+  people: CountingPerson[];
+  /** Regions of interest the count stays inside. Null for the whole slide */
+  inside: string[] | null;
+  /** Why the slide cannot be counted */
+  not_countable: string | null;
 }
 
 export interface TaskDeletion {
@@ -8657,6 +8881,7 @@ export interface TaskDraft {
   preset?: CheckPreset | null;
   check?: CheckChange | null;
   blind_first?: boolean;
+  count?: CountSettings | null;
 }
 
 export interface TaskInvitationDraft {
@@ -8771,6 +8996,7 @@ export interface TeamTask {
   id: string;
   code: string;
   name: string;
+  kind?: TaskKind;
   project: TeamProject;
   /** @minimum 0 */
   slides: number;
@@ -9381,6 +9607,55 @@ export type ListResultSetRegionsParams = {
 
 export type DownloadResultSetParams = {
   format?: ResultSetDownloadFormat;
+};
+
+export type GetTaskCountParams = {
+  /**
+   * Whose own count to read. Without it, the reader's own
+   */
+  user_id?: string | null;
+};
+
+export type ListTaskCountMarksParams = {
+  /**
+   * Whose own count to read. Without it, the reader's own
+   */
+  user_id?: string | null;
+};
+
+export type GetCountedCellParams = {
+  /**
+   * Whose own count to read. Without it, the reader's own
+   */
+  user_id?: string | null;
+};
+
+export type ListCountEditsParams = {
+  /**
+   * Whose own count to read. Without it, the reader's own
+   */
+  user_id?: string | null;
+};
+
+export type ReopenTaskCountParams = {
+  /**
+   * Whose own count to open. Not for a shared count
+   */
+  user_id?: string | null;
+};
+
+export type GetTaskCountTableParams = {
+  /**
+   * Whose own count to read. Without it, the reader's own
+   */
+  user_id?: string | null;
+};
+
+export type DownloadTaskCountTableParams = {
+  /**
+   * Without it, the reader's open count, or everyone once all submitted
+   */
+  user_id?: string | null;
 };
 
 export type GetResultsSchema200 = { [key: string]: unknown };
@@ -38429,6 +38704,3279 @@ export function useDownloadStainTable<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getDownloadStainTableQueryOptions(resultSetId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type getTaskCountResponse200 = {
+  data: TaskCountState;
+  status: 200;
+};
+
+export type getTaskCountResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type getTaskCountResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type getTaskCountResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type getTaskCountResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type getTaskCountResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type getTaskCountResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type getTaskCountResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type getTaskCountResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type getTaskCountResponseSuccess = getTaskCountResponse200 & {
+  headers: Headers;
+};
+export type getTaskCountResponseError = (
+  | getTaskCountResponse400
+  | getTaskCountResponse401
+  | getTaskCountResponse403
+  | getTaskCountResponse404
+  | getTaskCountResponse409
+  | getTaskCountResponse422
+  | getTaskCountResponse429
+  | getTaskCountResponse500
+) & {
+  headers: Headers;
+};
+
+export type getTaskCountResponse = getTaskCountResponseSuccess | getTaskCountResponseError;
+
+export const getGetTaskCountUrl = (
+  taskId: string,
+  slideId: string,
+  params?: GetTaskCountParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/review-tasks/${taskId}/slides/${slideId}/count?${stringifiedParams}`
+    : `/api/review-tasks/${taskId}/slides/${slideId}/count`;
+};
+
+/**
+ * @summary Get Task Count
+ */
+export const getTaskCount = async (
+  taskId: string,
+  slideId: string,
+  params?: GetTaskCountParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<getTaskCountResponse> => {
+  return apiFetch<getTaskCountResponse>(getGetTaskCountUrl(taskId, slideId, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetTaskCountQueryKey = (
+  taskId: string,
+  slideId: string,
+  params?: GetTaskCountParams,
+) => {
+  return [
+    `/api/review-tasks/${taskId}/slides/${slideId}/count`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetTaskCountQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTaskCount>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params?: GetTaskCountParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTaskCount>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetTaskCountQueryKey(taskId, slideId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTaskCount>>> = ({ signal }) =>
+    getTaskCount(taskId, slideId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: taskId !== null && taskId !== undefined && slideId !== null && slideId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getTaskCount>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetTaskCountQueryResult = NonNullable<Awaited<ReturnType<typeof getTaskCount>>>;
+export type GetTaskCountQueryError = Problem;
+
+export function useGetTaskCount<TData = Awaited<ReturnType<typeof getTaskCount>>, TError = Problem>(
+  taskId: string,
+  slideId: string,
+  params: undefined | GetTaskCountParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTaskCount>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTaskCount>>,
+          TError,
+          Awaited<ReturnType<typeof getTaskCount>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetTaskCount<TData = Awaited<ReturnType<typeof getTaskCount>>, TError = Problem>(
+  taskId: string,
+  slideId: string,
+  params?: GetTaskCountParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTaskCount>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTaskCount>>,
+          TError,
+          Awaited<ReturnType<typeof getTaskCount>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetTaskCount<TData = Awaited<ReturnType<typeof getTaskCount>>, TError = Problem>(
+  taskId: string,
+  slideId: string,
+  params?: GetTaskCountParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTaskCount>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Task Count
+ */
+
+export function useGetTaskCount<TData = Awaited<ReturnType<typeof getTaskCount>>, TError = Problem>(
+  taskId: string,
+  slideId: string,
+  params?: GetTaskCountParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTaskCount>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetTaskCountQueryOptions(taskId, slideId, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type measureTaskCountResponse202 = {
+  data: TaskCountState;
+  status: 202;
+};
+
+export type measureTaskCountResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type measureTaskCountResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type measureTaskCountResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type measureTaskCountResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type measureTaskCountResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type measureTaskCountResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type measureTaskCountResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type measureTaskCountResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type measureTaskCountResponseSuccess = measureTaskCountResponse202 & {
+  headers: Headers;
+};
+export type measureTaskCountResponseError = (
+  | measureTaskCountResponse400
+  | measureTaskCountResponse401
+  | measureTaskCountResponse403
+  | measureTaskCountResponse404
+  | measureTaskCountResponse409
+  | measureTaskCountResponse422
+  | measureTaskCountResponse429
+  | measureTaskCountResponse500
+) & {
+  headers: Headers;
+};
+
+export type measureTaskCountResponse =
+  | measureTaskCountResponseSuccess
+  | measureTaskCountResponseError;
+
+export const getMeasureTaskCountUrl = (taskId: string, slideId: string) => {
+  return `/api/review-tasks/${taskId}/slides/${slideId}/count/measure`;
+};
+
+/**
+ * @summary Measure Task Count
+ */
+export const measureTaskCount = async (
+  taskId: string,
+  slideId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<measureTaskCountResponse> => {
+  return apiFetch<measureTaskCountResponse>(getMeasureTaskCountUrl(taskId, slideId), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getMeasureTaskCountMutationKey = () => ["measureTaskCount"] as const;
+
+export const getMeasureTaskCountMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof measureTaskCount>>,
+    TError,
+    MeasureTaskCountMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof measureTaskCount>>,
+  TError,
+  MeasureTaskCountMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMeasureTaskCountMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof measureTaskCount>>,
+    MeasureTaskCountMutationVariables
+  > = (props) => {
+    const { taskId, slideId } = props ?? {};
+
+    return measureTaskCount(taskId, slideId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MeasureTaskCountMutationResult = NonNullable<
+  Awaited<ReturnType<typeof measureTaskCount>>
+>;
+
+export type MeasureTaskCountMutationError = Problem;
+export type MeasureTaskCountMutationVariables = { taskId: string; slideId: string };
+
+/**
+ * @summary Measure Task Count
+ */
+export const useMeasureTaskCount = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof measureTaskCount>>,
+      TError,
+      MeasureTaskCountMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof measureTaskCount>>,
+  TError,
+  MeasureTaskCountMutationVariables,
+  TContext
+> => {
+  return useMutation(getMeasureTaskCountMutationOptions(options), queryClient);
+};
+
+export type changeTaskCountResponse200 = {
+  data: StainCount;
+  status: 200;
+};
+
+export type changeTaskCountResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type changeTaskCountResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type changeTaskCountResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type changeTaskCountResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type changeTaskCountResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type changeTaskCountResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type changeTaskCountResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type changeTaskCountResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type changeTaskCountResponseSuccess = changeTaskCountResponse200 & {
+  headers: Headers;
+};
+export type changeTaskCountResponseError = (
+  | changeTaskCountResponse400
+  | changeTaskCountResponse401
+  | changeTaskCountResponse403
+  | changeTaskCountResponse404
+  | changeTaskCountResponse409
+  | changeTaskCountResponse422
+  | changeTaskCountResponse429
+  | changeTaskCountResponse500
+) & {
+  headers: Headers;
+};
+
+export type changeTaskCountResponse = changeTaskCountResponseSuccess | changeTaskCountResponseError;
+
+export const getChangeTaskCountUrl = (taskId: string, slideId: string) => {
+  return `/api/review-tasks/${taskId}/slides/${slideId}/count/rules`;
+};
+
+/**
+ * @summary Change Task Count
+ */
+export const changeTaskCount = async (
+  taskId: string,
+  slideId: string,
+  stainCountChange: StainCountChange,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<changeTaskCountResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<changeTaskCountResponse>(getChangeTaskCountUrl(taskId, slideId), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(stainCountChange),
+  });
+};
+
+export const getChangeTaskCountMutationKey = () => ["changeTaskCount"] as const;
+
+export const getChangeTaskCountMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof changeTaskCount>>,
+    TError,
+    ChangeTaskCountMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof changeTaskCount>>,
+  TError,
+  ChangeTaskCountMutationVariables,
+  TContext
+> => {
+  const mutationKey = getChangeTaskCountMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof changeTaskCount>>,
+    ChangeTaskCountMutationVariables
+  > = (props) => {
+    const { taskId, slideId, data } = props ?? {};
+
+    return changeTaskCount(taskId, slideId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ChangeTaskCountMutationResult = NonNullable<
+  Awaited<ReturnType<typeof changeTaskCount>>
+>;
+export type ChangeTaskCountMutationBody = StainCountChange;
+export type ChangeTaskCountMutationError = Problem;
+export type ChangeTaskCountMutationVariables = {
+  taskId: string;
+  slideId: string;
+  data: StainCountChange;
+};
+
+/**
+ * @summary Change Task Count
+ */
+export const useChangeTaskCount = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof changeTaskCount>>,
+      TError,
+      ChangeTaskCountMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof changeTaskCount>>,
+  TError,
+  ChangeTaskCountMutationVariables,
+  TContext
+> => {
+  return useMutation(getChangeTaskCountMutationOptions(options), queryClient);
+};
+
+export type listTaskCountMarksResponse200 = {
+  data: AllStainMarks;
+  status: 200;
+};
+
+export type listTaskCountMarksResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type listTaskCountMarksResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type listTaskCountMarksResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type listTaskCountMarksResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type listTaskCountMarksResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type listTaskCountMarksResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type listTaskCountMarksResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type listTaskCountMarksResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type listTaskCountMarksResponseSuccess = listTaskCountMarksResponse200 & {
+  headers: Headers;
+};
+export type listTaskCountMarksResponseError = (
+  | listTaskCountMarksResponse400
+  | listTaskCountMarksResponse401
+  | listTaskCountMarksResponse403
+  | listTaskCountMarksResponse404
+  | listTaskCountMarksResponse409
+  | listTaskCountMarksResponse422
+  | listTaskCountMarksResponse429
+  | listTaskCountMarksResponse500
+) & {
+  headers: Headers;
+};
+
+export type listTaskCountMarksResponse =
+  | listTaskCountMarksResponseSuccess
+  | listTaskCountMarksResponseError;
+
+export const getListTaskCountMarksUrl = (
+  taskId: string,
+  slideId: string,
+  params?: ListTaskCountMarksParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/review-tasks/${taskId}/slides/${slideId}/count/marks?${stringifiedParams}`
+    : `/api/review-tasks/${taskId}/slides/${slideId}/count/marks`;
+};
+
+/**
+ * @summary List Task Count Marks
+ */
+export const listTaskCountMarks = async (
+  taskId: string,
+  slideId: string,
+  params?: ListTaskCountMarksParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<listTaskCountMarksResponse> => {
+  return apiFetch<listTaskCountMarksResponse>(getListTaskCountMarksUrl(taskId, slideId, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListTaskCountMarksQueryKey = (
+  taskId: string,
+  slideId: string,
+  params?: ListTaskCountMarksParams,
+) => {
+  return [
+    `/api/review-tasks/${taskId}/slides/${slideId}/count/marks`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListTaskCountMarksQueryOptions = <
+  TData = Awaited<ReturnType<typeof listTaskCountMarks>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params?: ListTaskCountMarksParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTaskCountMarks>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListTaskCountMarksQueryKey(taskId, slideId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listTaskCountMarks>>> = ({ signal }) =>
+    listTaskCountMarks(taskId, slideId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: taskId !== null && taskId !== undefined && slideId !== null && slideId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listTaskCountMarks>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListTaskCountMarksQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listTaskCountMarks>>
+>;
+export type ListTaskCountMarksQueryError = Problem;
+
+export function useListTaskCountMarks<
+  TData = Awaited<ReturnType<typeof listTaskCountMarks>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params: undefined | ListTaskCountMarksParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTaskCountMarks>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTaskCountMarks>>,
+          TError,
+          Awaited<ReturnType<typeof listTaskCountMarks>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListTaskCountMarks<
+  TData = Awaited<ReturnType<typeof listTaskCountMarks>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params?: ListTaskCountMarksParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listTaskCountMarks>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTaskCountMarks>>,
+          TError,
+          Awaited<ReturnType<typeof listTaskCountMarks>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListTaskCountMarks<
+  TData = Awaited<ReturnType<typeof listTaskCountMarks>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params?: ListTaskCountMarksParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTaskCountMarks>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Task Count Marks
+ */
+
+export function useListTaskCountMarks<
+  TData = Awaited<ReturnType<typeof listTaskCountMarks>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params?: ListTaskCountMarksParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTaskCountMarks>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListTaskCountMarksQueryOptions(taskId, slideId, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type changeTaskCountMarksResponse200 = {
+  data: StainMarks;
+  status: 200;
+};
+
+export type changeTaskCountMarksResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type changeTaskCountMarksResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type changeTaskCountMarksResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type changeTaskCountMarksResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type changeTaskCountMarksResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type changeTaskCountMarksResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type changeTaskCountMarksResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type changeTaskCountMarksResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type changeTaskCountMarksResponseSuccess = changeTaskCountMarksResponse200 & {
+  headers: Headers;
+};
+export type changeTaskCountMarksResponseError = (
+  | changeTaskCountMarksResponse400
+  | changeTaskCountMarksResponse401
+  | changeTaskCountMarksResponse403
+  | changeTaskCountMarksResponse404
+  | changeTaskCountMarksResponse409
+  | changeTaskCountMarksResponse422
+  | changeTaskCountMarksResponse429
+  | changeTaskCountMarksResponse500
+) & {
+  headers: Headers;
+};
+
+export type changeTaskCountMarksResponse =
+  | changeTaskCountMarksResponseSuccess
+  | changeTaskCountMarksResponseError;
+
+export const getChangeTaskCountMarksUrl = (taskId: string, slideId: string) => {
+  return `/api/review-tasks/${taskId}/slides/${slideId}/count/marks`;
+};
+
+/**
+ * @summary Change Task Count Marks
+ */
+export const changeTaskCountMarks = async (
+  taskId: string,
+  slideId: string,
+  stainMarkChanges: StainMarkChanges,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<changeTaskCountMarksResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<changeTaskCountMarksResponse>(getChangeTaskCountMarksUrl(taskId, slideId), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(stainMarkChanges),
+  });
+};
+
+export const getChangeTaskCountMarksMutationKey = () => ["changeTaskCountMarks"] as const;
+
+export const getChangeTaskCountMarksMutationOptions = <
+  TError = Problem,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof changeTaskCountMarks>>,
+    TError,
+    ChangeTaskCountMarksMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof changeTaskCountMarks>>,
+  TError,
+  ChangeTaskCountMarksMutationVariables,
+  TContext
+> => {
+  const mutationKey = getChangeTaskCountMarksMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof changeTaskCountMarks>>,
+    ChangeTaskCountMarksMutationVariables
+  > = (props) => {
+    const { taskId, slideId, data } = props ?? {};
+
+    return changeTaskCountMarks(taskId, slideId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ChangeTaskCountMarksMutationResult = NonNullable<
+  Awaited<ReturnType<typeof changeTaskCountMarks>>
+>;
+export type ChangeTaskCountMarksMutationBody = StainMarkChanges;
+export type ChangeTaskCountMarksMutationError = Problem;
+export type ChangeTaskCountMarksMutationVariables = {
+  taskId: string;
+  slideId: string;
+  data: StainMarkChanges;
+};
+
+/**
+ * @summary Change Task Count Marks
+ */
+export const useChangeTaskCountMarks = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof changeTaskCountMarks>>,
+      TError,
+      ChangeTaskCountMarksMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof changeTaskCountMarks>>,
+  TError,
+  ChangeTaskCountMarksMutationVariables,
+  TContext
+> => {
+  return useMutation(getChangeTaskCountMarksMutationOptions(options), queryClient);
+};
+
+export type getCountedCellResponse200 = {
+  data: CountedCell;
+  status: 200;
+};
+
+export type getCountedCellResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type getCountedCellResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type getCountedCellResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type getCountedCellResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type getCountedCellResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type getCountedCellResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type getCountedCellResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type getCountedCellResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type getCountedCellResponseSuccess = getCountedCellResponse200 & {
+  headers: Headers;
+};
+export type getCountedCellResponseError = (
+  | getCountedCellResponse400
+  | getCountedCellResponse401
+  | getCountedCellResponse403
+  | getCountedCellResponse404
+  | getCountedCellResponse409
+  | getCountedCellResponse422
+  | getCountedCellResponse429
+  | getCountedCellResponse500
+) & {
+  headers: Headers;
+};
+
+export type getCountedCellResponse = getCountedCellResponseSuccess | getCountedCellResponseError;
+
+export const getGetCountedCellUrl = (
+  taskId: string,
+  slideId: string,
+  cell: number,
+  params?: GetCountedCellParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/review-tasks/${taskId}/slides/${slideId}/count/cells/${cell}?${stringifiedParams}`
+    : `/api/review-tasks/${taskId}/slides/${slideId}/count/cells/${cell}`;
+};
+
+/**
+ * @summary Get Counted Cell
+ */
+export const getCountedCell = async (
+  taskId: string,
+  slideId: string,
+  cell: number,
+  params?: GetCountedCellParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<getCountedCellResponse> => {
+  return apiFetch<getCountedCellResponse>(getGetCountedCellUrl(taskId, slideId, cell, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCountedCellQueryKey = (
+  taskId: string,
+  slideId: string,
+  cell: number,
+  params?: GetCountedCellParams,
+) => {
+  return [
+    `/api/review-tasks/${taskId}/slides/${slideId}/count/cells/${cell}`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetCountedCellQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCountedCell>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  cell: number,
+  params?: GetCountedCellParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCountedCell>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetCountedCellQueryKey(taskId, slideId, cell, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCountedCell>>> = ({ signal }) =>
+    getCountedCell(taskId, slideId, cell, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      taskId !== null &&
+      taskId !== undefined &&
+      slideId !== null &&
+      slideId !== undefined &&
+      cell !== null &&
+      cell !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getCountedCell>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetCountedCellQueryResult = NonNullable<Awaited<ReturnType<typeof getCountedCell>>>;
+export type GetCountedCellQueryError = Problem;
+
+export function useGetCountedCell<
+  TData = Awaited<ReturnType<typeof getCountedCell>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  cell: number,
+  params: undefined | GetCountedCellParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCountedCell>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCountedCell>>,
+          TError,
+          Awaited<ReturnType<typeof getCountedCell>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCountedCell<
+  TData = Awaited<ReturnType<typeof getCountedCell>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  cell: number,
+  params?: GetCountedCellParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCountedCell>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCountedCell>>,
+          TError,
+          Awaited<ReturnType<typeof getCountedCell>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCountedCell<
+  TData = Awaited<ReturnType<typeof getCountedCell>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  cell: number,
+  params?: GetCountedCellParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCountedCell>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Counted Cell
+ */
+
+export function useGetCountedCell<
+  TData = Awaited<ReturnType<typeof getCountedCell>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  cell: number,
+  params?: GetCountedCellParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCountedCell>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetCountedCellQueryOptions(taskId, slideId, cell, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type listCellsInsideResponse200 = {
+  data: InsideCells;
+  status: 200;
+};
+
+export type listCellsInsideResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type listCellsInsideResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type listCellsInsideResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type listCellsInsideResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type listCellsInsideResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type listCellsInsideResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type listCellsInsideResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type listCellsInsideResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type listCellsInsideResponseSuccess = listCellsInsideResponse200 & {
+  headers: Headers;
+};
+export type listCellsInsideResponseError = (
+  | listCellsInsideResponse400
+  | listCellsInsideResponse401
+  | listCellsInsideResponse403
+  | listCellsInsideResponse404
+  | listCellsInsideResponse409
+  | listCellsInsideResponse422
+  | listCellsInsideResponse429
+  | listCellsInsideResponse500
+) & {
+  headers: Headers;
+};
+
+export type listCellsInsideResponse = listCellsInsideResponseSuccess | listCellsInsideResponseError;
+
+export const getListCellsInsideUrl = (taskId: string, slideId: string) => {
+  return `/api/review-tasks/${taskId}/slides/${slideId}/count/inside`;
+};
+
+/**
+ * @summary List Cells Inside
+ */
+export const listCellsInside = async (
+  taskId: string,
+  slideId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<listCellsInsideResponse> => {
+  return apiFetch<listCellsInsideResponse>(getListCellsInsideUrl(taskId, slideId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListCellsInsideQueryKey = (taskId: string, slideId: string) => {
+  return [`/api/review-tasks/${taskId}/slides/${slideId}/count/inside`] as const;
+};
+
+export const getListCellsInsideQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCellsInside>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCellsInside>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListCellsInsideQueryKey(taskId, slideId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listCellsInside>>> = ({ signal }) =>
+    listCellsInside(taskId, slideId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: taskId !== null && taskId !== undefined && slideId !== null && slideId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listCellsInside>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListCellsInsideQueryResult = NonNullable<Awaited<ReturnType<typeof listCellsInside>>>;
+export type ListCellsInsideQueryError = Problem;
+
+export function useListCellsInside<
+  TData = Awaited<ReturnType<typeof listCellsInside>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCellsInside>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCellsInside>>,
+          TError,
+          Awaited<ReturnType<typeof listCellsInside>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListCellsInside<
+  TData = Awaited<ReturnType<typeof listCellsInside>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCellsInside>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCellsInside>>,
+          TError,
+          Awaited<ReturnType<typeof listCellsInside>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListCellsInside<
+  TData = Awaited<ReturnType<typeof listCellsInside>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCellsInside>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Cells Inside
+ */
+
+export function useListCellsInside<
+  TData = Awaited<ReturnType<typeof listCellsInside>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCellsInside>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListCellsInsideQueryOptions(taskId, slideId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type listCountEditsResponse200 = {
+  data: CountEdit[];
+  status: 200;
+};
+
+export type listCountEditsResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type listCountEditsResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type listCountEditsResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type listCountEditsResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type listCountEditsResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type listCountEditsResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type listCountEditsResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type listCountEditsResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type listCountEditsResponseSuccess = listCountEditsResponse200 & {
+  headers: Headers;
+};
+export type listCountEditsResponseError = (
+  | listCountEditsResponse400
+  | listCountEditsResponse401
+  | listCountEditsResponse403
+  | listCountEditsResponse404
+  | listCountEditsResponse409
+  | listCountEditsResponse422
+  | listCountEditsResponse429
+  | listCountEditsResponse500
+) & {
+  headers: Headers;
+};
+
+export type listCountEditsResponse = listCountEditsResponseSuccess | listCountEditsResponseError;
+
+export const getListCountEditsUrl = (
+  taskId: string,
+  slideId: string,
+  params?: ListCountEditsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/review-tasks/${taskId}/slides/${slideId}/count/edits?${stringifiedParams}`
+    : `/api/review-tasks/${taskId}/slides/${slideId}/count/edits`;
+};
+
+/**
+ * @summary List Count Edits
+ */
+export const listCountEdits = async (
+  taskId: string,
+  slideId: string,
+  params?: ListCountEditsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<listCountEditsResponse> => {
+  return apiFetch<listCountEditsResponse>(getListCountEditsUrl(taskId, slideId, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListCountEditsQueryKey = (
+  taskId: string,
+  slideId: string,
+  params?: ListCountEditsParams,
+) => {
+  return [
+    `/api/review-tasks/${taskId}/slides/${slideId}/count/edits`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListCountEditsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCountEdits>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params?: ListCountEditsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCountEdits>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListCountEditsQueryKey(taskId, slideId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listCountEdits>>> = ({ signal }) =>
+    listCountEdits(taskId, slideId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: taskId !== null && taskId !== undefined && slideId !== null && slideId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listCountEdits>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListCountEditsQueryResult = NonNullable<Awaited<ReturnType<typeof listCountEdits>>>;
+export type ListCountEditsQueryError = Problem;
+
+export function useListCountEdits<
+  TData = Awaited<ReturnType<typeof listCountEdits>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params: undefined | ListCountEditsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCountEdits>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCountEdits>>,
+          TError,
+          Awaited<ReturnType<typeof listCountEdits>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListCountEdits<
+  TData = Awaited<ReturnType<typeof listCountEdits>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params?: ListCountEditsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCountEdits>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCountEdits>>,
+          TError,
+          Awaited<ReturnType<typeof listCountEdits>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListCountEdits<
+  TData = Awaited<ReturnType<typeof listCountEdits>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params?: ListCountEditsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCountEdits>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Count Edits
+ */
+
+export function useListCountEdits<
+  TData = Awaited<ReturnType<typeof listCountEdits>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params?: ListCountEditsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listCountEdits>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListCountEditsQueryOptions(taskId, slideId, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type addCountEditResponse201 = {
+  data: CountEdit;
+  status: 201;
+};
+
+export type addCountEditResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type addCountEditResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type addCountEditResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type addCountEditResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type addCountEditResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type addCountEditResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type addCountEditResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type addCountEditResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type addCountEditResponseSuccess = addCountEditResponse201 & {
+  headers: Headers;
+};
+export type addCountEditResponseError = (
+  | addCountEditResponse400
+  | addCountEditResponse401
+  | addCountEditResponse403
+  | addCountEditResponse404
+  | addCountEditResponse409
+  | addCountEditResponse422
+  | addCountEditResponse429
+  | addCountEditResponse500
+) & {
+  headers: Headers;
+};
+
+export type addCountEditResponse = addCountEditResponseSuccess | addCountEditResponseError;
+
+export const getAddCountEditUrl = (taskId: string, slideId: string) => {
+  return `/api/review-tasks/${taskId}/slides/${slideId}/count/edits`;
+};
+
+/**
+ * @summary Add Count Edit
+ */
+export const addCountEdit = async (
+  taskId: string,
+  slideId: string,
+  countEditDraft: CountEditDraft,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<addCountEditResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<addCountEditResponse>(getAddCountEditUrl(taskId, slideId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(countEditDraft),
+  });
+};
+
+export const getAddCountEditMutationKey = () => ["addCountEdit"] as const;
+
+export const getAddCountEditMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addCountEdit>>,
+    TError,
+    AddCountEditMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof addCountEdit>>,
+  TError,
+  AddCountEditMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAddCountEditMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addCountEdit>>,
+    AddCountEditMutationVariables
+  > = (props) => {
+    const { taskId, slideId, data } = props ?? {};
+
+    return addCountEdit(taskId, slideId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddCountEditMutationResult = NonNullable<Awaited<ReturnType<typeof addCountEdit>>>;
+export type AddCountEditMutationBody = CountEditDraft;
+export type AddCountEditMutationError = Problem;
+export type AddCountEditMutationVariables = {
+  taskId: string;
+  slideId: string;
+  data: CountEditDraft;
+};
+
+/**
+ * @summary Add Count Edit
+ */
+export const useAddCountEdit = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof addCountEdit>>,
+      TError,
+      AddCountEditMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof addCountEdit>>,
+  TError,
+  AddCountEditMutationVariables,
+  TContext
+> => {
+  return useMutation(getAddCountEditMutationOptions(options), queryClient);
+};
+
+export type changeCountEditResponse200 = {
+  data: CountEdit;
+  status: 200;
+};
+
+export type changeCountEditResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type changeCountEditResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type changeCountEditResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type changeCountEditResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type changeCountEditResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type changeCountEditResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type changeCountEditResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type changeCountEditResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type changeCountEditResponseSuccess = changeCountEditResponse200 & {
+  headers: Headers;
+};
+export type changeCountEditResponseError = (
+  | changeCountEditResponse400
+  | changeCountEditResponse401
+  | changeCountEditResponse403
+  | changeCountEditResponse404
+  | changeCountEditResponse409
+  | changeCountEditResponse422
+  | changeCountEditResponse429
+  | changeCountEditResponse500
+) & {
+  headers: Headers;
+};
+
+export type changeCountEditResponse = changeCountEditResponseSuccess | changeCountEditResponseError;
+
+export const getChangeCountEditUrl = (taskId: string, slideId: string, editId: string) => {
+  return `/api/review-tasks/${taskId}/slides/${slideId}/count/edits/${editId}`;
+};
+
+/**
+ * @summary Change Count Edit
+ */
+export const changeCountEdit = async (
+  taskId: string,
+  slideId: string,
+  editId: string,
+  countEditChange: CountEditChange,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<changeCountEditResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<changeCountEditResponse>(getChangeCountEditUrl(taskId, slideId, editId), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(countEditChange),
+  });
+};
+
+export const getChangeCountEditMutationKey = () => ["changeCountEdit"] as const;
+
+export const getChangeCountEditMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof changeCountEdit>>,
+    TError,
+    ChangeCountEditMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof changeCountEdit>>,
+  TError,
+  ChangeCountEditMutationVariables,
+  TContext
+> => {
+  const mutationKey = getChangeCountEditMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof changeCountEdit>>,
+    ChangeCountEditMutationVariables
+  > = (props) => {
+    const { taskId, slideId, editId, data } = props ?? {};
+
+    return changeCountEdit(taskId, slideId, editId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ChangeCountEditMutationResult = NonNullable<
+  Awaited<ReturnType<typeof changeCountEdit>>
+>;
+export type ChangeCountEditMutationBody = CountEditChange;
+export type ChangeCountEditMutationError = Problem;
+export type ChangeCountEditMutationVariables = {
+  taskId: string;
+  slideId: string;
+  editId: string;
+  data: CountEditChange;
+};
+
+/**
+ * @summary Change Count Edit
+ */
+export const useChangeCountEdit = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof changeCountEdit>>,
+      TError,
+      ChangeCountEditMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof changeCountEdit>>,
+  TError,
+  ChangeCountEditMutationVariables,
+  TContext
+> => {
+  return useMutation(getChangeCountEditMutationOptions(options), queryClient);
+};
+
+export type removeCountEditResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type removeCountEditResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type removeCountEditResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type removeCountEditResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type removeCountEditResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type removeCountEditResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type removeCountEditResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type removeCountEditResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type removeCountEditResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type removeCountEditResponseSuccess = removeCountEditResponse204 & {
+  headers: Headers;
+};
+export type removeCountEditResponseError = (
+  | removeCountEditResponse400
+  | removeCountEditResponse401
+  | removeCountEditResponse403
+  | removeCountEditResponse404
+  | removeCountEditResponse409
+  | removeCountEditResponse422
+  | removeCountEditResponse429
+  | removeCountEditResponse500
+) & {
+  headers: Headers;
+};
+
+export type removeCountEditResponse = removeCountEditResponseSuccess | removeCountEditResponseError;
+
+export const getRemoveCountEditUrl = (taskId: string, slideId: string, editId: string) => {
+  return `/api/review-tasks/${taskId}/slides/${slideId}/count/edits/${editId}`;
+};
+
+/**
+ * @summary Remove Count Edit
+ */
+export const removeCountEdit = async (
+  taskId: string,
+  slideId: string,
+  editId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<removeCountEditResponse> => {
+  return apiFetch<removeCountEditResponse>(getRemoveCountEditUrl(taskId, slideId, editId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getRemoveCountEditMutationKey = () => ["removeCountEdit"] as const;
+
+export const getRemoveCountEditMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeCountEdit>>,
+    TError,
+    RemoveCountEditMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeCountEdit>>,
+  TError,
+  RemoveCountEditMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRemoveCountEditMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeCountEdit>>,
+    RemoveCountEditMutationVariables
+  > = (props) => {
+    const { taskId, slideId, editId } = props ?? {};
+
+    return removeCountEdit(taskId, slideId, editId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveCountEditMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeCountEdit>>
+>;
+
+export type RemoveCountEditMutationError = Problem;
+export type RemoveCountEditMutationVariables = { taskId: string; slideId: string; editId: string };
+
+/**
+ * @summary Remove Count Edit
+ */
+export const useRemoveCountEdit = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof removeCountEdit>>,
+      TError,
+      RemoveCountEditMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof removeCountEdit>>,
+  TError,
+  RemoveCountEditMutationVariables,
+  TContext
+> => {
+  return useMutation(getRemoveCountEditMutationOptions(options), queryClient);
+};
+
+export type submitTaskCountResponse200 = {
+  data: TaskCountState;
+  status: 200;
+};
+
+export type submitTaskCountResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type submitTaskCountResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type submitTaskCountResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type submitTaskCountResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type submitTaskCountResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type submitTaskCountResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type submitTaskCountResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type submitTaskCountResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type submitTaskCountResponseSuccess = submitTaskCountResponse200 & {
+  headers: Headers;
+};
+export type submitTaskCountResponseError = (
+  | submitTaskCountResponse400
+  | submitTaskCountResponse401
+  | submitTaskCountResponse403
+  | submitTaskCountResponse404
+  | submitTaskCountResponse409
+  | submitTaskCountResponse422
+  | submitTaskCountResponse429
+  | submitTaskCountResponse500
+) & {
+  headers: Headers;
+};
+
+export type submitTaskCountResponse = submitTaskCountResponseSuccess | submitTaskCountResponseError;
+
+export const getSubmitTaskCountUrl = (taskId: string, slideId: string) => {
+  return `/api/review-tasks/${taskId}/slides/${slideId}/count/submit`;
+};
+
+/**
+ * @summary Submit Task Count
+ */
+export const submitTaskCount = async (
+  taskId: string,
+  slideId: string,
+  countSubmission: CountSubmission,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<submitTaskCountResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return apiFetch<submitTaskCountResponse>(getSubmitTaskCountUrl(taskId, slideId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(countSubmission),
+  });
+};
+
+export const getSubmitTaskCountMutationKey = () => ["submitTaskCount"] as const;
+
+export const getSubmitTaskCountMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitTaskCount>>,
+    TError,
+    SubmitTaskCountMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof submitTaskCount>>,
+  TError,
+  SubmitTaskCountMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSubmitTaskCountMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof submitTaskCount>>,
+    SubmitTaskCountMutationVariables
+  > = (props) => {
+    const { taskId, slideId, data } = props ?? {};
+
+    return submitTaskCount(taskId, slideId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubmitTaskCountMutationResult = NonNullable<
+  Awaited<ReturnType<typeof submitTaskCount>>
+>;
+export type SubmitTaskCountMutationBody = CountSubmission;
+export type SubmitTaskCountMutationError = Problem;
+export type SubmitTaskCountMutationVariables = {
+  taskId: string;
+  slideId: string;
+  data: CountSubmission;
+};
+
+/**
+ * @summary Submit Task Count
+ */
+export const useSubmitTaskCount = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof submitTaskCount>>,
+      TError,
+      SubmitTaskCountMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof submitTaskCount>>,
+  TError,
+  SubmitTaskCountMutationVariables,
+  TContext
+> => {
+  return useMutation(getSubmitTaskCountMutationOptions(options), queryClient);
+};
+
+export type reopenTaskCountResponse200 = {
+  data: TaskCountState;
+  status: 200;
+};
+
+export type reopenTaskCountResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type reopenTaskCountResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type reopenTaskCountResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type reopenTaskCountResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type reopenTaskCountResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type reopenTaskCountResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type reopenTaskCountResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type reopenTaskCountResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type reopenTaskCountResponseSuccess = reopenTaskCountResponse200 & {
+  headers: Headers;
+};
+export type reopenTaskCountResponseError = (
+  | reopenTaskCountResponse400
+  | reopenTaskCountResponse401
+  | reopenTaskCountResponse403
+  | reopenTaskCountResponse404
+  | reopenTaskCountResponse409
+  | reopenTaskCountResponse422
+  | reopenTaskCountResponse429
+  | reopenTaskCountResponse500
+) & {
+  headers: Headers;
+};
+
+export type reopenTaskCountResponse = reopenTaskCountResponseSuccess | reopenTaskCountResponseError;
+
+export const getReopenTaskCountUrl = (
+  taskId: string,
+  slideId: string,
+  params?: ReopenTaskCountParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/review-tasks/${taskId}/slides/${slideId}/count/reopen?${stringifiedParams}`
+    : `/api/review-tasks/${taskId}/slides/${slideId}/count/reopen`;
+};
+
+/**
+ * @summary Reopen Task Count
+ */
+export const reopenTaskCount = async (
+  taskId: string,
+  slideId: string,
+  params?: ReopenTaskCountParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<reopenTaskCountResponse> => {
+  return apiFetch<reopenTaskCountResponse>(getReopenTaskCountUrl(taskId, slideId, params), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getReopenTaskCountMutationKey = () => ["reopenTaskCount"] as const;
+
+export const getReopenTaskCountMutationOptions = <TError = Problem, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof reopenTaskCount>>,
+    TError,
+    ReopenTaskCountMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof reopenTaskCount>>,
+  TError,
+  ReopenTaskCountMutationVariables,
+  TContext
+> => {
+  const mutationKey = getReopenTaskCountMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof reopenTaskCount>>,
+    ReopenTaskCountMutationVariables
+  > = (props) => {
+    const { taskId, slideId, params } = props ?? {};
+
+    return reopenTaskCount(taskId, slideId, params, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReopenTaskCountMutationResult = NonNullable<
+  Awaited<ReturnType<typeof reopenTaskCount>>
+>;
+
+export type ReopenTaskCountMutationError = Problem;
+export type ReopenTaskCountMutationVariables = {
+  taskId: string;
+  slideId: string;
+  params?: ReopenTaskCountParams;
+};
+
+/**
+ * @summary Reopen Task Count
+ */
+export const useReopenTaskCount = <TError = Problem, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof reopenTaskCount>>,
+      TError,
+      ReopenTaskCountMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof reopenTaskCount>>,
+  TError,
+  ReopenTaskCountMutationVariables,
+  TContext
+> => {
+  return useMutation(getReopenTaskCountMutationOptions(options), queryClient);
+};
+
+export type getTaskCountTableResponse200 = {
+  data: StainTable;
+  status: 200;
+};
+
+export type getTaskCountTableResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type getTaskCountTableResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type getTaskCountTableResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type getTaskCountTableResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type getTaskCountTableResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type getTaskCountTableResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type getTaskCountTableResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type getTaskCountTableResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type getTaskCountTableResponseSuccess = getTaskCountTableResponse200 & {
+  headers: Headers;
+};
+export type getTaskCountTableResponseError = (
+  | getTaskCountTableResponse400
+  | getTaskCountTableResponse401
+  | getTaskCountTableResponse403
+  | getTaskCountTableResponse404
+  | getTaskCountTableResponse409
+  | getTaskCountTableResponse422
+  | getTaskCountTableResponse429
+  | getTaskCountTableResponse500
+) & {
+  headers: Headers;
+};
+
+export type getTaskCountTableResponse =
+  | getTaskCountTableResponseSuccess
+  | getTaskCountTableResponseError;
+
+export const getGetTaskCountTableUrl = (
+  taskId: string,
+  slideId: string,
+  params?: GetTaskCountTableParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/review-tasks/${taskId}/slides/${slideId}/count/table?${stringifiedParams}`
+    : `/api/review-tasks/${taskId}/slides/${slideId}/count/table`;
+};
+
+/**
+ * @summary Get Task Count Table
+ */
+export const getTaskCountTable = async (
+  taskId: string,
+  slideId: string,
+  params?: GetTaskCountTableParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<getTaskCountTableResponse> => {
+  return apiFetch<getTaskCountTableResponse>(getGetTaskCountTableUrl(taskId, slideId, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetTaskCountTableQueryKey = (
+  taskId: string,
+  slideId: string,
+  params?: GetTaskCountTableParams,
+) => {
+  return [
+    `/api/review-tasks/${taskId}/slides/${slideId}/count/table`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetTaskCountTableQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTaskCountTable>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params?: GetTaskCountTableParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTaskCountTable>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetTaskCountTableQueryKey(taskId, slideId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTaskCountTable>>> = ({ signal }) =>
+    getTaskCountTable(taskId, slideId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: taskId !== null && taskId !== undefined && slideId !== null && slideId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getTaskCountTable>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetTaskCountTableQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTaskCountTable>>
+>;
+export type GetTaskCountTableQueryError = Problem;
+
+export function useGetTaskCountTable<
+  TData = Awaited<ReturnType<typeof getTaskCountTable>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params: undefined | GetTaskCountTableParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTaskCountTable>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTaskCountTable>>,
+          TError,
+          Awaited<ReturnType<typeof getTaskCountTable>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetTaskCountTable<
+  TData = Awaited<ReturnType<typeof getTaskCountTable>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params?: GetTaskCountTableParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTaskCountTable>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTaskCountTable>>,
+          TError,
+          Awaited<ReturnType<typeof getTaskCountTable>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetTaskCountTable<
+  TData = Awaited<ReturnType<typeof getTaskCountTable>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params?: GetTaskCountTableParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTaskCountTable>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Task Count Table
+ */
+
+export function useGetTaskCountTable<
+  TData = Awaited<ReturnType<typeof getTaskCountTable>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params?: GetTaskCountTableParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTaskCountTable>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetTaskCountTableQueryOptions(taskId, slideId, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type downloadTaskCountTableResponse200 = {
+  data: Blob;
+  status: 200;
+};
+
+export type downloadTaskCountTableResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type downloadTaskCountTableResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type downloadTaskCountTableResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type downloadTaskCountTableResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type downloadTaskCountTableResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type downloadTaskCountTableResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type downloadTaskCountTableResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type downloadTaskCountTableResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type downloadTaskCountTableResponseSuccess = downloadTaskCountTableResponse200 & {
+  headers: Headers;
+};
+export type downloadTaskCountTableResponseError = (
+  | downloadTaskCountTableResponse400
+  | downloadTaskCountTableResponse401
+  | downloadTaskCountTableResponse403
+  | downloadTaskCountTableResponse404
+  | downloadTaskCountTableResponse409
+  | downloadTaskCountTableResponse422
+  | downloadTaskCountTableResponse429
+  | downloadTaskCountTableResponse500
+) & {
+  headers: Headers;
+};
+
+export type downloadTaskCountTableResponse =
+  | downloadTaskCountTableResponseSuccess
+  | downloadTaskCountTableResponseError;
+
+export const getDownloadTaskCountTableUrl = (
+  taskId: string,
+  slideId: string,
+  params?: DownloadTaskCountTableParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/review-tasks/${taskId}/slides/${slideId}/count/table.csv?${stringifiedParams}`
+    : `/api/review-tasks/${taskId}/slides/${slideId}/count/table.csv`;
+};
+
+/**
+ * @summary Download Task Count Table
+ */
+export const downloadTaskCountTable = async (
+  taskId: string,
+  slideId: string,
+  params?: DownloadTaskCountTableParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<downloadTaskCountTableResponse> => {
+  return apiFetch<downloadTaskCountTableResponse>(
+    getDownloadTaskCountTableUrl(taskId, slideId, params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getDownloadTaskCountTableQueryKey = (
+  taskId: string,
+  slideId: string,
+  params?: DownloadTaskCountTableParams,
+) => {
+  return [
+    `/api/review-tasks/${taskId}/slides/${slideId}/count/table.csv`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getDownloadTaskCountTableQueryOptions = <
+  TData = Awaited<ReturnType<typeof downloadTaskCountTable>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params?: DownloadTaskCountTableParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof downloadTaskCountTable>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getDownloadTaskCountTableQueryKey(taskId, slideId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadTaskCountTable>>> = ({ signal }) =>
+    downloadTaskCountTable(taskId, slideId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: taskId !== null && taskId !== undefined && slideId !== null && slideId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof downloadTaskCountTable>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type DownloadTaskCountTableQueryResult = NonNullable<
+  Awaited<ReturnType<typeof downloadTaskCountTable>>
+>;
+export type DownloadTaskCountTableQueryError = Problem;
+
+export function useDownloadTaskCountTable<
+  TData = Awaited<ReturnType<typeof downloadTaskCountTable>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params: undefined | DownloadTaskCountTableParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof downloadTaskCountTable>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadTaskCountTable>>,
+          TError,
+          Awaited<ReturnType<typeof downloadTaskCountTable>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useDownloadTaskCountTable<
+  TData = Awaited<ReturnType<typeof downloadTaskCountTable>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params?: DownloadTaskCountTableParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof downloadTaskCountTable>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadTaskCountTable>>,
+          TError,
+          Awaited<ReturnType<typeof downloadTaskCountTable>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useDownloadTaskCountTable<
+  TData = Awaited<ReturnType<typeof downloadTaskCountTable>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params?: DownloadTaskCountTableParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof downloadTaskCountTable>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Download Task Count Table
+ */
+
+export function useDownloadTaskCountTable<
+  TData = Awaited<ReturnType<typeof downloadTaskCountTable>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  params?: DownloadTaskCountTableParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof downloadTaskCountTable>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getDownloadTaskCountTableQueryOptions(taskId, slideId, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type getCountAgreementResponse200 = {
+  data: CountAgreement;
+  status: 200;
+};
+
+export type getCountAgreementResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type getCountAgreementResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type getCountAgreementResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type getCountAgreementResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type getCountAgreementResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type getCountAgreementResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type getCountAgreementResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type getCountAgreementResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type getCountAgreementResponseSuccess = getCountAgreementResponse200 & {
+  headers: Headers;
+};
+export type getCountAgreementResponseError = (
+  | getCountAgreementResponse400
+  | getCountAgreementResponse401
+  | getCountAgreementResponse403
+  | getCountAgreementResponse404
+  | getCountAgreementResponse409
+  | getCountAgreementResponse422
+  | getCountAgreementResponse429
+  | getCountAgreementResponse500
+) & {
+  headers: Headers;
+};
+
+export type getCountAgreementResponse =
+  | getCountAgreementResponseSuccess
+  | getCountAgreementResponseError;
+
+export const getGetCountAgreementUrl = (taskId: string, slideId: string) => {
+  return `/api/review-tasks/${taskId}/slides/${slideId}/count/agreement`;
+};
+
+/**
+ * @summary Get Count Agreement
+ */
+export const getCountAgreement = async (
+  taskId: string,
+  slideId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<getCountAgreementResponse> => {
+  return apiFetch<getCountAgreementResponse>(getGetCountAgreementUrl(taskId, slideId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCountAgreementQueryKey = (taskId: string, slideId: string) => {
+  return [`/api/review-tasks/${taskId}/slides/${slideId}/count/agreement`] as const;
+};
+
+export const getGetCountAgreementQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCountAgreement>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCountAgreement>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCountAgreementQueryKey(taskId, slideId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCountAgreement>>> = ({ signal }) =>
+    getCountAgreement(taskId, slideId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: taskId !== null && taskId !== undefined && slideId !== null && slideId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getCountAgreement>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetCountAgreementQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCountAgreement>>
+>;
+export type GetCountAgreementQueryError = Problem;
+
+export function useGetCountAgreement<
+  TData = Awaited<ReturnType<typeof getCountAgreement>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCountAgreement>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCountAgreement>>,
+          TError,
+          Awaited<ReturnType<typeof getCountAgreement>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCountAgreement<
+  TData = Awaited<ReturnType<typeof getCountAgreement>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCountAgreement>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCountAgreement>>,
+          TError,
+          Awaited<ReturnType<typeof getCountAgreement>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCountAgreement<
+  TData = Awaited<ReturnType<typeof getCountAgreement>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCountAgreement>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Count Agreement
+ */
+
+export function useGetCountAgreement<
+  TData = Awaited<ReturnType<typeof getCountAgreement>>,
+  TError = Problem,
+>(
+  taskId: string,
+  slideId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCountAgreement>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetCountAgreementQueryOptions(taskId, slideId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type listFinishedCountsResponse200 = {
+  data: FinishedCount[];
+  status: 200;
+};
+
+export type listFinishedCountsResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type listFinishedCountsResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type listFinishedCountsResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type listFinishedCountsResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type listFinishedCountsResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type listFinishedCountsResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type listFinishedCountsResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type listFinishedCountsResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type listFinishedCountsResponseSuccess = listFinishedCountsResponse200 & {
+  headers: Headers;
+};
+export type listFinishedCountsResponseError = (
+  | listFinishedCountsResponse400
+  | listFinishedCountsResponse401
+  | listFinishedCountsResponse403
+  | listFinishedCountsResponse404
+  | listFinishedCountsResponse409
+  | listFinishedCountsResponse422
+  | listFinishedCountsResponse429
+  | listFinishedCountsResponse500
+) & {
+  headers: Headers;
+};
+
+export type listFinishedCountsResponse =
+  | listFinishedCountsResponseSuccess
+  | listFinishedCountsResponseError;
+
+export const getListFinishedCountsUrl = (resultSetId: string) => {
+  return `/api/result-sets/${resultSetId}/stain/finished-counts`;
+};
+
+/**
+ * @summary List Finished Counts
+ */
+export const listFinishedCounts = async (
+  resultSetId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<listFinishedCountsResponse> => {
+  return apiFetch<listFinishedCountsResponse>(getListFinishedCountsUrl(resultSetId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListFinishedCountsQueryKey = (resultSetId: string) => {
+  return [`/api/result-sets/${resultSetId}/stain/finished-counts`] as const;
+};
+
+export const getListFinishedCountsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listFinishedCounts>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinishedCounts>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListFinishedCountsQueryKey(resultSetId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listFinishedCounts>>> = ({ signal }) =>
+    listFinishedCounts(resultSetId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: resultSetId !== null && resultSetId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listFinishedCounts>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListFinishedCountsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listFinishedCounts>>
+>;
+export type ListFinishedCountsQueryError = Problem;
+
+export function useListFinishedCounts<
+  TData = Awaited<ReturnType<typeof listFinishedCounts>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinishedCounts>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFinishedCounts>>,
+          TError,
+          Awaited<ReturnType<typeof listFinishedCounts>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListFinishedCounts<
+  TData = Awaited<ReturnType<typeof listFinishedCounts>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listFinishedCounts>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFinishedCounts>>,
+          TError,
+          Awaited<ReturnType<typeof listFinishedCounts>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListFinishedCounts<
+  TData = Awaited<ReturnType<typeof listFinishedCounts>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinishedCounts>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Finished Counts
+ */
+
+export function useListFinishedCounts<
+  TData = Awaited<ReturnType<typeof listFinishedCounts>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listFinishedCounts>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListFinishedCountsQueryOptions(resultSetId, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

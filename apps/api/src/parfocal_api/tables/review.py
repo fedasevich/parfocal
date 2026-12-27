@@ -52,6 +52,7 @@ class TaskScope(StrEnum):
 class TaskKind(StrEnum):
     REVIEW = "review"
     ANNOTATE = "annotate"
+    COUNT = "count"
 
 
 class StartMode(StrEnum):

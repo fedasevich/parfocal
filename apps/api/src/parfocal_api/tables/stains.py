@@ -30,6 +30,17 @@ class StainStatus(StrEnum):
     FAILED = "failed"
 
 
+class CountWay(StrEnum):
+    TOGETHER = "together"
+    OWN = "own"
+
+
+class CountEditKind(StrEnum):
+    ADD = "add"
+    MERGE = "merge"
+    RESHAPE = "reshape"
+
+
 def person(name: str) -> Column[uuid.UUID]:
     return Column(name, Uuid[uuid.UUID](), ForeignKey("users.id"), nullable=True, info=PERSONAL)
 

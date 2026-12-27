@@ -108,6 +108,11 @@ class StainTable(BaseModel):
     locked: bool
     rules: StainRules
     set_by_hand: int = Field(description="Cells whose state a person chose")
+    inside: list[str] | None = Field(
+        default=None, description="Regions the whole row stays inside. Null for the whole slide"
+    )
+    edited: int = Field(default=0, description="Cells a person added, merged or reshaped")
+    not_countable: str | None = None
     whole: StainRow
     regions: list[StainRow] = Field(
         description="Regions drawn on the slide first, then those of the result. "

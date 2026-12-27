@@ -147,6 +147,11 @@ class CellStainState(BaseModel):
     count: StainCount
     can_change: bool
     can_lock: bool
+    count_hidden: bool = Field(
+        default=False,
+        description="True while the reader has an open count of their own on this slide. "
+        "The count then shows the start values",
+    )
 
 
 class StainCountChange(BaseModel):
@@ -197,6 +202,12 @@ class CountedStain(BaseModel):
         description="Positive cells of all positive and negative ones. Null when there are none"
     )
     h_score: float | None = Field(description="0 to 300, only with three cutoffs")
+    share_low: float | None = Field(
+        default=None, description="The share if every undefined cell were negative"
+    )
+    share_high: float | None = Field(
+        default=None, description="The share if every undefined cell were positive"
+    )
 
 
 def counted(numbers: StainNumbers, *, graded: bool) -> CountedStain:

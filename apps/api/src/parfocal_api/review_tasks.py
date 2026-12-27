@@ -24,6 +24,7 @@ from parfocal_api.check_options import (
     stored_score,
 )
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.count_settings import CountSettings, CountSettingsChange, TaskCountSettings
 from parfocal_api.decision_styles import CountsAsChange, DecisionSettings
 from parfocal_api.display_settings import (
     DisplaySettings,
@@ -169,6 +170,7 @@ class TaskDraft(BaseModel):
     preset: CheckPreset | None = None
     check: CheckChange | None = None
     blind_first: bool = False
+    count: CountSettings | None = None
 
     @model_validator(mode="after")
     def consistent(self) -> TaskDraft:
@@ -220,6 +222,7 @@ class TaskChange(BaseModel):
     check: CheckChange | None = None
     blind_first: bool | None = None
     outline_overlap: OutlineOverlap | None = None
+    count: CountSettingsChange | None = None
 
     @model_validator(mode="after")
     def has_change(self) -> TaskChange:
@@ -257,6 +260,7 @@ class ReviewTask(BaseModel):
     check: CheckOptions | None = None
     blind_first: bool = False
     outline_overlap: int = OUTLINE_OVERLAP
+    count: TaskCountSettings | None = None
     counts_as_changes: list[CountsAsChange]
     created_by_user_id: uuid.UUID | None
     created_at: datetime
