@@ -1,6 +1,7 @@
 export interface PagedCellSource {
   summary(): Promise<Uint8Array<ArrayBuffer>>;
   chunk(index: number): Promise<Uint8Array<ArrayBuffer>>;
+  stain(): Promise<Uint8Array<ArrayBuffer>>;
 }
 
 export interface PagedCellSourceOptions {
@@ -168,6 +169,38 @@ export function pagedCellSource(options: PagedCellSourceOptions): PagedCellSourc
     ]);
   }
 
+  function stain(): Uint8Array<ArrayBuffer> {
+    const red = new Uint16Array(count);
+    const green = new Uint16Array(count);
+    const blue = new Uint16Array(count);
+    for (let cell = 0; cell < count; cell++) {
+      const brown = hash(cell, 40) < 0.3 ? 0.35 + hash(cell, 41) * 0.6 : hash(cell, 42) * 0.12;
+      const counterstain = 0.25 + hash(cell, 43) * 0.2;
+      const steps = (blueShare: number, brownShare: number) =>
+        Math.round((counterstain * blueShare + brown * brownShare) * 25_000);
+      red[cell] = steps(0.65, 0.268);
+      green[cell] = steps(0.704, 0.57);
+      blue[cell] = steps(0.286, 0.776);
+    }
+    return encode(
+      {
+        version: 1,
+        kind: "cell-stain",
+        count,
+        steps: 25_000,
+        white: [242, 241, 240],
+        mpp: 0.5,
+        measured: count,
+        brown_outside: 0.08,
+      },
+      [
+        { name: "red", type: "u2", data: red },
+        { name: "green", type: "u2", data: green },
+        { name: "blue", type: "u2", data: blue },
+      ],
+    );
+  }
+
   function chunk(index: number): Uint8Array<ArrayBuffer> {
     const tile = tileIds[index] ?? 0;
     const members = cellsOfTile(tile);
@@ -219,5 +252,6 @@ export function pagedCellSource(options: PagedCellSourceOptions): PagedCellSourc
   return {
     summary: () => Promise.resolve(summary()),
     chunk: (index) => Promise.resolve(chunk(index)),
+    stain: () => Promise.resolve(stain()),
   };
 }

@@ -1,10 +1,11 @@
-import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
+import { NumberStepper } from "@parfocal/ui/components/number-stepper";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
 import { DockCard } from "../inspector-slots.tsx";
 import type { CellState, StainMarkName } from "../viewer-engine.ts";
 import { StainHistogram } from "./stain-histogram.tsx";
-import { stateHex } from "./stain-rules.ts";
+import { cutoffStep, stateHex, widestBand, withBand } from "./stain-rules.ts";
 import type { StainCountView } from "./use-stain-count.ts";
 
 const outsideWarning = 0.25;
@@ -176,7 +177,7 @@ function Counting({ view, picked }: { view: StainCountView; picked: number | nul
         onChange={view.move}
         onDone={view.settle}
       />
-      <p className="flex justify-between gap-2 text-body-sm text-fg-dim">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm text-fg-dim">
         <span>
           <Trans>
             Positive from{" "}
@@ -185,15 +186,22 @@ function Counting({ view, picked }: { view: StainCountView; picked: number | nul
             </b>
           </Trans>
         </span>
-        <span>
-          <Trans>
-            Undefined within{" "}
-            <b className="tabular-nums text-fg" data-testid="stain-undefined-width">
-              {rules.undefined.toFixed(2)}
-            </b>
-          </Trans>
+        <span className="flex items-center gap-2">
+          <Trans>Undefined within</Trans>
+          <NumberStepper
+            label={t`Width of the undefined band`}
+            className="[&_input]:w-9"
+            value={rules.undefined}
+            min={0}
+            max={widestBand}
+            step={cutoffStep}
+            format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}
+            disabled={still}
+            onValueChange={(next) => next !== null && view.move(withBand(rules, next))}
+            onValueCommitted={view.settle}
+          />
         </span>
-      </p>
+      </div>
       {state.count.revision === 0 && !still ? (
         <Hint>
           <Trans>0.20 is only a start. Move the line until the outlines match what you see.</Trans>
@@ -227,11 +235,7 @@ function Asking({ view }: { view: StainCountView }) {
   if (view.measuring)
     return (
       <p role="status" className="text-body-sm text-fg-dim" data-testid="stain-measuring">
-        <Plural
-          value={state.cells}
-          one="Measuring the stain of # cell. You can go on working."
-          other="Measuring the stain of # cells. You can go on working."
-        />
+        <Trans>Measuring the stain of each cell. You can go on working.</Trans>
       </p>
     );
   return (
@@ -270,7 +274,7 @@ export function StainPanel({
 }) {
   const { t } = useLingui();
   return (
-    <DockCard section="sets" order={2}>
+    <DockCard section="objects" order={open ? -1 : 8}>
       <Zone
         title={<Trans>Stained cells</Trans>}
         aria-label={t`Stained cells in ${name}`}
@@ -280,7 +284,9 @@ export function StainPanel({
             size="sm"
             variant="ghost"
             aria-expanded={open}
-            aria-label={open ? t`Stop counting stained cells` : t`Count stained cells in ${name}`}
+            aria-label={
+              open ? t`Close the count of stained cells` : t`Count stained cells in ${name}`
+            }
             onClick={onToggle}
           >
             {open ? t`Close` : t`Count`}

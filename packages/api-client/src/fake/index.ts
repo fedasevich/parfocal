@@ -36,6 +36,7 @@ import { sharedLayerHandlers } from "./shared-layer-handlers.ts";
 import { signUpHandlers } from "./sign-up-handlers.ts";
 import { slideDeleteHandlers } from "./slide-delete-handlers.ts";
 import { slideProjectMoveHandlers } from "./slide-project-move-handlers.ts";
+import { stainHandlers } from "./stain-handlers.ts";
 import { statusHandlers } from "./status-handlers.ts";
 import { studyLinkHandlers } from "./study-link-handlers.ts";
 import { studyRunHandlers } from "./study-run-handlers.ts";
@@ -102,6 +103,7 @@ export function fakeApiHandlers(scope: FakeApiScope): RequestHandler[] {
     ...teamActionHandlers(),
     ...tileAccessHandlers(),
     ...coverageHandlers(),
+    ...stainHandlers(),
     ...tissueHandlers(),
     ...annotationHandlers(),
     ...taskExportHandlers(),
@@ -238,6 +240,7 @@ export {
   toAnnotateSlideStatus,
   toSharedAiObjects,
 } from "./shared-layer-handlers.ts";
+export { resetFakeStainCounts } from "./stain-handlers.ts";
 export { setFakeMaintenance } from "./status-handlers.ts";
 export { fakeStudyRunsKey, resetFakeStudyRuns } from "./study-run-handlers.ts";
 export { teamReviewerStatus, toTeamWorkload } from "./team-handlers.ts";

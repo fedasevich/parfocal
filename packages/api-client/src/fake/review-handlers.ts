@@ -75,9 +75,9 @@ import { addedOn, addObject } from "./added-objects.ts";
 import { annotateBlindFirst } from "./annotate-task-listing.ts";
 import { countedAs, decisionSettingsFor } from "./decision-settings.ts";
 import { displayChoiceHandlers, presetInForce } from "./display-choices.ts";
+import { cellBytes, fakeSetCells } from "./fake-set-cells.ts";
 import { keptClasses } from "./kept-classes.ts";
 import { drawnPage, pageHas } from "./page-flags.ts";
-import { pagedCellSource } from "./paged-cell-source.ts";
 import { toResultSetDetail } from "./project-handlers.ts";
 import { isSentBack, liveRow } from "./queue-scene.ts";
 import { regionMeasurementHandlers } from "./region-measurements.ts";
@@ -725,11 +725,6 @@ const submittedStates = (taskId: string, slideId: string): TaskStates => ({
     },
   ],
 });
-
-const fakeSetCells = pagedCellSource({ cells: 900, classes: 2 });
-
-const cellBytes = (bytes: Uint8Array<ArrayBuffer>, kind: string) =>
-  new HttpResponse(bytes, { headers: { "Content-Type": `application/vnd.parfocal.${kind}` } });
 
 const fakeSetRegions = [
   {

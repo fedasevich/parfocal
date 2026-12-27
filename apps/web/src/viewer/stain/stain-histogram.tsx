@@ -2,14 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { cn } from "@parfocal/ui/lib/utils";
 import { type KeyboardEvent, type PointerEvent, useMemo, useRef } from "react";
 import { brownAt, type CountRules, darknessBars, type StainDirection } from "../viewer-engine.ts";
-import {
-  cutoffStep,
-  darkestShown,
-  stateHex,
-  widestBand,
-  withBand,
-  withCutoff,
-} from "./stain-rules.ts";
+import { cutoffStep, darkestShown, stateHex, withCutoff } from "./stain-rules.ts";
 
 const barCount = 60;
 const stripStops = 12;
@@ -37,7 +30,6 @@ function Handle({
   value,
   most,
   at,
-  slim = false,
   disabled,
   testId,
   onMove,
@@ -48,7 +40,6 @@ function Handle({
   value: number;
   most: number;
   at: number;
-  slim?: boolean;
   disabled: boolean;
   testId: string;
   onMove: (value: number) => void;
@@ -83,9 +74,7 @@ function Handle({
       className={cn(
         "absolute -translate-x-1/2 touch-none outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent",
         disabled ? "cursor-not-allowed" : "cursor-ew-resize",
-        slim
-          ? "bottom-0 z-10 h-5 w-3 rounded-ctl before:absolute before:inset-x-1 before:inset-y-0.5 before:rounded-full before:bg-fg-dim"
-          : "-top-1 bottom-0 z-20 w-4 before:absolute before:inset-y-0 before:left-1/2 before:w-0.5 before:-translate-x-1/2 before:bg-fg after:absolute after:-top-0.5 after:left-1/2 after:size-3 after:-translate-x-1/2 after:rounded-full after:border-2 after:border-fg after:bg-chrome",
+        "-top-1 bottom-0 w-6 before:absolute before:inset-y-0 before:left-1/2 before:w-0.5 before:-translate-x-1/2 before:bg-fg after:absolute after:-top-0.5 after:left-1/2 after:size-3 after:-translate-x-1/2 after:rounded-full after:border-2 after:border-fg after:bg-chrome",
       )}
     />
   );
@@ -144,7 +133,6 @@ export function StainHistogram({
     handle.addEventListener("lostpointercapture", stop);
   };
   const toCutoff = (value: number) => withCutoff(rules, value);
-  const toBand = (value: number) => withBand(rules, value - cutoff);
   return (
     <div className="grid gap-1 px-2" data-testid="stain-histogram">
       <div ref={track} className="relative h-20">
@@ -174,18 +162,6 @@ export function StainHistogram({
             }}
           />
         ) : null}
-        <Handle
-          label={t`Width of the undefined band`}
-          value={rules.undefined}
-          most={widestBand}
-          at={cutoff + rules.undefined}
-          slim
-          disabled={disabled}
-          testId="stain-band-handle"
-          onMove={(value) => onChange(withBand(rules, value))}
-          onDone={onDone}
-          onGrab={grab(toBand)}
-        />
         <Handle
           label={t`Positive from this darkness`}
           value={cutoff}

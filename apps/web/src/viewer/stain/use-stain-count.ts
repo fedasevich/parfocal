@@ -72,6 +72,9 @@ export function useStainCount(setId: string, paged: PagedCells | null, open: boo
   const rules = draft ?? saved;
   const latest = useRef(rules);
   latest.current = rules;
+  const wanted = useRef<CountRules | null>(null);
+  const saving = useRef(false);
+  const [earlier, setEarlier] = useState<readonly CountRules[]>([]);
   const measure = useMeasureCellStain();
   const change = useChangeStainCount();
   const mark = useChangeStainMarks();
@@ -84,31 +87,47 @@ export function useStainCount(setId: string, paged: PagedCells | null, open: boo
     latest.current = next;
     setDraft(next);
   }, []);
-  const save = async (next: CountRules, before: CountRules | null) => {
-    if (state === undefined) return;
+  const persist = async () => {
+    if (saving.current || state === undefined || saved === null) return;
+    saving.current = true;
+    let kept = saved;
+    let revision = state.count.revision;
     try {
-      await change.mutateAsync({
-        resultSetId: setId,
-        data: { revision: state.count.revision, rules: savedRules(next) },
-      });
-      if (before !== null) setUndoable(before);
+      while (wanted.current !== null && !sameRules(wanted.current, kept)) {
+        const next = wanted.current;
+        const answer = await change.mutateAsync({
+          resultSetId: setId,
+          data: { revision, rules: savedRules(next) },
+        });
+        revision = okData(answer)?.revision ?? revision + 1;
+        kept = next;
+        if (sameRules(wanted.current, kept)) await reload();
+      }
     } catch {
       showUndoToast({ message: t`The cutoff was not saved. Someone else may have changed it.` });
+      wanted.current = null;
+      setEarlier([]);
+      setDraft(null);
+      await reload();
     }
-    await reload();
-    setDraft((now) => (now !== null && sameRules(now, next) ? null : now));
+    saving.current = false;
+    setDraft((now) => (now !== null && sameRules(now, kept) ? null : now));
   };
-  const [undoable, setUndoable] = useState<CountRules | null>(null);
   const settle = () => {
     const next = latest.current;
-    if (next === null || saved === null || sameRules(next, saved)) return setDraft(null);
-    void save(next, saved);
+    const before = wanted.current ?? saved;
+    if (next === null || before === null || sameRules(next, before)) return;
+    setEarlier((steps) => [...steps, before]);
+    wanted.current = next;
+    void persist();
   };
   const undo = () => {
-    if (undoable === null) return;
-    setUndoable(null);
-    move(undoable);
-    void save(undoable, null);
+    const back = earlier.at(-1);
+    if (back === undefined) return;
+    setEarlier((steps) => steps.slice(0, -1));
+    move(back);
+    wanted.current = back;
+    void persist();
   };
   const markCells = async (
     cells: readonly number[],
@@ -170,7 +189,7 @@ export function useStainCount(setId: string, paged: PagedCells | null, open: boo
     counted,
     marks,
     failedToLoad: file.isError,
-    canUndo: undoable !== null,
+    canUndo: earlier.length > 0,
     measuring: measure.isPending || state?.status === "queued",
     ask: () => void measure.mutateAsync({ resultSetId: setId }).finally(() => void reload()),
     setLocked: (locked: boolean) =>

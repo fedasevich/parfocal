@@ -8,7 +8,7 @@ export const widestBand = 0.3;
 
 export const stateHex: Readonly<Record<CellState, string>> = {
   negative: "#56b4e9",
-  undefined: "#d9d9d9",
+  undefined: "#e69f00",
   positive: "#ee3377",
   weak: "#f0e442",
   moderate: "#e69f00",

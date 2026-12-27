@@ -1,0 +1,82 @@
+import { expect, type Page, test } from "./a11y.ts";
+
+const p07 = "00000000-0000-4000-8003-000000000007";
+const a1 = "00000000-0000-4000-8005-000000000001";
+const pathoSam = "00000000-0000-4000-8006-000000000002";
+
+test.use({ viewport: { width: 1440, height: 900 } });
+
+async function openCount(page: Page) {
+  await page.goto(`/projects/${p07}/slides/${a1}?set=${pathoSam}&as=DH`);
+  await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
+    timeout: 40_000,
+  });
+  const cells = page.locator(`[data-testid="result-set-cells"][data-set="${pathoSam}"]`);
+  await expect(cells).toHaveAttribute("data-drawn", "outlines", { timeout: 20_000 });
+  const panel = page.getByTestId("stain-panel");
+  await panel.getByRole("button", { name: /^Count stained cells in / }).click();
+  return panel;
+}
+
+const cells = async (page: Page, state: string) =>
+  Number(((await page.getByTestId(`stain-${state}`).textContent()) ?? "").replaceAll(",", ""));
+
+test("stained cells are measured once, then the cutoff recounts them at once and is kept", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.route("**/api/result-sets/*/stain/count", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await route.fallback();
+  });
+  const panel = await openCount(page);
+  await panel.getByRole("button", { name: "Measure the stain" }).click();
+  await expect(panel.getByTestId("stain-histogram")).toBeVisible({ timeout: 15_000 });
+  await expect(panel.getByTestId("stain-cutoff")).toHaveText("0.20");
+  const before = await cells(page, "positive");
+  expect(before + (await cells(page, "negative")) + (await cells(page, "undefined"))).toBe(900);
+
+  const cutoff = panel.getByRole("slider", { name: "Positive from this darkness" });
+  await cutoff.focus();
+  for (let press = 0; press < 5; press += 1) await page.keyboard.press("PageUp");
+  await expect(panel.getByTestId("stain-cutoff")).toHaveText("0.45");
+  const after = await cells(page, "positive");
+  expect(after).toBeLessThan(before);
+
+  await expect(panel.getByRole("button", { name: "Undo cutoff" })).toBeEnabled();
+  await page.screenshot({ path: "/private/tmp/claude-501/s/513603239486/scratchpad/stain1.png" });
+  await page.reload();
+  const again = await openCount(page);
+  await expect(again.getByTestId("stain-cutoff")).toHaveText("0.45");
+  expect(await cells(page, "positive")).toBe(after);
+});
+
+test("the cutoff follows the mouse, can be undone and stops moving when locked", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const panel = await openCount(page);
+  await panel.getByRole("button", { name: "Measure the stain" }).click();
+  const cutoff = panel.getByRole("slider", { name: "Positive from this darkness" });
+  await expect(cutoff).toBeVisible({ timeout: 15_000 });
+  const box = await cutoff.boundingBox();
+  if (box === null) throw new Error("The cutoff is not on screen");
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await page.mouse.move(middle.x, middle.y);
+  await page.mouse.down();
+  await page.mouse.move(middle.x + 60, middle.y, { steps: 6 });
+  await expect(panel.getByTestId("stain-cutoff")).not.toHaveText("0.20");
+  await page.mouse.up();
+  await panel.getByRole("button", { name: "Undo cutoff" }).click();
+  await expect(panel.getByTestId("stain-cutoff")).toHaveText("0.20");
+  await panel.getByRole("button", { name: "Raise Width of the undefined band" }).click();
+  await expect(panel.getByRole("textbox", { name: "Width of the undefined band" })).toHaveValue(
+    "0.04",
+  );
+
+  await panel.getByRole("button", { name: "Lock the count" }).click();
+  await expect(panel.getByTestId("stain-locked")).toBeVisible();
+  await expect(cutoff).toHaveAttribute("aria-disabled", "true");
+  await panel.getByRole("button", { name: "Unlock the count" }).click();
+  await expect(panel.getByTestId("stain-locked")).toBeHidden();
+});

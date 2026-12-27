@@ -723,6 +723,11 @@ msgstr "{0} cells"
 msgid "{0} cells came back without a <0>geometry</0>"
 msgstr "{0} cells came back without a <0>geometry</0>"
 
+#. placeholder {0}: cells.length
+#: src/viewer/stain/use-stain-count.ts
+msgid "{0} cells changed"
+msgstr "{0} cells changed"
+
 #. placeholder {0}: count(numbers.dropped)
 #: src/screens/jobs/job-window-screen.tsx
 msgid "{0} cells dropped because their centre lies outside it"
@@ -1953,6 +1958,11 @@ msgstr "{0}. These slides sit in no folder, so they go straight into the project
 msgid "{0}) · task {1}"
 msgstr "{0}) · task {1}"
 
+#. placeholder {0}: Math.round(outside * 100)
+#: src/viewer/stain/stain-panel.tsx
+msgid "{0}% of the brown near the cells lies outside every cell. Check that no stained nuclei are missing."
+msgstr "{0}% of the brown near the cells lies outside every cell. Check that no stained nuclei are missing."
+
 #. placeholder {0}: Math.round(guess.tissue_share * 100)
 #: src/screens/upload/result-problems.tsx
 msgid "{0}% on tissue"
@@ -3023,6 +3033,10 @@ msgstr "0 is the sharpest level. Each level up halves the size."
 #: src/screens/upload/result-problems.tsx
 msgid "0 to 1"
 msgstr "0 to 1"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "0.20 is only a start. Move the line until the outlines match what you see."
+msgstr "0.20 is only a start. Move the line until the outlines match what you see."
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "1 change"
@@ -5557,6 +5571,15 @@ msgstr "Cell"
 msgid "Cell {0}"
 msgstr "Cell {0}"
 
+#. placeholder {0}: cells[0] ?? 0
+#: src/viewer/stain/use-stain-count.ts
+msgid "Cell {0} changed"
+msgstr "Cell {0} changed"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Cell {cell}"
+msgstr "Cell {cell}"
+
 #: src/screens/evaluation/report-pages.tsx
 msgid "Cell agreement between reviewers"
 msgstr "Cell agreement between reviewers"
@@ -6248,6 +6271,7 @@ msgstr "close"
 #: src/screens/upload/overlays.tsx
 #: src/screens/upload/upload-page.tsx
 #: src/screens/viewer/objects-panel.tsx
+#: src/viewer/stain/stain-panel.tsx
 msgid "Close"
 msgstr "Close"
 
@@ -6272,6 +6296,10 @@ msgstr "Close settings"
 #: ../../packages/ui/src/components/cells-panel.tsx
 msgid "Close the cells"
 msgstr "Close the cells"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Close the count of stained cells"
+msgstr "Close the count of stained cells"
 
 #: src/annotations/context-bar.tsx
 msgid "Close the hint"
@@ -6881,6 +6909,7 @@ msgid "Could not sign in. Try again."
 msgstr "Could not sign in. Try again."
 
 #: src/screens/developer/developer-screen.tsx
+#: src/viewer/stain/stain-panel.tsx
 msgid "Count"
 msgstr "Count"
 
@@ -6892,6 +6921,10 @@ msgstr "Count as 1.0"
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "count its tumor cells"
 msgstr "count its tumor cells"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Count stained cells in {name}"
+msgstr "Count stained cells in {name}"
 
 #: ../../packages/ui/src/components/findings-panel.tsx
 msgid "Count the tumor cells"
@@ -6929,6 +6962,10 @@ msgstr "Counts as <0>{0}</0>"
 #: ../../packages/ui/src/components/counts-as.tsx
 msgid "Counts as agree from"
 msgstr "Counts as agree from"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Counts every cell of the result, also outside the tumor. Missed nuclei can move the percentage by about {missedNucleiPoints} points."
+msgstr "Counts every cell of the result, also outside the tumor. Missed nuclei can move the percentage by about {missedNucleiPoints} points."
 
 #: src/screens/admin/workspace-settings.tsx
 msgid "Counts of what is used, never names or slide content. The lab's choice wins over what a person chose."
@@ -9275,6 +9312,10 @@ msgstr "For polygons with holes"
 msgid "For scripts. Add slides and result sets to {projectCode} with one call."
 msgstr "For scripts. Add slides and result sets to {projectCode} with one call."
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "For stains in the nucleus such as Ki-67, ER and PR. Not for HER2 or PD-L1, which are read on the cell membrane."
+msgstr "For stains in the nucleus such as Ki-67, ER and PR. Not for HER2 or PD-L1, which are read on the cell membrane."
+
 #: src/screens/upload/files-step.tsx
 msgid "For the file formats, see"
 msgstr "For the file formats, see"
@@ -11042,6 +11083,7 @@ msgid "Left open on purpose"
 msgstr "Left open on purpose"
 
 #: src/screens/dataset/dataset-screen.tsx
+#: src/viewer/stain/stain-panel.tsx
 msgid "Left out"
 msgstr "Left out"
 
@@ -11381,6 +11423,10 @@ msgstr "Loading the slide"
 msgid "Loading the slide picture"
 msgstr "Loading the slide picture"
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Loading the stain of each cell"
+msgstr "Loading the stain of each cell"
+
 #: src/screens/upload/live-page.tsx
 #: src/screens/upload/upload-page.tsx
 msgid "Loading the upload"
@@ -11448,6 +11494,10 @@ msgstr "Lock after inactivity"
 #: ../../packages/ui/src/components/lockable-row.tsx
 msgid "Lock for every reviewer"
 msgstr "Lock for every reviewer"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Lock the count"
+msgstr "Lock the count"
 
 #: src/shell/account-menu.tsx
 msgid "Lock the screen"
@@ -11780,6 +11830,10 @@ msgstr "Measure"
 msgid "Measure it"
 msgstr "Measure it"
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Measure the stain"
+msgstr "Measure the stain"
+
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "Measured {label}"
 msgstr "Measured {label}"
@@ -11816,6 +11870,10 @@ msgstr "Measurements per region"
 #: src/routes/issue-states.tsx
 msgid "Measuring"
 msgstr "Measuring"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Measuring the stain of each cell. You can go on working."
+msgstr "Measuring the stain of each cell. You can go on working."
 
 #. placeholder {0}: formatKpiValue(kpi.median, kpi.unit)
 #. placeholder {1}: formatKpiValue(kpi.slowest, kpi.unit)
@@ -11972,6 +12030,10 @@ msgstr "Models"
 #: src/screens/admin/sections.tsx
 msgid "Models your lab runs on its own server. They show in every model list next to Parfocal's."
 msgstr "Models your lab runs on its own server. They show in every model list next to Parfocal's."
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Moderate"
+msgstr "Moderate"
 
 #: src/screens/developer/developer-screen.tsx
 msgid "MONAI address"
@@ -12342,6 +12404,10 @@ msgstr "Needs two or more reviewers"
 msgid "Needs your answer"
 msgstr "Needs your answer"
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Negative"
+msgstr "Negative"
+
 #: src/screens/admin/api-section.tsx
 #: src/screens/admin/people.tsx
 #: src/screens/settings/settings-screen.tsx
@@ -12645,6 +12711,10 @@ msgstr "No archived projects"
 #: src/screens/kpi/task-timing-panel.tsx
 msgid "No area visits recorded yet."
 msgstr "No area visits recorded yet."
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "No cells are counted yet."
+msgstr "No cells are counted yet."
 
 #: src/measure/measurement-list.tsx
 #: src/screens/dataset/dataset-screen.tsx
@@ -13198,6 +13268,10 @@ msgstr "Not in a review task"
 #: src/screens/upload/live-wizard.tsx
 msgid "Not matched yet"
 msgstr "Not matched yet"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Not measured"
+msgstr "Not measured"
 
 #: src/screens/kpi/task-timing-panel.tsx
 msgid "Not measured yet"
@@ -13774,6 +13848,10 @@ msgstr "Of all {names} the AI scored, {part} are right."
 #: src/screens/evaluation/ai-scores.ts
 msgid "Of the {names} the AI scores {level}, {part} are right."
 msgstr "Of the {names} the AI scores {level}, {part} are right."
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "of the counted cells are positive"
+msgstr "of the counted cells are positive"
 
 #: src/screens/annotate-task/new-annotate-task.tsx
 #: src/screens/new-task/send-step.tsx
@@ -15292,6 +15370,19 @@ msgstr "Polygons and points. QuPath classes and measurements are kept."
 msgid "Portrait"
 msgstr "Portrait"
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Positive"
+msgstr "Positive"
+
+#. placeholder {0}: (rules.cutoffs[0] ?? 0).toFixed(2)
+#: src/viewer/stain/stain-panel.tsx
+msgid "Positive from <0>{0}</0>"
+msgstr "Positive from <0>{0}</0>"
+
+#: src/viewer/stain/stain-histogram.tsx
+msgid "Positive from this darkness"
+msgstr "Positive from this darkness"
+
 #: src/screens/admin/workspace-settings.tsx
 #: src/screens/home/announcements.tsx
 msgid "Post"
@@ -15818,6 +15909,10 @@ msgstr "reading"
 #: src/study/console-participants.tsx
 msgid "Reading the consent screen"
 msgstr "Reading the consent screen"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Reads how brown each nucleus is, then you choose where positive begins."
+msgstr "Reads how brown each nucleus is, then you choose where positive begins."
 
 #: src/screens/my-work/all-slides-tab.tsx
 msgid "ready"
@@ -17934,6 +18029,10 @@ msgstr "Session replay"
 msgid "Sessions and data"
 msgstr "Sessions and data"
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Set by hand. Press it again to let the cutoff decide."
+msgstr "Set by hand. Press it again to let the cutoff decide."
+
 #: ../../packages/ui/src/components/settings-dialog.tsx
 msgid "Set by your lab"
 msgstr "Set by your lab"
@@ -17945,6 +18044,10 @@ msgstr "Set by your lab admin"
 #: src/screens/settings/settings-screen.tsx
 msgid "Set by your lab for everyone"
 msgstr "Set by your lab for everyone"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Set cell {cell} by hand"
+msgstr "Set cell {cell} by hand"
 
 #: ../../packages/ui/src/components/report-templates.tsx
 msgid "Set for this block only."
@@ -19233,6 +19336,14 @@ msgstr "Stain"
 msgid "Stain of slide {0}"
 msgstr "Stain of slide {0}"
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Stained cells"
+msgstr "Stained cells"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Stained cells in {name}"
+msgstr "Stained cells in {name}"
+
 #: src/viewer/slide-channels-zone.tsx
 msgid "Stains"
 msgstr "Stains"
@@ -19563,6 +19674,7 @@ msgid "Stored, of {0}"
 msgstr "Stored, of {0}"
 
 #: src/screens/onboarding/invite-screen.tsx
+#: src/viewer/stain/stain-panel.tsx
 msgid "Strong"
 msgstr "Strong"
 
@@ -20338,6 +20450,14 @@ msgstr "The cells of {0} could not be loaded. Trying again."
 msgid "The cells the AI was least sure of"
 msgstr "The cells the AI was least sure of"
 
+#: src/viewer/stain/use-stain-count.ts
+msgid "The cells were not changed. Try again."
+msgstr "The cells were not changed. Try again."
+
+#: src/viewer/stain/use-stain-count.ts
+msgid "The change could not be undone"
+msgstr "The change could not be undone"
+
 #: src/viewer/annotate-task-panel.tsx
 msgid "The change is listed with the evaluation."
 msgstr "The change is listed with the evaluation."
@@ -20393,6 +20513,14 @@ msgstr "the current data"
 #: src/screens/evaluation/cutoff-zone.tsx
 msgid "The cutoff could not be saved. Try again."
 msgstr "The cutoff could not be saved. Try again."
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "The cutoff decides. A choice here stays when the cutoff moves."
+msgstr "The cutoff decides. A choice here stays when the cutoff moves."
+
+#: src/viewer/stain/use-stain-count.ts
+msgid "The cutoff was not saved. Someone else may have changed it."
+msgstr "The cutoff was not saved. Someone else may have changed it."
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "The dashed orange outline is theirs. Yours is deleted."
@@ -21280,6 +21408,14 @@ msgstr "The source is not answering, so the slide cannot be copied now."
 msgid "The split is saved as soon as you draw the line."
 msgstr "The split is saved as soon as you draw the line."
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "The stain could not be measured. It works on slides in normal light, not on fluorescence."
+msgstr "The stain could not be measured. It works on slides in normal light, not on fluorescence."
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "The stain values could not be loaded. Reload the page to try again."
+msgstr "The stain values could not be loaded. Reload the page to try again."
+
 #: src/screens/jobs/job-window-screen.tsx
 msgid "The stored count is lower than the kept count because a cell seen in two overlapping tiles is stored once."
 msgstr "The stored count is lower than the kept count because a cell seen in two overlapping tiles is stored once."
@@ -21674,6 +21810,10 @@ msgstr "This computer"
 #: src/app-tour/tour-host.tsx
 msgid "This control is not on the page now, so the tour cannot point at it. Press Next."
 msgstr "This control is not on the page now, so the tour cannot point at it. Press Next."
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "This count is locked."
+msgstr "This count is locked."
 
 #: src/screens/upload/live-wizard.tsx
 msgid "This file has nothing in it"
@@ -22340,6 +22480,7 @@ msgstr "True positives"
 #: src/viewer/open-failure-alert.tsx
 #: src/viewer/picked-cell-retype.tsx
 #: src/viewer/stage-opinion.tsx
+#: src/viewer/stain/stain-panel.tsx
 msgid "Try again"
 msgstr "Try again"
 
@@ -22626,6 +22767,18 @@ msgstr "unchecked AI cells are left out of the export"
 msgid "Unchecked AI cells in the export"
 msgstr "Unchecked AI cells in the export"
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Undefined"
+msgstr "Undefined"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Undefined cells are not in the percentage."
+msgstr "Undefined cells are not in the percentage."
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Undefined within"
+msgstr "Undefined within"
+
 #: src/screens/evaluation/ai-scores.ts
 msgid "under 1%"
 msgstr "under 1%"
@@ -22656,6 +22809,10 @@ msgstr "Undo all"
 #: src/viewer/stage-shape-edit.tsx
 msgid "Undo all changes to {object}"
 msgstr "Undo all changes to {object}"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Undo cutoff"
+msgstr "Undo cutoff"
 
 #: src/screens/new-task/task-edit-screen.tsx
 msgid "Undo removals"
@@ -22695,6 +22852,10 @@ msgstr "Unlock"
 #: src/annotations/layers-tree.tsx
 msgid "Unlock {name}"
 msgstr "Unlock {name}"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Unlock the count"
+msgstr "Unlock the count"
 
 #: ../../packages/ui/src/components/auth.tsx
 msgid "Unlock with a passkey"
@@ -23251,6 +23412,10 @@ msgstr "We read every message. Nothing else from this screen was sent."
 msgid "We test the app, not you"
 msgstr "We test the app, not you"
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Weak"
+msgstr "Weak"
+
 #: src/screens/developer/developer-screen.tsx
 msgid "WebGPU only"
 msgstr "WebGPU only"
@@ -23695,6 +23860,10 @@ msgstr "Widen the time range or clear a filter to see more."
 #: src/screens/new-task/how-step.tsx
 msgid "Width"
 msgstr "Width"
+
+#: src/viewer/stain/stain-panel.tsx
+msgid "Width of the undefined band"
+msgstr "Width of the undefined band"
 
 #: src/help/tool-hints-section.tsx
 msgid "Will show"
