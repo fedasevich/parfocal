@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-27
 
+- PILOT-170 Lead, production touch: released and deployed v0.148.0 and v0.149.0 with counting stained cells. Walked v0.149.0 live: grading gives 116 weak, 87 moderate and 135 strong of 1,993 cells and an H-score of 35, the browser and the server agree, and going back restores the single cutoff. Cost not separated, only on demand runs of a few minutes.
 - PILOT-168 Lead: CI of v0.148.0 failed on the size budget of all app code, 919 bytes over 3,821,000. The code grew by 37,668 bytes in two days from features alone, with no new dependency, so the budget went up as before. The first page and the project page keep their limits.
 - PILOT-170 Lead, production touch: added the project Counting Ki-67 cells to the three demo workspaces with a one-off run of the seed image on Modal, gave it the members of the format gallery (30 rows) and one class Nucleus (3 rows). No reset. Walked live on v0.148.0: opens in 2.6 s, measuring took 20 s, cutoff 0.30 gives 16.5% against 16.2% marked by the dataset, a mark by hand, the CSV and a reload keep the numbers. The walk found that the owner had no seat on the project and that going to a cell zoomed far too close, both fixed.
 - PILOT-169 Lead: measured on 47 labelled fields, picking the stain colors from two cells changes the error of the share from 3.8 to 3.7 points at the start cutoff, so the app offers it and does not recommend it.

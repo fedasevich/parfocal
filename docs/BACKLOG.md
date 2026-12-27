@@ -5884,7 +5884,7 @@ Done when browser tests cover single and group corrections, undo, and a later cu
   An automatic estimate was dropped, because it fails without a message on slides with little brown. The result file shows that one cutoff does not carry over between slides, so each slide keeps its own.
 Done when a result file shows on differently stained slides how far the positive share moves with and without the correction, and tests cover picking the colours and going back to the original.
   Depends on PILOT-164. Size: M.
-- [ ] PILOT-170 · Counting stained cells is a use case anyone can try
+- [x] PILOT-170 · Counting stained cells is a use case anyone can try
   Supervisor meeting, passed on by the owner 2026-12-27: have the use case included in the tool.
   A seeded example project walks from an immunohistochemistry slide over finding the cells, setting the cutoff, defining the undefined ones and correcting, to the finished numbers. It uses a public slide with a fitting licence, because the deployed app and the repository are open to more people than the doctor's permission may cover. The doctor's slides get the same flow in their private project (PILOT-163, the doctor's slides).
   Done when a new person can finish the example without help in a walk of the deployed app, a browser test covers the whole path, and the source and licence of the slide are named.
