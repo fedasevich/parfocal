@@ -20494,13 +20494,13 @@
         "x-permission-write": true
       }
     },
-    "/api/result-sets/{result_set_id}/stain/numbers": {
+    "/api/result-sets/{result_set_id}/stain/table": {
       "get": {
         "tags": [
           "result-sets"
         ],
-        "summary": "Get Stain Numbers",
-        "operationId": "getStainNumbers",
+        "summary": "Get Stain Table",
+        "operationId": "getStainTable",
         "parameters": [
           {
             "name": "result_set_id",
@@ -20519,7 +20519,130 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CountedStain"
+                  "$ref": "#/components/schemas/StainTable"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Sign in to continue"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "You do not have access to this"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "This changed since you loaded it"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too many requests, try again shortly"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Something went wrong"
+          }
+        },
+        "x-permission": "see-slides"
+      }
+    },
+    "/api/result-sets/{result_set_id}/stain/table.csv": {
+      "get": {
+        "tags": [
+          "result-sets"
+        ],
+        "summary": "Download Stain Table",
+        "operationId": "downloadStainTable",
+        "parameters": [
+          {
+            "name": "result_set_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Result Set Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One row per region",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -70266,102 +70389,6 @@
         ],
         "title": "CorrectionsMonth"
       },
-      "CountedStain": {
-        "properties": {
-          "positive": {
-            "type": "integer",
-            "title": "Positive"
-          },
-          "negative": {
-            "type": "integer",
-            "title": "Negative"
-          },
-          "undefined": {
-            "type": "integer",
-            "title": "Undefined",
-            "description": "Neither positive nor negative, and not in the share"
-          },
-          "weak": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Weak"
-          },
-          "moderate": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Moderate"
-          },
-          "strong": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Strong"
-          },
-          "left_out": {
-            "type": "integer",
-            "title": "Left Out"
-          },
-          "unmeasured": {
-            "type": "integer",
-            "title": "Unmeasured"
-          },
-          "positive_share": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Positive Share",
-            "description": "Positive cells of all positive and negative ones. Null when there are none"
-          },
-          "h_score": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "H Score",
-            "description": "0 to 300, only with three cutoffs"
-          }
-        },
-        "type": "object",
-        "required": [
-          "positive",
-          "negative",
-          "undefined",
-          "weak",
-          "moderate",
-          "strong",
-          "left_out",
-          "unmeasured",
-          "positive_share",
-          "h_score"
-        ],
-        "title": "CountedStain"
-      },
       "CountsAs": {
         "items": {
           "$ref": "#/components/schemas/DecisionValue"
@@ -93849,6 +93876,162 @@
         ],
         "title": "StainMarks"
       },
+      "StainRow": {
+        "properties": {
+          "positive": {
+            "type": "integer",
+            "title": "Positive"
+          },
+          "negative": {
+            "type": "integer",
+            "title": "Negative"
+          },
+          "undefined": {
+            "type": "integer",
+            "title": "Undefined",
+            "description": "Neither positive nor negative, and not in the share"
+          },
+          "weak": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weak"
+          },
+          "moderate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moderate"
+          },
+          "strong": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strong"
+          },
+          "left_out": {
+            "type": "integer",
+            "title": "Left Out"
+          },
+          "unmeasured": {
+            "type": "integer",
+            "title": "Unmeasured"
+          },
+          "positive_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Positive Share",
+            "description": "Positive cells of all positive and negative ones. Null when there are none"
+          },
+          "h_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "H Score",
+            "description": "0 to 300, only with three cutoffs"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "slide",
+              "drawn",
+              "result"
+            ],
+            "title": "Source"
+          },
+          "object": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object",
+            "description": "Null for the whole slide"
+          },
+          "area_mm2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Mm2",
+            "description": "Null without a pixel size and for the whole slide"
+          },
+          "counted_per_mm2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counted Per Mm2"
+          },
+          "positive_per_mm2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Positive Per Mm2"
+          }
+        },
+        "type": "object",
+        "required": [
+          "positive",
+          "negative",
+          "undefined",
+          "weak",
+          "moderate",
+          "strong",
+          "left_out",
+          "unmeasured",
+          "positive_share",
+          "h_score",
+          "source",
+          "object",
+          "area_mm2",
+          "counted_per_mm2",
+          "positive_per_mm2"
+        ],
+        "title": "StainRow"
+      },
       "StainRules": {
         "properties": {
           "cutoffs": {
@@ -93927,6 +94110,57 @@
           "failed"
         ],
         "title": "StainStatus"
+      },
+      "StainTable": {
+        "properties": {
+          "slide_label": {
+            "type": "string",
+            "title": "Slide Label"
+          },
+          "pixel_size_known": {
+            "type": "boolean",
+            "title": "Pixel Size Known"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "locked": {
+            "type": "boolean",
+            "title": "Locked"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/StainRules"
+          },
+          "set_by_hand": {
+            "type": "integer",
+            "title": "Set By Hand",
+            "description": "Cells whose state a person chose"
+          },
+          "whole": {
+            "$ref": "#/components/schemas/StainRow"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/StainRow"
+            },
+            "type": "array",
+            "title": "Regions",
+            "description": "Regions drawn on the slide first, then those of the result. A cell in two overlapping regions counts in both"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slide_label",
+          "pixel_size_known",
+          "revision",
+          "locked",
+          "rules",
+          "set_by_hand",
+          "whole",
+          "regions"
+        ],
+        "title": "StainTable"
       },
       "StartMode": {
         "type": "string",

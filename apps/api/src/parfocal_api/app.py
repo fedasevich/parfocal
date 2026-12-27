@@ -126,6 +126,7 @@ from parfocal_api import (
     slide_viewer,
     source_watches,
     stain_counts,
+    stain_table,
     study_links,
     study_participants,
     study_runs,
@@ -327,6 +328,7 @@ def assembled_app() -> ParfocalApi:
     app.include_router(result_set_downloads.router)
     app.include_router(region_measurements.router)
     app.include_router(stain_counts.router)
+    app.include_router(stain_table.router)
     app.include_router(result_formats.router)
     app.include_router(uploads.router)
     app.include_router(result_pairing.router)

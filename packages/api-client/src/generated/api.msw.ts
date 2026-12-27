@@ -42,7 +42,6 @@ import type {
   CompletedUpload,
   ConfusionMatrix,
   CopyAsked,
-  CountedStain,
   CreatedReportLink,
   CreatedServiceAccount,
   CreatedUpload,
@@ -248,6 +247,7 @@ import type {
   SourceWatch,
   StainCount,
   StainMarks,
+  StainTable,
   StorageUsage,
   StudyDryRun,
   StudyLink,
@@ -5351,21 +5351,83 @@ export const getChangeStainMarksResponseMock = (
   ...overrideResponse,
 });
 
-export const getGetStainNumbersResponseMock = (
-  overrideResponse: Partial<Extract<CountedStain, object>> = {},
-): CountedStain => ({
-  positive: faker.number.int(),
-  negative: faker.number.int(),
-  undefined: faker.number.int(),
-  weak: faker.helpers.arrayElement([faker.number.int(), null]),
-  moderate: faker.helpers.arrayElement([faker.number.int(), null]),
-  strong: faker.helpers.arrayElement([faker.number.int(), null]),
-  left_out: faker.number.int(),
-  unmeasured: faker.number.int(),
-  positive_share: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-  h_score: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+export const getGetStainTableResponseMock = (
+  overrideResponse: Partial<Extract<StainTable, object>> = {},
+): StainTable => ({
+  slide_label: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  pixel_size_known: faker.datatype.boolean(),
+  revision: faker.number.int(),
+  locked: faker.datatype.boolean(),
+  rules: {
+    cutoffs: Array.from({ length: faker.number.int({ min: 1, max: 3 }) }, (_, i) => i + 1).map(() =>
+      faker.number.float({ min: 0, max: 3, fractionDigits: 2 }),
+    ),
+    undefined: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+    hematoxylin: Array.from({ length: faker.number.int({ min: 3, max: 3 }) }, (_, i) => i + 1).map(
+      () => faker.number.float({ min: -1, max: 3, fractionDigits: 2 }),
+    ),
+    dab: Array.from({ length: faker.number.int({ min: 3, max: 3 }) }, (_, i) => i + 1).map(() =>
+      faker.number.float({ min: -1, max: 3, fractionDigits: 2 }),
+    ),
+    classes_left_out: Array.from(
+      { length: faker.number.int({ min: 1, max: 256 }) },
+      (_, i) => i + 1,
+    ).map(() => faker.number.int({ min: 0, max: 255 })),
+  },
+  set_by_hand: faker.number.int(),
+  whole: {
+    positive: faker.number.int(),
+    negative: faker.number.int(),
+    undefined: faker.number.int(),
+    weak: faker.helpers.arrayElement([faker.number.int(), null]),
+    moderate: faker.helpers.arrayElement([faker.number.int(), null]),
+    strong: faker.helpers.arrayElement([faker.number.int(), null]),
+    left_out: faker.number.int(),
+    unmeasured: faker.number.int(),
+    positive_share: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    h_score: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    source: faker.helpers.arrayElement(["slide", "drawn", "result"] as const),
+    object: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    area_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    counted_per_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    positive_per_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+  },
+  regions: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      positive: faker.number.int(),
+      negative: faker.number.int(),
+      undefined: faker.number.int(),
+      weak: faker.helpers.arrayElement([faker.number.int(), null]),
+      moderate: faker.helpers.arrayElement([faker.number.int(), null]),
+      strong: faker.helpers.arrayElement([faker.number.int(), null]),
+      left_out: faker.number.int(),
+      unmeasured: faker.number.int(),
+      positive_share: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      h_score: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      source: faker.helpers.arrayElement(["slide", "drawn", "result"] as const),
+      object: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      area_mm2: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      counted_per_mm2: faker.helpers.arrayElement([
+        faker.number.float({ fractionDigits: 2 }),
+        null,
+      ]),
+      positive_per_mm2: faker.helpers.arrayElement([
+        faker.number.float({ fractionDigits: 2 }),
+        null,
+      ]),
+    }),
+  ),
   ...overrideResponse,
 });
+
+export const getDownloadStainTableResponseMock = (): Blob =>
+  new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))]);
 
 export const getGetResultsSchemaResponseMock = (): GetResultsSchema200 => ({});
 
@@ -26838,25 +26900,47 @@ export const getChangeStainMarksMockHandler = (
   );
 };
 
-export const getGetStainNumbersMockHandler = (
+export const getGetStainTableMockHandler = (
   overrideResponse?:
-    | CountedStain
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<CountedStain> | CountedStain),
+    | StainTable
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<StainTable> | StainTable),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
-    "*/api/result-sets/:resultSetId/stain/numbers",
+    "*/api/result-sets/:resultSetId/stain/table",
     async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
             ? await overrideResponse(info)
             : overrideResponse
-          : getGetStainNumbersResponseMock(),
+          : getGetStainTableResponseMock(),
         { status: 200 },
       );
+    },
+    options,
+  );
+};
+
+export const getDownloadStainTableMockHandler = (
+  overrideResponse?:
+    | Blob
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Blob> | Blob),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/result-sets/:resultSetId/stain/table.csv",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      const binaryBody =
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getDownloadStainTableResponseMock();
+      return new HttpResponse(binaryBody, {
+        status: 200,
+        headers: { "Content-Type": "application/octet-stream" },
+      });
     },
     options,
   );
@@ -34623,7 +34707,8 @@ export const getParfocalAPIMock = () => [
   getLockStainCountMockHandler(),
   getListStainMarksMockHandler(),
   getChangeStainMarksMockHandler(),
-  getGetStainNumbersMockHandler(),
+  getGetStainTableMockHandler(),
+  getDownloadStainTableMockHandler(),
   getGetResultsSchemaMockHandler(),
   getGetResultsTemplateMockHandler(),
   getValidateResultsFileMockHandler(),

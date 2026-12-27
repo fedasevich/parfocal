@@ -1,3 +1,5 @@
+import csv
+import io
 import json
 import uuid
 from pathlib import Path
@@ -25,6 +27,7 @@ CELLS = [
     (cell["number"], CLASSES[cell["class"]], 200, 100.0 * cell["number"], 100.0)
     for cell in EXAMPLE["cells"]
 ]
+HAND_MARKS = [(1, "positive"), (2, "positive"), (3, "negative"), (4, "undefined")]
 AREA = "POLYGON((0 0,2000 0,2000 200,0 200,0 0))"
 
 
@@ -62,7 +65,13 @@ def test_the_numbers_match_the_shared_example(
     if case["marks"]:
         marks = [{"cell": int(cell), "mark": mark} for cell, mark in case["marks"].items()]
         good(client.put(f"{base(m)}/marks", json={"marks": marks}))
-    found = good(client.get(f"{base(m)}/numbers")).json()
+    table = good(client.get(f"{base(m)}/table")).json()
+    found = table["whole"]
+    assert table["set_by_hand"] == len(case["marks"])
+    [region] = table["regions"]
+    assert (region["source"], region["object"]) == ("result", "T1")
+    for name in ("positive", "negative", "undefined", "h_score", "positive_share"):
+        assert region[name] == found[name]
     for name, value in case["numbers"].items():
         assert found[name] == value
     assert found["unmeasured"] == case["states"].count("unmeasured")
@@ -92,7 +101,7 @@ def test_nothing_is_counted_before_the_stain_is_measured(api: ApiAs, database: s
     m = made(database, [AREA], CELLS)
     client = api(m.workspace.people["owner"])
     for answer in (
-        client.get(f"{base(m)}/numbers"),
+        client.get(f"{base(m)}/table"),
         client.get(f"{base(m)}/cells"),
         client.put(f"{base(m)}/count", json={"revision": 0, "rules": rules()}),
         client.put(f"{base(m)}/marks", json={"marks": [{"cell": 1, "mark": "positive"}]}),
@@ -182,3 +191,53 @@ def test_a_reviewer_without_a_task_on_the_slide_sees_nothing(api: ApiAs, databas
     assert client.get(base(m)).status_code == 404
     assert client.post(base(m)).status_code == 404
     assert client.get(f"/api/result-sets/{uuid.uuid4()}/stain").status_code == 404
+
+
+def draw(m: Made, client: Any, shape: list[list[int]]) -> None:
+    ring = [*shape, shape[0]]
+    body = {"kind": "roi", "geometry": {"type": "Polygon", "coordinates": [ring]}}
+    good(client.post(f"/api/slides/{m.slide}/annotations", json=body), 201)
+
+
+def test_a_drawn_region_counts_only_the_cells_inside_it(api: ApiAs, database: str) -> None:
+    m = measured_set(database)
+    client = api(m.workspace.people["owner"])
+    marks = [{"cell": cell, "mark": mark} for cell, mark in HAND_MARKS]
+    good(client.put(f"{base(m)}/marks", json={"marks": marks}))
+    draw(m, client, [[50, 50], [450, 50], [450, 150], [50, 150]])
+    table = good(client.get(f"{base(m)}/table")).json()
+    drawn, result = table["regions"]
+    assert (drawn["source"], result["source"]) == ("drawn", "result")
+    keys = ("positive", "negative", "undefined", "left_out", "positive_share")
+    assert tuple(drawn[key] for key in keys) == (2, 1, 1, 0, 2 / 3)
+    assert drawn["area_mm2"] == 0.01
+    assert (drawn["counted_per_mm2"], drawn["positive_per_mm2"]) == (300.0, 200.0)
+    assert table["whole"]["area_mm2"] is None
+
+
+def test_the_file_says_what_the_table_says_and_how_it_was_counted(
+    api: ApiAs, database: str
+) -> None:
+    m = measured_set(database)
+    client = api(m.workspace.people["owner"])
+    marks = [{"cell": cell, "mark": mark} for cell, mark in HAND_MARKS]
+    good(client.put(f"{base(m)}/marks", json={"marks": marks}))
+    good(client.put(f"{base(m)}/count", json={"revision": 0, "rules": rules(cutoffs=[0.25])}))
+    draw(m, client, [[50, 50], [450, 50], [450, 150], [50, 150]])
+    table = good(client.get(f"{base(m)}/table")).json()
+    answer = good(client.get(f"{base(m)}/table.csv"))
+    assert answer.headers["content-type"].startswith("text/csv")
+    lines = list(csv.DictReader(io.StringIO(answer.text)))
+    assert [line["region"] for line in lines] == [
+        "whole slide",
+        *(row["object"] for row in table["regions"]),
+    ]
+    for line, row in zip(lines, [table["whole"], *table["regions"]], strict=True):
+        assert [int(line[key]) for key in ("positive", "negative", "undefined")] == [
+            row["positive"],
+            row["negative"],
+            row["undefined"],
+        ]
+        assert float(line["positive_percent"]) == round(100 * row["positive_share"], 2)
+        assert (line["cutoffs"], line["undefined_within"]) == ("0.25", "0.03")
+        assert (line["cells_set_by_hand"], line["count_version"]) == ("4", "1")

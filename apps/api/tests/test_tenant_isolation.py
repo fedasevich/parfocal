@@ -2496,11 +2496,14 @@ GET_ROUTES = {
     "getCellStainFile": Route(
         Exposure.TENANT, lambda a: f"/api/result-sets/{a.ids['summary_set']}/stain/cells"
     ),
-    "getStainNumbers": Route(
+    "getStainTable": Route(
         Exposure.TENANT,
-        lambda a: f"/api/result-sets/{a.ids['summary_set']}/stain/numbers",
+        lambda a: f"/api/result-sets/{a.ids['summary_set']}/stain/table",
         counts_only=True,
-        counted="positive",
+        counted="set_by_hand",
+    ),
+    "downloadStainTable": Route(
+        Exposure.TENANT, lambda a: f"/api/result-sets/{a.ids['summary_set']}/stain/table.csv"
     ),
     "listStainMarks": Route(
         Exposure.TENANT, lambda a: f"/api/result-sets/{a.ids['summary_set']}/stain/marks"

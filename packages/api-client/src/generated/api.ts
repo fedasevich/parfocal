@@ -1943,22 +1943,6 @@ export interface CopyAsked {
   job_id: string;
 }
 
-export interface CountedStain {
-  positive: number;
-  negative: number;
-  /** Neither positive nor negative, and not in the share */
-  undefined: number;
-  weak: number | null;
-  moderate: number | null;
-  strong: number | null;
-  left_out: number;
-  unmeasured: number;
-  /** Positive cells of all positive and negative ones. Null when there are none */
-  positive_share: number | null;
-  /** 0 to 300, only with three cutoffs */
-  h_score: number | null;
-}
-
 /**
  * @minItems 5
  * @maxItems 5
@@ -8222,6 +8206,50 @@ export interface StainMarkChanges {
 export interface StainMarks {
   /** @maxItems 5000 */
   marks: StainMark[];
+}
+
+export type StainRowSource = (typeof StainRowSource)[keyof typeof StainRowSource];
+
+export const StainRowSource = {
+  slide: "slide",
+  drawn: "drawn",
+  result: "result",
+} as const;
+
+export interface StainRow {
+  positive: number;
+  negative: number;
+  /** Neither positive nor negative, and not in the share */
+  undefined: number;
+  weak: number | null;
+  moderate: number | null;
+  strong: number | null;
+  left_out: number;
+  unmeasured: number;
+  /** Positive cells of all positive and negative ones. Null when there are none */
+  positive_share: number | null;
+  /** 0 to 300, only with three cutoffs */
+  h_score: number | null;
+  source: StainRowSource;
+  /** Null for the whole slide */
+  object: string | null;
+  /** Null without a pixel size and for the whole slide */
+  area_mm2: number | null;
+  counted_per_mm2: number | null;
+  positive_per_mm2: number | null;
+}
+
+export interface StainTable {
+  slide_label: string;
+  pixel_size_known: boolean;
+  revision: number;
+  locked: boolean;
+  rules: StainRules;
+  /** Cells whose state a person chose */
+  set_by_hand: number;
+  whole: StainRow;
+  /** Regions drawn on the slide first, then those of the result. A cell in two overlapping regions counts in both */
+  regions: StainRow[];
 }
 
 export interface StoragePart {
@@ -38029,132 +38057,132 @@ export const useChangeStainMarks = <TError = Problem, TContext = unknown>(
   return useMutation(getChangeStainMarksMutationOptions(options), queryClient);
 };
 
-export type getStainNumbersResponse200 = {
-  data: CountedStain;
+export type getStainTableResponse200 = {
+  data: StainTable;
   status: 200;
 };
 
-export type getStainNumbersResponse400 = {
+export type getStainTableResponse400 = {
   data: Problem;
   status: 400;
 };
 
-export type getStainNumbersResponse401 = {
+export type getStainTableResponse401 = {
   data: Problem;
   status: 401;
 };
 
-export type getStainNumbersResponse403 = {
+export type getStainTableResponse403 = {
   data: Problem;
   status: 403;
 };
 
-export type getStainNumbersResponse404 = {
+export type getStainTableResponse404 = {
   data: Problem;
   status: 404;
 };
 
-export type getStainNumbersResponse409 = {
+export type getStainTableResponse409 = {
   data: Problem;
   status: 409;
 };
 
-export type getStainNumbersResponse422 = {
+export type getStainTableResponse422 = {
   data: Problem;
   status: 422;
 };
 
-export type getStainNumbersResponse429 = {
+export type getStainTableResponse429 = {
   data: Problem;
   status: 429;
 };
 
-export type getStainNumbersResponse500 = {
+export type getStainTableResponse500 = {
   data: Problem;
   status: 500;
 };
 
-export type getStainNumbersResponseSuccess = getStainNumbersResponse200 & {
+export type getStainTableResponseSuccess = getStainTableResponse200 & {
   headers: Headers;
 };
-export type getStainNumbersResponseError = (
-  | getStainNumbersResponse400
-  | getStainNumbersResponse401
-  | getStainNumbersResponse403
-  | getStainNumbersResponse404
-  | getStainNumbersResponse409
-  | getStainNumbersResponse422
-  | getStainNumbersResponse429
-  | getStainNumbersResponse500
+export type getStainTableResponseError = (
+  | getStainTableResponse400
+  | getStainTableResponse401
+  | getStainTableResponse403
+  | getStainTableResponse404
+  | getStainTableResponse409
+  | getStainTableResponse422
+  | getStainTableResponse429
+  | getStainTableResponse500
 ) & {
   headers: Headers;
 };
 
-export type getStainNumbersResponse = getStainNumbersResponseSuccess | getStainNumbersResponseError;
+export type getStainTableResponse = getStainTableResponseSuccess | getStainTableResponseError;
 
-export const getGetStainNumbersUrl = (resultSetId: string) => {
-  return `/api/result-sets/${resultSetId}/stain/numbers`;
+export const getGetStainTableUrl = (resultSetId: string) => {
+  return `/api/result-sets/${resultSetId}/stain/table`;
 };
 
 /**
- * @summary Get Stain Numbers
+ * @summary Get Stain Table
  */
-export const getStainNumbers = async (
+export const getStainTable = async (
   resultSetId: string,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<getStainNumbersResponse> => {
-  return apiFetch<getStainNumbersResponse>(getGetStainNumbersUrl(resultSetId), {
+): Promise<getStainTableResponse> => {
+  return apiFetch<getStainTableResponse>(getGetStainTableUrl(resultSetId), {
     ...options,
     method: "GET",
   });
 };
 
-export const getGetStainNumbersQueryKey = (resultSetId: string) => {
-  return [`/api/result-sets/${resultSetId}/stain/numbers`] as const;
+export const getGetStainTableQueryKey = (resultSetId: string) => {
+  return [`/api/result-sets/${resultSetId}/stain/table`] as const;
 };
 
-export const getGetStainNumbersQueryOptions = <
-  TData = Awaited<ReturnType<typeof getStainNumbers>>,
+export const getGetStainTableQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStainTable>>,
   TError = Problem,
 >(
   resultSetId: string,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStainNumbers>>, TError, TData>>;
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStainTable>>, TError, TData>>;
     request?: SecondParameter<typeof apiFetch>;
   },
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetStainNumbersQueryKey(resultSetId);
+  const queryKey = queryOptions?.queryKey ?? getGetStainTableQueryKey(resultSetId);
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getStainNumbers>>> = ({ signal }) =>
-    getStainNumbers(resultSetId, { signal, ...requestOptions });
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getStainTable>>> = ({ signal }) =>
+    getStainTable(resultSetId, { signal, ...requestOptions });
 
   return {
     queryKey,
     queryFn,
     enabled: resultSetId !== null && resultSetId !== undefined,
     ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof getStainNumbers>>, TError, TData> & {
+  } as UseQueryOptions<Awaited<ReturnType<typeof getStainTable>>, TError, TData> & {
     queryKey: DataTag<QueryKey, TData, TError>;
   };
 };
 
-export type GetStainNumbersQueryResult = NonNullable<Awaited<ReturnType<typeof getStainNumbers>>>;
-export type GetStainNumbersQueryError = Problem;
+export type GetStainTableQueryResult = NonNullable<Awaited<ReturnType<typeof getStainTable>>>;
+export type GetStainTableQueryError = Problem;
 
-export function useGetStainNumbers<
-  TData = Awaited<ReturnType<typeof getStainNumbers>>,
+export function useGetStainTable<
+  TData = Awaited<ReturnType<typeof getStainTable>>,
   TError = Problem,
 >(
   resultSetId: string,
   options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStainNumbers>>, TError, TData>> &
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStainTable>>, TError, TData>> &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getStainNumbers>>,
+          Awaited<ReturnType<typeof getStainTable>>,
           TError,
-          Awaited<ReturnType<typeof getStainNumbers>>
+          Awaited<ReturnType<typeof getStainTable>>
         >,
         "initialData"
       >;
@@ -38162,18 +38190,18 @@ export function useGetStainNumbers<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useGetStainNumbers<
-  TData = Awaited<ReturnType<typeof getStainNumbers>>,
+export function useGetStainTable<
+  TData = Awaited<ReturnType<typeof getStainTable>>,
   TError = Problem,
 >(
   resultSetId: string,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStainNumbers>>, TError, TData>> &
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStainTable>>, TError, TData>> &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getStainNumbers>>,
+          Awaited<ReturnType<typeof getStainTable>>,
           TError,
-          Awaited<ReturnType<typeof getStainNumbers>>
+          Awaited<ReturnType<typeof getStainTable>>
         >,
         "initialData"
       >;
@@ -38181,33 +38209,226 @@ export function useGetStainNumbers<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useGetStainNumbers<
-  TData = Awaited<ReturnType<typeof getStainNumbers>>,
+export function useGetStainTable<
+  TData = Awaited<ReturnType<typeof getStainTable>>,
   TError = Problem,
 >(
   resultSetId: string,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStainNumbers>>, TError, TData>>;
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStainTable>>, TError, TData>>;
     request?: SecondParameter<typeof apiFetch>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
- * @summary Get Stain Numbers
+ * @summary Get Stain Table
  */
 
-export function useGetStainNumbers<
-  TData = Awaited<ReturnType<typeof getStainNumbers>>,
+export function useGetStainTable<
+  TData = Awaited<ReturnType<typeof getStainTable>>,
   TError = Problem,
 >(
   resultSetId: string,
   options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStainNumbers>>, TError, TData>>;
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStainTable>>, TError, TData>>;
     request?: SecondParameter<typeof apiFetch>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetStainNumbersQueryOptions(resultSetId, options);
+  const queryOptions = getGetStainTableQueryOptions(resultSetId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type downloadStainTableResponse200 = {
+  data: Blob;
+  status: 200;
+};
+
+export type downloadStainTableResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type downloadStainTableResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type downloadStainTableResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type downloadStainTableResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type downloadStainTableResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type downloadStainTableResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type downloadStainTableResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type downloadStainTableResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type downloadStainTableResponseSuccess = downloadStainTableResponse200 & {
+  headers: Headers;
+};
+export type downloadStainTableResponseError = (
+  | downloadStainTableResponse400
+  | downloadStainTableResponse401
+  | downloadStainTableResponse403
+  | downloadStainTableResponse404
+  | downloadStainTableResponse409
+  | downloadStainTableResponse422
+  | downloadStainTableResponse429
+  | downloadStainTableResponse500
+) & {
+  headers: Headers;
+};
+
+export type downloadStainTableResponse =
+  | downloadStainTableResponseSuccess
+  | downloadStainTableResponseError;
+
+export const getDownloadStainTableUrl = (resultSetId: string) => {
+  return `/api/result-sets/${resultSetId}/stain/table.csv`;
+};
+
+/**
+ * @summary Download Stain Table
+ */
+export const downloadStainTable = async (
+  resultSetId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<downloadStainTableResponse> => {
+  return apiFetch<downloadStainTableResponse>(getDownloadStainTableUrl(resultSetId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getDownloadStainTableQueryKey = (resultSetId: string) => {
+  return [`/api/result-sets/${resultSetId}/stain/table.csv`] as const;
+};
+
+export const getDownloadStainTableQueryOptions = <
+  TData = Awaited<ReturnType<typeof downloadStainTable>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadStainTable>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getDownloadStainTableQueryKey(resultSetId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadStainTable>>> = ({ signal }) =>
+    downloadStainTable(resultSetId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: resultSetId !== null && resultSetId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof downloadStainTable>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type DownloadStainTableQueryResult = NonNullable<
+  Awaited<ReturnType<typeof downloadStainTable>>
+>;
+export type DownloadStainTableQueryError = Problem;
+
+export function useDownloadStainTable<
+  TData = Awaited<ReturnType<typeof downloadStainTable>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadStainTable>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadStainTable>>,
+          TError,
+          Awaited<ReturnType<typeof downloadStainTable>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useDownloadStainTable<
+  TData = Awaited<ReturnType<typeof downloadStainTable>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof downloadStainTable>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof downloadStainTable>>,
+          TError,
+          Awaited<ReturnType<typeof downloadStainTable>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useDownloadStainTable<
+  TData = Awaited<ReturnType<typeof downloadStainTable>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadStainTable>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Download Stain Table
+ */
+
+export function useDownloadStainTable<
+  TData = Awaited<ReturnType<typeof downloadStainTable>>,
+  TError = Problem,
+>(
+  resultSetId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadStainTable>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getDownloadStainTableQueryOptions(resultSetId, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

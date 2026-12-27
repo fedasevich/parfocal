@@ -45,7 +45,6 @@ from parfocal_common.stain_counting import (
     SameStainColoursError,
     StainNumbers,
     brown_weights,
-    numbers_from,
     states_of,
 )
 
@@ -603,16 +602,3 @@ async def change_stain_marks(
             )
         )
     return StainMarks(marks=[StainMark(cell=cell, mark=known.get(cell)) for cell in cells])
-
-
-@router.get("/numbers", operation_id="getStainNumbers", **require(Permission.SEE_SLIDES))
-async def get_stain_numbers(
-    result_set_id: uuid.UUID,
-    principal: CurrentPrincipal,
-    connection: TenantConnection,
-    results: Results,
-) -> CountedStain:
-    row = await readable_set(connection, principal, result_set_id)
-    told, states, _ = await cell_states(connection, results, row)
-    graded = len(told.cutoffs) == len(GRADES)
-    return counted(numbers_from(tallied(states), graded=graded), graded=graded)

@@ -1052,7 +1052,8 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "getCellStain": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/stain"),
     "measureCellStain": lambda w: Call("POST", f"/api/result-sets/{w.result_set}/stain"),
     "getCellStainFile": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/stain/cells"),
-    "getStainNumbers": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/stain/numbers"),
+    "getStainTable": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/stain/table"),
+    "downloadStainTable": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/stain/table.csv"),
     "listStainMarks": lambda w: Call("GET", f"/api/result-sets/{w.result_set}/stain/marks"),
     "changeStainMarks": lambda w: Call(
         "PUT",
