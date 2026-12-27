@@ -111,27 +111,46 @@ test("a decided disagree keeps its fixes and its reason when Disagree is pressed
   expect(saves).toBe(0);
 });
 
-test("opened again with every object decided, Guided opens on the ready card", async ({ page }) => {
-  test.setTimeout(90_000);
-  const panel = await openGuided(page, rt14);
-  const ready = panel.getByTestId("guided-ready-card");
-  for (let step = 0; step < 120 && !(await ready.isVisible()); step++) {
-    const object = (await panel.getAttribute("data-current")) ?? "";
-    await blur(page);
-    await page.keyboard.press("k");
-    await expect
-      .poll(
-        async () =>
-          (await ready.isVisible()) || (await panel.getAttribute("data-current")) !== object,
-      )
-      .toBe(true);
-  }
-  await expect(ready).toBeVisible();
-  const back = page.url();
-  await goInApp(page, `/projects/${p07}`);
-  await expect(panel).toHaveCount(0);
-  await goInApp(page, back);
-  await expect(panel).toHaveAttribute("data-ready", "true", { timeout: 25_000 });
-  await expect(ready).toBeVisible();
-  await expect(panel.getByTestId("stage-review-object")).toHaveCount(0);
-});
+async function answersLoadLate(page: Page) {
+  await page.addInitScript((late) => {
+    const real = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      const method = input instanceof Request ? input.method : (init?.method ?? "GET");
+      const answer = await real(input, init);
+      if (method === "GET" && url.endsWith("/decisions"))
+        await new Promise((done) => setTimeout(done, late));
+      return answer;
+    };
+  }, 800);
+}
+
+for (const answers of ["at once", "late"] as const) {
+  test(`opened again with every object decided, Guided opens on the ready card when the answers load ${answers}`, async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    if (answers === "late") await answersLoadLate(page);
+    const panel = await openGuided(page, rt14);
+    const ready = panel.getByTestId("guided-ready-card");
+    for (let step = 0; step < 120 && !(await ready.isVisible()); step++) {
+      const object = (await panel.getAttribute("data-current")) ?? "";
+      await blur(page);
+      await page.keyboard.press("k");
+      await expect
+        .poll(
+          async () =>
+            (await ready.isVisible()) || (await panel.getAttribute("data-current")) !== object,
+        )
+        .toBe(true);
+    }
+    await expect(ready).toBeVisible();
+    const back = page.url();
+    await goInApp(page, `/projects/${p07}`);
+    await expect(panel).toHaveCount(0);
+    await goInApp(page, back);
+    await expect(panel).toHaveAttribute("data-ready", "true", { timeout: 25_000 });
+    await expect(ready).toBeVisible();
+    await expect(panel.getByTestId("stage-review-object")).toHaveCount(0);
+  });
+}

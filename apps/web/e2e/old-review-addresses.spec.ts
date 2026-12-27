@@ -94,15 +94,18 @@ const groups: Record<string, readonly OldAddress[]> = {
   "the viewer tools": mockScenes.navigator.map(viewerAddress),
 };
 
+const fromTheFake = (text: string) =>
+  text.startsWith("Failed to update a ServiceWorker") && text.includes("mockServiceWorker.js");
+
 function errorsOf(page: Page): string[] {
   const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
+  const keep = (text: string) => {
+    if (!fromTheFake(text)) errors.push(text);
+  };
+  page.on("pageerror", (error) => keep(error.message));
   page.on("console", (message) => {
-    const text = message.text();
-    const fromTheFake =
-      text.startsWith("Failed to update a ServiceWorker") && text.includes("mockServiceWorker.js");
-    if (message.type() === "error" && !text.startsWith("Failed to load resource") && !fromTheFake)
-      errors.push(text);
+    if (message.type() === "error" && !message.text().startsWith("Failed to load resource"))
+      keep(message.text());
   });
   return errors;
 }

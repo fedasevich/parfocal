@@ -369,7 +369,7 @@ export function StageReviewObjects({
   const opensOnOpinion =
     guided && object === undefined && answersOff === undefined && !readOnly && allDecided;
   useEffect(() => {
-    if (!ready || !opening.current) return;
+    if (!ready || session.decisionsReady === false || !opening.current) return;
     opening.current = false;
     if (opensOnOpinion) {
       setDone(true);
@@ -377,7 +377,16 @@ export function StageReviewObjects({
     }
     const area = framedArea(areaOfObject(objects, current, reviewMinSide), settings.zoom);
     flyAtOpening(engine, object, area);
-  }, [ready, object, objects, engine, current, opensOnOpinion, settings.zoom]);
+  }, [
+    ready,
+    session.decisionsReady,
+    object,
+    objects,
+    engine,
+    current,
+    opensOnOpinion,
+    settings.zoom,
+  ]);
   useEffect(() => {
     if (ready) reported.current?.(current);
   }, [ready, current]);
