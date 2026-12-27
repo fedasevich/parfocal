@@ -274,6 +274,12 @@ function About() {
             Nuclei the model missed can move the percentage by about {missedNucleiPoints} points.
           </Trans>
         </Hint>
+        <Hint>
+          <Trans>
+            Marking ink and dark pigment look like stain. Draw a loop around them and leave those
+            cells out.
+          </Trans>
+        </Hint>
         <OnlyNuclei />
       </div>
     </details>

@@ -11796,6 +11796,10 @@ msgstr "Mark slide checked tells the task you looked at everything. Groups and s
 msgid "Marker"
 msgstr "Marker"
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Marking ink and dark pigment look like stain. Draw a loop around them and leave those cells out."
+msgstr "Marking ink and dark pigment look like stain. Draw a loop around them and leave those cells out."
+
 #: src/screens/upload/result-problems.tsx
 msgid "Mask level"
 msgstr "Mask level"

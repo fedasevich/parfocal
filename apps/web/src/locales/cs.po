@@ -11791,6 +11791,10 @@ msgstr ""
 msgid "Marker"
 msgstr ""
 
+#: src/viewer/stain/stain-panel.tsx
+msgid "Marking ink and dark pigment look like stain. Draw a loop around them and leave those cells out."
+msgstr ""
+
 #: src/screens/upload/result-problems.tsx
 msgid "Mask level"
 msgstr ""
