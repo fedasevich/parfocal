@@ -570,7 +570,7 @@ function FilesStep({
             data-testid="drop-area"
             data-tour="upload-drop"
             className={cn(
-              "grid min-h-95 content-center justify-items-center gap-2.5 rounded-[10px] border-[1.5px] border-dashed bg-surf-panel px-5 py-6 text-center text-body-sm leading-[1.45] text-fg-dim",
+              "grid min-h-95 content-center [@media(max-height:860px)]:min-h-[clamp(14rem,calc(100dvh-28rem),23.75rem)] [@media(max-height:860px)]:self-start justify-items-center gap-2.5 rounded-[10px] border-[1.5px] border-dashed bg-surf-panel px-5 py-6 text-center text-body-sm leading-[1.45] text-fg-dim",
               dragging ? "border-accent" : "border-line-strong",
             )}
           >

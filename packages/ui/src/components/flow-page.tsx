@@ -363,7 +363,7 @@ function FlowPage({
               linkLast
             />
           ) : null}
-          <h2 className={cn("m-0 min-w-0 font-semibold", flowTitleClass)}>{title}</h2>
+          <h1 className={cn("m-0 min-w-0 font-semibold", flowTitleClass)}>{title}</h1>
         </div>
         {subtitle || status ? (
           <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1", flowSubtitleClass)}>

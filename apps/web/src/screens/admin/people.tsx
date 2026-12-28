@@ -11,6 +11,7 @@ import {
   useListMemberActivity,
   useListProjects,
   useListTenantMembers,
+  useListWorkspaceAccessRequests,
   useResendInvitation,
   useRevokeInvitation,
   useSetMemberAdminRights,
@@ -114,6 +115,8 @@ export function PeopleSection({
   const activityList = useListMemberActivity();
   const activity = okData(activityList.data) ?? [];
   const viewerId = okData(useGetMe().data)?.user_id;
+  const asksPending = useListWorkspaceAccessRequests().isPending;
+  const loading = memberList === undefined || asksPending;
   const invitationList = useListInvitations();
   const invitations = okData(invitationList.data) ?? [];
   const overview = okData(useGetAdminOverview().data);
@@ -244,7 +247,7 @@ export function PeopleSection({
   };
   return (
     <>
-      <JoinRequestsZone notify={notify} opened={request} />
+      {loading ? null : <JoinRequestsZone notify={notify} opened={request} />}
       <TableCard
         title={t`People`}
         end={
@@ -302,10 +305,8 @@ export function PeopleSection({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {memberList === undefined ? (
-              <SkeletonTableRows label={t`Loading people`} rows={4} columns={7} />
-            ) : null}
-            {rows.map((member) => {
+            {loading ? <SkeletonTableRows label={t`Loading people`} rows={4} columns={7} /> : null}
+            {(loading ? [] : rows).map((member) => {
               const row = activityOf(member);
               const role = roleOf(member);
               const leaves = row?.deactivates_on ? formatDue(row.deactivates_on) : "";
@@ -472,51 +473,58 @@ export function PeopleSection({
           </TableBody>
         </Table>
       </TableCard>
-      <TableCard
-        title={t`What each role is responsible for`}
-        sub={t`Two roles apply in the whole workspace. Admin rights are a switch on a researcher, not a third role, and add no access to project data. Inside a project people are also owner, reviewer or viewer. The server enforces all of it, the screens only hide what someone cannot use.`}
-      >
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>
-                <Trans>Role</Trans>
-              </TableHead>
-              <TableHead>
-                <Trans>Responsible for</Trans>
-              </TableHead>
-              <TableHead>
-                <Trans>Never</Trans>
-              </TableHead>
-              <TableHead>
-                <Trans>People</Trans>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {roleDefinitions.map((definition) => (
-              <TableRow key={t(definition.name)} className="align-top">
-                <TableCell className="w-44 py-3 whitespace-normal">
-                  <b>{t(definition.name)}</b>
-                </TableCell>
-                <TableCell className="py-3 whitespace-normal text-fg-dim">
-                  {definition.does}
-                </TableCell>
-                <TableCell className="py-3 whitespace-normal text-fg-dim">
-                  {definition.never}
-                </TableCell>
-                <TableCell className="py-3">
-                  <span className="flex items-center gap-2">
-                    <AvatarStack people={peopleFor(definition.who).map(toPersonInfo)} size={22} />
-                    <span className="font-mono">{countFor(definition.who)}</span>
-                  </span>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableCard>
-      <RolePermissionsZone />
+      {loading ? null : (
+        <>
+          <TableCard
+            title={t`What each role is responsible for`}
+            sub={t`Two roles apply in the whole workspace. Admin rights are a switch on a researcher, not a third role, and add no access to project data. Inside a project people are also owner, reviewer or viewer. The server enforces all of it, the screens only hide what someone cannot use.`}
+          >
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>
+                    <Trans>Role</Trans>
+                  </TableHead>
+                  <TableHead>
+                    <Trans>Responsible for</Trans>
+                  </TableHead>
+                  <TableHead>
+                    <Trans>Never</Trans>
+                  </TableHead>
+                  <TableHead>
+                    <Trans>People</Trans>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {roleDefinitions.map((definition) => (
+                  <TableRow key={t(definition.name)} className="align-top">
+                    <TableCell className="w-44 py-3 whitespace-normal">
+                      <b>{t(definition.name)}</b>
+                    </TableCell>
+                    <TableCell className="py-3 whitespace-normal text-fg-dim">
+                      {definition.does}
+                    </TableCell>
+                    <TableCell className="py-3 whitespace-normal text-fg-dim">
+                      {definition.never}
+                    </TableCell>
+                    <TableCell className="py-3">
+                      <span className="flex items-center gap-2">
+                        <AvatarStack
+                          people={peopleFor(definition.who).map(toPersonInfo)}
+                          size={22}
+                        />
+                        <span className="font-mono">{countFor(definition.who)}</span>
+                      </span>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableCard>
+          <RolePermissionsZone />
+        </>
+      )}
       <InvitePeopleModal
         open={inviting}
         taken={takenEmails(activity, invitations)}

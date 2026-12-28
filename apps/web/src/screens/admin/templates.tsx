@@ -46,7 +46,7 @@ import { CategoryTag, StatusTag } from "@parfocal/ui/components/tag";
 import { blockCopy } from "@parfocal/ui/lib/report-editor-model";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { LazySavedTemplatePdf } from "../evaluation/pdf-overlay-lazy.tsx";
+import { LazySavedTemplatePdf, preloadPdfOverlay } from "../evaluation/pdf-overlay-lazy.tsx";
 import { okData } from "../placeholder.tsx";
 import { InfoLine, type Notify } from "./common.tsx";
 import {
@@ -245,6 +245,8 @@ export function TemplatesSection({
                         variant="ghost"
                         aria-label={t`Preview ${template.name}`}
                         onClick={() => setPreview(template)}
+                        onPointerEnter={preloadPdfOverlay}
+                        onFocus={preloadPdfOverlay}
                       >
                         <Icon name="eye" />
                         <Trans>Preview</Trans>

@@ -8,7 +8,10 @@ import {
   useListProjects,
 } from "@parfocal/api-client";
 import { AppShell, Sidebar, type SidebarSection, TopBar } from "@parfocal/ui/components/app-shell";
+import { Button } from "@parfocal/ui/components/button";
+import { Icon } from "@parfocal/ui/components/icon";
 import { IconButton } from "@parfocal/ui/components/icon-button";
+import { Loader } from "@parfocal/ui/components/loader";
 import type { PersonInfo } from "@parfocal/ui/components/person";
 import { personFromProfile } from "@parfocal/ui/lib/avatar-colours";
 import { useLocation, useMatches, useParams } from "@tanstack/react-router";
@@ -22,7 +25,7 @@ import { AccountMenu } from "./account-menu.tsx";
 import { ConnectionBanner } from "./connection-banner.tsx";
 import { destinations } from "./destinations.ts";
 import { JobsTrayProvider } from "./jobs-tray.tsx";
-import { lazyPart } from "./lazy-part.ts";
+import { intentPart, lazyPart } from "./lazy-part.ts";
 import { MaintenanceBanner } from "./maintenance-banner.tsx";
 import { useOverlay } from "./overlays.ts";
 import { canCreateProjects, mayChangeProjects, seesAiRuns } from "./project-creation.ts";
@@ -34,9 +37,60 @@ import { ShellSidebarContext } from "./sidebar-toggle.tsx";
 import { narrowWindow, useMedia } from "./use-media.ts";
 import { ShellWorkspaceSwitcher, workspaceBrand } from "./workspace-switcher.tsx";
 
-const NewProjectDrawer = lazyPart(async () => ({
-  default: (await import("../screens/project/drawers.tsx")).NewProjectDrawer,
-}));
+const drawer = intentPart(
+  async () => (await import("../screens/project/drawers.tsx")).NewProjectDrawer,
+);
+
+function NewProjectFrame({ onClose }: { onClose: () => void }) {
+  const { t } = useLingui();
+  return (
+    <>
+      <div aria-hidden="true" className="fixed inset-0 z-40 bg-[rgb(0_0_0/0.25)]" />
+      <div
+        role="dialog"
+        aria-label={t`New project`}
+        className="fixed top-0 right-0 bottom-0 z-41 flex w-[560px] max-w-full flex-col border-l border-line bg-surf-panel text-body-sm shadow-pop"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") onClose();
+        }}
+      >
+        <div className="flex flex-none items-center gap-2.5 border-b border-line px-6 py-4">
+          <b className="min-w-0 truncate text-title-sm">{t`New project`}</b>
+          <span className="min-w-0 truncate text-body-sm text-fg-dim">
+            {t`Gets its number when created`}
+          </span>
+          <span className="flex-1" />
+          <Button autoFocus size="icon" variant="ghost" aria-label={t`Close`} onClick={onClose}>
+            <Icon name="close" />
+          </Button>
+        </div>
+        <Loader label={t`Opening the form`} />
+      </div>
+    </>
+  );
+}
+
+export function ShellNewProject() {
+  const open = useShell((state) => state.newProjectOpen);
+  const goTo = useGoTo();
+  const Drawer = drawer.usePart(open);
+  const close = () => shellStore.setState({ newProjectOpen: false });
+  if (!open) return null;
+  if (Drawer === undefined) return <NewProjectFrame onClose={close} />;
+  return (
+    <Drawer
+      onClose={close}
+      onCreated={(created) => {
+        close();
+        void goTo(destinations.upload(created.id));
+      }}
+    />
+  );
+}
+
+export function personOf(me: Me | undefined): PersonInfo {
+  return personFromProfile(me ?? { display_name: "", initials: "", avatar_colour: 0 });
+}
 
 const Bell = lazyPart(async () => ({
   default: (await import("./bell.tsx")).Bell,
@@ -46,8 +100,57 @@ const ShellJobs = lazyPart(async () => ({
   default: (await import("./shell-jobs.tsx")).ShellJobs,
 }));
 
-export function personOf(me: Me | undefined): PersonInfo {
-  return personFromProfile(me ?? { display_name: "", initials: "", avatar_colour: 0 });
+export function useShellUploadHref(openProjectId: string | undefined) {
+  const uploadTo = useChangeableProjects().pick(openProjectId);
+  return uploadTo === undefined ? destinations.newProject() : destinations.upload(uploadTo);
+}
+
+export function ShellTopBar({
+  menuSlot,
+  narrow,
+  openProjectId,
+}: {
+  menuSlot?: ReactNode;
+  narrow: boolean;
+  openProjectId?: string | undefined;
+}) {
+  const me = okData(useGetMe().data);
+  const overlay = useOverlay();
+  const goTo = useGoTo();
+  const renderLink = useRouterLink();
+  const uploadHref = useShellUploadHref(openProjectId);
+  const person = personOf(me);
+  return (
+    <div>
+      <TopBar
+        menuSlot={menuSlot}
+        user={person}
+        workspace={workspaceBrand(me)}
+        workspaceSlot={<ShellWorkspaceSwitcher me={me} />}
+        homeHref={destinations.home()}
+        renderLink={renderLink}
+        jobsSlot={
+          <Suspense fallback={<span aria-hidden="true" className="size-8" />}>
+            <ShellJobs />
+          </Suspense>
+        }
+        onSearch={() => void overlay.set("palette")}
+        onNewProject={() => void goTo(destinations.newProject())}
+        onNewProjectIntent={drawer.preload}
+        newProject={!narrow && canCreateProjects(me)}
+        onUpload={() => void goTo(uploadHref)}
+        upload={!narrow && mayChangeProjects(me)}
+        bellSlot={
+          <Suspense fallback={<span aria-hidden="true" className="size-8" />}>
+            <Bell />
+          </Suspense>
+        }
+        accountSlot={<AccountMenu me={me} person={person} />}
+      />
+      <ConnectionBanner />
+      <MaintenanceBanner />
+    </div>
+  );
 }
 
 export function useToReviewCount(): number {
@@ -77,17 +180,12 @@ export function GlobalShell({ children }: { children: ReactNode }) {
   const projects = okData(useListProjects().data) ?? [];
   const homeProjects = okData(useGetMyHome().data)?.projects ?? [];
   const toReview = useToReviewCount();
-  const overlay = useOverlay();
-  const goTo = useGoTo();
-  const renderLink = useRouterLink();
   const active = useActiveItem();
   const openProjectId = useParams({ strict: false }).projectId;
   const folded = useMatches({
     select: (matches) => matches.some((match) => foldedShellRouteIds.has(match.routeId)),
   });
   const navOpen = useShell((state) => state.navOpen);
-  const newProjectOpen = useShell((state) => state.newProjectOpen);
-  const closeNewProject = () => shellStore.setState({ newProjectOpen: false });
   const routePending = useRoutePending();
   const narrow = useMedia(narrowWindow);
   const pathname = useLocation({ select: (location) => location.pathname });
@@ -106,10 +204,8 @@ export function GlobalShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", leave);
   }, [narrow, navOpen]);
   const sideLink = useRouterLink(narrow ? closeSide : undefined);
-  const uploadTo = useChangeableProjects().pick(openProjectId);
+  const uploadHref = useShellUploadHref(openProjectId);
   const slidesIn = (id: string) => homeProjects.find((project) => project.id === id)?.slides;
-  const uploadHref =
-    uploadTo === undefined ? destinations.newProject() : destinations.upload(uploadTo);
   const additions: SidebarSection["items"] = [
     ...(canCreateProjects(me)
       ? [
@@ -175,51 +271,27 @@ export function GlobalShell({ children }: { children: ReactNode }) {
       ],
     },
   ];
-  const person = personOf(me);
   return (
     <JobsTrayProvider>
       <AppShell
         className="h-dvh"
         pending={routePending}
         top={
-          <div>
-            <TopBar
-              menuSlot={
-                narrow ? (
-                  <IconButton
-                    icon="panel"
-                    label={navOpen ? t`Hide the sidebar` : t`Show the sidebar`}
-                    size="sm"
-                    aria-expanded={navOpen}
-                    onClick={toggleSide}
-                  />
-                ) : null
-              }
-              user={person}
-              workspace={workspaceBrand(me)}
-              workspaceSlot={<ShellWorkspaceSwitcher me={me} />}
-              homeHref={destinations.home()}
-              renderLink={renderLink}
-              jobsSlot={
-                <Suspense fallback={<span aria-hidden="true" className="size-8" />}>
-                  <ShellJobs />
-                </Suspense>
-              }
-              onSearch={() => void overlay.set("palette")}
-              onNewProject={() => void goTo(destinations.newProject())}
-              newProject={!narrow && canCreateProjects(me)}
-              onUpload={() => void goTo(uploadHref)}
-              upload={!narrow && mayChangeProjects(me)}
-              bellSlot={
-                <Suspense fallback={<span aria-hidden="true" className="size-8" />}>
-                  <Bell />
-                </Suspense>
-              }
-              accountSlot={<AccountMenu me={me} person={person} />}
-            />
-            <ConnectionBanner />
-            <MaintenanceBanner />
-          </div>
+          <ShellTopBar
+            menuSlot={
+              narrow ? (
+                <IconButton
+                  icon="panel"
+                  label={navOpen ? t`Hide the sidebar` : t`Show the sidebar`}
+                  size="sm"
+                  aria-expanded={navOpen}
+                  onClick={toggleSide}
+                />
+              ) : null
+            }
+            narrow={narrow}
+            openProjectId={openProjectId}
+          />
         }
         onLeaveSide={narrow ? closeSide : undefined}
         side={
@@ -235,17 +307,7 @@ export function GlobalShell({ children }: { children: ReactNode }) {
         >
           {children}
         </ShellSidebarContext>
-        {newProjectOpen ? (
-          <Suspense fallback={null}>
-            <NewProjectDrawer
-              onClose={closeNewProject}
-              onCreated={(created) => {
-                closeNewProject();
-                void goTo(destinations.upload(created.id));
-              }}
-            />
-          </Suspense>
-        ) : null}
+        <ShellNewProject />
       </AppShell>
     </JobsTrayProvider>
   );
