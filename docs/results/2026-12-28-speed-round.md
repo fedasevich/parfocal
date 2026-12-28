@@ -134,3 +134,7 @@ Two production builds against the deployed API, 7 rounds each in turns on 2026-1
 | Direct link to a task | 1221 (1122 to 1789) | 1276 (1173 to 1683) |
 
 Only the way from a list is faster. The two direct links stay within the spread. The slowed computer was measured only on the fake API, where the list gained about 200 ms at 4 times slower and the direct links gained nothing clear. After this measurement the early answers for outlines and layers were tied to one opening, so that a person who comes straight back never gets an old copy.
+
+## The deployed pages on v0.150.12
+
+At 23:55 UTC on 2026-12-28, until the outlines and tools start. A slide of a task opened from a list takes 881 ms (845 to 1144, 7 rounds), against 1177 ms for the code before it. Median of 5 opens by address: home 395, project 421, viewer 910, review task 1244 and evaluation 520 ms. The review task by address was 1112 ms on v0.150.9, so it may have become slower by about 0.1 s, which PILOT-201 looks into. The saves of PILOT-200 were not timed on the deployed app.

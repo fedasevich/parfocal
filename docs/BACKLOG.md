@@ -6016,6 +6016,18 @@ Done when a result file shows on differently stained slides how far the positive
   Found on 2026-12-28 in the audit of the API. Several saves write row by row, so their time grows with the number of objects: the shared layer of an annotate task, the decisions of a review, the final layers, the details of slides, folders and model runs. The indexes for the newest decisions and edits of a person are missing too.
   Done when each of these saves sends a number of statements that does not grow with the objects, locks, conflicts, audit entries and live events stay the same, tests hold both, an index is added only where a query plan on a large table shows a gain, and the time of a large save is measured before and after.
   Depends on PILOT-191. Size: M.
+- [ ] PILOT-201 · A direct link to a task is not slower than before PILOT-199
+  Found on 2026-12-29 after the release of v0.150.12. PILOT-199 (a slide in a task asks for its data without waiting in line) made the way from a list 0.3 s faster, but a direct link to a task measured 1276 against 1221 ms before the release and 1244 against 1112 ms after it. More requests now start together, so the ones that decide when the outlines appear may wait for the others.
+  Done when the cause is measured on the deployed API, a direct link is at least as fast as on v0.150.11 with 10 rounds or more, and the way from a list stays at its 0.88 s.
+  Depends on PILOT-199. Size: S.
+- [ ] PILOT-202 · The last small faults of the desktop walk are gone
+  Left open by PILOT-198 (the screens nobody has walked). The offer of the app tour comes late and moves Home, the slide canvas and the handle that resizes the panel show no focus ring, and two sections are both called Uploaded results.
+  Done when each is fixed with a test that fails without it.
+  Depends on PILOT-198. Size: S.
+- [ ] PILOT-203 · The first visit loads less
+  Found on 2026-12-28 in the web audit. The first page brings about 84 KB of validation code before compression, and nobody has measured a first visit with an empty cache on a slower line.
+  Done when a first visit to sign-in, Home and a slide is measured with an empty cache on a fast and a slow line, the largest things that are not needed for the first screen load later or are replaced, a size limit holds the result in CI, and nothing appears later than today on a warm visit.
+  Depends on PILOT-195. Size: M.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
