@@ -1,0 +1,81 @@
+# Result: the first speed round makes the evaluation 15 to 31 times cheaper, and its viewer change made the slide 1.4 s later on a slow computer until it was corrected
+
+- Date: 2026-12-28
+- Backlog: PILOT-181 (faster warm pages), PILOT-186 (the viewer shows what it has sooner) and PILOT-188 (the evaluation no longer blocks the server)
+- Kind: production measurement and benchmark
+- Commit: v0.150.2 (e2d998f6), v0.150.3 (a2cbde9f) and the correction b645bdfb
+- Environment: `app.parfocal.eu`, headless Google Chrome on a MacBook on a home connection in Europe, 1440 by 900. The slow computer is the same Chrome with software drawing (SwiftShader) and the processor slowed 4 times
+- Data: the seeded workspace, signed in as the agent test account. The review task has 7 slides
+
+## Question
+
+Which waits of the deployed app can go, and does each change do what it promised on a fast and on a slow computer?
+
+## Method
+
+`apps/web/e2e/deployed-speed.ts` with 7 warm rounds measured the deployed pages. For the viewer, builds of the web app were served from the Mac inside the browser against the live API, in alternating order, with every write refused. "Slide visible" is the moment the loading sign goes, "settled" the moment the stage says it is ready. The evaluation was timed in Python on the Mac with the old and the new code on the same inputs.
+
+## Results
+
+### The deployed pages
+
+Medians in ms. The servers of the morning run happened to be near the database.
+
+| Page | 26 Dec, v0.143.0 | 28 Dec 11:55 UTC, v0.150.2 | 28 Dec 13:28 UTC, v0.150.3 |
+|---|---|---|---|
+| Home | 770 | 345 | 439 |
+| Project | 1322 | 425 | 638 |
+| Viewer | 1305 | 1367 | 1543 |
+| Review task | 2207 | 1699 | 1954 |
+| Evaluation | 1289 | 546 | 1045 |
+
+### The evaluation
+
+All 2,795 numbers are the same to 1.7e-15.
+
+| Task | Processor time before | After |
+|---|---|---|
+| 7 slides | 221 ms | 7.2 ms |
+| 44 slides | 625 ms | 35.6 ms |
+| 200 slides | 2,537 ms | 166 ms |
+
+### The viewer on a slow computer
+
+Median of 5 with lowest and highest, ms.
+
+| | v0.150.2 | v0.150.3 | Corrected |
+|---|---|---|---|
+| Task slide visible | 3030 (2970 to 3150) | 4415 (4093 to 4961) | 2279 (2148 to 2539) |
+| Task slide settled | 3030 (2970 to 3150) | 4942 (4681 to 5467) | 3083 (3028 to 3172) |
+| Task drawings loaded | 5218 (5060 to 5224) | 3716 (3543 to 4189) | 1890 (1730 to 2155) |
+| Viewer slide visible | 2790 (2770 to 2915) | 2276 (2050 to 2515) | 1919 (1848 to 1969) |
+| Viewer slide settled | 2790 (2770 to 2915) | 4376 (4263 to 4588) | 2819 (2749 to 2854) |
+| Viewer drawings loaded | 4836 (4773 to 5037) | 2608 (2072 to 2774) | 1462 (1414 to 1496) |
+
+### The viewer on the Mac at normal speed
+
+Median of 7 with lowest and highest, ms. Other tests ran on the Mac at the same time, so compare the columns and not the absolute times.
+
+| | v0.150.2 | v0.150.3 | Corrected |
+|---|---|---|---|
+| Task slide visible | 2424 (2130 to 2861) | 1359 (1237 to 1775) | 1236 (1199 to 1332) |
+| Task slide settled | 2424 (2130 to 2861) | 2238 (2068 to 2613) | 2271 (2127 to 2348) |
+| Task drawings loaded | 2923 (2641 to 3499) | 1508 (1331 to 1849) | 1230 (1181 to 1342) |
+| Viewer slide visible | 1879 (1794 to 2088) | 1002 (864 to 1177) | 948 (802 to 997) |
+| Viewer slide settled | 1879 (1794 to 2088) | 1984 (1776 to 2151) | 1950 (1713 to 2017) |
+| Viewer drawings loaded | 2353 (2228 to 2677) | 1069 (963 to 1303) | 704 (631 to 788) |
+
+### First opens after a pause
+
+One clean sample on v0.150.3 at 13:53 UTC: Home ready after 6.4 s, `/api/me` answered after 4.9 s. Two more tries were spoiled because a server was already awake.
+
+## Interpretation
+
+- Placing the server with `modal.experimental.localized` puts it 11 to 13 ms from the database, measured by TCP connection time from inside both containers. Before that it was 18, 87 or 156 ms by luck. It is steadier and no faster than a lucky morning. Modal has no region in Germany, so the rest can only go by sending fewer statements.
+- Opening the outlines while the slide was still settling let them compete with the slide for the processor. On a fast Mac this did not show. The full browser tests in CI, which draw in software, failed on it. So a change to what the viewer does while it opens is measured on a slow computer too.
+- The corrected version asks for the outlines and drawings at the very start and draws them when the slide has settled.
+
+## Follow-ups
+
+- PILOT-189 (the evaluation page asks fewer questions) and PILOT-190 (a request that only reads answers before its commits).
+- TODO: two more first opens after a pause, and the deployed pages after the next release.

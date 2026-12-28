@@ -312,3 +312,4 @@ One file per measured run, named `YYYY-MM-DD-short-topic.md`. Copy [_template.md
 | 2026-12-27 | [Stain darkness per nucleus against marker truth](2026-12-27-stain-darkness-against-marker-truth.md) | PILOT-164 | evaluation |
 | 2026-12-27 | [Recounting stained cells in the browser](2026-12-27-stain-recount-speed.md) | PILOT-165 | speed |
 | 2026-12-27 | [Picking the stain colors from two cells](2026-12-27-picked-stain-colours.md) | PILOT-169 | evaluation |
+| 2026-12-28 | [The first speed round: a cheaper evaluation, and a viewer that shows the slide first on slow computers too](2026-12-28-speed-round.md) | PILOT-181, PILOT-186, PILOT-188 | production measurement |
