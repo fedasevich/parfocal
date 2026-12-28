@@ -72,7 +72,8 @@ test("the blocks sit below the answer buttons in a guided review and push none a
   await open(page, a1, rt14, "guided");
   await page.getByRole("button", { name: "Got it, start" }).click();
   await expect(block(page, "model-warnings")).toHaveCount(1);
-  const answers = await panel(page)
+  const answers = await page
+    .getByTestId("inspector-objects-foot")
     .getByRole("group", { name: /^Your answer on / })
     .boundingBox();
   const underAnswers = (answers?.y ?? Number.NaN) + (answers?.height ?? Number.NaN);
@@ -96,7 +97,8 @@ test("a blind task and a hidden AI answer show none of the blocks", async ({ pag
   await askBlind(page);
   await open(page, a1, rt14, "guided");
   await expect(
-    panel(page)
+    page
+      .getByTestId("inspector-objects-foot")
       .getByRole("group", { name: /^Your answer on / })
       .getByRole("button")
       .first(),

@@ -106,6 +106,7 @@ import {
 } from "../annotations/guided-check.ts";
 import { keeperOf, mergeRings, partsOf, ringsOfGeometry } from "../annotations/split-merge.ts";
 import { interruptMotion } from "../annotations/stage-pointer.ts";
+import { warnWhileUnsaved } from "../annotations/unsaved-warning.ts";
 import type { SaveState } from "../annotations/use-saved-annotations.ts";
 import { mergedWhole, reshapedWhole, splitWholes, wholeOf } from "../annotations/whole-shape.ts";
 import { useBindings } from "../keys/personal-keys.ts";
@@ -320,6 +321,7 @@ export function AnnotateTaskPanel({
   const latestServer = useRef(server);
   latestServer.current = server;
   const [saves] = useState(() => createAiSaves(() => latestServer.current));
+  useEffect(() => warnWhileUnsaved(saves), [saves]);
   const {
     history: aiHistory,
     pending,

@@ -317,6 +317,7 @@ type ObjectCardProps = {
   onFix: (what: string) => void;
   fixes?: readonly ("shape" | "outline" | "type")[];
   typePicker?: ReactNode;
+  placeAnswers?: (answers: ReactNode) => ReactNode;
   fixRow?: ReactNode;
   redrawPoints: number | null;
   onFinishRedraw: () => void;
@@ -351,6 +352,7 @@ export function ObjectCard({
   onFix,
   fixes = ["outline", "type"],
   typePicker,
+  placeAnswers = (answers) => answers,
   fixRow,
   redrawPoints,
   onFinishRedraw,
@@ -569,23 +571,25 @@ export function ObjectCard({
             onChange={canChange ? () => setChangingFor(changeKey) : undefined}
           />
         ) : answersElsewhere ? null : (
-          <div
-            className={cn(
-              changing &&
-                "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2",
-            )}
-          >
-            <DecisionButtons
-              decisionStyle={style.kind}
-              value={selected}
-              onValueChange={onAnswer}
-              classes={classes}
-              aiClass={object.class_name}
-              range={{ agreeFrom: style.agreeFrom, disagreeTo: style.disagreeTo }}
-              disabled={disabled}
-              label={t`Your answer on ${object.object}`}
-            />
-          </div>
+          placeAnswers(
+            <div
+              className={cn(
+                changing &&
+                  "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2",
+              )}
+            >
+              <DecisionButtons
+                decisionStyle={style.kind}
+                value={selected}
+                onValueChange={onAnswer}
+                classes={classes}
+                aiClass={object.class_name}
+                range={{ agreeFrom: style.agreeFrom, disagreeTo: style.disagreeTo }}
+                disabled={disabled}
+                label={t`Your answer on ${object.object}`}
+              />
+            </div>,
+          )
         )}
         {pending ? (
           <InlineError tone="warn" icon="clock" role="status">

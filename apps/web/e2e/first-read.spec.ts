@@ -68,8 +68,8 @@ test("the AI is absent before the first read, appears after it, and the first re
   expect(first.added).toHaveLength(1);
 
   const current = (await objects.getAttribute("data-current")) ?? "";
-  await objects
-    .getByTestId("stage-review-object")
+  await page
+    .getByTestId("inspector-objects-foot")
     .getByRole("group", { name: /^Your answer on/ })
     .getByRole("button")
     .first()

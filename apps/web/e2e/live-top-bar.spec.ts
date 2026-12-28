@@ -135,3 +135,23 @@ test("a plain slide opened on the Opinion tab falls back to Objects", async ({ p
   await expect(inspector(page)).toHaveAttribute("data-tab", "objects");
   await expect(page.getByText("No opinion asked")).toHaveCount(0);
 });
+
+test("the reason Submit waits stands beside it and the bar never overflows", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&mode=review`);
+  await ready(page);
+  const submit = bar(page).getByTestId("top-submit");
+  const reason = bar(page).getByTestId("top-submit-reason");
+  await expect(reason).toHaveText("7 objects are still open.");
+  await expect(reason).toBeVisible();
+  await expect(submit).toHaveAccessibleDescription("7 objects are still open.");
+  const overflow = () => bar(page).evaluate((node) => node.scrollWidth - node.clientWidth);
+  expect(await overflow()).toBe(0);
+  for (const width of [1280, 1024]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect(reason).toBeHidden();
+    await expect(submit).toHaveAccessibleDescription("7 objects are still open.");
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  expect(await overflow()).toBe(0);
+});

@@ -158,3 +158,28 @@ test("the preview of a report template shows its frame at once", async ({ page }
   await expect(page.getByRole("dialog", { name: "PDF preview" })).toBeVisible();
   release();
 });
+
+test("guided review keeps the answers and the steps in the foot of the panel", async ({ page }) => {
+  test.setTimeout(60_000);
+  const a1 = "00000000-0000-4000-8005-000000000001";
+  await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&mode=guided`);
+  await page.getByRole("button", { name: "Got it, start" }).click();
+  const foot = page.getByTestId("inspector-objects-foot");
+  const answers = foot.getByRole("group", { name: /^Your answer on/ }).getByRole("button");
+  await expect(answers).toHaveCount(3);
+  for (const answer of await answers.all()) await expectReachable(answer);
+  await expectReachable(foot.getByRole("button", { name: /Previous/ }));
+  await expectReachable(foot.getByRole("button", { name: /Skip for now/ }));
+  await answers.nth(1).click();
+  const card = page.getByTestId("stage-review-objects");
+  const reasons = card.getByRole("group", { name: "What is wrong" }).getByRole("button");
+  await expect(reasons.first()).toBeVisible();
+  for (const reason of await reasons.all()) {
+    await expect(reason).toBeInViewport({ ratio: 1 });
+    await expectReachable(reason);
+  }
+  await expectReachable(foot.getByRole("button", { name: /Next|Skip for now/ }));
+  const retype = card.getByRole("button", { name: "Change the type" });
+  await retype.scrollIntoViewIfNeeded();
+  await expectReachable(retype);
+});

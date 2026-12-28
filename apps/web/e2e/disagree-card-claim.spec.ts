@@ -17,7 +17,8 @@ test("the disagree card keeps the AI claim and confidence, and each saved reason
   if (await start.isVisible()) await start.click();
   const object = (await panel.getAttribute("data-current")) ?? "";
   const card = page.getByTestId("stage-review-object");
-  await card
+  await page
+    .getByTestId("inspector-objects-foot")
     .getByRole("group", { name: `Your answer on ${object}` })
     .getByRole("button", { name: /Disagree/ })
     .first()

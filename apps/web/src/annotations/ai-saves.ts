@@ -221,6 +221,7 @@ export function createAiSaves(server: () => AiServer) {
       };
     },
     state: () => snapshot,
+    status: () => ({ waiting: jobs.length }),
     edit: (entry: AiEntry) => {
       const kept = entry.added === undefined ? entry : { ...entry, added: withKeys(entry.added) };
       history = recordAi(history, kept);

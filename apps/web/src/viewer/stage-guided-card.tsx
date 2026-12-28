@@ -4,17 +4,18 @@ import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { TextLink } from "@parfocal/ui/components/text-link";
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { takesReasons } from "../screens/review/decision-mapping.ts";
 import { cardText } from "../screens/review/decision-style.ts";
 import { disagreeOptions } from "../screens/review/disagree-reasons.ts";
 import type { EditShape } from "../screens/review/edit-steps.ts";
 import { noteAction } from "../screens/review/note-key.ts";
-import { CardPart, ObjectCard, ObjectDots } from "../screens/review/object-card.tsx";
+import { ObjectCard, ObjectDots } from "../screens/review/object-card.tsx";
 import { ObjectEditHistory, useObjectEditHistory } from "../screens/review/object-edit-history.tsx";
 import { nextObjectAction, previousObjectAction } from "../screens/review/object-keys.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
 import { answerFromDecision } from "../screens/review/review-state.ts";
+import { DockCard } from "./inspector-slots.tsx";
 import { useReviewConfidence } from "./use-score-hidden.ts";
 
 export type GuidedFix = {
@@ -137,8 +138,17 @@ export function StageGuidedCard({
         ) : null}
       </div>
     ) : null;
+  const card = useRef<HTMLDivElement>(null);
+  const followed = useRef({ object: object.object, open: fix.open });
+  useEffect(() => {
+    const before = followed.current;
+    followed.current = { object: object.object, open: fix.open };
+    if (before.object !== object.object || before.open || !fix.open) return;
+    card.current?.querySelector('[data-part="why"]')?.scrollIntoView({ block: "nearest" });
+  }, [object.object, fix.open]);
   return (
     <div
+      ref={card}
       data-testid="stage-review-object"
       data-object={object.object}
       data-decision={kept?.value ?? ""}
@@ -192,6 +202,7 @@ export function StageGuidedCard({
         onBackToAnswers={fix.onBack}
         onFix={fix.onFix}
         typePicker={fix.typePicker}
+        placeAnswers={(answers) => <DockCard section="foot">{answers}</DockCard>}
         fixRow={fixRow}
         redrawPoints={null}
         onFinishRedraw={() => undefined}
@@ -202,23 +213,25 @@ export function StageGuidedCard({
       />
       {stepTip}
       {fix.editing ? null : (
-        <CardPart part="moving" className="flex items-center justify-between">
-          <Button
-            variant="ghost"
-            disabled={position <= 1}
-            title={position <= 1 ? t`This is the first object` : undefined}
-            onClick={onPrevious}
-          >
-            <Icon name="back" />
-            <Trans>Previous</Trans>
-            <Keycap action={previousObjectAction} size="sm" />
-          </Button>
-          <Button variant="primary" onClick={onSkip}>
-            {kept ? t`Next` : t`Skip for now`}
-            <Keycap action={nextObjectAction} size="sm" />
-            <Icon name="next" />
-          </Button>
-        </CardPart>
+        <DockCard section="foot" order={1}>
+          <div data-part="moving" className="flex items-center justify-between">
+            <Button
+              variant="ghost"
+              disabled={position <= 1}
+              title={position <= 1 ? t`This is the first object` : undefined}
+              onClick={onPrevious}
+            >
+              <Icon name="back" />
+              <Trans>Previous</Trans>
+              <Keycap action={previousObjectAction} size="sm" />
+            </Button>
+            <Button variant="primary" onClick={onSkip}>
+              {kept ? t`Next` : t`Skip for now`}
+              <Keycap action={nextObjectAction} size="sm" />
+              <Icon name="next" />
+            </Button>
+          </div>
+        </DockCard>
       )}
     </div>
   );

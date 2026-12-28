@@ -45,7 +45,11 @@ async function chooseZoomAround(page: Page, option: "Fit" | "Tight" | "Context")
 
 async function skipToNext(panel: ReturnType<Page["getByTestId"]>) {
   const before = (await panel.getAttribute("data-current")) ?? "";
-  await panel.getByRole("button", { name: /Skip for now/ }).click();
+  await panel
+    .page()
+    .getByTestId("inspector-objects-foot")
+    .getByRole("button", { name: /Skip for now/ })
+    .click();
   await expect(panel).not.toHaveAttribute("data-current", before);
 }
 
@@ -81,7 +85,10 @@ test("fallback framing after Whole slide follows Zoom around the object", async 
   await skipToNext(panel);
   const nextContext = await settled(page);
 
-  await panel.getByRole("button", { name: /Previous/ }).click();
+  await page
+    .getByTestId("inspector-objects-foot")
+    .getByRole("button", { name: /Previous/ })
+    .click();
   await expect(panel).toHaveAttribute("data-current", "T5");
   await settled(page);
 
@@ -114,7 +121,10 @@ test("with Keep my zoom off, advancing follows Zoom around the object", async ({
   await skipToNext(panel);
   const contextNext = await settled(page);
 
-  await panel.getByRole("button", { name: /Previous/ }).click();
+  await page
+    .getByTestId("inspector-objects-foot")
+    .getByRole("button", { name: /Previous/ })
+    .click();
   await expect(panel).toHaveAttribute("data-current", "T5");
   await settled(page);
 
