@@ -64,3 +64,18 @@ test("the viewer asks for the slide list once and for no heatmap it cannot have"
   expect(slideLists).toHaveLength(1);
   expect(heatmaps).toEqual([]);
 });
+
+test("result sets with cells ask for a heatmap only when their download menu opens", async ({
+  page,
+}) => {
+  const asked = asksOf(page);
+  const heatmaps = () => asked.filter((ask) => /\/heatmap$/.test(ask));
+  await page.goto(`/projects/${p07}?tab=slides&sets=${a1}`);
+  const download = page.getByTestId("result-set-download").first();
+  await expect(download).toBeVisible();
+  await settled(page, asked);
+  console.log(`Result sets: ${heatmaps().length} heatmaps`);
+  expect(heatmaps()).toEqual([]);
+  await download.click();
+  await expect.poll(() => heatmaps().length).toBe(1);
+});

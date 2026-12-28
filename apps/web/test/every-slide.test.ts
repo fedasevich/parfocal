@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { QueryClient } from "@tanstack/react-query";
 import { everySlideOptions } from "../src/every-slide.ts";
 
@@ -51,4 +53,12 @@ test("an empty page ends the list", async () => {
   const asked = serve(() => ({ count: 0, next: "again" }));
   await readAll();
   assert.equal(asked.length, 1);
+});
+
+test("no screen reads only the first page of the slide list", () => {
+  const source = fileURLToPath(new URL("../src/", import.meta.url));
+  const firstPageOnly = readdirSync(source, { recursive: true, encoding: "utf8" })
+    .filter((file) => /\.tsx?$/.test(file))
+    .filter((file) => /useListMySlides\(/.test(readFileSync(`${source}${file}`, "utf8")));
+  assert.deepEqual(firstPageOnly, ["screens/upload/upload-page.tsx"]);
 });
