@@ -33,6 +33,7 @@ import {
   withoutUnseen,
 } from "./document.ts";
 import type { SavedCodes } from "./drawn-object-ids.ts";
+import { earlyKeys, takeEarly } from "./early-reads.ts";
 import {
   canRedo,
   canUndo,
@@ -171,11 +172,13 @@ async function reviewRecords(
   reviewTaskId: string,
 ): Promise<readonly LoadedRecord[] | null> {
   const [saved, layer] = await Promise.all([
-    listAnnotations(slideId),
-    client.query({
-      ...getGetReviewedLayerQueryOptions(reviewTaskId, slideId),
-      ...firstRead,
-    }),
+    takeEarly(earlyKeys.annotations(slideId), () => listAnnotations(slideId)),
+    takeEarly(earlyKeys.reviewed(reviewTaskId, slideId), () =>
+      client.query({
+        ...getGetReviewedLayerQueryOptions(reviewTaskId, slideId),
+        ...firstRead,
+      }),
+    ),
   ]);
   if (saved.status !== 200 || layer.status !== 200) return null;
   return inDrawnOrder([
@@ -196,7 +199,10 @@ async function savedRecords(
     return reviewRecords(client, slideId, reviewTaskId);
   }
   if (sharedTaskId === null) {
-    const saved = await listAnnotations(slideId);
+    const list = () => listAnnotations(slideId);
+    const saved = await (client === null
+      ? list()
+      : takeEarly(earlyKeys.annotations(slideId), list));
     return saved.status === 200 ? inDrawnOrder(saved.data) : null;
   }
   const read = () => readSharedLayer(sharedTaskId, slideId);
@@ -414,7 +420,9 @@ export function useSavedAnnotations(
       retry = window.setTimeout(load, loadRetryMs);
     };
     const load = () => {
-      const groups = readLayerGroups(slideId, sharedTaskId);
+      const groups = takeEarly(earlyKeys.groups(slideId, sharedTaskId), () =>
+        readLayerGroups(slideId, sharedTaskId),
+      );
       groups.catch(() => {});
       void savedRecords(slideId, sharedTaskId, reviewTaskId, queryClient).then((records) => {
         if (cancelled) return;

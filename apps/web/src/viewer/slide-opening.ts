@@ -79,6 +79,10 @@ export function primeOpening(
   primed = { slideId, at: now, opening: startOpening(engine, slideId, asking) };
 }
 
+export function holdsPrimedOpening(slideId: string, now = Date.now()): boolean {
+  return primed !== null && primed.slideId === slideId && now - primed.at <= primedGrantLifetimeMs;
+}
+
 export function takeOpening(
   engine: OpeningEngine,
   slideId: string,
