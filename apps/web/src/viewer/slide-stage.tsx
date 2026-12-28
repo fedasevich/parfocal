@@ -3,11 +3,7 @@ import { useLingui } from "@lingui/react/macro";
 import { TopStack, TopStackProvider } from "@parfocal/ui/components/top-stack";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSharedSmartServices } from "../aiseg/shared-smart-services.ts";
-import {
-  loadSmartServices,
-  type SmartServicesContext,
-  shareServices,
-} from "../aiseg/smart-services.ts";
+import { loadSmartServices, shareServices } from "../aiseg/smart-services.ts";
 import { type AnnotateTask, taskClassesOf } from "../annotations/annotate-task.ts";
 import { ArrowLayer } from "../annotations/arrow-layer.tsx";
 import { AutoLayer } from "../annotations/auto-layer.tsx";
@@ -81,20 +77,13 @@ import { useHiddenClassIds } from "./hidden-classes.ts";
 import { DockCard, DockPlace, useInspectorSlots } from "./inspector-slots.tsx";
 import { followLabPrefetch, labRouteOptions, labRouteSource } from "./lab-route.ts";
 import { loadViewerEngine } from "./load-engine.ts";
-import type { ViewerModule } from "./magnification-control.tsx";
 import { NoClassesCard } from "./no-classes-card.tsx";
-import { describeOpenFailure, type OpenFailure } from "./open-failure.ts";
+import { describeOpenFailure } from "./open-failure.ts";
 import { OpenFailureAlert } from "./open-failure-alert.tsx";
-import { type PictureSource, registerPictureSource } from "./picture-source.ts";
+import { registerPictureSource } from "./picture-source.ts";
 import { useProposalEnter } from "./proposal-enter.ts";
 import { useReviewConflicts } from "./review-edit-conflict.tsx";
-import {
-  type EngineRouteId,
-  pickRoutes,
-  pictureLoaded,
-  type RoutePicker,
-  settleShown,
-} from "./route-picker.ts";
+import { pickRoutes, pictureLoaded, type RoutePicker, settleShown } from "./route-picker.ts";
 import { RunStreamLayer } from "./run-stream-layer.tsx";
 import { SampleOutlineLayers } from "./sample-outline-layers.tsx";
 import type { SlideAreaEntry } from "./slide-areas.ts";
@@ -105,7 +94,7 @@ import { StageBrightMagnification } from "./stage-bright-magnification.tsx";
 import { StageChannels } from "./stage-channels.tsx";
 import type { CompareToggle } from "./stage-compare.tsx";
 import { StageDisplay } from "./stage-display.tsx";
-import { StageInspector, type StageInspectorLink, type StageSession } from "./stage-inspector.tsx";
+import { StageInspector, type StageInspectorLink } from "./stage-inspector.tsx";
 import { StageMeasurementCard } from "./stage-measurement-card.tsx";
 import { StageDockProvider, useStageMeasurementsValue } from "./stage-measurements.tsx";
 import { StageNotices } from "./stage-notices.tsx";
