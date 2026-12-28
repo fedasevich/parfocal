@@ -4,8 +4,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from parfocal_common.agreement import BOOTSTRAP_RESAMPLES, BOOTSTRAP_SEED, Interval, bootstrap
-from parfocal_common.evaluation import Counts, Ratio, f1_from_counts, ratio
+from parfocal_common.agreement import BOOTSTRAP_RESAMPLES, BOOTSTRAP_SEED, Interval
+from parfocal_common.evaluation import Counts, Ratio, f1_interval, ratio
 
 REGION = "region"
 CELL = "cell"
@@ -279,7 +279,7 @@ def rescore(
                 precision=ratio(total.true_positives, total.true_positives + total.false_positives),
                 recall=ratio(total.true_positives, total.true_positives + total.false_negatives),
                 f1=total.f1,
-                f1_interval=bootstrap(per_slide, f1_from_counts, resamples=resamples, seed=seed),
+                f1_interval=f1_interval(per_slide, resamples, seed),
             )
         )
     return scores

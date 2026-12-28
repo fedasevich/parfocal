@@ -6,20 +6,26 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from itertools import combinations
 
+import numpy as np
+
 from parfocal_common.agreement import (
     BOOTSTRAP_RESAMPLES,
     BOOTSTRAP_SEED,
     Interval,
     Rating,
+    Real,
     Weights,
     alpha,
     bootstrap,
     bootstrap_alpha,
     bootstrap_cohen,
+    bootstrap_mean,
     bootstrap_weighted_cohen,
+    mean_of_known,
     pair_tables,
+    shares,
     weighted_cohen,
-    weighted_cohen_from_counts,
+    weighted_cohen_drawn,
     weighted_pair_counts,
     wilson,
 )
@@ -222,12 +228,17 @@ def overall(table: Mapping[tuple[str, str], Counts], kind: str) -> Counts:
     return total
 
 
-def f1_from_counts(drawn: Sequence[Counts]) -> float | None:
-    return f1_score(
-        sum(item.true_positives for item in drawn),
-        sum(item.false_positives for item in drawn),
-        sum(item.false_negatives for item in drawn),
-    )
+def f1_interval(drawn_from: Sequence[Counts], resamples: int, seed: int) -> Interval | None:
+    table = np.array(
+        [(item.true_positives, item.false_positives, item.false_negatives) for item in drawn_from],
+        dtype=np.float64,
+    ).reshape(len(drawn_from), 3)
+
+    def sample_f1(drawn: Real) -> Real:
+        hits, wrong, missed = (drawn @ table).T
+        return shares(2 * hits, 2 * hits + wrong + missed)
+
+    return bootstrap(len(drawn_from), sample_f1, resamples=resamples, seed=seed)
 
 
 def f1_intervals(
@@ -252,20 +263,14 @@ def f1_intervals(
     }
     keys = sorted({key for table in slide_tables.values() for key in table})
     by_class = {
-        key: bootstrap(
-            [slide_tables[slide].get(key, Counts()) for slide in slide_ids],
-            f1_from_counts,
-            resamples=resamples,
-            seed=seed,
+        key: f1_interval(
+            [slide_tables[slide].get(key, Counts()) for slide in slide_ids], resamples, seed
         )
         for key in keys
     }
     by_kind = {
-        kind: bootstrap(
-            [overall(slide_tables[slide], kind) for slide in slide_ids],
-            f1_from_counts,
-            resamples=resamples,
-            seed=seed,
+        kind: f1_interval(
+            [overall(slide_tables[slide], kind) for slide in slide_ids], resamples, seed
         )
         for kind in ("region", "cell")
     }
@@ -290,7 +295,7 @@ def mean_dice(
     out: dict[str, Ratio] = {}
     for name, pairs in by_class.items():
         values = [value for _, value in sorted(pairs, key=lambda pair: pair[0])]
-        interval = bootstrap(values, statistics.fmean, resamples=resamples, seed=seed)
+        interval = bootstrap_mean(values, resamples=resamples, seed=seed)
         out[name] = Ratio(statistics.fmean(values), len(values), len(values), interval)
     return out
 
@@ -308,7 +313,7 @@ def overall_dice(
     values = [statistics.fmean(by_slide[slide]) for slide in sorted(by_slide)]
     if not values:
         return Ratio(None, 0, 0)
-    interval = bootstrap(values, statistics.fmean, resamples=resamples, seed=seed)
+    interval = bootstrap_mean(values, resamples=resamples, seed=seed)
     return Ratio(statistics.fmean(values), len(values), len(values), interval)
 
 
@@ -383,15 +388,14 @@ def mean_kappa_interval(
         if (found := pair_tables([row[index] for row in per_slide])).pairs
     ]
 
-    def sample_mean(drawn: Sequence[int]) -> float | None:
-        values = [
-            value
-            for table in tables
-            if (value := table.cohen([table.slides[place] for place in drawn])) is not None
-        ]
-        return statistics.fmean(values) if values else None
-
-    return bootstrap(range(len(per_slide)), sample_mean, resamples=resamples, seed=seed)
+    if not tables:
+        return None
+    return bootstrap(
+        len(per_slide),
+        lambda drawn: mean_of_known([table.cohen(drawn) for table in tables]),
+        resamples=resamples,
+        seed=seed,
+    )
 
 
 def pairwise_weighted_kappa(
@@ -497,18 +501,21 @@ def mean_weighted_kappa_interval(
         for slide in slide_ids
     ]
 
-    def sample_mean(drawn: Sequence[list[Counter[tuple[int, int]]]]) -> float | None:
-        values: list[float] = []
-        for index in range(len(reviewer_pairs)):
-            combined: Counter[tuple[int, int]] = Counter()
-            for row in drawn:
-                combined.update(row[index])
-            found = weighted_cohen_from_counts(combined, weights)
-            if found is not None:
-                values.append(found)
-        return statistics.fmean(values) if values else None
-
-    return bootstrap(per_slide, sample_mean, resamples=resamples, seed=seed)
+    tables = [
+        found
+        for index in range(len(reviewer_pairs))
+        if (found := pair_tables([row[index] for row in per_slide])).pairs
+    ]
+    if not tables:
+        return None
+    return bootstrap(
+        len(per_slide),
+        lambda drawn: mean_of_known(
+            [weighted_cohen_drawn(table, drawn, weights) for table in tables]
+        ),
+        resamples=resamples,
+        seed=seed,
+    )
 
 
 def decision_alpha(objects: Iterable[AiObject]) -> float | None:
@@ -603,30 +610,31 @@ def fleiss_interval(
     if raters < 2 or any(sum(row.values()) != raters for row in rows):
         return None
     categories = sorted({c for row in rows for c in row})
-    summaries = [
-        (
-            len(slide),
+    subjects = np.array([len(slide) for slide in slide_ratings], dtype=np.float64)
+    agreement = np.array(
+        [
             sum(
                 (sum(n * n for n in row.values()) - raters) / (raters * (raters - 1))
                 for row in slide
-            ),
-            tuple(sum(row.get(c, 0) for row in slide) for c in categories),
-        )
-        for slide in slide_ratings
-    ]
+            )
+            for slide in slide_ratings
+        ],
+        dtype=np.float64,
+    )
+    given = np.array(
+        [[sum(row.get(c, 0) for row in slide) for c in categories] for slide in slide_ratings],
+        dtype=np.float64,
+    )
 
-    def sample_fleiss(drawn: Sequence[tuple[int, float, tuple[int, ...]]]) -> float | None:
-        subjects = sum(item[0] for item in drawn)
-        if subjects == 0:
-            return None
-        observed = sum(item[1] for item in drawn) / subjects
-        expected = sum(
-            (sum(item[2][index] for item in drawn) / (subjects * raters)) ** 2
-            for index in range(len(categories))
-        )
-        return (observed - expected) / (1 - expected) if expected < 1 else None
+    def sample_fleiss(drawn: Real) -> Real:
+        total = drawn @ subjects
+        observed = shares(drawn @ agreement, total)
+        by_category = drawn @ given
+        expected = (shares(by_category, (total * raters)[:, None]) ** 2).sum(axis=1)
+        expected[expected >= 1] = np.nan
+        return (observed - expected) / (1 - expected)
 
-    return bootstrap(summaries, sample_fleiss, resamples=resamples, seed=seed)
+    return bootstrap(len(slide_ratings), sample_fleiss, resamples=resamples, seed=seed)
 
 
 def full_rater_rows(objects: Iterable[AiObject]) -> list[AiObject]:

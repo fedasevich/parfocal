@@ -1,5 +1,7 @@
 import math
 import random
+import time
+from collections import Counter
 from collections.abc import Callable
 from importlib import import_module
 from typing import Any
@@ -14,7 +16,9 @@ from parfocal_common.agreement import (
     Rating,
     Weights,
     alpha,
+    bootstrap_cohen,
     cohen,
+    times_drawn,
     weighted_cohen,
     wilson,
 )
@@ -649,3 +653,25 @@ def test_weighted_kappa_and_ordinal_alpha_bootstrap_intervals_match_reference() 
     op_ci = opinion_alpha_interval("scale", opinion_slides)
     assert isinstance(op_ci, Interval)
     assert op_ci.low <= (opinion_alpha("scale", opinion_slides) or 0.0) <= op_ci.high
+
+
+@pytest.mark.parametrize("size", [2, 7, 44])
+def test_the_drawn_slides_are_the_ones_python_draws(size: int) -> None:
+    generator = random.Random(42)
+    expected = [Counter(generator.choices(range(size), k=size)) for _ in range(50)]
+    drawn = times_drawn(size, 50, 42)
+    assert [
+        {place: int(times) for place, times in enumerate(row) if times} for row in drawn
+    ] == expected
+
+
+def test_the_intervals_of_a_large_study_take_a_fraction_of_a_second() -> None:
+    generator = random.Random(3)
+    values = ("agree", "disagree", "unsure")
+    slides = [
+        (generator.choices(values, k=200), generator.choices(values, k=200)) for _ in range(300)
+    ]
+    bootstrap_cohen(slides)
+    started = time.process_time()
+    assert bootstrap_cohen(slides) is not None
+    assert time.process_time() - started < 0.5

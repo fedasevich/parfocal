@@ -3,12 +3,17 @@ import random
 from collections import Counter, defaultdict
 from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from functools import lru_cache
 from statistics import NormalDist
 from typing import Literal
+
+import numpy as np
+from numpy.typing import NDArray
 
 type Level = Literal["nominal", "ordinal", "interval"]
 type Weights = Literal["linear", "quadratic"]
 type Rating = str | float
+type Real = NDArray[np.float64]
 
 BOOTSTRAP_RESAMPLES = 2000
 BOOTSTRAP_SEED = 42
@@ -44,27 +49,61 @@ def quantile(ordered: Sequence[float], share: float) -> float:
     return ordered[lower] + (position - lower) * (ordered[upper] - ordered[lower])
 
 
-def bootstrap[S](
-    slides: Sequence[S],
-    statistic: Callable[[Sequence[S]], float | None],
+@lru_cache(maxsize=16)
+def times_drawn(size: int, resamples: int, seed: int) -> Real:
+    _, state, _ = random.Random(seed).getstate()
+    generator = np.random.RandomState()
+    generator.set_state(("MT19937", np.array(state[:-1], dtype=np.uint32), int(state[-1]), 0, 0.0))
+    places = (generator.random_sample((resamples, size)) * size).astype(np.int64)
+    places += np.arange(resamples, dtype=np.int64)[:, None] * size
+    drawn = (
+        np.bincount(places.ravel(), minlength=resamples * size)
+        .reshape(resamples, size)
+        .astype(np.float64)
+    )
+    drawn.flags.writeable = False
+    return drawn
+
+
+def bootstrap(
+    size: int,
+    statistic: Callable[[Real], Real],
     resamples: int = BOOTSTRAP_RESAMPLES,
     seed: int = BOOTSTRAP_SEED,
     confidence: float = DEFAULT_CONFIDENCE,
 ) -> Interval | None:
-    if len(slides) < 2 or resamples < 2:
+    if size < 2 or resamples < 2:
         return None
-    generator = random.Random(seed)
-    size = len(slides)
-    values = [
-        found
-        for _ in range(resamples)
-        if (found := statistic(generator.choices(slides, k=size))) is not None
-    ]
-    if len(values) < 2:
+    values = statistic(times_drawn(size, resamples, seed))
+    known = np.sort(values[~np.isnan(values)])
+    if known.size < 2:
         return None
-    ordered = sorted(values)
+    ordered: list[float] = known.tolist()
     tail = (1 - confidence) / 2
     return Interval(quantile(ordered, tail), quantile(ordered, 1 - tail))
+
+
+def shares(numerator: Real, denominator: Real) -> Real:
+    out = np.full(np.broadcast_shapes(numerator.shape, denominator.shape), np.nan)
+    np.divide(numerator, denominator, out=out, where=denominator != 0)
+    return out
+
+
+def bootstrap_mean(
+    values: Sequence[float],
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+) -> Interval | None:
+    column = np.array(values, dtype=np.float64)
+    return bootstrap(
+        len(values), lambda drawn: drawn @ column / len(values), resamples=resamples, seed=seed
+    )
+
+
+def mean_of_known(columns: Sequence[Real]) -> Real:
+    stacked = np.stack(columns)
+    known = ~np.isnan(stacked)
+    return shares(np.where(known, stacked, 0.0).sum(axis=0), known.sum(axis=0))
 
 
 def cohen_from_counts[V: Hashable](counts: Mapping[tuple[V, V], int]) -> float | None:
@@ -88,16 +127,33 @@ def cohen[V: Hashable](first: Sequence[V], second: Sequence[V]) -> float | None:
 @dataclass(frozen=True)
 class PairTables[V: Hashable]:
     pairs: list[tuple[V, V]]
-    slides: list[tuple[int, ...]]
+    counts: Real
 
-    def cohen(self, drawn: Sequence[tuple[int, ...]]) -> float | None:
-        sums = map(sum, zip(*drawn, strict=True))
-        return cohen_from_counts(dict(zip(self.pairs, sums, strict=True)))
+    def sides(self) -> tuple[list[V], Real, Real]:
+        values = list(dict.fromkeys(value for pair in self.pairs for value in pair))
+        left = np.array([[a == value for value in values] for a, _ in self.pairs], dtype=np.float64)
+        right = np.array(
+            [[b == value for value in values] for _, b in self.pairs], dtype=np.float64
+        )
+        return values, left, right
+
+    def cohen(self, drawn: Real) -> Real:
+        found = drawn @ self.counts
+        _, left, right = self.sides()
+        total = found.sum(axis=1)
+        same = np.array([a == b for a, b in self.pairs])
+        observed = shares(found[:, same].sum(axis=1), total)
+        expected = shares(((found @ left) * (found @ right)).sum(axis=1), total**2)
+        expected[expected >= 1] = np.nan
+        return (observed - expected) / (1 - expected)
 
 
 def pair_tables[V: Hashable](tables: Sequence[Mapping[tuple[V, V], int]]) -> PairTables[V]:
     pairs = list(dict.fromkeys(pair for table in tables for pair in table))
-    return PairTables(pairs, [tuple(table.get(pair, 0) for pair in pairs) for table in tables])
+    counts = np.array(
+        [[table.get(pair, 0) for pair in pairs] for table in tables], dtype=np.float64
+    ).reshape(len(tables), len(pairs))
+    return PairTables(pairs, counts)
 
 
 def bootstrap_cohen[V: Hashable](
@@ -110,7 +166,7 @@ def bootstrap_cohen[V: Hashable](
     if not tables.pairs:
         return None
     return bootstrap(
-        tables.slides, tables.cohen, resamples=resamples, seed=seed, confidence=confidence
+        len(slides), tables.cohen, resamples=resamples, seed=seed, confidence=confidence
     )
 
 
@@ -148,6 +204,19 @@ def weighted_cohen[V: Hashable](
     return weighted_cohen_from_counts(weighted_pair_counts(first, second, scale), weights)
 
 
+def weighted_cohen_drawn(
+    tables: PairTables[int], drawn: Real, weights: Weights = "quadratic"
+) -> Real:
+    power = 1 if weights == "linear" else 2
+    found = drawn @ tables.counts
+    values, left, right = tables.sides()
+    places = np.array(values, dtype=np.float64)
+    apart = np.abs(places[:, None] - places[None, :]) ** power
+    distance = np.array([abs(a - b) ** power for a, b in tables.pairs], dtype=np.float64)
+    expected = shares(((found @ left) @ apart * (found @ right)).sum(axis=1), found.sum(axis=1))
+    return 1 - shares(found @ distance, expected)
+
+
 def bootstrap_weighted_cohen[V: Hashable](
     slides: Sequence[tuple[Sequence[V], Sequence[V]]],
     scale: Sequence[V],
@@ -156,15 +225,16 @@ def bootstrap_weighted_cohen[V: Hashable](
     seed: int = BOOTSTRAP_SEED,
     confidence: float = DEFAULT_CONFIDENCE,
 ) -> Interval | None:
-    tables = [weighted_pair_counts(first, second, scale) for first, second in slides]
-
-    def sample_weighted(drawn: Sequence[Counter[tuple[int, int]]]) -> float | None:
-        combined: Counter[tuple[int, int]] = Counter()
-        for table in drawn:
-            combined.update(table)
-        return weighted_cohen_from_counts(combined, weights)
-
-    return bootstrap(tables, sample_weighted, resamples=resamples, seed=seed, confidence=confidence)
+    tables = pair_tables([weighted_pair_counts(first, second, scale) for first, second in slides])
+    if not tables.pairs:
+        return None
+    return bootstrap(
+        len(slides),
+        lambda drawn: weighted_cohen_drawn(tables, drawn, weights),
+        resamples=resamples,
+        seed=seed,
+        confidence=confidence,
+    )
 
 
 def coincidences(units: Iterable[Sequence[Rating]]) -> dict[tuple[Rating, Rating], float]:
@@ -224,6 +294,19 @@ def alpha(units: Iterable[Sequence[Rating]], level: Level = "nominal") -> float 
     return alpha_from_coincidences(coincidences(units), level)
 
 
+def distances_drawn(totals: Real, values: Sequence[Rating], level: Level) -> Real:
+    if level == "ordinal":
+        cumulative = np.cumsum(totals, axis=1)
+        middle = cumulative - totals / 2
+        return (middle[:, :, None] - middle[:, None, :]) ** 2
+    if level == "nominal":
+        fixed = 1 - np.eye(len(values))
+    else:
+        places = np.array([float(value) for value in values])
+        fixed = (places[:, None] - places[None, :]) ** 2
+    return np.broadcast_to(fixed, (len(totals), len(values), len(values)))
+
+
 def bootstrap_alpha(
     slides: Sequence[Sequence[Sequence[Rating]]],
     level: Level = "nominal",
@@ -232,12 +315,25 @@ def bootstrap_alpha(
     confidence: float = DEFAULT_CONFIDENCE,
 ) -> Interval | None:
     matrices = [coincidences(units) for units in slides]
+    found = dict.fromkeys(value for matrix in matrices for pair in matrix for value in pair)
+    values = list(found) if level == "nominal" else sorted(found, key=float)
+    if not values:
+        return None
+    weights = np.array(
+        [[matrix.get((c, k), 0.0) for c in values for k in values] for matrix in matrices]
+    )
 
-    def sample_alpha(drawn: Sequence[dict[tuple[Rating, Rating], float]]) -> float | None:
-        combined: dict[tuple[Rating, Rating], float] = defaultdict(float)
-        for matrix in drawn:
-            for pair, weight in matrix.items():
-                combined[pair] += weight
-        return alpha_from_coincidences(combined, level)
+    def sample_alpha(drawn: Real) -> Real:
+        size = len(values)
+        combined = (drawn @ weights).reshape(len(drawn), size, size)
+        totals = combined.sum(axis=2)
+        pairable = totals.sum(axis=1)
+        delta = distances_drawn(totals, values, level)
+        observed = (combined * delta).sum(axis=(1, 2))
+        product = (totals[:, :, None] * totals[:, None, :] * delta).sum(axis=(1, 2))
+        pairable[pairable <= 1] = np.nan
+        return 1 - shares(observed, product / (pairable - 1))
 
-    return bootstrap(matrices, sample_alpha, resamples=resamples, seed=seed, confidence=confidence)
+    return bootstrap(
+        len(slides), sample_alpha, resamples=resamples, seed=seed, confidence=confidence
+    )

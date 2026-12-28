@@ -169,7 +169,9 @@ async def export_evaluation_version(
     content: str | bytes
     match export:
         case ExportKind.PDF:
-            content = task_pdf(principal, task, paper_report(paper, inputs.format, locale), stamp)
+            content = await task_pdf(
+                principal, task, paper_report(paper, inputs.format, locale), stamp
+            )
         case ExportKind.DOCX:
             content = docx_of(paper, inputs.format, stamp.signed_at)
         case _:

@@ -638,18 +638,20 @@ def report_key(
     )
 
 
-def task_svg_pages(
+async def task_svg_pages(
     principal: Principal, task: Any, report: RenderedReport, version: Version
 ) -> tuple[str, ...]:
-    return REPORTS.kept(
+    return await REPORTS.kept(
         report_key(principal, task, report, version, "svg"),
         lambda: tuple(svg_pages_of(report, version)),
         lambda pages: sum(len(page) for page in pages),
     )
 
 
-def task_pdf(principal: Principal, task: Any, report: RenderedReport, version: Version) -> bytes:
-    return REPORTS.kept(
+async def task_pdf(
+    principal: Principal, task: Any, report: RenderedReport, version: Version
+) -> bytes:
+    return await REPORTS.kept(
         report_key(principal, task, report, version, "pdf"),
         lambda: pdf_of(report, version),
         len,
@@ -681,7 +683,7 @@ async def export_task_evaluation(
         report, version = await task_report(
             connection, principal, task, results, locale, reader_zone
         )
-        return attachment(kind, task_pdf(principal, task, report, version), version)
+        return attachment(kind, await task_pdf(principal, task, report, version), version)
     evaluation = await evaluation_shown(connection, task, results)
     version = await version_of(connection, task, evaluation)
     content: str | bytes
