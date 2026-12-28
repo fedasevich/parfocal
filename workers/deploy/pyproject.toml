@@ -4,7 +4,7 @@ version = "0.0.0"
 description = "Modal app definitions, Neon branches and the deploy steps CI runs"
 requires-python = ">=3.14,<3.15"
 dependencies = [
-    "modal>=1.6.3",
+    "modal>=1.7.1",
     "parfocal-api",
     "parfocal-common",
     "parfocal-ingest",
