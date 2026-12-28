@@ -43,6 +43,7 @@ import { statusHandlers } from "./status-handlers.ts";
 import { studyLinkHandlers } from "./study-link-handlers.ts";
 import { studyRunHandlers } from "./study-run-handlers.ts";
 import { taskActivityHandlers } from "./task-activity-handlers.ts";
+import { taskCheckStatusesHandler } from "./task-check-statuses.ts";
 import { taskExportHandlers } from "./task-export-handlers.ts";
 import { taskHandlers } from "./task-handlers.ts";
 import { teamActionHandlers } from "./team-handlers.ts";
@@ -121,7 +122,7 @@ export function fakeApiHandlers(scope: FakeApiScope): RequestHandler[] {
     ...viewerToolsHandlers(),
     ...getParfocalAPIMock(),
   ];
-  return [projectTaskStatesHandler(handlers), ...handlers];
+  return [projectTaskStatesHandler(handlers), taskCheckStatusesHandler(handlers), ...handlers];
 }
 
 export * from "../generated/api.msw.ts";

@@ -2702,6 +2702,10 @@ GET_ROUTES = {
             f"/api/review-tasks/{a.ids['annotate_task']}/slides/{a.ids['slide']}/check-status"
         ),
     ),
+    "listAnnotateSlideStatuses": Route(
+        Exposure.TENANT,
+        lambda a: f"/api/review-tasks/{a.ids['annotate_task']}/check-statuses",
+    ),
     "getSharedLayerGroups": Route(
         Exposure.TENANT,
         lambda a: (

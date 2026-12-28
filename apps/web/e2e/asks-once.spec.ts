@@ -84,7 +84,7 @@ test("result sets with cells ask for a heatmap only when their download menu ope
 const openings = [
   ["a slide", `/projects/${p07}/slides/${a1}`, 26],
   ["a review task", `/tasks/${rt14}`, 35],
-  ["an annotate task", `/tasks/${rt21}`, 29],
+  ["an annotate task", `/tasks/${rt21}`, 28],
 ] as const;
 
 for (const [name, path, most] of openings) {
@@ -101,3 +101,15 @@ for (const [name, path, most] of openings) {
     expect(sent.length).toBeLessThanOrEqual(most);
   });
 }
+
+test("an annotate task with several slides asks for their status once", async ({ page }) => {
+  const asked = asksOf(page);
+  await page.goto(`/tasks/${rt21}`);
+  await expect(page.getByTestId("task-progress")).toContainText(/\d+ of ([2-9]|\d\d)/, {
+    timeout: 25_000,
+  });
+  await settled(page, asked);
+  expect(asked.filter((ask) => /\/check-status(es)?$/.test(ask))).toEqual([
+    `/api/review-tasks/${rt21}/check-statuses`,
+  ]);
+});

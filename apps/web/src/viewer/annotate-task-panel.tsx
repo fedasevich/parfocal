@@ -25,7 +25,7 @@ import { ClassVisibility } from "@parfocal/ui/components/visualize";
 import { Zone } from "@parfocal/ui/components/zone";
 import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useListStop } from "@parfocal/ui/hooks/use-list-stop";
-import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   type RefObject,
   useCallback,
@@ -84,8 +84,9 @@ import {
   confirmAi,
   sharedLayerKey,
   signOffSlide,
-  slideStatusKey,
-  slideStatusQuery,
+  slideStatusOf,
+  taskStatusKey,
+  taskStatusQuery,
   uncheckSlide,
   useFullReviewOrder,
   useSharedAiObjects,
@@ -191,10 +192,8 @@ export function AnnotateTaskPanel({
   const aiQuery = useSharedAiObjects(taskId, slideId, task.resultSetId !== null);
   const aiList = okData(aiQuery.data);
   const loaded = layerQuery.isSuccess && (task.resultSetId === null || aiQuery.isSuccess);
-  const statusQueries = useQueries({
-    queries: task.slideIds.map((id) => slideStatusQuery(taskId, id)),
-  });
-  const statuses = statusQueries.map((query) => okData(query.data));
+  const statusQuery = useQuery(taskStatusQuery(taskId));
+  const statuses = task.slideIds.map((id) => slideStatusOf(statusQuery.data, id));
   const status = statuses[task.slideIds.indexOf(slideId)];
   const [aiHidden, setAiHidden] = useState(false);
   const [selection, setSelection] = useState<readonly string[]>(noSelection);
@@ -229,13 +228,9 @@ export function AnnotateTaskPanel({
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: sharedLayerKey(taskId, slideId) }),
       queryClient.invalidateQueries({ queryKey: getGetReviewTaskQueryKey(taskId) }),
-      ...task.slideIds.map((id) =>
-        queryClient.invalidateQueries({
-          queryKey: slideStatusKey(taskId, id),
-        }),
-      ),
+      queryClient.invalidateQueries({ queryKey: taskStatusKey(taskId) }),
     ]);
-  }, [queryClient, taskId, slideId, task.slideIds]);
+  }, [queryClient, taskId, slideId]);
 
   const keepSaved = useCallback(
     (saved: readonly LayerObject[], gone: ReadonlySet<string>) =>

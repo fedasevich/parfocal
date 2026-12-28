@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Sequence
 
 from sqlalchemy import ColumnElement, Select, and_, exists, false, or_, select
 from sqlalchemy.ext.asyncio import AsyncConnection
@@ -172,25 +173,37 @@ def adjudicated_tasks(principal: MemberPrincipal) -> Select[tuple[uuid.UUID]]:
     )
 
 
+async def slides_read(
+    connection: AsyncConnection,
+    principal: Principal,
+    project_id: uuid.UUID,
+    slide_ids: Sequence[uuid.UUID],
+) -> set[uuid.UUID]:
+    if not isinstance(principal, MemberPrincipal):
+        grant = await project_grant(connection, principal, project_id, Permission.SEE_SLIDES)
+        return set(slide_ids) if reads_whole(grant) else set()
+    mine = assigned_slides(principal).where(review_assignments.c.slide_id.in_(slide_ids))
+    judged = adjudicated_slides(principal).where(adjudication_objects.c.slide_id.in_(slide_ids))
+    async with shared_reads(connection) as reads:
+        granted = reads.start(
+            project_grant(reads.connection, principal, project_id, Permission.SEE_SLIDES)
+        )
+        named = reads.start(
+            reads.connection.scalars(select(mine.union(judged).subquery().c.slide_id))
+        )
+    grant = granted.result()
+    if reads_whole(grant):
+        return set(slide_ids)
+    return set(named.result()) if grant is Grant.ASSIGNED else set()
+
+
 async def reads_slide(
     connection: AsyncConnection,
     principal: Principal,
     project_id: uuid.UUID,
     slide_id: uuid.UUID,
 ) -> bool:
-    if not isinstance(principal, MemberPrincipal):
-        return reads_whole(
-            await project_grant(connection, principal, project_id, Permission.SEE_SLIDES)
-        )
-    mine = assigned_slides(principal).where(review_assignments.c.slide_id == slide_id)
-    judged = adjudicated_slides(principal).where(adjudication_objects.c.slide_id == slide_id)
-    async with shared_reads(connection) as reads:
-        granted = reads.start(
-            project_grant(reads.connection, principal, project_id, Permission.SEE_SLIDES)
-        )
-        named = reads.start(reads.connection.scalar(select(or_(mine.exists(), judged.exists()))))
-    grant = granted.result()
-    return reads_whole(grant) or (grant is Grant.ASSIGNED and bool(named.result()))
+    return slide_id in await slides_read(connection, principal, project_id, [slide_id])
 
 
 async def require_slide_reading(

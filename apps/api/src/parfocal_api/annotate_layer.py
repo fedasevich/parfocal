@@ -1058,7 +1058,7 @@ async def list_shared_ai_objects(
     await require_ai_shown(connection, principal, row.project_id, slide_id)
     name = await connection.scalar(select(result_sets.c.name).where(result_sets.c.id == set_id))
     region_total, cell_total = await ai_counts(connection, set_id)
-    states = await check_states(connection, task_id, slide_id)
+    states = await check_states(connection, task_id, [slide_id])
     shown = await ai_shown_on(connection, principal, row.project_id, slide_id)
     classes = await class_ids(connection, set_id) if shown.claim else {}
 
