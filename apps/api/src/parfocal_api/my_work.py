@@ -13,14 +13,14 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.blinding import claim_hidden
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.count_work import counting_work
-from parfocal_api.disagreements import queue_of
+from parfocal_api.disagreements import queues_of
 from parfocal_api.finished_reviews import FinishedReview, finished_reviews, reviews_from
 from parfocal_api.notifications import member_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import BadRequestError
 from parfocal_api.project_access import readable_slide
 from parfocal_api.projects import code_of as project_code
-from parfocal_api.review_states import State, TaskStates, states_of, states_of_many, tasks_of
+from parfocal_api.review_states import State, TaskStates, states_of_many, tasks_of
 from parfocal_api.review_tasks import code_of as task_code
 from parfocal_api.tables import (
     ProjectRole,
@@ -342,10 +342,12 @@ async def list_tasks_assigned_by_me(
             .order_by(review_tasks.c.created_at.desc())
         )
     ).all()
+    every_state = await states_of_many(connection, list(rows))
+    queues = await queues_of(connection, [row.id for row in rows])
     result: list[AssignedTask] = []
     for row in rows:
-        states = await states_of(connection, row)
-        queue = len(await queue_of(connection, row.id))
+        states = every_state[row.id]
+        queue = len(queues[row.id])
         signed = row.signed_off_at is not None
         people: dict[uuid.UUID, list[bool]] = {}
         for slide in states.slides:

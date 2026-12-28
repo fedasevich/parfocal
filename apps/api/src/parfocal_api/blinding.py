@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -387,6 +388,46 @@ async def sees_reviewer(
         select(review_tasks.c.blinded).where(review_tasks.c.id == task_id)
     )
     return not blinded or submitted[me] is not None
+
+
+type ReviewerSight = Callable[[uuid.UUID, uuid.UUID | None], bool]
+
+
+async def reviewer_sight(
+    connection: AsyncConnection, principal: Principal, project_id: uuid.UUID, task_id: uuid.UUID
+) -> ReviewerSight:
+    if await sees_whole(connection, principal, project_id):
+        return lambda _slide_id, _reviewer: True
+    me = user_of(principal)
+    if me is None:
+        return lambda _slide_id, _reviewer: False
+    submitted = {
+        (row.slide_id, row.user_id): row.submitted_at
+        for row in await connection.execute(
+            select(
+                review_assignments.c.slide_id,
+                review_assignments.c.user_id,
+                review_assignments.c.submitted_at,
+            ).where(review_assignments.c.task_id == task_id)
+        )
+    }
+    hidden: set[uuid.UUID] = set()
+    if isinstance(principal, MemberPrincipal):
+        unread = await connection.execute(open_first_reads(principal))
+        hidden.update(row.slide_id for row in unread)
+    blinded = await connection.scalar(
+        select(review_tasks.c.blinded).where(review_tasks.c.id == task_id)
+    )
+
+    def sees(slide_id: uuid.UUID, reviewer: uuid.UUID | None) -> bool:
+        if reviewer == me:
+            return True
+        mine = (slide_id, me)
+        if reviewer is None or mine not in submitted or (slide_id, reviewer) not in submitted:
+            return False
+        return slide_id not in hidden and (not blinded or submitted[mine] is not None)
+
+    return sees
 
 
 async def require_seeing_reviewer(

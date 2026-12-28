@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -5,11 +6,14 @@ from typing import Any
 
 import pytest
 from db_support import ApiAs
+from sqlalchemy.ext.asyncio import AsyncConnection
 from submit_support import submitted as finished_submit
 from test_annotations import make_class, make_slide
+from test_audit import in_scope
 from workspace_support import join_project, make_project, make_workspace, owner
 
-from parfocal_api.principals import MemberPrincipal
+from parfocal_api.blinding import reviewer_sight, sees_reviewer
+from parfocal_api.principals import MemberPrincipal, database_scope
 from parfocal_api.tables import Role
 
 pytestmark = pytest.mark.db
@@ -569,3 +573,39 @@ def test_an_unblinded_reviewer_sees_every_assigned_reviewer(api: ApiAs, database
     seen = roster_seen(api, s, "first")
     assert seen["state_reviewers"] == sorted([s.user("first"), s.user("second")])
     assert seen["listed_count"] == 2
+
+
+def sights(database: str, s: Study, who: str) -> dict[tuple[str, str], tuple[bool, bool]]:
+    person = s.people[who]
+    slides = {"in the task": s.slide, "elsewhere": uuid.uuid4()}
+    readers: dict[str, uuid.UUID | None] = {name: one.user_id for name, one in s.people.items()}
+    readers["nobody"] = None
+
+    async def ask(connection: AsyncConnection) -> dict[tuple[str, str], tuple[bool, bool]]:
+        sees = await reviewer_sight(connection, person, s.project, s.task)
+        return {
+            (place, name): (
+                await sees_reviewer(connection, person, s.project, s.task, slide, reader),
+                sees(slide, reader),
+            )
+            for place, slide in slides.items()
+            for name, reader in readers.items()
+        }
+
+    return asyncio.run(in_scope(database, database_scope(person), ask))
+
+
+@pytest.mark.parametrize("hidden", [False, True])
+@pytest.mark.parametrize("blinded", [False, True])
+def test_asking_once_for_a_task_gives_the_same_sight_as_asking_for_each_reviewer(
+    api: ApiAs, database: str, blinded: bool, hidden: bool
+) -> None:
+    s = study(api, database, blinded=blinded, hidden=hidden)
+    answers: set[bool] = set()
+    for phase in ("start", "before-submit", "after-submit"):
+        step_to(api, s, phase)
+        for who in s.people:
+            for asked, (alone, together) in sights(database, s, who).items():
+                assert alone == together, (phase, who, asked)
+                answers.add(alone)
+    assert answers == {False, True}

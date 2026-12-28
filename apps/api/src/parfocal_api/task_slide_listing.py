@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.blinding import sees_reviewer
+from parfocal_api.blinding import reviewer_sight
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.project_access import adjudicated_slides
 from parfocal_api.tables import (
@@ -64,17 +64,15 @@ async def task_slides_of(
     ):
         decided.setdefault(slide_id, {})[user_id] = int(total)
     shown: dict[uuid.UUID, list[uuid.UUID]] = {}
+    sees = (
+        None
+        if whole or row.kind == TaskKind.COUNT
+        else await reviewer_sight(connection, principal, row.project_id, row.id)
+    )
     for slide in slide_rows:
         ids = reviewers.get(slide.slide_id, [])
-        if not whole:
-            ids = [
-                user
-                for user in ids
-                if row.kind == TaskKind.COUNT
-                or await sees_reviewer(
-                    connection, principal, row.project_id, row.id, slide.slide_id, user
-                )
-            ]
+        if sees is not None:
+            ids = [user for user in ids if sees(slide.slide_id, user)]
         shown[slide.slide_id] = ids
     return [
         TaskSlide(

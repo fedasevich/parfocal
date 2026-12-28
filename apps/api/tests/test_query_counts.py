@@ -195,3 +195,38 @@ def test_a_report_reads_a_fixed_number_of_queries_however_many_slides_the_task_h
         assert large <= 32, route
     queue = api(s.people["owner"]).get(f"/api/review-tasks/{many}/disagreement-queue").json()
     assert len(queue["rows"]) == 6
+
+
+def test_a_reviewer_reads_a_task_with_a_fixed_number_of_queries_however_many_slides(
+    api: ApiAs, database: str
+) -> None:
+    s = study(database)
+    both = [s.user("first"), s.user("second")]
+
+    def read(name: str, slides: list[uuid.UUID]) -> list[int]:
+        made = task(
+            api,
+            s,
+            name=name,
+            folder_ids=[],
+            slide_ids=[str(slide) for slide in slides],
+            reviewer_ids=both,
+        )
+        base = f"/api/review-tasks/{made['id']}"
+        return [queries(api, s, "first", route) for route in (base, f"{base}/states")]
+
+    slides = many_slides(database, s, 11)
+    small = read("Small", slides[:2])
+    large = read("Large", slides[2:])
+    assert large == small
+
+
+def test_the_tasks_i_assigned_read_a_fixed_number_of_queries_however_many_there_are(
+    api: ApiAs, database: str
+) -> None:
+    s = study(database)
+    disputed_round(api, database, s, "Round 1")
+    small = queries(api, s, "owner", "/api/me/assigned-tasks")
+    for name in ("Round 2", "Round 3"):
+        disputed_round(api, database, s, name)
+    assert queries(api, s, "owner", "/api/me/assigned-tasks") == small
