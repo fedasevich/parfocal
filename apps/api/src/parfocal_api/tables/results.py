@@ -92,6 +92,7 @@ result_sets = Table(
     one_of("status", ResultStatus),
     CheckConstraint("cell_count >= 0 AND region_count >= 0 AND zone_count >= 0", name="counts"),
     tenant_unique("id", "project_id"),
+    Index("ix_result_sets_job_id", "job_id"),
 )
 
 result_set_classes = Table(

@@ -472,6 +472,7 @@ review_edits = Table(
         "(retired = 'merged') = (merged_into_number IS NOT NULL AND merged_into_split IS NOT NULL)",
         name="merged_into",
     ),
+    Index("ix_review_edits_user_id_updated_at", "user_id", "updated_at"),
 )
 
 
@@ -693,6 +694,7 @@ review_decisions = Table(
         "('wrong_class' = ANY(reasons)) = (reason_class_id IS NOT NULL)",
         name="wrong_class_names_class",
     ),
+    Index("ix_review_decisions_user_id_updated_at", "user_id", "updated_at"),
 )
 
 review_skips = Table(
