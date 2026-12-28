@@ -395,7 +395,9 @@ export function useSavedAnnotations(
       told = true;
       retry = window.setTimeout(load, loadRetryMs);
     };
-    const load = () =>
+    const load = () => {
+      const groups = readLayerGroups(slideId, sharedTaskId);
+      groups.catch(() => {});
       void savedRecords(slideId, sharedTaskId, reviewTaskId).then((records) => {
         if (cancelled) return;
         if (records === null) return failed();
@@ -427,7 +429,7 @@ export function useSavedAnnotations(
           setDocument(grouped);
           setLoaded(true);
         };
-        void readLayerGroups(slideId, sharedTaskId).then(
+        void groups.then(
           (response) => {
             if (cancelled) return;
             const next = mergeRecords();
@@ -443,6 +445,7 @@ export function useSavedAnnotations(
           },
         );
       }, failed);
+    };
     load();
     return () => {
       cancelled = true;

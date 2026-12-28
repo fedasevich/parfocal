@@ -88,7 +88,7 @@ import { OpenFailureAlert } from "./open-failure-alert.tsx";
 import { type PictureSource, registerPictureSource } from "./picture-source.ts";
 import { useProposalEnter } from "./proposal-enter.ts";
 import { useReviewConflicts } from "./review-edit-conflict.tsx";
-import { type EngineRouteId, pickRoutes, type RoutePicker } from "./route-picker.ts";
+import { type EngineRouteId, pickRoutes, type RoutePicker, settleShown } from "./route-picker.ts";
 import { RunStreamLayer } from "./run-stream-layer.tsx";
 import { SampleOutlineLayers } from "./sample-outline-layers.tsx";
 import type { SlideAreaEntry } from "./slide-areas.ts";
@@ -131,6 +131,7 @@ import { railHasTool, type SlideWorkspace, setupOf, showsCountPanel } from "./wo
 
 type Phase =
   | { readonly state: "loading" }
+  | { readonly state: "open" }
   | { readonly state: "ready"; readonly fittedMs: number }
   | { readonly state: "failed"; readonly failure: OpenFailure };
 
@@ -576,15 +577,6 @@ function OpenedSlide({
         unfollow();
         viewport.dispose();
       };
-      const settleShown = async (): Promise<void> => {
-        try {
-          await viewport.liveRoute()?.whenIdle();
-        } catch (error) {
-          if (viewport.shownRoute() === "viv") throw error;
-          await picker?.fallBack(error instanceof Error ? error : new Error(String(error)));
-          await viewport.liveRoute()?.whenIdle();
-        }
-      };
       viewport.ready
         .then(() => {
           if (disposed) return;
@@ -597,7 +589,7 @@ function OpenedSlide({
             },
           });
           followRoute();
-          return picker.settled.then(settleShown);
+          return picker.settled;
         })
         .then(() => {
           if (disposed) return;
@@ -610,6 +602,11 @@ function OpenedSlide({
             shownRoute: viewport.shownRoute(),
             live: viewport.liveRoute,
           });
+          setPhase({ state: "open" });
+          return picker === null ? undefined : settleShown(viewport, picker);
+        })
+        .then(() => {
+          if (disposed) return;
           setPhase({ state: "ready", fittedMs: performance.now() - startedAt });
         })
         .catch(fail);
@@ -1121,7 +1118,9 @@ function OpenedSlide({
                         labelAs={magnificationLabel}
                       />
                     ) : null}
-                    {phase.state === "loading" ? <StageOpening /> : null}
+                    {phase.state === "loading" || phase.state === "open" ? (
+                      <StageOpening route={opened?.route ?? null} />
+                    ) : null}
                     {session ? (
                       <>
                         <SlideLookLink engine={session.engine} taskId={lookTaskId} />

@@ -1,8 +1,28 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Loader } from "@parfocal/ui/components/loader";
+import { useEffect, useState } from "react";
+import type { VivRoute } from "./viewer-engine.ts";
 
-export function StageOpening() {
+type SeenRoute = Pick<VivRoute, "residentTiles">;
+
+function useSlideSeen(route: SeenRoute | null): boolean {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (route === null || seen) return;
+    let frame = 0;
+    const look = () => {
+      if ((route.residentTiles() ?? 0) > 0) setSeen(true);
+      else frame = requestAnimationFrame(look);
+    };
+    look();
+    return () => cancelAnimationFrame(frame);
+  }, [route, seen]);
+  return seen;
+}
+
+export function StageOpening({ route }: { route: SeenRoute | null }) {
   const { t } = useLingui();
+  if (useSlideSeen(route)) return null;
   return (
     <div
       data-testid="stage-loading"
