@@ -2,6 +2,62 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.150.0 (2026-12-28)
+
+### Features
+
+- PILOT-172: Add the counting task contract, its client and its fakes
+- PILOT-172: Count cells in counting tasks on the server
+- PILOT-172: Add counting stained cells to the task form, the lists and a results page
+- PILOT-179: Give counting tasks a screen with its own rail, line and panel
+- PILOT-179: Name the result, the task's slides and why a state waits on the counting screen
+- PILOT-172: Tell the creator once that everyone has submitted their count
+
+### Fixes
+
+- PILOT-156: Remove a stain with a cross where the list is long
+- PILOT-173: Finish submitted counting tasks and measure drawn cells in the worker
+- PILOT-172: Name counting tasks in notices and show when people last counted
+- PILOT-172: Show everyone's counting progress and keep counting tasks out of the review tour
+- PILOT-172: Say counting in the notices, team and audit texts of counting tasks
+- PILOT-179: Keep the counting panel to counting and its buttons busy while they send
+- PILOT-172: Pick only countable slides and say which cells each agreement number covers
+- PILOT-177: Put a large change back whole when one part fails to save
+- PILOT-172: Say in plain words which cells the agreement rows hold
+
+### Performance
+
+- PILOT-179: Keep the counting icons off the first page
+
+### Refactoring
+
+- PILOT-179: Keep the slide stage under its length limit
+
+### Docs
+
+- TEST-065: Log v0.149.1
+- PILOT-163: Record that the doctor's slides are not there yet
+- TEST-065: Log the green run after the fake API fix
+- PILOT-172: Write down the eight counting tasks of the owner
+- PILOT-172: Decide how counting becomes its own kind of task
+- PILOT-172: Add slides that cannot be counted and thin outlines to the decision
+- PILOT-172: Refresh the route access page
+- PILOT-172: Log how counting tasks were built
+
+### Tests
+
+- TEST-065: Time notices inside the page and not from the test
+- TEST-065: Start the app only once the fake API answers
+- TEST-065: Ask the fake API outside the routes that tests hold back
+- PILOT-172: List the results page of a counting task among the routes
+- PILOT-172: Withdraw, restore and delete a counting task in the browser
+- PILOT-173: Reshape a cell of the model and extract the new texts
+- PILOT-172: Cover counting tasks in the walkthrough and the isolation tests
+
+### Other
+
+- PILOT-172: Raise the size budgets by what counting tasks added
+
 ## v0.149.1 (2026-12-27)
 
 ### Fixes
