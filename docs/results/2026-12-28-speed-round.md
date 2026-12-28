@@ -122,3 +122,15 @@ Asked 7 times each on v0.150.8 at about 18:40 UTC, time in the API: 320 ms (263 
 ## The deployed pages on v0.150.9
 
 Median of 5 opens at 20:56 UTC on a quiet Mac, viewer and task until the outlines and tools start: home 388, project 485, viewer 917, review task 1112 and evaluation 492 ms. The differences to v0.150.8 (viewer 964, task 1130 ms) are within the spread. A slide sends 27 requests in place of 28 and a review task 36 in place of 37. Two annotate tasks with 1 and 2 slides each sent one status request on opening, and the new route answered the same as the single route for all 3 slides, in 10 statements.
+
+## Requests of a task sent at once (PILOT-199)
+
+Two production builds against the deployed API, 7 rounds each in turns on 2026-12-28 at 22:28 UTC, normal speed, medians with ranges in ms until the outlines and tools start. The list row starts from a loaded project page and goes to the address that a click in a task list opens.
+
+| Way in | Before | After |
+|---|---|---|
+| A slide of a task from a list | 1177 (1029 to 1205) | 851 (800 to 890) |
+| Direct link to a slide in a task | 977 (895 to 1509) | 957 (874 to 1194) |
+| Direct link to a task | 1221 (1122 to 1789) | 1276 (1173 to 1683) |
+
+Only the way from a list is faster. The two direct links stay within the spread. The slowed computer was measured only on the fake API, where the list gained about 200 ms at 4 times slower and the direct links gained nothing clear. After this measurement the early answers for outlines and layers were tied to one opening, so that a person who comes straight back never gets an old copy.

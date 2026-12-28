@@ -1,20 +1,29 @@
-const earlyLifetimeMs = 30_000;
+const earlyLifetimeMs = 10_000;
+const sameOpeningMs = 2_000;
 
 const held = new Map<string, { readonly at: number; readonly answer: Promise<unknown> }>();
+const taken = new Map<string, number>();
 
-export function readEarly(key: string, read: () => Promise<unknown>, now = Date.now()): void {
-  const taken = held.get(key);
-  if (taken !== undefined && now - taken.at <= earlyLifetimeMs) return;
+export function readEarly(
+  key: string,
+  read: () => Promise<unknown>,
+  openedAt: number,
+  now = Date.now(),
+): void {
+  if ((taken.get(key) ?? Number.NEGATIVE_INFINITY) >= openedAt) return;
+  const waiting = held.get(key);
+  if (waiting !== undefined && openedAt - waiting.at <= sameOpeningMs) return;
   const answer = read();
   answer.catch(() => {});
   held.set(key, { at: now, answer });
 }
 
 export function takeEarly<T>(key: string, read: () => Promise<T>, now = Date.now()): Promise<T> {
-  const taken = held.get(key);
+  const waiting = held.get(key);
   held.delete(key);
-  if (taken === undefined || now - taken.at > earlyLifetimeMs) return read();
-  return (taken.answer as Promise<T>).catch(read);
+  taken.set(key, now);
+  if (waiting === undefined || now - waiting.at > earlyLifetimeMs) return read();
+  return (waiting.answer as Promise<T>).catch(read);
 }
 
 export const earlyKeys = {

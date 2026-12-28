@@ -95,17 +95,22 @@ async function ownReviewOf(
   client: QueryClient,
   task: ReviewTaskDetail,
   slideId: string,
+  openedAt: number,
 ): Promise<void> {
   const answer = await client.query(getGetMeQueryOptions());
   if (answer.status !== 200) return;
   const me = answer.data.user_id;
   if (reviewsTask(task, me)) ask(client, getGetMyDisplayQueryOptions(task.id));
   if (resultMissingOf(task.slides, slideId) || !assignedTo(task.slides, slideId, me)) return;
-  readEarly(earlyKeys.reviewed(task.id, slideId), () =>
-    client.query({
-      ...getGetReviewedLayerQueryOptions(task.id, slideId),
-      meta: askedAhead,
-    }),
+  readEarly(
+    earlyKeys.reviewed(task.id, slideId),
+    () =>
+      client.query({
+        ...getGetReviewedLayerQueryOptions(task.id, slideId),
+        staleTime: 0,
+        meta: askedAhead,
+      }),
+    openedAt,
   );
 }
 
@@ -113,27 +118,32 @@ function fromStage(
   client: QueryClient,
   { slideId, projectId }: SlidePlace,
   task: ReviewTaskDetail | undefined,
+  openedAt: number,
 ): void {
   if (task?.kind === "review" && task.ai_hidden_first_read) return;
   if (projectId !== undefined) ask(client, getListThreadsOnSlideQueryOptions(projectId, slideId));
   ask(client, getListSlideResultSetsQueryOptions(slideId));
   if (task?.kind === "annotate") {
     ask(client, taskStatusQuery(task.id));
-    readEarly(earlyKeys.groups(slideId, task.id), () => readLayerGroups(slideId, task.id));
+    readEarly(
+      earlyKeys.groups(slideId, task.id),
+      () => readLayerGroups(slideId, task.id),
+      openedAt,
+    );
     return;
   }
-  readEarly(earlyKeys.annotations(slideId), () => listAnnotations(slideId));
-  readEarly(earlyKeys.groups(slideId, null), () => readLayerGroups(slideId, null));
+  readEarly(earlyKeys.annotations(slideId), () => listAnnotations(slideId), openedAt);
+  readEarly(earlyKeys.groups(slideId, null), () => readLayerGroups(slideId, null), openedAt);
   if (task?.kind !== "review") return;
   ask(client, getGetReviewTaskStatesQueryOptions(task.id));
-  ownReviewOf(client, task, slideId).catch(() => {});
+  ownReviewOf(client, task, slideId, openedAt).catch(() => {});
 }
 
-export function askSlideAhead(client: QueryClient, place: SlidePlace): void {
+export function askSlideAhead(client: QueryClient, place: SlidePlace, openedAt = Date.now()): void {
   const { slideId, taskId } = place;
   if (taskId === undefined) {
     fromAddress(client, place, undefined);
-    fromStage(client, place, undefined);
+    fromStage(client, place, undefined, openedAt);
     return;
   }
   const cached = client.getQueryData<getReviewTaskResponse>(getGetReviewTaskQueryKey(taskId));
@@ -153,7 +163,7 @@ export function askSlideAhead(client: QueryClient, place: SlidePlace): void {
       const task = answer.data;
       const known = { ...place, projectId: place.projectId ?? task.project_id };
       fromAddress(client, known, task.kind);
-      fromStage(client, known, task);
+      fromStage(client, known, task, openedAt);
     })
     .catch(() => {});
 }
