@@ -51,6 +51,7 @@ export interface RendererRoute<Slide extends EngineSlide = EngineSlide> {
   setSlideContrast(factor: number): void;
   picture(): HTMLCanvasElement | null;
   whenIdle(signal?: AbortSignal): Promise<void>;
+  whenPictureLoaded?(signal?: AbortSignal): Promise<void>;
   destroy(): void;
 }
 

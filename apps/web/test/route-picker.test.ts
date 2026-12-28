@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   type EngineRouteId,
   pickRoutes,
+  pictureLoaded,
   type RouteSwitchable,
   settleShown,
 } from "../src/viewer/route-picker.ts";
@@ -186,4 +187,18 @@ test("passes on a failure of the main renderer", async () => {
   const { viewport, picker, told } = settling("viv", reason);
   await assert.rejects(settleShown(viewport, picker), reason);
   assert.deepEqual(told, []);
+});
+
+test("says the picture is loaded only when the renderer can tell and did not fail", async () => {
+  const live = (whenPictureLoaded?: () => Promise<void>) => ({
+    shownRoute: (): EngineRouteId => "viv",
+    liveRoute: () => ({
+      whenIdle: () => Promise.reject(new Error("not asked")),
+      ...(whenPictureLoaded ? { whenPictureLoaded } : {}),
+    }),
+  });
+  assert.equal(await pictureLoaded(live(() => Promise.resolve())), true);
+  assert.equal(await pictureLoaded(live(() => Promise.reject(new Error("lost")))), false);
+  assert.equal(await pictureLoaded(live()), false);
+  assert.equal(await pictureLoaded({ shownRoute: () => "viv", liveRoute: () => null }), false);
 });

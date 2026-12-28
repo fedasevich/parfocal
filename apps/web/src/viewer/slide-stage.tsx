@@ -88,7 +88,13 @@ import { OpenFailureAlert } from "./open-failure-alert.tsx";
 import { type PictureSource, registerPictureSource } from "./picture-source.ts";
 import { useProposalEnter } from "./proposal-enter.ts";
 import { useReviewConflicts } from "./review-edit-conflict.tsx";
-import { type EngineRouteId, pickRoutes, type RoutePicker, settleShown } from "./route-picker.ts";
+import {
+  type EngineRouteId,
+  pickRoutes,
+  pictureLoaded,
+  type RoutePicker,
+  settleShown,
+} from "./route-picker.ts";
 import { RunStreamLayer } from "./run-stream-layer.tsx";
 import { SampleOutlineLayers } from "./sample-outline-layers.tsx";
 import type { SlideAreaEntry } from "./slide-areas.ts";
@@ -334,6 +340,7 @@ function OpenedSlide({
   const smartQueue = useRef<SmartQueueControl | null>(null);
   const [phase, setPhase] = useState<Phase>({ state: "loading" });
   const [session, setSession] = useState<Session | null>(null);
+  const started = session !== null || phase.state !== "loading";
   const [opened, setOpened] = useState<{
     readonly engine: ViewerEngine;
     readonly route: VivRoute | null;
@@ -553,6 +560,20 @@ function OpenedSlide({
             : { ...previous, route: viewport.route(), shownRoute: viewport.shownRoute() },
         );
       };
+      let sessionStarted = false;
+      const startSession = () => {
+        if (disposed || sessionStarted) return;
+        sessionStarted = true;
+        setSession({
+          engine: viewport.engine,
+          module: engine,
+          overview: viewport.overview,
+          open: opening.request,
+          route: viewport.route(),
+          shownRoute: viewport.shownRoute(),
+          live: viewport.liveRoute,
+        });
+      };
       const unprovide = provideDebug({
         getRoute: () => viewport.shownRoute(),
         ...debugCameraOf(viewport.engine),
@@ -589,19 +610,16 @@ function OpenedSlide({
           });
           followRoute();
           const picked = picker;
-          return picked.settled.then(() => settleShown(viewport, picked));
+          return picked.settled
+            .then(() => pictureLoaded(viewport))
+            .then((loaded) => {
+              if (loaded) startSession();
+              return settleShown(viewport, picked);
+            });
         })
         .then(() => {
           if (disposed) return;
-          setSession({
-            engine: viewport.engine,
-            module: engine,
-            overview: viewport.overview,
-            open: opening.request,
-            route: viewport.route(),
-            shownRoute: viewport.shownRoute(),
-            live: viewport.liveRoute,
-          });
+          startSession();
           setPhase({ state: "ready", fittedMs: performance.now() - startedAt });
         })
         .catch(fail);
@@ -723,7 +741,7 @@ function OpenedSlide({
                       className={toolsLayout === "dock" ? "top-15" : ""}
                     />
                     <GpuWaitNotice />
-                    {phase.state !== "loading" &&
+                    {started &&
                     drawsContextBar({ ...contextModel, proposals: proposalCount, hintsShown }) ? (
                       <ContextBarView
                         model={barModel}
@@ -1141,7 +1159,7 @@ function OpenedSlide({
                       </DockCard>
                     )}
                     <StageNotices
-                      showSave={phase.state !== "loading"}
+                      showSave={started}
                       saveState={saved.saveState}
                       unsaved={saved.unsaved}
                       attempt={saved.saveAttempt}

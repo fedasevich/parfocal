@@ -91,4 +91,22 @@ Home was ready after 6.4 s on v0.150.3 at 13:53 UTC and after 4.6 s on v0.150.5 
 
 - PILOT-189 (the evaluation page asks fewer questions) and PILOT-190 (a request that only reads answers before its commits).
 - PILOT-191 (the other busy pages send few statements too).
-- TODO: the viewer and the task on a quiet Mac.
+
+## The wait after the last tile (PILOT-194)
+
+Timed on 2026-12-28 with a marked build of v0.150.7 against the deployed API. On five slides from 15,374 x 17,497 to 131,072 x 100,352 pixels the visible tiles were loaded 150 to 240 ms after they were asked for, and the outlines and tools started another 200 to 300 ms later, when the tiles had faded in. On CMU-1-Small-Region, which has one level, Viv's background image also decodes the whole slide a second time, which took 690 ms.
+
+The outlines and tools now start when the visible tiles are loaded. Median of 6 opens each, old and new taking turns, in ms.
+
+| Review task | Outlines and tools | First camera rest | Picture seen |
+|---|---|---|---|
+| Normal speed, before | 1550 | 2036 | 937 |
+| Normal speed, after | 1223 | 1720 | 952 |
+| Slowed 4 times, software drawing, before | 1921 | 2863 | 1301 |
+| Slowed 4 times, software drawing, after | 1736 | 2682 | 1276 |
+
+On a slide of 130,546 x 57,440 pixels the tools start after 804 instead of 1110 ms at normal speed, and after 1328 instead of 1393 ms on the slowed computer (4 opens each). The ready mark of the stage now comes later in a task, 1838 instead of 1550 ms, because it waits for the flight to the first object, which starts earlier. So compare the outlines and not the ready mark across this change.
+
+## The deployed pages on v0.150.7
+
+Median of 7 opens on a quiet Mac at 17:26 UTC, ready in ms: Home 425, project 443, viewer 1265, review task 1498, evaluation 439.

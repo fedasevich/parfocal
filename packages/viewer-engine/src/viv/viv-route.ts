@@ -637,7 +637,14 @@ export function createVivRoute(
     changed();
   };
 
-  const whenIdle = (signal?: AbortSignal) =>
+  const pictureLoaded = (): boolean => {
+    if (failure !== null || shown === null) return true;
+    if (!gpuUsable() || !shown.layer.isLoaded) return false;
+    if ((countResidentTiles(deck) ?? 0) > 0) return true;
+    return renderedChanges === changes && shown.levels.pending() === 0;
+  };
+
+  const whenCalm = (isCalm: () => boolean, frames: number, signal?: AbortSignal) =>
     new Promise<void>((resolve, reject) => {
       let calm = 0;
       const check = () => {
@@ -649,10 +656,10 @@ export function createVivRoute(
           reject(new Error("Waiting for the Viv route was aborted", { cause: signal.reason }));
           return;
         }
-        const isSettled = settled();
-        if (!isSettled) sleep?.wake("poll");
-        calm = isSettled ? calm + 1 : 0;
-        if (calm >= idleFramesRequired) {
+        const calmNow = isCalm();
+        if (!calmNow) sleep?.wake("poll");
+        calm = calmNow ? calm + 1 : 0;
+        if (calm >= frames) {
           resolve();
           return;
         }
@@ -660,6 +667,10 @@ export function createVivRoute(
       };
       requestAnimationFrame(check);
     });
+
+  const whenIdle = (signal?: AbortSignal) => whenCalm(settled, idleFramesRequired, signal);
+
+  const whenPictureLoaded = (signal?: AbortSignal) => whenCalm(pictureLoaded, 1, signal);
 
   return {
     get canvas() {
@@ -670,6 +681,7 @@ export function createVivRoute(
     },
     gpu: { status: guard.status, stats: guard.stats, failure: () => failure },
     whenIdle,
+    whenPictureLoaded,
     isSettled: settled,
     loadState: () => shown?.levels.loadState() ?? idleLoadState,
     failedTiles: () => shown?.levels.failures() ?? [],

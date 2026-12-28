@@ -27,7 +27,10 @@ export interface RoutePickerOptions {
 
 export interface SettlingViewport {
   readonly shownRoute: () => EngineRouteId;
-  readonly liveRoute: () => { readonly whenIdle: () => Promise<void> } | null;
+  readonly liveRoute: () => {
+    readonly whenIdle: () => Promise<void>;
+    readonly whenPictureLoaded?: () => Promise<void>;
+  } | null;
 }
 
 export interface RoutePicker {
@@ -94,6 +97,15 @@ export function pickRoutes(options: RoutePickerOptions): RoutePicker {
       unsubscribe();
     },
   };
+}
+
+export async function pictureLoaded(viewport: SettlingViewport): Promise<boolean> {
+  const route = viewport.liveRoute();
+  if (route?.whenPictureLoaded === undefined) return false;
+  return route.whenPictureLoaded().then(
+    () => true,
+    () => false,
+  );
 }
 
 export async function settleShown(

@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-28
 
+- PILOT-194 (outlines and tools start as soon as the picture is loaded): they waited for the tiles to fade in, 0.2 to 0.4 s on every slide. Now they start when the visible tiles are loaded, 1223 instead of 1550 ms in a review task and 1736 instead of 1921 on a slowed computer.
+- Released and deployed v0.150.7 (deploy run 52346059795, cost TODO): ten busy pages in few statements, one request for the task list of a project, and the guided review foot. CI of v0.150.6 was green. Pages opened read-only on the deployed app for timing.
 - PILOT-193 (the task list of a project asks once for the states of all its tasks): the database test that holds the new route equal to the single routes had no db marker and did not run until the release checks of 2026-12-28, where a missing entry in test_route_access.py led to it. It has the marker now and passes, a reviewer without a task gets an empty list.
 - PILOT-192 (guided review keeps its answers in reach, and typing in a long slide list does not lag): the answers, Previous and Skip stand in the foot of the panel, the reason stands beside Submit from 1440 px, the slide list draws only the rows that change, and leaving asks first while an AI cell edit is being saved.
 - Looked at tile-access (signed access to slide bytes), which waits for two R2 reads, and left it as it is. The ranges hide the label of a slide, so a stale copy on the slide row could show one, and the reads already run beside the permission check.
