@@ -2,6 +2,20 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.150.11 (2026-12-28)
+
+### Fixes
+
+- PILOT-198: Draw outlines in the disagreement queue again
+
+### Docs
+
+- PILOT-200: Write down the saves that send one statement per row
+
+### Tests
+
+- TEST-065: Pick the tests of a changed address and a changed shared component
+
 ## v0.150.10 (2026-12-28)
 
 ### Fixes
