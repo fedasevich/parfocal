@@ -27,13 +27,28 @@ class AffectedTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
         for name, text in FILES.items():
-            path = self.root / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text)
+            self.write(name, text)
+
+    def write(self, name: str, text: str) -> None:
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
 
     def test_a_changed_component_picks_the_specs_that_look_for_it(self) -> None:
         changed = ["apps/web/src/card.tsx", "apps/web/e2e/changed.spec.ts"]
         self.assertEqual(specs_for(self.root, changed), ["e2e/changed.spec.ts", "e2e/card.spec.ts"])
+
+    def test_a_changed_page_picks_the_specs_that_open_its_address(self) -> None:
+        self.write("apps/web/src/routes/tasks.$taskId.comments.tsx", "")
+        self.write("apps/web/e2e/bell.spec.ts", r"toHaveURL(/\/tasks\/[0-9a-f-]+\/comments\?/)")
+        found = specs_for(self.root, ["apps/web/src/routes/tasks.$taskId.comments.tsx"])
+        self.assertEqual(found, ["e2e/bell.spec.ts"])
+
+    def test_a_changed_shared_component_picks_the_specs_that_look_for_its_slot(self) -> None:
+        self.write("packages/ui/src/components/zone.tsx", '<section data-slot="zone" />')
+        self.write("apps/web/e2e/shapes.spec.ts", """page.locator('[data-slot="zone"]')""")
+        found = specs_for(self.root, ["packages/ui/src/components/zone.tsx"])
+        self.assertEqual(found, ["e2e/shapes.spec.ts"])
 
     def test_a_change_to_the_start_of_the_app_picks_the_specs_of_signing_in(self) -> None:
         for file in ("apps/web/src/query-client.ts", "apps/web/src/session/ask.ts"):
