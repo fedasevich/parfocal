@@ -13,7 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components
 import { PinnedSlideStrip } from "@parfocal/ui/components/review-popovers";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useEverySlide } from "../every-slide.ts";
 import { ViewingNow } from "../presence/viewing-now.tsx";
 import { formatDue } from "../screens/format.ts";
@@ -286,6 +286,7 @@ function TopBar({
     annotate: t`Annotate`,
     count: t`Count`,
   };
+  const submitReasonId = useId();
   const me = okData(useGetMe().data);
   const reviewTask = task?.kind === "review";
   const showsExport =
@@ -499,9 +500,19 @@ function TopBar({
             <Trans>The slide was not submitted. Nothing was lost.</Trans>
           </InlineError>
         ) : null}
+        {onSubmit && reviewTask && review?.submitReason !== undefined ? (
+          <span
+            id={submitReasonId}
+            data-testid="top-submit-reason"
+            className="hidden shrink-0 whitespace-nowrap text-caption text-fg-dim min-[1440px]:inline"
+          >
+            {review.submitReason}
+          </span>
+        ) : null}
         {onSubmit && reviewTask ? (
           <Button
             variant="primary"
+            aria-describedby={review?.submitReason === undefined ? undefined : submitReasonId}
             data-testid="top-submit"
             data-submitted={submitState?.submitted === true}
             className={halo ? "pf-submit-halo" : undefined}
