@@ -17,6 +17,7 @@ import {
 } from "@parfocal/api-client";
 import { useQuery } from "@tanstack/react-query";
 import { withEditReason } from "./edit-reason.ts";
+import { everyPage } from "./every-page.ts";
 
 export type { SharedAiObject };
 
@@ -102,14 +103,15 @@ export async function readSharedAiObjects(
   taskId: string,
   slideId: string,
 ): Promise<Answer<SharedAiObjects>> {
-  const first = await aiPage(taskId, slideId, 0);
-  const objects = [...first.data.objects];
-  while (objects.length < first.data.total) {
-    const page = await aiPage(taskId, slideId, objects.length);
-    if (page.data.objects.length === 0) break;
-    objects.push(...page.data.objects);
-  }
-  return { ...first, data: { ...first.data, objects } };
+  const { first, objects } = await everyPage(
+    async (offset) => {
+      const answer = await aiPage(taskId, slideId, offset);
+      return { ...answer.data, answer };
+    },
+    (item) => item.object,
+    (page) => `${page.total}:${page.result_set_id}`,
+  );
+  return { ...first.answer, data: { ...first.answer.data, objects } };
 }
 
 export const sharedAiObjectsKey = (taskId: string, slideId: string) =>
@@ -134,14 +136,14 @@ export async function readReviewOrder(
   taskId: string,
   slideId: string,
 ): Promise<Answer<ReviewOrder>> {
-  const first = await orderPage(taskId, slideId, 0);
-  const objects = [...first.data.objects];
-  while (objects.length < first.data.total) {
-    const page = await orderPage(taskId, slideId, objects.length);
-    if (page.data.objects.length === 0) break;
-    objects.push(...page.data.objects);
-  }
-  return { ...first, data: { ...first.data, objects } };
+  const { first, objects } = await everyPage(
+    async (offset) => {
+      const answer = await orderPage(taskId, slideId, offset);
+      return { ...answer.data, answer };
+    },
+    (item) => item.object,
+  );
+  return { ...first.answer, data: { ...first.answer.data, objects } };
 }
 
 export const useFullReviewOrder = (taskId: string, slideId: string, enabled: boolean) =>
