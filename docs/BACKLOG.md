@@ -5992,6 +5992,14 @@ Done when a result file shows on differently stained slides how far the positive
   Found on 2026-12-28 by timing every tile read of the deployed viewer. On real slides every visible tile was in after about 0.75 s, and the outlines and tools waited until about 1.03 s for the tiles to finish fading in, and on a slide with one level also for a second read of the whole slide.
   Done when the outlines and tools start once the visible tiles are loaded, the ready mark still means that everything is drawn and calm, and the review outlines and the first camera rest come earlier than before at normal speed and on a slowed computer.
   Depends on PILOT-184. Size: S.
+- [ ] PILOT-195 · The viewer asks for each thing once and only when it is shown
+  Found on 2026-12-28 in the web audit and in the timings of v0.150.8. Opening a slide sends 28 requests and a review task 37. The project classes are asked twice, the model runs twice, the run panel asks for models, runs and estimates while it is closed, and the annotate panel asks for the status of every slide.
+  Done when no request is sent twice while a slide or a task opens, a closed panel asks for nothing it does not show, a browser test holds the number of requests for both pages, and nothing on the screen appears later or empty.
+  Depends on PILOT-194. Size: M.
+- [ ] PILOT-196 · The access to a slide file answers faster
+  Found on 2026-12-28 in the timings of v0.150.8. The tiles wait for tile-access, which takes about 330 ms in a review task, 235 of them in the API over 7 statements and two reads from storage.
+  Done when it sends at most 4 statements, the opening is still recorded before the answer and the label ranges are still read from storage on every call, refusals stay the same, and it is measured on the deployed app before and after.
+  Depends on PILOT-190. Size: S.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
