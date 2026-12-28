@@ -119,36 +119,6 @@ test("the comment tool on a cell anchors to the cell, and a region lists and reo
   expect(listed.join(" ")).not.toContain("Pin");
   await cards(page).filter({ hasText: "Empty stroma here" }).locator("button").first().click();
   await expect(page.getByTestId("pin-thread")).toContainText("Empty stroma here");
-
-  await page.evaluate((to) => {
-    const state: unknown = window.history.state;
-    const before = (state ?? {}) as Record<string, unknown>;
-    const index = Number(before["__TSR_index"] ?? 0) + 1;
-    window.history.pushState(
-      { ...before, __TSR_index: index, key: "e2e", __TSR_key: "e2e" },
-      "",
-      to,
-    );
-    const pushed: unknown = window.history.state;
-    window.dispatchEvent(new PopStateEvent("popstate", { state: pushed }));
-  }, `/tasks/${rt14}/comments?slide=${cellsSlide}`);
-  await expect(page.getByTestId("slide-stage")).toHaveCount(0);
-  const region = cards(page).filter({ hasText: "Empty stroma here" });
-  await expect(region).toContainText("Region");
-  await region.locator("button").first().click();
-  const reader = page.getByTestId("thread-reader");
-  await expect(reader).toContainText("Region");
-  await expect(reader.getByTestId("pin-thread")).toContainText("Empty stroma here");
-  await reader.getByRole("textbox").click();
-  await page.keyboard.type("Agreed, see ");
-  await page.keyboard.type("#Reg");
-  await page.getByRole("option", { name: /Region 1/ }).click();
-  await page.keyboard.press("Enter");
-  await expect(
-    reader.locator('[data-slot="comment-link"]', { hasText: "#Region 1" }),
-  ).toBeVisible();
-  await reader.getByRole("button", { name: "All comments" }).click();
-  await expect(reader).toHaveCount(0);
 });
 
 test("the compare view keeps the comments of the live pane on that pane", async ({ page }) => {

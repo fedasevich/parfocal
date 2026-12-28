@@ -29,7 +29,12 @@ import {
 import { useGoTo } from "../../shell/router-link.tsx";
 import { handled, PasswordInput, problemText } from "./auth-inputs.tsx";
 import type { SignInScene } from "./scenes.ts";
-import { emailDomain, organisationDomain, organisationSignInUrl } from "./sign-in-rules.ts";
+import {
+  emailDomain,
+  organisationDomain,
+  organisationSignInUrl,
+  withReturn,
+} from "./sign-in-rules.ts";
 import { looksLikeEmail } from "./sign-up-rules.ts";
 
 export type Flow = {
@@ -198,7 +203,7 @@ export function EmailForm({ flow }: { flow: Flow }) {
         <Trans>Sign in with your organisation</Trans>
       </Button>
       <AuthFoot>
-        <Trans>New to Parfocal?</Trans> <SignUpLink />
+        <Trans>New to Parfocal?</Trans> <SignUpLink returnTo={flow.returnTo} />
         <DotSeparator />
         <Trans>Invited? Open the link in your email</Trans>
       </AuthFoot>
@@ -305,10 +310,10 @@ export function SsoForm({ flow }: { flow: Flow }) {
   );
 }
 
-function SignUpLink() {
+function SignUpLink({ returnTo }: { returnTo: string | null }) {
   const goTo = useGoTo();
   return (
-    <AuthLink onClick={() => void goTo("/sign-up")}>
+    <AuthLink onClick={() => void goTo(withReturn("/sign-up", returnTo))}>
       <Trans>Create an account</Trans>
     </AuthLink>
   );

@@ -1,9 +1,7 @@
 import type { MoreItem } from "@parfocal/ui/components/review-popovers";
-import type { ReviewMode } from "@parfocal/ui/components/review-top-bar";
 import { destinations } from "../../shell/destinations.ts";
 
 export type TopBarMoreContext = {
-  mode: ReviewMode;
   projectId: string;
   slideId: string;
   taskId: string | undefined;
@@ -27,7 +25,6 @@ export function slidePickerSummary(input: {
 }
 
 export function topBarMoreItems({
-  mode,
   projectId,
   slideId,
   taskId,
@@ -75,12 +72,5 @@ export function topBarMoreItems({
       onSelect: () => go(destinations.settings("display")),
     },
   ];
-  if (mode === "annotate" && taskId) {
-    items.splice(1, 0, {
-      icon: "comment",
-      label: "Ask for a second opinion",
-      onSelect: () => go(`/tasks/${taskId}/comments`),
-    });
-  }
   return items;
 }

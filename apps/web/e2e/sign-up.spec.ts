@@ -8,6 +8,7 @@ const fillAccount = async (page: Page, overrides: { email?: string; password?: s
   await page.getByRole("textbox", { name: "Full name" }).fill("Jana Nováková");
   await page.getByRole("textbox", { name: "Work email" }).fill(overrides.email ?? newEmail);
   await page.getByLabel("Password", { exact: true }).fill(overrides.password ?? password);
+  await page.getByRole("checkbox", { name: /I agree/ }).check();
 };
 
 const typeCode = (page: Page, digits: string) =>

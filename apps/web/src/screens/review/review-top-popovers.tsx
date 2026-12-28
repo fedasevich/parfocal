@@ -302,7 +302,6 @@ export function useReviewTopPopovers({
       : [
           ...topBarMoreItems({
             mayRun,
-            mode,
             projectId,
             slideId: session.slideId,
             taskId: task?.id,

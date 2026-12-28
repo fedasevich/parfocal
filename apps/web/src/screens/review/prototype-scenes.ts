@@ -1,4 +1,3 @@
-import { linkOptions } from "@tanstack/react-router";
 import { slideLink } from "../../flow-map/targets.ts";
 import { type LivePlace, placeOfGuidedScene } from "../../viewer/old-scenes.ts";
 
@@ -91,16 +90,6 @@ export function reviewPrototypeLinks(projectId: string, taskId: string, slideId:
       label: "Cells on the slide",
       note: "The cells strip over the slide",
       link: slideLink(ids, { mode: "cells" }),
-    },
-    {
-      key: "comments",
-      label: "Comments on IDs",
-      note: "Threads on A1 with T2 open on the slide",
-      link: linkOptions({
-        to: "/tasks/$taskId/comments",
-        params: { taskId },
-        search: { slide: slideId, thread: "T2" },
-      }),
     },
   ];
 }

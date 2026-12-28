@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ApiError, useAcceptInvitation, useGetInvitePreview } from "@parfocal/api-client";
+import { ApiError, useAcceptInvitation, useGetInvitePreview, useGetMe } from "@parfocal/api-client";
 import { AuthField, AuthFoot, AuthForm, AuthHeading } from "@parfocal/ui/components/auth";
 import { Banner } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
@@ -21,6 +21,7 @@ import { okData } from "../placeholder.tsx";
 import { handled, problemText } from "./auth-inputs.tsx";
 import { PitchLayout } from "./auth-side.tsx";
 import type { InviteScene } from "./scenes.ts";
+import { withReturn } from "./sign-in-rules.ts";
 
 type Props = {
   token: string | undefined;
@@ -61,8 +62,9 @@ export function InviteScreen({ token, scene, change }: Props) {
     query: { retry: false, enabled: token !== undefined },
   });
   const preview = okData(previewQuery.data);
+  const me = useGetMe({ query: { retry: false } });
   const accept = useAcceptInvitation(handled);
-  const [agreed, setAgreed] = useState(true);
+  const [agreed, setAgreed] = useState(false);
   const [unagreed, setUnagreed] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
   const goTo = useGoTo();
@@ -101,6 +103,11 @@ export function InviteScreen({ token, scene, change }: Props) {
       </PitchLayout>
     );
   if (preview === undefined) return <PitchLayout>{null}</PitchLayout>;
+  const back = `/invite?token=${encodeURIComponent(token)}&scene=account`;
+  const acceptInvite = () => {
+    if (okData(me.data) !== undefined) change("account");
+    else void goTo(withReturn("/sign-up", back));
+  };
   const join = () => {
     setUnagreed(!agreed);
     setRefused(null);
@@ -122,13 +129,13 @@ export function InviteScreen({ token, scene, change }: Props) {
         },
         onError: (error) => {
           const status = error instanceof ApiError ? error.status : 0;
+          const code = error instanceof ApiError ? error.problem?.code : undefined;
           if (status === 401) {
-            const back = `/invite?token=${encodeURIComponent(token)}&scene=account`;
-            void goTo(`/sign-in?return_to=${encodeURIComponent(back)}`);
+            void goTo(withReturn("/sign-in", back));
             return;
           }
           setRefused(
-            status === 403
+            code === "invitation-for-someone-else"
               ? t`Sign in with ${preview.email}, the address the invite was sent to.`
               : problemText(error, t`You could not join. Try again.`),
           );
@@ -168,20 +175,27 @@ export function InviteScreen({ token, scene, change }: Props) {
               className="h-9 opacity-80"
             />
           </AuthField>
-          <span className="flex items-center gap-2.25 text-body-sm text-fg-dim">
-            <Checkbox
-              id="invite-terms"
-              checked={agreed}
-              aria-invalid={unagreed || undefined}
-              onCheckedChange={(checked) => setAgreed(checked === true)}
-            />
-            <label htmlFor="invite-terms">
-              <Trans>I agree to the terms and the data processing agreement</Trans>
-            </label>
-          </span>
-          {unagreed || refused !== null ? (
+          <div className="grid gap-1.5">
+            <span className="flex items-center gap-2.25 text-body-sm text-fg-dim">
+              <Checkbox
+                id="invite-terms"
+                checked={agreed}
+                aria-invalid={unagreed || undefined}
+                onCheckedChange={(checked) => setAgreed(checked === true)}
+              />
+              <label htmlFor="invite-terms">
+                <Trans>I agree to the terms and the data processing agreement</Trans>
+              </label>
+            </span>
+            {unagreed && !agreed ? (
+              <span role="alert" className="text-body-sm text-bad">
+                <Trans>Agree to the terms and the data processing agreement.</Trans>
+              </span>
+            ) : null}
+          </div>
+          {refused !== null ? (
             <Banner inline tone="bad" icon="warn">
-              {refused ?? t`Agree to the terms and the data processing agreement.`}
+              {refused}
             </Banner>
           ) : null}
           <Button variant="primary" size="lg" block busy={accept.isPending} onClick={join}>
@@ -263,10 +277,10 @@ export function InviteScreen({ token, scene, change }: Props) {
             </Fact>
           </dl>
         </section>
-        <Button variant="primary" size="lg" block onClick={() => change("account")}>
+        <Button variant="primary" size="lg" block busy={me.isPending} onClick={acceptInvite}>
           <Trans>Accept and create my account</Trans>
         </Button>
-        <Button size="lg" block onClick={() => void goTo("/sign-in")}>
+        <Button size="lg" block onClick={() => void goTo(withReturn("/sign-in", back))}>
           <Trans>I already have an account, sign in</Trans>
         </Button>
         <AuthFoot>

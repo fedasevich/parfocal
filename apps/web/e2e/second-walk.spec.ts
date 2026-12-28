@@ -1,20 +1,49 @@
 import { expect, type Page, test } from "./a11y.ts";
 
-async function refuseAccept(page: Page, status: number) {
+type Refusal = { status: number; code?: string; title: string };
+
+async function refuseAccept(page: Page, refusal: Refusal) {
   await page.addInitScript((answer) => {
     const real = window.fetch.bind(window);
     window.fetch = (input, init) => {
       const url = input instanceof Request ? input.url : String(input);
       if (!url.includes("/api/invitations/accept")) return real(input, init);
       return Promise.resolve(
-        new Response(JSON.stringify({ title: "Refused", status: answer, code: "refused" }), {
-          status: answer,
+        new Response(JSON.stringify({ type: "about:blank", ...answer }), {
+          status: answer.status,
           headers: { "content-type": "application/problem+json" },
         }),
       );
     };
-  }, status);
+  }, refusal);
 }
+
+async function signedOutUntilTheCodeIsConfirmed(page: Page) {
+  await page.addInitScript(() => {
+    const real = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      const joined = window.sessionStorage.getItem("e2e.confirmed") !== null;
+      if (!joined && /\/api\/(me|invitations\/accept)(\?|$)/.test(url)) {
+        return new Response(JSON.stringify({ title: "Sign in to continue", status: 401 }), {
+          status: 401,
+          headers: { "content-type": "application/problem+json" },
+        });
+      }
+      const answer = await real(input, init);
+      if (url.includes("/api/auth/sign-up/confirm") && answer.ok) {
+        window.sessionStorage.setItem("e2e.confirmed", "yes");
+      }
+      return answer;
+    };
+  });
+}
+
+const invitation = "/invite?token=rt14-simona&scene=account";
+
+const join = (page: Page) => page.getByRole("button", { name: "Join and open my first slide" });
+
+const agree = (page: Page) => page.getByRole("checkbox", { name: /I agree/ }).check();
 
 test("setup keeps every button on screen at 1280 by 720", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
@@ -66,7 +95,7 @@ test("an invitation asks for nothing it cannot save and holds back without conse
   await expect(page.getByRole("textbox", { name: "Email" })).toBeVisible();
   await expect(page.locator('input[type="password"]')).toHaveCount(0);
   await expect(page.getByRole("textbox")).toHaveCount(1);
-  await page.getByRole("checkbox", { name: /I agree/ }).click();
+  await expect(page.getByRole("checkbox", { name: /I agree/ })).not.toBeChecked();
   await page.getByRole("button", { name: "Join and open my first slide" }).click();
   await expect(page.getByRole("alert")).toHaveText(
     "Agree to the terms and the data processing agreement.",
@@ -74,36 +103,86 @@ test("an invitation asks for nothing it cannot save and holds back without conse
   await expect(page).toHaveURL(/\/invite\?/);
 });
 
-test("an invitation for another address says so and stays on the page", async ({ page }) => {
-  await refuseAccept(page, 403);
-  await page.goto("/invite?token=rt14-simona&scene=account");
-  await page.getByRole("button", { name: "Join and open my first slide" }).click();
-  await expect(page.getByRole("alert")).toHaveText(
+const refusals: [string, Refusal, string][] = [
+  [
+    "another address",
+    { status: 403, code: "invitation-for-someone-else", title: "Sent to another address" },
     "Sign in with simona@fnvltava.example, the address the invite was sent to.",
-  );
-  await expect(page).toHaveURL(/\/invite\?/);
+  ],
+  [
+    "a suspended workspace",
+    { status: 403, code: "tenant-suspended", title: "This workspace is suspended" },
+    "This workspace is suspended",
+  ],
+  [
+    "a used invitation",
+    { status: 409, code: "invitation-used", title: "This invitation has already been accepted" },
+    "This invitation has already been accepted",
+  ],
+  [
+    "a member",
+    {
+      status: 409,
+      code: "already-a-member",
+      title: "This person is already a member of this workspace",
+    },
+    "This person is already a member of this workspace",
+  ],
+];
+
+for (const [who, refusal, shown] of refusals) {
+  test(`joining with ${who} says what happened and stays on the page`, async ({ page }) => {
+    await refuseAccept(page, refusal);
+    await page.goto(invitation);
+    await agree(page);
+    await join(page).click();
+    await expect(page.getByRole("alert")).toHaveText(shown);
+    await expect(page).toHaveURL(/\/invite\?/);
+  });
+}
+
+test("a new person keeps the invitation through sign-up and the email code", async ({ page }) => {
+  await signedOutUntilTheCodeIsConfirmed(page);
+  await page.goto("/invite?token=rt14-simona");
+  const accept = page.getByRole("button", { name: "Accept and create my account" });
+  await expect(accept).toBeEnabled();
+  await accept.click();
+  await expect(page).toHaveURL(/\/sign-up\?return_to=/);
+  await page.getByRole("textbox", { name: "Full name" }).fill("Simona Dvořáková");
+  await page.getByRole("textbox", { name: "Work email" }).fill("simona@clinic.example");
+  await page.getByLabel("Password", { exact: true }).fill("a-fresh-long-passphrase");
+  await agree(page);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("textbox", { name: "Confirmation code" }).fill("481726");
+  await page.getByRole("button", { name: "Confirm and set up" }).click();
+  await expect(page).toHaveURL(/\/invite\?token=rt14-simona&scene=account$/);
+  await agree(page);
+  await join(page).click();
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]+\/slides\/[0-9a-f-]+\?task=/);
 });
 
-test("joining while signed out goes to sign in and remembers the invitation", async ({ page }) => {
-  await refuseAccept(page, 401);
-  await page.goto("/invite?token=rt14-simona&scene=account");
-  await page.evaluate(() => {
-    const push = window.history.pushState.bind(window.history);
-    const seen: string[] = [];
-    Object.assign(window, { seenAddresses: seen });
-    window.history.pushState = (data, unused, url) => {
-      seen.push(String(url));
-      push(data, unused, url);
-    };
-  });
-  await page.getByRole("button", { name: "Join and open my first slide" }).click();
-  const back = () =>
-    page.evaluate(() => {
-      const seen = (window as unknown as { seenAddresses: string[] }).seenAddresses;
-      const signIn = seen.find((address) => address.includes("/sign-in"));
-      return signIn && new URL(signIn, window.location.origin).searchParams.get("return_to");
-    });
-  await expect.poll(back).toBe("/invite?token=rt14-simona&scene=account");
+test("an invited person with an account signs in and lands back on the invitation", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    window.localStorage.setItem("parfocal.passkey-offer-declined", "yes"),
+  );
+  await page.goto("/invite?token=rt14-simona");
+  await page.getByRole("button", { name: "I already have an account, sign in" }).click();
+  await expect(page).toHaveURL(/\/sign-in\?return_to=/);
+  await page.getByRole("button", { name: "Create an account" }).click();
+  await expect(page).toHaveURL(/\/sign-up\?return_to=%2Finvite/);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("textbox", { name: "Work email" }).fill("simona@fnvltava.example");
+  await page.getByLabel("Password", { exact: true }).fill("correct-horse-staple");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/invite\?token=rt14-simona&scene=account$/);
+});
+
+test("the old comments address opens the slide with its Comments tab", async ({ page }) => {
+  await page.goto("/tasks/00000000-0000-4000-8007-000000000014/comments?thread=T2");
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]+\/slides\/[0-9a-f-]+\?.*tab=comments/);
+  await expect(page.getByTestId("stage-comments")).toBeVisible({ timeout: 30_000 });
 });
 
 test("a shared report link that leads nowhere still has a heading", async ({ page }) => {

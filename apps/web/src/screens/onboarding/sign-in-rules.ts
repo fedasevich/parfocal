@@ -11,6 +11,10 @@ export function safeReturnPath(value: string | undefined): string | null {
   return unsafe ? null : value;
 }
 
+export function withReturn(path: string, returnTo: string | null): string {
+  return returnTo === null ? path : `${path}?${new URLSearchParams({ return_to: returnTo })}`;
+}
+
 export function emailDomain(email: string): string {
   const at = email.lastIndexOf("@");
   return at < 0

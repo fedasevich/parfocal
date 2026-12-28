@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { FormField } from "@parfocal/ui/components/form-field";
-import { Icon } from "@parfocal/ui/components/icon";
+import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { AvatarStack, Person, type PersonInfo } from "@parfocal/ui/components/person";
 import { ProgressBar } from "@parfocal/ui/components/progress-meter";
 import { RadioGroup, RadioGroupItem } from "@parfocal/ui/components/radio-group";
@@ -13,7 +13,7 @@ import { TokenField, type TokenItem } from "@parfocal/ui/components/token-field"
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import { cn } from "@parfocal/ui/lib/utils";
 import type * as React from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type ReviewerStatus = "on-track" | "behind" | "not-started" | "away" | "done";
 
@@ -475,6 +475,11 @@ type ConfirmInButtonProps = {
   label: string;
   question: string;
   confirm: string;
+  name?: string | undefined;
+  icon?: IconName | null;
+  size?: React.ComponentProps<typeof Button>["size"];
+  variant?: React.ComponentProps<typeof Button>["variant"];
+  busy?: boolean;
   onConfirm?: () => void;
   disabled?: boolean;
   title?: string | undefined;
@@ -486,6 +491,11 @@ function ConfirmInButton({
   label,
   question,
   confirm,
+  name,
+  icon = "bell",
+  size,
+  variant,
+  busy = false,
   onConfirm,
   disabled = false,
   title,
@@ -494,35 +504,67 @@ function ConfirmInButton({
 }: ConfirmInButtonProps) {
   const [askingState, setAskingState] = useState(false);
   const asking = askingProp ?? askingState;
+  const trigger = useRef<HTMLButtonElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
+  const gaveUp = useRef(false);
   const setAsking = (next: boolean) => {
     setAskingState(next);
     onAskingChange?.(next);
   };
+  const giveUp = () => {
+    gaveUp.current = true;
+    setAsking(false);
+  };
+  useEffect(() => {
+    if (asking) cancel.current?.focus();
+    else if (gaveUp.current) trigger.current?.focus();
+    gaveUp.current = false;
+  }, [asking]);
+  const mark = icon === null ? null : <Icon name={icon} />;
   if (!asking || disabled) {
     return (
-      <Button onClick={() => setAsking(true)} disabled={disabled} title={title}>
-        <Icon name="bell" />
+      <Button
+        ref={trigger}
+        size={size}
+        variant={variant}
+        busy={busy}
+        aria-label={name}
+        onClick={() => setAsking(true)}
+        disabled={disabled}
+        title={title}
+      >
+        {mark}
         {label}
       </Button>
     );
   }
   return (
-    <span data-slot="confirm-in-button" className="inline-flex items-center gap-2.5">
+    <fieldset
+      aria-label={question}
+      data-slot="confirm-in-button"
+      className="m-0 inline-flex items-center gap-2.5 border-0 p-0"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        event.stopPropagation();
+        giveUp();
+      }}
+    >
       <span className="text-body-sm font-semibold text-fg">{question}</span>
-      <Button onClick={() => setAsking(false)}>
+      <Button ref={cancel} size={size} onClick={giveUp}>
         <Trans>Cancel</Trans>
       </Button>
       <Button
+        size={size}
         variant="primary"
         onClick={() => {
-          onConfirm?.();
           setAsking(false);
+          onConfirm?.();
         }}
       >
-        <Icon name="bell" />
+        {mark}
         {confirm}
       </Button>
-    </span>
+    </fieldset>
   );
 }
 

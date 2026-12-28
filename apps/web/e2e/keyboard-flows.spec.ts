@@ -30,7 +30,7 @@ test("review: the comment composer takes a note from the keyboard and releases f
 }) => {
   await page.goto(`/tasks/${rt14}/comments?slide=${a1}&thread=T2`);
   const composer = page
-    .getByRole("region", { name: "Thread on T2" })
+    .getByRole("complementary", { name: "Side panel" })
     .getByRole("textbox", { name: "Comment on T2" });
   await expect(composer).toBeEditable({ timeout: 20_000 });
   await composer.focus();

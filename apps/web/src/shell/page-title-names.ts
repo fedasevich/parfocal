@@ -26,7 +26,6 @@ export const routeTitleMessages: Readonly<Record<string, MessageDescriptor>> = {
   "/projects/$projectId/tasks/new-annotate": msg`New annotate task`,
   "/tasks/$taskId/guided": msg`Guided review`,
   "/tasks/$taskId/cells": msg`Cells`,
-  "/tasks/$taskId/comments": msg`Comments`,
   "/tasks/$taskId/submitted": msg`Submitted`,
   "/settings/$section": msg`Settings`,
   "/projects/$projectId/": msg`Project`,

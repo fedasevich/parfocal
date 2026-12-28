@@ -21,7 +21,7 @@ test("a blinded task's seeded threads show in the Comments tab, open and resolve
 
 test("a seeded thread opens with its mention and reply", async ({ page }) => {
   await page.goto(`/tasks/${rt15}/comments?slide=${a2}&thread=T7&as=AK`);
-  const thread = page.getByRole("region", { name: "Thread on T7" });
+  const thread = page.getByRole("complementary", { name: "Side panel" });
   await expect(thread).toBeVisible({ timeout: 15_000 });
   await expect(thread).toContainText("@Anna Kopecká");
   await expect(thread).toContainText("the cells at the edge are crowded");
