@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-28
 
+- Released and deployed v0.150.11 (deploy run 52401273424, cost TODO), which repairs drawing a new outline in the disagreement queue. Tried on the deployed app at 22:50 UTC with every save blocked: four clicks drew four points. The fault was live from 21:59 to about 22:45 UTC.
 - PILOT-199 (a slide in a task asks for its data without waiting in line) is merged into batch 10. From a list the outlines and tools start after 851 instead of 1177 ms against the deployed API, direct links do not change. The review found that an unused early answer could come back as an old copy of the outlines within 30 seconds, now an early answer belongs to one opening.
 - Fault on the deployed app since v0.150.10 (21:59 UTC): clicks on the slide drew nothing while drawing a new outline in the disagreement queue. PILOT-198 gave the page area the role group, and the outline editor ignores clicks inside a group so that buttons add no points. CI found it after the release. The editor now ignores only controls that do not enclose the stage, and affected.py runs the drawing tests when the frame of the app changes.
 - Released and deployed v0.150.10 (deploy run 52393503339, cost TODO) with the second half of PILOT-198 (the screens nobody has walked) and the fixes for the red CI of v0.150.9.
