@@ -18,7 +18,7 @@ import {
   listMyReviewTasks,
 } from "@parfocal/api-client";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
-import { everySlideOptions } from "../every-slide.ts";
+import { everySlideOptions } from "../every-slide-options.ts";
 import { locksAt } from "./lock-rules.ts";
 import { type SeenBefore, seenBefore } from "./seen-before.ts";
 

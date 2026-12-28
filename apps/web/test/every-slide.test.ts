@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { QueryClient } from "@tanstack/react-query";
-import { everySlideOptions } from "../src/every-slide.ts";
+import { everySlideOptions } from "../src/every-slide-options.ts";
 
 const realFetch = globalThis.fetch;
 
