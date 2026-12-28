@@ -2,6 +2,18 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.150.1 (2026-12-28)
+
+### Fixes
+
+- PILOT-172: Start a counting task from the viewer with its maker and keep small nuclei visible
+- PILOT-172: Leave people who may only view out of the example count
+- PILOT-172: Tell counting from reviewing in My work and open review pages without waiting
+
+### Tests
+
+- PILOT-179: Approve the magnification bar without a step it is not at
+
 ## v0.150.0 (2026-12-28)
 
 ### Features
