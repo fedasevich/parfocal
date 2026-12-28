@@ -3,6 +3,7 @@ import { expect, type Page, test } from "./a11y.ts";
 const p07 = "00000000-0000-4000-8003-000000000007";
 const rt14 = "00000000-0000-4000-8007-000000000014";
 const a1 = "00000000-0000-4000-8005-000000000001";
+const rt21 = "00000000-0000-4000-8007-000000000021";
 
 const asksOf = (page: Page) => {
   const asked: string[] = [];
@@ -79,3 +80,24 @@ test("result sets with cells ask for a heatmap only when their download menu ope
   await download.click();
   await expect.poll(() => heatmaps().length).toBe(1);
 });
+
+const openings = [
+  ["a slide", `/projects/${p07}/slides/${a1}`, 26],
+  ["a review task", `/tasks/${rt14}`, 35],
+  ["an annotate task", `/tasks/${rt21}`, 29],
+] as const;
+
+for (const [name, path, most] of openings) {
+  test(`opening ${name} sends no request twice`, async ({ page }) => {
+    const asked = asksOf(page);
+    await page.goto(path);
+    await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
+      timeout: 25_000,
+    });
+    await settled(page, asked);
+    const sent = asked.filter((ask) => !ask.endsWith("/thumbnail"));
+    console.log(`Opening ${name}: ${asked.length} requests, ${sent.length} without thumbnails`);
+    expect(repeated(sent)).toEqual([]);
+    expect(sent.length).toBeLessThanOrEqual(most);
+  });
+}

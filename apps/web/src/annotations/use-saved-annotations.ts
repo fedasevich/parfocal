@@ -3,12 +3,12 @@ import {
   type AnnotationDraft,
   ApiError,
   getGetReviewedLayerQueryKey,
+  getGetReviewedLayerQueryOptions,
   getListReviewObjectsQueryKey,
-  getReviewedLayer,
   listAnnotations,
   useGetMe,
 } from "@parfocal/api-client";
-import { useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import {
   type RefObject,
   useCallback,
@@ -20,8 +20,9 @@ import {
 } from "react";
 import { useRoomEvents } from "../presence/use-room-presence.ts";
 import { okData } from "../screens/placeholder.tsx";
+import { askedAhead } from "../session/ask-ahead.ts";
 import { showUndoToast } from "../shell/undo-toasts.tsx";
-import { readSharedLayer } from "./annotate-task-api.ts";
+import { readSharedLayer, sharedLayerKey } from "./annotate-task-api.ts";
 import { adoptTheirs } from "./conflicts.ts";
 import { deleteMarker, dropMarker } from "./count-markers.ts";
 import {
@@ -162,13 +163,19 @@ function sameCodes(
 
 type LoadedRecord = LayerRecord & { readonly created_at?: string };
 
+const firstRead = { staleTime: 0, retry: false, meta: askedAhead } as const;
+
 async function reviewRecords(
+  client: QueryClient,
   slideId: string,
   reviewTaskId: string,
 ): Promise<readonly LoadedRecord[] | null> {
   const [saved, layer] = await Promise.all([
     listAnnotations(slideId),
-    getReviewedLayer(reviewTaskId, slideId),
+    client.query({
+      ...getGetReviewedLayerQueryOptions(reviewTaskId, slideId),
+      ...firstRead,
+    }),
   ]);
   if (saved.status !== 200 || layer.status !== 200) return null;
   return inDrawnOrder([
@@ -183,13 +190,24 @@ async function savedRecords(
   slideId: string,
   sharedTaskId: string | null,
   reviewTaskId: string | null = null,
+  client: QueryClient | null = null,
 ): Promise<readonly LoadedRecord[] | null> {
-  if (reviewTaskId !== null) return reviewRecords(slideId, reviewTaskId);
+  if (reviewTaskId !== null && client !== null) {
+    return reviewRecords(client, slideId, reviewTaskId);
+  }
   if (sharedTaskId === null) {
     const saved = await listAnnotations(slideId);
     return saved.status === 200 ? inDrawnOrder(saved.data) : null;
   }
-  const layer = await readSharedLayer(sharedTaskId, slideId);
+  const read = () => readSharedLayer(sharedTaskId, slideId);
+  const layer =
+    client === null
+      ? await read()
+      : await client.query({
+          queryKey: sharedLayerKey(sharedTaskId, slideId),
+          queryFn: read,
+          ...firstRead,
+        });
   if (layer.status !== 200) return null;
   return inDrawnOrder(
     layer.data.objects.filter((item) => item.deleted_at === null && item.source === null),
@@ -398,7 +416,7 @@ export function useSavedAnnotations(
     const load = () => {
       const groups = readLayerGroups(slideId, sharedTaskId);
       groups.catch(() => {});
-      void savedRecords(slideId, sharedTaskId, reviewTaskId).then((records) => {
+      void savedRecords(slideId, sharedTaskId, reviewTaskId, queryClient).then((records) => {
         if (cancelled) return;
         if (records === null) return failed();
         const mergeRecords = () => {
@@ -451,7 +469,7 @@ export function useSavedAnnotations(
       cancelled = true;
       window.clearTimeout(retry);
     };
-  }, [slideId, sharedTaskId, reviewTaskId, enabled, setDocument, setHistory]);
+  }, [slideId, sharedTaskId, reviewTaskId, enabled, setDocument, setHistory, queryClient]);
 
   useEffect(() => {
     if (!enabled || !loaded || status.waiting > 0) return;

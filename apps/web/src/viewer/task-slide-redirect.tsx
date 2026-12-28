@@ -1,17 +1,17 @@
 import { useLingui } from "@lingui/react/macro";
 import {
   getListMyReviewTasksQueryKey,
-  listMyReviewTasks,
   type MyTask,
   type ReviewTaskDetail,
   useGetReviewTask,
 } from "@parfocal/api-client";
 import { Loader } from "@parfocal/ui/components/loader";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Navigate, useLocation } from "@tanstack/react-router";
+import { useState } from "react";
 import { okData } from "../screens/placeholder.tsx";
 import type { SlideSearch } from "../search/route-searches.ts";
-import { myTasksAskedAhead } from "../session/ask-ahead.ts";
+import { joinedMyTasks, myTasksAskedAhead } from "../session/ask-ahead.ts";
 import { NotFoundPage, ServerErrorPage } from "../shell/issue-pages.tsx";
 import { slidePath } from "../shell/slide-link.ts";
 import type { LivePlace } from "./old-scenes.ts";
@@ -41,10 +41,15 @@ export function TaskSlideRedirect({
   const given = useLocation({ select: (location) => location.search }) as Record<string, unknown>;
   const query = useGetReviewTask(taskId);
   const task = okData(query.data);
-  const visit = useLocation({ select: (location) => location.state.__TSR_key ?? "" });
+  const arrived = useLocation({ select: (location) => location.state.__TSR_key ?? "" });
+  const [held, setHeld] = useState<string | null>(null);
+  if (slideId === undefined && held === null) setHeld(arrived);
+  if (slideId !== undefined && held !== null) setHeld(null);
+  const visit = held ?? arrived;
+  const client = useQueryClient();
   const mine = useQuery({
     queryKey: [...getListMyReviewTasksQueryKey(), "open-slide", taskId, visit],
-    queryFn: ({ signal }) => myTasksAskedAhead(() => listMyReviewTasks({ signal })),
+    queryFn: () => myTasksAskedAhead(() => joinedMyTasks(client)),
     enabled: slideId === undefined,
     staleTime: 0,
     gcTime: 0,
