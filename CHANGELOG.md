@@ -2,6 +2,31 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.150.4 (2026-12-28)
+
+### Fixes
+
+- PILOT-184: Every list of slides reads all its pages
+- PILOT-187: Lock adjudications and task numbers, wake workers after the commit
+- PILOT-182: Fix the desktop walk findings in the shell, admin, upload and adjudication
+- PILOT-182: Keep the adjudication top bar a banner and hold only the PDF chunk in its spec
+- PILOT-186: Show the slide first on slow computers and load outlines beside it
+
+### Performance
+
+- PILOT-185: Ask once, and only for what a page can use
+- PILOT-184: Keep the paged slide loader out of the first page
+
+### Docs
+
+- PILOT-187: Log batch two and ask who manages integrations of a project
+- PILOT-189: Write down the evaluation page task
+- PILOT-186: Record the speed round and the slide-first correction
+
+### Tests
+
+- PILOT-184: Hold every slide list, and one ask for the viewer and downloads
+
 ## v0.150.3 (2026-12-28)
 
 ### Performance
