@@ -2,6 +2,20 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.150.8 (2026-12-28)
+
+### Fixes
+
+- PILOT-193: Give the focus back after New project and guard the new route in every suite
+
+### Performance
+
+- PILOT-194: Start outlines and tools as soon as the visible tiles are loaded
+
+### Refactoring
+
+- PILOT-194: Drop the imports that moved with the stage session
+
 ## v0.150.7 (2026-12-28)
 
 ### Fixes
