@@ -2322,6 +2322,9 @@ GET_ROUTES = {
     "listReviewTasks": Route(
         Exposure.TENANT, lambda a: f"/api/projects/{a.ids['project']}/review-tasks"
     ),
+    "listReviewTaskStates": Route(
+        Exposure.TENANT, lambda a: f"/api/projects/{a.ids['project']}/review-task-states"
+    ),
     "listMyReviewTasks": Route(Exposure.TENANT, lambda _: "/api/me/review-tasks"),
     "getMyTrackRecord": Route(Exposure.TENANT, lambda _: "/api/me/track-record"),
     "listTasksAssignedByMe": Route(Exposure.TENANT, lambda _: "/api/me/assigned-tasks"),

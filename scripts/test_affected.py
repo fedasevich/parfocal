@@ -51,6 +51,12 @@ class AffectedTest(unittest.TestCase):
         found = database_tests_for(self.root, ["apps/api/tests/links_support.py"])
         self.assertEqual(found, ["apps/api/tests/test_support.py"])
 
+    def test_a_changed_list_of_routes_picks_the_suites_that_guard_every_route(self) -> None:
+        guard = "apps/api/tests/test_tenant_isolation.py"
+        (self.root / guard).write_text("")
+        found = database_tests_for(self.root, ["packages/api-client/openapi.json"])
+        self.assertEqual(found, [guard])
+
     def test_changed_tests_always_run_and_take_no_place_from_the_best_others(self) -> None:
         self.assertEqual(ranked(["a", "b"], {"c": 1, "d": 2}, 1), ["a", "b", "d"])
         self.assertEqual(ranked(["a", "b"], {"b": 3, "c": 1}, 0), ["a", "b"])

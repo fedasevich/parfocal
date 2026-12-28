@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-28
 
+- CI of v0.150.7 failed on three stale tests and one real, older bug. The new route was missing in the workspace isolation suite (added, all 781 pass), two browser tests read the old place of Next and the slide rows too early, and closing New project lost the focus when its form was still downloading (fixed in global-shell.tsx, 16 of 16 runs pass). affected.py now always picks the four suites that guard every route when the list of routes changes.
 - PILOT-194 (outlines and tools start as soon as the picture is loaded): they waited for the tiles to fade in, 0.2 to 0.4 s on every slide. Now they start when the visible tiles are loaded, 1223 instead of 1550 ms in a review task and 1736 instead of 1921 on a slowed computer.
 - Released and deployed v0.150.7 (deploy run 52346059795, cost TODO): ten busy pages in few statements, one request for the task list of a project, and the guided review foot. CI of v0.150.6 was green. Pages opened read-only on the deployed app for timing.
 - PILOT-193 (the task list of a project asks once for the states of all its tasks): the database test that holds the new route equal to the single routes had no db marker and did not run until the release checks of 2026-12-28, where a missing entry in test_route_access.py led to it. It has the marker now and passes, a reviewer without a task gets an empty list.

@@ -29,7 +29,7 @@ test("a reviewer opens a task from My work, decides, submits, and the signed ver
   const wrong = (await guided(page).getAttribute("data-current")) ?? "";
   await page.keyboard.press("1");
   await guided(page).getByRole("button", { name: "Artefact", exact: true }).click();
-  await guided(page).getByRole("button", { name: /^Next/ }).click();
+  await page.getByTestId("inspector-objects-foot").getByRole("button", { name: /^Next/ }).click();
   await expect(guided(page)).not.toHaveAttribute("data-current", wrong);
   const probable = (await guided(page).getAttribute("data-current")) ?? "";
   await page.keyboard.press("4");

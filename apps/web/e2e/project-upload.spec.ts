@@ -192,7 +192,8 @@ test("the search, result set and chips narrow the slide rows", async ({ page }) 
   await expect(rows).toHaveCount(all);
   await page.getByRole("button", { name: /^Needs review/ }).click();
   await expect(rows.first()).toBeVisible();
-  for (const text of await rows.allInnerTexts()) expect(text).not.toContain("Nobody yet");
+  await expect(rows.filter({ hasText: "Nobody yet" })).toHaveCount(0);
+  await expect(rows.first()).toBeVisible();
 });
 
 test("a row opens its slide", async ({ page }) => {

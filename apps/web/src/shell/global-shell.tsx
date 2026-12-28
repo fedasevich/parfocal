@@ -13,6 +13,7 @@ import { Icon } from "@parfocal/ui/components/icon";
 import { IconButton } from "@parfocal/ui/components/icon-button";
 import { Loader } from "@parfocal/ui/components/loader";
 import type { PersonInfo } from "@parfocal/ui/components/person";
+import { useReturnFocus } from "@parfocal/ui/hooks/use-return-focus";
 import { personFromProfile } from "@parfocal/ui/lib/avatar-colours";
 import { useLocation, useMatches, useParams } from "@tanstack/react-router";
 import { type ReactNode, Suspense, useEffect } from "react";
@@ -71,11 +72,14 @@ function NewProjectFrame({ onClose }: { onClose: () => void }) {
 }
 
 export function ShellNewProject() {
-  const open = useShell((state) => state.newProjectOpen);
+  return useShell((state) => state.newProjectOpen) ? <OpenNewProject /> : null;
+}
+
+function OpenNewProject() {
   const goTo = useGoTo();
-  const Drawer = drawer.usePart(open);
+  const Drawer = drawer.usePart(true);
   const close = () => shellStore.setState({ newProjectOpen: false });
-  if (!open) return null;
+  useReturnFocus();
   if (Drawer === undefined) return <NewProjectFrame onClose={close} />;
   return (
     <Drawer

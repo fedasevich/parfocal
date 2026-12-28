@@ -25,6 +25,12 @@ BOOT_SPECS = tuple(
     for name in ("quiet-calls", "reviewer-task-menu", "session-lock", "signed-out-boot")
 )
 
+ROUTE_LIST = "packages/api-client/openapi.json"
+ROUTE_TESTS = tuple(
+    f"apps/api/tests/test_{name}.py"
+    for name in ("permissions", "route_access", "tenant_isolation", "tenant_isolation_writes")
+)
+
 
 def changed_files(base: str, head: str) -> list[str]:
     done = subprocess.run(
@@ -73,7 +79,7 @@ def database_tests_for(root: Path, changed: list[str], limit: int = DATABASE_LIM
     for path in paths:
         text = path.read_text()
         name = str(path.relative_to(root))
-        if name in changed:
+        if name in changed or (name in ROUTE_TESTS and ROUTE_LIST in changed):
             own.append(name)
             continue
         used = set(MODULE.findall(text))

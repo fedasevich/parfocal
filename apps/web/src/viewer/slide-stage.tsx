@@ -114,6 +114,7 @@ import { StagePolygonLayer } from "./stage-polygon-layer.tsx";
 import { StageProviders } from "./stage-providers.tsx";
 import { StageDockTools, StageSideRail } from "./stage-rail.tsx";
 import { ScanKeys } from "./stage-scan-keys.tsx";
+import { type Phase, type Session, sessionOf } from "./stage-session.ts";
 import { SlideLookLink, SlideLookZone } from "./stage-slide-look.tsx";
 import type { StageTabCounts } from "./stage-tab-counts.ts";
 import { StageTips } from "./stage-tips.tsx";
@@ -135,24 +136,9 @@ import type { ViewerEngine, VivRoute } from "./viewer-engine.ts";
 import { type SelectionArea, selectionArea, zoomTargetArea } from "./viewer-keys.ts";
 import { railHasTool, type SlideWorkspace, setupOf, showsCountPanel } from "./workspace.ts";
 
-type Phase =
-  | { readonly state: "loading" }
-  | { readonly state: "ready"; readonly fittedMs: number }
-  | { readonly state: "failed"; readonly failure: OpenFailure };
-
 type ViewerTool = string;
 
 const LabLayer = lazyPart(() => import("./lab-layer.tsx"));
-
-type Session = {
-  readonly engine: ViewerEngine;
-  readonly module: ViewerModule;
-  readonly overview: StageSession["overview"];
-  readonly open: SmartServicesContext["open"];
-  readonly route: VivRoute | null;
-  readonly shownRoute: EngineRouteId;
-  readonly live: PictureSource["live"];
-};
 
 export type ViewedLink = {
   peek: boolean;
@@ -564,15 +550,7 @@ function OpenedSlide({
       const startSession = () => {
         if (disposed || sessionStarted) return;
         sessionStarted = true;
-        setSession({
-          engine: viewport.engine,
-          module: engine,
-          overview: viewport.overview,
-          open: opening.request,
-          route: viewport.route(),
-          shownRoute: viewport.shownRoute(),
-          live: viewport.liveRoute,
-        });
+        setSession(sessionOf(viewport, engine, opening.request));
       };
       const unprovide = provideDebug({
         getRoute: () => viewport.shownRoute(),
