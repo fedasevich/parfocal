@@ -14,7 +14,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { annotateTaskOf, layerKnownOf, withLookOnly } from "../annotations/annotate-task.ts";
-import { slideStatusQuery } from "../annotations/annotate-task-api.ts";
+import { slideStatusOf, taskStatusQuery } from "../annotations/annotate-task-api.ts";
 import { readBuildConfig } from "../config.ts";
 import { PanelLink } from "../popout/panel-link.ts";
 import { openPopout } from "../popout/popout-channel.ts";
@@ -238,8 +238,9 @@ function GuardedViewer({
     enabled: task === undefined || annotating,
     inTask: task !== undefined,
   });
-  const annotateStatus = okData(
-    useQuery({ ...slideStatusQuery(task ?? "", slideId), enabled: annotating }).data,
+  const annotateStatus = slideStatusOf(
+    useQuery({ ...taskStatusQuery(task ?? ""), enabled: annotating }).data,
+    slideId,
   );
   const withdrawn = taskDetail?.kind === "review" && isWithdrawn(taskDetail);
   const reviewTask = task !== undefined && taskDetail?.kind === "review" ? task : null;

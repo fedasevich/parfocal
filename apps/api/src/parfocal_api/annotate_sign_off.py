@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Sequence
 from datetime import datetime
 from enum import StrEnum
 from typing import Any
@@ -16,13 +17,19 @@ from parfocal_api.check_options import requires_all_checked
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import MemberPrincipal, Principal
-from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError
-from parfocal_api.project_access import role_in
+from parfocal_api.problems import (
+    BadRequestError,
+    ConflictError,
+    ForbiddenError,
+    NotFoundError,
+    ProblemError,
+)
+from parfocal_api.project_access import role_in, slides_read
 from parfocal_api.projects import ProjectArchivedError
 from parfocal_api.realtime import RealtimeClient
 from parfocal_api.review_locks import claim_task
-from parfocal_api.review_order import CheckState, check_counts, unchecked_objects
-from parfocal_api.reviewed_layer import task_slide
+from parfocal_api.review_order import CheckState, check_counts, unchecked_by_slide
+from parfocal_api.reviewed_layer import rows_of_task, task_slide
 from parfocal_api.tables import (
     ProjectRole,
     annotations,
@@ -89,6 +96,18 @@ class AnnotateSlideStatus(BaseModel):
     check_progress: CheckProgress | None
 
 
+class SlideStatusRefusal(BaseModel):
+    status: int
+    code: str
+    title: str
+
+
+class ListedSlideStatus(BaseModel):
+    slide_id: uuid.UUID
+    status: AnnotateSlideStatus | None
+    refused: SlideStatusRefusal | None
+
+
 class NotAssignedExpertError(ForbiddenError):
     code = "not-assigned"
     title = "Only an expert assigned to this slide does that"
@@ -140,6 +159,7 @@ class ReasonNeededError(BadRequestError):
 
 
 router = APIRouter(prefix="/api/review-tasks/{task_id}/slides/{slide_id}", tags=["review-tasks"])
+task_router = APIRouter(prefix="/api/review-tasks/{task_id}", tags=["review-tasks"])
 
 
 def user_of(principal: Principal) -> uuid.UUID | None:
@@ -154,6 +174,20 @@ async def annotate_slide(
     return row
 
 
+async def task_slides_read(
+    connection: AsyncConnection, principal: Principal, task_id: uuid.UUID
+) -> list[Any]:
+    rows = (
+        await connection.execute(rows_of_task(task_id).order_by(review_task_slides.c.position))
+    ).all()
+    if rows:
+        slide_ids = [row.slide_id for row in rows]
+        read = await slides_read(connection, principal, rows[0].project_id, slide_ids)
+        if read:
+            return [row for row in rows if row.slide_id in read]
+    raise NotFoundError("Task slide not found")
+
+
 async def is_owner(connection: AsyncConnection, principal: Principal, row: Any) -> bool:
     return await role_in(connection, principal, row.project_id) is ProjectRole.OWNER
 
@@ -164,27 +198,32 @@ def writable(row: Any) -> None:
 
 
 async def experts_of(
-    connection: AsyncConnection, task_id: uuid.UUID, slide_id: uuid.UUID
-) -> list[ExpertCheck]:
+    connection: AsyncConnection, task_id: uuid.UUID, slide_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, list[ExpertCheck]]:
     rows = await connection.execute(
         select(
+            review_assignments.c.slide_id,
             review_assignments.c.user_id,
             review_assignments.c.submitted_at,
             review_assignments.c.nothing_to_mark,
         )
         .where(
             review_assignments.c.task_id == task_id,
-            review_assignments.c.slide_id == slide_id,
+            review_assignments.c.slide_id.in_(slide_ids),
             review_assignments.c.released_at.is_(None),
         )
         .order_by(review_assignments.c.assigned_at, review_assignments.c.user_id)
     )
-    return [
-        ExpertCheck(
-            user_id=row.user_id, checked_at=row.submitted_at, nothing_to_mark=row.nothing_to_mark
+    found: dict[uuid.UUID, list[ExpertCheck]] = {}
+    for row in rows:
+        found.setdefault(row.slide_id, []).append(
+            ExpertCheck(
+                user_id=row.user_id,
+                checked_at=row.submitted_at,
+                nothing_to_mark=row.nothing_to_mark,
+            )
         )
-        for row in rows
-    ]
+    return found
 
 
 async def check_options_of(connection: AsyncConnection, task_id: uuid.UUID) -> Any:
@@ -193,41 +232,79 @@ async def check_options_of(connection: AsyncConnection, task_id: uuid.UUID) -> A
     )
 
 
+async def statuses_of(
+    connection: AsyncConnection, task_id: uuid.UUID, slide_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, AnnotateSlideStatus | ProblemError]:
+    signed = {
+        row.slide_id: row
+        for row in await connection.execute(
+            select(
+                review_task_slides.c.slide_id,
+                review_task_slides.c.signed_off_at,
+                review_task_slides.c.signed_off_by_user_id,
+            ).where(
+                review_task_slides.c.task_id == task_id,
+                review_task_slides.c.slide_id.in_(slide_ids),
+            )
+        )
+    }
+    unresolved = await connection.execute(
+        select(threads.c.slide_id, func.count())
+        .where(
+            threads.c.task_id == task_id,
+            threads.c.slide_id.in_(slide_ids),
+            threads.c.resolved_at.is_(None),
+        )
+        .group_by(threads.c.slide_id)
+    )
+    open_threads = dict(unresolved.tuples().all())
+    required = requires_all_checked(await check_options_of(connection, task_id))
+    experts = await experts_of(connection, task_id, slide_ids)
+    counted = [
+        slide_id for slide_id in slide_ids if required and signed[slide_id].signed_off_at is None
+    ]
+    unchecked: dict[uuid.UUID, int] = {}
+    refused: ProblemError | None = None
+    if counted:
+        try:
+            unchecked = await unchecked_by_slide(connection, task_id, counted)
+        except ProblemError as error:
+            refused = error
+    progress = await check_counts(connection, task_id, slide_ids)
+    return {
+        slide_id: refused
+        if refused is not None and slide_id in counted
+        else AnnotateSlideStatus(
+            task_id=task_id,
+            slide_id=slide_id,
+            experts=experts.get(slide_id, []),
+            signed_off_at=signed[slide_id].signed_off_at,
+            signed_off_by_user_id=signed[slide_id].signed_off_by_user_id,
+            open_threads=open_threads.get(slide_id, 0),
+            unchecked_objects=unchecked.get(slide_id, 0),
+            all_checked_required=required,
+            check_progress=progress_of(progress.get(slide_id)),
+        )
+        for slide_id in slide_ids
+    }
+
+
 async def status_of(
     connection: AsyncConnection, task_id: uuid.UUID, slide_id: uuid.UUID
 ) -> AnnotateSlideStatus:
-    signed = (
-        await connection.execute(
-            select(
-                review_task_slides.c.signed_off_at, review_task_slides.c.signed_off_by_user_id
-            ).where(
-                review_task_slides.c.task_id == task_id, review_task_slides.c.slide_id == slide_id
-            )
-        )
-    ).one()
-    open_threads = await connection.scalar(
-        select(func.count()).where(
-            threads.c.task_id == task_id,
-            threads.c.slide_id == slide_id,
-            threads.c.resolved_at.is_(None),
-        )
-    )
-    required = requires_all_checked(await check_options_of(connection, task_id))
-    return AnnotateSlideStatus(
-        task_id=task_id,
-        slide_id=slide_id,
-        experts=await experts_of(connection, task_id, slide_id),
-        signed_off_at=signed.signed_off_at,
-        signed_off_by_user_id=signed.signed_off_by_user_id,
-        open_threads=open_threads or 0,
-        unchecked_objects=(
-            await unchecked_objects(connection, task_id, slide_id)
-            if required and signed.signed_off_at is None
-            else 0
-        ),
-        all_checked_required=required,
-        check_progress=progress_of(await check_counts(connection, task_id, slide_id)),
-    )
+    status = (await statuses_of(connection, task_id, [slide_id]))[slide_id]
+    if isinstance(status, ProblemError):
+        raise status
+    return status
+
+
+def listed_status(
+    slide_id: uuid.UUID, status: AnnotateSlideStatus | ProblemError
+) -> ListedSlideStatus:
+    if isinstance(status, ProblemError):
+        refused = SlideStatusRefusal(status=status.status, code=status.code, title=status.title)
+        return ListedSlideStatus(slide_id=slide_id, status=None, refused=refused)
+    return ListedSlideStatus(slide_id=slide_id, status=status, refused=None)
 
 
 async def my_check(connection: AsyncConnection, principal: Principal, row: Any) -> Any:
@@ -302,6 +379,21 @@ async def get_annotate_slide_status(
 ) -> AnnotateSlideStatus:
     await annotate_slide(connection, principal, task_id, slide_id)
     return await status_of(connection, task_id, slide_id)
+
+
+@task_router.get(
+    "/check-statuses",
+    operation_id="listAnnotateSlideStatuses",
+    **require(Permission.SEE_SLIDES),
+)
+async def list_annotate_slide_statuses(
+    task_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
+) -> list[ListedSlideStatus]:
+    rows = await task_slides_read(connection, principal, task_id)
+    annotate_only(rows[0].kind)
+    slide_ids = [row.slide_id for row in rows]
+    found = await statuses_of(connection, task_id, slide_ids)
+    return [listed_status(slide_id, found[slide_id]) for slide_id in slide_ids]
 
 
 @router.post("/check", operation_id="checkAnnotateSlide", **require(Permission.REVIEW, write=True))

@@ -1206,6 +1206,9 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
     "getAnnotateSlideStatus": lambda w: Call(
         "GET", f"/api/review-tasks/{w.annotate_task}/slides/{w.slide}/check-status"
     ),
+    "listAnnotateSlideStatuses": lambda w: Call(
+        "GET", f"/api/review-tasks/{w.annotate_task}/check-statuses"
+    ),
     "checkAnnotateSlide": lambda w: Call(
         "POST", f"/api/review-tasks/{w.annotate_task}/slides/{w.slide}/check"
     ),

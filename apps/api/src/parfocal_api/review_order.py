@@ -446,7 +446,7 @@ def state_of(origin: str, deleted: bool) -> CheckState:
 
 
 async def check_states(
-    connection: AsyncConnection, task_id: uuid.UUID, slide_id: uuid.UUID | None = None
+    connection: AsyncConnection, task_id: uuid.UUID, slide_ids: Sequence[uuid.UUID] | None = None
 ) -> dict[tuple[uuid.UUID, Letter, int], CheckState]:
     rows = await connection.execute(
         select(
@@ -458,7 +458,7 @@ async def check_states(
         ).where(
             annotations.c.task_id == task_id,
             annotations.c.source_number.is_not(None),
-            *([] if slide_id is None else [annotations.c.slide_id == slide_id]),
+            *([] if slide_ids is None else [annotations.c.slide_id.in_(slide_ids)]),
         )
     )
     letters = {kind: letter for letter, kind in KINDS.items()}
@@ -479,25 +479,31 @@ async def checked_keys(
 
 
 async def check_counts(
-    connection: AsyncConnection, task_id: uuid.UUID, slide_id: uuid.UUID
-) -> dict[CheckState, int] | None:
-    packed = await connection.scalar(
-        select(review_order.c.objects).where(
-            review_order.c.task_id == task_id, review_order.c.slide_id == slide_id
+    connection: AsyncConnection, task_id: uuid.UUID, slide_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, dict[CheckState, int]]:
+    orders = (
+        await connection.execute(
+            select(review_order.c.slide_id, review_order.c.objects).where(
+                review_order.c.task_id == task_id, review_order.c.slide_id.in_(slide_ids)
+            )
         )
-    )
-    if packed is None:
-        return None
-    states = await check_states(connection, task_id, slide_id)
-    counts = dict.fromkeys(CheckState, 0)
-    for letter, number in unpack(bytes(packed)):
-        counts[states.get((slide_id, letter, number), CheckState.UNCHECKED)] += 1
-    return counts
+    ).all()
+    if not orders:
+        return {}
+    states = await check_states(connection, task_id, slide_ids)
+    found: dict[uuid.UUID, dict[CheckState, int]] = {}
+    for row in orders:
+        counts = found[row.slide_id] = dict.fromkeys(CheckState, 0)
+        for letter, number in unpack(bytes(row.objects)):
+            counts[states.get((row.slide_id, letter, number), CheckState.UNCHECKED)] += 1
+    return found
 
 
-async def unchecked_objects(
-    connection: AsyncConnection, task_id: uuid.UUID, slide_id: uuid.UUID | None = None
-) -> int:
+async def unchecked_by_slide(
+    connection: AsyncConnection,
+    task_id: uuid.UUID,
+    slide_ids: Sequence[uuid.UUID] | None = None,
+) -> dict[uuid.UUID, int]:
     with_sets = set(
         await connection.scalars(
             select(review_task_slides.c.slide_id).where(
@@ -516,12 +522,18 @@ async def unchecked_objects(
     if with_sets - {row.slide_id for row in orders}:
         await order_state(connection, task_id)
     checked = await checked_keys(connection, task_id)
-    return sum(
-        (row.slide_id, letter, number) not in checked
+    return {
+        row.slide_id: sum(
+            (row.slide_id, letter, number) not in checked
+            for letter, number in unpack(bytes(row.objects))
+        )
         for row in orders
-        if slide_id is None or row.slide_id == slide_id
-        for letter, number in unpack(bytes(row.objects))
-    )
+        if slide_ids is None or row.slide_id in slide_ids
+    }
+
+
+async def unchecked_objects(connection: AsyncConnection, task_id: uuid.UUID) -> int:
+    return sum((await unchecked_by_slide(connection, task_id)).values())
 
 
 async def cancel_order_jobs(connection: AsyncConnection, task_id: uuid.UUID) -> None:

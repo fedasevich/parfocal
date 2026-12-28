@@ -7,7 +7,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import delete, func, insert, literal, select, update
+from sqlalchemy import Select, delete, func, insert, literal, select, update
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
@@ -222,33 +222,35 @@ class ReviewEditChangedError(ConflictError):
 router = APIRouter(prefix="/api/review-tasks/{task_id}/slides/{slide_id}", tags=["review-tasks"])
 
 
+def rows_of_task(task_id: uuid.UUID) -> Select[*tuple[Any, ...]]:
+    return (
+        select(
+            review_task_slides.c.task_id,
+            review_task_slides.c.slide_id,
+            review_task_slides.c.result_set_id,
+            review_tasks.c.project_id,
+            review_tasks.c.tenant_id,
+            review_tasks.c.kind,
+            review_tasks.c.signed_off_at,
+            review_tasks.c.withdrawn_at,
+            review_task_slides.c.signed_off_at.label("slide_signed_off_at"),
+            review_tasks.c.decision_style,
+            review_tasks.c.counts_as,
+            review_tasks.c.blind_first,
+            projects.c.archived_at,
+        )
+        .join(review_tasks, review_tasks.c.id == review_task_slides.c.task_id)
+        .join(projects, projects.c.id == review_tasks.c.project_id)
+        .where(review_task_slides.c.task_id == task_id, review_tasks.c.archived_at.is_(None))
+    )
+
+
 async def task_slide(
     connection: AsyncConnection, principal: Principal, task_id: uuid.UUID, slide_id: uuid.UUID
 ) -> Any:
     row = (
         await connection.execute(
-            select(
-                review_task_slides.c.task_id,
-                review_task_slides.c.slide_id,
-                review_task_slides.c.result_set_id,
-                review_tasks.c.project_id,
-                review_tasks.c.tenant_id,
-                review_tasks.c.kind,
-                review_tasks.c.signed_off_at,
-                review_tasks.c.withdrawn_at,
-                review_task_slides.c.signed_off_at.label("slide_signed_off_at"),
-                review_tasks.c.decision_style,
-                review_tasks.c.counts_as,
-                review_tasks.c.blind_first,
-                projects.c.archived_at,
-            )
-            .join(review_tasks, review_tasks.c.id == review_task_slides.c.task_id)
-            .join(projects, projects.c.id == review_tasks.c.project_id)
-            .where(
-                review_task_slides.c.task_id == task_id,
-                review_task_slides.c.slide_id == slide_id,
-                review_tasks.c.archived_at.is_(None),
-            )
+            rows_of_task(task_id).where(review_task_slides.c.slide_id == slide_id)
         )
     ).one_or_none()
     if row is None:

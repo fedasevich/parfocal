@@ -12,7 +12,7 @@ import {
   addRun,
   sharedAiObjectsKey,
   sharedLayerKey,
-  slideStatusKey,
+  taskStatusKey,
 } from "../annotations/annotate-task-api.ts";
 import { useRefusals } from "../screens/refusals.ts";
 import { refusedByServer } from "./refused-by-server.ts";
@@ -75,7 +75,7 @@ export function useTaskRunJoin(options: {
           queryKey: sharedAiObjectsKey(current.taskId, current.slideId),
         }),
         queryClient.invalidateQueries({
-          queryKey: slideStatusKey(current.taskId, current.slideId),
+          queryKey: taskStatusKey(current.taskId),
         }),
         queryClient.invalidateQueries({
           queryKey: getListSlideResultSetsQueryKey(current.slideId),

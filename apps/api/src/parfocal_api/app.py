@@ -366,6 +366,7 @@ def assembled_app() -> ParfocalApi:
     app.include_router(annotate_layer.router)
     app.include_router(annotate_import.router)
     app.include_router(annotate_sign_off.router)
+    app.include_router(annotate_sign_off.task_router)
     app.include_router(task_runs.router)
     app.include_router(review_order.router)
     app.include_router(review_objects.router)

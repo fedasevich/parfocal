@@ -111,6 +111,7 @@ import type {
   LegalHold,
   LineStringGeometry,
   LinkImport,
+  ListedSlideStatus,
   ListedTaskStates,
   Marked,
   Me,
@@ -9711,6 +9712,55 @@ export const getSignOffAnnotateSlideResponseMock = (
   ]),
   ...overrideResponse,
 });
+
+export const getListAnnotateSlideStatusesResponseMock = (): ListedSlideStatus[] =>
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    slide_id: faker.string.uuid(),
+    status: faker.helpers.arrayElement([
+      {
+        task_id: faker.string.uuid(),
+        slide_id: faker.string.uuid(),
+        experts: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+          () => ({
+            user_id: faker.string.uuid(),
+            checked_at: faker.helpers.arrayElement([
+              faker.date.past().toISOString().slice(0, 19) + "Z",
+              null,
+            ]),
+            nothing_to_mark: faker.datatype.boolean(),
+          }),
+        ),
+        signed_off_at: faker.helpers.arrayElement([
+          faker.date.past().toISOString().slice(0, 19) + "Z",
+          null,
+        ]),
+        signed_off_by_user_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        open_threads: faker.number.int(),
+        unchecked_objects: faker.number.int(),
+        all_checked_required: faker.datatype.boolean(),
+        check_progress: faker.helpers.arrayElement([
+          {
+            scope: faker.number.int(),
+            checked: faker.number.int(),
+            unchecked: faker.number.int(),
+            confirmed: faker.number.int(),
+            edited: faker.number.int(),
+            deleted: faker.number.int(),
+          },
+          null,
+        ]),
+      },
+      null,
+    ]),
+    refused: faker.helpers.arrayElement([
+      {
+        status: faker.number.int(),
+        code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      },
+      null,
+    ]),
+  }));
 
 export const getAddRunToTaskSlideResponseMock = (
   overrideResponse: Partial<Extract<TaskSlide, object>> = {},
@@ -29887,6 +29937,30 @@ export const getSignOffAnnotateSlideMockHandler = (
   );
 };
 
+export const getListAnnotateSlideStatusesMockHandler = (
+  overrideResponse?:
+    | ListedSlideStatus[]
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<ListedSlideStatus[]> | ListedSlideStatus[]),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/review-tasks/:taskId/check-statuses",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListAnnotateSlideStatusesResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getAddRunToTaskSlideMockHandler = (
   overrideResponse?:
     | TaskSlide
@@ -35977,6 +36051,7 @@ export const getParfocalAPIMock = () => [
   getCheckAnnotateSlideMockHandler(),
   getUncheckAnnotateSlideMockHandler(),
   getSignOffAnnotateSlideMockHandler(),
+  getListAnnotateSlideStatusesMockHandler(),
   getAddRunToTaskSlideMockHandler(),
   getGetReviewOrderMockHandler(),
   getListReviewObjectsMockHandler(),

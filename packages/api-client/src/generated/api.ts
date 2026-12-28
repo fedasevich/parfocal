@@ -5087,6 +5087,18 @@ export const ListKind = {
   list: "list",
 } as const;
 
+export interface SlideStatusRefusal {
+  status: number;
+  code: string;
+  title: string;
+}
+
+export interface ListedSlideStatus {
+  slide_id: string;
+  status: AnnotateSlideStatus | null;
+  refused: SlideStatusRefusal | null;
+}
+
 export type State = (typeof State)[keyof typeof State];
 
 export const State = {
@@ -55817,6 +55829,208 @@ export const useSignOffAnnotateSlide = <TError = Problem, TContext = unknown>(
 > => {
   return useMutation(getSignOffAnnotateSlideMutationOptions(options), queryClient);
 };
+
+export type listAnnotateSlideStatusesResponse200 = {
+  data: ListedSlideStatus[];
+  status: 200;
+};
+
+export type listAnnotateSlideStatusesResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type listAnnotateSlideStatusesResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type listAnnotateSlideStatusesResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type listAnnotateSlideStatusesResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type listAnnotateSlideStatusesResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type listAnnotateSlideStatusesResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type listAnnotateSlideStatusesResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type listAnnotateSlideStatusesResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type listAnnotateSlideStatusesResponseSuccess = listAnnotateSlideStatusesResponse200 & {
+  headers: Headers;
+};
+export type listAnnotateSlideStatusesResponseError = (
+  | listAnnotateSlideStatusesResponse400
+  | listAnnotateSlideStatusesResponse401
+  | listAnnotateSlideStatusesResponse403
+  | listAnnotateSlideStatusesResponse404
+  | listAnnotateSlideStatusesResponse409
+  | listAnnotateSlideStatusesResponse422
+  | listAnnotateSlideStatusesResponse429
+  | listAnnotateSlideStatusesResponse500
+) & {
+  headers: Headers;
+};
+
+export type listAnnotateSlideStatusesResponse =
+  | listAnnotateSlideStatusesResponseSuccess
+  | listAnnotateSlideStatusesResponseError;
+
+export const getListAnnotateSlideStatusesUrl = (taskId: string) => {
+  return `/api/review-tasks/${taskId}/check-statuses`;
+};
+
+/**
+ * @summary List Annotate Slide Statuses
+ */
+export const listAnnotateSlideStatuses = async (
+  taskId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<listAnnotateSlideStatusesResponse> => {
+  return apiFetch<listAnnotateSlideStatusesResponse>(getListAnnotateSlideStatusesUrl(taskId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListAnnotateSlideStatusesQueryKey = (taskId: string) => {
+  return [`/api/review-tasks/${taskId}/check-statuses`] as const;
+};
+
+export const getListAnnotateSlideStatusesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listAnnotateSlideStatuses>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAnnotateSlideStatuses>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListAnnotateSlideStatusesQueryKey(taskId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listAnnotateSlideStatuses>>> = ({
+    signal,
+  }) => listAnnotateSlideStatuses(taskId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: taskId !== null && taskId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listAnnotateSlideStatuses>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListAnnotateSlideStatusesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listAnnotateSlideStatuses>>
+>;
+export type ListAnnotateSlideStatusesQueryError = Problem;
+
+export function useListAnnotateSlideStatuses<
+  TData = Awaited<ReturnType<typeof listAnnotateSlideStatuses>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAnnotateSlideStatuses>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAnnotateSlideStatuses>>,
+          TError,
+          Awaited<ReturnType<typeof listAnnotateSlideStatuses>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListAnnotateSlideStatuses<
+  TData = Awaited<ReturnType<typeof listAnnotateSlideStatuses>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAnnotateSlideStatuses>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAnnotateSlideStatuses>>,
+          TError,
+          Awaited<ReturnType<typeof listAnnotateSlideStatuses>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListAnnotateSlideStatuses<
+  TData = Awaited<ReturnType<typeof listAnnotateSlideStatuses>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAnnotateSlideStatuses>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Annotate Slide Statuses
+ */
+
+export function useListAnnotateSlideStatuses<
+  TData = Awaited<ReturnType<typeof listAnnotateSlideStatuses>>,
+  TError = Problem,
+>(
+  taskId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAnnotateSlideStatuses>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListAnnotateSlideStatusesQueryOptions(taskId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 export type addRunToTaskSlideResponse200 = {
   data: TaskSlide;

@@ -8,6 +8,7 @@ import {
   type CheckDraft,
   getReviewOrder,
   type LayerObject,
+  type ListedSlideStatus,
   listSharedAiObjects,
   type ReviewOrder,
   type SharedAiObject,
@@ -49,13 +50,20 @@ export const useSharedLayer = (taskId: string, slideId: string) =>
     queryFn: () => readSharedLayer(taskId, slideId),
   });
 
-export const slideStatusKey = (taskId: string, slideId: string) =>
-  [`${slidePath(taskId, slideId)}/check-status`] as const;
+export const taskStatusKey = (taskId: string) =>
+  [`/api/review-tasks/${taskId}/check-statuses`] as const;
 
-export const slideStatusQuery = (taskId: string, slideId: string) => ({
-  queryKey: slideStatusKey(taskId, slideId),
-  queryFn: () => send<AnnotateSlideStatus>(`${slidePath(taskId, slideId)}/check-status`, "GET"),
+export const taskStatusQuery = (taskId: string) => ({
+  queryKey: taskStatusKey(taskId),
+  queryFn: () => send<ListedSlideStatus[]>(`/api/review-tasks/${taskId}/check-statuses`, "GET"),
 });
+
+export const slideStatusOf = (
+  answer: Answer<ListedSlideStatus[]> | undefined,
+  slideId: string,
+): AnnotateSlideStatus | undefined =>
+  (answer?.status === 200 ? answer.data.find((item) => item.slide_id === slideId) : undefined)
+    ?.status ?? undefined;
 
 export const checkSlide = (taskId: string, slideId: string, draft: CheckDraft) =>
   send<AnnotateSlideStatus>(`${slidePath(taskId, slideId)}/check`, "POST", draft);
