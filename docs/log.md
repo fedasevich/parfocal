@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-28
 
+- PILOT-195 (the viewer asks for each thing once and only when it is shown): a review task opens with 37 instead of 41 requests on the fake API and a slide with 28 instead of 29. The project classes, the reviewed layer, the slide access after a redirect and my tasks were asked twice. The two model run requests ask different things and stay. The status per slide of an annotate task needs a new route and is still open.
 - CI of v0.150.8 is green. Six tasks are ticked: PILOT-189 (the evaluation page), PILOT-190 (reads answer before the commit), PILOT-191 (the busy pages, where 6 of 17,988 answers differ on purpose in the order of tasks made at the same instant), PILOT-192 (the guided foot and the quick slide list), PILOT-193 (the task list) and PILOT-194 (the early outlines). On the deployed app each busy read sends less than half of the statements of v0.150.4.
 - PILOT-196 (the access to a slide file answers faster): the time goes to two small R2 reads of about 200 ms, not to new connections (320 ms after 1 s, 306 ms after 9 s) and not to the statements. Keeping the label areas in the database would save it and touches how labels are hidden, so it waits in decisions.md.
 - Released and deployed v0.150.8 (deploy run 52356011599, cost TODO): outlines and tools start when the picture is loaded, and the focus returns after New project. On the deployed app they start after 964 instead of 1265 ms in the viewer and 1130 instead of 1498 ms in a review task.
