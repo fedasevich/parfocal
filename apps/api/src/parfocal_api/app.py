@@ -82,6 +82,7 @@ from parfocal_api import (
     project_jobs,
     project_overview,
     project_slide_moves,
+    project_task_states,
     project_uploads,
     project_webhooks,
     projects,
@@ -394,6 +395,7 @@ def assembled_app() -> ParfocalApi:
     app.include_router(notifications.schedule_router)
     app.include_router(search.router)
     app.include_router(review_states.router)
+    app.include_router(project_task_states.router)
     app.include_router(task_activity.router)
     app.include_router(review_decisions.router)
     app.include_router(review_decision_batches.router)

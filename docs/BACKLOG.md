@@ -5984,6 +5984,10 @@ Done when a result file shows on differently stained slides how far the positive
   Found on 2026-12-28 by the desktop walk. In guided review at 1280 by 720 the answer Not sure touches the bottom edge and Previous and Skip are below it, while adjudication now keeps them in the foot of the panel. The disabled Submit says why only on hover. Typing in the Slides tab lags about 90 ms per key with 600 slides. An AI cell edit that is still being saved is lost without a word when the tab closes.
   Done when guided review has the same foot as adjudication, the reason stands beside Submit, a key in the filter takes under 30 ms with 600 slides, closing the tab with an unsaved cell edit asks first, and each has a test.
   Depends on PILOT-182. Size: M.
+- [ ] PILOT-193 · The task list of a project asks once for the states of all its tasks
+  Found on 2026-12-28 in the audit of the web app. The Tasks tab sent two requests for every task it lists, one for the states and one for the whole task, only to read its first slide.
+  Done when one request answers for the whole list, it says to every person exactly what the single route says, blinded tasks and adjudicators included, its number of statements does not grow with the tasks, and a browser test holds the number of requests.
+  Depends on PILOT-191. Size: S.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.

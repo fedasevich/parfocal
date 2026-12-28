@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from pydantic import BaseModel
-from sqlalchemy import ColumnElement, func, or_, select, tuple_
+from sqlalchemy import ColumnElement, Select, func, or_, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.blinding import reviewer_sight_in
@@ -38,6 +38,37 @@ async def task_slides_of(
     return (await slides_of_tasks(connection, principal, row.project_id, [row], whole))[row.id]
 
 
+def readable_slides(
+    principal: Principal, task_ids: Sequence[uuid.UUID], whole: bool
+) -> Select[Any]:
+    statement = select(review_task_slides).where(review_task_slides.c.task_id.in_(task_ids))
+    if whole:
+        return statement
+    place = tuple_(review_task_slides.c.slide_id, review_task_slides.c.task_id)
+    named = [
+        place.in_(
+            select(review_assignments.c.slide_id, review_assignments.c.task_id).where(
+                review_assignments.c.task_id.in_(task_ids), own_assignments(principal)
+            )
+        )
+    ]
+    if isinstance(principal, MemberPrincipal):
+        judged = adjudicated_slides(principal).add_columns(adjudications.c.task_id)
+        named.append(place.in_(judged.where(adjudications.c.task_id.in_(task_ids))))
+    return statement.where(or_(*named))
+
+
+async def first_slides_of(
+    connection: AsyncConnection, principal: Principal, task_ids: Sequence[uuid.UUID], whole: bool
+) -> dict[uuid.UUID, Any]:
+    rows = await connection.execute(
+        readable_slides(principal, task_ids, whole)
+        .distinct(review_task_slides.c.task_id)
+        .order_by(review_task_slides.c.task_id, review_task_slides.c.position)
+    )
+    return {row.task_id: row for row in rows}
+
+
 async def slides_of_tasks(
     connection: AsyncConnection,
     principal: Principal,
@@ -46,20 +77,7 @@ async def slides_of_tasks(
     whole: bool,
 ) -> dict[uuid.UUID, list[TaskSlide]]:
     task_ids = [task.id for task in tasks]
-    statement = select(review_task_slides).where(review_task_slides.c.task_id.in_(task_ids))
-    if not whole:
-        place = tuple_(review_task_slides.c.slide_id, review_task_slides.c.task_id)
-        named = [
-            place.in_(
-                select(review_assignments.c.slide_id, review_assignments.c.task_id).where(
-                    review_assignments.c.task_id.in_(task_ids), own_assignments(principal)
-                )
-            )
-        ]
-        if isinstance(principal, MemberPrincipal):
-            judged = adjudicated_slides(principal).add_columns(adjudications.c.task_id)
-            named.append(place.in_(judged.where(adjudications.c.task_id.in_(task_ids))))
-        statement = statement.where(or_(*named))
+    statement = readable_slides(principal, task_ids, whole)
     sighted = {task.id for task in tasks if not whole and task.kind != TaskKind.COUNT}
     async with shared_reads(connection) as reads:
         shared = reads.connection
