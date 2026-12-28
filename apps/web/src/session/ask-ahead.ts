@@ -12,6 +12,7 @@ import {
   getGetTaskReportLayoutQueryOptions,
   getListEvaluationChangesQueryOptions,
   getListEvaluationVersionsQueryOptions,
+  getListMyReviewTasksQueryOptions,
   getListProjectSlidesQueryOptions,
   getListProjectsQueryOptions,
   getListReviewObjectsQueryOptions,
@@ -50,9 +51,18 @@ const askingEverySlide =
 
 let myTasks: { readonly at: number; readonly answer: MyTasks } | null = null;
 
+export function joinedMyTasks(client: QueryClient): MyTasks {
+  return client.query({
+    ...getListMyReviewTasksQueryOptions(),
+    staleTime: 0,
+    retry: false,
+    meta: askedAhead,
+  });
+}
+
 function askMyTasks(): Ask {
-  return () => {
-    const answer = listMyReviewTasks();
+  return (client) => {
+    const answer = joinedMyTasks(client);
     myTasks = { at: Date.now(), answer };
     return answer;
   };
