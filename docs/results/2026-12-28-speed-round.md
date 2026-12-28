@@ -110,3 +110,7 @@ On a slide of 130,546 x 57,440 pixels the tools start after 804 instead of 1110 
 ## The deployed pages on v0.150.7
 
 Median of 7 opens on a quiet Mac at 17:26 UTC, ready in ms: Home 425, project 443, viewer 1265, review task 1498, evaluation 439.
+
+## The deployed pages on v0.150.8
+
+Median of 7 opens on a quiet Mac at 18:24 UTC, until the outlines and tools start: viewer 964 ms and review task 1130 ms. On v0.150.7 they started together with the ready mark, after 1265 and 1498 ms. `deployed-speed.ts` now stops at this moment, so its viewer and task numbers do not compare with the ready mark of v0.150.8, which is 1336 and 1880 ms.

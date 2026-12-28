@@ -8,6 +8,7 @@ const USAGE = [
   "Usage: node e2e/deployed-speed.ts [--rounds 7] [--pages home,project] [--state STORAGE_STATE.json]",
   "Opens existing pages of the deployed app one at a time and prints how long a person waits.",
   "Every request that could write is refused in the browser, so no data changes.",
+  "The viewer and the task count as ready when the outlines and tools start, before v0.150.8 that was when the slide was calm.",
   "--first PAGE opens one page once and prints it as a first open after a pause.",
   "--detail prints every API request of the last round, --out FILE.json keeps all of them.",
   "--dist DIR takes the web app from a local build and only the API and the tiles from the server.",
@@ -116,7 +117,7 @@ async function targets(context: BrowserContext): Promise<Target[]> {
   const detail = await read<TaskDetail>(context, `/api/review-tasks/${task.id}`);
   const slide = detail.slides[0]?.slide_id;
   if (!slide) throw new Error(`${TASK} has no slide`);
-  const stage = { css: '[data-testid="slide-stage"][data-state="ready"]' };
+  const stage = { css: '[data-testid="slide-stage"][data-renderer-route]' };
   return [
     { name: "home", path: "/", ready: { css: "main a, main button", text: PROJECT } },
     {
