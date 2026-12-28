@@ -1,14 +1,15 @@
 import json
 import uuid
 from collections import Counter, defaultdict
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import Text, func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.review_locks import answers_in_force
+from parfocal_api.shared_reads import Later, ready, shared_reads
 from parfocal_api.tables import review_decisions, review_edit_versions, review_edits
 from parfocal_common import evaluation as engine
 from parfocal_common.object_lineage import Fate, Retired
@@ -146,11 +147,8 @@ def left_of(number: int, drawing: Redraw, gone: Collection[Place]) -> list[Part]
     return [part for part in drawing.parts if (number, part.split) not in gone]
 
 
-async def edits_into(
-    connection: AsyncConnection, where: list[Any], facts: dict[uuid.UUID, Facts]
-) -> None:
-    fates: dict[tuple[uuid.UUID, uuid.UUID], dict[Place, Fate]] = defaultdict(dict)
-    rows = (
+async def edit_rows(connection: AsyncConnection, where: list[Any]) -> Sequence[Any]:
+    return (
         await connection.execute(
             select(
                 review_edits.c.slide_id,
@@ -163,12 +161,16 @@ async def edits_into(
                 review_edits.c.retired,
                 review_edits.c.merged_into_number,
                 review_edits.c.merged_into_split,
-                func.ST_AsGeoJSON(review_edits.c.geometry).label("geojson"),
+                func.ST_AsGeoJSON(review_edits.c.geometry, type_=Text()).label("geojson"),
             )
             .where(*where, answers_in_force(review_edits))
             .order_by(review_edits.c.created_at, review_edits.c.user_id)
         )
     ).all()
+
+
+def edits_into(rows: Sequence[Any], facts: dict[uuid.UUID, Facts]) -> None:
+    fates: dict[tuple[uuid.UUID, uuid.UUID], dict[Place, Fate]] = defaultdict(dict)
     drawn: dict[tuple[uuid.UUID, uuid.UUID, Place], Any] = {}
     for row in rows:
         if row.kind != "region":
@@ -214,7 +216,7 @@ async def edits_into(
 async def task_facts(
     connection: AsyncConnection,
     task_id: uuid.UUID,
-    rulings: Mapping[tuple[uuid.UUID, str, int], Any],
+    rulings: Later[Mapping[tuple[uuid.UUID, str, int], Any]],
     slide_id: uuid.UUID | None = None,
     kind: str | None = None,
 ) -> dict[uuid.UUID, Facts]:
@@ -225,17 +227,23 @@ async def task_facts(
             *([] if kind is None else [table.c.kind == kind]),
         ]
 
+    async with shared_reads(connection) as reads:
+        decided = reads.start(
+            reads.connection.execute(
+                select(review_decisions)
+                .where(*on(review_decisions), answers_in_force(review_decisions))
+                .order_by(review_decisions.c.created_at, review_decisions.c.user_id)
+            )
+        )
+        edited = reads.start(edit_rows(reads.connection, on(review_edits)))
+        ruled = await ready(rulings)
     found: dict[uuid.UUID, Facts] = defaultdict(Facts)
-    for row in await connection.execute(
-        select(review_decisions)
-        .where(*on(review_decisions), answers_in_force(review_decisions))
-        .order_by(review_decisions.c.created_at, review_decisions.c.user_id)
-    ):
+    for row in decided.result():
         found[row.slide_id].decisions.setdefault((row.kind, row.number), []).append(row)
-    for (on_slide, of_kind, number), ruling in rulings.items():
+    for (on_slide, of_kind, number), ruling in ruled.items():
         if slide_id in (None, on_slide) and kind in (None, of_kind):
             found[on_slide].adjudicated[(of_kind, number)] = ruling
-    await edits_into(connection, on(review_edits), found)
+    edits_into(edited.result(), found)
     return found
 
 

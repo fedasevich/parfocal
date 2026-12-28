@@ -5,7 +5,7 @@ from typing import Any, Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import Float, Text, and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.annotate_layer import TOP_SCORE
@@ -22,6 +22,7 @@ from parfocal_api.result_membership import stored_cells
 from parfocal_api.review_order import Results, order_wait, temperatures_of
 from parfocal_api.review_tasks import code_of
 from parfocal_api.reviewed_layer import absorbed_regions, review_slide, task_slide
+from parfocal_api.shared_reads import shared_reads
 from parfocal_api.tables import (
     AnnotationKind,
     DrawingTool,
@@ -220,16 +221,14 @@ class AskedSlide:
         return {number for letter, number in self.keys if letter is wanted}
 
 
-async def region_claims(
-    connection: AsyncConnection,
-    asked: Sequence[AskedSlide],
-    names: Mapping[uuid.UUID, Mapping[int, str]],
-    scales: Mapping[uuid.UUID, float],
-    temperatures: Mapping[uuid.UUID, float],
-) -> dict[uuid.UUID, dict[ObjectKey, AiClaim]]:
-    wanted = {each.set_id: each for each in asked if each.numbers(Letter.REGION)}
+def regions_wanted(asked: Sequence[AskedSlide]) -> dict[uuid.UUID, AskedSlide]:
+    return {each.set_id: each for each in asked if each.numbers(Letter.REGION)}
+
+
+async def region_rows(connection: AsyncConnection, asked: Sequence[AskedSlide]) -> Sequence[Any]:
+    wanted = regions_wanted(asked)
     if not wanted:
-        return {}
+        return []
     rows = await connection.execute(
         select(
             result_objects.c.result_set_id,
@@ -240,8 +239,9 @@ async def region_claims(
             func.greatest(
                 func.ST_XMax(result_objects.c.geometry) - func.ST_XMin(result_objects.c.geometry),
                 func.ST_YMax(result_objects.c.geometry) - func.ST_YMin(result_objects.c.geometry),
+                type_=Float(),
             ).label("across"),
-            func.ST_AsGeoJSON(result_objects.c.geometry).label("shape"),
+            func.ST_AsGeoJSON(result_objects.c.geometry, type_=Text()).label("shape"),
         ).where(
             result_objects.c.kind == "region",
             or_(
@@ -255,6 +255,17 @@ async def region_claims(
             ),
         )
     )
+    return rows.all()
+
+
+def region_claims(
+    rows: Sequence[Any],
+    asked: Sequence[AskedSlide],
+    names: Mapping[uuid.UUID, Mapping[int, str]],
+    scales: Mapping[uuid.UUID, float],
+    temperatures: Mapping[uuid.UUID, float],
+) -> dict[uuid.UUID, dict[ObjectKey, AiClaim]]:
+    wanted = regions_wanted(asked)
     claims: dict[uuid.UUID, dict[ObjectKey, AiClaim]] = {}
     for row in rows:
         slide_id = wanted[row.result_set_id].slide_id
@@ -274,10 +285,24 @@ async def region_claims(
     return claims
 
 
+async def chunks_of(
+    connection: AsyncConnection, set_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, list[str]]:
+    if not set_ids:
+        return {}
+    keys: dict[uuid.UUID, list[str]] = {}
+    for row in await connection.execute(
+        select(result_chunks.c.result_set_id, result_chunks.c.object_key)
+        .where(result_chunks.c.result_set_id.in_(set_ids))
+        .order_by(result_chunks.c.result_set_id, result_chunks.c.chunk)
+    ):
+        keys.setdefault(row.result_set_id, []).append(row.object_key)
+    return keys
+
+
 async def cell_claims(
-    connection: AsyncConnection,
     store: ResultStore,
-    set_id: uuid.UUID,
+    chunks: Sequence[str],
     numbers: Iterable[int],
     names: Mapping[int, str],
     temperature: float,
@@ -285,13 +310,8 @@ async def cell_claims(
     wanted = set(numbers)
     if not wanted:
         return {}
-    keys = await connection.scalars(
-        select(result_chunks.c.object_key)
-        .where(result_chunks.c.result_set_id == set_id)
-        .order_by(result_chunks.c.chunk)
-    )
     claims: dict[ObjectKey, AiClaim] = {}
-    for object_key in keys.all():
+    for object_key in chunks:
         for cell in await stored_cells(store, object_key):
             if cell.number not in wanted:
                 continue
@@ -331,15 +351,21 @@ async def ai_claims_of_slides(
     if not asked:
         return {}
     set_ids = [each.set_id for each in asked]
-    names = await class_names(connection, set_ids)
-    temperatures = await temperatures_of(connection, set_ids)
-    scales = await millimetres_per_pixel(connection, [each.slide_id for each in asked])
-    claims = await region_claims(connection, asked, names, scales, temperatures)
+    async with shared_reads(connection) as reads:
+        shared = reads.connection
+        named = reads.start(class_names(shared, set_ids))
+        warmed = reads.start(temperatures_of(shared, set_ids))
+        scaled = reads.start(millimetres_per_pixel(shared, [each.slide_id for each in asked]))
+        regions = reads.start(region_rows(shared, asked))
+        listed = reads.start(
+            chunks_of(shared, [each.set_id for each in asked if each.numbers(Letter.CELL)])
+        )
+    names, temperatures, chunks = named.result(), warmed.result(), listed.result()
+    claims = region_claims(regions.result(), asked, names, scaled.result(), temperatures)
     for each in asked:
         cells = await cell_claims(
-            connection,
             store,
-            each.set_id,
+            chunks.get(each.set_id, []),
             each.numbers(Letter.CELL),
             names.get(each.set_id, {}),
             temperatures.get(each.set_id, UNCALIBRATED),

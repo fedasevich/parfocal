@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.evaluation_rates import RateOut, rate
 from parfocal_api.opinions import form_of
+from parfocal_api.shared_reads import shared_reads
 from parfocal_api.tables import opinions, review_assignments
 from parfocal_common import evaluation as engine
 
@@ -96,7 +97,10 @@ async def reads_of(connection: AsyncConnection, task_id: uuid.UUID) -> list[Read
 async def first_read_changes(
     connection: AsyncConnection, task_id: uuid.UUID
 ) -> list[FirstReadChange]:
-    _, questions = await form_of(connection, task_id)
+    async with shared_reads(connection) as reads:
+        form = reads.start(form_of(reads.connection, task_id))
+        first_reads = reads.start(reads_of(reads.connection, task_id))
+    _, questions = form.result()
     both = {question.key: question for question in questions if question.asked == "both"}
     pairs = [
         engine.ReadPair(
@@ -107,7 +111,7 @@ async def first_read_changes(
             read.answers[key],
             read.aided[key],
         )
-        for read in await reads_of(connection, task_id)
+        for read in first_reads.result()
         if read.aided is not None
         for key in both
         if key in read.answers and key in read.aided

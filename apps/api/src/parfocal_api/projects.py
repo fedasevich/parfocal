@@ -20,6 +20,7 @@ from parfocal_api.principals import MemberPrincipal, Principal, database_scope
 from parfocal_api.problems import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from parfocal_api.project_access import project_grant, require_reading, role_in
 from parfocal_api.realtime import RealtimeClient
+from parfocal_api.shared_reads import shared_reads
 from parfocal_api.tables import (
     AnalysisTemplate,
     ProjectRole,
@@ -202,10 +203,11 @@ async def row_of(connection: AsyncConnection, project_id: uuid.UUID) -> Any:
 
 
 async def visible(connection: AsyncConnection, principal: Principal, project_id: uuid.UUID) -> Any:
-    row = await row_of(connection, project_id)
-    if not isinstance(principal, MemberPrincipal):
-        return row
-    if await role_in(connection, principal, project_id) is not None:
+    async with shared_reads(connection) as reads:
+        found = reads.start(row_of(reads.connection, project_id))
+        role = reads.start(role_in(reads.connection, principal, project_id))
+    row = found.result()
+    if not isinstance(principal, MemberPrincipal) or role.result() is not None:
         return row
     await require_reading(connection, principal, project_id, "Project not found")
     return row

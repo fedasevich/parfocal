@@ -33,6 +33,7 @@ from parfocal_api.disagreements import (
     queue_of,
 )
 from parfocal_api.drawn_sources import Drawer, drawers_by_set, reviews_ai
+from parfocal_api.evaluation import sets_of_slides
 from parfocal_api.outline_settling import clear_outline, settle_outline
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import BadRequestError, NotFoundError
@@ -43,6 +44,7 @@ from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import readable_task, task_row
 from parfocal_api.reviewed_layer import ai_object
 from parfocal_api.reviewer_progress import slides_left_by_reviewer
+from parfocal_api.shared_reads import Later, ready, shared_reads
 from parfocal_api.tables import (
     REASON_TEXT,
     DecisionStyle,
@@ -53,7 +55,6 @@ from parfocal_api.tables import (
     review_decisions,
     review_edits,
     review_order,
-    review_task_slides,
     slides,
 )
 from parfocal_api.task_kinds import TaskSignedOffError, review_only
@@ -281,8 +282,10 @@ def letter_of(item: QueuedObject) -> Letter:
     return Letter.REGION if item.kind.value == "region" else Letter.CELL
 
 
-async def labels_of(connection: AsyncConnection, slide_ids: Iterable[uuid.UUID]) -> dict[Any, str]:
-    wanted = list(set(slide_ids))
+async def labels_of(
+    connection: AsyncConnection, queued: Later[list[QueuedObject]]
+) -> dict[Any, str]:
+    wanted = list({item.slide_id for item in await ready(queued)})
     if not wanted:
         return {}
     rows = await connection.execute(
@@ -327,16 +330,13 @@ def reason_of(reasons: Iterable[str]) -> str | None:
 
 
 async def claims_of(
-    connection: AsyncConnection, store: ResultStore, task_id: uuid.UUID, queue: list[QueuedObject]
+    connection: AsyncConnection,
+    store: ResultStore,
+    task_id: uuid.UUID,
+    queued: Later[list[QueuedObject]],
 ) -> tuple[dict[Key, AiClaim], dict[Key, Drawer]]:
-    sets = {
-        row.slide_id: row.result_set_id
-        for row in await connection.execute(
-            select(review_task_slides.c.slide_id, review_task_slides.c.result_set_id).where(
-                review_task_slides.c.task_id == task_id
-            )
-        )
-    }
+    sets = await sets_of_slides(connection, task_id)
+    queue = await ready(queued)
     claims: dict[Key, AiClaim] = {}
     drawn: dict[Key, Drawer] = {}
     asked: dict[uuid.UUID, AskedSlide] = {}
@@ -346,8 +346,12 @@ async def claims_of(
             continue
         on_slide = asked.setdefault(item.slide_id, AskedSlide(item.slide_id, set_id, []))
         on_slide.keys.append((letter_of(item), item.number))
-    drawers = await drawers_by_set(connection, [each.set_id for each in asked.values()])
-    found = await ai_claims_of_slides(connection, store, asked.values())
+    async with shared_reads(connection) as reads:
+        drew = reads.start(
+            drawers_by_set(reads.connection, [each.set_id for each in asked.values()])
+        )
+        claimed = reads.start(ai_claims_of_slides(reads.connection, store, asked.values()))
+    drawers, found = drew.result(), claimed.result()
     for item in queue:
         set_id = sets.get(item.slide_id)
         drawer = None if set_id is None else drawers.get(set_id, {}).get(item.number)
@@ -461,18 +465,27 @@ async def facts_of(
     connection: AsyncConnection,
     store: ResultStore,
     task: Any,
-    queue: list[QueuedObject],
+    queue: Later[list[QueuedObject]],
 ) -> QueueFacts:
-    claims, drawers = await claims_of(connection, store, task.id, queue)
+    async with shared_reads(connection) as reads:
+        shared = reads.connection
+        claimed = reads.start(claims_of(shared, store, task.id, queue))
+        labels = reads.start(labels_of(shared, queue))
+        names = reads.start(class_names(shared, task.project_id))
+        picked = reads.start(answer_classes(shared, task.id))
+        decided = reads.start(decided_at(shared, task.id))
+        editors = reads.start(last_editors(shared, task.id))
+        retypes = reads.start(reviewer_retypes(shared, task.id))
+    claims, drawers = claimed.result()
     return QueueFacts(
-        labels=await labels_of(connection, (item.slide_id for item in queue)),
-        names=await class_names(connection, task.project_id),
-        picked=await answer_classes(connection, task.id),
+        labels=labels.result(),
+        names=names.result(),
+        picked=picked.result(),
         claims=claims,
         drawers=drawers,
-        decided=await decided_at(connection, task.id),
-        editors=await last_editors(connection, task.id),
-        retypes=await reviewer_retypes(connection, task.id),
+        decided=decided.result(),
+        editors=editors.result(),
+        retypes=retypes.result(),
     )
 
 
@@ -575,14 +588,20 @@ async def get_disagreement_queue(
     results: Results,
 ) -> DisagreementQueue:
     task = await queue_task(connection, principal, task_id)
-    queue = await queue_of(connection, task_id)
-    facts = await facts_of(connection, results, task, queue)
+    async with shared_reads(connection) as reads:
+        shared = reads.connection
+        queue = reads.start(queue_of(shared, task_id))
+        found = reads.start(facts_of(shared, results, task, queue))
+        total = reads.start(total_objects(shared, task_id))
+        locked = reads.start(lock_of(shared, task_id))
+        ai_result = reads.start(reviews_ai(shared, task_id))
+    facts = found.result()
     return DisagreementQueue(
         task_id=task_id,
-        total_objects=await total_objects(connection, task_id),
-        locked=await lock_of(connection, task_id),
-        rows=[row_of(item, facts) for item in queue],
-        ai_result=await reviews_ai(connection, task_id),
+        total_objects=total.result(),
+        locked=locked.result(),
+        rows=[row_of(item, facts) for item in queue.result()],
+        ai_result=ai_result.result(),
     )
 
 

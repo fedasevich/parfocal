@@ -75,6 +75,7 @@ from parfocal_api.review_task_errors import (
     UnknownSlideError,
     UnknownStudyTemplateError,
 )
+from parfocal_api.shared_reads import shared_reads
 from parfocal_api.tables import (
     AnalysisTemplate,
     CountWay,
@@ -686,10 +687,12 @@ async def readable_task(
     connection: AsyncConnection, principal: Principal, task_id: uuid.UUID
 ) -> tuple[Any, bool]:
     row = await task_row(connection, task_id)
-    await visible(connection, principal, row.project_id)
-    whole = reads_whole(
-        await project_grant(connection, principal, row.project_id, Permission.SEE_SLIDES)
-    )
+    async with shared_reads(connection) as reads:
+        reads.start(visible(reads.connection, principal, row.project_id))
+        grant = reads.start(
+            project_grant(reads.connection, principal, row.project_id, Permission.SEE_SLIDES)
+        )
+    whole = reads_whole(grant.result())
     if not whole:
         mine = select(review_assignments.c.slide_id).where(
             review_assignments.c.task_id == task_id, own_assignments(principal)

@@ -8,7 +8,7 @@ from typing import Any
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select, text
+from sqlalchemy import Float, Uuid, func, select, text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.context import CurrentPrincipal, TenantConnection
@@ -16,9 +16,14 @@ from parfocal_api.disagreements import choice_value
 from parfocal_api.display_settings import TaskDisplaySettings, display_of
 from parfocal_api.drawn_sources import drawn_task_slides, reviews_ai
 from parfocal_api.evaluation_rates import IntervalOut, RateOut, interval_out, rate
-from parfocal_api.evaluation_scores import SCORES_MEANING, ScoreQuality, score_quality
+from parfocal_api.evaluation_scores import (
+    SCORES_MEANING,
+    ScoreQuality,
+    object_totals,
+    score_quality,
+)
 from parfocal_api.opinions import form_of
-from parfocal_api.outlines_in_force import Key, Redraw, left_of, swallowed, task_facts
+from parfocal_api.outlines_in_force import Facts, Key, Redraw, left_of, swallowed, task_facts
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import ForbiddenError
 from parfocal_api.queue_rulings import Rulings, rulings_in_force
@@ -26,9 +31,11 @@ from parfocal_api.review_locks import answers_in_force, drawn_in_force
 from parfocal_api.review_order import Results, read_chunk
 from parfocal_api.review_tasks import readable_task
 from parfocal_api.reviewed_layer import KINDS
+from parfocal_api.shared_reads import Later, ready, shared_reads
 from parfocal_api.tables import (
     DecisionStyle,
     DecisionValue,
+    ResultSource,
     TaskScope,
     annotations,
     opinions,
@@ -37,6 +44,7 @@ from parfocal_api.tables import (
     result_chunks,
     result_objects,
     result_set_classes,
+    result_sets,
     review_decisions,
     review_order,
     review_task_slides,
@@ -171,18 +179,19 @@ async def class_names(connection: AsyncConnection, project_id: uuid.UUID) -> dic
     return {row.id: row.name for row in rows}
 
 
-async def object_classes(
-    connection: AsyncConnection, task_id: uuid.UUID, names: dict[uuid.UUID, str]
-) -> dict[tuple[uuid.UUID, str, int], str]:
+async def region_rows(connection: AsyncConnection, task_id: uuid.UUID) -> Sequence[Any]:
     rows = await connection.execute(
         select(
             review_task_slides.c.slide_id,
             result_objects.c.kind,
             result_objects.c.number,
+            result_objects.c.score,
             result_set_classes.c.class_id,
             result_set_classes.c.source_name,
+            result_sets.c.source,
         )
         .join(result_objects, result_objects.c.result_set_id == review_task_slides.c.result_set_id)
+        .outerjoin(result_sets, result_sets.c.id == review_task_slides.c.result_set_id)
         .outerjoin(
             result_set_classes,
             (result_set_classes.c.result_set_id == result_objects.c.result_set_id)
@@ -190,38 +199,25 @@ async def object_classes(
         )
         .where(review_task_slides.c.task_id == task_id, result_objects.c.kind == "region")
     )
-    return {
-        (row.slide_id, row.kind, row.number): names.get(
-            row.class_id, row.source_name or UNCLASSIFIED
-        )
-        if row.class_id
-        else (row.source_name or UNCLASSIFIED)
-        for row in rows
-    }
+    return rows.all()
 
 
-async def region_scores(
-    connection: AsyncConnection, task_id: uuid.UUID
-) -> dict[tuple[uuid.UUID, str, int], int]:
-    by_hand = {slide for _, slide in await drawn_task_slides(connection, [task_id])}
-    rows = await connection.execute(
-        select(
-            review_task_slides.c.slide_id,
-            result_objects.c.kind,
-            result_objects.c.number,
-            result_objects.c.score,
-        )
-        .join(result_objects, result_objects.c.result_set_id == review_task_slides.c.result_set_id)
-        .where(
-            review_task_slides.c.task_id == task_id,
-            result_objects.c.kind == "region",
-            result_objects.c.score.is_not(None),
-        )
-    )
+def class_name_of(row: Any, names: dict[uuid.UUID, str]) -> str:
+    source = row.source_name or UNCLASSIFIED
+    return names.get(row.class_id, source) if row.class_id else source
+
+
+def classes_of_regions(
+    rows: Sequence[Any], names: dict[uuid.UUID, str]
+) -> dict[tuple[uuid.UUID, int], str]:
+    return {(row.slide_id, row.number): class_name_of(row, names) for row in rows}
+
+
+def scores_of_regions(rows: Sequence[Any]) -> dict[tuple[uuid.UUID, str, int], int]:
     return {
         (row.slide_id, row.kind, row.number): row.score
         for row in rows
-        if row.slide_id not in by_hand
+        if row.score is not None and row.source != ResultSource.DRAWN
     }
 
 
@@ -231,10 +227,28 @@ class CellCall:
     score: int | None
 
 
+async def cell_class_rows(connection: AsyncConnection, task_id: uuid.UUID) -> Sequence[Any]:
+    rows = await connection.execute(
+        select(
+            review_task_slides.c.slide_id,
+            review_task_slides.c.result_set_id,
+            result_set_classes.c.position,
+            result_set_classes.c.class_id,
+            result_set_classes.c.source_name,
+        )
+        .outerjoin(
+            result_set_classes,
+            result_set_classes.c.result_set_id == review_task_slides.c.result_set_id,
+        )
+        .where(review_task_slides.c.task_id == task_id)
+    )
+    return rows.all()
+
+
 async def cell_calls(
     connection: AsyncConnection,
     store: ResultStore,
-    task_id: uuid.UUID,
+    class_rows: Sequence[Any],
     names: dict[uuid.UUID, str],
     cells: set[tuple[uuid.UUID, int]],
 ) -> dict[tuple[uuid.UUID, str, int], CellCall]:
@@ -244,25 +258,15 @@ async def cell_calls(
     wanted: dict[uuid.UUID, set[int]] = {}
     for slide_id, number in cells:
         wanted.setdefault(slide_id, set()).add(number)
-    sets = await connection.execute(
-        select(review_task_slides.c.slide_id, review_task_slides.c.result_set_id).where(
-            review_task_slides.c.task_id == task_id,
-            review_task_slides.c.slide_id.in_(wanted),
-        )
-    )
-    slide_of = {set_id: slide_id for slide_id, set_id in sets.all()}
+    slide_of: dict[uuid.UUID, uuid.UUID] = {}
     by_position: dict[uuid.UUID, dict[int, str]] = {}
-    for row in await connection.execute(
-        select(
-            result_set_classes.c.result_set_id,
-            result_set_classes.c.position,
-            result_set_classes.c.class_id,
-            result_set_classes.c.source_name,
-        ).where(result_set_classes.c.result_set_id.in_(slide_of))
-    ):
-        source = row.source_name or UNCLASSIFIED
-        name = names.get(row.class_id, source) if row.class_id else source
-        by_position.setdefault(row.result_set_id, {})[row.position] = name
+    for row in class_rows:
+        if row.slide_id not in wanted or row.result_set_id is None:
+            continue
+        slide_of[row.result_set_id] = row.slide_id
+        if row.position is not None:
+            named = by_position.setdefault(row.result_set_id, {})
+            named[row.position] = class_name_of(row, names)
     chunks = await connection.execute(
         select(result_chunks.c.result_set_id, result_chunks.c.object_key)
         .where(result_chunks.c.result_set_id.in_(slide_of))
@@ -291,13 +295,7 @@ async def cell_calls(
 async def region_classes(
     connection: AsyncConnection, task_id: uuid.UUID, names: dict[uuid.UUID, str]
 ) -> dict[tuple[uuid.UUID, int], str]:
-    return {
-        (slide_id, number): name
-        for (slide_id, kind, number), name in (
-            await object_classes(connection, task_id, names)
-        ).items()
-        if kind == "region"
-    }
+    return classes_of_regions(await region_rows(connection, task_id), names)
 
 
 async def scoped_keys(
@@ -318,13 +316,43 @@ async def scoped_keys(
 async def ai_objects(
     connection: AsyncConnection,
     task_id: uuid.UUID,
-    names: dict[uuid.UUID, str],
+    project_names: Later[dict[uuid.UUID, str]],
     store: ResultStore | None = None,
-    rulings: Rulings | None = None,
+    rulings: Later[Rulings] | None = None,
+    regions: Later[Sequence[Any]] | None = None,
 ) -> list[engine.AiObject]:
-    classes = await object_classes(connection, task_id, names)
-    scores = await region_scores(connection, task_id) if store is not None else {}
-    in_force = await rulings_in_force(connection, task_id) if rulings is None else rulings
+    async with shared_reads(connection) as reads:
+        shared = reads.connection
+        found: Later[Sequence[Any]] = (
+            reads.start(region_rows(shared, task_id)) if regions is None else regions
+        )
+        ruled: Later[Rulings] = (
+            reads.start(rulings_in_force(shared, task_id)) if rulings is None else rulings
+        )
+        given = reads.start(
+            shared.execute(
+                select(review_decisions).where(
+                    review_decisions.c.task_id == task_id, answers_in_force(review_decisions)
+                )
+            )
+        )
+        scoped = reads.start(scoped_keys(shared, task_id))
+        cell_classes = None if store is None else reads.start(cell_class_rows(shared, task_id))
+        answers = (await given).all()
+        in_task = await scoped
+        every_key = in_task | {(row.slide_id, row.kind, row.number) for row in answers}
+        names = await ready(project_names)
+        calls: dict[tuple[uuid.UUID, str, int], CellCall] = {}
+        if store is not None and cell_classes is not None:
+            cells = {(slide, number) for slide, kind, number in every_key if kind == "cell"}
+            calls = await cell_calls(shared, store, await cell_classes, names, cells)
+        region_found: Sequence[Any] = await ready(found)
+        in_force: Rulings = await ready(ruled)
+    classes = {
+        (slide_id, "region", number): name
+        for (slide_id, number), name in classes_of_regions(region_found, names).items()
+    }
+    scores = scores_of_regions(region_found) if store is not None else {}
     decisions = {key: choice_value(row) for key, row in in_force.items()}
     decided_classes = {
         key: names.get(class_id)
@@ -332,11 +360,7 @@ async def ai_objects(
         if (class_id := row.kept_class_id or row.answer_class_id) is not None
     }
     grouped: dict[tuple[uuid.UUID, str, int], dict[str, engine.ReviewDecision]] = {}
-    for row in await connection.execute(
-        select(review_decisions).where(
-            review_decisions.c.task_id == task_id, answers_in_force(review_decisions)
-        )
-    ):
+    for row in answers:
         grouped.setdefault((row.slide_id, row.kind, row.number), {})[str(row.user_id)] = (
             engine.ReviewDecision(
                 row.value,
@@ -347,16 +371,11 @@ async def ai_objects(
                 row.answer if row.style == DecisionStyle.CERTAINTY else None,
             )
         )
-    in_task = await scoped_keys(connection, task_id)
-    if store is not None:
-        cells = {
-            (slide, number) for slide, kind, number in in_task | set(grouped) if kind == "cell"
-        }
-        for key, call in (await cell_calls(connection, store, task_id, names, cells)).items():
-            classes[key] = call.class_name
-            if call.score is not None:
-                scores[key] = call.score
-    every = sorted(in_task | set(grouped), key=str)
+    for key, call in calls.items():
+        classes[key] = call.class_name
+        if call.score is not None:
+            scores[key] = call.score
+    every = sorted(every_key, key=str)
     return [
         engine.AiObject(
             slide=str(slide_id),
@@ -394,19 +413,26 @@ SAME_ADDED = text(
     f"AND (({OVERLAPPING}) "
     "OR (a.kind = 'cell' AND ST_DWithin(ST_Centroid(a.geometry), ST_Centroid(b.geometry), "
     "COALESCE(:microns / NULLIF(s.mpp_x, 0), :pixels))))"
-)
+).columns(first=Uuid, second=Uuid, first_by=Uuid, second_by=Uuid, apart=Float)
+
+
+async def same_added(connection: AsyncConnection, task_id: uuid.UUID) -> Sequence[Any]:
+    given = {"task_id": task_id, "microns": CELL_MICRONS, "pixels": CELL_PIXELS}
+    return (await connection.execute(SAME_ADDED, given)).all()
 
 
 async def first_of_each_match(
     connection: AsyncConnection, task_id: uuid.UUID, in_order: list[uuid.UUID]
 ) -> set[uuid.UUID]:
+    return first_of_each(await same_added(connection, task_id), in_order)
+
+
+def first_of_each(same: Sequence[Any], in_order: list[uuid.UUID]) -> set[uuid.UUID]:
     rank = {identifier: position for position, identifier in enumerate(in_order)}
     group = {identifier: [identifier] for identifier in in_order}
     drawn_by: dict[uuid.UUID, uuid.UUID | None] = {}
     matches: list[tuple[float, int, int]] = []
-    for row in await connection.execute(
-        SAME_ADDED, {"task_id": task_id, "microns": CELL_MICRONS, "pixels": CELL_PIXELS}
-    ):
+    for row in same:
         if row.first in rank and row.second in rank:
             drawn_by |= {row.first: row.first_by, row.second: row.second_by}
             earlier, later = sorted((rank[row.first], rank[row.second]))
@@ -422,23 +448,30 @@ async def first_of_each_match(
 
 
 async def added_objects(
-    connection: AsyncConnection, task_id: uuid.UUID, names: dict[uuid.UUID, str]
+    connection: AsyncConnection, task_id: uuid.UUID, project_names: Later[dict[uuid.UUID, str]]
 ) -> tuple[list[engine.Added], dict[tuple[uuid.UUID, str], list[uuid.UUID]]]:
-    rows = (
-        await connection.execute(
-            select(
-                annotations.c.id, annotations.c.slide_id, annotations.c.kind, annotations.c.class_id
+    async with shared_reads(connection) as reads:
+        listed = reads.start(
+            reads.connection.execute(
+                select(
+                    annotations.c.id,
+                    annotations.c.slide_id,
+                    annotations.c.kind,
+                    annotations.c.class_id,
+                )
+                .where(
+                    annotations.c.task_id == task_id,
+                    annotations.c.deleted_at.is_(None),
+                    annotations.c.kind.in_(["region", "cell"]),
+                    drawn_in_force(),
+                )
+                .order_by(annotations.c.created_at, annotations.c.id)
             )
-            .where(
-                annotations.c.task_id == task_id,
-                annotations.c.deleted_at.is_(None),
-                annotations.c.kind.in_(["region", "cell"]),
-                drawn_in_force(),
-            )
-            .order_by(annotations.c.created_at, annotations.c.id)
         )
-    ).all()
-    roots = await first_of_each_match(connection, task_id, [row.id for row in rows])
+        same = reads.start(same_added(reads.connection, task_id))
+        names = await ready(project_names)
+    rows = listed.result().all()
+    roots = first_of_each(same.result(), [row.id for row in rows])
     kept = [row for row in rows if row.id in roots]
     region_ids: dict[tuple[uuid.UUID, str], list[uuid.UUID]] = {}
     for row in kept:
@@ -513,9 +546,18 @@ async def agreed_outlines(
     rulings: Rulings,
     slide_id: uuid.UUID | None = None,
 ) -> tuple[dict[tuple[uuid.UUID, str], list[int]], dict[tuple[uuid.UUID, str], list[str]]]:
+    facts = await task_facts(connection, task_id, rulings, slide_id, "region")
+    return outlines_agreed(classes, agreed, names, facts)
+
+
+def outlines_agreed(
+    classes: dict[tuple[uuid.UUID, int], str],
+    agreed: set[tuple[uuid.UUID, int]],
+    names: dict[uuid.UUID, str],
+    facts: dict[uuid.UUID, Facts],
+) -> tuple[dict[tuple[uuid.UUID, str], list[int]], dict[tuple[uuid.UUID, str], list[str]]]:
     whole: dict[tuple[uuid.UUID, str], list[int]] = {}
     shapes: dict[tuple[uuid.UUID, str], list[str]] = {}
-    facts = await task_facts(connection, task_id, rulings, slide_id, "region")
     drawings: dict[uuid.UUID, dict[Key, Redraw]] = {}
     for on_slide, number in agreed:
         if drawing := facts[on_slide].agreed_drawing(("region", number)):
@@ -537,27 +579,20 @@ async def agreed_outlines(
     return whole, shapes
 
 
+def has_regions(task: Any) -> bool:
+    return bool({task.scope, *(part["kind"] for part in task.extra_scopes)} & REGION_SCOPES)
+
+
 async def region_areas(
     connection: AsyncConnection,
-    task: Any,
     objects: list[engine.AiObject],
     added_regions: dict[tuple[uuid.UUID, str], list[uuid.UUID]],
     names: dict[uuid.UUID, str],
-    rulings: Rulings,
+    sets: dict[uuid.UUID, uuid.UUID | None],
+    regions: Sequence[Any],
+    facts: dict[uuid.UUID, Facts],
 ) -> list[engine.Areas]:
-    task_id = task.id
-    scopes = {task.scope, *(part["kind"] for part in task.extra_scopes)}
-    if not scopes & REGION_SCOPES:
-        return []
-    sets = {
-        row.slide_id: row.result_set_id
-        for row in await connection.execute(
-            select(review_task_slides.c.slide_id, review_task_slides.c.result_set_id).where(
-                review_task_slides.c.task_id == task_id
-            )
-        )
-    }
-    every_region = await region_classes(connection, task_id, names)
+    every_region = classes_of_regions(regions, names)
     asked = {(uuid.UUID(item.slide), item.number) for item in objects if item.kind == "region"}
     if every_region and not asked:
         return []
@@ -569,9 +604,7 @@ async def region_areas(
     settled = {engine.Consensus.AGREE, engine.Consensus.DISAGREE}
     classes = {key: name for key, name in every_region.items() if outcomes.get(key) in settled}
     agreed = {key for key, outcome in outcomes.items() if outcome is engine.Consensus.AGREE}
-    whole_numbers, shapes = await agreed_outlines(
-        connection, task_id, classes, agreed, names, rulings
-    )
+    whole_numbers, shapes = outlines_agreed(classes, agreed, names, facts)
     keys = {(slide, name) for (slide, _), name in classes.items()} | {*added_regions, *shapes}
     listed = sorted(keys, key=str)
     ai_numbers: dict[tuple[uuid.UUID, str], list[int]] = {}
@@ -597,16 +630,20 @@ async def region_areas(
 
 
 async def opinion_summaries(
-    connection: AsyncConnection, task_id: uuid.UUID, slide_ids: list[str]
+    connection: AsyncConnection, task_id: uuid.UUID, placed: Later[dict[uuid.UUID, Any]]
 ) -> list[OpinionOut]:
-    _, questions = await form_of(connection, task_id)
-    rows = (
-        await connection.execute(
-            select(opinions.c.slide_id, opinions.c.answers)
-            .where(opinions.c.task_id == task_id, answers_in_force(opinions))
-            .order_by(opinions.c.slide_id, opinions.c.user_id)
+    async with shared_reads(connection) as reads:
+        form = reads.start(form_of(reads.connection, task_id))
+        given = reads.start(
+            reads.connection.execute(
+                select(opinions.c.slide_id, opinions.c.answers)
+                .where(opinions.c.task_id == task_id, answers_in_force(opinions))
+                .order_by(opinions.c.slide_id, opinions.c.user_id)
+            )
         )
-    ).all()
+        slide_ids = [str(slide_id) for slide_id in await ready(placed)]
+    _, questions = form.result()
+    rows = given.result().all()
     stored = [row.answers for row in rows]
     by_slide: dict[str, list[dict[str, Any]]] = {slide: [] for slide in slide_ids}
     for row in rows:
@@ -636,7 +673,7 @@ async def opinion_summaries(
 
 
 async def decision_counts(
-    connection: AsyncConnection, task: Any, names: dict[uuid.UUID, str]
+    connection: AsyncConnection, task: Any, project_names: Later[dict[uuid.UUID, str]]
 ) -> DecisionCounts:
     counted = dict.fromkeys(DecisionValue, 0)
     answers: dict[str, int] = {}
@@ -652,6 +689,7 @@ async def decision_counts(
             review_decisions.c.value, review_decisions.c.answer, review_decisions.c.answer_class_id
         )
     )
+    names = await ready(project_names)
     for value, answer, class_id, count in rows:
         counted[DecisionValue(value)] += count
         key = names.get(class_id, UNCLASSIFIED) if class_id is not None else answer
@@ -760,34 +798,68 @@ def worked_out(
     }
 
 
+async def sets_of_slides(
+    connection: AsyncConnection, task_id: uuid.UUID
+) -> dict[uuid.UUID, uuid.UUID | None]:
+    rows = await connection.execute(
+        select(review_task_slides.c.slide_id, review_task_slides.c.result_set_id)
+        .where(review_task_slides.c.task_id == task_id)
+        .order_by(review_task_slides.c.slide_id)
+    )
+    return {row.slide_id: row.result_set_id for row in rows}
+
+
 async def evaluate(connection: AsyncConnection, task: Any, store: ResultStore | None) -> Evaluation:
     task_id = task.id
-    slide_ids = [
-        str(slide_id)
-        for slide_id in await connection.scalars(
-            select(review_task_slides.c.slide_id)
-            .where(review_task_slides.c.task_id == task_id)
-            .order_by(review_task_slides.c.slide_id)
+    with_regions = has_regions(task)
+    async with shared_reads(connection) as reads:
+        shared = reads.connection
+        placed = reads.start(sets_of_slides(shared, task_id))
+        named = reads.start(class_names(shared, task.project_id))
+        rulings = reads.start(rulings_in_force(shared, task_id))
+        regions = reads.start(region_rows(shared, task_id))
+        judged = reads.start(ai_objects(shared, task_id, named, store, rulings, regions))
+        added_found = reads.start(added_objects(shared, task_id, named))
+        facts = (
+            reads.start(task_facts(shared, task_id, rulings, kind="region"))
+            if with_regions
+            else None
         )
-    ]
-    names = await class_names(connection, task.project_id)
-    rulings = await rulings_in_force(connection, task_id)
-    objects = await ai_objects(connection, task_id, names, store, rulings)
-    added, added_regions = await added_objects(connection, task_id, names)
-    areas = await region_areas(connection, task, objects, added_regions, names, rulings)
-    sample = await connection.scalar(
-        select(projects.c.sample).where(projects.c.id == task.project_id)
+        sample = reads.start(
+            shared.scalar(select(projects.c.sample).where(projects.c.id == task.project_id))
+        )
+        ai_result = reads.start(reviews_ai(shared, task_id))
+        decisions = reads.start(decision_counts(shared, task, named))
+        summaries = reads.start(opinion_summaries(shared, task_id, placed))
+        presets = reads.start(preset_uses(shared, task_id))
+        found_by_hand = reads.start(drawn_task_slides(shared, [task_id]))
+        totals = reads.start(object_totals(shared, task_id))
+    objects = judged.result()
+    added, added_regions = added_found.result()
+    areas = (
+        []
+        if facts is None
+        else await region_areas(
+            connection,
+            objects,
+            added_regions,
+            named.result(),
+            placed.result(),
+            regions.result(),
+            facts.result(),
+        )
     )
+    slide_ids = [str(slide_id) for slide_id in placed.result()]
     numbers = await asyncio.to_thread(worked_out, objects, added, areas, slide_ids)
     return Evaluation(
         task_id=task_id,
-        sample=bool(sample),
+        sample=bool(sample.result()),
         rules=COUNTING_RULES,
-        ai_result=await reviews_ai(connection, task_id),
-        decisions=await decision_counts(connection, task, names),
+        ai_result=ai_result.result(),
+        decisions=decisions.result(),
         **numbers,
-        opinions=await opinion_summaries(connection, task_id, slide_ids),
+        opinions=summaries.result(),
         display=display_of(task.display),
-        presets=await preset_uses(connection, task_id),
-        scores=await score_quality(connection, task_id, objects, added),
+        presets=presets.result(),
+        scores=score_quality(totals.result(), found_by_hand.result(), objects, added),
     )

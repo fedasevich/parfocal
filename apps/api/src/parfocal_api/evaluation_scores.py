@@ -1,11 +1,11 @@
 import uuid
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
+from typing import Any
 
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.drawn_sources import drawn_task_slides
 from parfocal_api.evaluation_rates import RateOut, rate
 from parfocal_api.model_catalogue import BAND_CUTOFFS, ConfidenceBand
 from parfocal_api.tables import ResultSource, result_sets, review_task_slides
@@ -109,26 +109,28 @@ def coverage_of(kind: str, found: int, objects: Sequence[engine.AiObject]) -> Sc
     )
 
 
-async def score_quality(
-    connection: AsyncConnection,
-    task_id: uuid.UUID,
+async def object_totals(connection: AsyncConnection, task_id: uuid.UUID) -> Any:
+    found = await connection.execute(
+        select(
+            func.coalesce(func.sum(result_sets.c.region_count), 0).label("region"),
+            func.coalesce(func.sum(result_sets.c.cell_count), 0).label("cell"),
+        )
+        .join(review_task_slides, review_task_slides.c.result_set_id == result_sets.c.id)
+        .where(
+            review_task_slides.c.task_id == task_id,
+            result_sets.c.source != ResultSource.DRAWN,
+        )
+    )
+    return found.one()
+
+
+def score_quality(
+    totals: Any,
+    drawn: Collection[tuple[uuid.UUID, uuid.UUID]],
     objects: Sequence[engine.AiObject],
     added: Sequence[engine.Added],
 ) -> ScoreQuality:
-    totals = (
-        await connection.execute(
-            select(
-                func.coalesce(func.sum(result_sets.c.region_count), 0).label("region"),
-                func.coalesce(func.sum(result_sets.c.cell_count), 0).label("cell"),
-            )
-            .join(review_task_slides, review_task_slides.c.result_set_id == result_sets.c.id)
-            .where(
-                review_task_slides.c.task_id == task_id,
-                result_sets.c.source != ResultSource.DRAWN,
-            )
-        )
-    ).one()
-    by_hand = {str(slide) for _, slide in await drawn_task_slides(connection, [task_id])}
+    by_hand = {str(slide) for _, slide in drawn}
     found = [item for item in objects if item.slide not in by_hand]
     groups = scored_groups(found, [item for item in added if item.slide not in by_hand])
     wholes = {group.kind for group in groups}

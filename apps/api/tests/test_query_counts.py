@@ -157,7 +157,7 @@ def test_neighbours_of_all_slides_reads_a_fixed_number_of_queries_however_many_s
     assert many <= NEIGHBOURS
 
 
-REPORT_ROUTES = ("evaluation", "disagreement-queue")
+REPORT_ROUTES = {"evaluation": 7, "evaluation-report": 6, "disagreement-queue": 7}
 
 
 def test_a_report_reads_a_fixed_number_of_queries_however_many_slides_the_task_has(
@@ -188,11 +188,11 @@ def test_a_report_reads_a_fixed_number_of_queries_however_many_slides_the_task_h
     )
     owner(database, "UPDATE result_sets SET status = 'ready' WHERE status = 'importing'")
     few, many = disputed("Few", made[:2]), disputed("Many", made[2:])
-    for route in REPORT_ROUTES:
+    for route, limit in REPORT_ROUTES.items():
         small = queries(api, s, "owner", f"/api/review-tasks/{few}/{route}")
         large = queries(api, s, "owner", f"/api/review-tasks/{many}/{route}")
         assert large == small, route
-        assert large <= 32, route
+        assert large <= limit, route
     queue = api(s.people["owner"]).get(f"/api/review-tasks/{many}/disagreement-queue").json()
     assert len(queue["rows"]) == 6
 

@@ -28,6 +28,7 @@ from parfocal_api.projects import ProjectArchivedError, owned
 from parfocal_api.review_locks import answers_in_force, claim_task
 from parfocal_api.review_tasks import readable_task, task_row
 from parfocal_api.reviewer_progress import slides_left_by_reviewer
+from parfocal_api.shared_reads import shared_reads
 from parfocal_api.tables import (
     NotificationKind,
     ResultStatus,
@@ -466,7 +467,7 @@ async def open_threads_of(
     return [(row[0], row[1]) for row in rows]
 
 
-async def result_set_of(connection: AsyncConnection, task: Any) -> ResultSetFacts:
+async def results_of(connection: AsyncConnection, task: Any) -> tuple[str, int]:
     rows = (
         await connection.execute(
             select(
@@ -481,22 +482,25 @@ async def result_set_of(connection: AsyncConnection, task: Any) -> ResultSetFact
             .order_by(result_sets.c.name)
         )
     ).all()
-    added, _ = await added_objects(
-        connection, task.id, await class_names(connection, task.project_id)
-    )
     in_task = await connection.scalar(
         select(func.sum(review_order.c.count)).where(
             review_order.c.task_id == task.id,
             review_order.c.slide_id.in_([row.slide_id for row in rows]),
         )
     )
-    return ResultSetFacts(
-        name=", ".join(dict.fromkeys(row.name for row in rows)),
-        objects=int(in_task)
-        if in_task is not None
-        else sum(row.cell_count + row.region_count for row in rows),
-        added=len(added),
-    )
+    name = ", ".join(dict.fromkeys(row.name for row in rows))
+    if in_task is not None:
+        return name, int(in_task)
+    return name, sum(row.cell_count + row.region_count for row in rows)
+
+
+async def result_set_of(connection: AsyncConnection, task: Any) -> ResultSetFacts:
+    async with shared_reads(connection) as reads:
+        found = reads.start(results_of(reads.connection, task))
+        named = reads.start(class_names(reads.connection, task.project_id))
+        added = reads.start(added_objects(reads.connection, task.id, named))
+    name, objects = found.result()
+    return ResultSetFacts(name=name, objects=objects, added=len(added.result()[0]))
 
 
 async def changes_of(
