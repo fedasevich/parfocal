@@ -2,6 +2,20 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.150.10 (2026-12-28)
+
+### Fixes
+
+- PILOT-198: Test lab models for real and fix headings, shifts and focus on the rest
+- PILOT-198: Show the whole cost per slide hint
+- PILOT-198: Keep the confirm button steady and follow the moved comments in tests
+
+### Docs
+
+- PILOT-199: Record v0.150.9 and write down the requests that wait in line
+- PILOT-198: Add the second round of the walk
+- PILOT-198: Note the cut cost per slide hint
+
 ## v0.150.9 (2026-12-28)
 
 ### Fixes
