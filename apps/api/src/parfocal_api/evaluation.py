@@ -712,6 +712,54 @@ async def get_task_evaluation(
     return await evaluation_shown(connection, task, results)
 
 
+def worked_out(
+    objects: list[engine.AiObject],
+    added: list[engine.Added],
+    areas: list[engine.Areas],
+    slide_ids: list[str],
+) -> dict[str, Any]:
+    table = engine.confusion(objects, added)
+    f1_by_class, f1_by_kind = engine.f1_intervals(objects, added, slides=slide_ids)
+    pairs = engine.pairwise_kappa(objects, slides=slide_ids)
+    weighted = engine.pairwise_weighted_kappa(objects, slides=slide_ids)
+    with_ai, between = engine.cell_agreement(objects)
+    return {
+        "classes": [
+            metrics(kind, name, counts, f1_by_class.get((kind, name)))
+            for (kind, name), counts in sorted(table.items())
+        ],
+        "overall": [
+            metrics(kind, "all", engine.overall(table, kind), f1_by_kind.get(kind))
+            for kind in ("region", "cell")
+        ],
+        "dice": {name: rate(found) for name, found in engine.mean_dice(areas).items()},
+        "overall_dice": rate(engine.overall_dice(areas)),
+        "kappa": kappa_out(pairs),
+        "mean_kappa": mean_of(pairs),
+        "mean_kappa_interval": interval_out(engine.mean_kappa_interval(objects, slides=slide_ids)),
+        "fleiss_kappa": fleiss_of(objects),
+        "fleiss_kappa_interval": interval_out(
+            engine.decision_fleiss_interval(objects, slides=slide_ids)
+        ),
+        "krippendorff_alpha": engine.decision_alpha(objects),
+        "krippendorff_alpha_interval": interval_out(
+            engine.decision_alpha_interval(objects, slides=slide_ids)
+        ),
+        "weighted_kappa": kappa_out(weighted),
+        "mean_weighted_kappa": mean_of(weighted),
+        "mean_weighted_kappa_interval": interval_out(
+            engine.mean_weighted_kappa_interval(objects, slides=slide_ids)
+        ),
+        "certainty_alpha": engine.answer_alpha(objects),
+        "certainty_alpha_interval": interval_out(
+            engine.answer_alpha_interval(objects, slides=slide_ids)
+        ),
+        "cell_agreement_with_ai": rate(with_ai),
+        "cell_agreement_between_reviewers": rate(between),
+        "reasons": engine.reasons(objects),
+    }
+
+
 async def evaluate(connection: AsyncConnection, task: Any, store: ResultStore | None) -> Evaluation:
     task_id = task.id
     slide_ids = [
@@ -726,54 +774,18 @@ async def evaluate(connection: AsyncConnection, task: Any, store: ResultStore | 
     rulings = await rulings_in_force(connection, task_id)
     objects = await ai_objects(connection, task_id, names, store, rulings)
     added, added_regions = await added_objects(connection, task_id, names)
-    table = engine.confusion(objects, added)
-    f1_by_class, f1_by_kind = engine.f1_intervals(objects, added, slides=slide_ids)
-    pairs = engine.pairwise_kappa(objects, slides=slide_ids)
-    weighted = engine.pairwise_weighted_kappa(objects, slides=slide_ids)
-    with_ai, between = engine.cell_agreement(objects)
     areas = await region_areas(connection, task, objects, added_regions, names, rulings)
     sample = await connection.scalar(
         select(projects.c.sample).where(projects.c.id == task.project_id)
     )
+    numbers = await asyncio.to_thread(worked_out, objects, added, areas, slide_ids)
     return Evaluation(
         task_id=task_id,
         sample=bool(sample),
         rules=COUNTING_RULES,
         ai_result=await reviews_ai(connection, task_id),
         decisions=await decision_counts(connection, task, names),
-        classes=[
-            metrics(kind, name, counts, f1_by_class.get((kind, name)))
-            for (kind, name), counts in sorted(table.items())
-        ],
-        overall=[
-            metrics(kind, "all", engine.overall(table, kind), f1_by_kind.get(kind))
-            for kind in ("region", "cell")
-        ],
-        dice={name: rate(found) for name, found in engine.mean_dice(areas).items()},
-        overall_dice=rate(engine.overall_dice(areas)),
-        kappa=kappa_out(pairs),
-        mean_kappa=mean_of(pairs),
-        mean_kappa_interval=interval_out(engine.mean_kappa_interval(objects, slides=slide_ids)),
-        fleiss_kappa=fleiss_of(objects),
-        fleiss_kappa_interval=interval_out(
-            engine.decision_fleiss_interval(objects, slides=slide_ids)
-        ),
-        krippendorff_alpha=engine.decision_alpha(objects),
-        krippendorff_alpha_interval=interval_out(
-            engine.decision_alpha_interval(objects, slides=slide_ids)
-        ),
-        weighted_kappa=kappa_out(weighted),
-        mean_weighted_kappa=mean_of(weighted),
-        mean_weighted_kappa_interval=interval_out(
-            engine.mean_weighted_kappa_interval(objects, slides=slide_ids)
-        ),
-        certainty_alpha=engine.answer_alpha(objects),
-        certainty_alpha_interval=interval_out(
-            engine.answer_alpha_interval(objects, slides=slide_ids)
-        ),
-        cell_agreement_with_ai=rate(with_ai),
-        cell_agreement_between_reviewers=rate(between),
-        reasons=engine.reasons(objects),
+        **numbers,
         opinions=await opinion_summaries(connection, task_id, slide_ids),
         display=display_of(task.display),
         presets=await preset_uses(connection, task_id),

@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 from typing import Annotated
 
@@ -97,7 +98,7 @@ async def preview_task_evaluation(
         raise EvaluationHiddenError
     report, version = await task_report(connection, principal, task, results, locale, reader_zone)
     file_name = f"evaluation_v{version.number}_{ExportKind.PDF.value}"
-    pages = task_svg_pages(principal, task, report, version)
+    pages = await task_svg_pages(principal, task, report, version)
     window = slice(offset, offset + limit)
     return preview_of(report, pages, str(task.name), file_name, False, window)
 
@@ -118,7 +119,7 @@ async def preview_study_template(
 ) -> ReportPreview:
     version = Version(number=1, checksum=SAMPLE_CHECKSUM, signed_at=None)
     report = sample_report(list(draft.blocks), draft.format, locale)
-    pages = svg_pages_of(report, version)
+    pages = await asyncio.to_thread(svg_pages_of, report, version)
     return preview_of(report, pages, draft.name, sample_file_name(draft), True)
 
 
@@ -135,7 +136,7 @@ async def download_study_template_preview(
     version = Version(number=1, checksum=SAMPLE_CHECKSUM, signed_at=None)
     report = sample_report(list(draft.blocks), draft.format, locale)
     return Response(
-        content=pdf_of(report, version),
+        content=await asyncio.to_thread(pdf_of, report, version),
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{sample_file_name(draft)}"'},
     )
