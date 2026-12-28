@@ -5972,6 +5972,10 @@ Done when a result file shows on differently stained slides how far the positive
   Found on 2026-12-28 by measuring v0.150.3 on the deployed app. The page asks for the evaluation, the report and the disagreement queue at once, and each sends 30 to 35 statements one after another, about 600 to 700 ms at 12 ms per round trip. The report works out the same evaluation again.
   Done when each of the three sends at most a third of the statements it sends today, the answers are the same byte for byte on the seeded tasks, a test holds the numbers of statements, and the page is measured on the deployed app before and after.
   Depends on PILOT-188. Size: M.
+- [ ] PILOT-190 · A request that only reads answers before its commits
+  Found on 2026-12-28 by measuring v0.150.3 on the deployed app. A small request makes 7 round trips of about 12 ms to the database, and 2 of them are commits of transactions that changed nothing, one for the session check and one for the answer. The pooler rules out keeping the scope on the connection (ADR 0018, Postgres with row-level security), so the commits are the part that can go.
+  Done when a transaction that only read is committed after the answer, one that wrote anything is still committed before it, a failed commit of a write still reaches the person, a shutdown waits for what is left, tests hold each of these, and the warm pages are measured on the deployed app before and after.
+  Depends on PILOT-181. Size: S.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.

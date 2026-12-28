@@ -5,11 +5,20 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 import pytest
-from sqlalchemy import text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import column, func, insert, select, table, text
+from sqlalchemy.exc import IntegrityError, ResourceClosedError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
-from parfocal_common.db import DatabaseScope, begin_in_scope, create_engine, scoped_transaction
+from parfocal_common import db
+from parfocal_common.db import (
+    COMMITTING_READS,
+    DatabaseScope,
+    begin_in_scope,
+    create_engine,
+    let_go_after_reading,
+    reads_committed,
+    scoped_transaction,
+)
 
 OWNER_URL = os.environ.get(
     "PARFOCAL_TEST_OWNER_URL", "postgresql://parfocal@localhost:5432/parfocal"
@@ -172,3 +181,157 @@ async def test_a_constraint_that_fails_at_commit_raises_an_integrity_error() -> 
             assert await labels(engine, table) == []
     finally:
         await engine.dispose()
+
+
+@pytest.mark.db
+async def test_a_transaction_that_only_read_is_committed_after_the_answer() -> None:
+    async with counted_engine() as (engine, proxy):
+        query = select(func.current_setting("app.tenant_id", True))
+        scope = DatabaseScope(tenant_id=TENANT)
+        for _ in range(2):
+            async with scoped_transaction(engine, scope) as connection:
+                await connection.execute(query)
+        before = proxy.sends
+        async with scoped_transaction(engine, scope, answer_before_commit=True) as connection:
+            assert (await connection.execute(query)).scalar_one() == str(TENANT)
+        assert proxy.sends - before == 2
+        assert len(COMMITTING_READS) == 1
+        await reads_committed()
+        assert proxy.sends - before == 3
+        assert engine.sync_engine.pool.checkedout() == 0  # type: ignore[attr-defined]
+        async with scoped_transaction(engine, DatabaseScope()) as connection:
+            assert (await connection.execute(query)).scalar_one() == ""
+
+
+@pytest.mark.db
+async def test_whatever_may_have_written_is_committed_before_the_answer() -> None:
+    engine = create_engine(OWNER_URL)
+    try:
+        async with scratch_table(engine) as name:
+            rows = table(name, column("id"), column("label"))
+            added = insert(rows).values(id=2, label="in a cte").returning(rows.c.id).cte("added")
+            for statement in (
+                insert(rows).values(id=1, label="plain"),
+                select(added.c.id),
+                text(f"INSERT INTO {name} VALUES (3, 'text')"),
+            ):
+                async with scoped_transaction(
+                    engine, DatabaseScope(), answer_before_commit=True
+                ) as connection:
+                    await connection.execute(select(func.count()).select_from(rows))
+                    await connection.execute(statement)
+                assert not COMMITTING_READS
+            assert await labels(engine, name) == ["plain", "in a cte", "text"]
+            with pytest.raises(IntegrityError):
+                async with scoped_transaction(
+                    engine, DatabaseScope(), answer_before_commit=True
+                ) as connection:
+                    await connection.execute(insert(rows).values(id=4, label="plain"))
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.db
+async def test_a_write_does_not_mark_the_next_transaction_of_the_connection() -> None:
+    engine = create_engine(OWNER_URL)
+    try:
+        async with scratch_table(engine) as name:
+            rows = table(name, column("id"), column("label"))
+            async with scoped_transaction(engine, DatabaseScope()) as connection:
+                await connection.execute(insert(rows).values(id=1, label="kept"))
+            async with scoped_transaction(
+                engine, DatabaseScope(), answer_before_commit=True
+            ) as connection:
+                await connection.execute(select(rows.c.id))
+            assert len(COMMITTING_READS) == 1
+            await reads_committed()
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.db
+async def test_a_late_commit_that_fails_gives_its_connection_back(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    engine = create_engine(OWNER_URL)
+    sent = db.driver_statement
+
+    async def broken_commit(connection: AsyncConnection, statement: str) -> None:
+        if statement == "COMMIT":
+            await connection.invalidate()
+            raise ConnectionResetError
+        await sent(connection, statement)
+
+    monkeypatch.setattr(db, "driver_statement", broken_commit)
+    try:
+        async with scoped_transaction(
+            engine, DatabaseScope(), answer_before_commit=True
+        ) as connection:
+            await connection.execute(select(func.now()))
+        await reads_committed()
+        assert "only read could not be committed" in caplog.text
+        assert engine.sync_engine.pool.checkedout() == 0  # type: ignore[attr-defined]
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.db
+@pytest.mark.parametrize("answer_before_commit", [False, True])
+async def test_a_connection_let_go_after_reading_is_free_before_the_transaction_ends(
+    answer_before_commit: bool,
+) -> None:
+    engine = create_engine(OWNER_URL)
+    try:
+        async with scoped_transaction(
+            engine, DatabaseScope(), answer_before_commit=answer_before_commit
+        ) as connection:
+            await connection.execute(select(func.now()))
+            let_go_after_reading(connection)
+            await reads_committed()
+            assert engine.sync_engine.pool.checkedout() == 0  # type: ignore[attr-defined]
+            with pytest.raises(ResourceClosedError):
+                await connection.execute(select(func.now()))
+        with pytest.raises(RuntimeError):
+            await read_then_fail(engine)
+        assert engine.sync_engine.pool.checkedout() == 0  # type: ignore[attr-defined]
+    finally:
+        await engine.dispose()
+
+
+async def read_then_fail(engine: AsyncEngine) -> None:
+    async with scoped_transaction(engine, DatabaseScope()) as connection:
+        await connection.execute(select(func.now()))
+        let_go_after_reading(connection)
+        await reads_committed()
+        raise RuntimeError
+
+
+@pytest.mark.db
+async def test_a_connection_that_wrote_is_not_let_go_early() -> None:
+    engine = create_engine(OWNER_URL)
+    try:
+        async with scratch_table(engine) as name:
+            rows = table(name, column("id"), column("label"))
+            async with scoped_transaction(engine, DatabaseScope()) as connection:
+                await connection.execute(insert(rows).values(id=1, label="first"))
+                let_go_after_reading(connection)
+                assert not COMMITTING_READS
+                await connection.execute(insert(rows).values(id=2, label="second"))
+            assert await labels(engine, name) == ["first", "second"]
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.db
+def test_a_commit_left_behind_by_a_closed_loop_does_not_hold_up_a_shutdown() -> None:
+    async def leave_one_behind() -> None:
+        COMMITTING_READS.add(asyncio.create_task(asyncio.sleep(60)))
+
+    before = set(COMMITTING_READS)
+    asyncio.run(leave_one_behind())
+    left = COMMITTING_READS - before
+    assert len(left) == 1
+    try:
+        asyncio.run(asyncio.wait_for(reads_committed(), 5))
+    finally:
+        COMMITTING_READS.difference_update(left)

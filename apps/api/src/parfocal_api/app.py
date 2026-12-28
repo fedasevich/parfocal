@@ -169,7 +169,12 @@ from parfocal_api.request_logging import RequestLogging
 from parfocal_api.settings import ApiSettings
 from parfocal_api.zitadel_login import login_client
 from parfocal_common.clients import Clients, ProductionFactories, select_clients
-from parfocal_common.db import create_engine, open_connections, require_row_security
+from parfocal_common.db import (
+    create_engine,
+    open_connections,
+    reads_committed,
+    require_row_security,
+)
 from parfocal_common.envelope import MasterKeyring
 from parfocal_common.object_store import ObjectStore
 from parfocal_common.otlp import otlp_exporter
@@ -226,6 +231,7 @@ async def checked_role_then_closed_clients(app: FastAPI) -> AsyncGenerator[None]
         await app.state.realtime_http.aclose()
         if app.state.account_directory is not None:
             await app.state.account_directory.http.aclose()
+        await reads_committed()
         await state.engine.dispose()
 
 

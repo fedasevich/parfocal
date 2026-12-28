@@ -5,6 +5,7 @@ from fastapi import APIRouter, Response
 from parfocal_api.context import CurrentPrincipal, Store, TenantConnection
 from parfocal_api.permissions import Permission, require
 from parfocal_api.slide_coverage import readable_slide
+from parfocal_common.db import let_go_after_reading
 from parfocal_common.ingest import FIXTURES_PREFIX, folder_of, slide_prefix
 from parfocal_common.object_store import ObjectStore, StorageError
 
@@ -52,4 +53,5 @@ async def get_slide_thumbnail(
     store: Store,
 ) -> Response:
     row = await readable_slide(connection, principal, slide_id)
+    let_go_after_reading(connection)
     return await stored_thumbnail(store, row.tenant_id, slide_id, row.original_key)

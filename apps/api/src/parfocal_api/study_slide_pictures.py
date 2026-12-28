@@ -11,6 +11,7 @@ from parfocal_api.slide_thumbnail import stored_thumbnail
 from parfocal_api.study_runs import refuse_study_seats
 from parfocal_api.study_seats import is_study_seat
 from parfocal_api.tables import project_members, slides, users
+from parfocal_common.db import let_go_after_reading
 
 SLIDE_MISSING = "Slide not found"
 
@@ -56,4 +57,5 @@ async def get_study_slide_thumbnail(
         raise NotFoundError(SLIDE_MISSING)
     if not await in_study_project(connection, row.project_id):
         await require_slide_reading(connection, principal, row.project_id, slide_id, SLIDE_MISSING)
+    let_go_after_reading(connection)
     return await stored_thumbnail(store, row.tenant_id, slide_id, row.original_key)

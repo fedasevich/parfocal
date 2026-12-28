@@ -7,8 +7,11 @@ from typing import Any
 
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
+from sqlalchemy.sql.dml import UpdateBase
+from sqlalchemy.sql.selectable import SelectBase
 
 STARTED = "parfocal_query_started"
+MAY_HAVE_WRITTEN = "parfocal_may_have_written"
 
 
 @dataclass
@@ -67,8 +70,19 @@ def timed_statement() -> Generator[None]:
             timing.query_seconds += time.perf_counter() - started
 
 
-def before_query(connection: Any, *_: Any) -> None:
+def only_reads(context: Any) -> bool:
+    compiled = getattr(context, "compiled", None)
+    if compiled is None or not isinstance(compiled.statement, SelectBase):
+        return False
+    return not any(isinstance(cte.element, UpdateBase) for cte in compiled.ctes or ())
+
+
+def before_query(
+    connection: Any, _cursor: Any, _statement: str, _parameters: Any, context: Any, _many: bool
+) -> None:
     connection.info[STARTED] = time.perf_counter()
+    if not only_reads(context):
+        connection.info[MAY_HAVE_WRITTEN] = True
 
 
 def after_query(connection: Any, *_: Any) -> None:
