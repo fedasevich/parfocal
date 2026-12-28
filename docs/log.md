@@ -2,6 +2,13 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-28
+
+- PILOT-179 Lead: with 300,000 test cells the longest block of the page was 61 ms (loop), 59 ms (box), 55 ms (one state), 51 ms (cutoff), measured with e2e/count-speed.spec.ts on the dev server. Keys that clashed were changed: D adds a cell, R reshapes, H held hides the outlines.
+- PILOT-177 Lead: a change of many cells is saved in parts of 5,000. When one part fails the saved parts are put back, so the message that nothing changed is true.
+- PILOT-173 Lead: a cell can be added, merged and reshaped while counting, each undone. The darkness of a new cell is measured by the existing job after submitting.
+- PILOT-172 Lead: counting is built as its own kind of task, by three agents in parallel (server, screen, form and results), and joined. Server: migration 0194 (additive), counts belong to task, slide and person, own counts stay hidden on every read path until everyone submitted, one notice to the creator when all have submitted, agreement checked against numbers worked out by hand. The old viewer routes only read.
+
 ## 2026-12-27
 
 - PILOT-172 Lead: ADR 0463 (counting is its own kind of task) decided after a review by Gemini 4 Carbon, which changed five points: regions of interest, own counts stay hidden until everyone submitted, agreement also over the doubtful cells only, a new cell gets its state from the person at once, and a range for undefined cells. The contract is docs/reference/count-task-contract.md.
