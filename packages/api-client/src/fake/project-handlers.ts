@@ -92,6 +92,7 @@ import { withParticipantTasks } from "./study-participant.ts";
 import { lastChangeOf } from "./task-activity-handlers.ts";
 import { outlineOverlapOf } from "./task-outline-overlap.ts";
 import { addedResultSets } from "./upload-handlers.ts";
+import { withdrawnInScene } from "./withdrawn-scene.ts";
 import { bulkSlideRows, bulkSlidesAsked, toSlideRow } from "./work-handlers.ts";
 
 const projectOf = (idOrCode: string): ScenarioProject =>
@@ -603,7 +604,7 @@ export function projectHandlers(): RequestHandler[] {
     getListReviewTasksMockHandler(({ params }) =>
       withParticipantTasks(
         String(params.projectId),
-        toProjectReviewTasks(String(params.projectId)),
+        withdrawnInScene(toProjectReviewTasks(String(params.projectId))),
       ),
     ),
     getListSlideResultSetsMockHandler(({ params, request }) => {
