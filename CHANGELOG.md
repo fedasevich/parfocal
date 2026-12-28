@@ -2,6 +2,17 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.150.5 (2026-12-28)
+
+### Performance
+
+- PILOT-190: Answer a request that only read before its commits
+- PILOT-189: Read an evaluation, its report and its queue in a few statements
+
+### Docs
+
+- PILOT-189: Log the evaluation page and the release of v0.150.4
+
 ## v0.150.4 (2026-12-28)
 
 ### Fixes
