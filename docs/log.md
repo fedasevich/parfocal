@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-28
 
+- PILOT-193 (the task list of a project asks once for the states of all its tasks): the database test that holds the new route equal to the single routes had no db marker and did not run until the release checks of 2026-12-28, where a missing entry in test_route_access.py led to it. It has the marker now and passes, a reviewer without a task gets an empty list.
 - PILOT-192 (guided review keeps its answers in reach, and typing in a long slide list does not lag): the answers, Previous and Skip stand in the foot of the panel, the reason stands beside Submit from 1440 px, the slide list draws only the rows that change, and leaving asks first while an AI cell edit is being saved.
 - Looked at tile-access (signed access to slide bytes), which waits for two R2 reads, and left it as it is. The ranges hide the label of a slide, so a stale copy on the slide row could show one, and the reads already run beside the permission check.
 - PILOT-193 (the task list of a project asks once for the states of all its tasks): the Tasks tab sent two requests per task and now sends one for the list, GET /api/projects/{id}/review-task-states, in at most 6 statements. A database test holds it equal to the single routes for every person. No production touch.

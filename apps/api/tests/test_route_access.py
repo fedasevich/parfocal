@@ -87,6 +87,7 @@ REVIEWER_WITHOUT_A_TASK = {
     "listProjectModels",
     "listProjectResultSets",
     "listProjectSlides",
+    "listReviewTaskStates",
     "listReviewTasks",
     "resolveClassNames",
 }

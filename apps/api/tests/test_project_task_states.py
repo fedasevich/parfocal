@@ -1,12 +1,15 @@
 import uuid
 from typing import Any
 
+import pytest
 from db_support import ApiAs
 from test_adjudications import queued, send
 from test_home import judge
 from test_my_work import submit, task
 from test_review_tasks import Study, study
 from test_reviewed_layer import Review
+
+pytestmark = pytest.mark.db
 
 
 def listed(api: ApiAs, s: Study | Review, who: str) -> dict[str, dict[str, Any]]:
@@ -52,6 +55,7 @@ def test_the_list_says_what_each_task_says_to_every_person(api: ApiAs, database:
         if api(s.people[who]).get(f"/api/projects/{s.project}/review-tasks").status_code == 200:
             assert listed(api, s, who) == one_by_one(api, s, who), who
     assert len(listed(api, s, "owner")) == 7
+    assert listed(api, s, "third") == {}
     assert set(listed(api, s, "first")) == set(listed(api, s, "owner")) - {alone["id"]}
     hiding = [
         len(slide["reviewers"])
