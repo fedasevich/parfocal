@@ -5968,6 +5968,10 @@ Done when a result file shows on differently stained slides how far the positive
   Found on 2026-12-28 by the same audit. The confidence intervals are drawn 2,000 times in plain Python, about 250 ms for 44 slides and 1.1 s for 200 on the Mac, three times per page, and the server answers nobody else meanwhile. The PDF and the preview pages hold it up the same way.
   Done when the same numbers come out as before, checked against the old code, the time is measured before and after, and a test shows that another request is answered while an evaluation or a PDF is made.
   Depends on nothing. Size: M.
+- [ ] PILOT-189 · The evaluation page asks the database a few questions instead of a hundred
+  Found on 2026-12-28 by measuring v0.150.3 on the deployed app. The page asks for the evaluation, the report and the disagreement queue at once, and each sends 30 to 35 statements one after another, about 600 to 700 ms at 12 ms per round trip. The report works out the same evaluation again.
+  Done when each of the three sends at most a third of the statements it sends today, the answers are the same byte for byte on the seeded tasks, a test holds the numbers of statements, and the page is measured on the deployed app before and after.
+  Depends on PILOT-188. Size: M.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
