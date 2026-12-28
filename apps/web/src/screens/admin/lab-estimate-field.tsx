@@ -54,7 +54,7 @@ export function LabEstimateField({
       onKeyDown={(event) => {
         if (event.key === "Enter") event.currentTarget.blur();
       }}
-      className="h-7 w-24 text-right font-mono"
+      className="h-7 w-36 min-w-36 text-right font-mono"
     />
   );
 }

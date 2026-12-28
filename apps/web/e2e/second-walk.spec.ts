@@ -322,3 +322,22 @@ test("the keyboard stays out of the screen a replay shows", async ({ page }) => 
   await expect(page.getByTestId("replay-stage")).toHaveAttribute("data-ready", "true");
   await expect(page.getByTestId("replay-screen")).toHaveAttribute("inert", "");
 });
+
+test("the cost per slide box shows its whole hint at 1280 wide", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/admin?section=models");
+  const field = page.getByRole("textbox", { name: /Estimated cost per slide/ }).first();
+  await expect(field).toBeVisible();
+  const spare = await field.evaluate((input: HTMLInputElement) => {
+    const style = getComputedStyle(input);
+    const context = document.createElement("canvas").getContext("2d");
+    if (context === null) return -1;
+    context.font = style.font;
+    const room =
+      input.clientWidth -
+      Number.parseFloat(style.paddingLeft) -
+      Number.parseFloat(style.paddingRight);
+    return room - context.measureText(input.placeholder).width;
+  });
+  expect(spare).toBeGreaterThanOrEqual(0);
+});
