@@ -1,10 +1,12 @@
 import uuid
+from collections.abc import Sequence
 from typing import Any
 
 from fastapi import BackgroundTasks
 from sqlalchemy import ColumnElement, and_, exists, not_, or_, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from parfocal_api.ai_run_names import among
 from parfocal_api.annotations import LETTERS
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.realtime import Realtime, RoomEvent
@@ -72,6 +74,19 @@ async def held_by(
         )
     ).one_or_none()
     return None if found is None else found.created_by_user_id
+
+
+async def holders_of(
+    connection: AsyncConnection, row: Any, annotation_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, uuid.UUID]:
+    if not row.blind_first:
+        return {}
+    rows = await connection.execute(
+        select(annotations.c.id, annotations.c.created_by_user_id).where(
+            among(annotations.c.id, annotation_ids), hidden_from(None)
+        )
+    )
+    return {found.id: found.created_by_user_id for found in rows}
 
 
 def announce_visibility(

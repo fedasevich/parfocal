@@ -18,12 +18,13 @@ from parfocal_api.result_membership import require_ai_object
 from parfocal_api.review_decisions import (
     Answer,
     NotASetClassError,
+    Retyped,
     ReviewDecision,
     Score,
     ai_details,
     preset_in_force,
     shown_decisions,
-    undo_retype,
+    undo_retypes,
 )
 from parfocal_api.review_order import Results
 from parfocal_api.review_order import read_chunk as read_cell_chunk
@@ -372,11 +373,15 @@ async def clear_decision_batch(
         )
     )
     gone = sorted(cleared.all(), key=lambda item: (item.kind, item.number))
-    for item in gone:
-        if item.reason_class_id is not None:
-            await undo_retype(
-                connection, row, me, AnnotationKind(item.kind), item.number, item.reason_class_id
-            )
+    await undo_retypes(
+        connection,
+        task_id,
+        [
+            Retyped(slide_id, me, AnnotationKind(item.kind), item.number, item.reason_class_id)
+            for item in gone
+            if item.reason_class_id is not None
+        ],
+    )
     await record_each(
         connection,
         actor_of(principal),

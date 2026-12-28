@@ -1,0 +1,772 @@
+{
+  "built": {
+    "answer": {
+      "build": 1,
+      "built_at": "now",
+      "counts": {
+        "added": 3,
+        "confirmed": 3,
+        "edited": 1,
+        "merged": 0,
+        "open": 1,
+        "rejected": 1,
+        "split": 0,
+        "unsure": 0
+      },
+      "current": true,
+      "task_version": 1
+    },
+    "audit": [
+      {
+        "action": "review.final-layer-built",
+        "actor_id": "actor:owner",
+        "actor_kind": "member",
+        "details": {
+          "added": 3,
+          "build": 1,
+          "confirmed": 3,
+          "edited": 1,
+          "merged": 0,
+          "open": 1,
+          "rejected": 1,
+          "split": 0,
+          "unsure": 0,
+          "version": 1
+        },
+        "target_id": "task",
+        "target_type": "review-task"
+      }
+    ],
+    "status": 200,
+    "tables": {
+      "final_layers": [
+        {
+          "build": 1,
+          "built_at": "now",
+          "built_by_user_id": "owner",
+          "classes": [],
+          "counts": {
+            "added": 0,
+            "confirmed": 1,
+            "edited": 1,
+            "merged": 0,
+            "open": 0,
+            "rejected": 0,
+            "split": 0,
+            "unsure": 0
+          },
+          "id": "uuid",
+          "objects": [
+            {
+              "author": "first",
+              "changed_by": null,
+              "class_id": null,
+              "feature_id": "uuid",
+              "geometry": null,
+              "kind": "region",
+              "number": 1,
+              "person": false,
+              "settled_by": "agreement",
+              "source_number": 1,
+              "split": "",
+              "state": "confirmed",
+              "versions": 1
+            },
+            {
+              "author": "first",
+              "changed_by": "first",
+              "class_id": null,
+              "feature_id": "uuid",
+              "geometry": {
+                "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+                "type": "Polygon"
+              },
+              "kind": "region",
+              "number": 2,
+              "person": false,
+              "settled_by": "agreement",
+              "source_number": 2,
+              "split": "",
+              "state": "edited",
+              "versions": 2
+            }
+          ],
+          "project_id": "project",
+          "slide_id": "slide:1",
+          "task_id": "task",
+          "task_version": 1,
+          "tenant_id": "tenant"
+        },
+        {
+          "build": 1,
+          "built_at": "now",
+          "built_by_user_id": "owner",
+          "classes": [],
+          "counts": {
+            "added": 1,
+            "confirmed": 1,
+            "edited": 0,
+            "merged": 0,
+            "open": 1,
+            "rejected": 0,
+            "split": 0,
+            "unsure": 0
+          },
+          "id": "uuid",
+          "objects": [
+            {
+              "author": "first",
+              "changed_by": null,
+              "class_id": null,
+              "drawn_by": "first",
+              "feature_id": "uuid",
+              "geometry": null,
+              "kind": "region",
+              "number": 1,
+              "person": true,
+              "settled_by": "agreement",
+              "source_number": 1,
+              "split": "",
+              "state": "confirmed",
+              "tool": "hand",
+              "versions": 1
+            },
+            {
+              "author": null,
+              "changed_by": null,
+              "class_id": null,
+              "drawn_by": "first",
+              "feature_id": "uuid",
+              "geometry": null,
+              "kind": "region",
+              "number": 2,
+              "person": true,
+              "settled_by": "agreement",
+              "source_number": 2,
+              "split": "",
+              "state": "open",
+              "tool": "hand",
+              "versions": 1
+            },
+            {
+              "author": "first",
+              "changed_by": "first",
+              "class_id": null,
+              "feature_id": "annotation:slide:2:3",
+              "geometry": {
+                "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+                "type": "Polygon"
+              },
+              "kind": "region",
+              "number": 3,
+              "person": true,
+              "settled_by": "person",
+              "source_number": null,
+              "state": "added",
+              "versions": 1
+            }
+          ],
+          "project_id": "project",
+          "slide_id": "slide:2",
+          "task_id": "task",
+          "task_version": 1,
+          "tenant_id": "tenant"
+        },
+        {
+          "build": 1,
+          "built_at": "now",
+          "built_by_user_id": "owner",
+          "classes": [],
+          "counts": {
+            "added": 2,
+            "confirmed": 1,
+            "edited": 0,
+            "merged": 0,
+            "open": 0,
+            "rejected": 1,
+            "split": 0,
+            "unsure": 0
+          },
+          "id": "uuid",
+          "objects": [
+            {
+              "author": "first",
+              "changed_by": null,
+              "class_id": null,
+              "feature_id": "uuid",
+              "geometry": null,
+              "kind": "region",
+              "number": 1,
+              "person": false,
+              "settled_by": "agreement",
+              "source_number": 1,
+              "split": "",
+              "state": "confirmed",
+              "versions": 1
+            },
+            {
+              "author": null,
+              "changed_by": null,
+              "class_id": null,
+              "feature_id": "uuid",
+              "geometry": null,
+              "kind": "region",
+              "number": 2,
+              "person": false,
+              "settled_by": "agreement",
+              "source_number": 2,
+              "split": "",
+              "state": "rejected",
+              "versions": 1
+            },
+            {
+              "author": "first",
+              "changed_by": "first",
+              "class_id": null,
+              "feature_id": "annotation:slide:0:3",
+              "geometry": {
+                "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+                "type": "Polygon"
+              },
+              "kind": "region",
+              "number": 3,
+              "person": true,
+              "settled_by": "person",
+              "source_number": null,
+              "state": "added",
+              "versions": 1
+            },
+            {
+              "author": "second",
+              "changed_by": "second",
+              "class_id": null,
+              "feature_id": "annotation:slide:0:4",
+              "geometry": {
+                "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+                "type": "Polygon"
+              },
+              "kind": "region",
+              "number": 4,
+              "person": true,
+              "settled_by": "person",
+              "source_number": null,
+              "state": "added",
+              "versions": 1
+            }
+          ],
+          "project_id": "project",
+          "slide_id": "slide:0",
+          "task_id": "task",
+          "task_version": 1,
+          "tenant_id": "tenant"
+        }
+      ]
+    }
+  },
+  "built again": {
+    "answer": {
+      "build": 2,
+      "built_at": "now",
+      "counts": {
+        "added": 3,
+        "confirmed": 3,
+        "edited": 1,
+        "merged": 0,
+        "open": 1,
+        "rejected": 1,
+        "split": 0,
+        "unsure": 0
+      },
+      "current": true,
+      "task_version": 1
+    },
+    "audit": [
+      {
+        "action": "review.final-layer-built",
+        "actor_id": "actor:owner",
+        "actor_kind": "member",
+        "details": {
+          "added": 3,
+          "build": 2,
+          "confirmed": 3,
+          "edited": 1,
+          "merged": 0,
+          "open": 1,
+          "rejected": 1,
+          "split": 0,
+          "unsure": 0,
+          "version": 1
+        },
+        "target_id": "task",
+        "target_type": "review-task"
+      }
+    ],
+    "status": 200,
+    "tables": {
+      "final_layers": [
+        {
+          "build": 1,
+          "built_at": "earlier",
+          "built_by_user_id": "owner",
+          "classes": [],
+          "counts": {
+            "added": 0,
+            "confirmed": 1,
+            "edited": 1,
+            "merged": 0,
+            "open": 0,
+            "rejected": 0,
+            "split": 0,
+            "unsure": 0
+          },
+          "id": "uuid",
+          "objects": [
+            {
+              "author": "first",
+              "changed_by": null,
+              "class_id": null,
+              "feature_id": "uuid",
+              "geometry": null,
+              "kind": "region",
+              "number": 1,
+              "person": false,
+              "settled_by": "agreement",
+              "source_number": 1,
+              "split": "",
+              "state": "confirmed",
+              "versions": 1
+            },
+            {
+              "author": "first",
+              "changed_by": "first",
+              "class_id": null,
+              "feature_id": "uuid",
+              "geometry": {
+                "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+                "type": "Polygon"
+              },
+              "kind": "region",
+              "number": 2,
+              "person": false,
+              "settled_by": "agreement",
+              "source_number": 2,
+              "split": "",
+              "state": "edited",
+              "versions": 2
+            }
+          ],
+          "project_id": "project",
+          "slide_id": "slide:1",
+          "task_id": "task",
+          "task_version": 1,
+          "tenant_id": "tenant"
+        },
+        {
+          "build": 1,
+          "built_at": "earlier",
+          "built_by_user_id": "owner",
+          "classes": [],
+          "counts": {
+            "added": 1,
+            "confirmed": 1,
+            "edited": 0,
+            "merged": 0,
+            "open": 1,
+            "rejected": 0,
+            "split": 0,
+            "unsure": 0
+          },
+          "id": "uuid",
+          "objects": [
+            {
+              "author": "first",
+              "changed_by": null,
+              "class_id": null,
+              "drawn_by": "first",
+              "feature_id": "uuid",
+              "geometry": null,
+              "kind": "region",
+              "number": 1,
+              "person": true,
+              "settled_by": "agreement",
+              "source_number": 1,
+              "split": "",
+              "state": "confirmed",
+              "tool": "hand",
+              "versions": 1
+            },
+            {
+              "author": null,
+              "changed_by": null,
+              "class_id": null,
+              "drawn_by": "first",
+              "feature_id": "uuid",
+              "geometry": null,
+              "kind": "region",
+              "number": 2,
+              "person": true,
+              "settled_by": "agreement",
+              "source_number": 2,
+              "split": "",
+              "state": "open",
+              "tool": "hand",
+              "versions": 1
+            },
+            {
+              "author": "first",
+              "changed_by": "first",
+              "class_id": null,
+              "feature_id": "annotation:slide:2:3",
+              "geometry": {
+                "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+                "type": "Polygon"
+              },
+              "kind": "region",
+              "number": 3,
+              "person": true,
+              "settled_by": "person",
+              "source_number": null,
+              "state": "added",
+              "versions": 1
+            }
+          ],
+          "project_id": "project",
+          "slide_id": "slide:2",
+          "task_id": "task",
+          "task_version": 1,
+          "tenant_id": "tenant"
+        },
+        {
+          "build": 1,
+          "built_at": "earlier",
+          "built_by_user_id": "owner",
+          "classes": [],
+          "counts": {
+            "added": 2,
+            "confirmed": 1,
+            "edited": 0,
+            "merged": 0,
+            "open": 0,
+            "rejected": 1,
+            "split": 0,
+            "unsure": 0
+          },
+          "id": "uuid",
+          "objects": [
+            {
+              "author": "first",
+              "changed_by": null,
+              "class_id": null,
+              "feature_id": "uuid",
+              "geometry": null,
+              "kind": "region",
+              "number": 1,
+              "person": false,
+              "settled_by": "agreement",
+              "source_number": 1,
+              "split": "",
+              "state": "confirmed",
+              "versions": 1
+            },
+            {
+              "author": null,
+              "changed_by": null,
+              "class_id": null,
+              "feature_id": "uuid",
+              "geometry": null,
+              "kind": "region",
+              "number": 2,
+              "person": false,
+              "settled_by": "agreement",
+              "source_number": 2,
+              "split": "",
+              "state": "rejected",
+              "versions": 1
+            },
+            {
+              "author": "first",
+              "changed_by": "first",
+              "class_id": null,
+              "feature_id": "annotation:slide:0:3",
+              "geometry": {
+                "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+                "type": "Polygon"
+              },
+              "kind": "region",
+              "number": 3,
+              "person": true,
+              "settled_by": "person",
+              "source_number": null,
+              "state": "added",
+              "versions": 1
+            },
+            {
+              "author": "second",
+              "changed_by": "second",
+              "class_id": null,
+              "feature_id": "annotation:slide:0:4",
+              "geometry": {
+                "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+                "type": "Polygon"
+              },
+              "kind": "region",
+              "number": 4,
+              "person": true,
+              "settled_by": "person",
+              "source_number": null,
+              "state": "added",
+              "versions": 1
+            }
+          ],
+          "project_id": "project",
+          "slide_id": "slide:0",
+          "task_id": "task",
+          "task_version": 1,
+          "tenant_id": "tenant"
+        },
+        {
+          "build": 2,
+          "built_at": "now",
+          "built_by_user_id": "owner",
+          "classes": [],
+          "counts": {
+            "added": 0,
+            "confirmed": 1,
+            "edited": 1,
+            "merged": 0,
+            "open": 0,
+            "rejected": 0,
+            "split": 0,
+            "unsure": 0
+          },
+          "id": "uuid",
+          "objects": [
+            {
+              "author": "first",
+              "changed_by": null,
+              "class_id": null,
+              "feature_id": "uuid",
+              "geometry": null,
+              "kind": "region",
+              "number": 1,
+              "person": false,
+              "settled_by": "agreement",
+              "source_number": 1,
+              "split": "",
+              "state": "confirmed",
+              "versions": 1
+            },
+            {
+              "author": "first",
+              "changed_by": "first",
+              "class_id": null,
+              "feature_id": "uuid",
+              "geometry": {
+                "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+                "type": "Polygon"
+              },
+              "kind": "region",
+              "number": 2,
+              "person": false,
+              "settled_by": "agreement",
+              "source_number": 2,
+              "split": "",
+              "state": "edited",
+              "versions": 2
+            }
+          ],
+          "project_id": "project",
+          "slide_id": "slide:1",
+          "task_id": "task",
+          "task_version": 1,
+          "tenant_id": "tenant"
+        },
+        {
+          "build": 2,
+          "built_at": "now",
+          "built_by_user_id": "owner",
+          "classes": [],
+          "counts": {
+            "added": 1,
+            "confirmed": 1,
+            "edited": 0,
+            "merged": 0,
+            "open": 1,
+            "rejected": 0,
+            "split": 0,
+            "unsure": 0
+          },
+          "id": "uuid",
+          "objects": [
+            {
+              "author": "first",
+              "changed_by": null,
+              "class_id": null,
+              "drawn_by": "first",
+              "feature_id": "uuid",
+              "geometry": null,
+              "kind": "region",
+              "number": 1,
+              "person": true,
+              "settled_by": "agreement",
+              "source_number": 1,
+              "split": "",
+              "state": "confirmed",
+              "tool": "hand",
+              "versions": 1
+            },
+            {
+              "author": null,
+              "changed_by": null,
+              "class_id": null,
+              "drawn_by": "first",
+              "feature_id": "uuid",
+              "geometry": null,
+              "kind": "region",
+              "number": 2,
+              "person": true,
+              "settled_by": "agreement",
+              "source_number": 2,
+              "split": "",
+              "state": "open",
+              "tool": "hand",
+              "versions": 1
+            },
+            {
+              "author": "first",
+              "changed_by": "first",
+              "class_id": null,
+              "feature_id": "annotation:slide:2:3",
+              "geometry": {
+                "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+                "type": "Polygon"
+              },
+              "kind": "region",
+              "number": 3,
+              "person": true,
+              "settled_by": "person",
+              "source_number": null,
+              "state": "added",
+              "versions": 1
+            }
+          ],
+          "project_id": "project",
+          "slide_id": "slide:2",
+          "task_id": "task",
+          "task_version": 1,
+          "tenant_id": "tenant"
+        },
+        {
+          "build": 2,
+          "built_at": "now",
+          "built_by_user_id": "owner",
+          "classes": [],
+          "counts": {
+            "added": 2,
+            "confirmed": 1,
+            "edited": 0,
+            "merged": 0,
+            "open": 0,
+            "rejected": 1,
+            "split": 0,
+            "unsure": 0
+          },
+          "id": "uuid",
+          "objects": [
+            {
+              "author": "first",
+              "changed_by": null,
+              "class_id": null,
+              "feature_id": "uuid",
+              "geometry": null,
+              "kind": "region",
+              "number": 1,
+              "person": false,
+              "settled_by": "agreement",
+              "source_number": 1,
+              "split": "",
+              "state": "confirmed",
+              "versions": 1
+            },
+            {
+              "author": null,
+              "changed_by": null,
+              "class_id": null,
+              "feature_id": "uuid",
+              "geometry": null,
+              "kind": "region",
+              "number": 2,
+              "person": false,
+              "settled_by": "agreement",
+              "source_number": 2,
+              "split": "",
+              "state": "rejected",
+              "versions": 1
+            },
+            {
+              "author": "first",
+              "changed_by": "first",
+              "class_id": null,
+              "feature_id": "annotation:slide:0:3",
+              "geometry": {
+                "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+                "type": "Polygon"
+              },
+              "kind": "region",
+              "number": 3,
+              "person": true,
+              "settled_by": "person",
+              "source_number": null,
+              "state": "added",
+              "versions": 1
+            },
+            {
+              "author": "second",
+              "changed_by": "second",
+              "class_id": null,
+              "feature_id": "annotation:slide:0:4",
+              "geometry": {
+                "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+                "type": "Polygon"
+              },
+              "kind": "region",
+              "number": 4,
+              "person": true,
+              "settled_by": "person",
+              "source_number": null,
+              "state": "added",
+              "versions": 1
+            }
+          ],
+          "project_id": "project",
+          "slide_id": "slide:0",
+          "task_id": "task",
+          "task_version": 1,
+          "tenant_id": "tenant"
+        }
+      ]
+    }
+  },
+  "not signed off": {
+    "answer": {
+      "code": "task-not-signed-off",
+      "status": 409,
+      "title": "Sign off the review task before building its final layer",
+      "type": "https://parfocal.eu/problems/task-not-signed-off"
+    },
+    "audit": [],
+    "status": 409,
+    "tables": { "final_layers": [] }
+  },
+  "not the owner": {
+    "answer": {
+      "code": "forbidden",
+      "status": 403,
+      "title": "You do not have access to this",
+      "type": "https://parfocal.eu/problems/forbidden"
+    },
+    "audit": [],
+    "status": 403,
+    "tables": {}
+  }
+}

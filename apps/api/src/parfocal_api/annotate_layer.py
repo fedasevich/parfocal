@@ -1,17 +1,34 @@
 import json
 import uuid
 from collections.abc import Sequence
-from datetime import datetime
 from types import SimpleNamespace
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, BackgroundTasks, Query, Response
 from pydantic import BaseModel, Field, TypeAdapter, model_validator
-from sqlalchemy import ColumnElement, func, select, text, update
+from sqlalchemy import (
+    ColumnElement,
+    func,
+    select,
+    text,
+    update,
+)
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.annotate_sign_off import LayerChange, log_layer_change, owner_change_allowed
+from parfocal_api.annotate_batch import (
+    Sourced,
+    change_together,
+    lock_in_order,
+    objects_in_order,
+    without_repeats,
+)
+from parfocal_api.annotate_sign_off import (
+    LayerChange,
+    log_layer_change,
+    log_layer_changes,
+    owner_change_allowed,
+)
 from parfocal_api.annotations import (
     LETTERS,
     AnnotationDraft,
@@ -25,14 +42,23 @@ from parfocal_api.annotations import (
     author_of,
     check_classes,
     checked,
-    code_of,
     record_versions,
     words_for,
 )
 from parfocal_api.audit import AuditAction, AuditTarget
-from parfocal_api.blind_first import held_by, seen_by
+from parfocal_api.blind_first import held_by, holders_of, seen_by
 from parfocal_api.blinding import ai_shown_on, require_ai_shown
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.layer_objects import (
+    COLUMNS,
+    AiObjectChange,
+    CellShapeNeededError,
+    LayerObject,
+    LayerObjectChangedError,
+    in_layer,
+    object_of,
+    undone,
+)
 from parfocal_api.numbering import reserve
 from parfocal_api.outlines import cell_shape
 from parfocal_api.permissions import Permission, require
@@ -106,40 +132,7 @@ class AiObjectConfirm(BaseModel):
         return self
 
 
-class LayerObject(BaseModel):
-    id: uuid.UUID
-    slide_id: uuid.UUID
-    kind: AnnotationKind
-    number: int
-    code: str
-    origin: AnnotationOrigin
-    source: str | None
-    geometry: dict[str, Any]
-    class_id: uuid.UUID | None
-    text: str | None
-    version: int
-    created_by_user_id: uuid.UUID | None
-    changed_by_user_id: uuid.UUID | None
-    created_at: datetime
-    updated_at: datetime
-    deleted_at: datetime | None
-
-
 MAX_AI_BATCH = 5000
-
-
-class AiObjectChange(BaseModel):
-    object: str = Field(max_length=32)
-    geometry: Geometry | None = None
-    class_id: uuid.UUID | None = None
-    deleted: bool = False
-    version: int | None = Field(default=None, ge=1)
-
-    @model_validator(mode="after")
-    def valid_shape(self) -> AiObjectChange:
-        if self.geometry is not None:
-            checked(self.geometry)
-        return self
 
 
 MAX_BATCH_PARTS = 26
@@ -208,21 +201,6 @@ class SharedAiObjects(BaseModel):
     objects: list[SharedAiObject]
 
 
-class LayerObjectChangedError(ConflictError):
-    code = "annotation-changed"
-    title = "This object changed since you loaded it"
-
-    def __init__(self, current: LayerObject) -> None:
-        deleted = " and deleted" if current.deleted_at else ""
-        super().__init__(f"It is at version {current.version}{deleted}")
-        self.current = current.model_dump(mode="json")
-
-
-class CellShapeNeededError(BadRequestError):
-    code = "cell-shape-needed"
-    title = "Send the cell's outline when you change an AI cell"
-
-
 class NotConfirmedError(ConflictError):
     code = "not-confirmed"
     title = "This AI object is not confirmed"
@@ -236,63 +214,6 @@ class NoAiResultsError(BadRequestError):
 router = APIRouter(
     prefix="/api/review-tasks/{task_id}/slides/{slide_id}/shared-layer", tags=["review-tasks"]
 )
-
-LAST_CHANGE = (
-    select(annotation_versions.c.changed_by_user_id)
-    .where(annotation_versions.c.annotation_id == annotations.c.id)
-    .order_by(annotation_versions.c.version.desc())
-    .limit(1)
-    .scalar_subquery()
-)
-
-COLUMNS = (
-    annotations.c.id,
-    annotations.c.slide_id,
-    annotations.c.kind,
-    annotations.c.number,
-    annotations.c.origin,
-    annotations.c.source_number,
-    func.ST_AsGeoJSON(annotations.c.geometry).label("geojson"),
-    annotations.c.class_id,
-    annotations.c.text,
-    annotations.c.version,
-    annotations.c.created_by_user_id,
-    LAST_CHANGE.label("changed_by_user_id"),
-    annotations.c.created_at,
-    annotations.c.updated_at,
-    annotations.c.deleted_at,
-)
-
-
-def object_of(row: Any) -> LayerObject:
-    kind = AnnotationKind(row.kind)
-    source = (
-        None
-        if row.source_number is None
-        else ObjectId(LETTERS[kind], row.source_number).text(ascii=True)
-    )
-    return LayerObject(
-        id=row.id,
-        slide_id=row.slide_id,
-        kind=kind,
-        number=row.number,
-        code=code_of(kind, row.number),
-        origin=AnnotationOrigin(row.origin),
-        source=source,
-        geometry=json.loads(row.geojson),
-        class_id=row.class_id,
-        text=row.text,
-        version=row.version,
-        created_by_user_id=row.created_by_user_id,
-        changed_by_user_id=row.changed_by_user_id,
-        created_at=row.created_at,
-        updated_at=row.updated_at,
-        deleted_at=row.deleted_at,
-    )
-
-
-def in_layer(task_id: uuid.UUID, slide_id: uuid.UUID) -> list[Any]:
-    return [annotations.c.task_id == task_id, annotations.c.slide_id == slide_id]
 
 
 async def layer_object(
@@ -370,11 +291,21 @@ async def announce(
     row: Any,
     annotation_id: uuid.UUID,
 ) -> None:
+    author = await held_by(connection, row, annotation_id)
+    publish_change(background, live, row, annotation_id, author)
+
+
+def publish_change(
+    background: BackgroundTasks,
+    live: Realtime,
+    row: Any,
+    annotation_id: uuid.UUID,
+    author: uuid.UUID | None,
+) -> None:
     event = RoomEvent(
         kind=CHANGED_EVENT,
         ids={"task": row.task_id, "slide": row.slide_id, "annotation": annotation_id},
     )
-    author = await held_by(connection, row, annotation_id)
     room = (
         room_name(RoomKind.TASK, row.task_id)
         if author is None
@@ -470,10 +401,6 @@ async def copy_of(
         )
     ).one_or_none()
     return None if found is None else object_of(found)
-
-
-def undone(copy: LayerObject) -> bool:
-    return copy.origin is AnnotationOrigin.AI_CONFIRMED and copy.deleted_at is not None
 
 
 def parsed_source(row: Any, object_id: str) -> tuple[ObjectId, AnnotationKind]:
@@ -603,56 +530,40 @@ async def change_ai_object(
     return await layer_object(connection, task_id, slide_id, made)
 
 
-async def rewrite(
+async def announce_each(
     connection: AsyncConnection,
-    principal: Principal,
-    copy: LayerObject,
-    values: dict[str, Any],
-    change: AnnotationChange,
-) -> uuid.UUID:
-    saved = await connection.scalar(
-        update(annotations)
-        .where(annotations.c.id == copy.id, annotations.c.version == copy.version)
-        .values(version=annotations.c.version + 1, updated_at=func.now(), **values)
-        .returning(annotations.c.id)
-    )
-    if saved is None:
-        raise LayerObjectChangedError(copy)
-    await record_versions(connection, [copy.id], change, principal)
-    return copy.id
+    background: BackgroundTasks,
+    live: Realtime,
+    row: Any,
+    ids: Sequence[uuid.UUID],
+) -> None:
+    authors = await holders_of(connection, row, ids)
+    for annotation_id in ids:
+        publish_change(background, live, row, annotation_id, authors.get(annotation_id))
 
 
-async def change_one(
+async def logged_each(
     connection: AsyncConnection,
     principal: Principal,
     row: Any,
-    draft: AiObjectChange,
-) -> tuple[uuid.UUID, str, LayerChange]:
-    found, kind = parsed_source(row, draft.object)
-    existing = await copy_of(connection, row, kind, found.number)
-    change = AnnotationChange.DELETED if draft.deleted else AnnotationChange.EDITED
-    logged_as = LayerChange.DELETED if draft.deleted else LayerChange.EDITED
-    values: dict[str, Any] = {
-        "origin": AnnotationOrigin.AI_EDITED,
-        "deleted_at": func.now() if draft.deleted else None,
-    }
-    if existing is None or undone(existing):
-        values["geometry"] = await ai_shape(connection, row, kind, found, draft.geometry)
-        values["class_id"] = draft.class_id
-        made = (
-            await copy_in(connection, principal, row, kind, found, values, change)
-            if existing is None
-            else await revive(connection, principal, existing, values, change)
-        )
-        return made, found.text(ascii=True), logged_as
-    if draft.version != existing.version:
-        raise LayerObjectChangedError(existing)
-    if draft.geometry is not None:
-        values["geometry"] = await outline(connection, kind, draft.geometry)
-    if "class_id" in draft.model_fields_set:
-        values["class_id"] = draft.class_id
-    made = await rewrite(connection, principal, existing, values, change)
-    return made, found.text(ascii=True), logged_as
+    changes: Sequence[Sourced],
+    reason: str | None,
+) -> None:
+    if row.slide_signed_off_at is None or reason is None:
+        return
+    await log_layer_changes(
+        connection,
+        principal,
+        row,
+        [
+            (
+                change.found.text(ascii=True),
+                LayerChange.DELETED if change.draft.deleted else LayerChange.EDITED,
+            )
+            for change in changes
+        ],
+        reason,
+    )
 
 
 @router.post(
@@ -672,18 +583,21 @@ async def change_ai_objects(
     reason: Annotated[str | None, Query(max_length=500)] = None,
 ) -> ChangedAiObjects:
     row = await editable_layer(connection, principal, task_id, slide_id, reason)
-    sources = [parsed_source(row, change.object)[0] for change in batch.changes]
-    await require_in_set(connection, results, row.result_set_id, sources)
+    sources = [Sourced(change, *parsed_source(row, change.object)) for change in batch.changes]
+    await require_in_set(
+        connection, results, row.result_set_id, [change.found for change in sources]
+    )
     class_ids = {change.class_id for change in batch.changes if change.class_id is not None}
     if class_ids:
         await check_classes(connection, row.project_id, class_ids)
     saved: list[LayerObject] = []
     async with connection.begin_nested():
-        for draft in batch.changes:
-            made, code, logged_as = await change_one(connection, principal, row, draft)
-            await announce(connection, background, live, row, made)
-            await logged(connection, principal, row, code, logged_as, reason)
-            saved.append(await layer_object(connection, task_id, slide_id, made))
+        await lock_in_order(connection, row, sources, [gone.id for gone in batch.removed])
+        for part in without_repeats(sources):
+            made = await change_together(connection, principal, row, part)
+            await announce_each(connection, background, live, row, made)
+            await logged_each(connection, principal, row, part, reason)
+            saved.extend(await objects_in_order(connection, row, made))
         added = await add_parts(connection, principal, row, batch.added, background, live, reason)
         for gone in batch.removed:
             removed = await save(

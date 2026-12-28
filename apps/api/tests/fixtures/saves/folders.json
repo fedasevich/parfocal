@@ -1,0 +1,603 @@
+{
+  "deleted again": {
+    "answer": {
+      "code": "folder-not-found",
+      "status": 404,
+      "title": "Folder not found",
+      "type": "https://parfocal.eu/problems/folder-not-found"
+    },
+    "audit": [],
+    "status": 404,
+    "tables": {
+      "folders": [
+        {
+          "deleted_at": "earlier",
+          "id": "folder:A",
+          "name": "A",
+          "position": 3,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "id": "folder:B",
+          "name": "B",
+          "position": 2,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "id": "folder:C",
+          "name": "C",
+          "position": 4,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "id": "folder:D",
+          "name": "D",
+          "position": 1,
+          "updated_at": "earlier"
+        }
+      ],
+      "slides": [
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "loose:s2",
+          "label": "s2",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "loose:s4 (2)",
+          "label": "s4 (2)",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "loose:s4",
+          "label": "s4",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "slide:s1",
+          "label": "s1",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "slide:s2",
+          "label": "s2 (2)",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "slide:s3",
+          "label": "s3",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "slide:s4",
+          "label": "s4 (3)",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "slide:s5",
+          "label": "s5",
+          "position": null,
+          "updated_at": "earlier"
+        }
+      ]
+    }
+  },
+  "doubled folder": {
+    "answer": {
+      "code": "folder-order-stale",
+      "status": 409,
+      "title": "The folders changed. Reload the page and drag again",
+      "type": "https://parfocal.eu/problems/folder-order-stale"
+    },
+    "audit": [],
+    "status": 409,
+    "tables": {}
+  },
+  "doubled slide": {
+    "answer": {
+      "code": "slide-outside-folder",
+      "status": 400,
+      "title": "Every slide in the order must belong to this folder, once",
+      "type": "https://parfocal.eu/problems/slide-outside-folder"
+    },
+    "audit": [],
+    "status": 400,
+    "tables": {
+      "folders": [
+        {
+          "deleted_at": null,
+          "id": "folder:A",
+          "name": "A",
+          "position": 3,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "id": "folder:B",
+          "name": "B",
+          "position": 2,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "id": "folder:C",
+          "name": "C",
+          "position": 4,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "id": "folder:D",
+          "name": "D",
+          "position": 1,
+          "updated_at": "earlier"
+        }
+      ]
+    }
+  },
+  "empty folder deleted": {
+    "answer": { "id": "folder:B", "slides_moved": 0 },
+    "audit": [
+      {
+        "action": "folder.deleted",
+        "actor_id": "actor:owner",
+        "actor_kind": "member",
+        "details": { "name": "B", "slides_moved": 0 },
+        "target_id": "folder:B",
+        "target_type": "folder"
+      }
+    ],
+    "status": 200,
+    "tables": {
+      "folders": [
+        {
+          "deleted_at": "earlier",
+          "id": "folder:A",
+          "name": "A",
+          "position": 3,
+          "updated_at": "earlier"
+        },
+        { "deleted_at": "now", "id": "folder:B", "name": "B", "position": 2, "updated_at": "now" },
+        {
+          "deleted_at": null,
+          "id": "folder:C",
+          "name": "C",
+          "position": 4,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "id": "folder:D",
+          "name": "D",
+          "position": 1,
+          "updated_at": "earlier"
+        }
+      ]
+    }
+  },
+  "folder deleted": {
+    "answer": { "id": "folder:A", "slides_moved": 5 },
+    "audit": [
+      {
+        "action": "folder.deleted",
+        "actor_id": "actor:owner",
+        "actor_kind": "member",
+        "details": { "name": "A", "slides_moved": 5 },
+        "target_id": "folder:A",
+        "target_type": "folder"
+      }
+    ],
+    "status": 200,
+    "tables": {
+      "folders": [
+        { "deleted_at": "now", "id": "folder:A", "name": "A", "position": 3, "updated_at": "now" },
+        {
+          "deleted_at": null,
+          "id": "folder:B",
+          "name": "B",
+          "position": 2,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "id": "folder:C",
+          "name": "C",
+          "position": 4,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "id": "folder:D",
+          "name": "D",
+          "position": 1,
+          "updated_at": "earlier"
+        }
+      ],
+      "slides": [
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "loose:s2",
+          "label": "s2",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "loose:s4 (2)",
+          "label": "s4 (2)",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "loose:s4",
+          "label": "s4",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "slide:s1",
+          "label": "s1",
+          "position": null,
+          "updated_at": "now"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "slide:s2",
+          "label": "s2 (2)",
+          "position": null,
+          "updated_at": "now"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "slide:s3",
+          "label": "s3",
+          "position": null,
+          "updated_at": "now"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "slide:s4",
+          "label": "s4 (3)",
+          "position": null,
+          "updated_at": "now"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "slide:s5",
+          "label": "s5",
+          "position": null,
+          "updated_at": "now"
+        }
+      ]
+    }
+  },
+  "folders": {
+    "answer": { "folder_ids": ["folder:D", "folder:B", "folder:A", "folder:C"] },
+    "audit": [],
+    "status": 200,
+    "tables": {
+      "folders": [
+        { "deleted_at": null, "id": "folder:A", "name": "A", "position": 3, "updated_at": "now" },
+        { "deleted_at": null, "id": "folder:B", "name": "B", "position": 2, "updated_at": "now" },
+        { "deleted_at": null, "id": "folder:C", "name": "C", "position": 4, "updated_at": "now" },
+        { "deleted_at": null, "id": "folder:D", "name": "D", "position": 1, "updated_at": "now" }
+      ]
+    }
+  },
+  "folders again": {
+    "answer": { "folder_ids": ["folder:D", "folder:B", "folder:A", "folder:C"] },
+    "audit": [],
+    "status": 200,
+    "tables": {}
+  },
+  "no slides named": {
+    "answer": {
+      "id": "folder:A",
+      "name": "A",
+      "project_id": "project",
+      "slides": [
+        { "barcode": null, "id": "slide:s4", "label": "s4", "stain": "H&E" },
+        { "barcode": null, "id": "slide:s2", "label": "s2", "stain": "H&E" },
+        { "barcode": null, "id": "slide:s5", "label": "s5", "stain": "H&E" },
+        { "barcode": null, "id": "slide:s1", "label": "s1", "stain": "H&E" },
+        { "barcode": null, "id": "slide:s3", "label": "s3", "stain": "H&E" }
+      ]
+    },
+    "audit": [
+      {
+        "action": "folder.slides-reordered",
+        "actor_id": "actor:owner",
+        "actor_kind": "member",
+        "details": { "moved": 0, "slides": 5 },
+        "target_id": "folder:A",
+        "target_type": "folder"
+      }
+    ],
+    "status": 200,
+    "tables": {}
+  },
+  "outside slide": {
+    "answer": {
+      "code": "slide-outside-folder",
+      "status": 400,
+      "title": "Every slide in the order must belong to this folder, once",
+      "type": "https://parfocal.eu/problems/slide-outside-folder"
+    },
+    "audit": [],
+    "status": 400,
+    "tables": {}
+  },
+  "slides": {
+    "answer": {
+      "id": "folder:A",
+      "name": "A",
+      "project_id": "project",
+      "slides": [
+        { "barcode": null, "id": "slide:s4", "label": "s4", "stain": "H&E" },
+        { "barcode": null, "id": "slide:s2", "label": "s2", "stain": "H&E" },
+        { "barcode": null, "id": "slide:s5", "label": "s5", "stain": "H&E" },
+        { "barcode": null, "id": "slide:s1", "label": "s1", "stain": "H&E" },
+        { "barcode": null, "id": "slide:s3", "label": "s3", "stain": "H&E" }
+      ]
+    },
+    "audit": [
+      {
+        "action": "folder.slides-reordered",
+        "actor_id": "actor:owner",
+        "actor_kind": "member",
+        "details": { "moved": 4, "slides": 5 },
+        "target_id": "folder:A",
+        "target_type": "folder"
+      }
+    ],
+    "status": 200,
+    "tables": {
+      "slides": [
+        {
+          "deleted_at": null,
+          "folder_id": "folder:A",
+          "id": "slide:s1",
+          "label": "s1",
+          "position": 3,
+          "updated_at": "now"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": "folder:A",
+          "id": "slide:s2",
+          "label": "s2",
+          "position": 1,
+          "updated_at": "now"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": "folder:A",
+          "id": "slide:s3",
+          "label": "s3",
+          "position": 4,
+          "updated_at": "now"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": "folder:A",
+          "id": "slide:s4",
+          "label": "s4",
+          "position": 0,
+          "updated_at": "now"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": "folder:A",
+          "id": "slide:s5",
+          "label": "s5",
+          "position": 2,
+          "updated_at": "now"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "loose:s2",
+          "label": "s2",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "loose:s4 (2)",
+          "label": "s4 (2)",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "loose:s4",
+          "label": "s4",
+          "position": null,
+          "updated_at": "earlier"
+        }
+      ]
+    }
+  },
+  "slides again": {
+    "answer": {
+      "id": "folder:A",
+      "name": "A",
+      "project_id": "project",
+      "slides": [
+        { "barcode": null, "id": "slide:s4", "label": "s4", "stain": "H&E" },
+        { "barcode": null, "id": "slide:s2", "label": "s2", "stain": "H&E" },
+        { "barcode": null, "id": "slide:s5", "label": "s5", "stain": "H&E" },
+        { "barcode": null, "id": "slide:s1", "label": "s1", "stain": "H&E" },
+        { "barcode": null, "id": "slide:s3", "label": "s3", "stain": "H&E" }
+      ]
+    },
+    "audit": [
+      {
+        "action": "folder.slides-reordered",
+        "actor_id": "actor:owner",
+        "actor_kind": "member",
+        "details": { "moved": 0, "slides": 5 },
+        "target_id": "folder:A",
+        "target_type": "folder"
+      }
+    ],
+    "status": 200,
+    "tables": {}
+  },
+  "stale folders": {
+    "answer": {
+      "code": "folder-order-stale",
+      "status": 409,
+      "title": "The folders changed. Reload the page and drag again",
+      "type": "https://parfocal.eu/problems/folder-order-stale"
+    },
+    "audit": [],
+    "status": 409,
+    "tables": {
+      "folders": [
+        {
+          "deleted_at": null,
+          "id": "folder:A",
+          "name": "A",
+          "position": 0,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "id": "folder:B",
+          "name": "B",
+          "position": 0,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "id": "folder:C",
+          "name": "C",
+          "position": 0,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "id": "folder:D",
+          "name": "D",
+          "position": 0,
+          "updated_at": "earlier"
+        }
+      ],
+      "slides": [
+        {
+          "deleted_at": null,
+          "folder_id": "folder:A",
+          "id": "slide:s1",
+          "label": "s1",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": "folder:A",
+          "id": "slide:s2",
+          "label": "s2",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": "folder:A",
+          "id": "slide:s3",
+          "label": "s3",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": "folder:A",
+          "id": "slide:s4",
+          "label": "s4",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": "folder:A",
+          "id": "slide:s5",
+          "label": "s5",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "loose:s2",
+          "label": "s2",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "loose:s4 (2)",
+          "label": "s4 (2)",
+          "position": null,
+          "updated_at": "earlier"
+        },
+        {
+          "deleted_at": null,
+          "folder_id": null,
+          "id": "loose:s4",
+          "label": "s4",
+          "position": null,
+          "updated_at": "earlier"
+        }
+      ]
+    }
+  },
+  "viewer": {
+    "answer": {
+      "code": "project-owners-only",
+      "status": 403,
+      "title": "Only an owner of this project changes it",
+      "type": "https://parfocal.eu/problems/project-owners-only"
+    },
+    "audit": [],
+    "status": 403,
+    "tables": {}
+  }
+}

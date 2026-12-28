@@ -317,11 +317,13 @@ INVALID_SHAPE = text(
 ).bindparams(bindparam("shapes", type_=ARRAY(String)))
 
 
-async def check_shapes(connection: AsyncConnection, shapes: Sequence[str]) -> None:
+async def check_shapes(
+    connection: AsyncConnection, shapes: Sequence[str], *, numbered: bool = True
+) -> None:
     invalid = (await connection.execute(INVALID_SHAPE, {"shapes": list(shapes)})).one_or_none()
     if invalid is None:
         return
-    where = f"Shape {invalid.ord}" if len(shapes) > 1 else "The shape"
+    where = f"Shape {invalid.ord}" if numbered and len(shapes) > 1 else "The shape"
     raise InvalidShapeError(f"{where} is not valid: {invalid.reason}")
 
 

@@ -1,7 +1,7 @@
 import json
 import uuid
-from collections import Counter
-from collections.abc import Mapping
+from collections import Counter, defaultdict
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime
 from enum import StrEnum
@@ -12,10 +12,11 @@ from pydantic import BaseModel
 from sqlalchemy import exists, func, insert, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from parfocal_api.ai_run_names import among
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.disagreements import signed_version
-from parfocal_api.drawn_sources import Drawer, drawers_of
+from parfocal_api.drawn_sources import Drawer, drawers_by_set
 from parfocal_api.evaluation import ai_objects, class_names, first_of_each_match
 from parfocal_api.outlines_in_force import (
     Facts,
@@ -24,7 +25,7 @@ from parfocal_api.outlines_in_force import (
     Part,
     Redraw,
     Retype,
-    edit_versions_of,
+    edit_versions_by_slide,
     left_of,
     swallowed,
     task_facts,
@@ -50,6 +51,9 @@ from parfocal_api.taxonomy import ProjectClass, classes_of
 from parfocal_common import evaluation as engine
 
 FEATURE_NAMESPACE = uuid.UUID("0c2f6b8e-6a41-4f0e-b7d3-5e1a9c4d2f70")
+
+
+LAYERS_PER_INSERT = 1000
 
 
 class FinalState(StrEnum):
@@ -291,13 +295,17 @@ def ai_entries(
     return found
 
 
-async def added_entries(
-    connection: AsyncConnection, task_id: uuid.UUID, slide_id: uuid.UUID, kept: set[uuid.UUID]
-) -> list[dict[str, Any]]:
+async def added_by_slide(
+    connection: AsyncConnection,
+    task_id: uuid.UUID,
+    slide_ids: Sequence[uuid.UUID],
+    kept: set[uuid.UUID],
+) -> dict[uuid.UUID, list[dict[str, Any]]]:
     rows = (
         await connection.execute(
             select(
                 annotations.c.id,
+                annotations.c.slide_id,
                 annotations.c.kind,
                 annotations.c.number,
                 annotations.c.class_id,
@@ -307,7 +315,7 @@ async def added_entries(
             )
             .where(
                 annotations.c.task_id == task_id,
-                annotations.c.slide_id == slide_id,
+                annotations.c.slide_id.in_(slide_ids),
                 annotations.c.deleted_at.is_(None),
                 annotations.c.kind.in_(["region", "cell"]),
             )
@@ -318,29 +326,32 @@ async def added_entries(
     if rows:
         for version in await connection.execute(
             select(annotation_versions.c.annotation_id, annotation_versions.c.changed_by_user_id)
-            .where(annotation_versions.c.annotation_id.in_([row.id for row in rows]))
+            .where(among(annotation_versions.c.annotation_id, [row.id for row in rows]))
             .order_by(annotation_versions.c.annotation_id, annotation_versions.c.version)
         ):
             if version.changed_by_user_id:
                 changers[version.annotation_id] = version.changed_by_user_id
-    return [
-        {
-            "feature_id": str(row.id),
-            "kind": row.kind,
-            "number": row.number,
-            "person": True,
-            "source_number": None,
-            "state": FinalState.ADDED.value,
-            "settled_by": SettledBy.PERSON.value,
-            "class_id": None if row.class_id is None else str(row.class_id),
-            "geometry": json.loads(row.geojson),
-            "author": None if row.created_by_user_id is None else str(row.created_by_user_id),
-            "changed_by": None if row.id not in changers else str(changers[row.id]),
-            "versions": row.version,
-        }
-        for row in rows
-        if row.id in kept
-    ]
+    found: dict[uuid.UUID, list[dict[str, Any]]] = defaultdict(list)
+    for row in rows:
+        if row.id not in kept:
+            continue
+        found[row.slide_id].append(
+            {
+                "feature_id": str(row.id),
+                "kind": row.kind,
+                "number": row.number,
+                "person": True,
+                "source_number": None,
+                "state": FinalState.ADDED.value,
+                "settled_by": SettledBy.PERSON.value,
+                "class_id": None if row.class_id is None else str(row.class_id),
+                "geometry": json.loads(row.geojson),
+                "author": (None if row.created_by_user_id is None else str(row.created_by_user_id)),
+                "changed_by": None if row.id not in changers else str(changers[row.id]),
+                "versions": row.version,
+            }
+        )
+    return found
 
 
 async def build_final_layer(connection: AsyncConnection, task: Any, principal: Principal) -> int:
@@ -384,6 +395,13 @@ async def build_final_layer(connection: AsyncConnection, task: Any, principal: P
     ]
     totals: Counter[str] = Counter()
     on_slides = await task_facts(connection, task.id, rulings)
+    slide_ids = [slide_id for slide_id, _ in task_slides]
+    versions = await edit_versions_by_slide(connection, task.id, slide_ids)
+    drawers = await drawers_by_set(
+        connection, [set_id for _, set_id in task_slides if set_id is not None]
+    )
+    added_on = await added_by_slide(connection, task.id, slide_ids, kept)
+    layers: list[dict[str, Any]] = []
     for slide_id, set_id in task_slides:
         facts = on_slides[slide_id]
         objects = ai_entries(
@@ -394,26 +412,30 @@ async def build_final_layer(connection: AsyncConnection, task: Any, principal: P
                 for key, found in sorted(consensus.get(slide_id, {}).items())
             },
             facts.merges,
-            await edit_versions_of(connection, task.id, slide_id),
-            await drawers_of(connection, set_id),
+            versions[slide_id],
+            drawers.get(set_id, {}),
         )
-        objects.extend(await added_entries(connection, task.id, slide_id, kept))
+        objects.extend(added_on.get(slide_id, []))
         counts: Counter[str] = Counter(str(entry["state"]) for entry in objects)
         totals.update(counts)
+        layers.append(
+            {
+                "tenant_id": task.tenant_id,
+                "project_id": task.project_id,
+                "task_id": task.id,
+                "slide_id": slide_id,
+                "build": build,
+                "task_version": version,
+                "objects": objects,
+                "counts": FinalCounts(**counts).model_dump(),
+                "classes": snapshot,
+                "built_at": func.clock_timestamp(),
+                "built_by_user_id": user_of(principal),
+            }
+        )
+    for start in range(0, len(layers), LAYERS_PER_INSERT):
         await connection.execute(
-            insert(final_layers).values(
-                tenant_id=task.tenant_id,
-                project_id=task.project_id,
-                task_id=task.id,
-                slide_id=slide_id,
-                build=build,
-                task_version=version,
-                objects=objects,
-                counts=FinalCounts(**counts).model_dump(),
-                classes=snapshot,
-                built_at=func.clock_timestamp(),
-                built_by_user_id=user_of(principal),
-            )
+            insert(final_layers).values(layers[start : start + LAYERS_PER_INSERT])
         )
     await record(
         connection,

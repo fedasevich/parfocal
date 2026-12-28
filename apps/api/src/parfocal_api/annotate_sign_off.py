@@ -6,8 +6,8 @@ from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks
 from pydantic import BaseModel
-from sqlalchemy import func, select, update
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import Integer, String, Uuid, bindparam, func, select, text, update
+from sqlalchemy.dialects.postgresql import ARRAY, insert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
@@ -520,4 +520,49 @@ async def log_layer_change(
             reason=reason.strip(),
             changed_by_user_id=user_of(principal),
         )
+    )
+
+
+LOG_LAYER_CHANGES = text(
+    "INSERT INTO evaluation_changes "
+    "(tenant_id, task_id, version, slide_id, object_id, change, reason, changed_by_user_id) "
+    "SELECT :tenant_id, :task_id, :version, :slide_id, object_id, change, :reason, :user_id "
+    "FROM unnest(:object_ids, :changes) AS given(object_id, change)"
+).bindparams(
+    bindparam("tenant_id", type_=Uuid()),
+    bindparam("task_id", type_=Uuid()),
+    bindparam("version", type_=Integer()),
+    bindparam("slide_id", type_=Uuid()),
+    bindparam("reason", type_=String()),
+    bindparam("user_id", type_=Uuid()),
+    bindparam("object_ids", type_=ARRAY(String())),
+    bindparam("changes", type_=ARRAY(String())),
+)
+
+
+async def log_layer_changes(
+    connection: AsyncConnection,
+    principal: Principal,
+    row: Any,
+    changes: Sequence[tuple[str, LayerChange]],
+    reason: str,
+) -> None:
+    version = await connection.scalar(
+        select(func.max(evaluation_versions.c.number)).where(
+            evaluation_versions.c.task_id == row.task_id,
+            evaluation_versions.c.signed_at.is_not(None),
+        )
+    )
+    await connection.execute(
+        LOG_LAYER_CHANGES,
+        {
+            "tenant_id": row.tenant_id,
+            "task_id": row.task_id,
+            "version": version or 1,
+            "slide_id": row.slide_id,
+            "reason": reason.strip(),
+            "user_id": user_of(principal),
+            "object_ids": [code for code, _ in changes],
+            "changes": [change.value for _, change in changes],
+        },
     )

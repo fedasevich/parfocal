@@ -133,6 +133,7 @@ annotations = Table(
     CheckConstraint("version > 0", name="version"),
     CheckConstraint("ST_IsValid(geometry)", name="geometry_valid"),
     CheckConstraint("(kind = 'text') = (text IS NOT NULL)", name="text"),
+    Index("ix_annotations_created_by_user_id", "created_by_user_id"),
 )
 
 annotation_versions = Table(

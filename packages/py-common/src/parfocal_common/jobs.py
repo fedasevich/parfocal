@@ -422,6 +422,42 @@ async def enqueue(
     return job_id
 
 
+async def enqueue_many(
+    connection: AsyncConnection,
+    workflow: Workflow,
+    tenant_id: uuid.UUID,
+    project_id: uuid.UUID,
+    job_inputs: Sequence[Mapping[str, Any]],
+) -> list[uuid.UUID]:
+    job_ids = [uuid.uuid4() for _ in job_inputs]
+    await connection.execute(
+        insert(jobs).values(
+            [
+                {
+                    "id": job_id,
+                    "tenant_id": tenant_id,
+                    "project_id": project_id,
+                    "kind": workflow.kind,
+                    "input": dict(job_input),
+                }
+                for job_id, job_input in zip(job_ids, job_inputs, strict=True)
+            ]
+        )
+    )
+    await connection.execute(
+        insert(job_steps),
+        [
+            {"tenant_id": tenant_id, "job_id": job_id, "ordinal": ordinal, "name": step.name}
+            for job_id in job_ids
+            for ordinal, step in enumerate(workflow.steps)
+        ],
+    )
+    await run_after_commit(
+        connection, (wake_worker, workflow.kind), partial(wake_worker, workflow.kind)
+    )
+    return job_ids
+
+
 def worker_name() -> str:
     host = os.environ.get("MODAL_TASK_ID") or socket.gethostname()
     return f"{host[:50]}:{os.getpid()}:{uuid.uuid4().hex[:8]}"

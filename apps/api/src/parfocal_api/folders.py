@@ -5,7 +5,19 @@ from typing import Annotated
 
 from fastapi import APIRouter
 from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
-from sqlalchemy import ScalarSelect, exists, func, or_, select, update
+from sqlalchemy import (
+    ARRAY,
+    ScalarSelect,
+    String,
+    Uuid,
+    bindparam,
+    exists,
+    func,
+    or_,
+    select,
+    text,
+    update,
+)
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
@@ -23,6 +35,17 @@ from parfocal_api.projects import require_open_project, require_owner
 from parfocal_api.slide_ingest import LABEL_LENGTH
 from parfocal_api.tables import folders, review_task_slides, review_tasks, slides, uploads
 from parfocal_common.object_ids import LOOSE_FOLDER
+
+PLACE_FOLDERS = text(
+    "UPDATE folders SET position = given.place "
+    "FROM unnest(:ids) WITH ORDINALITY AS given(id, place) WHERE folders.id = given.id"
+).bindparams(bindparam("ids", type_=ARRAY(Uuid())))
+
+LOOSEN_SLIDES = text(
+    "UPDATE slides SET folder_id = NULL, position = NULL, label = given.label, "
+    "updated_at = now() "
+    "FROM unnest(:ids, :labels) AS given(id, label) WHERE slides.id = given.id"
+).bindparams(bindparam("ids", type_=ARRAY(Uuid())), bindparam("labels", type_=ARRAY(String())))
 
 
 def not_the_loose_marker(name: str) -> str:
@@ -283,10 +306,7 @@ async def order_folders(
     )
     if len(order.folder_ids) != len(live) or set(order.folder_ids) != live:
         raise FolderOrderStaleError
-    for place, folder_id in enumerate(order.folder_ids, start=1):
-        await connection.execute(
-            update(folders).where(folders.c.id == folder_id).values(position=place)
-        )
+    await connection.execute(PLACE_FOLDERS, {"ids": order.folder_ids})
     return order
 
 
@@ -428,21 +448,14 @@ async def delete_folder(
         )
         direct = [slide for slide in slide_rows if slide.label not in taken]
         clashing = [slide for slide in slide_rows if slide.label in taken]
-        for slide in direct:
-            taken.add(slide.label)
-            await connection.execute(
-                update(slides)
-                .where(slides.c.id == slide.id)
-                .values(folder_id=None, position=None, updated_at=func.now())
-            )
+        moved = {slide.id: slide.label for slide in direct}
+        taken.update(moved.values())
         for slide in clashing:
-            assigned = next_free_label(slide.label, taken)
-            taken.add(assigned)
-            await connection.execute(
-                update(slides)
-                .where(slides.c.id == slide.id)
-                .values(folder_id=None, position=None, label=assigned, updated_at=func.now())
-            )
+            moved[slide.id] = next_free_label(slide.label, taken)
+            taken.add(moved[slide.id])
+        await connection.execute(
+            LOOSEN_SLIDES, {"ids": list(moved), "labels": list(moved.values())}
+        )
     await connection.execute(
         update(uploads).where(uploads.c.folder_id == folder_id).values(folder_id=None)
     )
