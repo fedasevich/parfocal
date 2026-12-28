@@ -36,6 +36,9 @@ verify() {
   fi
 }
 browser() {
+  if ! git diff --quiet "$(base_of browser)" "$COMMIT" -- packages/ui; then
+    (cd packages/ui && pnpm exec storybook build --quiet && pnpm exec playwright test --workers=4 --retries=1 --reporter=line) || return 1
+  fi
   [ -z "$SPECS" ] && return 0
   cd apps/web && PARFOCAL_E2E_PORT=5207 pnpm exec playwright test $SPECS --workers=4 --retries=1 --reporter=line
 }

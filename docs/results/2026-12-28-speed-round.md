@@ -79,7 +79,7 @@ Median of 7 with lowest and highest, ms. Other tests ran on the Mac at the same 
 
 ### First opens after a pause
 
-Home was ready after 6.4 s on v0.150.3 at 13:53 UTC and after 4.6 s on v0.150.5 at 15:42 UTC, with `/api/me` answered after 4.9 and 3.4 s. Other tries were spoiled because a server was already awake. Before the move near Frankfurt it was 5.1 and 5.2 s, read by another script. Two samples show no loss and are too few to show a gain, so the placement stays.
+Home was ready after 6.4 s on v0.150.3 at 13:53 UTC and after 4.6 s on v0.150.5 at 15:42 UTC, with `/api/me` answered after 4.9 and 3.4 s. Other tries were spoiled because a server was already awake. Before the move near Frankfurt it was 5.1 and 5.2 s, read by another script. Two more on v0.150.5 took 4.9 s at 15:54 UTC and 12.7 s at 16:06 UTC. The slow one made a new memory snapshot, by the Modal log, although this version already had one. One of the three samples of 27 December did the same, at 11.1 s. So the placement shows no loss, and it stays. Every release brings such starts back.
 
 ## Interpretation
 
@@ -91,4 +91,4 @@ Home was ready after 6.4 s on v0.150.3 at 13:53 UTC and after 4.6 s on v0.150.5 
 
 - PILOT-189 (the evaluation page asks fewer questions) and PILOT-190 (a request that only reads answers before its commits).
 - PILOT-191 (the other busy pages send few statements too).
-- TODO: first opens after a pause, and the viewer and the task of v0.150.5 on a quiet Mac.
+- TODO: the viewer and the task on a quiet Mac.
