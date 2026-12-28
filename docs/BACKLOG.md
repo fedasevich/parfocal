@@ -5935,6 +5935,19 @@ Done when a result file shows on differently stained slides how far the positive
   One rail in the counting task holds every counting tool: select, loop, the four states with their keys, add, merge and reshape a cell, next undefined cell, undo. The active tool and the state it sets are plain on the rail, in the pointer and in a short line on the slide, with how to stop. The rail also says whether the count is saving, saved, failed or locked. Outside a counting task the rail is not there. Start with a design the owner sees, using the kit's existing rail.
   Done when the owner has seen the design, and a browser test finds the active tool, the state it sets and the saving state named on screen for every tool, and leaves each tool with Escape.
   Depends on PILOT-172. Size: M.
+- [ ] PILOT-181 · Every request spends as little time as possible on the way to the database
+  Owner 2026-12-28: improve performance and find the tenfold improvement a friend says is in the app. PILOT-151 (the deployed app answers fast where people wait) measured the same request at 18 ms and at 160 ms in the database, only because of where Modal had put the server, and 5 extra round trips around each request of a page that sends 25 to 49 of them.
+  Cut the round trips each request pays before and after its own reads, and the statements of the slowest routes, without weakening row-level security, sessions or the audit trail. Then place the server near Frankfurt if the owner's open question in decisions.md allows it.
+  Done when the round trips per request are counted before and after by a test, the isolation and permission tests pass, and the warm pages are measured on the deployed app before and after in a result file.
+  Depends on PILOT-151. Size: M.
+- [ ] PILOT-182 · A desktop walk of the whole app finds what is confusing, broken or ugly, and it is fixed
+  Owner 2026-12-28: check the UI and UX and solve the issues found. Walk every main screen on a desktop size as researcher, reviewer, annotator and admin, in the light and the dark theme, and write each finding down with its place in the code and how bad it is.
+  Done when the findings are in a result file, the serious ones are fixed with a test each, and what was left is named with the reason.
+  Depends on PILOT-152. Size: L.
+- [ ] PILOT-183 · The code people change most is simpler, with the same behaviour
+  Owner 2026-12-28: keep improving the code and refactor. Look for real bugs, wasted work and duplicated logic in the web app, the viewer and the API. Refactor only where it removes a bug, wasted work or a real duplicate, never only to move code.
+  Done when the confirmed findings are fixed with tests, and the ones that were wrong or not worth it are named in the log.
+  Depends on nothing. Size: L.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
