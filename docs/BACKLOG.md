@@ -5968,27 +5968,27 @@ Done when a result file shows on differently stained slides how far the positive
   Found on 2026-12-28 by the same audit. The confidence intervals are drawn 2,000 times in plain Python, about 250 ms for 44 slides and 1.1 s for 200 on the Mac, three times per page, and the server answers nobody else meanwhile. The PDF and the preview pages hold it up the same way.
   Done when the same numbers come out as before, checked against the old code, the time is measured before and after, and a test shows that another request is answered while an evaluation or a PDF is made.
   Depends on nothing. Size: M.
-- [ ] PILOT-189 · The evaluation page asks the database a few questions instead of a hundred
+- [x] PILOT-189 · The evaluation page asks the database a few questions instead of a hundred
   Found on 2026-12-28 by measuring v0.150.3 on the deployed app. The page asks for the evaluation, the report and the disagreement queue at once, and each sends 30 to 35 statements one after another, about 600 to 700 ms at 12 ms per round trip. The report works out the same evaluation again.
   Done when each of the three sends at most a third of the statements it sends today, the answers are the same byte for byte on the seeded tasks, a test holds the numbers of statements, and the page is measured on the deployed app before and after.
   Depends on PILOT-188. Size: M.
-- [ ] PILOT-190 · A request that only reads answers before its commits
+- [x] PILOT-190 · A request that only reads answers before its commits
   Found on 2026-12-28 by measuring v0.150.3 on the deployed app. A small request makes 7 round trips of about 12 ms to the database, and 2 of them are commits of transactions that changed nothing, one for the session check and one for the answer. The pooler rules out keeping the scope on the connection (ADR 0018, Postgres with row-level security), so the commits are the part that can go.
   Done when a transaction that only read is committed after the answer, one that wrote anything is still committed before it, a failed commit of a write still reaches the person, a shutdown waits for what is left, tests hold each of these, and the warm pages are measured on the deployed app before and after.
   Depends on PILOT-181. Size: S.
-- [ ] PILOT-191 · The other busy pages send few statements too
+- [x] PILOT-191 · The other busy pages send few statements too
   Found on 2026-12-28 on the deployed app. After the evaluation page, these reads wait longest for the database: the project overview (24 statements), the adjudications on Home (22), the states of a task (18), my slides (17), one review task (17), the objects of a slide (16), its result numbers (16), the models of a project (16), the edit history (15) and the review tasks of a project (14). `shared_reads.py` from PILOT-189 can join most of them.
   Done when each sends at most half of the statements it sends today, the answers are the same byte for byte on the seeded workspace and on random tasks, refusals included, a test holds the numbers, and the pages are measured on the deployed app before and after.
   Depends on PILOT-189. Size: M.
-- [ ] PILOT-192 · Guided review keeps its answers in reach, and typing in a long slide list does not lag
+- [x] PILOT-192 · Guided review keeps its answers in reach, and typing in a long slide list does not lag
   Found on 2026-12-28 by the desktop walk. In guided review at 1280 by 720 the answer Not sure touches the bottom edge and Previous and Skip are below it, while adjudication now keeps them in the foot of the panel. The disabled Submit says why only on hover. Typing in the Slides tab lags about 90 ms per key with 600 slides. An AI cell edit that is still being saved is lost without a word when the tab closes.
   Done when guided review has the same foot as adjudication, the reason stands beside Submit, a key in the filter takes under 30 ms with 600 slides, closing the tab with an unsaved cell edit asks first, and each has a test.
   Depends on PILOT-182. Size: M.
-- [ ] PILOT-193 · The task list of a project asks once for the states of all its tasks
+- [x] PILOT-193 · The task list of a project asks once for the states of all its tasks
   Found on 2026-12-28 in the audit of the web app. The Tasks tab sent two requests for every task it lists, one for the states and one for the whole task, only to read its first slide.
   Done when one request answers for the whole list, it says to every person exactly what the single route says, blinded tasks and adjudicators included, its number of statements does not grow with the tasks, and a browser test holds the number of requests.
   Depends on PILOT-191. Size: S.
-- [ ] PILOT-194 · Outlines and tools start as soon as the picture is loaded
+- [x] PILOT-194 · Outlines and tools start as soon as the picture is loaded
   Found on 2026-12-28 by timing every tile read of the deployed viewer. On real slides every visible tile was in after about 0.75 s, and the outlines and tools waited until about 1.03 s for the tiles to finish fading in, and on a slide with one level also for a second read of the whole slide.
   Done when the outlines and tools start once the visible tiles are loaded, the ready mark still means that everything is drawn and calm, and the review outlines and the first camera rest come earlier than before at normal speed and on a slowed computer.
   Depends on PILOT-184. Size: S.
