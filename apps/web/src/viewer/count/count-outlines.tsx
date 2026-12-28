@@ -22,6 +22,7 @@ const usualMicrons = 0.25;
 const outlinesFromPx = 5;
 const fullStrengthFromPx = 14;
 const smallCellStrength = 0.6;
+const besideOneStrength = 0.45;
 const lineMicrons = 0.5;
 const secondLineMicrons = 1.4;
 const selectedMicrons = 2.4;
@@ -128,9 +129,10 @@ export function CountOutlines({
   useEffect(() => () => chosen.clear(), [chosen]);
   useEffect(() => () => dots.clear(), [dots]);
 
-  const strength = asOutlines && sizePx < fullStrengthFromPx ? smallCellStrength : 1;
-  const shownOpacity = hiding ? 0 : opacity * strength;
   const alone = selected.size === 1;
+  const strength = asOutlines && sizePx < fullStrengthFromPx ? smallCellStrength : 1;
+  const beside = alone && asOutlines ? besideOneStrength : 1;
+  const shownOpacity = hiding ? 0 : opacity * strength * beside;
   useEffect(() => {
     const thin = { draw: "outline", width: "1", colorBy: "class", cutoff: 0 };
     chunks.setChoices({ ...thin, opacity: shownOpacity });
