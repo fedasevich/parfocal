@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@parfocal/ui/components/dropdown-menu";
 import { Icon } from "@parfocal/ui/components/icon";
+import { useState } from "react";
 import { saveResponse } from "../annotations/slide-export.ts";
 import { showUndoToast } from "../shell/undo-toasts.tsx";
 import { useSetHasHeatmap } from "./stored-heatmap.ts";
@@ -37,9 +38,9 @@ export async function downloadResultSet(
   return { state: "saved", name: await saveResponse(response, `result-set.${format}`) };
 }
 
-function useChoices(set: ResultSet): DownloadChoice[] {
+function useChoices(set: ResultSet, asked: boolean): DownloadChoice[] {
   const { t } = useLingui();
-  const heatmap = useSetHasHeatmap(set);
+  const heatmap = useSetHasHeatmap(set, asked);
   const objects = (set.cell_count ?? 0) + set.region_count + set.zone_count;
   const shapes: DownloadChoice[] = [
     {
@@ -69,7 +70,8 @@ export function ResultSetDownloadMenu({
   compact?: boolean;
 }) {
   const { t } = useLingui();
-  const choices = useChoices(set);
+  const [opened, setOpened] = useState(false);
+  const choices = useChoices(set, opened);
   const save = async (format: DownloadFormat) => {
     const outcome = await downloadResultSet(set.id, format);
     if (outcome.state === "saved") {
@@ -85,7 +87,7 @@ export function ResultSetDownloadMenu({
   };
   if (set.status !== "ready" || choices.length === 0) return null;
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={(open) => open && setOpened(true)}>
       <DropdownMenuTrigger
         render={
           <Button

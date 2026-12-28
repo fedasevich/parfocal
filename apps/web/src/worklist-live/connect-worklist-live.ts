@@ -4,7 +4,7 @@ import { readBuildConfig } from "../config.ts";
 import { roomSocketUrl } from "../presence/presence-state.ts";
 import { roomAccess } from "../presence/room-access.ts";
 import { whileUsed } from "../presence/while-used.ts";
-import { changesWorklist, isWorklistQuery, userRoom } from "./worklist-events.ts";
+import { changesWorklist, userRoom, worklistRefresh } from "./worklist-events.ts";
 
 export function connectWorklistLive(queryClient: QueryClient, me: string): () => void {
   const fake =
@@ -21,15 +21,14 @@ export function connectWorklistLive(queryClient: QueryClient, me: string): () =>
     };
   }
   const room = userRoom(me);
-  const refresh = () =>
-    void queryClient.invalidateQueries({ predicate: (query) => isWorklistQuery(query.queryKey) });
+  const { onOpen, everything } = worklistRefresh(queryClient);
   const client = new RoomClient({
     url: roomSocketUrl(room, window.location),
     ticket: () => roomAccess.ticket(room),
     open: (url, protocols) => new WebSocket(url, protocols) as unknown as SocketLike,
-    refetch: refresh,
+    refetch: onOpen,
     onEvent: (event) => {
-      if (changesWorklist(event)) refresh();
+      if (changesWorklist(event)) everything();
     },
   });
   return whileUsed({ start: () => client.start(), stop: () => client.stop() }).end;

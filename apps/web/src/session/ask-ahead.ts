@@ -12,13 +12,13 @@ import {
   getGetTaskReportLayoutQueryOptions,
   getListEvaluationChangesQueryOptions,
   getListEvaluationVersionsQueryOptions,
-  getListMySlidesQueryOptions,
   getListProjectSlidesQueryOptions,
   getListProjectsQueryOptions,
   getListReviewObjectsQueryOptions,
   listMyReviewTasks,
 } from "@parfocal/api-client";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
+import { everySlideOptions } from "../every-slide.ts";
 import { locksAt } from "./lock-rules.ts";
 import { type SeenBefore, seenBefore } from "./seen-before.ts";
 
@@ -42,6 +42,11 @@ const asking =
   (options: Askable): Ask =>
   (client) =>
     client.query({ ...options, meta: askedAhead } as Parameters<QueryClient["query"]>[0]);
+
+const askingEverySlide =
+  (project: string): Ask =>
+  (client) =>
+    client.infiniteQuery({ ...everySlideOptions({ project_id: project }), meta: askedAhead });
 
 let myTasks: { readonly at: number; readonly answer: MyTasks } | null = null;
 
@@ -78,7 +83,7 @@ export function questionsOf({ pathname, search }: Place, pages: readonly string[
     return [
       asking(getGetProjectQueryOptions(project)),
       ...(opened(project) ? [asking(getGetProjectOverviewQueryOptions(project))] : []),
-      asking(getListMySlidesQueryOptions({ project_id: project })),
+      askingEverySlide(project),
       asking(getListProjectSlidesQueryOptions(project)),
     ];
   }

@@ -11,7 +11,6 @@ import {
   useGetReviewTask,
   useGetSlideNeighbours,
   useListDecisions,
-  useListMySlides,
   useListProjectClasses,
   useListProjects,
   useListReviewObjects,
@@ -19,6 +18,7 @@ import {
 } from "@parfocal/api-client";
 import type { ProjectClass } from "@parfocal/ui/components/decision-buttons";
 import { useMemo, useState } from "react";
+import { useEverySlide } from "../../every-slide.ts";
 import { formatDue } from "../format.ts";
 import type { Loaded } from "../load-failed.tsx";
 import { usePeople } from "../people.ts";
@@ -146,12 +146,12 @@ export function useReviewSession(
   const projectName =
     okData(useListProjects().data)?.find((project) => project.id === projectId)?.name ?? "";
   const slide = reviewObjects?.slide;
-  const projectSlides = useListMySlides(
+  const projectSlides = useEverySlide(
     { project_id: viewedProjectId ?? "" },
-    { query: { enabled: slideOutsideTask } },
+    { enabled: slideOutsideTask },
   );
   const listed = slideOutsideTask
-    ? okData(projectSlides.data)?.slides.find((row) => row.id === slideId)
+    ? projectSlides.slides?.find((row) => row.id === slideId)
     : undefined;
   return {
     taskId,

@@ -1,9 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
-import { useListMySlides } from "@parfocal/api-client";
 import { Loader } from "@parfocal/ui/components/loader";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
-import { okData } from "../screens/placeholder.tsx";
+import { useEverySlide } from "../every-slide.ts";
 import { NotFoundPage } from "../shell/issue-pages.tsx";
 import { slidePath } from "../shell/slide-link.ts";
 
@@ -20,14 +19,10 @@ export function SlideAddressCheck({
 }) {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const inProject = useListMySlides({ project_id: projectId });
-  const page = okData(inProject.data);
-  const missing =
-    page !== undefined &&
-    page.next_cursor === null &&
-    !page.slides.some((slide) => slide.id === slideId);
-  const everywhere = useListMySlides({ limit: 200 }, { query: { enabled: missing } });
-  const elsewhere = okData(everywhere.data)?.slides.find((slide) => slide.id === slideId);
+  const inProject = useEverySlide({ project_id: projectId });
+  const missing = inProject.complete && !inProject.slides?.some((slide) => slide.id === slideId);
+  const everywhere = useEverySlide({}, { enabled: missing });
+  const elsewhere = everywhere.slides?.find((slide) => slide.id === slideId);
   const ownProject = elsewhere?.project.id;
   useEffect(() => {
     if (ownProject === undefined || ownProject === projectId) return;
@@ -46,6 +41,7 @@ export function SlideAddressCheck({
     ) : (
       <Loader label={t`Opening the slide`} size="page" />
     );
-  if (everywhere.isError || okData(everywhere.data)?.next_cursor !== null) return children;
+  if (everywhere.more) return <Loader label={t`Opening the slide`} size="page" />;
+  if (!everywhere.complete) return children;
   return <NotFoundPage />;
 }

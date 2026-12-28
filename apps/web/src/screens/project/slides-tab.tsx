@@ -9,7 +9,6 @@ import {
   type ResultSet,
   type SlideRow as SlideRowData,
   useGetProjectOverview,
-  useListMySlides,
   useListProjectResultSets,
   useListProjectSlides,
   useListSlideResultSets,
@@ -38,6 +37,7 @@ import { cn } from "@parfocal/ui/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Fragment, type ReactNode, useRef, useState } from "react";
+import { useEverySlide } from "../../every-slide.ts";
 import { useFormat } from "../../format.ts";
 import { SlideViewers, useProjectViewers } from "../../presence/viewing-now.tsx";
 import { ResultSetDownloadMenu } from "../../results/result-set-download.tsx";
@@ -128,11 +128,11 @@ export function useProjectSlides(projectId: string): ProjectSlide[] {
 }
 
 function useProjectSlideRows(projectId: string) {
-  const rowsQuery = useListMySlides({ project_id: projectId });
+  const listed = useEverySlide({ project_id: projectId });
   const whole = useReadsWholeProject(projectId);
   const overviewQuery = useGetProjectOverview(projectId, { query: { enabled: whole } });
   const placedQuery = useListProjectSlides(projectId);
-  const rows = okData(rowsQuery.data)?.slides ?? [];
+  const rows = listed.slides ?? [];
   const files = okData(overviewQuery.data)?.slide_files ?? [];
   const placed = okData(placedQuery.data) ?? [];
   const slides = rows.map((row) => {
@@ -145,10 +145,11 @@ function useProjectSlideRows(projectId: string) {
       folder: placed.find((item) => item.id === row.id)?.folder ?? null,
     };
   });
-  const queries = whole ? [rowsQuery, overviewQuery, placedQuery] : [rowsQuery, placedQuery];
+  const queries = whole ? [listed.query, overviewQuery, placedQuery] : [listed.query, placedQuery];
   return {
     slides,
     queries,
+    complete: listed.complete,
     loading: queries.some((query) => query.isPending),
   };
 }
@@ -231,7 +232,7 @@ export function SlidesTab({
 }) {
   const { t } = useLingui();
 
-  const { slides, loading, queries: slideQueries } = useProjectSlideRows(project.id);
+  const { slides, loading, complete, queries: slideQueries } = useProjectSlideRows(project.id);
   const viewersOf = useProjectViewers(project.id);
   const wholeProject = useReadsWholeProject(project.id);
   const overview = okData(
@@ -389,7 +390,7 @@ export function SlidesTab({
   const mayStart = useCanStartTask(project.id, false);
   const mayRun = useCanRunModels(project.id);
   const known = new Set(slides.map((slide) => slide.id));
-  const chosen = selected.filter((id) => known.has(id));
+  const chosen = complete ? selected.filter((id) => known.has(id)) : selected;
   const shownIds = groups.flatMap((group) => group.slides.map((slide) => slide.id));
   const allShown = shownIds.length > 0 && shownIds.every((id) => chosen.includes(id));
   const someShown = shownIds.some((id) => chosen.includes(id));
@@ -399,8 +400,9 @@ export function SlidesTab({
     setSelected(
       on ? [...new Set([...chosen, ...shownIds])] : chosen.filter((id) => !shownIds.includes(id)),
     );
-  const noSlides = !loading && slides.length === 0;
-  const noMatch = !loading && !noSlides && filtering && groups.length === 0;
+  const noSlides = !loading && complete && slides.length === 0;
+  const hasSlides = complete && !noSlides;
+  const noMatch = !loading && complete && !noSlides && filtering && groups.length === 0;
   const isOpen = (group: Group) => {
     if (filtering) return true;
     if (shut[groupKey(group)] === undefined) {
@@ -536,7 +538,7 @@ export function SlidesTab({
                     <Checkbox
                       aria-label={t`Select all shown slides`}
                       data-testid="select-all-slides"
-                      disabled={shownIds.length === 0}
+                      disabled={!complete || shownIds.length === 0}
                       checked={allShown}
                       indeterminate={someShown && !allShown}
                       onCheckedChange={(on) => toggleShown(on)}
@@ -705,7 +707,7 @@ export function SlidesTab({
                       </span>
                     </TableCell>
                   </FolderDropRow>
-                  {expanded && group.slides.length === 0 && !noSlides && group.folder !== null ? (
+                  {expanded && group.slides.length === 0 && hasSlides && group.folder !== null ? (
                     <FolderSlidesEmpty folderName={group.folder.name} />
                   ) : null}
                   {expanded

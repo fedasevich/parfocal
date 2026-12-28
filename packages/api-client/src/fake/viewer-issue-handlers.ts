@@ -4,6 +4,7 @@ import { projectSlideRows, toSlideResultSets } from "./project-handlers.ts";
 import { toReviewObjects } from "./review-handlers.ts";
 import { reviewTasks } from "./scenario.ts";
 import { annotateStubTaskId } from "./scenario-review.ts";
+import { slidePageOf } from "./slide-pages.ts";
 import { fakeViewerIssue } from "./viewer-scene.ts";
 import { reviewTaskDetailOf, toTaskStates } from "./work-handlers.ts";
 
@@ -91,13 +92,11 @@ export const viewerIssueHandlers = (): RequestHandler[] => [
   http.get("*/api/me/slides", ({ request }) => {
     const projectId = new URL(request.url).searchParams.get("project_id");
     if (fakeViewerIssue() !== "slidefail" || !projectId) return undefined;
-    return HttpResponse.json({
-      slides: projectSlideRows(projectId).map((slide) => ({
-        ...slide,
-        high_power_unreadable: true,
-      })),
-      next_cursor: null,
-    });
+    const rows = projectSlideRows(projectId).map((slide) => ({
+      ...slide,
+      high_power_unreadable: true,
+    }));
+    return HttpResponse.json(slidePageOf(rows, request));
   }),
   http.get<{ slideId: string }>("*/api/slides/:slideId/result-sets", ({ params }) => {
     const issue = fakeViewerIssue();

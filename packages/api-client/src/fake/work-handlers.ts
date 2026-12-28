@@ -76,6 +76,7 @@ import { assignedTo, toAnnouncement, toProjectRef } from "./scenario-handlers.ts
 import { annotateStubTaskId, rt13, rt18 } from "./scenario-review.ts";
 import { type SentTask, sentTasks } from "./sent-tasks.ts";
 import { annotateTaskClasses } from "./shared-layer-handlers.ts";
+import { slidePageOf } from "./slide-pages.ts";
 import { participantScopes, withParticipantSlides } from "./study-participant.ts";
 import { lastChangeOf } from "./task-activity-handlers.ts";
 import { checkOptionsOf, kindSwitchOf } from "./task-kind.ts";
@@ -725,6 +726,8 @@ export function setFakeBulkSlides(count: number): void {
 
 const padded = (value: number, width: number) => String(value).padStart(width, "0");
 
+export const bulkSlidesAsked = () => bulkSlideCount;
+
 export const bulkSlideRows = (base: SlideRow[], count: number): SlideRow[] =>
   base.length === 0
     ? []
@@ -759,8 +762,8 @@ export function workHandlers(): RequestHandler[] {
         [...scenarioRows, ...bulkSlideRows(scenarioRows, bulkSlideCount)],
         toSlideRow,
       );
-      return {
-        slides: rows.filter(
+      return slidePageOf(
+        rows.filter(
           (row) =>
             fold(`${row.folder_name ?? ""} ${row.label}`).includes(query.trim()) &&
             (project === null || row.project.id === project) &&
@@ -769,8 +772,8 @@ export function workHandlers(): RequestHandler[] {
             (reviewer === null || row.reviews.some((review) => review.user_id === reviewer)) &&
             (storage === null || row.storage === storage),
         ),
-        next_cursor: null,
-      };
+        request,
+      );
     }),
     getGetReviewTaskMockHandler(({ params, request }) => ({
       ...reviewTaskDetailOf(String(params.taskId)),

@@ -4,7 +4,6 @@ import {
   useGetMyHome,
   useListMyAdjudications,
   useListMyReviewTasks,
-  useListMySlides,
 } from "@parfocal/api-client";
 import { PageHeader } from "@parfocal/ui/components/page-header";
 import { SkeletonRows } from "@parfocal/ui/components/skeleton";
@@ -12,6 +11,7 @@ import { SkeletonZone } from "@parfocal/ui/components/skeleton-layouts";
 import { TabCount, Tabs, TabsList, TabsTrigger } from "@parfocal/ui/components/tabs";
 import { useEffect } from "react";
 import { now } from "../../clock.ts";
+import { useEverySlide } from "../../every-slide.ts";
 import { destinations } from "../../shell/destinations.ts";
 import { useGoTo } from "../../shell/router-link.tsx";
 import { useWorklistLive } from "../../worklist-live/use-worklist-live.ts";
@@ -44,17 +44,16 @@ export function MyWorkScreen({
   const adjudicationsQuery = useListMyAdjudications();
   const tasks = okData(tasksQuery.data) ?? [];
   const adjudications = openAdjudications(okData(adjudicationsQuery.data) ?? []);
-  const slides = okData(useListMySlides(slideQuery(state.filters, state.q)).data)?.slides ?? [];
+  const listed = useEverySlide(slideQuery(state.filters, state.q));
+  const slides = listed.slides ?? [];
   const me = okData(useGetMe().data);
   useWorklistLive(me?.user_id);
-  const everySlideQuery = useListMySlides();
-  const everySlide = okData(everySlideQuery.data)?.slides ?? [];
+  const every = useEverySlide();
+  const everySlide = every.slides ?? [];
   const loading =
-    state.tab === "review"
-      ? tasksQuery.isPending || adjudicationsQuery.isPending
-      : everySlideQuery.isPending;
+    state.tab === "review" ? tasksQuery.isPending || adjudicationsQuery.isPending : every.isPending;
   const active = activeTasks(tasks);
-  const needed = state.tab === "review" ? [tasksQuery, adjudicationsQuery] : [everySlideQuery];
+  const needed = state.tab === "review" ? [tasksQuery, adjudicationsQuery] : [every.query];
   const failed = !loading && needed.some(failedToLoad);
   const resume = okData(useGetMyHome().data)?.resume ?? null;
   const hero = state.tab === "review" ? heroPath(active, resume) : undefined;
@@ -146,7 +145,7 @@ export function MyWorkScreen({
             {tabLabel(t`To review`, reviewKnown ? toReview : undefined)}
           </TabsTrigger>
           <TabsTrigger value="all">
-            {tabLabel(t`All slides`, known(everySlideQuery) ? slides.length : undefined)}
+            {tabLabel(t`All slides`, every.complete && listed.complete ? slides.length : undefined)}
           </TabsTrigger>
         </TabsList>
       </Tabs>

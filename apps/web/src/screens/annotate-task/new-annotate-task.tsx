@@ -3,7 +3,6 @@ import {
   type ReviewTaskDetail,
   useCreateReviewTask,
   useGetProject,
-  useListMySlides,
   useListProjectResultSets,
   useListTenantMembers,
 } from "@parfocal/api-client";
@@ -33,6 +32,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { now } from "../../clock.ts";
+import { useEverySlide } from "../../every-slide.ts";
 import { SidebarToggle } from "../../shell/sidebar-toggle.tsx";
 import { slideLink } from "../../shell/slide-link.ts";
 import { plural } from "../format.ts";
@@ -88,11 +88,11 @@ export function NewAnnotateTask({ projectId, step, preset, slides, onStep }: New
     regions: t`AI cells inside the areas you draw`,
   } as const;
   const projectQuery = useGetProject(projectId);
-  const slidesQuery = useListMySlides({ project_id: projectId });
+  const listed = useEverySlide({ project_id: projectId });
   const resultSetsQuery = useListProjectResultSets(projectId);
   const membersQuery = useListTenantMembers();
   const project = okData(projectQuery.data);
-  const slideRows = (okData(slidesQuery.data)?.slides ?? []).map((slide) => ({
+  const slideRows = (listed.slides ?? []).map((slide) => ({
     id: slide.id,
     name: slide.label,
     results: slide.result_sets.map((ref) => ({
@@ -232,7 +232,7 @@ export function NewAnnotateTask({ projectId, step, preset, slides, onStep }: New
     setOptions(presetOptions(key));
   };
 
-  const needed = [projectQuery, slidesQuery, resultSetsQuery, membersQuery];
+  const needed = [projectQuery, listed.query, resultSetsQuery, membersQuery];
   if (needed.some(failedToLoad)) {
     return (
       <main className="p-8">
@@ -323,7 +323,7 @@ export function NewAnnotateTask({ projectId, step, preset, slides, onStep }: New
           title={t`Slides`}
           sub={t`Slides with no result set can be annotated by hand. Slides with one start with the AI objects.`}
         >
-          {slideRows.length === 0 ? (
+          {listed.complete && slideRows.length === 0 ? (
             <p className="m-0 text-body-sm text-fg-dim">
               <Trans>This project has no slides yet. Upload some first.</Trans>
             </p>

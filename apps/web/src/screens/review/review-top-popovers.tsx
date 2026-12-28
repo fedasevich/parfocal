@@ -2,7 +2,6 @@ import { useLingui } from "@lingui/react/macro";
 import {
   getGetSlideAiProgressQueryOptions,
   useGetFolder,
-  useListMySlides,
   useListProjectResultSets,
   useListProjectSlides,
   useListProjects,
@@ -16,6 +15,7 @@ import {
 import type { ReviewMode } from "@parfocal/ui/components/review-top-bar";
 import { useQueries } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { useEverySlide } from "../../every-slide.ts";
 import { useBindings } from "../../keys/personal-keys.ts";
 import { useHotkeys } from "../../keys/use-hotkeys.ts";
 import { submittedStates } from "../../presence/blinded.ts";
@@ -67,8 +67,7 @@ export function useReviewTopPopovers({
   const mayRun = useRunnableProjects().has(projectId);
   const project = okData(useListProjects().data)?.find((item) => item.id === projectId);
   const resultSets = okData(useListProjectResultSets(projectId, { query: { enabled } }).data);
-  const mySlides =
-    okData(useListMySlides({ project_id: projectId }, { query: { enabled } }).data)?.slides ?? [];
+  const mySlides = useEverySlide({ project_id: projectId }, { enabled }).slides ?? [];
   const projectSlides = okData(useListProjectSlides(projectId, { query: { enabled } }).data) ?? [];
   const placedById = new Map(projectSlides.map((slide) => [slide.id, slide]));
   const folderId = placedById.get(session.slideId)?.folder?.id ?? "";

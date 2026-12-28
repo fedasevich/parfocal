@@ -1,9 +1,5 @@
-import {
-  useGetMyHome,
-  useListMySlides,
-  useListProjects,
-  useListReviewTasks,
-} from "@parfocal/api-client";
+import { useGetMyHome, useListProjects, useListReviewTasks } from "@parfocal/api-client";
+import { useEverySlide } from "../every-slide.ts";
 import { okData } from "../screens/placeholder.tsx";
 import {
   type ParticipantProject,
@@ -21,7 +17,7 @@ export type ParticipantLookup =
   | { state: "found"; project: ParticipantProject };
 
 export function useParticipantLookup(code: string | undefined): ParticipantLookup {
-  const slideList = useListMySlides();
+  const slideList = useEverySlide();
   const projectList = useListProjects();
   const projects = okData(projectList.data);
   const project =
@@ -35,7 +31,7 @@ export function useParticipantLookup(code: string | undefined): ParticipantLooku
   if (projects === undefined) return { state: projectList.isError ? "missing" : "loading" };
   if (project === undefined) return { state: "missing" };
   const tasks = okData(taskList.data);
-  const slides = okData(slideList.data)?.slides;
+  const slides = slideList.complete ? slideList.slides : undefined;
   if (tasks === undefined || slides === undefined) {
     return { state: taskList.isError || slideList.isError ? "missing" : "loading" };
   }
@@ -53,7 +49,7 @@ export function useParticipantProject(code: string | undefined): ParticipantProj
 }
 
 export function useStudyContext(participantCode?: string): StudyContext {
-  const slides: SlideRow[] = okData(useListMySlides().data)?.slides ?? [];
+  const slides: SlideRow[] = useEverySlide().slides ?? [];
   const resume = okData(useGetMyHome().data)?.resume ?? null;
   const participant = useParticipantProject(participantCode);
   return {
