@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-28
 
+- PILOT-196 (the access to a slide file answers faster): the time goes to two small R2 reads of about 200 ms, not to new connections (320 ms after 1 s, 306 ms after 9 s) and not to the statements. Keeping the label areas in the database would save it and touches how labels are hidden, so it waits in decisions.md.
 - Released and deployed v0.150.8 (deploy run 52356011599, cost TODO): outlines and tools start when the picture is loaded, and the focus returns after New project. On the deployed app they start after 964 instead of 1265 ms in the viewer and 1130 instead of 1498 ms in a review task.
 - CI of v0.150.7 failed on three stale tests and one real, older bug. The new route was missing in the workspace isolation suite (added, all 781 pass), two browser tests read the old place of Next and the slide rows too early, and closing New project lost the focus when its form was still downloading (fixed in global-shell.tsx, 16 of 16 runs pass). affected.py now always picks the four suites that guard every route when the list of routes changes.
 - PILOT-194 (outlines and tools start as soon as the picture is loaded): they waited for the tiles to fade in, 0.2 to 0.4 s on every slide. Now they start when the visible tiles are loaded, 1223 instead of 1550 ms in a review task and 1736 instead of 1921 on a slowed computer.

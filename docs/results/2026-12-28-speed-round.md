@@ -114,3 +114,7 @@ Median of 7 opens on a quiet Mac at 17:26 UTC, ready in ms: Home 425, project 44
 ## The deployed pages on v0.150.8
 
 Median of 7 opens on a quiet Mac at 18:24 UTC, until the outlines and tools start: viewer 964 ms and review task 1130 ms. On v0.150.7 they started together with the ready mark, after 1265 and 1498 ms. `deployed-speed.ts` now stops at this moment, so its viewer and task numbers do not compare with the ready mark of v0.150.8, which is 1336 and 1880 ms.
+
+## Why the access to a slide file takes 0.3 s (PILOT-196)
+
+Asked 7 times each on v0.150.8 at about 18:40 UTC, time in the API: 320 ms (263 to 396) one second after the last request and 306 ms (251 to 389) nine seconds after it. The storage client drops idle connections after 5 seconds, so a new secure connection is not what costs the time. Its 7 statements explain about 85 ms at 12 ms each, and the rest, about 200 ms, is the wait for two small reads from R2, which already run at the same time and beside the permission check. Fewer statements would not help, because those reads take longer. Not measured on its own: the time of each R2 read.
