@@ -8,11 +8,6 @@ msgstr ""
 msgid "{0} GB needed, {1} GB left in {projectCode}"
 msgstr ""
 
-#. placeholder {0}: plural(toDecide, "object")
-#: src/screens/my-work/my-work-screen.tsx
-msgid " · {0} to decide"
-msgstr ""
-
 #: src/viewer/stage-minimap.tsx
 msgid " · {seenPercent}% seen"
 msgstr ""
@@ -1665,9 +1660,24 @@ msgstr ""
 msgid "{0} to {1} once the undefined cells are decided"
 msgstr ""
 
+#. placeholder {0}: plural(toCount, "task")
+#: src/screens/my-work/my-work-screen.tsx
+msgid "{0} to count"
+msgstr ""
+
+#. placeholder {0}: plural(toDecide, "object")
+#: src/screens/my-work/my-work-screen.tsx
+msgid "{0} to decide"
+msgstr ""
+
 #. placeholder {0}: plural(blockers.length, "thing")
 #: src/screens/new-task/new-task-screen.tsx
 msgid "{0} to finish first."
+msgstr ""
+
+#. placeholder {0}: plural(reviewing, "task")
+#: src/screens/my-work/my-work-screen.tsx
+msgid "{0} to review"
 msgstr ""
 
 #. placeholder {0}: regions.length
@@ -2847,12 +2857,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/report-templates.tsx
 msgid "{title}.pdf"
-msgstr ""
-
-#. placeholder {0}: plural(active.length, "task")
-#. placeholder {1}: toDecide ? t` · ${plural(toDecide, "object")} to decide` : ""
-#: src/screens/my-work/my-work-screen.tsx
-msgid "{today} · {0} to review{1}"
 msgstr ""
 
 #. placeholder {0}: item.task_code

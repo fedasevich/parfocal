@@ -12,7 +12,7 @@ function SignOff() {
   const { taskId } = Route.useParams();
   const { scene } = Route.useSearch();
   return (
-    <ReviewTaskOnly taskId={taskId} what="sign-off">
+    <ReviewTaskOnly taskId={taskId} what="sign-off" loadsAlong>
       <SignOffScreen taskId={taskId} scene={scene ?? "ready"} />
     </ReviewTaskOnly>
   );

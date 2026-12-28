@@ -11,16 +11,19 @@ import { IssuePage } from "./issue-pages.tsx";
 export function ReviewTaskOnly({
   taskId,
   what,
+  loadsAlong = false,
   children,
 }: {
   taskId: string;
   what: "evaluation" | "disagreements" | "dataset" | "sign-off";
+  loadsAlong?: boolean;
   children: ReactNode;
 }) {
   const { t } = useLingui();
   const navigate = useNavigate();
   const query = useGetReviewTask(taskId);
   const task = okData(query.data);
+  if (loadsAlong && task === undefined) return children;
   if (failedToLoad(query)) {
     return (
       <main className="p-8">

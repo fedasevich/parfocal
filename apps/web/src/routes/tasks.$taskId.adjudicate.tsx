@@ -9,7 +9,7 @@ export const Route = createFileRoute("/tasks/$taskId/adjudicate")({
 function Adjudicate() {
   const { taskId } = Route.useParams();
   return (
-    <ReviewTaskOnly taskId={taskId} what="disagreements">
+    <ReviewTaskOnly taskId={taskId} what="disagreements" loadsAlong>
       <AdjudicatorView taskId={taskId} />
     </ReviewTaskOnly>
   );

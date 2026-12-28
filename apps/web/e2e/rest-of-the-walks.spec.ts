@@ -74,8 +74,8 @@ test("My work names no counts before it knows them", async ({ page }) => {
   await expect(main).not.toContainText("0 tasks to review");
   await expect(main.getByRole("tab", { name: "To review" })).toHaveText("To review");
   await releaseApi(page);
-  await expect(main).toContainText("1 task to review");
-  await expect(main.getByRole("tab", { name: /^To review/ })).toContainText("1");
+  await expect(main).toContainText("1 task to review · 2 tasks to count");
+  await expect(main.getByRole("tab", { name: /^To review/ })).toContainText("3");
 });
 
 for (const [path, waiting] of [

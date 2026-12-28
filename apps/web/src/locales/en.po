@@ -8,11 +8,6 @@ msgstr ""
 msgid "{0} GB needed, {1} GB left in {projectCode}"
 msgstr "{0} GB needed, {1} GB left in {projectCode}"
 
-#. placeholder {0}: plural(toDecide, "object")
-#: src/screens/my-work/my-work-screen.tsx
-msgid " · {0} to decide"
-msgstr " · {0} to decide"
-
 #: src/viewer/stage-minimap.tsx
 msgid " · {seenPercent}% seen"
 msgstr " · {seenPercent}% seen"
@@ -1667,10 +1662,25 @@ msgstr "{0} to {1} each"
 msgid "{0} to {1} once the undefined cells are decided"
 msgstr "{0} to {1} once the undefined cells are decided"
 
+#. placeholder {0}: plural(toCount, "task")
+#: src/screens/my-work/my-work-screen.tsx
+msgid "{0} to count"
+msgstr "{0} to count"
+
+#. placeholder {0}: plural(toDecide, "object")
+#: src/screens/my-work/my-work-screen.tsx
+msgid "{0} to decide"
+msgstr "{0} to decide"
+
 #. placeholder {0}: plural(blockers.length, "thing")
 #: src/screens/new-task/new-task-screen.tsx
 msgid "{0} to finish first."
 msgstr "{0} to finish first."
+
+#. placeholder {0}: plural(reviewing, "task")
+#: src/screens/my-work/my-work-screen.tsx
+msgid "{0} to review"
+msgstr "{0} to review"
 
 #. placeholder {0}: regions.length
 #: src/viewer/viewed-peek.tsx
@@ -2850,12 +2860,6 @@ msgstr "{title}. Choose Keep theirs in the banner under the top bar."
 #: ../../packages/ui/src/components/report-templates.tsx
 msgid "{title}.pdf"
 msgstr "{title}.pdf"
-
-#. placeholder {0}: plural(active.length, "task")
-#. placeholder {1}: toDecide ? t` · ${plural(toDecide, "object")} to decide` : ""
-#: src/screens/my-work/my-work-screen.tsx
-msgid "{today} · {0} to review{1}"
-msgstr "{today} · {0} to review{1}"
 
 #. placeholder {0}: item.task_code
 #. placeholder {1}: item.task_code

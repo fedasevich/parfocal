@@ -9,7 +9,7 @@ export const Route = createFileRoute("/tasks/$taskId/dataset")({
 function Dataset() {
   const { taskId } = Route.useParams();
   return (
-    <ReviewTaskOnly taskId={taskId} what="dataset">
+    <ReviewTaskOnly taskId={taskId} what="dataset" loadsAlong>
       <DatasetScreen taskId={taskId} />
     </ReviewTaskOnly>
   );

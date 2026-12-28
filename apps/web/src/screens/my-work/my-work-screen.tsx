@@ -112,7 +112,14 @@ export function MyWorkScreen({
   }, [state.sel]);
   const today = formatLongDay(now());
   const toDecide = adjudications.reduce((sum, item) => sum + item.objects.length - item.decided, 0);
-  const subtitle = t`${today} · ${plural(active.length, "task")} to review${toDecide ? t` · ${plural(toDecide, "object")} to decide` : ""}`;
+  const toCount = active.filter((task) => task.kind === "count").length;
+  const reviewing = active.length - toCount;
+  const subtitle = [
+    today,
+    ...(reviewing > 0 || toCount === 0 ? [t`${plural(reviewing, "task")} to review`] : []),
+    ...(toCount > 0 ? [t`${plural(toCount, "task")} to count`] : []),
+    ...(toDecide > 0 ? [t`${plural(toDecide, "object")} to decide`] : []),
+  ].join(" · ");
   const known = (query: { data: { status: number } | undefined }) => query.data?.status === 200;
   const reviewKnown = known(tasksQuery) && known(adjudicationsQuery);
   const tabLabel = (label: string, count: number | undefined) => (
