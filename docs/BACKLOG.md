@@ -5992,7 +5992,7 @@ Done when a result file shows on differently stained slides how far the positive
   Found on 2026-12-28 by timing every tile read of the deployed viewer. On real slides every visible tile was in after about 0.75 s, and the outlines and tools waited until about 1.03 s for the tiles to finish fading in, and on a slide with one level also for a second read of the whole slide.
   Done when the outlines and tools start once the visible tiles are loaded, the ready mark still means that everything is drawn and calm, and the review outlines and the first camera rest come earlier than before at normal speed and on a slowed computer.
   Depends on PILOT-184. Size: S.
-- [ ] PILOT-195 · The viewer asks for each thing once and only when it is shown
+- [x] PILOT-195 · The viewer asks for each thing once and only when it is shown
   Found on 2026-12-28 in the web audit and in the timings of v0.150.8. Opening a slide sends 28 requests and a review task 37. The project classes are asked twice, the model runs twice, the run panel asks for models, runs and estimates while it is closed, and the annotate panel asks for the status of every slide.
   Done when no request is sent twice while a slide or a task opens, a closed panel asks for nothing it does not show, a browser test holds the number of requests for both pages, and nothing on the screen appears later or empty.
   Depends on PILOT-194. Size: M.
@@ -6000,7 +6000,7 @@ Done when a result file shows on differently stained slides how far the positive
   Found on 2026-12-28 in the timings of v0.150.8. The tiles wait for tile-access, which takes about 330 ms in a review task, 235 of them in the API over 7 statements and two reads from storage.
   Done when it sends at most 4 statements, the opening is still recorded before the answer and the label ranges are still read from storage on every call, refusals stay the same, and it is measured on the deployed app before and after.
   Depends on PILOT-190. Size: S.
-- [ ] PILOT-197 · An annotate task asks once for the status of all its slides
+- [x] PILOT-197 · An annotate task asks once for the status of all its slides
   Found on 2026-12-28 while building PILOT-195 (the viewer asks for each thing once). The annotate panel sends one check-status request for every slide of the task, so a task with 50 slides sends 50 when it opens.
   Done when one request answers for the whole task, it says for every person exactly what the single route says, its number of statements does not grow with the slides, every suite that guards routes names it, and a browser test holds the number of requests.
   Depends on PILOT-195. Size: S.
@@ -6008,6 +6008,10 @@ Done when a result file shows on differently stained slides how far the positive
   Found on 2026-12-28. The desktop walk of PILOT-182 (the desktop walk fixes) left out sign-in, invitations, the study pages, the KPI page, shared reports, the admin pages for projects, storage and API access, and most settings. Known already: the comments page of a task is a mock on a real address, the second annotate wizard differs from the main one, and Connect model and the template editor have no main landmark.
   Done when each of these is opened at 1440 by 900 and 1280 by 720 with mouse and keyboard, every finding is in a result file, the clear faults are fixed with a test each, and product choices are in decisions.md.
   Depends on PILOT-182. Size: M.
+- [ ] PILOT-199 · A slide in a task asks for its data without waiting in line
+  Found on 2026-12-28 in the timings of v0.150.8. In a review task the access to the slide file, the objects and the decisions wait about 0.3 s for the task, and a second group of about ten requests waits another 0.3 s for those, although most addresses are known from the start or from the list the person came from.
+  Done when every request whose address is known is sent at once, on a direct link and on a click from a list, nothing is asked that the person may not see or that is then thrown away, a browser test holds the order, and the outlines and tools are measured before and after on a fast and a slowed computer and on the deployed app.
+  Depends on PILOT-195. Size: M.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
