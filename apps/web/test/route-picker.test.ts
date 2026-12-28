@@ -4,6 +4,7 @@ import {
   type EngineRouteId,
   pickRoutes,
   type RouteSwitchable,
+  settleShown,
 } from "../src/viewer/route-picker.ts";
 
 class FakeViewport implements RouteSwitchable {
@@ -139,4 +140,50 @@ test("nothing is reported after the picker is disposed", async () => {
   picker.dispose();
   await picker.settled;
   assert.deepEqual(shown, []);
+});
+
+function settling(shown: EngineRouteId, failure: Error | null) {
+  const told: Error[] = [];
+  let waits = 0;
+  return {
+    told,
+    waits: () => waits,
+    picker: {
+      fallBack: (reason: Error) => {
+        told.push(reason);
+        return Promise.resolve();
+      },
+    },
+    viewport: {
+      shownRoute: () => shown,
+      liveRoute: () => ({
+        whenIdle: () => {
+          waits += 1;
+          return waits === 1 && failure !== null ? Promise.reject(failure) : Promise.resolve();
+        },
+      }),
+    },
+  };
+}
+
+test("waits once for the picture when the renderer works", async () => {
+  const { viewport, picker, told, waits } = settling("viv", null);
+  await settleShown(viewport, picker);
+  assert.equal(waits(), 1);
+  assert.deepEqual(told, []);
+});
+
+test("falls back when another renderer fails while drawing and waits again", async () => {
+  const reason = new Error("lost");
+  const { viewport, picker, told, waits } = settling("custom-webgpu", reason);
+  await settleShown(viewport, picker);
+  assert.equal(waits(), 2);
+  assert.deepEqual(told, [reason]);
+});
+
+test("passes on a failure of the main renderer", async () => {
+  const reason = new Error("lost");
+  const { viewport, picker, told } = settling("viv", reason);
+  await assert.rejects(settleShown(viewport, picker), reason);
+  assert.deepEqual(told, []);
 });

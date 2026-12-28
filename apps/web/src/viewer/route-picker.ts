@@ -25,6 +25,11 @@ export interface RoutePickerOptions {
   readonly onShown: (shown: EngineRouteId, refused: Error | null) => void;
 }
 
+export interface SettlingViewport {
+  readonly shownRoute: () => EngineRouteId;
+  readonly liveRoute: () => { readonly whenIdle: () => Promise<void> } | null;
+}
+
 export interface RoutePicker {
   readonly settled: Promise<void>;
   readonly fallBack: (reason: Error) => Promise<void>;
@@ -89,4 +94,17 @@ export function pickRoutes(options: RoutePickerOptions): RoutePicker {
       unsubscribe();
     },
   };
+}
+
+export async function settleShown(
+  viewport: SettlingViewport,
+  picker: Pick<RoutePicker, "fallBack">,
+): Promise<void> {
+  try {
+    await viewport.liveRoute()?.whenIdle();
+  } catch (error) {
+    if (viewport.shownRoute() === "viv") throw error;
+    await picker.fallBack(asError(error));
+    await viewport.liveRoute()?.whenIdle();
+  }
 }
