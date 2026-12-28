@@ -6004,7 +6004,7 @@ Done when a result file shows on differently stained slides how far the positive
   Found on 2026-12-28 while building PILOT-195 (the viewer asks for each thing once). The annotate panel sends one check-status request for every slide of the task, so a task with 50 slides sends 50 when it opens.
   Done when one request answers for the whole task, it says for every person exactly what the single route says, its number of statements does not grow with the slides, every suite that guards routes names it, and a browser test holds the number of requests.
   Depends on PILOT-195. Size: S.
-- [ ] PILOT-198 · The screens nobody has walked are walked and fixed
+- [x] PILOT-198 · The screens nobody has walked are walked and fixed
   Found on 2026-12-28. The desktop walk of PILOT-182 (the desktop walk fixes) left out sign-in, invitations, the study pages, the KPI page, shared reports, the admin pages for projects, storage and API access, and most settings. Known already: the comments page of a task is a mock on a real address, the second annotate wizard differs from the main one, and Connect model and the template editor have no main landmark.
   Done when each of these is opened at 1440 by 900 and 1280 by 720 with mouse and keyboard, every finding is in a result file, the clear faults are fixed with a test each, and product choices are in decisions.md.
   Depends on PILOT-182. Size: M.

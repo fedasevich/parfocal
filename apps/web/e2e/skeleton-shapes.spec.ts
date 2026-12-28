@@ -54,7 +54,7 @@ const firstZoneOfMain = (loadedFirst: string, edges: Edge[] = ["left", "width"])
 const formZone = (heading: string, loading: string): Part => ({
   name: `the ${heading} zone`,
   skeleton: `[data-slot="skeleton-form-zone"]:has(.sr-only:text-is("${loading}"))`,
-  loaded: `[data-slot="zone"]:has(h3:text-is("${heading}"))`,
+  loaded: `[data-slot="zone"]:has(h2:text-is("${heading}"))`,
   edges: ["left", "top", "width"],
 });
 
@@ -110,7 +110,7 @@ const shapes: Shape[] = [
     path: "/admin?section=storage",
     hold: "/api/tenant/retention",
     waiting: '[data-slot="skeleton-form-zone"]',
-    settled: '[data-slot="zone"]:has(h3:text-is("Retention"))',
+    settled: '[data-slot="zone"]:has(h2:text-is("Retention"))',
     parts: [formZone("Retention", "Loading retention")],
   },
   {
@@ -118,7 +118,7 @@ const shapes: Shape[] = [
     path: "/admin?section=settings",
     hold: "/api/tenant/join-settings",
     waiting: '[data-slot="skeleton-form-zone"]',
-    settled: '[data-slot="zone"]:has(h3:text-is("Logo and joining"))',
+    settled: '[data-slot="zone"]:has(h2:text-is("Logo and joining"))',
     parts: [formZone("Logo and joining", "Loading join settings")],
   },
   {
@@ -126,7 +126,7 @@ const shapes: Shape[] = [
     path: "/admin?section=settings",
     hold: "/api/tenant/security-contact",
     waiting: '[data-slot="skeleton-form-zone"]',
-    settled: '[data-slot="zone"]:has(h3:text-is("Security contact"))',
+    settled: '[data-slot="zone"]:has(h2:text-is("Security contact"))',
     parts: [formZone("Security contact", "Loading the security contact")],
   },
   {
@@ -135,7 +135,7 @@ const shapes: Shape[] = [
     hold: "/api/tenant/models",
     waiting: '[data-slot="skeleton-rows"]',
     settled:
-      '[data-slot="table-card"]:has(h3:text-is("Parfocal models")) tbody tr:not([data-slot^="skeleton"])',
+      '[data-slot="table-card"]:has(h2:text-is("Parfocal models")) tbody tr:not([data-slot^="skeleton"])',
     parts: [
       {
         name: "Parfocal models card",

@@ -341,3 +341,9 @@ test("the cost per slide box shows its whole hint at 1280 wide", async ({ page }
   });
   expect(spare).toBeGreaterThanOrEqual(0);
 });
+
+test("the last column of the audit log is named after the flag it shows", async ({ page }) => {
+  await page.goto("/admin?section=audit");
+  await expect(page.getByRole("columnheader", { name: "Flag" })).toBeAttached();
+  await expect(page.getByRole("columnheader", { name: "Actions" })).toHaveCount(0);
+});

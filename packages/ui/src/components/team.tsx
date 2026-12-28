@@ -487,6 +487,17 @@ type ConfirmInButtonProps = {
   onAskingChange?: (asking: boolean) => void;
 };
 
+const askingGroup = (question: string, giveUp: () => void) =>
+  ({
+    role: "group",
+    "aria-label": question,
+    onKeyDown: (event: React.KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      giveUp();
+    },
+  }) as const;
+
 function ConfirmInButton({
   label,
   question,
@@ -506,6 +517,7 @@ function ConfirmInButton({
   const asking = askingProp ?? askingState;
   const trigger = useRef<HTMLButtonElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
+  const pressed = useRef(false);
   const gaveUp = useRef(false);
   const setAsking = (next: boolean) => {
     setAskingState(next);
@@ -516,8 +528,9 @@ function ConfirmInButton({
     setAsking(false);
   };
   useEffect(() => {
-    if (asking) cancel.current?.focus();
-    else if (gaveUp.current) trigger.current?.focus();
+    if (asking && pressed.current) cancel.current?.focus();
+    if (!asking && gaveUp.current) trigger.current?.focus();
+    pressed.current = false;
     gaveUp.current = false;
   }, [asking]);
   const mark = icon === null ? null : <Icon name={icon} />;
@@ -529,7 +542,10 @@ function ConfirmInButton({
         variant={variant}
         busy={busy}
         aria-label={name}
-        onClick={() => setAsking(true)}
+        onClick={() => {
+          pressed.current = true;
+          setAsking(true);
+        }}
         disabled={disabled}
         title={title}
       >
@@ -539,15 +555,10 @@ function ConfirmInButton({
     );
   }
   return (
-    <fieldset
-      aria-label={question}
+    <span
+      {...askingGroup(question, giveUp)}
       data-slot="confirm-in-button"
-      className="m-0 inline-flex items-center gap-2.5 border-0 p-0"
-      onKeyDown={(event) => {
-        if (event.key !== "Escape") return;
-        event.stopPropagation();
-        giveUp();
-      }}
+      className="inline-flex items-center gap-2.5"
     >
       <span className="text-body-sm font-semibold text-fg">{question}</span>
       <Button ref={cancel} size={size} onClick={giveUp}>
@@ -564,7 +575,7 @@ function ConfirmInButton({
         {mark}
         {confirm}
       </Button>
-    </fieldset>
+    </span>
   );
 }
 

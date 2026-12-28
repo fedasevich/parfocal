@@ -159,7 +159,7 @@ export function AuditSection({ filter, onFilter }: FilterProps) {
             <TableHead>
               <Trans>Project</Trans>
             </TableHead>
-            <TableHead />
+            <TableHead aria-label={t`Flag`} />
           </TableRow>
         </TableHeader>
         <TableBody>

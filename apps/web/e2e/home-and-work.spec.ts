@@ -121,8 +121,10 @@ test("a mention opened from the bell on Home lands on its thread and is marked r
     .filter({ hasText: "Daniel Hruška mentioned you" })
     .getByRole("button", { name: "Open the thread" })
     .click();
-  await expect(page).toHaveURL(/\/tasks\/[0-9a-f-]+\/comments\?.*thread=T2/);
-  await expect(page.getByRole("region", { name: "Thread on T2" })).toBeVisible();
+  await expect(page).toHaveURL(/\/slides\/[0-9a-f-]+\?.*object=T2/);
+  const thread = page.getByRole("complementary", { name: "Side panel" });
+  await expect(thread).toContainText("T2");
+  await expect(thread).toContainText("@");
   await expect(panel).toHaveCount(0);
   await page.goBack();
   await expect(page.getByRole("button", { name: "Notifications, 4 unread" })).toBeVisible();
