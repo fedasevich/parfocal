@@ -2,6 +2,37 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.150.7 (2026-12-28)
+
+### Fixes
+
+- PILOT-192: Keep the guided review answers and steps in the foot of the panel
+- PILOT-192: Say beside Submit why it waits
+- PILOT-192: Keep typing in a long slide list quick
+- PILOT-192: Ask before leaving while an AI cell edit is being saved
+- PILOT-192: Read the guided steps from the panel foot in the resume test
+
+### Performance
+
+- PILOT-191: Read the busy project, task, slide and Home pages in a few statements
+- PILOT-193: Ask once for the states of all tasks in the task list of a project
+
+### Docs
+
+- PILOT-191: Log the busy pages
+- PILOT-191: Log why tile access keeps its two reads
+
+### Tests
+
+- PILOT-193: Give the task states test exact types
+- PILOT-193: Show a withdrawn task in the fake task list and guard the new route
+- PILOT-192: Follow the slide row to its own file in the raw tag list
+- PILOT-193: Run the task states test on the database and name who reaches the route
+
+### Other
+
+- PILOT-182: Run the component browser tests before a release that changes them
+
 ## v0.150.6 (2026-12-28)
 
 ### Fixes
