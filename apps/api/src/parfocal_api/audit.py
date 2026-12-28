@@ -463,6 +463,57 @@ async def record_each(
     )
 
 
+@dataclass(frozen=True)
+class Entry:
+    action: AuditAction
+    target_type: AuditTarget
+    target_id: uuid.UUID
+    details: dict[str, Any]
+
+
+INSERT_ENTRIES = text(
+    "INSERT INTO audit_events "
+    "(tenant_id, actor_kind, actor_id, action, target_type, target_id, details) "
+    "SELECT :tenant_id, :actor_kind, :actor_id, action, target_type, target_id, details "
+    "FROM unnest(:actions, :target_types, :target_ids, :details) "
+    "WITH ORDINALITY AS given(action, target_type, target_id, details, position) "
+    "ORDER BY position"
+).bindparams(
+    bindparam("tenant_id", type_=Uuid()),
+    bindparam("actor_kind", type_=String()),
+    bindparam("actor_id", type_=Uuid()),
+    bindparam("actions", type_=ARRAY(String())),
+    bindparam("target_types", type_=ARRAY(String())),
+    bindparam("target_ids", type_=ARRAY(Uuid())),
+    bindparam("details", type_=ARRAY(String())),
+)
+
+
+async def record_entries(
+    connection: AsyncConnection,
+    actor: Actor,
+    tenant_id: uuid.UUID | None,
+    entries: Sequence[Entry],
+) -> None:
+    if not entries:
+        return
+    actor_id = actor.service_id
+    if actor.subject is not None:
+        actor_id = await pseudonym_of(connection, actor.subject)
+    await connection.execute(
+        INSERT_ENTRIES,
+        {
+            "tenant_id": tenant_id,
+            "actor_kind": actor.kind,
+            "actor_id": actor_id,
+            "actions": [entry.action.value for entry in entries],
+            "target_types": [entry.target_type.value for entry in entries],
+            "target_ids": [entry.target_id for entry in entries],
+            "details": [canonical(entry.details) for entry in entries],
+        },
+    )
+
+
 def event_of(row: Any) -> AuditEvent:
     values = dict(row._mapping)
     values["prev_hash"] = bytes(values["prev_hash"]).hex()

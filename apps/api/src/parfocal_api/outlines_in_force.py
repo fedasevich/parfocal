@@ -247,15 +247,15 @@ async def task_facts(
     return found
 
 
-async def edit_versions_of(
-    connection: AsyncConnection, task_id: uuid.UUID, slide_id: uuid.UUID
-) -> Counter[tuple[str, int, str]]:
+async def edit_versions_by_slide(
+    connection: AsyncConnection, task_id: uuid.UUID, slide_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, Counter[tuple[str, int, str]]]:
     versions = review_edit_versions.c
-    return Counter(
-        (row.kind, row.number, row.split)
-        for row in await connection.execute(
-            select(versions.kind, versions.number, versions.split).where(
-                versions.task_id == task_id, versions.slide_id == slide_id
-            )
+    found: dict[uuid.UUID, Counter[tuple[str, int, str]]] = defaultdict(Counter)
+    for row in await connection.execute(
+        select(versions.slide_id, versions.kind, versions.number, versions.split).where(
+            versions.task_id == task_id, versions.slide_id.in_(slide_ids)
         )
-    )
+    ):
+        found[row.slide_id][(row.kind, row.number, row.split)] += 1
+    return found

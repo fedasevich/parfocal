@@ -1,12 +1,23 @@
 import uuid
 from collections.abc import Iterable, Sequence
 from datetime import datetime
-from types import SimpleNamespace
-from typing import Annotated, Any
+from typing import Annotated, Any, NamedTuple
 
 from fastapi import APIRouter, Response
 from pydantic import BaseModel, Field, StringConstraints, model_validator
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import (
+    ARRAY,
+    Integer,
+    String,
+    TextClause,
+    Uuid,
+    bindparam,
+    delete,
+    func,
+    select,
+    text,
+    update,
+)
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
@@ -438,6 +449,66 @@ async def undo_retype(
     await connection.execute(update(review_edits).where(*where).values(class_id=None))
 
 
+RETYPED = (
+    "unnest(:slide_ids, :user_ids, :kinds, :numbers, :class_ids) "
+    "AS given(slide_id, user_id, kind, number, class_id)"
+)
+SAME_RETYPE = (
+    "held.task_id = :task_id AND held.slide_id = given.slide_id "
+    "AND held.user_id = given.user_id AND held.kind = given.kind "
+    "AND held.number = given.number AND held.class_id = given.class_id AND held.split = ''"
+)
+
+
+def retype_statement(statement: str) -> TextClause:
+    return text(statement).bindparams(
+        bindparam("task_id", type_=Uuid()),
+        bindparam("slide_ids", type_=ARRAY(Uuid())),
+        bindparam("user_ids", type_=ARRAY(Uuid())),
+        bindparam("kinds", type_=ARRAY(String())),
+        bindparam("numbers", type_=ARRAY(Integer())),
+        bindparam("class_ids", type_=ARRAY(Uuid())),
+    )
+
+
+HOLD_RETYPES = retype_statement(
+    f"SELECT held.number FROM review_edits AS held, {RETYPED} WHERE {SAME_RETYPE} "
+    "ORDER BY held.slide_id, held.user_id, held.kind, held.number FOR UPDATE OF held"
+)
+DROP_RETYPES = retype_statement(
+    f"DELETE FROM review_edits AS held USING {RETYPED} WHERE {SAME_RETYPE} "
+    "AND held.geometry IS NULL AND held.deleted IS false"
+)
+CLEAR_RETYPES = retype_statement(
+    f"UPDATE review_edits AS held SET class_id = NULL FROM {RETYPED} WHERE {SAME_RETYPE}"
+)
+
+
+class Retyped(NamedTuple):
+    slide_id: uuid.UUID
+    user_id: uuid.UUID | None
+    kind: AnnotationKind
+    number: int
+    class_id: uuid.UUID
+
+
+async def undo_retypes(
+    connection: AsyncConnection, task_id: uuid.UUID, given: Sequence[Retyped]
+) -> None:
+    if not given:
+        return
+    values = {
+        "task_id": task_id,
+        "slide_ids": [item.slide_id for item in given],
+        "user_ids": [item.user_id for item in given],
+        "kinds": [item.kind.value for item in given],
+        "numbers": [item.number for item in given],
+        "class_ids": [item.class_id for item in given],
+    }
+    for statement in (HOLD_RETYPES, DROP_RETYPES, CLEAR_RETYPES):
+        await connection.execute(statement, values)
+
+
 async def audit(
     connection: AsyncConnection,
     principal: Principal,
@@ -465,6 +536,67 @@ def fitting(value: DecisionValue, kind: AnnotationKind, reasons: list[str]) -> l
     return [reason for reason in reasons if reason in allowed]
 
 
+HOLD_RECOUNTED = text(
+    "SELECT held.number FROM review_decisions AS held, "
+    "unnest(:slide_ids, :user_ids, :kinds, :numbers) AS given(slide_id, user_id, kind, number) "
+    "WHERE held.task_id = :task_id AND held.slide_id = given.slide_id "
+    "AND held.user_id = given.user_id AND held.kind = given.kind "
+    "AND held.number = given.number "
+    "ORDER BY held.slide_id, held.user_id, held.kind, held.number FOR NO KEY UPDATE OF held"
+).bindparams(
+    bindparam("task_id", type_=Uuid()),
+    bindparam("slide_ids", type_=ARRAY(Uuid())),
+    bindparam("user_ids", type_=ARRAY(Uuid())),
+    bindparam("kinds", type_=ARRAY(String())),
+    bindparam("numbers", type_=ARRAY(Integer())),
+)
+
+WRITE_RECOUNTED = text(
+    "UPDATE review_decisions AS held SET value = given.value, "
+    "reasons = string_to_array(given.reasons, ','), reason_class_id = given.class_id "
+    "FROM unnest(:slide_ids, :user_ids, :kinds, :numbers, :values, :reasons, :class_ids) "
+    "AS given(slide_id, user_id, kind, number, value, reasons, class_id) "
+    "WHERE held.task_id = :task_id AND held.slide_id = given.slide_id "
+    "AND held.user_id = given.user_id AND held.kind = given.kind "
+    "AND held.number = given.number"
+).bindparams(
+    bindparam("task_id", type_=Uuid()),
+    bindparam("slide_ids", type_=ARRAY(Uuid())),
+    bindparam("user_ids", type_=ARRAY(Uuid())),
+    bindparam("kinds", type_=ARRAY(String())),
+    bindparam("numbers", type_=ARRAY(Integer())),
+    bindparam("values", type_=ARRAY(String())),
+    bindparam("reasons", type_=ARRAY(String())),
+    bindparam("class_ids", type_=ARRAY(Uuid())),
+)
+
+
+async def write_recounted(
+    connection: AsyncConnection,
+    task_id: uuid.UUID,
+    recounted: Sequence[tuple[Any, DecisionValue, list[str], uuid.UUID | None]],
+) -> None:
+    if not recounted:
+        return
+    keys = {
+        "task_id": task_id,
+        "slide_ids": [row.slide_id for row, *_ in recounted],
+        "user_ids": [row.user_id for row, *_ in recounted],
+        "kinds": [row.kind for row, *_ in recounted],
+        "numbers": [row.number for row, *_ in recounted],
+    }
+    await connection.execute(HOLD_RECOUNTED, keys)
+    await connection.execute(
+        WRITE_RECOUNTED,
+        keys
+        | {
+            "values": [value.value for _, value, _, _ in recounted],
+            "reasons": [",".join(reasons) for _, _, reasons, _ in recounted],
+            "class_ids": [class_id for *_, class_id in recounted],
+        },
+    )
+
+
 async def recount(
     connection: AsyncConnection, task: Any, counts_as: Sequence[str]
 ) -> tuple[int, int]:
@@ -476,31 +608,25 @@ async def recount(
             )
         )
     ).all()
-    changed = dropped = 0
+    dropped = 0
+    recounted: list[tuple[Any, DecisionValue, list[str], uuid.UUID | None]] = []
+    retyped: list[Retyped] = []
     for row in rows:
         value = counted(DecisionStyle.CERTAINTY, row.answer, counts_as)
         if value == row.value:
             continue
-        changed += 1
         kind = AnnotationKind(row.kind)
         reasons = fitting(value, kind, list(row.reasons))
         class_id = row.reason_class_id if DecisionReason.WRONG_CLASS in reasons else None
         dropped += len(row.reasons) - len(reasons)
-        await connection.execute(
-            update(review_decisions)
-            .where(
-                *same_object(review_decisions, task.id, row.slide_id, row.user_id, kind, row.number)
-            )
-            .values(value=value, reasons=reasons, reason_class_id=class_id)
-        )
+        recounted.append((row, value, reasons, class_id))
         if row.reason_class_id is not None and class_id is None:
-            layer = SimpleNamespace(
-                tenant_id=row.tenant_id,
-                project_id=row.project_id,
-                task_id=task.id,
-                slide_id=row.slide_id,
+            retyped.append(
+                Retyped(row.slide_id, row.user_id, kind, row.number, row.reason_class_id)
             )
-            await undo_retype(connection, layer, row.user_id, kind, row.number, row.reason_class_id)
+    await write_recounted(connection, task.id, recounted)
+    await undo_retypes(connection, task.id, retyped)
+    changed = len(recounted)
     await recount_queue_decisions(connection, task.id, counts_as)
     return changed, dropped
 

@@ -1,0 +1,2967 @@
+{
+  "added has an unknown class": {
+    "answer": {
+      "code": "unknown-class",
+      "status": 400,
+      "title": "A class is not in this project",
+      "type": "https://parfocal.eu/problems/unknown-class"
+    },
+    "audit": [],
+    "events": [],
+    "status": 400,
+    "tables": {}
+  },
+  "bow tie": {
+    "answer": {
+      "code": "invalid-shape",
+      "detail": "The shape is not valid: Self-intersection[45 45]",
+      "status": 400,
+      "title": "A shape is not valid",
+      "type": "https://parfocal.eu/problems/invalid-shape"
+    },
+    "audit": [],
+    "events": [],
+    "status": 400,
+    "tables": {}
+  },
+  "bow tie before stale": {
+    "answer": {
+      "code": "invalid-shape",
+      "detail": "The shape is not valid: Self-intersection[45 45]",
+      "status": 400,
+      "title": "A shape is not valid",
+      "type": "https://parfocal.eu/problems/invalid-shape"
+    },
+    "audit": [],
+    "events": [],
+    "status": 400,
+    "tables": {}
+  },
+  "bow tie on a copy": {
+    "answer": {
+      "code": "invalid-shape",
+      "detail": "The shape is not valid: Self-intersection[45 45]",
+      "status": 400,
+      "title": "A shape is not valid",
+      "type": "https://parfocal.eu/problems/invalid-shape"
+    },
+    "audit": [],
+    "events": [],
+    "status": 400,
+    "tables": {}
+  },
+  "no shape": {
+    "answer": {
+      "code": "cell-shape-needed",
+      "status": 400,
+      "title": "Send the cell's outline when you change an AI cell",
+      "type": "https://parfocal.eu/problems/cell-shape-needed"
+    },
+    "audit": [],
+    "events": [],
+    "status": 400,
+    "tables": {}
+  },
+  "not an object": {
+    "answer": {
+      "code": "not-an-ai-object",
+      "detail": "'zz' is not an object ID",
+      "status": 400,
+      "title": "Only AI regions and cells are edited in a review",
+      "type": "https://parfocal.eu/problems/not-an-ai-object"
+    },
+    "audit": [],
+    "events": [],
+    "status": 400,
+    "tables": {}
+  },
+  "one object twice": {
+    "answer": {
+      "added": [],
+      "objects": [
+        {
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "code": "T3+",
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:3",
+          "kind": "region",
+          "number": 3,
+          "origin": "ai-edited",
+          "slide_id": "slide",
+          "source": "T1",
+          "text": null,
+          "updated_at": "now",
+          "version": 4
+        },
+        {
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "code": "T3+",
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:3",
+          "kind": "region",
+          "number": 3,
+          "origin": "ai-edited",
+          "slide_id": "slide",
+          "source": "T1",
+          "text": null,
+          "updated_at": "now",
+          "version": 5
+        }
+      ]
+    },
+    "audit": [],
+    "events": [
+      [
+        "tenant",
+        ["task:task"],
+        {
+          "ids": { "annotation": "annotation:region:3", "slide": "slide", "task": "task" },
+          "kind": "layer.object-changed"
+        }
+      ],
+      [
+        "tenant",
+        ["task:task"],
+        {
+          "ids": { "annotation": "annotation:region:3", "slide": "slide", "task": "task" },
+          "kind": "layer.object-changed"
+        }
+      ]
+    ],
+    "status": 200,
+    "tables": {
+      "annotations": [
+        {
+          "class_id": "tumor",
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:3",
+          "kind": "region",
+          "number": 3,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 1,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "now",
+          "version": 5
+        },
+        {
+          "class_id": "tumor",
+          "created_at": "earlier",
+          "created_by_user_id": "owner",
+          "deleted_at": "earlier",
+          "geometry": {
+            "coordinates": [[[0, 0], [200, 0], [200, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:6",
+          "kind": "region",
+          "number": 6,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 2,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 2
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": "earlier",
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:4",
+          "kind": "region",
+          "number": 4,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 2
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:5",
+          "kind": "region",
+          "number": 5,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 1
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:6",
+          "kind": "cell",
+          "number": 6,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 1,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 3
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:7",
+          "kind": "cell",
+          "number": 7,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 2,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 2
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "owner",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:7",
+          "kind": "region",
+          "number": 7,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 1
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "owner",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:8",
+          "kind": "cell",
+          "number": 8,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 3,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 2
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "owner",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:8",
+          "kind": "region",
+          "number": 8,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 1
+        }
+      ],
+      "changes": [
+        {
+          "change": "added",
+          "changed_by_user_id": "owner",
+          "object_id": "T7+",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "added",
+          "changed_by_user_id": "owner",
+          "object_id": "T8+",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "deleted",
+          "changed_by_user_id": "owner",
+          "object_id": "C3",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "deleted",
+          "changed_by_user_id": "owner",
+          "object_id": "T2",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "deleted",
+          "changed_by_user_id": "owner",
+          "object_id": "T4+",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "C1",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "C2",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "C3",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "T1",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "T1",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "T1",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "T1",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "T2",
+          "reason": "Second look",
+          "version": 1
+        }
+      ],
+      "versions": [
+        {
+          "annotation_id": "annotation:cell:6",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:cell:6",
+          "change": "deleted",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:cell:6",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 3
+        },
+        {
+          "annotation_id": "annotation:cell:7",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:cell:7",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:cell:8",
+          "change": "deleted",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:cell:8",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:region:3",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [100, 0], [100, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:3",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:region:3",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 3
+        },
+        {
+          "annotation_id": "annotation:region:3",
+          "change": "edited",
+          "changed_at": "now",
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 4
+        },
+        {
+          "annotation_id": "annotation:region:3",
+          "change": "edited",
+          "changed_at": "now",
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 5
+        },
+        {
+          "annotation_id": "annotation:region:4",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:4",
+          "change": "deleted",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:region:5",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:6",
+          "change": "deleted",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "geometry": {
+            "coordinates": [[[0, 0], [200, 0], [200, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:region:6",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "geometry": {
+            "coordinates": [[[0, 0], [200, 0], [200, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:7",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:8",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        }
+      ]
+    }
+  },
+  "point for a region": {
+    "answer": {
+      "code": "invalid-shape",
+      "detail": "A region cannot be a Point",
+      "status": 400,
+      "title": "A shape is not valid",
+      "type": "https://parfocal.eu/problems/invalid-shape"
+    },
+    "audit": [],
+    "events": [],
+    "status": 400,
+    "tables": {}
+  },
+  "point for a region already copied": {
+    "answer": {
+      "code": "invalid-shape",
+      "detail": "A region cannot be a Point",
+      "status": 400,
+      "title": "A shape is not valid",
+      "type": "https://parfocal.eu/problems/invalid-shape"
+    },
+    "audit": [],
+    "events": [],
+    "status": 400,
+    "tables": {}
+  },
+  "probe": { "audit": [], "events": [], "tables": {} },
+  "removed is stale": {
+    "answer": {
+      "code": "annotation-changed",
+      "current": {
+        "changed_by_user_id": "first",
+        "class_id": null,
+        "code": "T4+",
+        "created_at": "earlier",
+        "created_by_user_id": "first",
+        "deleted_at": null,
+        "geometry": {
+          "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+          "type": "Polygon"
+        },
+        "id": "annotation:region:4",
+        "kind": "region",
+        "number": 4,
+        "origin": "human",
+        "slide_id": "slide",
+        "source": null,
+        "text": null,
+        "updated_at": "earlier",
+        "version": 1
+      },
+      "detail": "It is at version 1",
+      "status": 409,
+      "title": "This object changed since you loaded it",
+      "type": "https://parfocal.eu/problems/annotation-changed"
+    },
+    "audit": [],
+    "events": [],
+    "status": 409,
+    "tables": {}
+  },
+  "removed is unknown": {
+    "answer": {
+      "code": "not-found",
+      "detail": "Object not found",
+      "status": 404,
+      "title": "Not found",
+      "type": "https://parfocal.eu/problems/not-found"
+    },
+    "audit": [],
+    "events": [],
+    "status": 404,
+    "tables": {}
+  },
+  "removed twice": {
+    "answer": {
+      "code": "annotation-changed",
+      "current": {
+        "changed_by_user_id": "owner",
+        "class_id": null,
+        "code": "T4+",
+        "created_at": "earlier",
+        "created_by_user_id": "first",
+        "deleted_at": "now",
+        "geometry": {
+          "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+          "type": "Polygon"
+        },
+        "id": "annotation:region:4",
+        "kind": "region",
+        "number": 4,
+        "origin": "human",
+        "slide_id": "slide",
+        "source": null,
+        "text": null,
+        "updated_at": "now",
+        "version": 2
+      },
+      "detail": "It is at version 2 and deleted",
+      "status": 409,
+      "title": "This object changed since you loaded it",
+      "type": "https://parfocal.eu/problems/annotation-changed"
+    },
+    "audit": [],
+    "events": [],
+    "status": 409,
+    "tables": {}
+  },
+  "saved": {
+    "answer": {
+      "added": [
+        {
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "code": "T7+",
+          "created_at": "now",
+          "created_by_user_id": "owner",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:7",
+          "kind": "region",
+          "number": 7,
+          "origin": "human",
+          "slide_id": "slide",
+          "source": null,
+          "text": null,
+          "updated_at": "now",
+          "version": 1
+        },
+        {
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "code": "T8+",
+          "created_at": "now",
+          "created_by_user_id": "owner",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:8",
+          "kind": "region",
+          "number": 8,
+          "origin": "human",
+          "slide_id": "slide",
+          "source": null,
+          "text": null,
+          "updated_at": "now",
+          "version": 1
+        }
+      ],
+      "objects": [
+        {
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "code": "T3+",
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:3",
+          "kind": "region",
+          "number": 3,
+          "origin": "ai-edited",
+          "slide_id": "slide",
+          "source": "T1",
+          "text": null,
+          "updated_at": "now",
+          "version": 2
+        },
+        {
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "code": "C6+",
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:6",
+          "kind": "cell",
+          "number": 6,
+          "origin": "ai-edited",
+          "slide_id": "slide",
+          "source": "C1",
+          "text": null,
+          "updated_at": "now",
+          "version": 3
+        },
+        {
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "code": "C7+",
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:7",
+          "kind": "cell",
+          "number": 7,
+          "origin": "ai-edited",
+          "slide_id": "slide",
+          "source": "C2",
+          "text": null,
+          "updated_at": "now",
+          "version": 2
+        },
+        {
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "code": "T6+",
+          "created_at": "now",
+          "created_by_user_id": "owner",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [200, 0], [200, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:6",
+          "kind": "region",
+          "number": 6,
+          "origin": "ai-edited",
+          "slide_id": "slide",
+          "source": "T2",
+          "text": null,
+          "updated_at": "now",
+          "version": 1
+        },
+        {
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "code": "C8+",
+          "created_at": "now",
+          "created_by_user_id": "owner",
+          "deleted_at": "now",
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:8",
+          "kind": "cell",
+          "number": 8,
+          "origin": "ai-edited",
+          "slide_id": "slide",
+          "source": "C3",
+          "text": null,
+          "updated_at": "now",
+          "version": 1
+        }
+      ]
+    },
+    "audit": [],
+    "events": [
+      [
+        "tenant",
+        ["task:task"],
+        {
+          "ids": { "annotation": "annotation:region:3", "slide": "slide", "task": "task" },
+          "kind": "layer.object-changed"
+        }
+      ],
+      [
+        "tenant",
+        ["task:task"],
+        {
+          "ids": { "annotation": "annotation:cell:6", "slide": "slide", "task": "task" },
+          "kind": "layer.object-changed"
+        }
+      ],
+      [
+        "tenant",
+        ["task:task"],
+        {
+          "ids": { "annotation": "annotation:cell:7", "slide": "slide", "task": "task" },
+          "kind": "layer.object-changed"
+        }
+      ],
+      [
+        "tenant",
+        ["task:task"],
+        {
+          "ids": { "annotation": "annotation:region:6", "slide": "slide", "task": "task" },
+          "kind": "layer.object-changed"
+        }
+      ],
+      [
+        "tenant",
+        ["task:task"],
+        {
+          "ids": { "annotation": "annotation:cell:8", "slide": "slide", "task": "task" },
+          "kind": "layer.object-changed"
+        }
+      ],
+      [
+        "tenant",
+        ["task:task"],
+        {
+          "ids": { "annotation": "annotation:region:7", "slide": "slide", "task": "task" },
+          "kind": "layer.object-changed"
+        }
+      ],
+      [
+        "tenant",
+        ["task:task"],
+        {
+          "ids": { "annotation": "annotation:region:8", "slide": "slide", "task": "task" },
+          "kind": "layer.object-changed"
+        }
+      ],
+      [
+        "tenant",
+        ["task:task"],
+        {
+          "ids": { "annotation": "annotation:region:4", "slide": "slide", "task": "task" },
+          "kind": "layer.object-changed"
+        }
+      ]
+    ],
+    "status": 200,
+    "tables": {
+      "annotations": [
+        {
+          "class_id": "tumor",
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:3",
+          "kind": "region",
+          "number": 3,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 1,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "now",
+          "version": 2
+        },
+        {
+          "class_id": "tumor",
+          "created_at": "now",
+          "created_by_user_id": "owner",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [200, 0], [200, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:6",
+          "kind": "region",
+          "number": 6,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 2,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "now",
+          "version": 1
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": "now",
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:4",
+          "kind": "region",
+          "number": 4,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "now",
+          "version": 2
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:5",
+          "kind": "region",
+          "number": 5,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 1
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:6",
+          "kind": "cell",
+          "number": 6,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 1,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "now",
+          "version": 3
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:7",
+          "kind": "cell",
+          "number": 7,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 2,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "now",
+          "version": 2
+        },
+        {
+          "class_id": null,
+          "created_at": "now",
+          "created_by_user_id": "owner",
+          "deleted_at": "now",
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:8",
+          "kind": "cell",
+          "number": 8,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 3,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "now",
+          "version": 1
+        },
+        {
+          "class_id": null,
+          "created_at": "now",
+          "created_by_user_id": "owner",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:7",
+          "kind": "region",
+          "number": 7,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "now",
+          "version": 1
+        },
+        {
+          "class_id": null,
+          "created_at": "now",
+          "created_by_user_id": "owner",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:8",
+          "kind": "region",
+          "number": 8,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "now",
+          "version": 1
+        }
+      ],
+      "changes": [
+        {
+          "change": "added",
+          "changed_by_user_id": "owner",
+          "object_id": "T7+",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "added",
+          "changed_by_user_id": "owner",
+          "object_id": "T8+",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "deleted",
+          "changed_by_user_id": "owner",
+          "object_id": "C3",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "deleted",
+          "changed_by_user_id": "owner",
+          "object_id": "T4+",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "C1",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "C2",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "T1",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "T2",
+          "reason": "Second look",
+          "version": 1
+        }
+      ],
+      "counters": [{ "last": 8, "letter": "C" }, { "last": 8, "letter": "T" }],
+      "versions": [
+        {
+          "annotation_id": "annotation:cell:6",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:cell:6",
+          "change": "deleted",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:cell:6",
+          "change": "edited",
+          "changed_at": "now",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 3
+        },
+        {
+          "annotation_id": "annotation:cell:7",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:cell:7",
+          "change": "edited",
+          "changed_at": "now",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:cell:8",
+          "change": "deleted",
+          "changed_at": "now",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:3",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [100, 0], [100, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:3",
+          "change": "edited",
+          "changed_at": "now",
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:region:4",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:4",
+          "change": "deleted",
+          "changed_at": "now",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:region:5",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:6",
+          "change": "edited",
+          "changed_at": "now",
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "geometry": {
+            "coordinates": [[[0, 0], [200, 0], [200, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:7",
+          "change": "created",
+          "changed_at": "now",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:8",
+          "change": "created",
+          "changed_at": "now",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        }
+      ]
+    }
+  },
+  "second round": {
+    "answer": {
+      "added": [],
+      "objects": [
+        {
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "code": "T6+",
+          "created_at": "earlier",
+          "created_by_user_id": "owner",
+          "deleted_at": "now",
+          "geometry": {
+            "coordinates": [[[0, 0], [200, 0], [200, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:6",
+          "kind": "region",
+          "number": 6,
+          "origin": "ai-edited",
+          "slide_id": "slide",
+          "source": "T2",
+          "text": null,
+          "updated_at": "now",
+          "version": 2
+        },
+        {
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "code": "C8+",
+          "created_at": "earlier",
+          "created_by_user_id": "owner",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:8",
+          "kind": "cell",
+          "number": 8,
+          "origin": "ai-edited",
+          "slide_id": "slide",
+          "source": "C3",
+          "text": null,
+          "updated_at": "now",
+          "version": 2
+        },
+        {
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "code": "T3+",
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:3",
+          "kind": "region",
+          "number": 3,
+          "origin": "ai-edited",
+          "slide_id": "slide",
+          "source": "T1",
+          "text": null,
+          "updated_at": "now",
+          "version": 3
+        }
+      ]
+    },
+    "audit": [],
+    "events": [
+      [
+        "tenant",
+        ["task:task"],
+        {
+          "ids": { "annotation": "annotation:region:6", "slide": "slide", "task": "task" },
+          "kind": "layer.object-changed"
+        }
+      ],
+      [
+        "tenant",
+        ["task:task"],
+        {
+          "ids": { "annotation": "annotation:cell:8", "slide": "slide", "task": "task" },
+          "kind": "layer.object-changed"
+        }
+      ],
+      [
+        "tenant",
+        ["task:task"],
+        {
+          "ids": { "annotation": "annotation:region:3", "slide": "slide", "task": "task" },
+          "kind": "layer.object-changed"
+        }
+      ]
+    ],
+    "status": 200,
+    "tables": {
+      "annotations": [
+        {
+          "class_id": "tumor",
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:3",
+          "kind": "region",
+          "number": 3,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 1,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "now",
+          "version": 3
+        },
+        {
+          "class_id": "tumor",
+          "created_at": "earlier",
+          "created_by_user_id": "owner",
+          "deleted_at": "now",
+          "geometry": {
+            "coordinates": [[[0, 0], [200, 0], [200, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:6",
+          "kind": "region",
+          "number": 6,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 2,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "now",
+          "version": 2
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": "earlier",
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:4",
+          "kind": "region",
+          "number": 4,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 2
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:5",
+          "kind": "region",
+          "number": 5,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 1
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:6",
+          "kind": "cell",
+          "number": 6,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 1,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 3
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:7",
+          "kind": "cell",
+          "number": 7,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 2,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 2
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "owner",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:7",
+          "kind": "region",
+          "number": 7,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 1
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "owner",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:8",
+          "kind": "cell",
+          "number": 8,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 3,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "now",
+          "version": 2
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "owner",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:8",
+          "kind": "region",
+          "number": 8,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 1
+        }
+      ],
+      "changes": [
+        {
+          "change": "added",
+          "changed_by_user_id": "owner",
+          "object_id": "T7+",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "added",
+          "changed_by_user_id": "owner",
+          "object_id": "T8+",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "deleted",
+          "changed_by_user_id": "owner",
+          "object_id": "C3",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "deleted",
+          "changed_by_user_id": "owner",
+          "object_id": "T2",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "deleted",
+          "changed_by_user_id": "owner",
+          "object_id": "T4+",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "C1",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "C2",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "C3",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "T1",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "T1",
+          "reason": "Second look",
+          "version": 1
+        },
+        {
+          "change": "edited",
+          "changed_by_user_id": "owner",
+          "object_id": "T2",
+          "reason": "Second look",
+          "version": 1
+        }
+      ],
+      "versions": [
+        {
+          "annotation_id": "annotation:cell:6",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:cell:6",
+          "change": "deleted",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:cell:6",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 3
+        },
+        {
+          "annotation_id": "annotation:cell:7",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:cell:7",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:cell:8",
+          "change": "deleted",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:cell:8",
+          "change": "edited",
+          "changed_at": "now",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:region:3",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [100, 0], [100, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:3",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:region:3",
+          "change": "edited",
+          "changed_at": "now",
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 3
+        },
+        {
+          "annotation_id": "annotation:region:4",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:4",
+          "change": "deleted",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:region:5",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:6",
+          "change": "deleted",
+          "changed_at": "now",
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "geometry": {
+            "coordinates": [[[0, 0], [200, 0], [200, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:region:6",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "geometry": {
+            "coordinates": [[[0, 0], [200, 0], [200, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:7",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:8",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        }
+      ]
+    }
+  },
+  "sent again": {
+    "answer": {
+      "code": "annotation-changed",
+      "current": {
+        "changed_by_user_id": "owner",
+        "class_id": "tumor",
+        "code": "T3+",
+        "created_at": "earlier",
+        "created_by_user_id": "first",
+        "deleted_at": null,
+        "geometry": {
+          "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+          "type": "Polygon"
+        },
+        "id": "annotation:region:3",
+        "kind": "region",
+        "number": 3,
+        "origin": "ai-edited",
+        "slide_id": "slide",
+        "source": "T1",
+        "text": null,
+        "updated_at": "earlier",
+        "version": 2
+      },
+      "detail": "It is at version 2",
+      "status": 409,
+      "title": "This object changed since you loaded it",
+      "type": "https://parfocal.eu/problems/annotation-changed"
+    },
+    "audit": [],
+    "events": [],
+    "status": 409,
+    "tables": {
+      "annotations": [
+        {
+          "class_id": "tumor",
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:3",
+          "kind": "region",
+          "number": 3,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 1,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 2
+        },
+        {
+          "class_id": "tumor",
+          "created_at": "earlier",
+          "created_by_user_id": "owner",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [200, 0], [200, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:6",
+          "kind": "region",
+          "number": 6,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 2,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 1
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": "earlier",
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:4",
+          "kind": "region",
+          "number": 4,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 2
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:5",
+          "kind": "region",
+          "number": 5,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 1
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:6",
+          "kind": "cell",
+          "number": 6,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 1,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 3
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:7",
+          "kind": "cell",
+          "number": 7,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 2,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 2
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "owner",
+          "deleted_at": "earlier",
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:8",
+          "kind": "cell",
+          "number": 8,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 3,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 1
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "owner",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:7",
+          "kind": "region",
+          "number": 7,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 1
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "owner",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:8",
+          "kind": "region",
+          "number": 8,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 1
+        }
+      ],
+      "versions": [
+        {
+          "annotation_id": "annotation:cell:6",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:cell:6",
+          "change": "deleted",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:cell:6",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 3
+        },
+        {
+          "annotation_id": "annotation:cell:7",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:cell:7",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:cell:8",
+          "change": "deleted",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:3",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [100, 0], [100, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:3",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:region:4",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:4",
+          "change": "deleted",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:region:5",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:6",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": "tumor",
+          "geometry": {
+            "coordinates": [[[0, 0], [200, 0], [200, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:7",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:8",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "owner",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        }
+      ]
+    }
+  },
+  "shape before stale": {
+    "answer": {
+      "code": "cell-shape-needed",
+      "status": 400,
+      "title": "Send the cell's outline when you change an AI cell",
+      "type": "https://parfocal.eu/problems/cell-shape-needed"
+    },
+    "audit": [],
+    "events": [],
+    "status": 400,
+    "tables": {}
+  },
+  "stale": {
+    "answer": {
+      "code": "annotation-changed",
+      "current": {
+        "changed_by_user_id": "first",
+        "class_id": null,
+        "code": "T3+",
+        "created_at": "earlier",
+        "created_by_user_id": "first",
+        "deleted_at": null,
+        "geometry": {
+          "coordinates": [[[0, 0], [100, 0], [100, 50], [0, 50], [0, 0]]],
+          "type": "Polygon"
+        },
+        "id": "annotation:region:3",
+        "kind": "region",
+        "number": 3,
+        "origin": "ai-confirmed",
+        "slide_id": "slide",
+        "source": "T1",
+        "text": null,
+        "updated_at": "earlier",
+        "version": 1
+      },
+      "detail": "It is at version 1",
+      "status": 409,
+      "title": "This object changed since you loaded it",
+      "type": "https://parfocal.eu/problems/annotation-changed"
+    },
+    "audit": [],
+    "events": [],
+    "status": 409,
+    "tables": {
+      "annotations": [
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": "earlier",
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:6",
+          "kind": "cell",
+          "number": 6,
+          "origin": "ai-confirmed",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 1,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 2
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [100, 0], [100, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:3",
+          "kind": "region",
+          "number": 3,
+          "origin": "ai-confirmed",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 1,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 1
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:5",
+          "kind": "region",
+          "number": 5,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 1
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:cell:7",
+          "kind": "cell",
+          "number": 7,
+          "origin": "ai-edited",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": 2,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 1
+        },
+        {
+          "class_id": null,
+          "created_at": "earlier",
+          "created_by_user_id": "first",
+          "deleted_at": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "id": "annotation:region:4",
+          "kind": "region",
+          "number": 4,
+          "origin": "human",
+          "project_id": "project",
+          "slide_id": "slide",
+          "source_number": null,
+          "task_id": "task",
+          "tenant_id": "tenant",
+          "text": null,
+          "tool": null,
+          "updated_at": "earlier",
+          "version": 1
+        }
+      ],
+      "changes": [],
+      "counters": [{ "last": 5, "letter": "T" }, { "last": 7, "letter": "C" }],
+      "versions": [
+        {
+          "annotation_id": "annotation:cell:6",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:cell:6",
+          "change": "deleted",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 2
+        },
+        {
+          "annotation_id": "annotation:cell:7",
+          "change": "edited",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:3",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [100, 0], [100, 50], [0, 50], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:4",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        },
+        {
+          "annotation_id": "annotation:region:5",
+          "change": "created",
+          "changed_at": "earlier",
+          "changed_by_user_id": "first",
+          "class_id": null,
+          "geometry": {
+            "coordinates": [[[0, 0], [30, 0], [30, 9], [0, 9], [0, 0]]],
+            "type": "Polygon"
+          },
+          "tenant_id": "tenant",
+          "text": null,
+          "version": 1
+        }
+      ]
+    }
+  },
+  "stale before bow tie": {
+    "answer": {
+      "code": "annotation-changed",
+      "current": {
+        "changed_by_user_id": "first",
+        "class_id": null,
+        "code": "T3+",
+        "created_at": "earlier",
+        "created_by_user_id": "first",
+        "deleted_at": null,
+        "geometry": {
+          "coordinates": [[[0, 0], [100, 0], [100, 50], [0, 50], [0, 0]]],
+          "type": "Polygon"
+        },
+        "id": "annotation:region:3",
+        "kind": "region",
+        "number": 3,
+        "origin": "ai-confirmed",
+        "slide_id": "slide",
+        "source": "T1",
+        "text": null,
+        "updated_at": "earlier",
+        "version": 1
+      },
+      "detail": "It is at version 1",
+      "status": 409,
+      "title": "This object changed since you loaded it",
+      "type": "https://parfocal.eu/problems/annotation-changed"
+    },
+    "audit": [],
+    "events": [],
+    "status": 409,
+    "tables": {}
+  },
+  "stale before shape": {
+    "answer": {
+      "code": "annotation-changed",
+      "current": {
+        "changed_by_user_id": "first",
+        "class_id": null,
+        "code": "T3+",
+        "created_at": "earlier",
+        "created_by_user_id": "first",
+        "deleted_at": null,
+        "geometry": {
+          "coordinates": [[[0, 0], [100, 0], [100, 50], [0, 50], [0, 0]]],
+          "type": "Polygon"
+        },
+        "id": "annotation:region:3",
+        "kind": "region",
+        "number": 3,
+        "origin": "ai-confirmed",
+        "slide_id": "slide",
+        "source": "T1",
+        "text": null,
+        "updated_at": "earlier",
+        "version": 1
+      },
+      "detail": "It is at version 1",
+      "status": 409,
+      "title": "This object changed since you loaded it",
+      "type": "https://parfocal.eu/problems/annotation-changed"
+    },
+    "audit": [],
+    "events": [],
+    "status": 409,
+    "tables": {}
+  },
+  "the same object spelled twice": {
+    "answer": {
+      "code": "annotation-changed",
+      "current": {
+        "changed_by_user_id": "owner",
+        "class_id": "tumor",
+        "code": "T6+",
+        "created_at": "now",
+        "created_by_user_id": "owner",
+        "deleted_at": null,
+        "geometry": {
+          "coordinates": [[[0, 0], [200, 0], [200, 50], [0, 50], [0, 0]]],
+          "type": "Polygon"
+        },
+        "id": "uuid",
+        "kind": "region",
+        "number": 6,
+        "origin": "ai-edited",
+        "slide_id": "slide",
+        "source": "T2",
+        "text": null,
+        "updated_at": "now",
+        "version": 1
+      },
+      "detail": "It is at version 1",
+      "status": 409,
+      "title": "This object changed since you loaded it",
+      "type": "https://parfocal.eu/problems/annotation-changed"
+    },
+    "audit": [],
+    "events": [],
+    "status": 409,
+    "tables": {}
+  },
+  "unknown class": {
+    "answer": {
+      "code": "unknown-class",
+      "status": 400,
+      "title": "A class is not in this project",
+      "type": "https://parfocal.eu/problems/unknown-class"
+    },
+    "audit": [],
+    "events": [],
+    "status": 400,
+    "tables": {}
+  },
+  "unknown object": {
+    "answer": {
+      "code": "unknown-object",
+      "detail": "T9 is not in this result set",
+      "status": 404,
+      "title": "The result set has no such object",
+      "type": "https://parfocal.eu/problems/unknown-object"
+    },
+    "audit": [],
+    "events": [],
+    "status": 404,
+    "tables": {}
+  }
+}

@@ -1,6 +1,6 @@
 import logging
 import uuid
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from enum import StrEnum
 from typing import Any
@@ -304,6 +304,50 @@ def workflow(stages: Mapping[str, StepFunction], lease_seconds: float = LEASE_SE
     return Workflow(KIND, [Step(name, stages[name]) for name in STAGES], lease_seconds)
 
 
+def plan_input(slide_id: uuid.UUID, lab_model: bool) -> dict[str, Any]:
+    job_input: dict[str, Any] = {"slide_id": str(slide_id)}
+    if lab_model:
+        job_input[LAB_MODEL_INPUT] = True
+    return job_input
+
+
+@dataclass(frozen=True)
+class QueuedModelRun:
+    job_id: uuid.UUID
+    slide_id: uuid.UUID
+    settings: RunSettings
+
+
+async def record_model_runs(
+    connection: AsyncConnection,
+    tenant_id: uuid.UUID,
+    project_id: uuid.UUID,
+    runs: Sequence[QueuedModelRun],
+    *,
+    batch_id: uuid.UUID,
+    task_id: uuid.UUID | None = None,
+    started_by: uuid.UUID | None = None,
+) -> None:
+    await connection.execute(
+        insert(model_runs).values(
+            [
+                {
+                    **asdict(run.settings),
+                    "scope": (dict(run.settings.scope) if run.settings.scope is not None else None),
+                    "job_id": run.job_id,
+                    "tenant_id": tenant_id,
+                    "project_id": project_id,
+                    "slide_id": run.slide_id,
+                    "task_id": task_id,
+                    "batch_id": batch_id,
+                    "started_by_user_id": started_by,
+                }
+                for run in runs
+            ]
+        )
+    )
+
+
 async def enqueue_model_run(
     connection: AsyncConnection,
     tenant_id: uuid.UUID,
@@ -316,10 +360,7 @@ async def enqueue_model_run(
     started_by: uuid.UUID | None = None,
     lab_model: bool = False,
 ) -> uuid.UUID:
-    job_input: dict[str, Any] = {"slide_id": str(slide_id)}
-    if lab_model:
-        job_input[LAB_MODEL_INPUT] = True
-    job_id = await enqueue(connection, PLAN, tenant_id, project_id, job_input)
+    job_id = await enqueue(connection, PLAN, tenant_id, project_id, plan_input(slide_id, lab_model))
     await record_model_run(
         connection,
         job_id,
@@ -346,19 +387,14 @@ async def record_model_run(
     task_id: uuid.UUID | None = None,
     started_by: uuid.UUID | None = None,
 ) -> None:
-    values = asdict(settings)
-    values["scope"] = dict(settings.scope) if settings.scope is not None else None
-    await connection.execute(
-        insert(model_runs).values(
-            job_id=job_id,
-            tenant_id=tenant_id,
-            project_id=project_id,
-            slide_id=slide_id,
-            task_id=task_id,
-            batch_id=batch_id,
-            started_by_user_id=started_by,
-            **values,
-        )
+    await record_model_runs(
+        connection,
+        tenant_id,
+        project_id,
+        [QueuedModelRun(job_id, slide_id, settings)],
+        batch_id=batch_id,
+        task_id=task_id,
+        started_by=started_by,
     )
 
 

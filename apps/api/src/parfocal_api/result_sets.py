@@ -281,9 +281,71 @@ async def insert_result_set(
         AuditTarget.RESULT_SET,
         created,
         tenant_id=tenant_id,
-        details={"slide_id": str(slide.id), "source": source.value, "classes": len(draft.classes)},
+        details=created_details(slide.id, source, draft),
     )
     return created
+
+
+@dataclass(frozen=True)
+class NewResultSet:
+    id: uuid.UUID
+    slide_id: uuid.UUID
+    job_id: uuid.UUID
+
+
+async def insert_result_sets(
+    connection: AsyncConnection,
+    tenant_id: uuid.UUID,
+    project_id: uuid.UUID,
+    draft: ResultSetDraft,
+    source: ResultSource,
+    created_by_user_id: uuid.UUID | None,
+    new: Sequence[NewResultSet],
+) -> None:
+    await connection.execute(
+        insert(result_sets).values(
+            [
+                {
+                    "id": item.id,
+                    "tenant_id": tenant_id,
+                    "project_id": project_id,
+                    "slide_id": item.slide_id,
+                    "name": draft.name,
+                    "model_version": draft.model_version or None,
+                    "source": source,
+                    "source_file": draft.source_file or None,
+                    "produced_at": draft.produced_at,
+                    "job_id": item.job_id,
+                    "created_by_user_id": created_by_user_id,
+                }
+                for item in new
+            ]
+        )
+    )
+    if not draft.classes:
+        return
+    resolved = await resolve_names(connection, project_id, draft.classes)
+    await connection.execute(
+        insert(result_set_classes),
+        [
+            {
+                "tenant_id": tenant_id,
+                "project_id": project_id,
+                "result_set_id": item.id,
+                "position": position,
+                "source_name": name.source_name,
+                "class_id": name.class_id,
+            }
+            for item in new
+            for position, name in enumerate(resolved)
+        ],
+    )
+
+
+def created_details(
+    slide_id: uuid.UUID, source: ResultSource, draft: ResultSetDraft
+) -> dict[str, Any]:
+    return {"slide_id": str(slide_id), "source": source.value, "classes": len(draft.classes)}
 
 
 async def open_result_set(

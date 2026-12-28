@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from dataclasses import replace
 from typing import Any, Protocol
 
-from sqlalchemy import Select, or_, select
+from sqlalchemy import ColumnElement, Select, or_, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.context import Store
@@ -30,12 +30,16 @@ class TumorMapMissingError(ConflictError):
 
 
 def ready_maps_of(slide_id: uuid.UUID) -> Select[tuple[uuid.UUID]]:
+    return ready_maps_on(result_sets.c.slide_id == slide_id)
+
+
+def ready_maps_on(slides_wanted: ColumnElement[bool]) -> Select[tuple[uuid.UUID]]:
     return (
         select(result_sets.c.id)
         .outerjoin(jobs, jobs.c.id == result_sets.c.job_id)
         .where(
             or_(jobs.c.kind == TUMOR_MAP, result_sets.c.source == ResultSource.IMPORT),
-            result_sets.c.slide_id == slide_id,
+            slides_wanted,
             result_sets.c.status == ResultStatus.READY,
             result_sets.c.deleted_at.is_(None),
         )
@@ -60,11 +64,31 @@ async def latest_tumor_map(
     candidates = await connection.scalars(
         ready_maps_of(slide_id).order_by(result_sets.c.created_at.desc(), result_sets.c.id)
     )
-    for candidate in candidates:
-        set_id = uuid.UUID(str(candidate))
+    return await with_heatmap(
+        store, tenant_id, slide_id, [uuid.UUID(str(candidate)) for candidate in candidates]
+    )
+
+
+async def with_heatmap(
+    store: Store, tenant_id: uuid.UUID, slide_id: uuid.UUID, candidates: Sequence[uuid.UUID]
+) -> uuid.UUID | None:
+    for set_id in candidates:
         if await has_heatmap(store, tenant_id, slide_id, set_id):
             return set_id
     return None
+
+
+async def ready_maps_by_slide(
+    connection: AsyncConnection, slide_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, list[uuid.UUID]]:
+    found: dict[uuid.UUID, list[uuid.UUID]] = {}
+    for row in await connection.execute(
+        ready_maps_on(result_sets.c.slide_id.in_(slide_ids))
+        .add_columns(result_sets.c.slide_id)
+        .order_by(result_sets.c.created_at.desc(), result_sets.c.id)
+    ):
+        found.setdefault(row.slide_id, []).append(row.id)
+    return found
 
 
 async def is_tumor_map_of(
@@ -111,10 +135,12 @@ async def tumor_maps_for(
     pinned = areas.result_set_id
     if detector not in NUCLEI_DETECTORS:
         raise TumorAreasNotForModelError
+    ready = await ready_maps_by_slide(connection, slide_ids)
     chosen: dict[uuid.UUID, uuid.UUID] = {}
     for slide_id in slide_ids:
-        found = pinned or await latest_tumor_map(connection, store, tenant_id, slide_id)
-        if found is None or not await is_tumor_map_of(connection, found, slide_id):
+        candidates = ready.get(slide_id, [])
+        found = pinned or await with_heatmap(store, tenant_id, slide_id, candidates)
+        if found is None or found not in candidates:
             raise TumorMapMissingError
         chosen[slide_id] = found
     return chosen

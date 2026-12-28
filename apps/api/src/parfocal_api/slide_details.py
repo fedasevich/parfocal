@@ -3,9 +3,10 @@ from typing import Annotated
 
 from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
-from sqlalchemy import select, update
+from sqlalchemy import ARRAY, Uuid, bindparam, select, text, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from parfocal_api.ai_run_names import among
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.folders import (
@@ -23,6 +24,12 @@ from parfocal_api.tables import folders, slides
 
 Stain = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
 SlideLabel = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+
+PLACE_SLIDES = text(
+    "UPDATE slides SET position = given.place - 1 "
+    "FROM unnest(:ids) WITH ORDINALITY AS given(id, place) WHERE slides.id = given.id"
+).bindparams(bindparam("ids", type_=ARRAY(Uuid())))
 
 
 class SlideDetailsChange(BaseModel):
@@ -164,10 +171,13 @@ async def reorder_folder_slides(
     if len(set(listed)) != len(listed) or not set(listed) <= set(current):
         raise SlideOutsideFolderError
     ordered = [*listed, *(slide for slide in current if slide not in set(listed))]
-    for position, slide in enumerate(ordered):
-        await connection.execute(
-            update(slides).where(slides.c.id == slide).values(position=position)
-        )
+    await connection.execute(
+        select(slides.c.id)
+        .where(among(slides.c.id, ordered))
+        .order_by(slides.c.id)
+        .with_for_update(key_share=True)
+    )
+    await connection.execute(PLACE_SLIDES, {"ids": ordered})
     await record(
         connection,
         actor_of(principal),
