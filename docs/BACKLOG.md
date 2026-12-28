@@ -5948,6 +5948,18 @@ Done when a result file shows on differently stained slides how far the positive
   Owner 2026-12-28: keep improving the code and refactor. Look for real bugs, wasted work and duplicated logic in the web app, the viewer and the API. Refactor only where it removes a bug, wasted work or a real duplicate, never only to move code.
   Done when the confirmed findings are fixed with tests, and the ones that were wrong or not worth it are named in the log.
   Depends on nothing. Size: L.
+- [ ] PILOT-184 · Every list of slides shows all of them, not only the first 50
+  Found on 2026-12-28 by the code audit of PILOT-183 (simpler code, same behaviour). The server answers 50 slides and a cursor for the next page, and four places in the app read only the first page: the Slides tab of a project, All slides in My work, the slide list in the review top bar and the form of a new annotate task. In a project with more than 50 slides the older ones are missing without a word, a folder can say 30 slides and list none, filters and select all see only the first 50, and an older slide cannot be picked for a task.
+  Done when each of the four shows every slide of a project with 230 slides, the first rows appear before the last page has arrived, counts and select all are right, and a test holds each place.
+  Depends on nothing. Size: M.
+- [ ] PILOT-185 · No page asks for the same thing twice or for something it cannot use
+  Found on 2026-12-28 by the same audit. Home and My work ask for all their data again as soon as the live connection opens, each ready result set asks for a heatmap it cannot have, a viewer asks for the slide list twice, and AI cells and the review order load page after page.
+  Done when tests count the requests of Home, My work and the viewer before and after, a reconnect still brings fresh data, and later pages of cells load side by side.
+  Depends on PILOT-184. Size: M.
+- [ ] PILOT-186 · The tools and the AI results of a slide start as soon as the slide is open
+  Found on 2026-12-28 by timing the live viewer. The slide is open after about 0.55 s and its first tiles show at about 0.7 s, but the tools, AI results and annotations start only when the picture is completely still, at about 1.3 s.
+  Done when they start once the slide is open, the word Loading goes when the slide can be seen, a failing renderer still falls back, and the time to the first AI outline is measured before and after.
+  Depends on PILOT-151. Size: M.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
