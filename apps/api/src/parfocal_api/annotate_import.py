@@ -9,20 +9,14 @@ from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from parfocal_api.annotate_layer import COLUMNS as LAYER_COLUMNS
-from parfocal_api.annotate_layer import (
-    LayerObject,
-    announce,
-    editable_layer,
-    in_layer,
-    logged,
-    object_of,
-)
+from parfocal_api.annotate_layer import announce, editable_layer, logged
 from parfocal_api.annotate_sign_off import LayerChange
 from parfocal_api.annotations import MAX_BULK, SHAPES, AnnotationDraft, add
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record_many
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.evaluation import class_names
+from parfocal_api.layer_objects import COLUMNS as LAYER_COLUMNS
+from parfocal_api.layer_objects import LayerObject, in_layer, object_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import BadRequestError
 from parfocal_api.realtime import RealtimeClient

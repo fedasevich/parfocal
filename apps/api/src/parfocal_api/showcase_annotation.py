@@ -12,7 +12,6 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.annotate_layer import (
     AiObjectConfirm,
     AiObjectEdit,
-    LayerObject,
     SharedAiObject,
     change_ai_object,
     change_shared_object,
@@ -36,6 +35,7 @@ from parfocal_api.layer_groups import (
     SharedLayerGroups,
     set_shared_layer_groups,
 )
+from parfocal_api.layer_objects import LayerObject
 from parfocal_api.principals import MemberPrincipal
 from parfocal_api.realtime import NoRealtime
 from parfocal_api.review_tasks import SlideSet, TaskDraft, create_review_task

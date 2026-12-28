@@ -27,10 +27,8 @@ from parfocal_api.annotations import MultiPolygonGeometry, PolygonGeometry, chec
 from parfocal_api.audit import (
     AuditAction,
     AuditTarget,
-    Entry,
     actor_of,
     record,
-    record_entries,
 )
 from parfocal_api.blinding import ai_hidden, ai_hidden_on
 from parfocal_api.context import CurrentPrincipal, Store, TenantConnection
@@ -76,14 +74,12 @@ from parfocal_api.problems import ConflictError
 from parfocal_api.project_access import project_grant, readable_slide, require_slide_reading
 from parfocal_api.projects import ProjectArchivedError, visible
 from parfocal_api.result_sets import (
-    NewResultSet,
     ResultSetDraft,
-    created_details,
     insert_result_set,
-    insert_result_sets,
 )
-from parfocal_api.run_area import on_tumor_map, tumor_maps_for
+from parfocal_api.run_area import tumor_maps_for
 from parfocal_api.run_keys import batch_for, started_before
+from parfocal_api.run_launch import Launch, queue_runs
 from parfocal_api.shared_reads import shared_reads
 from parfocal_api.tables import (
     ResultSource,
@@ -105,18 +101,14 @@ from parfocal_api.worker_serving import Serving, WorkerProbe, probe_of, serving_
 from parfocal_common.db import run_after_commit
 from parfocal_common.gpu_rates import SECONDS_PER_HOUR
 from parfocal_common.ingest import folder_of
-from parfocal_common.jobs import ALLOWED_FROM, JobControl, JobStatus, StepStatus, enqueue_many, move
+from parfocal_common.jobs import ALLOWED_FROM, JobControl, JobStatus, StepStatus, move
 from parfocal_common.model_runs import KIND as MODEL_RUN
 from parfocal_common.model_runs import (
     NUCLEI_DETECTORS,
-    PLAN,
     ModelTier,
     Ordering,
-    QueuedModelRun,
     RunScopeKind,
     RunSettings,
-    plan_input,
-    record_model_runs,
     wake_lab_model_pool,
     wake_nuclei_pool,
 )
@@ -126,9 +118,8 @@ from parfocal_common.region_maps import COLON_TYPER, REGION_MAPS, region_map_of
 from parfocal_common.tumor_maps import KIND as TUMOR_MAP
 from parfocal_common.tumor_maps import MODEL as TUMOR_MODEL
 from parfocal_common.tumor_maps import MODEL_VERSION as TUMOR_VERSION
-from parfocal_common.tumor_maps import PLAN as TUMOR_PLAN
 from parfocal_common.tumor_maps import TUMOR_CLASS as TUMOR_REGION
-from parfocal_common.tumor_maps import TumorMapInput, wake_tumor_map_pool
+from parfocal_common.tumor_maps import wake_tumor_map_pool
 from parfocal_common.warm_gate import Pools
 
 MAX_SLIDES = 200
@@ -697,24 +688,6 @@ async def slide_folder_in(
     return None if found.original_key is None else folder_of(found.original_key)
 
 
-async def slide_folders_in(
-    connection: AsyncConnection, project_id: uuid.UUID, slide_ids: Sequence[uuid.UUID]
-) -> dict[uuid.UUID, str | None]:
-    rows = await connection.execute(
-        select(slides.c.id, slides.c.original_key).where(
-            slides.c.id.in_(slide_ids),
-            slides.c.project_id == project_id,
-            slides.c.deleted_at.is_(None),
-        )
-    )
-    found = {
-        row.id: None if row.original_key is None else folder_of(row.original_key) for row in rows
-    }
-    if len(found) != len(slide_ids):
-        raise SlideNotInProjectError
-    return found
-
-
 def check_tumor_run(draft: ModelRunDraft, parameters: RunParameters) -> None:
     name = parameters.detector.name
     version = TUMOR_VERSION if name == TUMOR_MODEL else REGION_MAPS[name].version
@@ -798,94 +771,24 @@ async def start_model_runs(
     result_draft = (
         tumor_map_draft(parameters.detector.name) if tumor else result_set_draft(parameters)
     )
-    set_ids = [uuid.uuid4() for _ in draft.slide_ids]
-    if tumor:
-        folders = await slide_folders_in(connection, project_id, draft.slide_ids)
-        job_ids = await enqueue_many(
-            connection,
-            TUMOR_PLAN,
-            project.tenant_id,
-            project_id,
-            [
-                TumorMapInput(
-                    slide_id, set_id, folders[slide_id], parameters.detector.name
-                ).described()
-                for slide_id, set_id in zip(draft.slide_ids, set_ids, strict=True)
-            ],
-        )
-    else:
-        job_ids = await enqueue_many(
-            connection,
-            PLAN,
-            project.tenant_id,
-            project_id,
-            [plan_input(slide_id, lab_model) for slide_id in draft.slide_ids],
-        )
-    await record_model_runs(
+    job_ids = await queue_runs(
         connection,
-        project.tenant_id,
-        project_id,
-        [
-            QueuedModelRun(
-                job_id,
-                slide_id,
-                settings if tumor_maps is None else on_tumor_map(settings, tumor_maps[slide_id]),
-            )
-            for job_id, slide_id in zip(job_ids, draft.slide_ids, strict=True)
-        ],
-        batch_id=batch_id,
-        task_id=draft.task_id,
-        started_by=started_by(principal),
-    )
-    new_sets = [
-        NewResultSet(set_id, slide_id, job_id)
-        for set_id, slide_id, job_id in zip(set_ids, draft.slide_ids, job_ids, strict=True)
-    ]
-    await insert_result_sets(
-        connection,
-        project.tenant_id,
-        project_id,
-        result_draft,
-        ResultSource.RUN,
-        started_by(principal),
-        new_sets,
-    )
-    await record_entries(
-        connection,
+        Launch(
+            tenant_id=project.tenant_id,
+            project_id=project_id,
+            slide_ids=draft.slide_ids,
+            settings=settings,
+            tumor_maps=tumor_maps,
+            result_draft=result_draft,
+            detector=parameters.detector.name,
+            tumor=tumor,
+            lab_model=lab_model,
+            scope_kind=draft.scope.kind,
+            batch_id=batch_id,
+            task_id=draft.task_id,
+            started_by=started_by(principal),
+        ),
         actor,
-        project.tenant_id,
-        [
-            entry
-            for made in new_sets
-            for entry in (
-                Entry(
-                    AuditAction.RESULT_SET_CREATED,
-                    AuditTarget.RESULT_SET,
-                    made.id,
-                    created_details(made.slide_id, ResultSource.RUN, result_draft),
-                ),
-                Entry(
-                    AuditAction.MODEL_RUN_STARTED,
-                    AuditTarget.MODEL_RUN,
-                    made.job_id,
-                    {
-                        "project_id": str(project_id),
-                        "slide_id": str(made.slide_id),
-                        "result_set_id": str(made.id),
-                        "batch_id": str(batch_id),
-                        "task_id": str(draft.task_id) if draft.task_id else None,
-                        "scope": draft.scope.kind,
-                        "detector": f"{settings.detector}@{settings.detector_version}",
-                        "typer": (
-                            f"{settings.typer}@{settings.typer_version}" if settings.typer else None
-                        ),
-                        "test_time_views": settings.test_time_views,
-                        "ordering": settings.ordering.value,
-                        "tier": settings.tier.value if settings.tier else None,
-                    },
-                ),
-            )
-        ],
     )
     if draft.name is not None:
         await save_name(connection, principal, project.tenant_id, project_id, batch_id, draft.name)
