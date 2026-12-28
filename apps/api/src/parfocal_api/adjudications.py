@@ -20,6 +20,7 @@ from parfocal_api.disagreements import (
     counted_value,
     is_open,
     queue_of,
+    queues_of,
     store,
 )
 from parfocal_api.notification_catalogue import TargetKind
@@ -600,7 +601,7 @@ async def list_my_adjudications(
     principal: CurrentPrincipal, connection: TenantConnection
 ) -> list[MyAdjudication]:
     user_id = me(principal)
-    sends = await connection.execute(
+    found_sends = await connection.execute(
         select(
             adjudications,
             review_tasks.c.number.label("task_number"),
@@ -622,21 +623,31 @@ async def list_my_adjudications(
         )
         .order_by(adjudications.c.sent_at, adjudications.c.id)
     )
-    queues: dict[uuid.UUID, list[QueuedObject]] = {}
-    found: list[MyAdjudication] = []
-    for send in sends:
-        if send.task_id not in queues:
-            queues[send.task_id] = await queue_of(connection, send.task_id)
-        items = [
-            item
-            for item in queues[send.task_id]
-            if item.adjudication is not None and item.adjudication.id == send.id
-        ]
-        if not items:
-            continue
-        label = await connection.scalar(
-            select(slides.c.label).where(slides.c.id == items[0].slide_id)
+    sends = found_sends.all()
+    if not sends:
+        return []
+    queues = await queues_of(connection, list({send.task_id for send in sends}))
+    sent = [
+        (send, items)
+        for send in sends
+        if (
+            items := [
+                item
+                for item in queues[send.task_id]
+                if item.adjudication is not None and item.adjudication.id == send.id
+            ]
         )
+    ]
+    if not sent:
+        return []
+    labelled = await connection.execute(
+        select(slides.c.id, slides.c.label).where(
+            slides.c.id.in_({items[0].slide_id for _, items in sent})
+        )
+    )
+    labels: dict[uuid.UUID, str] = {row.id: row.label for row in labelled}
+    found: list[MyAdjudication] = []
+    for send, items in sent:
         found.append(
             MyAdjudication(
                 id=send.id,
@@ -650,7 +661,7 @@ async def list_my_adjudications(
                 ),
                 asked_by_user_id=send.sent_by_user_id,
                 slide_id=items[0].slide_id,
-                slide_label=label or "",
+                slide_label=labels.get(items[0].slide_id) or "",
                 objects=[item.object for item in items],
                 decided=sum(
                     item.decision is not None and item.decision.decided_by_user_id == user_id

@@ -26,6 +26,8 @@ from parfocal_common.db import DatabaseScope, create_engine, scoped_transaction
 pytestmark = pytest.mark.db
 
 ROUTES = ("evaluation", "evaluation-report", "disagreement-queue")
+PROJECT_ROUTES = ("overview", "models", "review-tasks")
+SLIDE_ROUTES = ("objects", "result-stats", "edits/T1/history")
 TASKS = 48
 
 
@@ -178,11 +180,27 @@ def test_a_joined_statement_gives_the_same_answers_as_its_reads_one_by_one(
         if one.changes == "version":
             sign_and_start_again(desk, one, Numbers())
     paths = [f"/api/review-tasks/{one.task}/{route}" for one in made for route in ROUTES]
-    joined = {path: desk.get(path).content for path in paths}
+    busy = [f"/api/projects/{desk.bench.project}/{route}" for route in PROJECT_ROUTES]
+    for one in made:
+        busy += [f"/api/review-tasks/{one.task}{route}" for route in ("", "/states")]
+        slide = f"/api/review-tasks/{one.task}/slides/{one.slides[0]}"
+        busy += [f"{slide}/{route}" for route in SLIDE_ROUTES]
+
+    def answers() -> dict[tuple[str, str], tuple[int, bytes]]:
+        found: dict[tuple[str, str], tuple[int, bytes]] = {}
+        for who, asked in (("owner", [*paths, *busy]), ("ada", busy), ("dan", busy)):
+            for path in asked:
+                got = api(desk.bench.people[who]).get(path)
+                found[(who, path)] = (got.status_code, got.content)
+        return found
+
+    joined = answers()
     monkeypatch.setattr(module, "SharedConnection", OneByOne)
-    apart = {path: desk.get(path).content for path in paths}
-    assert [path for path in paths if joined[path] != apart[path]] == []
-    assert any(json.loads(body).get("rows") for body in joined.values())
+    apart = answers()
+    assert [asked for asked in joined if joined[asked] != apart[asked]] == []
+    assert all(joined[("owner", path)][0] == 200 for path in paths)
+    assert any(json.loads(joined[("owner", path)][1]).get("rows") for path in paths)
+    assert {status for status, _ in joined.values()} >= {200, 404}
 
 
 async def test_reads_that_never_ran_are_stopped(database: str) -> None:

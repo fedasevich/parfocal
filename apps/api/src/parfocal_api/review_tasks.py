@@ -116,7 +116,12 @@ from parfocal_api.task_scope import (
     stored_parts,
     zones_of,
 )
-from parfocal_api.task_slide_listing import TaskSlide, own_assignments, task_slides_of
+from parfocal_api.task_slide_listing import (
+    TaskSlide,
+    own_assignments,
+    slides_of_tasks,
+    task_slides_of,
+)
 from parfocal_api.taxonomy import ProjectClass, classes_of
 from parfocal_api.worklist_events import announce_worklist, task_people
 from parfocal_common.disagreements import OUTLINE_OVERLAP
@@ -390,20 +395,25 @@ def task_of(row: Any, slide_count: int, reviewer_count: int) -> ReviewTask:
 async def detail_of(
     connection: AsyncConnection, principal: Principal, row: Any, whole: bool
 ) -> ReviewTaskDetail:
-    task_slides = await task_slides_of(connection, principal, row, whole)
+    async with shared_reads(connection) as reads:
+        listed = reads.start(task_slides_of(reads.connection, principal, row, whole))
+        changes = reads.start(last_changes(reads.connection, [row.id]))
+        drawn = reads.start(drawn_only(reads.connection, row.id))
+        unassigned = (
+            reads.start(slides_without_reviewer(reads.connection, row.id))
+            if whole and row.signed_off_at is None and row.withdrawn_at is None
+            else None
+        )
+    task_slides = listed.result()
     people = {user for slide in task_slides for user in slide.reviewer_ids}
-    changed = (await last_changes(connection, [row.id])).get(row.id, row.updated_at)
+    changed = changes.result().get(row.id, row.updated_at)
     return ReviewTaskDetail(
         **task_of(row, len(task_slides), len(people))
         .model_copy(update={"last_changed_at": max(changed, row.updated_at)})
         .model_dump(),
         slides=task_slides,
-        drawn=await drawn_only(connection, row.id),
-        slides_to_reassign=(
-            await slides_without_reviewer(connection, row.id)
-            if whole and row.signed_off_at is None and row.withdrawn_at is None
-            else []
-        ),
+        drawn=drawn.result(),
+        slides_to_reassign=[] if unassigned is None else unassigned.result(),
     )
 
 
@@ -687,25 +697,22 @@ async def readable_task(
     connection: AsyncConnection, principal: Principal, task_id: uuid.UUID
 ) -> tuple[Any, bool]:
     row = await task_row(connection, task_id)
+    named = [
+        select(review_assignments.c.slide_id)
+        .where(review_assignments.c.task_id == task_id, own_assignments(principal))
+        .exists()
+    ]
+    if isinstance(principal, MemberPrincipal):
+        named.append(adjudicated_slides(principal).where(review_tasks.c.id == task_id).exists())
     async with shared_reads(connection) as reads:
         reads.start(visible(reads.connection, principal, row.project_id))
         grant = reads.start(
             project_grant(reads.connection, principal, row.project_id, Permission.SEE_SLIDES)
         )
+        taking_part = reads.start(reads.connection.scalar(select(or_(*named))))
     whole = reads_whole(grant.result())
-    if not whole:
-        mine = select(review_assignments.c.slide_id).where(
-            review_assignments.c.task_id == task_id, own_assignments(principal)
-        )
-        judged = (
-            adjudicated_slides(principal).where(review_tasks.c.id == task_id)
-            if isinstance(principal, MemberPrincipal)
-            else None
-        )
-        assigned = await connection.scalar(select(mine.exists()))
-        adjudicating = judged is not None and await connection.scalar(select(judged.exists()))
-        if not assigned and not adjudicating:
-            raise NotFoundError("Review task not found")
+    if not whole and not taking_part.result():
+        raise NotFoundError("Review task not found")
     return row, whole
 
 
@@ -960,10 +967,12 @@ async def create_review_task(
 async def list_review_tasks(
     project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
 ) -> list[ReviewTask]:
-    await visible(connection, principal, project_id)
-    whole = reads_whole(
-        await project_grant(connection, principal, project_id, Permission.SEE_SLIDES)
-    )
+    async with shared_reads(connection) as reads:
+        reads.start(visible(reads.connection, principal, project_id))
+        grant = reads.start(
+            project_grant(reads.connection, principal, project_id, Permission.SEE_SLIDES)
+        )
+    whole = reads_whole(grant.result())
     statement = with_template().where(
         review_tasks.c.project_id == project_id, review_tasks.c.archived_at.is_(None)
     )
@@ -977,13 +986,19 @@ async def list_review_tasks(
         statement = statement.where(or_(review_tasks.c.id.in_(mine), judged))
     rows = (await connection.execute(statement.order_by(review_tasks.c.number))).all()
     task_ids = [row.id for row in rows]
-    counts = await list_counts(connection, task_ids)
-    if not whole:
-        for row in rows:
-            seen = await task_slides_of(connection, principal, row, False)
-            people = {user for slide in seen for user in slide.reviewer_ids}
-            counts[row.id] = (counts.get(row.id, (0, 0))[0], len(people))
-    changed = await last_changes(connection, task_ids)
+    async with shared_reads(connection) as reads:
+        counted = reads.start(list_counts(reads.connection, task_ids))
+        changes = reads.start(last_changes(reads.connection, task_ids))
+        seen = (
+            None
+            if whole or not rows
+            else reads.start(slides_of_tasks(reads.connection, principal, project_id, rows, False))
+        )
+    counts, changed = counted.result(), changes.result()
+    if seen is not None:
+        for task_id, task_slides in seen.result().items():
+            people = {user for slide in task_slides for user in slide.reviewer_ids}
+            counts[task_id] = (counts.get(task_id, (0, 0))[0], len(people))
     return [
         task_of(row, *counts.get(row.id, (0, 0))).model_copy(
             update={"last_changed_at": max(changed.get(row.id, row.updated_at), row.updated_at)}

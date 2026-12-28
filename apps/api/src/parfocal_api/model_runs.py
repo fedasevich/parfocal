@@ -18,7 +18,7 @@ from pydantic import (
     TypeAdapter,
     model_validator,
 )
-from sqlalchemy import ColumnElement, Integer, cast, false, func, select, text, update
+from sqlalchemy import ColumnElement, Integer, Numeric, cast, false, func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 from starlette.concurrency import run_in_threadpool
 
@@ -71,6 +71,7 @@ from parfocal_api.projects import ProjectArchivedError, visible
 from parfocal_api.result_sets import ResultSetDraft, insert_result_set
 from parfocal_api.run_area import on_tumor_map, tumor_maps_for
 from parfocal_api.run_keys import batch_for, started_before
+from parfocal_api.shared_reads import shared_reads
 from parfocal_api.tables import (
     ResultSource,
     ResultStatus,
@@ -1105,7 +1106,8 @@ async def measured_seconds(connection: AsyncConnection, model: CatalogueModel) -
 
 
 async def measured_start_minutes(connection: AsyncConnection) -> int:
-    waited = func.extract("epoch", first_start() - jobs.c.created_at)
+    wait = first_start() - jobs.c.created_at
+    waited: ColumnElement[Any] = func.extract("epoch", wait).cast(Numeric)
     rows = await connection.scalars(
         select(waited)
         .select_from(jobs.join(model_runs, model_runs.c.job_id == jobs.c.id))
@@ -1154,15 +1156,18 @@ async def list_project_models(
     probe: Annotated[WorkerProbe, Depends(probe_of)],
 ) -> list[ProjectModel]:
     await visible(connection, principal, project_id)
+    async with shared_reads(connection) as reads:
+        measured = {m.name: reads.start(measured_seconds(reads.connection, m)) for m in CATALOGUE}
+        waiting = reads.start(runs_ahead(reads.connection))
+        started = reads.start(measured_start_minutes(reads.connection))
+        kept_back = reads.start(hidden_names(reads.connection))
     rates = {
-        model.name: throughput(await measured_seconds(connection, model), model.nominal_minutes)
+        model.name: throughput(measured[model.name].result(), model.nominal_minutes)
         for model in CATALOGUE
     }
     minutes = {name: rate.minutes_per_slide for name, rate in rates.items()}
-    ahead = await runs_ahead(connection)
     shared = await shared_queue_minutes(connection, minutes)
-    start = await measured_start_minutes(connection)
-    hidden = await hidden_names(connection)
+    ahead, start, hidden = waiting.result(), started.result(), kept_back.result()
     now = datetime.now(UTC)
     return [
         ProjectModel(

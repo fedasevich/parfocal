@@ -404,14 +404,19 @@ class OrderedKeys:
     ready_in_seconds: int | None = None
 
 
-async def ordered_keys(
+async def stored_order(
     connection: AsyncConnection, task_id: uuid.UUID, slide_id: uuid.UUID
-) -> OrderedKeys:
-    packed = await connection.scalar(
+) -> bytes | None:
+    return await connection.scalar(
         select(review_order.c.objects).where(
             review_order.c.task_id == task_id, review_order.c.slide_id == slide_id
         )
     )
+
+
+async def ordered_keys(
+    connection: AsyncConnection, task_id: uuid.UUID, packed: bytes | None
+) -> OrderedKeys:
     if packed is None:
         return OrderedKeys([], await order_wait(connection, task_id))
     return OrderedKeys(unpack(bytes(packed)))
@@ -432,7 +437,7 @@ async def added_objects(
             annotations.c.kind,
             annotations.c.number,
             annotations.c.text,
-            func.ST_AsGeoJSON(annotations.c.geometry).label("shape"),
+            func.ST_AsGeoJSON(annotations.c.geometry, type_=Text()).label("shape"),
         )
         .where(
             annotations.c.task_id == task_id,
@@ -467,13 +472,21 @@ async def list_review_objects(
     results: Results,
 ) -> ReviewObjects:
     row = await task_slide(connection, principal, task_id, slide_id)
-    facts = await slide_facts(connection, slide_id)
-    added = await added_objects(connection, principal, task_id, slide_id)
-    if await ai_hidden_on(connection, principal, row.project_id, slide_id):
+    async with shared_reads(connection) as reads:
+        shared = reads.connection
+        described = reads.start(slide_facts(shared, slide_id))
+        drawn_by_me = reads.start(added_objects(shared, principal, task_id, slide_id))
+        hidden = reads.start(ai_hidden_on(shared, principal, row.project_id, slide_id))
+        stored = reads.start(stored_order(shared, task_id, slide_id))
+        locks = reads.start(ai_shown_on(shared, principal, row.project_id, slide_id))
+        drawn = reads.start(drawers_of(shared, row.result_set_id))
+        merged = reads.start(absorbed_regions(shared, task_id, slide_id, user_of(principal)))
+    facts, added = described.result(), drawn_by_me.result()
+    if hidden.result():
         return ReviewObjects(
             task_id=task_id, slide_id=slide_id, slide=facts, objects=[], added=added
         )
-    ordered = await ordered_keys(connection, task_id, slide_id)
+    ordered = await ordered_keys(connection, task_id, stored.result())
     if ordered.ready_in_seconds is not None:
         return ReviewObjects(
             task_id=task_id,
@@ -486,9 +499,7 @@ async def list_review_objects(
         )
     keys = ordered.keys
     claims = await ai_claims(connection, results, row.result_set_id, slide_id, keys)
-    shown = await ai_shown_on(connection, principal, row.project_id, slide_id)
-    drawers = await drawers_of(connection, row.result_set_id)
-    absorbed = await absorbed_regions(connection, task_id, slide_id, user_of(principal))
+    shown, drawers, absorbed = locks.result(), drawn.result(), merged.result()
     objects: list[ReviewObject] = []
     for letter, number in keys:
         claim = claims.get((letter, number), UNKNOWN)

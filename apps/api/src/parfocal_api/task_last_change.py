@@ -1,11 +1,13 @@
 import uuid
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import DateTime, func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget
 from parfocal_api.count_work import last_counted
+from parfocal_api.shared_reads import shared_reads
 from parfocal_api.tables import (
     audit_events,
     review_assignments,
@@ -24,20 +26,16 @@ EDIT_ACTIONS = [
 async def list_counts(
     connection: AsyncConnection, task_ids: list[uuid.UUID]
 ) -> dict[uuid.UUID, tuple[int, int]]:
-    slide_counts = dict(
-        (
-            await connection.execute(
+    async with shared_reads(connection) as reads:
+        slides_counted = reads.start(
+            reads.connection.execute(
                 select(review_task_slides.c.task_id, func.count())
                 .where(review_task_slides.c.task_id.in_(task_ids))
                 .group_by(review_task_slides.c.task_id)
             )
         )
-        .tuples()
-        .all()
-    )
-    people_counts = dict(
-        (
-            await connection.execute(
+        people_counted = reads.start(
+            reads.connection.execute(
                 select(
                     review_assignments.c.task_id,
                     func.count(func.distinct(review_assignments.c.user_id)),
@@ -49,14 +47,12 @@ async def list_counts(
                 .group_by(review_assignments.c.task_id)
             )
         )
-        .tuples()
-        .all()
-    )
-    counts = {
+    slide_counts = dict(slides_counted.result().tuples().all())
+    people_counts = dict(people_counted.result().tuples().all())
+    return {
         task_id: (slide_counts.get(task_id, 0), people_counts.get(task_id, 0))
         for task_id in task_ids
     }
-    return counts
 
 
 async def last_changes(
@@ -64,46 +60,40 @@ async def last_changes(
 ) -> dict[uuid.UUID, datetime]:
     if not task_ids:
         return {}
-    moments: dict[uuid.UUID, datetime] = {}
-
-    def later(task_id: uuid.UUID, moment: datetime | None) -> None:
-        if moment is not None and (task_id not in moments or moment > moments[task_id]):
-            moments[task_id] = moment
-
-    for task_id, moment in await connection.execute(
+    counting = last_counted(task_ids).subquery()
+    asked = (
         select(
             review_assignments.c.task_id,
             func.greatest(
                 func.max(review_assignments.c.assigned_at),
                 func.max(review_assignments.c.submitted_at),
+                type_=DateTime(timezone=True),
             ),
         )
         .where(review_assignments.c.task_id.in_(task_ids))
-        .group_by(review_assignments.c.task_id)
-    ):
-        later(task_id, moment)
-    for task_id, moment in await connection.execute(
+        .group_by(review_assignments.c.task_id),
         select(review_decisions.c.task_id, func.max(review_decisions.c.updated_at))
         .where(review_decisions.c.task_id.in_(task_ids))
-        .group_by(review_decisions.c.task_id)
-    ):
-        later(task_id, moment)
-    for task_id, _, moment in await connection.execute(last_counted(task_ids)):
-        later(task_id, moment)
-    for task_id, moment in await connection.execute(
+        .group_by(review_decisions.c.task_id),
+        select(counting.c.task_id, counting.c.at),
         select(task_nudges.c.task_id, func.max(task_nudges.c.sent_at))
         .where(task_nudges.c.task_id.in_(task_ids))
-        .group_by(task_nudges.c.task_id)
-    ):
-        later(task_id, moment)
-    for task_id, moment in await connection.execute(
+        .group_by(task_nudges.c.task_id),
         select(audit_events.c.target_id, func.max(audit_events.c.occurred_at))
         .where(
             audit_events.c.target_type == AuditTarget.REVIEW_TASK,
             audit_events.c.target_id.in_(task_ids),
             audit_events.c.action.in_(EDIT_ACTIONS),
         )
-        .group_by(audit_events.c.target_id)
-    ):
-        later(task_id, moment)
+        .group_by(audit_events.c.target_id),
+    )
+    async with shared_reads(connection) as reads:
+        answers: list[Any] = [
+            reads.start(reads.connection.execute(statement)) for statement in asked
+        ]
+    moments: dict[uuid.UUID, datetime] = {}
+    for answer in answers:
+        for task_id, moment in answer.result():
+            if moment is not None and (task_id not in moments or moment > moments[task_id]):
+                moments[task_id] = moment
     return moments

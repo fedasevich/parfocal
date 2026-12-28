@@ -51,6 +51,7 @@ BLINDING_CHECKS = {
         "confidence_locked",
         "first_read_open",
         "reviewer_sight",
+        "reviewer_sight_in",
         "sees_reviewer",
     )
 }
