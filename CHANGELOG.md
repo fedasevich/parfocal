@@ -2,6 +2,17 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.150.2 (2026-12-28)
+
+### Fixes
+
+- PILOT-174: Fade the other outlines while one cell is selected
+
+### Docs
+
+- PILOT-172: Close the counting tasks and note what the release choice misses
+- TEST-065: Log the green run of v0.150.1
+
 ## v0.150.1 (2026-12-28)
 
 ### Fixes
