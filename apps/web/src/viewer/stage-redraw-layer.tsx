@@ -24,8 +24,10 @@ const clickSlopScreenPixels = 3;
 
 const controls = "button, a, input, textarea, select, [role=toolbar], [role=dialog], [role=group]";
 
-const onControl = (target: EventTarget | null) =>
-  target instanceof Element && target.closest(controls) !== null;
+function onControl(target: EventTarget | null, surface: Element): boolean {
+  const control = target instanceof Element ? target.closest(controls) : null;
+  return control !== null && !control.contains(surface);
+}
 
 function pathOf(points: readonly Point[], closed: boolean): string {
   const body = points.map((p, index) => `${index === 0 ? "M" : "L"}${p.x} ${p.y}`).join(" ");
@@ -76,7 +78,7 @@ export function StageRedrawLayer({
     };
     const down = (event: PointerEvent) => {
       if (fingerPans(event) || event.button !== 0 || pan.held()) return;
-      if (onControl(event.target)) return;
+      if (onControl(event.target, surface)) return;
       event.stopPropagation();
       event.preventDefault();
       dropFocus(stage.ownerDocument);
@@ -118,7 +120,7 @@ export function StageRedrawLayer({
     };
     const key = (event: KeyboardEvent) => {
       if (isTyping(event.target)) return;
-      if (event.key === "Enter" && !onControl(event.target))
+      if (event.key === "Enter" && !onControl(event.target, surface))
         apply(closeDraft(latest.current.draft));
       if (event.key === "Backspace" && latest.current.draft.length > 0) {
         event.preventDefault();

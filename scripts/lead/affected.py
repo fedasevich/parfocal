@@ -28,6 +28,11 @@ BOOT_SPECS = tuple(
     for name in ("quiet-calls", "reviewer-task-menu", "session-lock", "signed-out-boot")
 )
 
+FRAME_SOURCE = "packages/ui/src/components/app-shell.tsx"
+FRAME_SPECS = tuple(
+    f"e2e/{name}.spec.ts" for name in ("disagreements", "keyboard-flows", "outline-copy")
+)
+
 ROUTE_LIST = "packages/api-client/openapi.json"
 ROUTE_TESTS = tuple(
     f"apps/api/tests/test_{name}.py"
@@ -79,6 +84,8 @@ def specs_for(root: Path, changed: list[str], limit: int = SPEC_LIMIT) -> list[s
     own = [name for name in texts if f"apps/web/{name}" in changed]
     if any(file.startswith(BOOT_SOURCES) for file in changed):
         own += [name for name in BOOT_SPECS if name in texts]
+    if FRAME_SOURCE in changed:
+        own += [name for name in FRAME_SPECS if name in texts]
     scores: dict[str, float] = {}
     for pattern, weight in wanted_in_specs(root, changed).items():
         users = [spec for spec, text in texts.items() if re.search(pattern, text)]

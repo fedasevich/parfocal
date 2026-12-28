@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-28
 
+- Fault on the deployed app since v0.150.10 (21:59 UTC): clicks on the slide drew nothing while drawing a new outline in the disagreement queue. PILOT-198 gave the page area the role group, and the outline editor ignores clicks inside a group so that buttons add no points. CI found it after the release. The editor now ignores only controls that do not enclose the stage, and affected.py runs the drawing tests when the frame of the app changes.
 - Released and deployed v0.150.10 (deploy run 52393503339, cost TODO) with the second half of PILOT-198 (the screens nobody has walked) and the fixes for the red CI of v0.150.9.
 - affected.py now also picks the browser tests that open the address of a changed page and those that look for a slot of a changed shared component. For v0.150.9 it would have picked both browser files that CI found red. Picture tests of packages/ui still run only on CI, because a Mac draws fonts differently.
 - CI of v0.150.9 failed on three things that affected.py did not pick, none of them a fault for people on the deployed app. The skeleton tests looked for third level headings, a mention in the fake API still pointed to the removed comments page, and the confirm button took the focus and moved its neighbour in a story. The first two are test fixes. The button now takes the focus only after a press and keeps its layout, so no picture needs a new approval.

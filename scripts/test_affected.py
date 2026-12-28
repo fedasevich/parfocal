@@ -38,6 +38,12 @@ class AffectedTest(unittest.TestCase):
         changed = ["apps/web/src/card.tsx", "apps/web/e2e/changed.spec.ts"]
         self.assertEqual(specs_for(self.root, changed), ["e2e/changed.spec.ts", "e2e/card.spec.ts"])
 
+    def test_a_changed_frame_of_the_app_picks_the_specs_that_draw(self) -> None:
+        self.write("packages/ui/src/components/app-shell.tsx", "")
+        self.write("apps/web/e2e/disagreements.spec.ts", "nothing")
+        found = specs_for(self.root, ["packages/ui/src/components/app-shell.tsx"])
+        self.assertEqual(found, ["e2e/disagreements.spec.ts"])
+
     def test_a_changed_page_picks_the_specs_that_open_its_address(self) -> None:
         self.write("apps/web/src/routes/tasks.$taskId.comments.tsx", "")
         self.write("apps/web/e2e/bell.spec.ts", r"toHaveURL(/\/tasks\/[0-9a-f-]+\/comments\?/)")
