@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
+from functools import partial
 from typing import Any
 
 from sqlalchemy import (
@@ -44,6 +45,7 @@ from parfocal_common.db import (
     DatabaseScope,
     metadata,
     require_row_security,
+    run_after_commit,
     scoped_transaction,
     tenant_foreign_key,
     tenant_unique,
@@ -414,7 +416,9 @@ async def enqueue(
             for ordinal, step in enumerate(workflow.steps)
         ],
     )
-    await wake_worker(workflow.kind)
+    await run_after_commit(
+        connection, (wake_worker, workflow.kind), partial(wake_worker, workflow.kind)
+    )
     return job_id
 
 

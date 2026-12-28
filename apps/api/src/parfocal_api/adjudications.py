@@ -29,7 +29,7 @@ from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
 from parfocal_api.project_access import LIVE_PROJECTS, role_in
 from parfocal_api.projects import code_of as project_code
-from parfocal_api.review_locks import hold_task
+from parfocal_api.review_locks import claim_task, hold_task
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import code_of as task_code
 from parfocal_api.review_tasks import readable_task, task_row
@@ -293,6 +293,7 @@ async def send_to_adjudicator(
     http: Request,
     background: BackgroundTasks,
 ) -> list[QueuedObject]:
+    await claim_task(connection, task_id)
     task = await owned_task(connection, principal, task_id)
     if task.signed_off_at is not None:
         raise TaskSignedOffError
@@ -564,24 +565,24 @@ async def decline_adjudication(
     principal: CurrentPrincipal,
     connection: TenantConnection,
 ) -> Response:
-    user_id = me(principal)
+    mine = (
+        adjudications.c.id == adjudication_id,
+        adjudications.c.adjudicator_user_id == me(principal),
+    )
+    task_id = await connection.scalar(select(adjudications.c.task_id).where(*mine))
+    if task_id is None:
+        raise NotFoundError("Adjudication not found")
+    await claim_task(connection, task_id)
     row = (
         await connection.execute(
-            select(adjudications).where(
-                adjudications.c.id == adjudication_id,
-                adjudications.c.adjudicator_user_id == user_id,
-            )
+            update(adjudications)
+            .where(*mine, adjudications.c.declined_at.is_(None))
+            .values(declined_at=func.now(), declined_note=draft.note or None)
+            .returning(adjudications.c.task_id, adjudications.c.tenant_id)
         )
     ).one_or_none()
     if row is None:
-        raise NotFoundError("Adjudication not found")
-    if row.declined_at is not None:
         raise AlreadyDeclinedError
-    await connection.execute(
-        update(adjudications)
-        .where(adjudications.c.id == adjudication_id)
-        .values(declined_at=func.now(), declined_note=draft.note or None)
-    )
     await record(
         connection,
         actor_of(principal),

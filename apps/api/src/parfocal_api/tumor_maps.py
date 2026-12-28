@@ -28,6 +28,7 @@ from parfocal_api.projects import visible
 from parfocal_api.result_sets import insert_result_set
 from parfocal_api.tables import ResultSource, jobs
 from parfocal_api.worker_serving import Serving, WorkerProbe, probe_of, serving_of
+from parfocal_common.db import run_after_commit
 from parfocal_common.jobs import JobStatus
 from parfocal_common.tumor_maps import (
     MODEL,
@@ -103,7 +104,9 @@ async def start_tumor_map(
             "model": f"{MODEL}@{MODEL_VERSION}",
         },
     )
-    await run_in_threadpool(wake_tumor_map_pool, pools)
+    await run_after_commit(
+        connection, wake_tumor_map_pool, lambda: run_in_threadpool(wake_tumor_map_pool, pools)
+    )
     return TumorMapJob(
         job_id=job_id, result_set_id=set_id, slide_id=slide_id, status=JobStatus.QUEUED
     )
