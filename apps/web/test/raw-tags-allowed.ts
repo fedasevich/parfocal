@@ -21,10 +21,8 @@ export const drawnByHand: Record<string, readonly [TagCounts, string]> = {
     { input: 1 },
     "hidden one time code field over the display boxes",
   ],
-  "screens/project/slides-tab.tsx": [
-    { button: 2 },
-    "folder heading that folds its rows and the wrapper around the result set chips",
-  ],
+  "screens/project/slide-row.tsx": [{ button: 1 }, "wrapper around the result set chips"],
+  "screens/project/slides-tab.tsx": [{ button: 1 }, "folder heading that folds its rows"],
   "screens/review/inspector-dock.tsx": [{ button: 1 }, "pull tab on the canvas edge"],
   "screens/review/object-card.tsx": [{ button: 1 }, "cell counter pill"],
   "screens/review/redraw-layer.tsx": [{ button: 1 }, "close point drawn on the outline"],

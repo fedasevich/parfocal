@@ -146,12 +146,12 @@ test("the reason Submit waits stands beside it and the bar never overflows", asy
   await expect(reason).toBeVisible();
   await expect(submit).toHaveAccessibleDescription("7 objects are still open.");
   const overflow = () => bar(page).evaluate((node) => node.scrollWidth - node.clientWidth);
-  expect(await overflow()).toBe(0);
+  await expect.poll(overflow).toBe(0);
   for (const width of [1280, 1024]) {
     await page.setViewportSize({ width, height: 720 });
     await expect(reason).toBeHidden();
     await expect(submit).toHaveAccessibleDescription("7 objects are still open.");
   }
   await page.setViewportSize({ width: 1280, height: 720 });
-  expect(await overflow()).toBe(0);
+  await expect.poll(overflow).toBe(0);
 });
