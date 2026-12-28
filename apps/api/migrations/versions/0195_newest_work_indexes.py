@@ -16,12 +16,10 @@ INDEXES = {
 
 
 def upgrade() -> None:
-    with op.get_context().autocommit_block():
-        for name, columns in INDEXES.items():
-            op.execute(f"CREATE INDEX CONCURRENTLY IF NOT EXISTS {name} ON {columns}")
+    for name, columns in INDEXES.items():
+        op.execute(f"CREATE INDEX {name} ON {columns}")
 
 
 def downgrade() -> None:
-    with op.get_context().autocommit_block():
-        for name in INDEXES:
-            op.execute(f"DROP INDEX CONCURRENTLY IF EXISTS {name}")
+    for name in INDEXES:
+        op.execute(f"DROP INDEX {name}")

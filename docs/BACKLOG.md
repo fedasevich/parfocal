@@ -6008,11 +6008,11 @@ Done when a result file shows on differently stained slides how far the positive
   Found on 2026-12-28. The desktop walk of PILOT-182 (the desktop walk fixes) left out sign-in, invitations, the study pages, the KPI page, shared reports, the admin pages for projects, storage and API access, and most settings. Known already: the comments page of a task is a mock on a real address, the second annotate wizard differs from the main one, and Connect model and the template editor have no main landmark.
   Done when each of these is opened at 1440 by 900 and 1280 by 720 with mouse and keyboard, every finding is in a result file, the clear faults are fixed with a test each, and product choices are in decisions.md.
   Depends on PILOT-182. Size: M.
-- [ ] PILOT-199 · A slide in a task asks for its data without waiting in line
+- [x] PILOT-199 · A slide in a task asks for its data without waiting in line
   Found on 2026-12-28 in the timings of v0.150.8. In a review task the access to the slide file, the objects and the decisions wait about 0.3 s for the task, and a second group of about ten requests waits another 0.3 s for those, although most addresses are known from the start or from the list the person came from.
   Done when every request whose address is known is sent at once, on a direct link and on a click from a list, nothing is asked that the person may not see or that is then thrown away, a browser test holds the order, and the outlines and tools are measured before and after on a fast and a slowed computer and on the deployed app.
   Depends on PILOT-195. Size: M.
-- [ ] PILOT-200 · Saving many things at once takes one statement, not one per thing
+- [x] PILOT-200 · Saving many things at once takes one statement, not one per thing
   Found on 2026-12-28 in the audit of the API. Several saves write row by row, so their time grows with the number of objects: the shared layer of an annotate task, the decisions of a review, the final layers, the details of slides, folders and model runs. The indexes for the newest decisions and edits of a person are missing too.
   Done when each of these saves sends a number of statements that does not grow with the objects, locks, conflicts, audit entries and live events stay the same, tests hold both, an index is added only where a query plan on a large table shows a gain, and the time of a large save is measured before and after.
   Depends on PILOT-191. Size: M.

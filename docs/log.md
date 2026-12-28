@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-29
 
+- PILOT-200 (saving many things at once takes one statement) is merged into batch 11. Saves of 100 objects send 6 to 27 statements in place of 105 to 609, with the same rows, answers, audit entries and events, and two people who save in opposite order no longer block each other. Migration 0195 adds four indexes. The review changed two things: the indexes are built in one transaction, and final layers are written 50 slides at a time.
 - CI of v0.150.11 failed only on the time limit of a decision press, 303 and 320 ms where 300 is allowed. In six runs of 2026-12-28 the press took 191 to 303 ms and a class change 121 to 180 ms, always about 1.6 to 1, so the CI machines differ by half in speed and the app did not change. The job was restarted and the limit was left as it is.
 - The wider check before the release of batch 10 found a fault of PILOT-195 (each request once), live since v0.150.9. Who came back to a task's address before the slide page had loaded got the slide chosen for the visit before. Hardly reachable by hand, now every arrival asks again, 96 of 96 repeated runs pass.
 

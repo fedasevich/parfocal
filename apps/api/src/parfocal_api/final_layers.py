@@ -53,7 +53,7 @@ from parfocal_common import evaluation as engine
 FEATURE_NAMESPACE = uuid.UUID("0c2f6b8e-6a41-4f0e-b7d3-5e1a9c4d2f70")
 
 
-LAYERS_PER_INSERT = 1000
+LAYERS_PER_INSERT = 50
 
 
 class FinalState(StrEnum):
@@ -433,10 +433,11 @@ async def build_final_layer(connection: AsyncConnection, task: Any, principal: P
                 "built_by_user_id": user_of(principal),
             }
         )
-    for start in range(0, len(layers), LAYERS_PER_INSERT):
-        await connection.execute(
-            insert(final_layers).values(layers[start : start + LAYERS_PER_INSERT])
-        )
+        if len(layers) == LAYERS_PER_INSERT:
+            await connection.execute(insert(final_layers).values(layers))
+            layers = []
+    if layers:
+        await connection.execute(insert(final_layers).values(layers))
     await record(
         connection,
         actor_of(principal),

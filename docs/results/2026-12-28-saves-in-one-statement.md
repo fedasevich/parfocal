@@ -60,3 +60,7 @@ Median time and buffers read or hit.
 ## Threats to validity
 
 The data is uniform, with 1,000 rows per person, and the gains grow with the size of a tenant rather than of the whole table. The times of the saves are from a busy machine. The migration builds each index with `CREATE INDEX CONCURRENTLY IF NOT EXISTS`, so a build that fails half way leaves an invalid index that has to be dropped by hand before it is run again.
+
+## Changed in review
+
+The indexes are built in one transaction, as every earlier index of the project is, because a failed `CREATE INDEX CONCURRENTLY` leaves an invalid index that `IF NOT EXISTS` then skips. A table with much more data would need the slower way again. The final layers are written in parts of 50 slides, so that a large task does not send all its outlines in one statement. A task of 100 slides sends one statement more for it than in the table above.
