@@ -50,6 +50,15 @@ class AffectedTest(unittest.TestCase):
         found = specs_for(self.root, ["apps/web/src/routes/tasks.$taskId.comments.tsx"])
         self.assertEqual(found, ["e2e/bell.spec.ts"])
 
+    def test_an_address_that_most_specs_open_picks_none_of_them(self) -> None:
+        self.write("apps/web/src/routes/projects.$projectId.slides.$slideId.tsx", "")
+        for number in range(26):
+            self.write(f"apps/web/e2e/slide-{number}.spec.ts", "/projects/p/slides/s")
+        found = specs_for(
+            self.root, ["apps/web/src/routes/projects.$projectId.slides.$slideId.tsx"]
+        )
+        self.assertEqual(found, [])
+
     def test_a_changed_shared_component_picks_the_specs_that_look_for_its_slot(self) -> None:
         self.write("packages/ui/src/components/zone.tsx", '<section data-slot="zone" />')
         self.write("apps/web/e2e/shapes.spec.ts", """page.locator('[data-slot="zone"]')""")

@@ -89,6 +89,8 @@ def specs_for(root: Path, changed: list[str], limit: int = SPEC_LIMIT) -> list[s
     scores: dict[str, float] = {}
     for pattern, weight in wanted_in_specs(root, changed).items():
         users = [spec for spec, text in texts.items() if re.search(pattern, text)]
+        if weight == ADDRESS_WEIGHT and len(users) > SPEC_LIMIT:
+            continue
         for spec in users:
             scores[spec] = scores.get(spec, 0) + weight * math.log(1 + len(texts) / len(users))
     return ranked(own, scores, limit)
