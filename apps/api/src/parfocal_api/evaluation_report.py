@@ -19,7 +19,7 @@ from parfocal_api.evaluation_versions import (
     labels_of,
     last_signed,
     open_draft,
-    result_set_of,
+    results_of,
     reviewers_of,
     versions_of,
 )
@@ -32,6 +32,7 @@ from parfocal_api.projects import code_of
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import code_of as task_code_of
 from parfocal_api.review_tasks import readable_task
+from parfocal_api.shared_reads import Later, ready, shared_reads
 from parfocal_api.study_templates import BUILT_INS, template_at
 from parfocal_api.tables import (
     BuiltInTemplate,
@@ -202,21 +203,27 @@ async def template_facts(
     if task.study_template_id is None:
         built_in = BUILT_INS[BuiltInTemplate.DETECTION]
         return BuiltInTemplate.DETECTION.value, built_in.name, 1, 1, None
-    used = await template_at(connection, task.study_template_id, task.study_template_version)
-    latest = await template_at(connection, task.study_template_id)
+    async with shared_reads(connection) as reads:
+        chosen = reads.start(
+            template_at(reads.connection, task.study_template_id, task.study_template_version)
+        )
+        newest = reads.start(template_at(reads.connection, task.study_template_id))
+    used, latest = chosen.result(), newest.result()
     retired = used.retired_at.date() if used.retired_at else None
     return str(used.id), used.name, used.version, latest.version, retired
 
 
 async def opinion_question_of(connection: AsyncConnection, task: Any) -> str:
-    try:
-        form = await form_of(connection, task.project_id, task.opinion_form_version)
-    except NotFoundError:
-        return ""
+    async with shared_reads(connection) as reads:
+        drawn = reads.start(drawn_only(reads.connection, task.id))
+        try:
+            form = await form_of(reads.connection, task.project_id, task.opinion_form_version)
+        except NotFoundError:
+            return ""
     if not form.questions:
         return ""
     label = form.questions[0].label
-    return drawn_text(label) if await drawn_only(connection, task.id) else label
+    return drawn_text(label) if drawn.result() else label
 
 
 async def slide_durations_of(
@@ -257,29 +264,33 @@ async def slide_durations_of(
         )
         .subquery()
     )
-    first_work = {
-        (row.slide_id, row.user_id): row.first_at
-        for row in await connection.execute(
-            select(
-                work.c.slide_id,
-                work.c.user_id,
-                func.min(work.c.created_at).label("first_at"),
-            ).group_by(work.c.slide_id, work.c.user_id)
+    async with shared_reads(connection) as reads:
+        begun_at = reads.start(
+            reads.connection.execute(
+                select(
+                    work.c.slide_id,
+                    work.c.user_id,
+                    func.min(work.c.created_at).label("first_at"),
+                ).group_by(work.c.slide_id, work.c.user_id)
+            )
         )
-    }
+        submitted = reads.start(
+            reads.connection.execute(
+                select(
+                    review_assignments.c.slide_id,
+                    review_assignments.c.user_id,
+                    review_assignments.c.first_read_at,
+                    review_assignments.c.submitted_at,
+                ).where(
+                    review_assignments.c.task_id == task_id,
+                    review_assignments.c.released_at.is_(None),
+                    review_assignments.c.submitted_at.is_not(None),
+                )
+            )
+        )
+    first_work = {(row.slide_id, row.user_id): row.first_at for row in begun_at.result()}
     by_slide: dict[uuid.UUID, list[int]] = {}
-    for row in await connection.execute(
-        select(
-            review_assignments.c.slide_id,
-            review_assignments.c.user_id,
-            review_assignments.c.first_read_at,
-            review_assignments.c.submitted_at,
-        ).where(
-            review_assignments.c.task_id == task_id,
-            review_assignments.c.released_at.is_(None),
-            review_assignments.c.submitted_at.is_not(None),
-        )
-    ):
+    for row in submitted.result():
         begun = [
             moment
             for moment in (first_work.get((row.slide_id, row.user_id)), row.first_read_at)
@@ -294,17 +305,20 @@ async def slide_durations_of(
 
 
 async def slide_summaries_of(
-    connection: AsyncConnection, task_id: uuid.UUID, objects: list[engine.AiObject]
+    connection: AsyncConnection, task_id: uuid.UUID, judged: Later[list[engine.AiObject]]
 ) -> list[EvaluationReportSlide]:
-    task_slides = (
-        await connection.execute(
-            select(review_task_slides.c.slide_id, slides.c.label)
-            .join(slides, slides.c.id == review_task_slides.c.slide_id)
-            .where(review_task_slides.c.task_id == task_id)
-            .order_by(review_task_slides.c.position, review_task_slides.c.slide_id)
+    async with shared_reads(connection) as reads:
+        listed = reads.start(
+            reads.connection.execute(
+                select(review_task_slides.c.slide_id, slides.c.label)
+                .join(slides, slides.c.id == review_task_slides.c.slide_id)
+                .where(review_task_slides.c.task_id == task_id)
+                .order_by(review_task_slides.c.position, review_task_slides.c.slide_id)
+            )
         )
-    ).all()
-    durations = await slide_durations_of(connection, task_id)
+        took = reads.start(slide_durations_of(reads.connection, task_id))
+        objects = await ready(judged)
+    task_slides, durations = listed.result().all(), took.result()
     by_slide: dict[str, list[engine.AiObject]] = {}
     for item in objects:
         by_slide.setdefault(item.slide, []).append(item)
@@ -344,51 +358,62 @@ async def get_evaluation_report(
     review_only(task.kind)
     if not whole:
         raise EvaluationHiddenError
-    place = (
-        await connection.execute(
-            select(projects.c.number, projects.c.name, tenants.c.name.label("lab"))
-            .join(tenants, tenants.c.id == projects.c.tenant_id)
-            .where(projects.c.id == task.project_id)
+    async with shared_reads(connection) as reads:
+        shared = reads.connection
+        placed = reads.start(
+            shared.execute(
+                select(projects.c.number, projects.c.name, tenants.c.name.label("lab"))
+                .join(tenants, tenants.c.id == projects.c.tenant_id)
+                .where(projects.c.id == task.project_id)
+            )
         )
-    ).one()
-    versions = await versions_of(connection, task_id)
-    signed = last_signed(versions)
-    draft = open_draft(versions)
-    blocks, report_format = await signed_layout(connection, task)
-    template_id, name, version, latest, retired = await template_facts(connection, task)
-    facts = await result_set_of(connection, task)
-    if signed is not None and draft is None and signed.snapshot:
-        facts = facts.model_copy(
-            update={"name": signed.snapshot.get("result_set_name", facts.name)}
+        versions_read = reads.start(versions_of(shared, task_id))
+        layout = reads.start(signed_layout(shared, task))
+        template = reads.start(template_facts(shared, task))
+        results = reads.start(results_of(shared, task))
+        named = reads.start(class_names(shared, task.project_id))
+        judged = reads.start(ai_objects(shared, task_id, named, store))
+        summaries = reads.start(slide_summaries_of(shared, task_id, judged))
+        slides_counted = reads.start(
+            shared.scalar(select(func.count()).where(review_task_slides.c.task_id == task_id))
         )
-    if draft is not None:
-        signed = None
-    changes = await changes_of(connection, task_id, signed.number) if signed else []
-    labels = await labels_of(connection, {row.slide_id for row in changes})
-    objects = await ai_objects(
-        connection, task_id, await class_names(connection, task.project_id), store
-    )
-    slide_rows = await slide_summaries_of(connection, task_id, objects)
+        reviewers = reads.start(reviewers_of(shared, task_id, reading=True))
+        adjudicators = reads.start(
+            shared.scalar(
+                select(func.count(func.distinct(adjudications.c.adjudicator_user_id))).where(
+                    adjudications.c.task_id == task_id
+                )
+            )
+        )
+        question = reads.start(opinion_question_of(shared, task))
+        first_changes = reads.start(first_read_changes(shared, task_id))
+        still_signed = reads.start(as_signed(shared, task))
+        versions = await versions_read
+        signed = last_signed(versions)
+        draft = open_draft(versions)
+        model, object_count = await results
+        if signed is not None and draft is None and signed.snapshot:
+            model = signed.snapshot.get("result_set_name", model)
+        if draft is not None:
+            signed = None
+        changes = await changes_of(shared, task_id, signed.number) if signed else []
+        labels = await labels_of(shared, {row.slide_id for row in changes})
+    place = placed.result().one()
+    blocks, report_format = layout.result()
+    template_id, name, version, latest, retired = template.result()
+    objects, slide_rows, frozen = judged.result(), summaries.result(), still_signed.result()
     report = EvaluationReport(
         task_id=task_id,
         task_code=task_code_of(task.number),
         round_name=task.name,
-        model=facts.name,
+        model=model,
         project=ProjectRef(id=task.project_id, code=code_of(place.number), name=place.name),
         lab=EvaluationReportLab(name=place.lab, short=short_of(place.lab)),
-        slides=await connection.scalar(
-            select(func.count()).where(review_task_slides.c.task_id == task_id)
-        )
-        or 0,
-        objects=facts.objects,
-        reviewer_ids=await reviewers_of(connection, task_id, reading=True),
+        slides=slides_counted.result() or 0,
+        objects=object_count,
+        reviewer_ids=reviewers.result(),
         blinded=task.blinded,
-        adjudicators=await connection.scalar(
-            select(func.count(func.distinct(adjudications.c.adjudicator_user_id))).where(
-                adjudications.c.task_id == task_id
-            )
-        )
-        or 0,
+        adjudicators=adjudicators.result() or 0,
         version=signed.number if signed else draft.number if draft else 1,
         signed_at=signed.signed_at if signed else None,
         signed_by_user_id=signed.signed_by_user_id if signed else None,
@@ -408,11 +433,10 @@ async def get_evaluation_report(
         confusion=confusion_of(objects),
         worst=worst_of(objects, {str(row.slide_id): row.label for row in slide_rows}),
         slide_rows=slide_rows,
-        opinion_question=await opinion_question_of(connection, task),
+        opinion_question=question.result(),
         changes=[as_change(row, labels) for row in changes],
-        first_read_changes=await first_read_changes(connection, task_id),
+        first_read_changes=first_changes.result(),
     )
-    frozen = await as_signed(connection, task)
     if frozen is None or not frozen.snapshot:
         return report
     then = EvaluationReport.model_validate(frozen.snapshot["report"])

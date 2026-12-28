@@ -4,7 +4,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from pydantic import BaseModel
-from sqlalchemy import select, text, tuple_
+from sqlalchemy import Boolean, Float, Integer, Text, Uuid, select, text, tuple_
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.outline_gaps import IN_FORCE, OPEN_TASKS_OF_PROJECTS, overlap_of
@@ -47,7 +48,18 @@ def regrouped_sql(tasks: str) -> str:
     )
 
 
-REGROUPED = text(regrouped_sql("e.task_id = ANY(:task_ids)"))
+REGROUPED = text(regrouped_sql("e.task_id = ANY(:task_ids)")).columns(
+    task_id=Uuid,
+    slide_id=Uuid,
+    user_id=Uuid,
+    number=Integer,
+    split=Text,
+    deleted=Boolean,
+    retired=Text,
+    merged_into_number=Integer,
+    merged_into_split=Text,
+    reviewers=ARRAY(Uuid()),
+)
 OPEN_REGROUPED = text(regrouped_sql(f"e.task_id IN ({OPEN_TASKS_OF_PROJECTS})"))
 
 
@@ -78,6 +90,17 @@ PIECES = text(
     "a.class_id IS NOT DISTINCT FROM b.class_id AS same_class, t.outline_overlap AS needed "
     "FROM pieces a JOIN pieces b ON b.task_id = a.task_id AND b.slide_id = a.slide_id "
     "AND b.number = a.number AND a.user_id < b.user_id JOIN review_tasks t ON t.id = a.task_id"
+).columns(
+    task_id=Uuid,
+    slide_id=Uuid,
+    number=Integer,
+    first=Uuid,
+    second=Uuid,
+    first_part=Text,
+    second_part=Text,
+    overlap=Float,
+    same_class=Boolean,
+    needed=Integer,
 )
 SPLIT_OUTLINES = text(
     "SELECT e.task_id, e.slide_id, e.number, e.user_id, "
@@ -85,6 +108,13 @@ SPLIT_OUTLINES = text(
     "ST_AsGeoJSON(ST_Union(e.geometry)) AS whole "
     f"FROM review_edits e WHERE e.task_id = ANY(:task_ids) AND {LIVE_PART} AND {IN_FORCE} "
     "GROUP BY e.task_id, e.slide_id, e.number, e.user_id ORDER BY e.user_id"
+).columns(
+    task_id=Uuid,
+    slide_id=Uuid,
+    number=Integer,
+    user_id=Uuid,
+    parts=ARRAY(Text()),
+    whole=Text,
 )
 
 

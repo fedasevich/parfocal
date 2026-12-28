@@ -1,4 +1,4 @@
-from sqlalchemy import text
+from sqlalchemy import Boolean, Float, Integer, Text, Uuid, text
 
 IN_FORCE = (
     "EXISTS (SELECT 1 FROM review_assignments r WHERE r.task_id = e.task_id "
@@ -57,5 +57,13 @@ def outline_gaps_sql(tasks: str) -> str:
     )
 
 
-OUTLINE_GAPS = text(outline_gaps_sql("e.task_id = ANY(:task_ids)"))
+OUTLINE_GAPS = text(outline_gaps_sql("e.task_id = ANY(:task_ids)")).columns(
+    task_id=Uuid,
+    slide_id=Uuid,
+    kind=Text,
+    number=Integer,
+    overlap=Float,
+    decided=Boolean,
+    left_open=Boolean,
+)
 OPEN_OUTLINE_GAPS = text(outline_gaps_sql(f"e.task_id IN ({OPEN_TASKS_OF_PROJECTS})"))

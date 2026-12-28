@@ -1,13 +1,27 @@
 import json
 import uuid
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Response
 from pydantic import BaseModel, StringConstraints, model_validator
-from sqlalchemy import delete, exists, false, func, insert, or_, select, text, tuple_, update
+from sqlalchemy import (
+    Integer,
+    Uuid,
+    delete,
+    exists,
+    false,
+    func,
+    insert,
+    or_,
+    select,
+    text,
+    tuple_,
+    update,
+)
+from sqlalchemy import Text as SqlText
 from sqlalchemy.dialects.postgresql import insert as upsert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
@@ -34,6 +48,7 @@ from parfocal_api.review_locks import hold_task
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import readable_task
 from parfocal_api.reviewed_layer import KINDS, ai_object
+from parfocal_api.shared_reads import shared_reads
 from parfocal_api.tables import (
     AnnotationKind,
     Decision,
@@ -253,19 +268,16 @@ async def complete_slides(connection: AsyncConnection, task_ids: list[uuid.UUID]
 
 async def last_redrawn(
     connection: AsyncConnection, task_ids: list[uuid.UUID]
-) -> tuple[dict[TaskKey, datetime], bool]:
-    drawn = review_edits.c.geometry.is_not(None)
-    changed = or_(review_edits.c.split != "", review_edits.c.retired.is_not(None))
+) -> dict[TaskKey, datetime]:
     rows = await connection.execute(
         select(
             review_edits.c.task_id,
             review_edits.c.slide_id,
             review_edits.c.kind,
             review_edits.c.number,
-            func.max(review_edits.c.updated_at).filter(drawn),
-            func.bool_or(changed),
+            func.max(review_edits.c.updated_at),
         )
-        .where(review_edits.c.task_id.in_(task_ids), or_(drawn, changed))
+        .where(review_edits.c.task_id.in_(task_ids), review_edits.c.geometry.is_not(None))
         .group_by(
             review_edits.c.task_id,
             review_edits.c.slide_id,
@@ -273,13 +285,7 @@ async def last_redrawn(
             review_edits.c.number,
         )
     )
-    redrawn: dict[TaskKey, datetime] = {}
-    regrouped = False
-    for task_id, slide_id, kind, number, at, among in rows:
-        regrouped = regrouped or among
-        if at is not None:
-            redrawn[(task_id, slide_id, kind, number)] = at
-    return redrawn, regrouped
+    return {(task_id, slide_id, kind, number): at for task_id, slide_id, kind, number, at in rows}
 
 
 def decision_of(row: Any) -> QueueDecision | None:
@@ -354,6 +360,13 @@ FINAL_OUTLINES = text(
     "WHERE e.task_id = ANY(:task_ids) AND e.slide_id = ANY(:slide_ids) "
     f"AND {FINAL_OUTLINE} "
     "ORDER BY e.task_id, e.slide_id, e.kind, e.number, e.user_id"
+).columns(
+    task_id=Uuid,
+    slide_id=Uuid,
+    kind=SqlText,
+    number=Integer,
+    user_id=Uuid,
+    shape=SqlText,
 )
 
 
@@ -364,14 +377,18 @@ async def outline_gaps(
     return {(row.task_id, row.slide_id, row.kind, row.number): float(row.overlap) for row in rows}
 
 
-async def outlines_of(
-    connection: AsyncConnection, task_ids: list[uuid.UUID], keys: Collection[TaskKey]
+async def final_outlines(
+    connection: AsyncConnection, task_ids: list[uuid.UUID], slide_ids: Collection[uuid.UUID]
+) -> Sequence[Any]:
+    wanted = {"task_ids": task_ids, "slide_ids": list(slide_ids)}
+    return (await connection.execute(FINAL_OUTLINES, wanted)).all()
+
+
+def outlines_of(
+    rows: Sequence[Any], keys: Collection[TaskKey]
 ) -> dict[TaskKey, list[ReviewerOutline]]:
     found: dict[TaskKey, list[ReviewerOutline]] = {}
-    if not keys:
-        return found
-    wanted = {"task_ids": task_ids, "slide_ids": list({key[1] for key in keys})}
-    for row in await connection.execute(FINAL_OUTLINES, wanted):
+    for row in rows:
         key = (row.task_id, row.slide_id, row.kind, row.number)
         ring = outline_of(row.shape)
         if key in keys and ring is not None:
@@ -492,74 +509,81 @@ async def queues_of(
     connection: AsyncConnection, task_ids: list[uuid.UUID], only_slide: uuid.UUID | None = None
 ) -> dict[uuid.UUID, list[QueuedObject]]:
     queues: dict[uuid.UUID, list[QueuedObject]] = {task_id: [] for task_id in task_ids}
+    async with shared_reads(connection) as reads:
+        shared = reads.connection
+        slides_read = reads.start(complete_slides(shared, task_ids))
+        gaps_found = reads.start(outline_gaps(shared, task_ids))
+        redrawn_at = reads.start(last_redrawn(shared, task_ids))
+        regroupings_made = reads.start(regroupings(shared, task_ids))
+        split_outlines = reads.start(shared.execute(SPLIT_OUTLINES, {"task_ids": task_ids}))
+        chosen = reads.start(
+            shared.execute(
+                select(
+                    disagreement_decisions,
+                    func.ST_AsGeoJSON(disagreement_decisions.c.outline, type_=SqlText()).label(
+                        "outline_shape"
+                    ),
+                ).where(disagreement_decisions.c.task_id.in_(task_ids))
+            )
+        )
+        sent_found = reads.start(sent_objects(shared, task_ids))
+        drawn_slides = reads.start(drawn_task_slides(shared, task_ids))
     complete = {
         place: read
-        for place, read in (await complete_slides(connection, task_ids)).items()
+        for place, read in slides_read.result().items()
         if only_slide is None or place[1] == only_slide
     }
     if not complete:
         return queues
-    gaps = {
-        key: overlap
-        for key, overlap in (await outline_gaps(connection, task_ids)).items()
-        if key[:2] in complete
+    gaps = {key: overlap for key, overlap in gaps_found.result().items() if key[:2] in complete}
+    redrawn = redrawn_at.result()
+    regrouped = {
+        key: made for key, made in regroupings_made.result().items() if key[:2] in complete
     }
-    redrawn, any_regrouped = await last_redrawn(connection, task_ids)
-    regrouped = (
-        {
-            key: made
-            for key, made in (await regroupings(connection, task_ids)).items()
-            if key[:2] in complete
-        }
-        if any_regrouped
-        else {}
-    )
     shaped = gaps.keys() | regrouped.keys()
     on_slides = tuple_(review_decisions.c.task_id, review_decisions.c.slide_id).in_(list(complete))
     maybe = select(*DECIDED_OBJECT).where(on_slides).group_by(*DECIDED_OBJECT).having(MAY_BE_QUEUED)
-    grouped: dict[TaskKey, list[Any]] = {}
-    for row in await connection.execute(
-        select(review_decisions)
-        .where(
-            on_slides,
-            or_(
-                tuple_(*DECIDED_OBJECT).in_(maybe),
-                tuple_(*DECIDED_OBJECT).in_(list(shaped)) if shaped else false(),
-            ),
-        )
-        .order_by(
-            review_decisions.c.task_id,
-            review_decisions.c.slide_id,
-            review_decisions.c.kind,
-            review_decisions.c.number,
-            review_decisions.c.user_id,
-        )
-    ):
-        if row.user_id in complete[(row.task_id, row.slide_id)][0]:
-            grouped.setdefault((row.task_id, row.slide_id, row.kind, row.number), []).append(row)
-    decided = {
-        (row.task_id, row.slide_id, row.kind, row.number): row
-        for row in await connection.execute(
-            select(
-                disagreement_decisions,
-                func.ST_AsGeoJSON(disagreement_decisions.c.outline).label("outline_shape"),
-            ).where(disagreement_decisions.c.task_id.in_(task_ids))
-        )
-    }
-    sent = await sent_objects(connection, task_ids)
-    drawn = await outlines_of(connection, task_ids, grouped.keys() | shaped)
-    if any_regrouped:
-        for row in await connection.execute(SPLIT_OUTLINES, {"task_ids": task_ids}):
-            drawn.setdefault((row.task_id, row.slide_id, "region", row.number), []).append(
-                ReviewerOutline(
-                    user_id=row.user_id,
-                    outline=outline_of(row.whole) or [],
-                    parts=rings_of(row.parts),
-                    whole_parts=wholes_of(row.parts),
-                    whole=whole_of(row.whole),
+    async with shared_reads(connection) as reads:
+        answered = reads.start(
+            reads.connection.execute(
+                select(review_decisions)
+                .where(
+                    on_slides,
+                    or_(
+                        tuple_(*DECIDED_OBJECT).in_(maybe),
+                        tuple_(*DECIDED_OBJECT).in_(list(shaped)) if shaped else false(),
+                    ),
+                )
+                .order_by(
+                    review_decisions.c.task_id,
+                    review_decisions.c.slide_id,
+                    review_decisions.c.kind,
+                    review_decisions.c.number,
+                    review_decisions.c.user_id,
                 )
             )
-    by_hand = await drawn_task_slides(connection, task_ids)
+        )
+        outlined = reads.start(
+            final_outlines(reads.connection, task_ids, {slide_id for _, slide_id in complete})
+        )
+    grouped: dict[TaskKey, list[Any]] = {}
+    for row in answered.result():
+        if row.user_id in complete[(row.task_id, row.slide_id)][0]:
+            grouped.setdefault((row.task_id, row.slide_id, row.kind, row.number), []).append(row)
+    decided = {(row.task_id, row.slide_id, row.kind, row.number): row for row in chosen.result()}
+    sent = sent_found.result()
+    drawn = outlines_of(outlined.result(), grouped.keys() | shaped)
+    for row in split_outlines.result():
+        drawn.setdefault((row.task_id, row.slide_id, "region", row.number), []).append(
+            ReviewerOutline(
+                user_id=row.user_id,
+                outline=outline_of(row.whole) or [],
+                parts=rings_of(row.parts),
+                whole_parts=wholes_of(row.parts),
+                whole=whole_of(row.whole),
+            )
+        )
+    by_hand = drawn_slides.result()
     for key in sorted(grouped.keys() | shaped):
         task_id, slide_id, kind, number = key
         rows = grouped.get(key, [])

@@ -28,6 +28,7 @@ from parfocal_api.opinion_questions import (
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import BadRequestError, ConflictError
 from parfocal_api.reviewed_layer import assigned_slide, task_slide
+from parfocal_api.shared_reads import shared_reads
 from parfocal_api.tables import opinion_forms, opinions, review_assignments, review_tasks
 from parfocal_api.task_kinds import not_counting
 
@@ -116,19 +117,22 @@ def checked_answers(questions: Sequence[Question], answers: Mapping[str, Any], r
 
 
 async def form_of(connection: AsyncConnection, task_id: uuid.UUID) -> tuple[int, list[Question]]:
-    row = (
-        await connection.execute(
-            select(opinion_forms.c.version, opinion_forms.c.questions)
-            .join(
-                review_tasks,
-                (review_tasks.c.project_id == opinion_forms.c.project_id)
-                & (review_tasks.c.opinion_form_version == opinion_forms.c.version),
+    async with shared_reads(connection) as reads:
+        form = reads.start(
+            reads.connection.execute(
+                select(opinion_forms.c.version, opinion_forms.c.questions)
+                .join(
+                    review_tasks,
+                    (review_tasks.c.project_id == opinion_forms.c.project_id)
+                    & (review_tasks.c.opinion_form_version == opinion_forms.c.version),
+                )
+                .where(review_tasks.c.id == task_id)
             )
-            .where(review_tasks.c.id == task_id)
         )
-    ).one()
+        drawn = reads.start(drawn_only(reads.connection, task_id))
+    row = form.result().one()
     questions = QUESTIONS.validate_python(row.questions)
-    if await drawn_only(connection, task_id):
+    if drawn.result():
         questions = drawn_questions(questions)
     return int(row.version), questions
 

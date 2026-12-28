@@ -14,6 +14,10 @@ The functions take `AiObject` (slide, kind, number, AI class, each reviewer's `R
 - Cohen's kappa is computed per pair of reviewers over the objects both judged, with agree, disagree and unsure as categories. `fleiss` reproduces the textbook example (κ ≈ 0.210, 10 subjects, 14 raters, 5 categories), and returns `None` when the subjects do not all have the same number of raters.
 - The fixture `packages/py-common/tests/fixtures/evaluation-task.json` holds the hand-computed values. The two reviewers there give κ = 51/87.
 
+## Reads that belong together go in one statement
+
+One round trip to the deployed database takes about 12 ms, so the number of statements that wait for each other sets the time of a page. `shared_reads.py` starts several read helpers at once on the same connection and sends the statements that wait at the same moment as one `UNION ALL`. Each read keeps its own SQL, order and row-level security. Use `async with shared_reads(connection) as reads`, give every helper `reads.connection`, and never run two helpers at once on the plain connection. A `text()` statement joins only after `.columns(...)`, and a function such as `ST_AsGeoJSON` needs `type_=`, or that read goes alone. `test_query_counts.py` holds the numbers and `test_shared_reads.py` compares joined answers with one by one answers (PILOT-189, the evaluation page asks the database a few questions).
+
 ## The task evaluation endpoint gathers the inputs
 
 `GET /api/review-tasks/{id}/evaluation` (`parfocal_api.evaluation`) is for project owners and viewers, and reviewers get 403 `evaluation-hidden`. It builds the engine inputs from the database:
