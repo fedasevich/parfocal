@@ -41,7 +41,9 @@ async def tenant_connection(
         raise ForbiddenError
     scope = database_scope(principal)
     bind(tenant_id=scope.tenant_id, user_id=scope.user_id)
-    async with scoped_transaction(engine_of(request), scope) as connection:
+    async with scoped_transaction(
+        engine_of(request), scope, answer_before_commit=True
+    ) as connection:
         status = (
             principal.tenant_status if isinstance(principal, MemberPrincipal) else None
         ) or await connection.scalar(
@@ -59,7 +61,9 @@ async def platform_connection(
 ) -> AsyncIterator[AsyncConnection]:
     if not isinstance(principal, PlatformOperator):
         raise ForbiddenError
-    async with scoped_transaction(engine_of(request), database_scope(principal)) as connection:
+    async with scoped_transaction(
+        engine_of(request), database_scope(principal), answer_before_commit=True
+    ) as connection:
         yield connection
 
 
@@ -70,7 +74,9 @@ async def user_connection(
         raise ForbiddenError
     scope = database_scope(principal)
     bind(tenant_id=scope.tenant_id, user_id=scope.user_id)
-    async with scoped_transaction(engine_of(request), scope) as connection:
+    async with scoped_transaction(
+        engine_of(request), scope, answer_before_commit=True
+    ) as connection:
         yield connection
 
 

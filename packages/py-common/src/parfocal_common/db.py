@@ -7,7 +7,7 @@ from contextlib import AbstractAsyncContextManager, asynccontextmanager, suppres
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
-from weakref import WeakKeyDictionary
+from weakref import WeakKeyDictionary, WeakSet
 
 from sqlalchemy import (
     DateTime,
@@ -24,7 +24,12 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_en
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from parfocal_common.data_classes import OPERATIONAL
-from parfocal_common.db_timing import time_queries, timed_statement, timed_transaction
+from parfocal_common.db_timing import (
+    MAY_HAVE_WRITTEN,
+    time_queries,
+    timed_statement,
+    timed_transaction,
+)
 
 logger = logging.getLogger("parfocal.db")
 
@@ -245,27 +250,78 @@ async def run_committed(action: AfterCommit) -> None:
         logger.warning("a step after a saved transaction failed", exc_info=True)
 
 
+COMMITTING_READS: set[asyncio.Task[None]] = set()
+
+
+async def commit_reads(connection: AsyncConnection) -> None:
+    try:
+        await driver_statement(connection, "COMMIT")
+    except Exception:
+        logger.warning("a transaction that only read could not be committed", exc_info=True)
+    finally:
+        await connection.close()
+
+
+def commit_later(connection: AsyncConnection) -> None:
+    task = asyncio.create_task(commit_reads(connection))
+    COMMITTING_READS.add(task)
+    task.add_done_callback(COMMITTING_READS.discard)
+
+
+LET_GO: WeakSet[AsyncConnection] = WeakSet()
+
+
+def only_read(connection: AsyncConnection) -> bool:
+    return (
+        not connection.invalidated
+        and MAY_HAVE_WRITTEN not in connection.info
+        and not WAITING_FOR_COMMIT.get(connection)
+    )
+
+
+def let_go_after_reading(connection: AsyncConnection) -> None:
+    if connection in LET_GO or connection not in WAITING_FOR_COMMIT:
+        return
+    if only_read(connection):
+        LET_GO.add(connection)
+        commit_later(connection)
+
+
+async def reads_committed() -> None:
+    loop = asyncio.get_running_loop()
+    here = [task for task in COMMITTING_READS if task.get_loop() is loop]
+    await asyncio.gather(*here, return_exceptions=True)
+
+
 @asynccontextmanager
 async def scoped_transaction(
-    engine: AsyncEngine, scope: DatabaseScope
+    engine: AsyncEngine, scope: DatabaseScope, *, answer_before_commit: bool = False
 ) -> AsyncGenerator[AsyncConnection]:
     waiting: dict[Hashable, AfterCommit] = {}
     with timed_transaction():
-        async with engine.connect() as connection:
+        connection = await engine.connect().start()
+        try:
             await connection.execution_options(isolation_level="AUTOCOMMIT")
+            connection.info.pop(MAY_HAVE_WRITTEN, None)
             with timed_statement():
                 await driver_statement(connection, begin_in_scope(scope))
             WAITING_FOR_COMMIT[connection] = waiting
             try:
                 yield connection
+                if answer_before_commit:
+                    let_go_after_reading(connection)
             except BaseException:
-                if not connection.invalidated:
+                if connection not in LET_GO and not connection.invalidated:
                     with suppress(DBAPIError):
                         await driver_statement(connection, "ROLLBACK")
                 raise
             finally:
                 WAITING_FOR_COMMIT.pop(connection, None)
-            await driver_statement(connection, "COMMIT")
+            if connection not in LET_GO:
+                await driver_statement(connection, "COMMIT")
+        finally:
+            if connection not in LET_GO:
+                await asyncio.shield(connection.close())
     for action in waiting.values():
         await run_committed(action)
 

@@ -441,7 +441,9 @@ def principal_of(resolved: Resolved) -> Principal:
 
 
 async def service_principal(state: AuthState, token: str) -> ServicePrincipal:
-    async with scoped_transaction(state.engine, AUTH_SCOPE) as connection:
+    async with scoped_transaction(
+        state.engine, AUTH_SCOPE, answer_before_commit=True
+    ) as connection:
         row = (
             await connection.execute(
                 select(
@@ -537,7 +539,9 @@ async def authenticate(request: Request) -> Principal:
     wait: int | None = None
     counted_already = False
     ended_after: int | None = None
-    async with scoped_transaction(state.engine, AUTH_SCOPE) as connection:
+    async with scoped_transaction(
+        state.engine, AUTH_SCOPE, answer_before_commit=True
+    ) as connection:
         checked = await read_session(connection, state, session_id)
         if checked is None:
             ended_after = await end_expired_session(connection, session_id)

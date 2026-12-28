@@ -18,6 +18,7 @@ from parfocal_api.slide_coverage import (
     seen_count,
     slide_grid,
 )
+from parfocal_common.db import let_go_after_reading
 from parfocal_common.ingest import slide_prefix
 from parfocal_common.object_store import StorageError
 
@@ -145,6 +146,7 @@ async def get_slide_tissue(
     response: Response,
 ) -> SlideTissue:
     row = await readable_slide(connection, principal, slide_id)
+    let_go_after_reading(connection)
     grid = slide_grid(row)
     try:
         stored = await store.get_object(f"{slide_prefix(row.tenant_id, slide_id)}{TISSUE_FILE}")
