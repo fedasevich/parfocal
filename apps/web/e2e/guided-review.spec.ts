@@ -9,7 +9,8 @@ test.use({ viewport: { width: 1280, height: 900 } });
 test.describe.configure({ timeout: 120_000 });
 
 const panel = (page: Page) => page.getByTestId("stage-review-objects");
-const answers = (page: Page) => panel(page).getByRole("group", { name: /^Your answer on / });
+const answers = (page: Page) =>
+  page.getByTestId("inspector-objects-foot").getByRole("group", { name: /^Your answer on / });
 const readyCard = (page: Page) => page.getByTestId("guided-ready-card");
 const toastSelector = '[data-slot="undo-toast-host"] [data-slot="toast"]';
 const toast = (page: Page) => page.locator(toastSelector);

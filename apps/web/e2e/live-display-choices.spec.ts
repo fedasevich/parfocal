@@ -51,7 +51,9 @@ test("the Order choice changes which object comes next in a guided review", asyn
 
 test("the Answer buttons choice moves the answers under the slide and back", async ({ page }) => {
   await openGuided(page);
-  const answers = panel(page).getByRole("group", { name: /^Your answer on / });
+  const answers = page
+    .getByTestId("inspector-objects-foot")
+    .getByRole("group", { name: /^Your answer on / });
   await expect(answers).toBeVisible();
   await expect(under(page)).toHaveCount(0);
 

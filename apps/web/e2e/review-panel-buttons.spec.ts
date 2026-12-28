@@ -28,7 +28,11 @@ test("the Guided button starts guided review on the slide and decides an object"
   await expect(switcher(page).getByRole("radio", { name: "Guided" })).toBeChecked();
   const heading = objects.getByRole("heading", { level: 2 });
   const before = (await heading.textContent()) ?? "";
-  await objects.getByRole("button", { name: /Agree/ }).first().click();
+  await page
+    .getByTestId("inspector-objects-foot")
+    .getByRole("button", { name: /Agree/ })
+    .first()
+    .click();
   await expect(heading).not.toHaveText(before);
 });
 
@@ -66,10 +70,14 @@ test("the guided panel's moving buttons are a filled Skip and a quiet Previous",
   await page.goto(`/projects/${p07}/slides/${slide}?task=${rt14}&mode=guided`);
   const objects = page.getByTestId("stage-review-objects");
   await expect(objects).toHaveAttribute("data-ready", "true", { timeout: 25_000 });
-  const skip = objects.getByRole("button", { name: /Skip for now/ });
+  const skip = page
+    .getByTestId("inspector-objects-foot")
+    .getByRole("button", { name: /Skip for now/ });
   await expect(skip).toHaveCSS("border-top-width", "1px");
   await expect(skip).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  const previous = objects.getByRole("button", { name: /Previous/ });
+  const previous = page
+    .getByTestId("inspector-objects-foot")
+    .getByRole("button", { name: /Previous/ });
   await expect(previous).toHaveAttribute("data-variant", "ghost");
   await expect(previous).toBeVisible();
 });

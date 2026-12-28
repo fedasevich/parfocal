@@ -36,11 +36,13 @@ test("guided review has the mock's own panel and walks a slide to the done card"
   await expect(panel(page)).not.toHaveAttribute("data-current", "T5");
   await expect(dot(page, "T5")).toHaveAttribute("title", /^T5, agree/);
   const afterFirst = (await panel(page).getAttribute("data-current")) ?? "";
-  await panel(page)
+  await page
+    .getByTestId("inspector-objects-foot")
     .getByRole("button", { name: /Skip for now/ })
     .click();
   await expect(panel(page)).not.toHaveAttribute("data-current", afterFirst);
-  await panel(page)
+  await page
+    .getByTestId("inspector-objects-foot")
     .getByRole("button", { name: /Previous/ })
     .click();
   await expect(panel(page)).toHaveAttribute("data-current", afterFirst);

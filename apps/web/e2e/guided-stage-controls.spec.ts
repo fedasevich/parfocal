@@ -114,15 +114,15 @@ test("a first run shows four tips each next to its control", async ({ page }) =>
 
   const answers = await box(page.getByRole("group", { name: /^Your answer on / }).first());
   const threeBox = await box(three);
-  expect(threeBox.y).toBeGreaterThanOrEqual(answers.y + answers.height - 1);
-  expect(threeBox.y - (answers.y + answers.height)).toBeLessThan(160);
+  expect(threeBox.y + threeBox.height).toBeLessThanOrEqual(answers.y + 1);
 
   const previous = await box(
-    page.getByTestId("stage-review-objects").getByRole("button", { name: /Previous/ }),
+    page.getByTestId("inspector-objects-foot").getByRole("button", { name: /Previous/ }),
   );
   const fourBox = await box(four);
   expect(fourBox.y + fourBox.height).toBeLessThanOrEqual(previous.y + 1);
-  expect(previous.y - (fourBox.y + fourBox.height)).toBeLessThan(120);
+  expect(fourBox.y).toBeGreaterThanOrEqual(threeBox.y + threeBox.height - 1);
+  expect(previous.y).toBeGreaterThanOrEqual(answers.y + answers.height - 1);
   const got = await box(page.getByRole("button", { name: "Got it, start" }));
   expect(got.y).toBeGreaterThanOrEqual(fourBox.y + fourBox.height - 1);
 });

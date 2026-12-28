@@ -212,7 +212,8 @@ test("the live guided coach and card say a person drew the outline", async ({ pa
       request.url().includes("/decisions/T5") &&
       (request.postDataJSON() as { value: string }).value === "disagree",
   );
-  await card
+  await page
+    .getByTestId("inspector-objects-foot")
     .getByRole("group", { name: "Your answer on T5" })
     .getByRole("button", { name: /Disagree/ })
     .click();

@@ -59,9 +59,15 @@ test("X in guided cell review opens What is wrong for that cell and keeps the re
   ]);
   await pressed(panel, "Artefact", true);
 
-  await panel.getByRole("button", { name: /^Next|Skip for now/ }).click();
+  await page
+    .getByTestId("inspector-objects-foot")
+    .getByRole("button", { name: /^Next|Skip for now/ })
+    .click();
   await expect(panel).not.toHaveAttribute("data-current", "C2");
-  await panel.getByRole("button", { name: /^Previous/ }).click();
+  await page
+    .getByTestId("inspector-objects-foot")
+    .getByRole("button", { name: /^Previous/ })
+    .click();
   await expect(panel).toHaveAttribute("data-current", "C2");
   await blur(page);
   await page.keyboard.press("x");

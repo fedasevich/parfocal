@@ -49,7 +49,9 @@ test("J and Shift+J walk the objects in list order and stop at the first one", a
   for (let step = place - 1; step >= 1; step -= 1) await press(page, "Shift+j", step);
   await page.keyboard.press("Shift+j");
   await expect.poll(() => positionOf(page)).toEqual({ place: 1, total });
-  await expect(panel(page).getByRole("button", { name: /Previous/ })).toBeDisabled();
+  await expect(
+    page.getByTestId("inspector-objects-foot").getByRole("button", { name: /Previous/ }),
+  ).toBeDisabled();
 });
 
 test("J and Shift+J still step after a decision", async ({ page }) => {

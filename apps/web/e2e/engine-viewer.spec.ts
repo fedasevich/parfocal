@@ -150,8 +150,8 @@ test("guided review decides the current object and steps to the next open one", 
   await expect(card).not.toHaveAttribute("data-current", "");
   const first = (await card.getAttribute("data-current")) ?? "";
   expect(first).not.toBe("");
-  await card
-    .getByTestId("stage-review-object")
+  await page
+    .getByTestId("inspector-objects-foot")
     .getByRole("group", { name: /^Your answer on/ })
     .getByRole("button")
     .first()

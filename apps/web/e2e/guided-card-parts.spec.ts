@@ -53,7 +53,7 @@ async function expectWhere(page: Page) {
 }
 
 async function expectMovingOn(page: Page) {
-  const moving = part(page, "moving");
+  const moving = page.locator('[data-part="moving"]');
   await expect(moving.getByRole("button", { name: /^Previous/ })).toBeVisible();
   await expect(moving.getByRole("button", { name: /^Next|Skip for now/ })).toHaveClass(
     /\bbg-accent-fill\b/,
@@ -70,7 +70,7 @@ test("an undecided object shows where you are, the three answers, the fixes and 
   const panel = await openGuided(page);
   const object = (await panel.getAttribute("data-current")) ?? "";
   await shoot(page, "undecided");
-  await expectParts(page, ["where", "ai", "decision", "fix", "moving"]);
+  await expectParts(page, ["where", "ai", "decision", "fix"]);
   await expectWhere(page);
   await expect(part(page, "ai").getByText(/^\d+% sure$/)).toBeVisible();
   await expect(part(page, "decision").getByText("Your decision")).toBeVisible();
@@ -84,7 +84,7 @@ test("an agreed object shows the decision with Change, why and moving on", async
   const panel = await openGuided(page);
   const object = await decideAndReturn(page, panel, /^Agree/);
   await shoot(page, "agree");
-  await expectParts(page, ["where", "ai", "decision", "why", "fix", "moving"]);
+  await expectParts(page, ["where", "ai", "decision", "why", "fix"]);
   await expectWhere(page);
   const row = part(page, "decision").getByTestId("decision-row");
   await expect(row).toHaveAttribute("data-decision", "agree");
@@ -106,7 +106,7 @@ test("an unsure object shows the decision with Change, why and moving on", async
   const panel = await openGuided(page);
   await decideAndReturn(page, panel, /^Not sure/);
   await shoot(page, "unsure");
-  await expectParts(page, ["where", "ai", "decision", "why", "fix", "moving"]);
+  await expectParts(page, ["where", "ai", "decision", "why", "fix"]);
   await expectWhere(page);
   const row = part(page, "decision").getByTestId("decision-row");
   await expect(row).toHaveAttribute("data-decision", "unsure");
@@ -129,7 +129,7 @@ test("a disagreed object shows the decision, the reasons, the optional fix and m
     .click();
   await expect(panel.getByText(`You disagree with the AI on ${object}`)).toBeVisible();
   await shoot(page, "disagree");
-  await expectParts(page, ["where", "ai", "decision", "why", "fix", "moving"]);
+  await expectParts(page, ["where", "ai", "decision", "why", "fix"]);
   await expectWhere(page);
   const row = part(page, "decision").getByTestId("decision-row");
   await expect(row).toHaveAttribute("data-decision", "disagree");

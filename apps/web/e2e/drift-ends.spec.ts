@@ -46,8 +46,12 @@ test("guided review ends with Previous and Skip for now, with no Areas, Measurem
   await page.goto(guided);
   await ready(page);
   const panel = page.getByTestId("stage-inspector");
-  await expect(panel.getByRole("button", { name: "Previous" })).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Skip for now" })).toBeVisible();
+  await expect(
+    page.getByTestId("inspector-objects-foot").getByRole("button", { name: "Previous" }),
+  ).toBeVisible();
+  await expect(
+    page.getByTestId("inspector-objects-foot").getByRole("button", { name: "Skip for now" }),
+  ).toBeVisible();
   await expect(page.getByTestId("area-nav")).toHaveCount(0);
   await expect(page.getByTestId("measurement-list")).toHaveCount(0);
   await expect(panel.getByText("Measurements")).toHaveCount(0);

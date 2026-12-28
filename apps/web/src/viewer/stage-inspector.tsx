@@ -108,7 +108,14 @@ export function StageInspector({
         <div ref={objectsRef} data-testid="inspector-objects" className={slotClass} />
       </>
     ),
-    foot: <div ref={footRef} data-foot-slot="" data-testid="inspector-objects-foot" />,
+    foot: (
+      <div
+        ref={footRef}
+        data-foot-slot=""
+        data-testid="inspector-objects-foot"
+        className="flex flex-col gap-2.5"
+      />
+    ),
   };
   const displayTab = {
     value: "display",

@@ -533,12 +533,18 @@ for (const size of [
     const main = panel.locator('[data-slot="button"][data-variant="primary"]');
     await expect.poll(covered).toEqual([]);
     await expect(main).toHaveText(["Done"]);
-    await expect(panel.getByRole("button", { name: /Previous|Next|Skip for now/ })).toHaveCount(0);
+    await expect(
+      page
+        .getByTestId("inspector-objects-foot")
+        .getByRole("button", { name: /Previous|Next|Skip for now/ }),
+    ).toHaveCount(0);
     await button(page, "Draw from scratch").click();
     await expect.poll(covered).toEqual([]);
     await expect(main).toHaveText(["Finish outline"]);
     await button(page, "Cancel drawing").click();
     await button(page, "Cancel").click();
-    await expect(panel.getByRole("button", { name: /Next|Skip for now/ })).toBeVisible();
+    await expect(
+      page.getByTestId("inspector-objects-foot").getByRole("button", { name: /Next|Skip for now/ }),
+    ).toBeVisible();
   });
 }

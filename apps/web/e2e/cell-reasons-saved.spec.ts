@@ -101,9 +101,15 @@ test("cell reasons show at once, exclude contradictions and come back when the c
   await pressed(panel, "Not a cell", true);
   await pressed(panel, "Artefact", true);
 
-  await panel.getByRole("button", { name: /^Next|Skip for now/ }).click();
+  await page
+    .getByTestId("inspector-objects-foot")
+    .getByRole("button", { name: /^Next|Skip for now/ })
+    .click();
   await expect(panel).not.toHaveAttribute("data-current", "C2");
-  await panel.getByRole("button", { name: /^Previous/ }).click();
+  await page
+    .getByTestId("inspector-objects-foot")
+    .getByRole("button", { name: /^Previous/ })
+    .click();
   await expect(panel).toHaveAttribute("data-current", "C2");
   await openReasons(page, panel);
   await pressed(panel, "Not a cell", true);
