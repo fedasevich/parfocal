@@ -2,6 +2,23 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.150.3 (2026-12-28)
+
+### Performance
+
+- PILOT-186: Start the tools and the AI results once the slide is open
+- PILOT-181: Ask Modal for a server near the database in Frankfurt
+- PILOT-188: Draw the intervals as matrix products and off the main loop
+- PILOT-181: Ask once per task which reviewers a person may see
+
+### Docs
+
+- PILOT-181: Write down the open-ended improvement round as three tasks
+- PILOT-184: Write down three findings of the audit as tasks
+- PILOT-184: Write down three findings of the audit as tasks
+- PILOT-187: Write down two findings of the API audit as tasks
+- PILOT-181: Name the check that asks once per task on the route page
+
 ## v0.150.2 (2026-12-28)
 
 ### Fixes
