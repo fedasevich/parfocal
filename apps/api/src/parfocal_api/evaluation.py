@@ -537,19 +537,6 @@ async def measured_areas(connection: AsyncConnection, asked: Sequence[AreaParts]
     return sorted(rows, key=lambda row: int(row.place))
 
 
-async def agreed_outlines(
-    connection: AsyncConnection,
-    task_id: uuid.UUID,
-    classes: dict[tuple[uuid.UUID, int], str],
-    agreed: set[tuple[uuid.UUID, int]],
-    names: dict[uuid.UUID, str],
-    rulings: Rulings,
-    slide_id: uuid.UUID | None = None,
-) -> tuple[dict[tuple[uuid.UUID, str], list[int]], dict[tuple[uuid.UUID, str], list[str]]]:
-    facts = await task_facts(connection, task_id, rulings, slide_id, "region")
-    return outlines_agreed(classes, agreed, names, facts)
-
-
 def outlines_agreed(
     classes: dict[tuple[uuid.UUID, int], str],
     agreed: set[tuple[uuid.UUID, int]],

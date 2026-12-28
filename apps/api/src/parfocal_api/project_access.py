@@ -12,6 +12,7 @@ from parfocal_api.permissions import (
 )
 from parfocal_api.principals import MemberPrincipal, Principal, ServicePrincipal
 from parfocal_api.problems import NotFoundError
+from parfocal_api.shared_reads import shared_reads
 from parfocal_api.tables import (
     ProjectRole,
     Role,
@@ -177,14 +178,19 @@ async def reads_slide(
     project_id: uuid.UUID,
     slide_id: uuid.UUID,
 ) -> bool:
-    grant = await project_grant(connection, principal, project_id, Permission.SEE_SLIDES)
-    if reads_whole(grant):
-        return True
-    if grant is not Grant.ASSIGNED or not isinstance(principal, MemberPrincipal):
-        return False
+    if not isinstance(principal, MemberPrincipal):
+        return reads_whole(
+            await project_grant(connection, principal, project_id, Permission.SEE_SLIDES)
+        )
     mine = assigned_slides(principal).where(review_assignments.c.slide_id == slide_id)
     judged = adjudicated_slides(principal).where(adjudication_objects.c.slide_id == slide_id)
-    return bool(await connection.scalar(select(or_(mine.exists(), judged.exists()))))
+    async with shared_reads(connection) as reads:
+        granted = reads.start(
+            project_grant(reads.connection, principal, project_id, Permission.SEE_SLIDES)
+        )
+        named = reads.start(reads.connection.scalar(select(or_(mine.exists(), judged.exists()))))
+    grant = granted.result()
+    return reads_whole(grant) or (grant is Grant.ASSIGNED and bool(named.result()))
 
 
 async def require_slide_reading(

@@ -22,6 +22,7 @@ from parfocal_api.project_access import readable_slide
 from parfocal_api.projects import code_of as project_code
 from parfocal_api.review_states import State, TaskStates, states_of_many, tasks_of
 from parfocal_api.review_tasks import code_of as task_code
+from parfocal_api.shared_reads import shared_reads
 from parfocal_api.tables import (
     ProjectRole,
     ResultSource,
@@ -419,30 +420,37 @@ async def describe(
     connection: AsyncConnection, rows: list[Any], cache: dict[uuid.UUID, TaskStates]
 ) -> list[SlideRow]:
     ids = [row.id for row in rows]
+    async with shared_reads(connection) as reads:
+        sets_found = reads.start(
+            reads.connection.execute(
+                select(
+                    result_sets.c.id,
+                    result_sets.c.slide_id,
+                    result_sets.c.name,
+                    result_sets.c.status,
+                    result_sets.c.source,
+                )
+                .where(result_sets.c.slide_id.in_(ids), result_sets.c.deleted_at.is_(None))
+                .order_by(result_sets.c.created_at)
+            )
+        )
+        tasks_found = reads.start(
+            reads.connection.execute(
+                select(review_task_slides.c.slide_id, review_tasks.c.id, review_tasks.c.number)
+                .join(review_tasks, review_tasks.c.id == review_task_slides.c.task_id)
+                .where(review_task_slides.c.slide_id.in_(ids), review_tasks.c.archived_at.is_(None))
+                .order_by(review_tasks.c.created_at, review_tasks.c.number)
+            )
+        )
     sets: dict[uuid.UUID, list[SetRef]] = {}
     sources: dict[uuid.UUID, ResultSource] = {}
-    for item in await connection.execute(
-        select(
-            result_sets.c.id,
-            result_sets.c.slide_id,
-            result_sets.c.name,
-            result_sets.c.status,
-            result_sets.c.source,
-        )
-        .where(result_sets.c.slide_id.in_(ids), result_sets.c.deleted_at.is_(None))
-        .order_by(result_sets.c.created_at)
-    ):
+    for item in sets_found.result():
         sets.setdefault(item.slide_id, []).append(
             SetRef(id=item.id, name=item.name, status=ResultStatus(item.status))
         )
         sources[item.id] = ResultSource(item.source)
     tasks_by_slide: dict[uuid.UUID, list[Any]] = {}
-    for item in await connection.execute(
-        select(review_task_slides.c.slide_id, review_tasks.c.id, review_tasks.c.number)
-        .join(review_tasks, review_tasks.c.id == review_task_slides.c.task_id)
-        .where(review_task_slides.c.slide_id.in_(ids), review_tasks.c.archived_at.is_(None))
-        .order_by(review_tasks.c.created_at)
-    ):
+    for item in tasks_found.result():
         tasks_by_slide.setdefault(item.slide_id, []).append(item)
     wanted = list(
         {task.id for found in tasks_by_slide.values() for task in found}.difference(cache)

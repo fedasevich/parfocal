@@ -21,6 +21,7 @@ from parfocal_api.projects import audit, row_of, visible
 from parfocal_api.review_order import tile
 from parfocal_api.review_states import State
 from parfocal_api.review_tasks import code_of as task_code
+from parfocal_api.shared_reads import shared_reads
 from parfocal_api.slide_counts import MODEL_SET, reviewed
 from parfocal_api.tables import (
     AnnotationKind,
@@ -175,10 +176,12 @@ router = APIRouter(prefix="/api/projects/{project_id}", tags=["projects"])
 async def whole_project(
     connection: AsyncConnection, principal: Principal, project_id: uuid.UUID
 ) -> Any:
-    row = await visible(connection, principal, project_id)
-    if not await sees_whole(connection, principal, project_id):
+    async with shared_reads(connection) as reads:
+        row = reads.start(visible(reads.connection, principal, project_id))
+        whole = reads.start(sees_whole(reads.connection, principal, project_id))
+    if not whole.result():
         raise NotFoundError("Project not found")
-    return row
+    return row.result()
 
 
 def allowance_gb_of(allowance: int | None) -> float | None:
@@ -261,51 +264,58 @@ async def get_project_overview(
     settings: Settings,
 ) -> ProjectOverview:
     project = await whole_project(connection, principal, project_id)
-    sets = (
-        await connection.execute(
-            select(
-                func.count().label("total"),
-                func.coalesce(
-                    func.sum(
-                        result_sets.c.region_count
-                        + result_sets.c.cell_count
-                        + result_sets.c.zone_count
-                    ).filter(result_sets.c.status == ResultStatus.READY),
-                    0,
-                ).label("objects"),
-            ).where(live_sets(project_id))
-        )
-    ).one()
-    groups = (
-        await connection.execute(
-            select(
-                folders.c.id,
-                folders.c.name,
-                folders.c.starts_collapsed,
-                func.count(slides.c.id).label("slide_count"),
+    async with shared_reads(connection) as reads:
+        shared = reads.connection
+        sets_counted = reads.start(
+            shared.execute(
+                select(
+                    func.count().label("total"),
+                    func.coalesce(
+                        func.sum(
+                            result_sets.c.region_count
+                            + result_sets.c.cell_count
+                            + result_sets.c.zone_count
+                        ).filter(result_sets.c.status == ResultStatus.READY),
+                        0,
+                    ).label("objects"),
+                ).where(live_sets(project_id))
             )
-            .outerjoin(
-                slides, and_(slides.c.folder_id == folders.c.id, slides.c.deleted_at.is_(None))
-            )
-            .where(folders.c.project_id == project_id, folders.c.deleted_at.is_(None))
-            .group_by(folders.c.id, folders.c.name, folders.c.starts_collapsed, folders.c.position)
-            .order_by(folders.c.position, folders.c.name_lower, folders.c.id)
         )
-    ).all()
-    files = (
-        await connection.execute(
-            select(
-                slides.c.id,
-                slides.c.label,
-                slides.c.stain,
-                slides.c.file_bytes,
-                reviewed(slides.c.id).label("reviewed"),
+        grouped = reads.start(
+            shared.execute(
+                select(
+                    folders.c.id,
+                    folders.c.name,
+                    folders.c.starts_collapsed,
+                    func.count(slides.c.id).label("slide_count"),
+                )
+                .outerjoin(
+                    slides, and_(slides.c.folder_id == folders.c.id, slides.c.deleted_at.is_(None))
+                )
+                .where(folders.c.project_id == project_id, folders.c.deleted_at.is_(None))
+                .group_by(
+                    folders.c.id, folders.c.name, folders.c.starts_collapsed, folders.c.position
+                )
+                .order_by(folders.c.position, folders.c.name_lower, folders.c.id)
             )
-            .where(live_slides(project_id))
-            .order_by(slides.c.created_at, slides.c.id)
         )
-    ).all()
-    states = await slide_states(connection, project_id)
+        listed = reads.start(
+            shared.execute(
+                select(
+                    slides.c.id,
+                    slides.c.label,
+                    slides.c.stain,
+                    slides.c.file_bytes,
+                    reviewed(slides.c.id).label("reviewed"),
+                )
+                .where(live_slides(project_id))
+                .order_by(slides.c.created_at, slides.c.id)
+            )
+        )
+        stated = reads.start(slide_states(shared, project_id))
+        failed = reads.start(import_failure(shared, project_id))
+    sets = sets_counted.result().one()
+    groups, files, states = grouped.result().all(), listed.result().all(), stated.result()
     done = sum(1 for row in files if row.reviewed)
     return ProjectOverview(
         project_id=project_id,
@@ -340,7 +350,7 @@ async def get_project_overview(
             used_gb=round(sum(row.file_bytes or 0 for row in files) / BYTES_PER_GB, 2),
             allowance_gb=allowance_gb_of(settings.project_storage_allowance_bytes),
         ),
-        import_failure=await import_failure(connection, project_id),
+        import_failure=failed.result(),
     )
 
 

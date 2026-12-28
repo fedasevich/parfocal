@@ -3,19 +3,21 @@ import uuid
 
 import pytest
 from db_support import ApiAs
+from test_adjudications import queued, send
 from test_home import judge
 from test_my_work import submit, task
 from test_review_tasks import MODEL, Study, add_set, insert_id, study
+from test_reviewed_layer import Review
 from workspace_support import join_project, make_project, owner
 
 pytestmark = pytest.mark.db
 
 ROUTES = ("/api/me/home", "/api/me/review-tasks", "/api/me/notification-preferences")
 LIMITS = {"/api/me/home": 10, "/api/me/review-tasks": 4, "/api/me/notification-preferences": 3}
-SLIDES_PAGE = 12
+SLIDES_PAGE = 7
 
 
-def queries(api: ApiAs, s: Study, who: str, route: str) -> int:
+def queries(api: ApiAs, s: Study | Review, who: str, route: str) -> int:
     response = api(s.people[who]).get(route)
     assert response.status_code == 200, response.text
     found = re.search(r'queries;desc="(\d+)"', response.headers["server-timing"])
@@ -116,7 +118,7 @@ def test_one_project_reads_no_more_queries_than_the_list(api: ApiAs, database: s
     assert one <= PROJECTS_PAGE
 
 
-OVERVIEW = 12
+OVERVIEW = 7
 
 
 def test_a_project_overview_reads_a_fixed_number_of_queries_and_counts_in_one_of_them(
@@ -230,3 +232,67 @@ def test_the_tasks_i_assigned_read_a_fixed_number_of_queries_however_many_there_
     for name in ("Round 2", "Round 3"):
         disputed_round(api, database, s, name)
     assert queries(api, s, "owner", "/api/me/assigned-tasks") == small
+
+
+PROJECT_ROUTES = {"overview": 8, "models": 5, "review-tasks": 5}
+TASK_ROUTES = {"": 5, "/states": 6}
+SLIDE_ROUTES = {"objects": 6, "result-stats": 7, "edits/T1/history": 6}
+ADJUDICATIONS = 6
+
+
+def test_the_busy_pages_read_a_handful_of_queries(api: ApiAs, database: str) -> None:
+    r, task_route = queued(api, database)
+    assert send(api, r, task_route, "third", ["T1", "T2"]).status_code == 201
+    limits = {
+        **{f"/api/projects/{r.project}/{name}": most for name, most in PROJECT_ROUTES.items()},
+        **{f"{task_route}{name}": most for name, most in TASK_ROUTES.items()},
+        **{f"{r.base}/{name}": most for name, most in SLIDE_ROUTES.items()},
+    }
+    for who in ("owner", "first"):
+        found = {
+            route: queries(api, r, who, route)
+            for route in limits
+            if who == "owner" or not route.endswith("/overview")
+        }
+        assert {route: n for route, n in found.items() if n > limits[route]} == {}
+    assert len(api(r.people["third"]).get("/api/adjudications").json()) == 1
+    assert queries(api, r, "third", "/api/adjudications") <= ADJUDICATIONS
+
+
+def test_a_reviewer_lists_the_tasks_of_a_project_with_a_fixed_number_of_queries(
+    api: ApiAs, database: str
+) -> None:
+    s = study(database)
+    route = f"/api/projects/{s.project}/review-tasks"
+    disputed_round(api, database, s, "Round 1")
+    small = queries(api, s, "first", route)
+    for name in ("Round 2", "Round 3"):
+        disputed_round(api, database, s, name)
+    assert queries(api, s, "first", route) == small
+
+
+def test_my_adjudications_read_a_fixed_number_of_queries_however_many_tasks(
+    api: ApiAs, database: str
+) -> None:
+    s = study(database)
+    route = "/api/adjudications"
+
+    def ask(name: str) -> None:
+        disputed_round(api, database, s, name)
+        base = f"/api/projects/{s.project}/review-tasks"
+        [made] = [one for one in api(s.people["owner"]).get(base).json() if one["name"] == name]
+        body = {
+            "adjudicator_user_id": s.user("third"),
+            "objects": [{"slide_id": str(s.slides[0]), "object": "T1"}],
+        }
+        sent = api(s.people["owner"]).post(
+            f"/api/review-tasks/{made['id']}/disagreements/adjudications", json=body
+        )
+        assert sent.status_code == 201, sent.text
+
+    ask("Round 1")
+    small = queries(api, s, "third", route)
+    ask("Round 2")
+    ask("Round 3")
+    assert len(api(s.people["third"]).get(route).json()) == 3
+    assert queries(api, s, "third", route) == small

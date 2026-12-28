@@ -201,3 +201,19 @@ def test_my_work_stays_in_its_workspace_and_is_for_members(api: ApiAs, database:
     service = ServicePrincipal(uuid.uuid4(), s.tenant_id, frozenset({"see-slides"}))
     refused = api(service).get("/api/me/slides")
     assert (refused.status_code, refused.json()["code"]) == (403, "members-only")
+
+
+def test_tasks_made_at_the_same_moment_are_listed_by_their_number(
+    api: ApiAs, database: str
+) -> None:
+    s = study(database)
+    made = [task(api, s, name=name, folder_ids=[]) for name in ("One", "Two", "Three")]
+    for one in reversed(made):
+        owner(
+            database,
+            f"UPDATE review_tasks SET created_at = '2026-01-01' WHERE id = '{one['id']}'",
+        )
+    rows = api(s.people["owner"]).get("/api/me/slides", params={"limit": 50}).json()["slides"]
+    listed = [[review["task_code"] for review in row["reviews"]] for row in rows if row["reviews"]]
+    assert len({code for found in listed for code in found}) == 3
+    assert all(found == sorted(found) for found in listed)

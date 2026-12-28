@@ -1,5 +1,5 @@
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -11,6 +11,7 @@ from parfocal_api.permissions import Permission
 from parfocal_api.principals import MemberPrincipal, Principal
 from parfocal_api.problems import ConflictError, ForbiddenError
 from parfocal_api.project_access import project_grant, read_whole_by, readable, reads_whole
+from parfocal_api.shared_reads import shared_reads
 from parfocal_api.tables import (
     DecisionStyle,
     TaskKind,
@@ -110,10 +111,11 @@ async def ai_hidden_on(
 ) -> bool:
     if not isinstance(principal, MemberPrincipal):
         return False
-    if await sees_whole(connection, principal, project_id):
-        return False
     mine = open_first_reads(principal).where(review_assignments.c.slide_id == slide_id)
-    return bool(await connection.scalar(select(mine.exists())))
+    async with shared_reads(connection) as reads:
+        whole = reads.start(sees_whole(reads.connection, principal, project_id))
+        unread = reads.start(reads.connection.scalar(select(mine.exists())))
+    return not whole.result() and bool(unread.result())
 
 
 async def blinded_on(
@@ -366,66 +368,93 @@ async def sees_reviewer(
     me = user_of(principal)
     if reviewer is not None and reviewer == me:
         return True
-    if await sees_whole(connection, principal, project_id):
-        return True
     if me is None or reviewer is None:
-        return False
-    submitted = {
-        row.user_id: row.submitted_at
-        for row in await connection.execute(
-            select(review_assignments.c.user_id, review_assignments.c.submitted_at).where(
-                review_assignments.c.task_id == task_id,
-                review_assignments.c.slide_id == slide_id,
-                review_assignments.c.user_id.in_([me, reviewer]),
+        return await sees_whole(connection, principal, project_id)
+    async with shared_reads(connection) as reads:
+        whole = reads.start(sees_whole(reads.connection, principal, project_id))
+        assigned = reads.start(
+            reads.connection.execute(
+                select(review_assignments.c.user_id, review_assignments.c.submitted_at).where(
+                    review_assignments.c.task_id == task_id,
+                    review_assignments.c.slide_id == slide_id,
+                    review_assignments.c.user_id.in_([me, reviewer]),
+                )
             )
         )
-    }
-    if me not in submitted or reviewer not in submitted:
+        hidden = reads.start(ai_hidden_on(reads.connection, principal, project_id, slide_id))
+        blinded = reads.start(
+            reads.connection.scalar(
+                select(review_tasks.c.blinded).where(review_tasks.c.id == task_id)
+            )
+        )
+    if whole.result():
+        return True
+    submitted = {row.user_id: row.submitted_at for row in assigned.result()}
+    if me not in submitted or reviewer not in submitted or hidden.result():
         return False
-    if await ai_hidden_on(connection, principal, project_id, slide_id):
-        return False
-    blinded = await connection.scalar(
-        select(review_tasks.c.blinded).where(review_tasks.c.id == task_id)
-    )
-    return not blinded or submitted[me] is not None
+    return not blinded.result() or submitted[me] is not None
 
 
 type ReviewerSight = Callable[[uuid.UUID, uuid.UUID | None], bool]
+type TaskSight = Callable[[uuid.UUID, uuid.UUID, uuid.UUID | None], bool]
 
 
 async def reviewer_sight(
     connection: AsyncConnection, principal: Principal, project_id: uuid.UUID, task_id: uuid.UUID
 ) -> ReviewerSight:
-    if await sees_whole(connection, principal, project_id):
-        return lambda _slide_id, _reviewer: True
+    sees = await reviewer_sight_in(connection, principal, project_id, [task_id])
+    return lambda slide_id, reviewer: sees(task_id, slide_id, reviewer)
+
+
+async def reviewer_sight_in(
+    connection: AsyncConnection,
+    principal: Principal,
+    project_id: uuid.UUID,
+    task_ids: Sequence[uuid.UUID],
+) -> TaskSight:
     me = user_of(principal)
     if me is None:
-        return lambda _slide_id, _reviewer: False
-    submitted = {
-        (row.slide_id, row.user_id): row.submitted_at
-        for row in await connection.execute(
-            select(
-                review_assignments.c.slide_id,
-                review_assignments.c.user_id,
-                review_assignments.c.submitted_at,
-            ).where(review_assignments.c.task_id == task_id)
+        whole_reader = await sees_whole(connection, principal, project_id)
+        return lambda _task_id, _slide_id, _reviewer: whole_reader
+    async with shared_reads(connection) as reads:
+        whole = reads.start(sees_whole(reads.connection, principal, project_id))
+        assigned = reads.start(
+            reads.connection.execute(
+                select(
+                    review_assignments.c.task_id,
+                    review_assignments.c.slide_id,
+                    review_assignments.c.user_id,
+                    review_assignments.c.submitted_at,
+                ).where(review_assignments.c.task_id.in_(task_ids))
+            )
         )
+        unread = reads.start(reads.connection.execute(open_first_reads(principal)))
+        blinding = reads.start(
+            reads.connection.execute(
+                select(review_tasks.c.id).where(
+                    review_tasks.c.id.in_(task_ids), review_tasks.c.blinded.is_(True)
+                )
+            )
+        )
+    if whole.result():
+        return lambda _task_id, _slide_id, _reviewer: True
+    submitted = {
+        (row.task_id, row.slide_id, row.user_id): row.submitted_at for row in assigned.result()
     }
-    hidden: set[uuid.UUID] = set()
-    if isinstance(principal, MemberPrincipal):
-        unread = await connection.execute(open_first_reads(principal))
-        hidden.update(row.slide_id for row in unread)
-    blinded = await connection.scalar(
-        select(review_tasks.c.blinded).where(review_tasks.c.id == task_id)
-    )
+    hidden = {row.slide_id for row in unread.result()}
+    blinded = {row.id for row in blinding.result()}
 
-    def sees(slide_id: uuid.UUID, reviewer: uuid.UUID | None) -> bool:
+    def sees(task_id: uuid.UUID, slide_id: uuid.UUID, reviewer: uuid.UUID | None) -> bool:
         if reviewer == me:
             return True
-        mine = (slide_id, me)
-        if reviewer is None or mine not in submitted or (slide_id, reviewer) not in submitted:
+        mine = (task_id, slide_id, me)
+        if (
+            reviewer is None
+            or mine not in submitted
+            or (task_id, slide_id, reviewer) not in submitted
+        ):
             return False
-        return slide_id not in hidden and (not blinded or submitted[mine] is not None)
+        return slide_id not in hidden and (task_id not in blinded or submitted[mine] is not None)
 
     return sees
 

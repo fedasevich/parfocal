@@ -43,6 +43,7 @@ from parfocal_api.review_locks import assignment_held, claim_task, hold_task
 from parfocal_api.review_order import Results, unchecked_objects
 from parfocal_api.review_tasks import readable_task
 from parfocal_api.reviewed_layer import task_slide
+from parfocal_api.shared_reads import shared_reads
 from parfocal_api.submit_gate import require_done
 from parfocal_api.tables import (
     EventKind,
@@ -374,25 +375,31 @@ async def states_of_many(
     if not tasks:
         return {}
     task_ids = [task.id for task in tasks]
-    slide_rows: dict[uuid.UUID, list[Any]] = {}
-    for row in await connection.execute(
-        select(
-            review_task_slides.c.task_id,
-            review_task_slides.c.slide_id,
-            review_task_slides.c.signed_off_at,
-            result_sets.c.status,
-            result_sets.c.source,
-            ingested(),
-        )
-        .join(slides, slides.c.id == review_task_slides.c.slide_id)
-        .outerjoin(result_sets, result_sets.c.id == review_task_slides.c.result_set_id)
-        .where(review_task_slides.c.task_id.in_(task_ids))
-        .order_by(review_task_slides.c.task_id, review_task_slides.c.position)
-    ):
-        slide_rows.setdefault(row.task_id, []).append(row)
     reviewing = [task.id for task in tasks if task.kind == TaskKind.REVIEW]
-    queues = await queues_of(connection, reviewing) if reviewing else {}
-    assignments = await assignment_rows_of(connection, task_ids)
+    async with shared_reads(connection) as reads:
+        listed = reads.start(
+            reads.connection.execute(
+                select(
+                    review_task_slides.c.task_id,
+                    review_task_slides.c.slide_id,
+                    review_task_slides.c.signed_off_at,
+                    result_sets.c.status,
+                    result_sets.c.source,
+                    ingested(),
+                )
+                .join(slides, slides.c.id == review_task_slides.c.slide_id)
+                .outerjoin(result_sets, result_sets.c.id == review_task_slides.c.result_set_id)
+                .where(review_task_slides.c.task_id.in_(task_ids))
+                .order_by(review_task_slides.c.task_id, review_task_slides.c.position)
+            )
+        )
+        queued = reads.start(queues_of(reads.connection, reviewing)) if reviewing else None
+        assigned = reads.start(assignment_rows_of(reads.connection, task_ids))
+    slide_rows: dict[uuid.UUID, list[Any]] = {}
+    for row in listed.result():
+        slide_rows.setdefault(row.task_id, []).append(row)
+    queues = {} if queued is None else queued.result()
+    assignments = assigned.result()
     return {
         task.id: task_states(
             task,
@@ -585,11 +592,13 @@ async def states_shown(
     connection: AsyncConnection, principal: Principal, task_id: uuid.UUID
 ) -> TaskStates:
     task, whole = await readable_task(connection, principal, task_id)
-    states = await states_of(connection, await task_of(connection, task.id))
     if whole:
-        return states
+        return await states_of(connection, task)
+    async with shared_reads(connection) as reads:
+        found = reads.start(states_of(reads.connection, task))
+        sight = reads.start(reviewer_sight(reads.connection, principal, task.project_id, task.id))
+    states, sees = found.result(), sight.result()
     me = user_of(principal)
-    sees = await reviewer_sight(connection, principal, task.project_id, task.id)
     mine: list[SlideState] = []
     for slide in states.slides:
         own = next((r for r in slide.reviewers if r.user_id == me), None)
