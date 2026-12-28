@@ -11,6 +11,7 @@ import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { Skeleton, SkeletonLine } from "@parfocal/ui/components/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@parfocal/ui/components/tooltip";
+import { ZoneTitleTag } from "@parfocal/ui/components/zone";
 import { cn } from "@parfocal/ui/lib/utils";
 import * as React from "react";
 
@@ -392,7 +393,9 @@ function FlowPage({
           "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-accent",
         )}
       >
-        <FlowColumn>{children}</FlowColumn>
+        <ZoneTitleTag value="h2">
+          <FlowColumn>{children}</FlowColumn>
+        </ZoneTitleTag>
       </div>
       <FlowDock more={more}>{bar}</FlowDock>
     </div>

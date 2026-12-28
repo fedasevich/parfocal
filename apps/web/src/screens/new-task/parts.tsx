@@ -224,5 +224,5 @@ export function ToggleRow({
 }
 
 export function GroupTitle({ children }: { children: ReactNode }) {
-  return <h4 className="m-0 text-caption font-semibold text-fg-dim">{children}</h4>;
+  return <h3 className="m-0 text-caption font-semibold text-fg-dim">{children}</h3>;
 }

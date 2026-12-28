@@ -2,7 +2,7 @@ import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible"
 import { Icon } from "@parfocal/ui/components/icon";
 import { cn } from "@parfocal/ui/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
-import type * as React from "react";
+import * as React from "react";
 
 const surfaceVariants = cva("min-w-0 text-fg", {
   variants: {
@@ -53,14 +53,17 @@ const zoneSurface = "rounded-zone border border-surf-edge bg-surf-section";
 
 const zoneHighlight = "border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-surf-hl";
 
+const ZoneTitleTag = React.createContext<"h2" | "h3">("h3");
+
 function ZoneHeading({ title, sub, end }: Pick<ZoneProps, "title" | "sub" | "end">) {
+  const Title = React.useContext(ZoneTitleTag);
   if (!title && !end) return null;
   return (
     <div
       className={cn("flex min-h-5 justify-between gap-2.5", sub ? "items-start" : "items-center")}
     >
       <div className="grid gap-0.5">
-        {title ? <h3 className="m-0 text-body font-semibold text-fg">{title}</h3> : null}
+        {title ? <Title className="m-0 text-body font-semibold text-fg">{title}</Title> : null}
         {sub ? <p className="m-0 text-body-sm text-fg-dim">{sub}</p> : null}
       </div>
       {end}
@@ -266,4 +269,5 @@ export {
   type ZonePartProps,
   type ZoneProps,
   Zones,
+  ZoneTitleTag,
 };
