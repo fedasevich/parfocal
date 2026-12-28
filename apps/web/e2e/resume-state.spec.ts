@@ -25,7 +25,7 @@ test("closing the browser mid-review resumes guided review at the same object", 
   await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&mode=guided&object=T2`);
   const card = page.getByTestId("stage-review-objects");
   await expect(card).toHaveAttribute("data-current", "T2", { timeout: 20_000 });
-  await card.getByRole("button", { name: "Next" }).click();
+  await page.getByTestId("inspector-objects-foot").getByRole("button", { name: "Next" }).click();
   await expect(card).toHaveAttribute("data-current", "T3");
   await expect.poll(() => stored(page)).toContain('"object_id":"T3"');
   const state = await before.storageState();
