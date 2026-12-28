@@ -251,7 +251,7 @@ export function FilesStep(props: StepProps) {
           <ZoneButton
             data-testid="drop-area"
             onClick={() => go("files")}
-            className="grid min-h-95 content-center justify-items-center gap-2.5 border-dashed border-line-strong px-5 py-6 text-center text-body-sm leading-[1.45] text-fg-dim"
+            className="grid min-h-95 content-center [@media(max-height:860px)]:min-h-[clamp(14rem,calc(100dvh-28rem),23.75rem)] [@media(max-height:860px)]:self-start justify-items-center gap-2.5 border-dashed border-line-strong px-5 py-6 text-center text-body-sm leading-[1.45] text-fg-dim"
           >
             <Icon name="upload" size="md" />
             <b className="text-body font-semibold text-fg">

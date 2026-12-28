@@ -384,7 +384,7 @@ export function ModelsSection({ notify, onConnect }: { notify: Notify; onConnect
           </TableHeader>
           <TableBody>
             {loading ? (
-              <SkeletonTableRows label={t`Loading Parfocal models`} rows={3} columns={5} />
+              <SkeletonTableRows label={t`Loading Parfocal models`} rows={5} columns={5} />
             ) : null}
             {parfocal.map((model) => {
               const on = visibility.shownOf(model);
@@ -431,146 +431,148 @@ export function ModelsSection({ notify, onConnect }: { notify: Notify; onConnect
           </TableBody>
         </Table>
       </TableCard>
-      <TableCard
-        title={t`Your lab's models`}
-        sub={t`Models your lab runs on its own server. They show in every model list next to Parfocal's.`}
-      >
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>
-                <Trans>Model</Trans>
-              </TableHead>
-              <TableHead>
-                <Trans>Runs on</Trans>
-              </TableHead>
-              <TableHead>
-                <Trans>Who can run it</Trans>
-              </TableHead>
-              <TableHead className={right}>
-                <Trans>Result sets</Trans>
-              </TableHead>
-              <TableHead>
-                <Trans>Cost per slide</Trans>
-              </TableHead>
-              <TableHead>
-                <Trans>Status</Trans>
-              </TableHead>
-              <TableHead />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading ? (
-              <SkeletonTableRows label={t`Loading your lab's models`} rows={3} columns={7} />
-            ) : null}
-            {lab.map((model) => (
-              <TableRow key={model.id}>
-                <TableCell>
-                  <NameCell
-                    lead={<Icon name="smart" />}
-                    title={model.name}
-                    version={model.version}
-                    sub={model.description}
-                  />
-                </TableCell>
-                <TableCell>{model.runs_on}</TableCell>
-                <TableCell>{model.who_can_run}</TableCell>
-                <TableCell className={cn(right, "font-mono")}>{model.result_sets}</TableCell>
-                <TableCell>
-                  <LabEstimateField
-                    modelId={model.id}
-                    name={model.name}
-                    saved={model.estimate_usd_per_slide}
-                    notify={notify}
-                  />
-                </TableCell>
-                <TableCell>
-                  <ModelStatus model={model} />
-                </TableCell>
-                <TableCell>
-                  <span className="flex items-center justify-end gap-1.5">
-                    {model.status === "answering" ? (
+      {loading ? null : (
+        <>
+          <TableCard
+            title={t`Your lab's models`}
+            sub={t`Models your lab runs on its own server. They show in every model list next to Parfocal's.`}
+          >
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>
+                    <Trans>Model</Trans>
+                  </TableHead>
+                  <TableHead>
+                    <Trans>Runs on</Trans>
+                  </TableHead>
+                  <TableHead>
+                    <Trans>Who can run it</Trans>
+                  </TableHead>
+                  <TableHead className={right}>
+                    <Trans>Result sets</Trans>
+                  </TableHead>
+                  <TableHead>
+                    <Trans>Cost per slide</Trans>
+                  </TableHead>
+                  <TableHead>
+                    <Trans>Status</Trans>
+                  </TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {lab.map((model) => (
+                  <TableRow key={model.id}>
+                    <TableCell>
+                      <NameCell
+                        lead={<Icon name="smart" />}
+                        title={model.name}
+                        version={model.version}
+                        sub={model.description}
+                      />
+                    </TableCell>
+                    <TableCell>{model.runs_on}</TableCell>
+                    <TableCell>{model.who_can_run}</TableCell>
+                    <TableCell className={cn(right, "font-mono")}>{model.result_sets}</TableCell>
+                    <TableCell>
+                      <LabEstimateField
+                        modelId={model.id}
+                        name={model.name}
+                        saved={model.estimate_usd_per_slide}
+                        notify={notify}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <ModelStatus model={model} />
+                    </TableCell>
+                    <TableCell>
+                      <span className="flex items-center justify-end gap-1.5">
+                        {model.status === "answering" ? (
+                          <Button
+                            size="sm"
+                            onClick={() =>
+                              notify(
+                                t`Sent one sample tile: answered in ${model.latency_ms ?? 0} ms, 38 cells (mock)`,
+                              )
+                            }
+                          >
+                            <Trans>Test</Trans>
+                          </Button>
+                        ) : null}
+                      </span>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {!loading && lab.length === 0 ? (
+                  <TableEmpty
+                    colSpan={7}
+                    data-testid="lab-models-empty"
+                    title={t`Your lab has no model connected`}
+                    action={
+                      <Button variant="primary" onClick={onConnect}>
+                        <Icon name="plus" />
+                        <Trans>Connect your own model</Trans>
+                      </Button>
+                    }
+                  >
+                    <Trans>
+                      Connect a model your lab runs on its own server and it shows in every model
+                      list.
+                    </Trans>
+                  </TableEmpty>
+                ) : null}
+              </TableBody>
+            </Table>
+          </TableCard>
+          <Zone title={t`Running now`}>
+            <div>
+              {loading ? (
+                <SkeletonLine width="12rem" className="text-body-sm" />
+              ) : running.length === 0 ? (
+                <span className="text-body-sm text-fg-dim">
+                  <Trans>Nothing is running.</Trans>
+                </span>
+              ) : (
+                running.map((run) => {
+                  const by = personOf(run.started_by);
+                  return (
+                    <div
+                      key={run.id}
+                      className="grid min-h-10 grid-cols-[minmax(0,1fr)_150px_220px_auto] items-center gap-4.5 border-t border-line py-1.75 text-body-sm first:border-t-0"
+                    >
+                      <NameCell
+                        lead={<Icon name="smart" />}
+                        title={run.model}
+                        sub={t`${run.project.code} · ${plural(run.slides, { one: "# slide", other: "# slides" })}`}
+                      />
+                      {by ? <Person person={by} size={20} /> : <span />}
+                      <ProgressBar
+                        value={percent(run.slides_done, run.slides)}
+                        label={t`${run.slides_done} of ${plural(run.slides, { one: "# slide", other: "# slides" })}`}
+                      />
                       <Button
                         size="sm"
-                        onClick={() =>
-                          notify(
-                            t`Sent one sample tile: answered in ${model.latency_ms ?? 0} ms, 38 cells (mock)`,
-                          )
-                        }
+                        variant="ghost"
+                        aria-label={t`Cancel ${run.model} run`}
+                        onClick={() => start(run)}
                       >
-                        <Trans>Test</Trans>
+                        <Trans>Cancel</Trans>
                       </Button>
-                    ) : null}
-                  </span>
-                </TableCell>
-              </TableRow>
-            ))}
-            {!loading && lab.length === 0 ? (
-              <TableEmpty
-                colSpan={7}
-                data-testid="lab-models-empty"
-                title={t`Your lab has no model connected`}
-                action={
-                  <Button variant="primary" onClick={onConnect}>
-                    <Icon name="plus" />
-                    <Trans>Connect your own model</Trans>
-                  </Button>
-                }
-              >
-                <Trans>
-                  Connect a model your lab runs on its own server and it shows in every model list.
-                </Trans>
-              </TableEmpty>
-            ) : null}
-          </TableBody>
-        </Table>
-      </TableCard>
-      <Zone title={t`Running now`}>
-        <div>
-          {loading ? (
-            <SkeletonLine width="12rem" className="text-body-sm" />
-          ) : running.length === 0 ? (
-            <span className="text-body-sm text-fg-dim">
-              <Trans>Nothing is running.</Trans>
-            </span>
-          ) : (
-            running.map((run) => {
-              const by = personOf(run.started_by);
-              return (
-                <div
-                  key={run.id}
-                  className="grid min-h-10 grid-cols-[minmax(0,1fr)_150px_220px_auto] items-center gap-4.5 border-t border-line py-1.75 text-body-sm first:border-t-0"
-                >
-                  <NameCell
-                    lead={<Icon name="smart" />}
-                    title={run.model}
-                    sub={t`${run.project.code} · ${plural(run.slides, { one: "# slide", other: "# slides" })}`}
-                  />
-                  {by ? <Person person={by} size={20} /> : <span />}
-                  <ProgressBar
-                    value={percent(run.slides_done, run.slides)}
-                    label={t`${run.slides_done} of ${plural(run.slides, { one: "# slide", other: "# slides" })}`}
-                  />
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    aria-label={t`Cancel ${run.model} run`}
-                    onClick={() => start(run)}
-                  >
-                    <Trans>Cancel</Trans>
-                  </Button>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </Zone>
-      <InfoLine>
-        <Trans>
-          A model that runs somewhere else can still bring its results in as files, like Lab model
-          v3.0.
-        </Trans>
-      </InfoLine>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </Zone>
+          <InfoLine>
+            <Trans>
+              A model that runs somewhere else can still bring its results in as files, like Lab
+              model v3.0.
+            </Trans>
+          </InfoLine>
+        </>
+      )}
     </>
   );
 }

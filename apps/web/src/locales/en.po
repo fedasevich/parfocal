@@ -6521,6 +6521,7 @@ msgstr "close"
 #: src/screens/upload/overlays.tsx
 #: src/screens/upload/upload-page.tsx
 #: src/screens/viewer/objects-panel.tsx
+#: src/shell/shell-new-project.tsx
 #: src/viewer/stain/stain-panel.tsx
 msgid "Close"
 msgstr "Close"
@@ -9908,6 +9909,7 @@ msgid "Get ready: {0}"
 msgstr "Get ready: {0}"
 
 #: ../../packages/ui/src/components/new-forms.tsx
+#: src/shell/shell-new-project.tsx
 msgid "Gets its number when created"
 msgstr "Gets its number when created"
 
@@ -10035,6 +10037,7 @@ msgstr "Go to Name"
 msgid "Go to sign in"
 msgstr "Go to sign in"
 
+#: src/screens/dataset/dataset-screen.tsx
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Go to sign-off"
 msgstr "Go to sign-off"
@@ -11950,10 +11953,6 @@ msgstr "Loading webhooks"
 msgid "Loading your home"
 msgstr "Loading your home"
 
-#: src/screens/admin/sections.tsx
-msgid "Loading your lab's models"
-msgstr "Loading your lab's models"
-
 #: src/screens/my-work/my-work-screen.tsx
 msgid "Loading your work"
 msgstr "Loading your work"
@@ -13020,6 +13019,7 @@ msgstr "New pinned thread"
 #: src/shell/global-shell.tsx
 #: src/shell/page-title-names.ts
 #: src/shell/palette-labels.tsx
+#: src/shell/shell-new-project.tsx
 msgid "New project"
 msgstr "New project"
 
@@ -15062,6 +15062,10 @@ msgstr "Opened from {mapTitle}, as"
 msgid "Opening"
 msgstr "Opening"
 
+#: src/shell/shell-new-project.tsx
+msgid "Opening the form"
+msgstr "Opening the form"
+
 #: src/routes/go.$notificationId.tsx
 msgid "Opening the notification"
 msgstr "Opening the notification"
@@ -15073,6 +15077,10 @@ msgstr "Opening the objects of this slide"
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "Opening the objects to decide"
 msgstr "Opening the objects to decide"
+
+#: src/screens/evaluation/pdf-overlay-lazy.tsx
+msgid "Opening the preview"
+msgstr "Opening the preview"
 
 #: src/study/trace/replay-panel.tsx
 msgid "Opening the recording"
@@ -15726,6 +15734,7 @@ msgstr "Paused at {0}%: the lab server stopped answering"
 msgid "Paused at {filePercent}%"
 msgstr "Paused at {filePercent}%"
 
+#: src/screens/evaluation/pdf-overlay-lazy.tsx
 #: src/screens/evaluation/pdf-overlay.tsx
 msgid "PDF preview"
 msgstr "PDF preview"

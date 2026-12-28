@@ -18,7 +18,7 @@ test("Edit task shows small breadcrumbs, the task name as the title below, and t
   await page.goto(`/tasks/${rt15}/edit`);
   const edit = page.getByTestId("task-edit");
   const crumbs = edit.getByRole("navigation", { name: "Breadcrumb" });
-  const title = edit.getByRole("heading", { level: 2 }).first();
+  const title = edit.getByRole("heading", { level: 1 }).first();
   await expect(title).toBeVisible();
   await expect(title).not.toHaveText("Edit task");
   await expect(crumbs).toContainText("Review tasks");
@@ -36,7 +36,7 @@ test("New task shows small breadcrumbs with the title on its own line below", as
   await page.goto(`/projects/${p07}/tasks/new?scene=slides`);
   const flow = page.getByTestId("new-task");
   const crumbs = flow.getByRole("navigation", { name: "Breadcrumb" });
-  const title = flow.getByRole("heading", { level: 2 }).first();
+  const title = flow.getByRole("heading", { level: 1 }).first();
   await expect(title).toBeVisible();
   expect(await fontSize(title)).toBeGreaterThan(await fontSize(crumbs));
   const crumbBox = await box(crumbs);

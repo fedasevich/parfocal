@@ -44,7 +44,7 @@ import {
 import { destinations } from "../../shell/destinations.ts";
 import { lazyPart } from "../../shell/lazy-part.ts";
 import { usePageTitleDetail } from "../../shell/page-title.ts";
-import { useRouterLink } from "../../shell/router-link.tsx";
+import { useGoTo, useRouterLink } from "../../shell/router-link.tsx";
 import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
 import { usePeople } from "../project/people.ts";
@@ -710,6 +710,7 @@ function StepStrip({ steps }: { steps: { label: string; state: StepState }[] }) 
 export function DatasetScreen({ taskId }: { taskId: string }) {
   const { t } = useLingui();
   const renderLink = useRouterLink();
+  const goTo = useGoTo();
   const queryClient = useQueryClient();
   const toast = useScreenToast();
   const [filters, setFilters] = useState<PageFilters>(startingFilters);
@@ -906,7 +907,20 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
         {refusal === null ? <StepStrip steps={strip} /> : null}
       </header>
       {refusal !== null ? (
-        <Banner tone="bad" icon="info" inline data-testid="dataset-refusal">
+        <Banner
+          tone="bad"
+          icon="info"
+          inline
+          data-testid="dataset-refusal"
+          actions={
+            unsignedReview || refusedCode === "nothing-signed-off" ? (
+              <Button variant="primary" onClick={() => void goTo(destinations.signOff(taskId))}>
+                <Icon name="check" />
+                <Trans>Go to sign-off</Trans>
+              </Button>
+            ) : undefined
+          }
+        >
           {refusal}
         </Banner>
       ) : null}

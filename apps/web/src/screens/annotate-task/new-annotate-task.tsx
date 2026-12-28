@@ -241,289 +241,291 @@ export function NewAnnotateTask({ projectId, step, preset, slides, onStep }: New
     );
   }
   return (
-    <FlowPage
-      data-testid="new-annotate-task"
-      data-step={step}
-      className="h-full"
-      crumbStart={<SidebarToggle />}
-      crumbs={[
-        { label: project?.name ?? t`Project` },
-        { label: t`Tasks` },
-        { label: t`New annotate task` },
-      ]}
-      title={t`New annotate task`}
-      subtitle={t`Experts draw on a shared layer for each slide and check what the AI made.`}
-      steps={steps}
-      current={index}
-      reached={reached}
-      onStepSelect={(chosenIndex) => {
-        const key = annotateStepKeys[chosenIndex];
-        if (key) onStep(key);
-      }}
-      bar={
-        <FlowBar
-          hint={t`About ${toCheck} objects to check, roughly ${lengthOf(minutes)} per expert`}
-          back={
-            before && !created ? (
-              <Button onClick={() => onStep(before)}>
-                <Trans>Back</Trans>
-              </Button>
-            ) : undefined
-          }
-          primary={
-            created
-              ? { label: t`Open the task`, onClick: () => openCreated(created) }
-              : after
-                ? { label: t`Next`, onClick: () => onStep(after) }
-                : {
-                    label: t`Send to experts`,
-                    onClick: send,
-                    disabled: create.isPending,
-                    blockers,
+    <main className="h-full min-h-0">
+      <FlowPage
+        data-testid="new-annotate-task"
+        data-step={step}
+        className="h-full"
+        crumbStart={<SidebarToggle />}
+        crumbs={[
+          { label: project?.name ?? t`Project` },
+          { label: t`Tasks` },
+          { label: t`New annotate task` },
+        ]}
+        title={t`New annotate task`}
+        subtitle={t`Experts draw on a shared layer for each slide and check what the AI made.`}
+        steps={steps}
+        current={index}
+        reached={reached}
+        onStepSelect={(chosenIndex) => {
+          const key = annotateStepKeys[chosenIndex];
+          if (key) onStep(key);
+        }}
+        bar={
+          <FlowBar
+            hint={t`About ${toCheck} objects to check, roughly ${lengthOf(minutes)} per expert`}
+            back={
+              before && !created ? (
+                <Button onClick={() => onStep(before)}>
+                  <Trans>Back</Trans>
+                </Button>
+              ) : undefined
+            }
+            primary={
+              created
+                ? { label: t`Open the task`, onClick: () => openCreated(created) }
+                : after
+                  ? { label: t`Next`, onClick: () => onStep(after) }
+                  : {
+                      label: t`Send to experts`,
+                      onClick: send,
+                      disabled: create.isPending,
+                      blockers,
+                    }
+            }
+          />
+        }
+      >
+        {step === "kind" ? (
+          <>
+            <Zone title={t`Kind`}>
+              <ChoiceCards
+                legend={t`What the experts do`}
+                value="annotate"
+                onValueChange={(next) => {
+                  if (next === "review") {
+                    void navigate({ to: "/projects/$projectId/tasks/new", params: { projectId } });
                   }
-          }
-        />
-      }
-    >
-      {step === "kind" ? (
-        <>
-          <Zone title={t`Kind`}>
-            <ChoiceCards
-              legend={t`What the experts do`}
-              value="annotate"
-              onValueChange={(next) => {
-                if (next === "review") {
-                  void navigate({ to: "/projects/$projectId/tasks/new", params: { projectId } });
-                }
-              }}
-              choices={[
+                }}
+                choices={[
+                  {
+                    value: "review",
+                    title: t`Review AI results`,
+                    text: t`Experts decide whether each AI result is right, and can redraw an outline that is wrong.`,
+                  },
+                  {
+                    value: "annotate",
+                    title: t`Annotate`,
+                    text: t`Experts draw cells and fix what the AI found. The output is training data.`,
+                  },
+                ]}
+              />
+            </Zone>
+            <Zone
+              title={t`Starting point`}
+              sub={t`A suggestion only. It fills in the next steps, and you can change every setting there.`}
+            >
+              <PresetPicker value={chosen} onValueChange={choosePreset} />
+            </Zone>
+          </>
+        ) : null}
+        {step === "slides" ? (
+          <Zone
+            title={t`Slides`}
+            sub={t`Slides with no result set can be annotated by hand. Slides with one start with the AI objects.`}
+          >
+            {listed.complete && slideRows.length === 0 ? (
+              <p className="m-0 text-body-sm text-fg-dim">
+                <Trans>This project has no slides yet. Upload some first.</Trans>
+              </p>
+            ) : null}
+            <ul className="m-0 grid list-none gap-2 p-0">
+              {slideRows.map((row) => {
+                const on = picked.includes(row.id);
+                return (
+                  <li key={row.id}>
+                    <label className="flex cursor-pointer items-center gap-3 rounded-zone border border-line bg-surf-panel px-3.5 py-2.5 text-body-sm">
+                      <Checkbox
+                        checked={on}
+                        onCheckedChange={() =>
+                          setSlideChoice(
+                            on ? picked.filter((id) => id !== row.id) : [...picked, row.id],
+                          )
+                        }
+                      />
+                      <span className="min-w-0 flex-1 font-medium text-fg">{row.name}</span>
+                      {row.results.length > 0 ? (
+                        <span className="flex flex-wrap gap-1.5">
+                          {row.results.map((result) => (
+                            <StatusTag key={result.id} tone="accent">
+                              {result.name}
+                            </StatusTag>
+                          ))}
+                        </span>
+                      ) : (
+                        <StatusTag>
+                          <Trans>No result set</Trans>
+                        </StatusTag>
+                      )}
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          </Zone>
+        ) : null}
+        {step === "experts" ? (
+          <Zone title={t`Experts`} sub={t`Every expert edits the same layer on each slide.`}>
+            {members.length === 0 ? (
+              <p className="m-0 text-body-sm text-fg-dim">
+                <Trans>No one in this lab can be asked yet.</Trans>
+              </p>
+            ) : null}
+            <ul className="m-0 grid list-none gap-2 p-0">
+              {members.map((member) => {
+                const on = experts.includes(member.user_id);
+                return (
+                  <li key={member.user_id}>
+                    <label className="flex cursor-pointer items-center gap-3 rounded-zone border border-line bg-surf-panel px-3.5 py-2.5 text-body-sm">
+                      <Checkbox
+                        checked={on}
+                        onCheckedChange={() =>
+                          setExpertChoice(
+                            on
+                              ? experts.filter((id) => id !== member.user_id)
+                              : [...experts, member.user_id],
+                          )
+                        }
+                      />
+                      <PersonAvatar person={toPersonInfo(member)} size={24} />
+                      <span className="font-medium text-fg">{member.display_name}</span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          </Zone>
+        ) : null}
+        {step === "check" ? (
+          <Zone
+            title={t`What to check`}
+            sub={
+              hasResult
+                ? t`${checkSummary(options)} The preset filled these in, change any of them.`
+                : t`The preset Annotate by hand has no result set, so there is nothing to check.`
+            }
+          >
+            <CheckOptions values={options} onValuesChange={setOptions} />
+          </Zone>
+        ) : null}
+        {step === "how" ? (
+          <Zone title={t`How it runs`}>
+            <BlindFirstSwitch checked={blind} onCheckedChange={setBlind} />
+          </Zone>
+        ) : null}
+        {step === "send" && created ? (
+          <Zone title={t`Sent`}>
+            <p className="m-0 flex items-center gap-2 text-body-sm text-fg" role="status">
+              <Icon name="check" className="text-ok" />
+              <span>
+                <Trans>
+                  {created.name} was sent to {plural(created.reviewer_count, "expert")}.
+                </Trans>
+              </span>
+            </p>
+          </Zone>
+        ) : null}
+        {step === "send" && !created ? (
+          <Zone title={t`Name and due date`}>
+            <div className="grid gap-4">
+              <FormField
+                id="annotate-task-name-field"
+                labelId="annotate-task-name-label"
+                label={t`Task name`}
+                required
+              >
+                <Input
+                  id="annotate-task-name"
+                  aria-labelledby="annotate-task-name-label"
+                  value={name}
+                  maxLength={80}
+                  placeholder={t`For example, Round 3 · CAMELYON v1.0`}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              </FormField>
+              <FormField
+                id="annotate-task-due-field"
+                labelId="annotate-task-due-label"
+                label={t`Due date`}
+                optional
+              >
+                <DatePicker
+                  aria-labelledby="annotate-task-due-label"
+                  value={dueOn}
+                  today={todayText()}
+                  min={todayText()}
+                  onValueChange={setDueOn}
+                />
+              </FormField>
+            </div>
+          </Zone>
+        ) : null}
+        {step === "send" && !created ? (
+          <Zone title={t`Send`} sub={t`One last look before the experts get the task.`}>
+            {failed ? (
+              <InlineError>
+                <Trans>The task could not be created. Try again.</Trans>
+              </InlineError>
+            ) : null}
+            <SummaryRows
+              rows={[
                 {
-                  value: "review",
-                  title: t`Review AI results`,
-                  text: t`Experts decide whether each AI result is right, and can redraw an outline that is wrong.`,
+                  label: t`Preset`,
+                  value: annotatePresets.find((item) => item.key === chosen)?.title ?? "",
+                  onChange: () => onStep("kind"),
                 },
                 {
-                  value: "annotate",
-                  title: t`Annotate`,
-                  text: t`Experts draw cells and fix what the AI found. The output is training data.`,
+                  label: t`Slides`,
+                  value: t`${plural(picked.length, "slide")}, ${slidesWithResult} with a result set`,
+                  onChange: () => onStep("slides"),
+                },
+                {
+                  label: t`Experts`,
+                  value: plural(experts.length, t`expert`),
+                  onChange: () => onStep("experts"),
+                },
+                {
+                  label: t`Experts check`,
+                  value: scopeNames[options.scope],
+                  onChange: () => onStep("check"),
+                },
+                {
+                  label: t`Unchecked AI cells`,
+                  value: options.exportUnchecked
+                    ? t`Exported marked as not checked`
+                    : t`Left out of the export`,
+                  onChange: () => onStep("check"),
+                },
+                ...(options.scope === "none"
+                  ? []
+                  : [
+                      {
+                        label: t`Start with`,
+                        value:
+                          options.order === "least-sure"
+                            ? t`The cells the AI was least sure of`
+                            : t`Top left to bottom right`,
+                        onChange: () => onStep("check"),
+                      },
+                      {
+                        label: t`Finishing a slide`,
+                        value:
+                          options.rule === "require"
+                            ? t`Only when every cell in scope is checked`
+                            : t`Allowed with cells left unchecked`,
+                        onChange: () => onStep("check"),
+                      },
+                    ]),
+                {
+                  label: t`Blind first`,
+                  value: blind ? t`On` : t`Off`,
+                  onChange: () => onStep("how"),
                 },
               ]}
             />
           </Zone>
-          <Zone
-            title={t`Starting point`}
-            sub={t`A suggestion only. It fills in the next steps, and you can change every setting there.`}
-          >
-            <PresetPicker value={chosen} onValueChange={choosePreset} />
-          </Zone>
-        </>
-      ) : null}
-      {step === "slides" ? (
-        <Zone
-          title={t`Slides`}
-          sub={t`Slides with no result set can be annotated by hand. Slides with one start with the AI objects.`}
-        >
-          {listed.complete && slideRows.length === 0 ? (
-            <p className="m-0 text-body-sm text-fg-dim">
-              <Trans>This project has no slides yet. Upload some first.</Trans>
-            </p>
-          ) : null}
-          <ul className="m-0 grid list-none gap-2 p-0">
-            {slideRows.map((row) => {
-              const on = picked.includes(row.id);
-              return (
-                <li key={row.id}>
-                  <label className="flex cursor-pointer items-center gap-3 rounded-zone border border-line bg-surf-panel px-3.5 py-2.5 text-body-sm">
-                    <Checkbox
-                      checked={on}
-                      onCheckedChange={() =>
-                        setSlideChoice(
-                          on ? picked.filter((id) => id !== row.id) : [...picked, row.id],
-                        )
-                      }
-                    />
-                    <span className="min-w-0 flex-1 font-medium text-fg">{row.name}</span>
-                    {row.results.length > 0 ? (
-                      <span className="flex flex-wrap gap-1.5">
-                        {row.results.map((result) => (
-                          <StatusTag key={result.id} tone="accent">
-                            {result.name}
-                          </StatusTag>
-                        ))}
-                      </span>
-                    ) : (
-                      <StatusTag>
-                        <Trans>No result set</Trans>
-                      </StatusTag>
-                    )}
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
-        </Zone>
-      ) : null}
-      {step === "experts" ? (
-        <Zone title={t`Experts`} sub={t`Every expert edits the same layer on each slide.`}>
-          {members.length === 0 ? (
-            <p className="m-0 text-body-sm text-fg-dim">
-              <Trans>No one in this lab can be asked yet.</Trans>
-            </p>
-          ) : null}
-          <ul className="m-0 grid list-none gap-2 p-0">
-            {members.map((member) => {
-              const on = experts.includes(member.user_id);
-              return (
-                <li key={member.user_id}>
-                  <label className="flex cursor-pointer items-center gap-3 rounded-zone border border-line bg-surf-panel px-3.5 py-2.5 text-body-sm">
-                    <Checkbox
-                      checked={on}
-                      onCheckedChange={() =>
-                        setExpertChoice(
-                          on
-                            ? experts.filter((id) => id !== member.user_id)
-                            : [...experts, member.user_id],
-                        )
-                      }
-                    />
-                    <PersonAvatar person={toPersonInfo(member)} size={24} />
-                    <span className="font-medium text-fg">{member.display_name}</span>
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
-        </Zone>
-      ) : null}
-      {step === "check" ? (
-        <Zone
-          title={t`What to check`}
-          sub={
-            hasResult
-              ? t`${checkSummary(options)} The preset filled these in, change any of them.`
-              : t`The preset Annotate by hand has no result set, so there is nothing to check.`
-          }
-        >
-          <CheckOptions values={options} onValuesChange={setOptions} />
-        </Zone>
-      ) : null}
-      {step === "how" ? (
-        <Zone title={t`How it runs`}>
-          <BlindFirstSwitch checked={blind} onCheckedChange={setBlind} />
-        </Zone>
-      ) : null}
-      {step === "send" && created ? (
-        <Zone title={t`Sent`}>
-          <p className="m-0 flex items-center gap-2 text-body-sm text-fg" role="status">
-            <Icon name="check" className="text-ok" />
-            <span>
-              <Trans>
-                {created.name} was sent to {plural(created.reviewer_count, "expert")}.
-              </Trans>
-            </span>
-          </p>
-        </Zone>
-      ) : null}
-      {step === "send" && !created ? (
-        <Zone title={t`Name and due date`}>
-          <div className="grid gap-4">
-            <FormField
-              id="annotate-task-name-field"
-              labelId="annotate-task-name-label"
-              label={t`Task name`}
-              required
-            >
-              <Input
-                id="annotate-task-name"
-                aria-labelledby="annotate-task-name-label"
-                value={name}
-                maxLength={80}
-                placeholder={t`For example, Round 3 · CAMELYON v1.0`}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </FormField>
-            <FormField
-              id="annotate-task-due-field"
-              labelId="annotate-task-due-label"
-              label={t`Due date`}
-              optional
-            >
-              <DatePicker
-                aria-labelledby="annotate-task-due-label"
-                value={dueOn}
-                today={todayText()}
-                min={todayText()}
-                onValueChange={setDueOn}
-              />
-            </FormField>
-          </div>
-        </Zone>
-      ) : null}
-      {step === "send" && !created ? (
-        <Zone title={t`Send`} sub={t`One last look before the experts get the task.`}>
-          {failed ? (
-            <InlineError>
-              <Trans>The task could not be created. Try again.</Trans>
-            </InlineError>
-          ) : null}
-          <SummaryRows
-            rows={[
-              {
-                label: t`Preset`,
-                value: annotatePresets.find((item) => item.key === chosen)?.title ?? "",
-                onChange: () => onStep("kind"),
-              },
-              {
-                label: t`Slides`,
-                value: t`${plural(picked.length, "slide")}, ${slidesWithResult} with a result set`,
-                onChange: () => onStep("slides"),
-              },
-              {
-                label: t`Experts`,
-                value: plural(experts.length, t`expert`),
-                onChange: () => onStep("experts"),
-              },
-              {
-                label: t`Experts check`,
-                value: scopeNames[options.scope],
-                onChange: () => onStep("check"),
-              },
-              {
-                label: t`Unchecked AI cells`,
-                value: options.exportUnchecked
-                  ? t`Exported marked as not checked`
-                  : t`Left out of the export`,
-                onChange: () => onStep("check"),
-              },
-              ...(options.scope === "none"
-                ? []
-                : [
-                    {
-                      label: t`Start with`,
-                      value:
-                        options.order === "least-sure"
-                          ? t`The cells the AI was least sure of`
-                          : t`Top left to bottom right`,
-                      onChange: () => onStep("check"),
-                    },
-                    {
-                      label: t`Finishing a slide`,
-                      value:
-                        options.rule === "require"
-                          ? t`Only when every cell in scope is checked`
-                          : t`Allowed with cells left unchecked`,
-                      onChange: () => onStep("check"),
-                    },
-                  ]),
-              {
-                label: t`Blind first`,
-                value: blind ? t`On` : t`Off`,
-                onChange: () => onStep("how"),
-              },
-            ]}
-          />
-        </Zone>
-      ) : null}
-    </FlowPage>
+        ) : null}
+      </FlowPage>
+    </main>
   );
 }

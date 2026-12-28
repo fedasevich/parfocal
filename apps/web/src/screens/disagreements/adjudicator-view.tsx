@@ -345,15 +345,6 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
           onDone={() => drawing.commit(settleDrawn(current))}
         />
       ) : null}
-      <DecisionButtons
-        decisionStyle={look.style.kind}
-        classes={look.classes}
-        aiClass={current.ai.class_name}
-        range={{ agreeFrom: look.style.agreeFrom, disagreeTo: look.style.disagreeTo }}
-        label={t`Your decision on ${current.object}`}
-        value={current.decision ?? undefined}
-        onValueChange={decide}
-      />
       <div className="grid gap-1.5">
         <label htmlFor="adjudication-note" className="text-body-sm font-semibold">
           <Trans>
@@ -379,23 +370,34 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
   );
   const foot =
     allDone || !current ? undefined : (
-      <div className="flex items-center justify-between">
-        <Button
-          variant="ghost"
-          disabled={position === 0}
-          title={position === 0 ? t`This is the first object` : undefined}
-          onClick={() => stepTo(position - 1)}
-        >
-          <Icon name="back" />
-          <Trans>Previous</Trans>
-          <Keycap action={previousObjectAction} size="sm" />
-        </Button>
-        <Button variant="ghost" onClick={() => stepTo(position + 1)}>
-          {current.decision ? t`Next` : t`Skip for now`}
-          <Keycap action={nextObjectAction} size="sm" />
-          <Icon name="next" />
-        </Button>
-      </div>
+      <>
+        <DecisionButtons
+          decisionStyle={look.style.kind}
+          classes={look.classes}
+          aiClass={current.ai.class_name}
+          range={{ agreeFrom: look.style.agreeFrom, disagreeTo: look.style.disagreeTo }}
+          label={t`Your decision on ${current.object}`}
+          value={current.decision ?? undefined}
+          onValueChange={decide}
+        />
+        <div className="flex items-center justify-between">
+          <Button
+            variant="ghost"
+            disabled={position === 0}
+            title={position === 0 ? t`This is the first object` : undefined}
+            onClick={() => stepTo(position - 1)}
+          >
+            <Icon name="back" />
+            <Trans>Previous</Trans>
+            <Keycap action={previousObjectAction} size="sm" />
+          </Button>
+          <Button variant="ghost" onClick={() => stepTo(position + 1)}>
+            {current.decision ? t`Next` : t`Skip for now`}
+            <Keycap action={nextObjectAction} size="sm" />
+            <Icon name="next" />
+          </Button>
+        </div>
+      </>
     );
   const slideLabels = [...new Set(objects.map((object) => object.slide_label))];
   if ([adjudicationQuery, taskQuery].some(failedToLoad)) {
@@ -465,7 +467,7 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
         renderLink={renderLink}
         accountSlot={<AccountMenu me={me} person={personOf(me)} />}
       />
-      <div className="grid min-h-0 grid-cols-[minmax(0,1fr)_470px]">
+      <main className="grid min-h-0 grid-cols-[minmax(0,1fr)_470px]">
         <div className="relative flex min-h-0 overflow-hidden bg-canvas">
           {shown && task ? (
             <Link
@@ -520,7 +522,7 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
             },
           ]}
         />
-      </div>
+      </main>
     </div>
   );
 }

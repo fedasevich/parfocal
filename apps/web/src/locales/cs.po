@@ -6519,6 +6519,7 @@ msgstr ""
 #: src/screens/upload/overlays.tsx
 #: src/screens/upload/upload-page.tsx
 #: src/screens/viewer/objects-panel.tsx
+#: src/shell/shell-new-project.tsx
 #: src/viewer/stain/stain-panel.tsx
 msgid "Close"
 msgstr ""
@@ -9903,6 +9904,7 @@ msgid "Get ready: {0}"
 msgstr ""
 
 #: ../../packages/ui/src/components/new-forms.tsx
+#: src/shell/shell-new-project.tsx
 msgid "Gets its number when created"
 msgstr ""
 
@@ -10030,6 +10032,7 @@ msgstr ""
 msgid "Go to sign in"
 msgstr ""
 
+#: src/screens/dataset/dataset-screen.tsx
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Go to sign-off"
 msgstr ""
@@ -11945,10 +11948,6 @@ msgstr ""
 msgid "Loading your home"
 msgstr ""
 
-#: src/screens/admin/sections.tsx
-msgid "Loading your lab's models"
-msgstr ""
-
 #: src/screens/my-work/my-work-screen.tsx
 msgid "Loading your work"
 msgstr ""
@@ -13015,6 +13014,7 @@ msgstr ""
 #: src/shell/global-shell.tsx
 #: src/shell/page-title-names.ts
 #: src/shell/palette-labels.tsx
+#: src/shell/shell-new-project.tsx
 msgid "New project"
 msgstr ""
 
@@ -15057,6 +15057,10 @@ msgstr ""
 msgid "Opening"
 msgstr ""
 
+#: src/shell/shell-new-project.tsx
+msgid "Opening the form"
+msgstr ""
+
 #: src/routes/go.$notificationId.tsx
 msgid "Opening the notification"
 msgstr ""
@@ -15067,6 +15071,10 @@ msgstr ""
 
 #: src/screens/disagreements/adjudicator-view.tsx
 msgid "Opening the objects to decide"
+msgstr ""
+
+#: src/screens/evaluation/pdf-overlay-lazy.tsx
+msgid "Opening the preview"
 msgstr ""
 
 #: src/study/trace/replay-panel.tsx
@@ -15721,6 +15729,7 @@ msgstr ""
 msgid "Paused at {filePercent}%"
 msgstr ""
 
+#: src/screens/evaluation/pdf-overlay-lazy.tsx
 #: src/screens/evaluation/pdf-overlay.tsx
 msgid "PDF preview"
 msgstr ""

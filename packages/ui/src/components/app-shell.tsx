@@ -88,6 +88,7 @@ type TopBarProps = React.ComponentProps<"header"> & {
   workspaceSlot?: React.ReactNode;
   onSearch?: (() => void) | undefined;
   onNewProject?: (() => void) | undefined;
+  onNewProjectIntent?: (() => void) | undefined;
   newProject?: boolean | undefined;
   onUpload?: (() => void) | undefined;
   upload?: boolean | undefined;
@@ -109,6 +110,7 @@ function TopBar({
   workspaceSlot,
   onSearch,
   onNewProject,
+  onNewProjectIntent,
   newProject,
   onUpload,
   upload,
@@ -153,7 +155,13 @@ function TopBar({
       </button>
       <span className="flex-1" />
       {newProject === false ? null : (
-        <Button variant="ghost" data-tour="top-new-project" onClick={onNewProject}>
+        <Button
+          variant="ghost"
+          data-tour="top-new-project"
+          onClick={onNewProject}
+          onPointerEnter={onNewProjectIntent}
+          onFocus={onNewProjectIntent}
+        >
           <Icon name="folder" />
           <span className="max-md:sr-only">
             <Trans>New project</Trans>
@@ -265,7 +273,9 @@ function Sidebar({ sections, active, renderLink = anchorLink, className, ...prop
               ) : (
                 <span />
               )}
-              <span className="truncate">{item.label}</span>
+              <span className="truncate" title={item.label}>
+                {item.label}
+              </span>
               {item.tag ? (
                 <CategoryTag>{item.tag}</CategoryTag>
               ) : item.count !== undefined ? (

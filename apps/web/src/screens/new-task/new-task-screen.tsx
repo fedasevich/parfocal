@@ -612,45 +612,49 @@ function NewTaskFlow({
 
   return (
     <>
-      <FlowPage
-        data-testid="new-task"
-        data-step={page}
-        className="h-full"
-        renderLink={renderLink}
-        crumbStart={<SidebarToggle />}
-        crumbs={[
-          { label: data.projectName, href: `${projectHref}?tab=slides` },
-          { label: t`Review tasks`, href: `${projectHref}?tab=tasks` },
-          { label: sent ? (sentCode ?? "") : taskTitle },
-        ]}
-        title={
-          sent ? (
-            <>
-              <span className="font-mono">{sentCode}</span> · {sentName}
-            </>
-          ) : (
-            taskTitle
-          )
-        }
-        subtitle={sent ? undefined : <span className="font-mono">{data.code}</span>}
-        steps={steps}
-        current={Math.min(index, stepKeys.length - 1)}
-        reached={Math.max(flow.reached, Math.min(index, stepKeys.length - 1))}
-        onStepSelect={(chosen) => {
-          const key = stepKeys[chosen];
-          if (key && draft.seen.includes(key)) go(key);
-        }}
-        status={sent ? sentLine : undefined}
-        bar={bar}
-      >
-        {page === "kind" ? <KindStep {...stepProps} /> : null}
-        {page === "slides" ? <SlidesStep {...stepProps} /> : null}
-        {page === "reviewers" ? <ReviewersStep {...stepProps} /> : null}
-        {page === "check" ? <CheckStep {...stepProps} /> : null}
-        {page === "how" ? <HowStep {...stepProps} /> : null}
-        {page === "send" ? <SendStep {...stepProps} /> : null}
-        {sent && sentCode !== null ? <SentPanel draft={draft} data={data} code={sentCode} /> : null}
-      </FlowPage>
+      <main className="h-full min-h-0">
+        <FlowPage
+          data-testid="new-task"
+          data-step={page}
+          className="h-full"
+          renderLink={renderLink}
+          crumbStart={<SidebarToggle />}
+          crumbs={[
+            { label: data.projectName, href: `${projectHref}?tab=slides` },
+            { label: t`Review tasks`, href: `${projectHref}?tab=tasks` },
+            { label: sent ? (sentCode ?? "") : taskTitle },
+          ]}
+          title={
+            sent ? (
+              <>
+                <span className="font-mono">{sentCode}</span> · {sentName}
+              </>
+            ) : (
+              taskTitle
+            )
+          }
+          subtitle={sent ? undefined : <span className="font-mono">{data.code}</span>}
+          steps={steps}
+          current={Math.min(index, stepKeys.length - 1)}
+          reached={Math.max(flow.reached, Math.min(index, stepKeys.length - 1))}
+          onStepSelect={(chosen) => {
+            const key = stepKeys[chosen];
+            if (key && draft.seen.includes(key)) go(key);
+          }}
+          status={sent ? sentLine : undefined}
+          bar={bar}
+        >
+          {page === "kind" ? <KindStep {...stepProps} /> : null}
+          {page === "slides" ? <SlidesStep {...stepProps} /> : null}
+          {page === "reviewers" ? <ReviewersStep {...stepProps} /> : null}
+          {page === "check" ? <CheckStep {...stepProps} /> : null}
+          {page === "how" ? <HowStep {...stepProps} /> : null}
+          {page === "send" ? <SendStep {...stepProps} /> : null}
+          {sent && sentCode !== null ? (
+            <SentPanel draft={draft} data={data} code={sentCode} />
+          ) : null}
+        </FlowPage>
+      </main>
       {modal === "addslides" ? (
         <AddSlidesModal
           draft={draft}

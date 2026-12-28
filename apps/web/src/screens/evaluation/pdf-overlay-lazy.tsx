@@ -1,4 +1,6 @@
+import { useLingui } from "@lingui/react/macro";
 import type { TemplatePreviewDraft } from "@parfocal/api-client";
+import { Loader } from "@parfocal/ui/components/loader";
 import { lazy, Suspense } from "react";
 
 const TaskOverlay = lazy(async () => ({
@@ -7,6 +9,21 @@ const TaskOverlay = lazy(async () => ({
 const TemplateOverlay = lazy(async () => ({
   default: (await import("./pdf-overlay.tsx")).TemplatePdfOverlay,
 }));
+
+export const preloadPdfOverlay = () => void import("./pdf-overlay.tsx").catch(() => undefined);
+
+function PdfFrame() {
+  const { t } = useLingui();
+  return (
+    <div
+      className="fixed inset-x-0 top-12 bottom-0 z-40 grid place-items-center bg-page"
+      role="dialog"
+      aria-label={t`PDF preview`}
+    >
+      <Loader label={t`Opening the preview`} />
+    </div>
+  );
+}
 
 const SavedTemplateOverlay = lazy(async () => ({
   default: (await import("./pdf-overlay.tsx")).SavedTemplatePdfOverlay,
@@ -20,7 +37,7 @@ export function LazySavedTemplatePdf({
   onClose: () => void;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PdfFrame />}>
       <SavedTemplateOverlay templateId={templateId} onClose={onClose} />
     </Suspense>
   );
@@ -28,7 +45,7 @@ export function LazySavedTemplatePdf({
 
 export function LazyTaskPdf({ taskId, onClose }: { taskId: string; onClose: () => void }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PdfFrame />}>
       <TaskOverlay taskId={taskId} onClose={onClose} />
     </Suspense>
   );
@@ -42,7 +59,7 @@ export function LazyTemplatePdf({
   onClose: () => void;
 }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PdfFrame />}>
       <TemplateOverlay draft={draft} onClose={onClose} />
     </Suspense>
   );
