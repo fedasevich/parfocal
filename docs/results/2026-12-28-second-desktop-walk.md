@@ -59,6 +59,7 @@ Severity is high (a person is blocked or misled), medium (slower or confusing) o
 | 28 | Study console | Two sections share the name "Uploaded results" | low | open |
 | 29 | Slide viewer after the old comments address, side panel | The canvas and the resize handle show no focus ring to the script | low | open, the viewer is being changed by another task |
 | 30 | Home | The app tour offer arrives late and moves the content | low | open |
+| 31 | Admin AI models, 1280 by 720 | The hint in the cost per slide box was cut to "$ per sli" | low | fixed |
 
 ## Interpretation
 
