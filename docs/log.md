@@ -4,6 +4,9 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-28
 
+- Released and deployed v0.150.4 (deploy run 52318514538, cost TODO): slide first on slow computers (PILOT-186), every slide of a large project and fewer repeated requests (PILOT-184, PILOT-185), adjudication and task number races (PILOT-187), desktop walk fixes (PILOT-182).
+- PILOT-190 (a request that only reads answers before its commits): 2 of the 7 round trips of a small request no longer hold up its answer, and thumbnails and the tissue mask give their connection back before they read storage.
+- PILOT-189 (the evaluation page asks a few questions instead of a hundred): evaluation, report and disagreement queue send 7, 6 and 7 statements instead of 34, 37 and 29 (local median) through shared_reads.py, which sends reads that wait at the same moment as one statement. 927 stored answers are byte for byte the same. One read-only pg_settings query on Neon main, no cost.
 - PILOT-182 (desktop walk fixes): 8 of 9 findings fixed, held by desktop-reach.spec.ts at 1280 by 720. Left: the reason beside a disabled Submit, and Not sure touching the bottom edge in guided review.
 - CI of v0.150.3 failed on 5 browser tests. The viewer change of PILOT-186 made the slide visible 1.4 s later on a slow computer, because outlines loaded while the slide settled. Corrected in b645bdfb: data loads from the start, outlines draw after the slide. Slow computer 2.3 s against 3.0 s in v0.150.2. Numbers in the 2026-12-28 speed round result.
 - Released and deployed v0.150.3 (deploy run 52303462031, cost TODO): server placed near Frankfurt, evaluation 15 to 31 times cheaper, reviewer sight asked once per task, viewer opens its layers earlier (PILOT-181, faster warm pages, PILOT-186, the viewer shows what it has sooner, PILOT-188, the evaluation no longer blocks the server).
