@@ -26,15 +26,15 @@ Severity is high (a person is blocked or misled), medium (slower or confusing) o
 | # | Screen | What is wrong | Severity | State |
 |---|--------|---------------|----------|-------|
 | 1 | Invitation, account step | Name, password and specialty fields were saved nowhere, and the password was prefilled with a made-up value next to a fixed "Strong" meter | high | fixed |
-| 2 | Invitation, account step | A refused join showed no message beside the button, and a signed out person had no way to sign in and come back | high | fixed |
-| 3 | Invitation, account step | Unticking the terms box did not hold back the join | high | fixed |
+| 2 | Invitation | A refused join showed no message beside the button, and a new person lost the invitation on the way through sign-in and sign-up | high | fixed, the return address now travels through both and the email code, and only the invitation-for-someone-else code asks for another address |
+| 3 | Invitation and sign-up | The terms box started ticked and did not hold back the invitation join | high | fixed, both start unticked and say so beside the box |
 | 4 | Invitation, landing | Decline only showed a "(mock)" notice that claimed the inviter was told | high | fixed by removing it |
 | 5 | Invitation, account step | A second link named one hospital's single sign-on and did the same as the main button | medium | fixed by removing it |
 | 6 | Setup at 1280 by 720 | The right column was wider than the window, so the Next button, the third role card and the hint were cut off | high | fixed in the shared auth layout |
 | 7 | Sign-in | An empty or half filled form answered "The email or password is wrong" | medium | fixed |
 | 8 | Sign-up | What is wrong showed in one banner at the bottom instead of beside the field | medium | fixed, the shared auth field takes an error |
-| 9 | Comments page of a task | A mock on a real address: fixed AI set name, a made-up pin over a still picture, a close button that does nothing. The annotate More menu "Ask for a second opinion" leads to it | high | open, product choice |
-| 10 | Admin API, tokens | Revoke acts on one click with no confirm, and focus falls to the page body afterwards | medium | open, product choice |
+| 9 | Comments page of a task | A mock on a real address: fixed AI set name, a made-up pin over a still picture, a close button that did nothing. The annotate More menu "Ask for a second opinion" led to it | high | fixed, the menu item and the mock are gone and the address opens the slide with its Comments tab |
+| 10 | Admin API, tokens | Revoke acted on one click with no confirm, and focus fell to the page body afterwards | medium | fixed, it asks once inside the button and focus goes to New token |
 | 11 | Connect a model, template editor | No `main` landmark | medium | fixed |
 | 12 | Setup, shared report refusal | No `h1` | medium | fixed |
 | 13 | Study join | The tab title was only "Parfocal" | low | fixed |
@@ -45,7 +45,7 @@ Severity is high (a person is blocked or misled), medium (slower or confusing) o
 | 18 | Every page inside the app shell | The `main` landmark sits inside the "Page content" region | low | open |
 | 19 | Admin API, study console, settings | Small layout shifts while loading (0.11, 0.10 and 0.05 cumulative) | low | open |
 | 20 | Settings | The dialog has an `h2` title and no `main` of its own, which is usual for a modal over an inert page. Its search field showed no ring to the script | low | open |
-| 21 | Invitation, account step | The terms box starts ticked | low | open, kept as it was |
+| 21 | Invitation landing | "Accept and create my account" opened the join step even for a signed out person | medium | fixed, a signed out person goes to sign-up |
 | 22 | Sign-in lock, expired and no access scenes | Draft scenes with "(mock)" texts, reachable only by typing the address. The real lock is a separate part | low | open |
 
 ## Interpretation
@@ -54,7 +54,5 @@ The worst faults sat in onboarding, which no earlier walk had opened. Escape and
 
 ## Follow-ups
 
-- TODO owner choice for finding 9, the comments page. (a) Remove "Ask for a second opinion" and send the old address to the viewer's Comments tab, recommended because [ADR 0060](../adr/0060-no-sign-out-permissions-or-guest-scope.md) (no sign out permissions or guest scope) removed second opinions. (b) Build a real comments page. (c) Leave it.
 - TODO owner choice for finding 15, the two wizards. (a) Point "Annotate these slides" and the tour at the main wizard with Annotate chosen and remove the second one, recommended. (b) Keep both and give them the same steps and names.
-- TODO owner choice for finding 10. (a) Ask "Yes, revoke" inside the button, as Team nudge all does, recommended. (b) Keep one click.
-- TODO owner choice for finding 1. Accepting an invitation now asks only for consent. Building a real account step on the invite page would need the identity provider.
+- TODO owner choice for finding 1. Accepting an invitation now asks only for consent. (a) Keep that step, recommended. (b) Drop it and join from the landing page.
