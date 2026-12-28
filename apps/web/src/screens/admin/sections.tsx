@@ -19,6 +19,7 @@ import {
   useRestoreProject,
   useSetWorkspaceSettings,
   useShowModel,
+  useTestConnectedLabModel,
 } from "@parfocal/api-client";
 import { NameCell, SettingRow } from "@parfocal/ui/components/admin";
 import { Button } from "@parfocal/ui/components/button";
@@ -47,6 +48,7 @@ import { useEffect, useRef, useState } from "react";
 import { destinations } from "../../shell/destinations.ts";
 import { useGoTo } from "../../shell/router-link.tsx";
 import { percent } from "../format.ts";
+import { problemText } from "../onboarding/auth-inputs.tsx";
 import { projectColour } from "../palette.ts";
 import { usePeople } from "../people.ts";
 import { okData } from "../placeholder.tsx";
@@ -145,7 +147,7 @@ export function ProjectsSection({ notify }: { notify: Notify }) {
           </TableHeader>
           <TableBody>
             {projectList === undefined ? (
-              <SkeletonTableRows label={t`Loading projects`} rows={4} columns={6} />
+              <SkeletonTableRows label={t`Loading projects`} rows={4} columns={6} twoLine />
             ) : null}
             {projects.map((project) => {
               const owner = project.members.find((member) => member.role === "owner");
@@ -351,6 +353,25 @@ export function ModelsSection({ notify, onConnect }: { notify: Notify; onConnect
   const data = okData(useListAiModels().data);
   const personOf = usePeople();
   const visibility = useModelVisibility(notify);
+  const test = useTestConnectedLabModel();
+  const runTest = (modelId: string, name: string) =>
+    test.mutate(
+      { modelId },
+      {
+        onSuccess: (response) => {
+          if (response.status !== 200) return;
+          const result = response.data;
+          const cells = result.tiles.reduce((sum, tile) => sum + tile.cells, 0);
+          notify(
+            result.outcome === "follows-contract"
+              ? t`${name} answered in ${result.answered_ms} ms with ${cells} cells on the sample tiles.`
+              : t`${name} answered, but not in the Parfocal format. Check the model server.`,
+          );
+        },
+        onError: (problem) =>
+          notify(problemText(problem, t`${name} could not be tested. Try again.`)),
+      },
+    );
   const { cancelled, start } = useRunCancellation(notify);
   const loading = data === undefined;
   const parfocal = (data?.models ?? []).filter((model) => model.source === "parfocal");
@@ -491,11 +512,8 @@ export function ModelsSection({ notify, onConnect }: { notify: Notify; onConnect
                         {model.status === "answering" ? (
                           <Button
                             size="sm"
-                            onClick={() =>
-                              notify(
-                                t`Sent one sample tile: answered in ${model.latency_ms ?? 0} ms, 38 cells (mock)`,
-                              )
-                            }
+                            busy={test.isPending && test.variables?.modelId === model.id}
+                            onClick={() => runTest(model.id, model.name)}
                           >
                             <Trans>Test</Trans>
                           </Button>

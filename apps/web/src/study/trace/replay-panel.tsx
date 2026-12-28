@@ -377,6 +377,7 @@ export function ReplayPanel(props: {
               {recorded ? (
                 <div
                   ref={host}
+                  inert
                   className="[&_.replayer-mouse]:hidden [&_iframe]:border-0"
                   style={{
                     width: viewportWidth,
@@ -442,6 +443,7 @@ export function ReplayPanel(props: {
               ) : recorded ? null : (
                 <iframe
                   title={t`Replay screen`}
+                  inert
                   sandbox=""
                   srcDoc={html}
                   style={{

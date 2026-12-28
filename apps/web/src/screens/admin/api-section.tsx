@@ -195,7 +195,7 @@ function TokensZone({ notify }: { notify: Notify }) {
         </TableHeader>
         <TableBody>
           {accountList === undefined ? (
-            <SkeletonTableRows label={t`Loading tokens`} rows={4} columns={4} />
+            <SkeletonTableRows label={t`Loading tokens`} rows={3} columns={4} twoLine />
           ) : null}
           {rows.map(({ account, token }) => (
             <TableRow key={token.id}>
@@ -314,7 +314,12 @@ function WebhooksZone({ direction }: { direction: Webhook["direction"] }) {
         </TableHeader>
         <TableBody>
           {hookList === undefined ? (
-            <SkeletonTableRows label={t`Loading webhooks`} rows={4} columns={5} />
+            <SkeletonTableRows
+              label={t`Loading webhooks`}
+              rows={incoming ? 2 : 1}
+              columns={5}
+              twoLine={!incoming}
+            />
           ) : null}
           {hooks.map((hook) => (
             <TableRow key={hook.id}>

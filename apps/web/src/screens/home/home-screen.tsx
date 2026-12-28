@@ -301,7 +301,7 @@ function ProjectCard({ project, members }: { project: HomeProject; members: Proj
           <span className="whitespace-nowrap">{plural(project.slides, "slide")}</span> ·{" "}
           <span className="whitespace-nowrap">{plural(project.result_sets, "result set")}</span>
         </small>
-        <div className="flex items-center justify-end">
+        <div className="flex min-h-5.5 items-center justify-end">
           {faces.length > 0 ? <AvatarStack people={faces} size={22} max={3} /> : null}
         </div>
         <ProgressBar value={reviewed} label={t`Reviewed`} valueText={`${reviewed}%`} />

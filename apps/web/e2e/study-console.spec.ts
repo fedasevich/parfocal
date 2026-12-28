@@ -49,6 +49,11 @@ test("the console counts a participant's tasks and replays their own styled roun
 
   await row.getByRole("button", { name: "Replay" }).click();
   const replay = moderator.getByTestId("study-replay-section");
+  const close = replay.getByRole("button", { name: "Close the replay" });
+  await expect(close).toBeFocused();
+  await close.click();
+  await expect(row.getByRole("button", { name: "Replay" })).toBeFocused();
+  await row.getByRole("button", { name: "Replay" }).click();
   await expect(replay).toHaveAttribute("data-code", code);
   await expect(replay.getByTestId(`replay-chip-${first?.id}`)).toBeVisible();
   await expect(replay.getByTestId(`replay-chip-${second?.id}`)).toBeVisible();

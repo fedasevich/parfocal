@@ -15,7 +15,7 @@ import {
   TableRow,
 } from "@parfocal/ui/components/table";
 import { StatusTag } from "@parfocal/ui/components/tag";
-import { Zone } from "@parfocal/ui/components/zone";
+import { Zone, ZoneTitleTag } from "@parfocal/ui/components/zone";
 import { lazyText } from "@parfocal/ui/lib/lazy-text";
 import type { ReactNode } from "react";
 import {
@@ -56,8 +56,8 @@ const unknownRefusal = {
 
 function Shell({ children }: { children: ReactNode }) {
   return (
-    <main className="mx-auto grid w-full max-w-4xl content-start gap-6 px-4 py-8 sm:px-8">
-      {children}
+    <main className="mx-auto grid w-full max-w-6xl content-start gap-6 px-4 py-8 sm:px-8">
+      <ZoneTitleTag value="h2">{children}</ZoneTitleTag>
     </main>
   );
 }

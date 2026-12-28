@@ -7,7 +7,7 @@ test("a narrow window gives the page its full width and opens the sidebar over i
 }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto(`/projects/${p07}?tab=slides`);
-  const content = page.getByRole("region", { name: "Page content" });
+  const content = page.getByRole("group", { name: "Page content" });
   const sidebar = page.getByRole("navigation", { name: "Main" });
   const show = page.getByRole("button", { name: "Show the sidebar" });
   await expect(page.getByTestId("slide-row").first()).toBeVisible();

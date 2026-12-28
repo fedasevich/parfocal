@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { Icon } from "@parfocal/ui/components/icon";
 import { scrollRegionProps } from "@parfocal/ui/lib/scroll-region";
@@ -77,16 +78,21 @@ function TableRow({
   );
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+function TableHead({ className, children, ...props }: React.ComponentProps<"th">) {
+  const { t } = useLingui();
+
   return (
     <th
+      aria-label={children === undefined ? t`Actions` : undefined}
       data-slot="table-head"
       className={cn(
         "h-(--density-head-h) px-2 py-(--density-head-y) text-left align-middle text-caption font-semibold whitespace-nowrap text-fg-dim [&:has([role=checkbox])]:pr-0",
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+    </th>
   );
 }
 

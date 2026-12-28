@@ -366,6 +366,7 @@ function AppShell({
         )}
         <div
           {...scrollRegionProps(t`Page content`)}
+          role="group"
           inert={side !== undefined && side !== null && floating}
           aria-busy={pending || undefined}
           data-pending={pending || undefined}

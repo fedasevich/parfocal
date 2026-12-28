@@ -54,7 +54,7 @@ const productRoutes: Record<string, readonly string[]> = {
   "settings.index.tsx": [],
   "setup.tsx": [],
   "shared-reports.$token.tsx": [],
-  "sign-in.tsx": ["email", "sso", "forgot", "reset", "passkey", "passkeyqr", "lock", "lockkey"],
+  "sign-in.tsx": ["email", "sso", "forgot", "reset", "passkey", "passkeyqr"],
   "sign-up.tsx": ["form", "verify"],
   "study.console.tsx": [],
   "study.index.tsx": [],

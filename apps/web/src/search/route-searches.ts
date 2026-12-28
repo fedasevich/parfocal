@@ -245,8 +245,6 @@ export const signInSearch = lenientSearch({
     "passkeyqr",
     "forgot",
     "reset",
-    "lock",
-    "lockkey",
   ]),
   return_to: z.string().optional(),
   sso: z.literal("none").optional(),

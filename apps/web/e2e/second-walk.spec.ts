@@ -1,3 +1,4 @@
+import { pilotTasks } from "../src/study/study-model.ts";
 import { expect, type Page, test } from "./a11y.ts";
 
 type Refusal = { status: number; code?: string; title: string };
@@ -220,3 +221,104 @@ for (const [path, card] of [
     await expect(page.getByRole("main").getByRole("heading", { level: 3 })).toHaveCount(0);
   });
 }
+
+test("testing a lab model asks the server and says what it answered", async ({ page }) => {
+  await page.goto("/admin?section=models");
+  const asked = page.waitForRequest((request) => /\/models\/[^/]+\/test$/.test(request.url()));
+  await page.getByRole("button", { name: "Test", exact: true }).first().click();
+  await asked;
+  await expect(
+    page.getByText(/answered in \d+ ms with \d+ cells on the sample tiles/),
+  ).toBeVisible();
+});
+
+test("columns that hold buttons have a name for screen readers", async ({ page }) => {
+  await page.goto("/admin?section=api");
+  await expect(page.getByRole("columnheader", { name: "Actions" })).toHaveCount(1);
+});
+
+test("the main landmark sits inside no other landmark", async ({ page }) => {
+  await page.goto("/team");
+  await expect(page.getByRole("main")).toBeVisible();
+  await expect(page.getByRole("region").filter({ has: page.getByRole("main") })).toHaveCount(0);
+});
+
+const shiftOf = (page: Page) =>
+  page.evaluate(() => (window as unknown as { shifted: number }).shifted);
+
+for (const [path, ready, most] of [
+  ["/settings/display", "Display", 0.02],
+  ["/admin?section=api", "P07 incoming", 0.05],
+  ["/admin?section=projects", "Class lists", 0.025],
+  ["/study/console", "No participant yet", 0.05],
+] as const) {
+  test(`${path} keeps its layout while it loads`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(() => {
+      const state = window as unknown as { shifted: number };
+      state.shifted = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as unknown as {
+          value: number;
+          hadRecentInput: boolean;
+        }[]) {
+          if (!entry.hadRecentInput) state.shifted += entry.value;
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    await page.goto(path, { waitUntil: "networkidle" });
+    await expect(page.getByText(ready).first()).toBeVisible();
+    expect(await shiftOf(page)).toBeLessThan(most);
+  });
+}
+
+test("a shared report shows its whole tables at 1280 wide, under second level headings", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/tasks/00000000-0000-4000-8007-000000000014/evaluation");
+  await page.getByRole("button", { name: /Compare and share/ }).click();
+  await page.getByRole("button", { name: "Read-only link" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: /Make a link/ }).click();
+  const field = dialog.getByRole("textbox", { name: "New link" });
+  await expect(field).toHaveValue(/\/shared-reports\/\w+$/);
+  const link = new URL(await field.inputValue());
+  const reader = await context.newPage();
+  await reader.setViewportSize({ width: 1280, height: 720 });
+  await reader.goto(link.pathname);
+  await expect(reader.getByRole("heading", { level: 2, name: "Decisions" })).toBeVisible();
+  await expect(reader.getByRole("heading", { level: 3 })).toHaveCount(0);
+  const cut = await reader.locator("table").evaluateAll(
+    (tables) =>
+      tables.filter((table) => {
+        const box = table.parentElement;
+        return box !== null && box.scrollWidth > box.clientWidth + 1;
+      }).length,
+  );
+  expect(cut).toBe(0);
+});
+
+test("the keyboard stays out of the screen a replay shows", async ({ page }) => {
+  test.setTimeout(120_000);
+  test.info().annotations.push({
+    type: "skip-axe",
+    description: "axe cannot enter the sandboxed replay frame",
+  });
+  await page.goto("/study/console");
+  await page.getByLabel("Task set JSON").fill(JSON.stringify(pilotTasks));
+  await page.getByRole("button", { name: "Save tasks" }).click();
+  await page.getByLabel("Participant code").fill("P1");
+  await page.getByRole("button", { name: "Start session" }).click();
+  const popup = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "Start task", exact: true }).click();
+  const task = await popup;
+  await task.getByTestId("slide-row").filter({ hasText: "tumor_044" }).click();
+  await expect(page.getByTestId("study-task-card")).toContainText("2/10", { timeout: 30_000 });
+  const replay = page.getByRole("button", { name: "Replay" }).first();
+  await expect(replay).toBeEnabled({ timeout: 30_000 });
+  await replay.click();
+  await expect(page.getByTestId("replay-stage")).toHaveAttribute("data-ready", "true");
+  await expect(page.getByTestId("replay-screen")).toHaveAttribute("inert", "");
+});

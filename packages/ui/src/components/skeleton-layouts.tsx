@@ -162,9 +162,10 @@ type SkeletonTableRowsProps = {
   label: string;
   rows?: number;
   columns: number;
+  twoLine?: boolean;
 };
 
-function SkeletonTableRows({ label, rows = 5, columns }: SkeletonTableRowsProps) {
+function SkeletonTableRows({ label, rows = 5, columns, twoLine = false }: SkeletonTableRowsProps) {
   return (
     <>
       {Array.from({ length: rows }, (_, row) => (
@@ -185,6 +186,9 @@ function SkeletonTableRows({ label, rows = 5, columns }: SkeletonTableRowsProps)
                 width={columnWidths[(row + column) % columnWidths.length] ?? "50%"}
                 className="max-w-full"
               />
+              {twoLine && column === 0 ? (
+                <SkeletonLine width="40%" className="max-w-full text-caption" />
+              ) : null}
             </TableCell>
           ))}
         </TableRow>

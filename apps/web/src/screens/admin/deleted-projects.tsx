@@ -63,7 +63,7 @@ export function DeletedProjectsZone({ notify }: { notify: Notify }) {
         </TableHeader>
         <TableBody>
           {deletedList === undefined ? (
-            <SkeletonTableRows label={t`Loading deleted projects`} rows={4} columns={3} />
+            <SkeletonTableRows label={t`Loading deleted projects`} rows={2} columns={3} />
           ) : null}
           {deleted.map((project) => (
             <TableRow key={project.id}>

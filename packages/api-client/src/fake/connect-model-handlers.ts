@@ -113,6 +113,7 @@ const incomplete = () =>
 export function connectModelHandlers(): RequestHandler[] {
   return [
     getGetLabModelConnectionMockHandler(() => toLabModelConnection()),
+    http.post("*/api/tenant/models/:modelId/test", () => HttpResponse.json(passingTest)),
     http.post("*/api/tenant/models/test", async ({ request }) => {
       const body = (await request.json()) as LabModelTestRequest | null;
       if (!body?.address) return incomplete();

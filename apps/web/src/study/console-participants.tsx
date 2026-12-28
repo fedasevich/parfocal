@@ -20,7 +20,7 @@ import {
 } from "@parfocal/ui/components/table";
 import { StatusTag, type StatusTagProps } from "@parfocal/ui/components/tag";
 import { useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { okData, QueryState } from "../screens/placeholder.tsx";
 import { type ConsoleRow, consoleRows, type ParticipantState } from "./console-model.ts";
 import { expiryWhen, timeOf } from "./remote-progress-time.ts";
@@ -127,6 +127,8 @@ type Replay = {
   session: StudySession | undefined;
 };
 
+const focusOnOpen = (button: HTMLButtonElement | null) => button?.focus();
+
 export function ConsoleParticipants() {
   const tasks = round5Tasks;
   const { t } = useLingui();
@@ -162,12 +164,14 @@ export function ConsoleParticipants() {
   const [asking, setAsking] = useState<ConsoleRow | null>(null);
   const [replay, setReplay] = useState<Replay | null>(null);
   const [fetching, setFetching] = useState<string | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const sessions = (okData(listing.data)?.sessions ?? []).map(fromServer);
   const rows = consoleRows(sessions, links, tasks.length);
 
   const showReplay = async (row: ConsoleRow) => {
     if (row.sessionKey === undefined) return;
     const key = row.sessionKey;
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setFetching(key);
     try {
       setReplay({
@@ -183,7 +187,7 @@ export function ConsoleParticipants() {
 
   return (
     <>
-      <QueryState label={t`participants`} query={listing}>
+      <QueryState label={t`participant list`} query={listing} sections={1}>
         {rows.length === 0 ? (
           <p className="px-5 py-6 text-body-sm text-fg-dim" data-testid="study-participants-empty">
             <Trans>
@@ -363,7 +367,15 @@ export function ConsoleParticipants() {
                 </span>
               ) : null}
             </div>
-            <Button size="sm" variant="ghost" onClick={() => setReplay(null)}>
+            <Button
+              ref={focusOnOpen}
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setReplay(null);
+                opener.current?.focus();
+              }}
+            >
               <Trans>Close the replay</Trans>
             </Button>
           </div>

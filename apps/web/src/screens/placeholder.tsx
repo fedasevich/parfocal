@@ -29,12 +29,13 @@ export function Placeholder({ title, builtBy, route, children }: PlaceholderProp
 }
 
 type QueryStateProps = {
+  sections?: number;
   label: string;
   query: Parameters<typeof failedToLoad>[0];
   children: ReactNode;
 };
 
-export function QueryState({ label, query, children }: QueryStateProps) {
+export function QueryState({ label, query, sections = 4, children }: QueryStateProps) {
   const { t } = useLingui();
 
   if (failedToLoad(query)) {
@@ -46,7 +47,7 @@ export function QueryState({ label, query, children }: QueryStateProps) {
       />
     );
   }
-  if (query.isPending) return <SkeletonPanel label={t`Loading ${label}`} sections={4} />;
+  if (query.isPending) return <SkeletonPanel label={t`Loading ${label}`} sections={sections} />;
   return <section aria-label={label}>{children}</section>;
 }
 
