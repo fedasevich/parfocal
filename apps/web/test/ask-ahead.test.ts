@@ -75,7 +75,7 @@ test("a page asks for its own data beside the question who is signed in", () => 
   ]);
   assert.deepEqual(askedAt(`/projects/${project}`), [
     "/api/me",
-    `/api/me/slides?project_id=${project}`,
+    `/api/me/slides?project_id=${project}&limit=200`,
     `/api/projects/${project}`,
     `/api/projects/${project}/overview`,
     `/api/projects/${project}/slides`,

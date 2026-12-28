@@ -1,4 +1,5 @@
-import { useGetFirstRead, useGetMe, useGetReviewTask, useListMySlides } from "@parfocal/api-client";
+import { useGetFirstRead, useGetMe, useGetReviewTask } from "@parfocal/api-client";
+import { useEverySlide } from "../every-slide.ts";
 import { okData } from "../screens/placeholder.tsx";
 import { blindedOn } from "./blinded.ts";
 
@@ -15,12 +16,10 @@ export function useBlindedOn(taskId: string | undefined, slideId: string): boole
       refetchOnMount: false,
     },
   });
-  const mySlides = okData(
-    useListMySlides(
-      { project_id: projectId },
-      { query: { enabled: projectId !== "" && task?.blinded === true } },
-    ).data,
-  )?.slides;
+  const mySlides = useEverySlide(
+    { project_id: projectId },
+    { enabled: projectId !== "" && task?.blinded === true },
+  ).slides;
   const myState = mySlides
     ?.find((slide) => slide.id === slideId)
     ?.reviews.find((review) => review.task_id === taskId && review.user_id === me)?.state;

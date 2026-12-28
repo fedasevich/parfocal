@@ -4,7 +4,6 @@ import {
   useGetProject,
   useGetProjectOverview,
   useListFolders,
-  useListMySlides,
   useListProjectResultSets,
   useListReviewTasks,
 } from "@parfocal/api-client";
@@ -30,6 +29,7 @@ import { TabCount, Tabs, TabsList, TabsTrigger } from "@parfocal/ui/components/t
 import { cn } from "@parfocal/ui/lib/utils";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
+import { useEverySlide } from "../../every-slide.ts";
 import { useFormat } from "../../format.ts";
 import { justAskedMs } from "../../session/ask-ahead.ts";
 import { lazyPart } from "../../shell/lazy-part.ts";
@@ -108,7 +108,7 @@ export function ProjectPage({
   const tasksQuery = useListReviewTasks(projectId);
   const tasks = okData(tasksQuery.data) ?? [];
   const slidesFirst = { query: { enabled: view.tab === "slides" } };
-  useListMySlides({ project_id: projectId }, slidesFirst);
+  useEverySlide({ project_id: projectId }, slidesFirst.query);
   useListFolders(projectId, slidesFirst);
   useListProjectResultSets(projectId, slidesFirst);
   const people = usePeople();

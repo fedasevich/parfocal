@@ -14,6 +14,7 @@ import { PinnedSlideStrip } from "@parfocal/ui/components/review-popovers";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useEverySlide } from "../every-slide.ts";
 import { ViewingNow } from "../presence/viewing-now.tsx";
 import { formatDue } from "../screens/format.ts";
 import { okData } from "../screens/placeholder.tsx";
@@ -34,7 +35,6 @@ import {
   withNeighbours,
 } from "./live-slides.ts";
 import { LiveSlidesPopover } from "./live-slides-popover.tsx";
-import { useProjectSlideRows } from "./project-slide-rows.ts";
 import { resultSetOnScreen } from "./result-set-state.ts";
 import type { ReturnKind } from "./return-page.ts";
 import { SavePictureButton } from "./save-picture.tsx";
@@ -197,8 +197,8 @@ const awaited = (query: { isPending: boolean; fetchStatus: string }) =>
 
 export function LiveTopBar(props: LiveTopBarProps) {
   const { projectId, slideId, task, load, scopeKnown } = props;
-  const mySlidesQuery = useProjectSlideRows(projectId);
-  const mySlides = mySlidesQuery.data ?? [];
+  const listedSlides = useEverySlide({ project_id: projectId });
+  const mySlides = listedSlides.slides ?? [];
   const placed = okData(useListProjectSlides(projectId).data) ?? [];
   const folderBySlide = new Map(placed.map((slide) => [slide.id, slide.folder]));
   const projectSlides: LiveSlideRow[] = mySlides.map((slide) => ({
@@ -220,7 +220,7 @@ export function LiveTopBar(props: LiveTopBarProps) {
     folderSlideIds: load?.folder?.slideIds,
   });
   const list = task?.kind === "count" ? listed : withNeighbours(listed, neighbours);
-  const ownOrderKnown = list.scope === "task" || !awaited(mySlidesQuery);
+  const ownOrderKnown = list.scope === "task" || (!awaited(listedSlides) && !listedSlides.more);
   const placeKnown =
     scopeKnown &&
     (list.scope === "folder"

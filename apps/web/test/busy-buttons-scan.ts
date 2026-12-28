@@ -333,9 +333,12 @@ function componentRange(scan: Scan, component: string | undefined): Binding | un
   return (scan.bindings.get(component) ?? []).find((binding) => binding.body !== undefined);
 }
 
+const readingModules = new Set([join(webSource, "every-slide.ts")]);
+
 const exportMarks = new Map<string, boolean>();
 
 function exportFires(file: string, name: string): boolean {
+  if (readingModules.has(file)) return false;
   const key = `${file}#${name}`;
   const known = exportMarks.get(key);
   if (known !== undefined) return known;

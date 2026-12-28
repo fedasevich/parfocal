@@ -87,11 +87,12 @@ import {
 import { annotateStubTaskId, rt13, rt18 } from "./scenario-review.ts";
 import { opinionForms, studyTemplates, taskSlides } from "./scenario-task.ts";
 import { annotateTaskClasses, annotateTaskSlides } from "./shared-layer-handlers.ts";
+import { slidePageOf } from "./slide-pages.ts";
 import { withParticipantTasks } from "./study-participant.ts";
 import { lastChangeOf } from "./task-activity-handlers.ts";
 import { outlineOverlapOf } from "./task-outline-overlap.ts";
 import { addedResultSets } from "./upload-handlers.ts";
-import { toSlideRow } from "./work-handlers.ts";
+import { bulkSlideRows, bulkSlidesAsked, toSlideRow } from "./work-handlers.ts";
 
 const projectOf = (idOrCode: string): ScenarioProject =>
   projects.find((candidate) => candidate.id === idOrCode || candidate.code === idOrCode) ??
@@ -586,7 +587,9 @@ export function projectHandlers(): RequestHandler[] {
     http.get("*/api/me/slides", ({ request }) => {
       const projectId = new URL(request.url).searchParams.get("project_id");
       if (projectId) {
-        return HttpResponse.json({ slides: projectSlideRows(projectId), next_cursor: null });
+        const rows = projectSlideRows(projectId);
+        const bulk = bulkSlideRows(rows, bulkSlidesAsked());
+        return HttpResponse.json(slidePageOf([...rows, ...bulk], request));
       }
       const viewed = viewedSlideOf(request);
       if (viewed === undefined || !unlistedSlide(viewed)) return undefined;
