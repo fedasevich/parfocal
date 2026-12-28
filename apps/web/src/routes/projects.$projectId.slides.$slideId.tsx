@@ -3,6 +3,7 @@ import { GuidedGate } from "../screens/review/guided-gate.tsx";
 import { viewerTabs } from "../screens/viewer/viewer-tabs.ts";
 import { type SlideSearch, slideSearch } from "../search/route-searches.ts";
 import { unknownValuesOf } from "../search/unknown-values.ts";
+import { slideEntered } from "../session/ask-ahead.ts";
 import { slidePath } from "../shell/slide-link.ts";
 import { EngineViewer } from "../viewer/engine-viewer.tsx";
 import { openSlideEarly } from "../viewer/load-engine.ts";
@@ -46,7 +47,12 @@ export const Route = createFileRoute("/projects/$projectId/slides/$slideId")({
           : (search.mode ?? modeOfWorkspace(search.workspace, search.task !== undefined)),
     });
   },
-  loader: ({ params, cause }) => openSlideEarly(params.slideId, cause),
+  loader: ({ params, cause, location }) => {
+    openSlideEarly(params.slideId, cause);
+    if (cause !== "enter") return;
+    const { task, mode } = location.search as SlideSearch;
+    slideEntered({ projectId: params.projectId, slideId: params.slideId, taskId: task, mode });
+  },
   component: SlideView,
 });
 

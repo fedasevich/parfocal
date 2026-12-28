@@ -2,12 +2,14 @@ import {
   getGetDisagreementQueueQueryOptions,
   getGetEvaluationReportQueryOptions,
   getGetMeQueryOptions,
+  getGetMyAvailabilityQueryOptions,
   getGetMyChecklistQueryOptions,
   getGetMyHomeQueryOptions,
   getGetMySettingLayersQueryOptions,
   getGetProjectOverviewQueryOptions,
   getGetProjectQueryOptions,
   getGetReviewTaskQueryOptions,
+  getGetSessionPolicyQueryOptions,
   getGetTaskEvaluationQueryOptions,
   getGetTaskReportLayoutQueryOptions,
   getListEvaluationChangesQueryOptions,
@@ -15,13 +17,15 @@ import {
   getListMyReviewTasksQueryOptions,
   getListProjectSlidesQueryOptions,
   getListProjectsQueryOptions,
-  getListReviewObjectsQueryOptions,
+  getListTenantMembersQueryOptions,
   listMyReviewTasks,
 } from "@parfocal/api-client";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import { everySlideOptions } from "../every-slide-options.ts";
+import { primeSlide } from "../viewer/load-engine.ts";
 import { locksAt } from "./lock-rules.ts";
 import { type SeenBefore, seenBefore } from "./seen-before.ts";
+import { askSlideAhead, type SlidePlace } from "./slide-ahead.ts";
 
 type Ask = (client: QueryClient) => Promise<unknown>;
 type Askable = { readonly queryKey: QueryKey; readonly queryFn?: unknown };
@@ -48,6 +52,21 @@ const askingEverySlide =
   (project: string): Ask =>
   (client) =>
     client.infiniteQuery({ ...everySlideOptions({ project_id: project }), meta: askedAhead });
+
+const viewing =
+  (place: SlidePlace): Ask =>
+  (client) => {
+    primeSlide(place.slideId);
+    askSlideAhead(client, place);
+    return Promise.resolve();
+  };
+
+const aroundTheViewer: readonly Ask[] = [
+  asking(getGetMySettingLayersQueryOptions()),
+  asking(getGetSessionPolicyQueryOptions()),
+  asking(getGetMyAvailabilityQueryOptions()),
+  asking(getListTenantMembersQueryOptions()),
+];
 
 let myTasks: { readonly at: number; readonly answer: MyTasks } | null = null;
 
@@ -98,7 +117,17 @@ export function questionsOf({ pathname, search }: Place, pages: readonly string[
     ];
   }
   const reviewed = taskPath.exec(pathname)?.[1];
-  if (reviewed !== undefined) return [asking(getGetReviewTaskQueryOptions(reviewed)), askMyTasks()];
+  if (reviewed !== undefined) {
+    const chosen = new URLSearchParams(search).get("slide");
+    return [
+      ...(chosen !== null && wholeId.test(chosen)
+        ? [viewing({ slideId: chosen, taskId: reviewed })]
+        : []),
+      asking(getGetReviewTaskQueryOptions(reviewed)),
+      askMyTasks(),
+      ...aroundTheViewer,
+    ];
+  }
   const evaluated = evaluationPath.exec(pathname)?.[1];
   if (evaluated !== undefined && opened(evaluated)) {
     return [
@@ -111,16 +140,30 @@ export function questionsOf({ pathname, search }: Place, pages: readonly string[
       asking(getGetReviewTaskQueryOptions(evaluated)),
     ];
   }
-  const slide = slidePath.exec(pathname)?.[2];
-  const task = new URLSearchParams(search).get("task");
-  if (slide === undefined || task === null || !wholeId.test(task)) return [];
+  const [, projectId, slideId] = slidePath.exec(pathname) ?? [];
+  if (slideId === undefined) return [];
+  const query = new URLSearchParams(search);
+  const task = query.get("task");
+  if (task !== null && !wholeId.test(task)) return [];
   return [
-    asking(getGetReviewTaskQueryOptions(task)),
-    asking(getListReviewObjectsQueryOptions(task, slide)),
+    viewing({
+      projectId,
+      slideId,
+      taskId: task ?? undefined,
+      mode: query.get("mode") ?? undefined,
+    }),
+    ...aroundTheViewer,
   ];
 }
 
+let appClient: QueryClient | null = null;
+
+export function slideEntered(place: SlidePlace, seen: SeenBefore = seenBefore()): void {
+  if (appClient !== null && seen[0]) askSlideAhead(appClient, place);
+}
+
 export function askAhead(client: QueryClient, place: Place, seen: SeenBefore = seenBefore()): void {
+  appClient = client;
   if (!locksAt(place.pathname)) return;
   client.query(getGetMeQueryOptions()).catch(() => {});
   const [person, ...pages] = seen;

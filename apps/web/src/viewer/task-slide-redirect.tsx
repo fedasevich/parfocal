@@ -8,12 +8,13 @@ import {
 import { Loader } from "@parfocal/ui/components/loader";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Navigate, useLocation } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { okData } from "../screens/placeholder.tsx";
 import type { SlideSearch } from "../search/route-searches.ts";
-import { joinedMyTasks, myTasksAskedAhead } from "../session/ask-ahead.ts";
+import { joinedMyTasks, myTasksAskedAhead, slideEntered } from "../session/ask-ahead.ts";
 import { NotFoundPage, ServerErrorPage } from "../shell/issue-pages.tsx";
 import { slidePath } from "../shell/slide-link.ts";
+import { openSlideEarly } from "./load-engine.ts";
 import type { LivePlace } from "./old-scenes.ts";
 import { refusedByServer } from "./refused-by-server.ts";
 import { startingModeOf } from "./viewer-mode.ts";
@@ -54,6 +55,11 @@ export function TaskSlideRedirect({
     staleTime: 0,
     gcTime: 0,
   });
+  useEffect(() => {
+    if (slideId === undefined) return;
+    openSlideEarly(slideId, "enter");
+    slideEntered({ slideId, taskId });
+  }, [slideId, taskId]);
   const choosing = slideId === undefined && mine.isPending;
   const slide = slideId ?? firstOpenSlide(task, okData(mine.data));
   if (task === undefined && !query.isPending) {
