@@ -111,6 +111,7 @@ import type {
   LegalHold,
   LineStringGeometry,
   LinkImport,
+  ListedTaskStates,
   Marked,
   Me,
   Member,
@@ -11736,6 +11737,36 @@ export const getReopenReviewTaskResponseMock = (
   whole: faker.datatype.boolean(),
   ...overrideResponse,
 });
+
+export const getListReviewTaskStatesResponseMock = (): ListedTaskStates[] =>
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    task_id: faker.string.uuid(),
+    signed_off_at: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + "Z",
+      null,
+    ]),
+    slides: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+      () => ({
+        slide_id: faker.string.uuid(),
+        state: faker.helpers.arrayElement(Object.values(State)),
+        reviewers: Array.from(
+          { length: faker.number.int({ min: 1, max: 10 }) },
+          (_, i) => i + 1,
+        ).map(() => ({
+          user_id: faker.string.uuid(),
+          state: faker.helpers.arrayElement(Object.values(State)),
+          submitted_at: faker.helpers.arrayElement([
+            faker.date.past().toISOString().slice(0, 19) + "Z",
+            null,
+          ]),
+        })),
+      }),
+    ),
+    left_open: faker.number.int(),
+    whole: faker.datatype.boolean(),
+    first_slide_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    first_result_set_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  }));
 
 export const getGetReviewTaskActivityResponseMock = (
   overrideResponse: Partial<Extract<TaskActivity, object>> = {},
@@ -31188,6 +31219,30 @@ export const getReopenReviewTaskMockHandler = (
   );
 };
 
+export const getListReviewTaskStatesMockHandler = (
+  overrideResponse?:
+    | ListedTaskStates[]
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<ListedTaskStates[]> | ListedTaskStates[]),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/api/projects/:projectId/review-task-states",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListReviewTaskStatesResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getGetReviewTaskActivityMockHandler = (
   overrideResponse?:
     | TaskActivity
@@ -35980,6 +36035,7 @@ export const getParfocalAPIMock = () => [
   getReopenSlideReviewMockHandler(),
   getSignOffReviewTaskMockHandler(),
   getReopenReviewTaskMockHandler(),
+  getListReviewTaskStatesMockHandler(),
   getGetReviewTaskActivityMockHandler(),
   getSaveDecisionMockHandler(),
   getClearDecisionMockHandler(),

@@ -23,6 +23,7 @@ import { jobHandlers } from "./job-handlers.ts";
 import { paintedMapHandlers } from "./painted-map-handlers.ts";
 import { peopleHandlers } from "./people-handlers.ts";
 import { projectHandlers } from "./project-handlers.ts";
+import { projectTaskStatesHandler } from "./project-task-states.ts";
 import { reportLinkHandlers } from "./report-link-handlers.ts";
 import { reportPreviewHandlers } from "./report-preview-handlers.ts";
 import { rescoreHandlers } from "./rescore-handlers.ts";
@@ -62,7 +63,7 @@ export const fakeDataSeed = 4812;
 export function fakeApiHandlers(scope: FakeApiScope): RequestHandler[] {
   if (scope === "drafts") return draftHandlers();
   faker.seed(fakeDataSeed);
-  return [
+  const handlers = [
     ...statusHandlers(),
     ...aiRunsHandlers(),
     ...bestEmbeddingHandlers(),
@@ -120,6 +121,7 @@ export function fakeApiHandlers(scope: FakeApiScope): RequestHandler[] {
     ...viewerToolsHandlers(),
     ...getParfocalAPIMock(),
   ];
+  return [projectTaskStatesHandler(handlers), ...handlers];
 }
 
 export * from "../generated/api.msw.ts";

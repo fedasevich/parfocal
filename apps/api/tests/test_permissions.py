@@ -1149,6 +1149,7 @@ GUARDED_CALLS: dict[str, Callable[[Workspace], Call]] = {
         {"from_name": "Matrix set", "name": "Matrix set", "note": "Checked"},
     ),
     "listReviewTasks": lambda w: Call("GET", f"/api/projects/{w.project}/review-tasks"),
+    "listReviewTaskStates": lambda w: Call("GET", f"/api/projects/{w.project}/review-task-states"),
     "getReviewTask": lambda w: Call("GET", f"/api/review-tasks/{w.task}"),
     "createReviewTask": lambda w: Call(
         "POST",

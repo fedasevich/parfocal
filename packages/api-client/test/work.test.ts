@@ -21,6 +21,8 @@ import {
   listMySlides,
   listNotifications,
   listProjectResultSets,
+  listReviewTaskStates,
+  listReviewTasks,
   listSlideThreads,
   listTasksAssignedByMe,
   markNotificationsRead,
@@ -311,4 +313,21 @@ test("the researcher reads Simona's note on T5 and opens her mention from the be
     (item) => item.target_kind === "decision",
   );
   assert.match(mention?.link ?? "", /\/slides\/.+\?task=.+&object=T5&tab=comments&as=DH$/);
+});
+
+const tnbcProjectId = "00000000-0000-4000-8003-000000000007";
+
+test("the states of a project say what each of its tasks says", async () => {
+  const tasks = body(await listReviewTasks(tnbcProjectId));
+  const listed = body(await listReviewTaskStates(tnbcProjectId));
+  assert.deepEqual(
+    listed.map((each) => each.task_id),
+    tasks.map((each) => each.id),
+  );
+  for (const { first_slide_id, first_result_set_id, ...states } of listed) {
+    const [first] = body(await getReviewTask(states.task_id)).slides;
+    assert.deepEqual(states, body(await getReviewTaskStates(states.task_id)));
+    assert.equal(first_slide_id, first?.slide_id ?? null);
+    assert.equal(first_result_set_id, first?.result_set_id ?? null);
+  }
 });

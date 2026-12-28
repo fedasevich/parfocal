@@ -234,7 +234,7 @@ def test_the_tasks_i_assigned_read_a_fixed_number_of_queries_however_many_there_
     assert queries(api, s, "owner", "/api/me/assigned-tasks") == small
 
 
-PROJECT_ROUTES = {"overview": 8, "models": 5, "review-tasks": 5}
+PROJECT_ROUTES = {"overview": 8, "models": 5, "review-tasks": 5, "review-task-states": 6}
 TASK_ROUTES = {"": 5, "/states": 6}
 SLIDE_ROUTES = {"objects": 6, "result-stats": 7, "edits/T1/history": 6}
 ADJUDICATIONS = 6
@@ -263,12 +263,14 @@ def test_a_reviewer_lists_the_tasks_of_a_project_with_a_fixed_number_of_queries(
     api: ApiAs, database: str
 ) -> None:
     s = study(database)
-    route = f"/api/projects/{s.project}/review-tasks"
+    routes = [
+        f"/api/projects/{s.project}/{name}" for name in ("review-tasks", "review-task-states")
+    ]
     disputed_round(api, database, s, "Round 1")
-    small = queries(api, s, "first", route)
+    small = [queries(api, s, "first", route) for route in routes]
     for name in ("Round 2", "Round 3"):
         disputed_round(api, database, s, name)
-    assert queries(api, s, "first", route) == small
+    assert [queries(api, s, "first", route) for route in routes] == small
 
 
 def test_my_adjudications_read_a_fixed_number_of_queries_however_many_tasks(

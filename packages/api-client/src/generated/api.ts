@@ -5087,6 +5087,43 @@ export const ListKind = {
   list: "list",
 } as const;
 
+export type State = (typeof State)[keyof typeof State];
+
+export const State = {
+  uploaded: "uploaded",
+  "ai-running": "ai-running",
+  imported: "imported",
+  ready: "ready",
+  assigned: "assigned",
+  "in-review": "in-review",
+  submitted: "submitted",
+  "disagreement-queue": "disagreement-queue",
+  "signed-off": "signed-off",
+  exported: "exported",
+} as const;
+
+export interface ReviewerState {
+  user_id: string;
+  state: State;
+  submitted_at: string | null;
+}
+
+export interface SlideState {
+  slide_id: string;
+  state: State;
+  reviewers: ReviewerState[];
+}
+
+export interface ListedTaskStates {
+  task_id: string;
+  signed_off_at: string | null;
+  slides: SlideState[];
+  left_open?: number;
+  whole?: boolean;
+  first_slide_id?: string | null;
+  first_result_set_id?: string | null;
+}
+
 export type Locale = (typeof Locale)[keyof typeof Locale];
 
 export const Locale = {
@@ -7507,27 +7544,6 @@ export interface ReviewerObjectAgreement {
   agreement: ReviewerObjectAgreementAgreement;
 }
 
-export type State = (typeof State)[keyof typeof State];
-
-export const State = {
-  uploaded: "uploaded",
-  "ai-running": "ai-running",
-  imported: "imported",
-  ready: "ready",
-  assigned: "assigned",
-  "in-review": "in-review",
-  submitted: "submitted",
-  "disagreement-queue": "disagreement-queue",
-  "signed-off": "signed-off",
-  exported: "exported",
-} as const;
-
-export interface ReviewerState {
-  user_id: string;
-  state: State;
-  submitted_at: string | null;
-}
-
 export interface ReviewerWorkload {
   user_id: string;
   /** @minimum 0 */
@@ -8197,12 +8213,6 @@ export interface SlideSelection {
 export interface SlideSet {
   slide_id: string;
   result_set_id: string;
-}
-
-export interface SlideState {
-  slide_id: string;
-  state: State;
-  reviewers: ReviewerState[];
 }
 
 export interface SlideThread {
@@ -66387,6 +66397,207 @@ export const useReopenReviewTask = <TError = Problem, TContext = unknown>(
 > => {
   return useMutation(getReopenReviewTaskMutationOptions(options), queryClient);
 };
+
+export type listReviewTaskStatesResponse200 = {
+  data: ListedTaskStates[];
+  status: 200;
+};
+
+export type listReviewTaskStatesResponse400 = {
+  data: Problem;
+  status: 400;
+};
+
+export type listReviewTaskStatesResponse401 = {
+  data: Problem;
+  status: 401;
+};
+
+export type listReviewTaskStatesResponse403 = {
+  data: Problem;
+  status: 403;
+};
+
+export type listReviewTaskStatesResponse404 = {
+  data: Problem;
+  status: 404;
+};
+
+export type listReviewTaskStatesResponse409 = {
+  data: Problem;
+  status: 409;
+};
+
+export type listReviewTaskStatesResponse422 = {
+  data: Problem;
+  status: 422;
+};
+
+export type listReviewTaskStatesResponse429 = {
+  data: Problem;
+  status: 429;
+};
+
+export type listReviewTaskStatesResponse500 = {
+  data: Problem;
+  status: 500;
+};
+
+export type listReviewTaskStatesResponseSuccess = listReviewTaskStatesResponse200 & {
+  headers: Headers;
+};
+export type listReviewTaskStatesResponseError = (
+  | listReviewTaskStatesResponse400
+  | listReviewTaskStatesResponse401
+  | listReviewTaskStatesResponse403
+  | listReviewTaskStatesResponse404
+  | listReviewTaskStatesResponse409
+  | listReviewTaskStatesResponse422
+  | listReviewTaskStatesResponse429
+  | listReviewTaskStatesResponse500
+) & {
+  headers: Headers;
+};
+
+export type listReviewTaskStatesResponse =
+  | listReviewTaskStatesResponseSuccess
+  | listReviewTaskStatesResponseError;
+
+export const getListReviewTaskStatesUrl = (projectId: string) => {
+  return `/api/projects/${projectId}/review-task-states`;
+};
+
+/**
+ * @summary List Review Task States
+ */
+export const listReviewTaskStates = async (
+  projectId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<listReviewTaskStatesResponse> => {
+  return apiFetch<listReviewTaskStatesResponse>(getListReviewTaskStatesUrl(projectId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListReviewTaskStatesQueryKey = (projectId: string) => {
+  return [`/api/projects/${projectId}/review-task-states`] as const;
+};
+
+export const getListReviewTaskStatesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listReviewTaskStates>>,
+  TError = Problem,
+>(
+  projectId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listReviewTaskStates>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListReviewTaskStatesQueryKey(projectId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listReviewTaskStates>>> = ({ signal }) =>
+    listReviewTaskStates(projectId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: projectId !== null && projectId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listReviewTaskStates>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListReviewTaskStatesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listReviewTaskStates>>
+>;
+export type ListReviewTaskStatesQueryError = Problem;
+
+export function useListReviewTaskStates<
+  TData = Awaited<ReturnType<typeof listReviewTaskStates>>,
+  TError = Problem,
+>(
+  projectId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listReviewTaskStates>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listReviewTaskStates>>,
+          TError,
+          Awaited<ReturnType<typeof listReviewTaskStates>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListReviewTaskStates<
+  TData = Awaited<ReturnType<typeof listReviewTaskStates>>,
+  TError = Problem,
+>(
+  projectId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listReviewTaskStates>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listReviewTaskStates>>,
+          TError,
+          Awaited<ReturnType<typeof listReviewTaskStates>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListReviewTaskStates<
+  TData = Awaited<ReturnType<typeof listReviewTaskStates>>,
+  TError = Problem,
+>(
+  projectId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listReviewTaskStates>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Review Task States
+ */
+
+export function useListReviewTaskStates<
+  TData = Awaited<ReturnType<typeof listReviewTaskStates>>,
+  TError = Problem,
+>(
+  projectId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listReviewTaskStates>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListReviewTaskStatesQueryOptions(projectId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 export type getReviewTaskActivityResponse200 = {
   data: TaskActivity;

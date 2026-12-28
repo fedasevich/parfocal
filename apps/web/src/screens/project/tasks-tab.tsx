@@ -3,17 +3,16 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import {
   getGetReviewTaskActivityQueryKey,
   getGetReviewTaskQueryKey,
-  getGetReviewTaskStatesQueryOptions,
   getListReviewTasksQueryKey,
   getListTeamWorkloadQueryKey,
+  type ListedTaskStates,
   nudgeReviewer,
   type Project,
   type ReviewTask,
   type TeamWorkload,
   useGetMe,
-  useGetReviewTask,
-  useGetReviewTaskStates,
   useListProjectResultSets,
+  useListReviewTaskStates,
   useListTeamWorkload,
   useRestoreReviewTask,
 } from "@parfocal/api-client";
@@ -44,7 +43,7 @@ import {
 import { TableCard } from "@parfocal/ui/components/table-card";
 import { FilterChip, StatusTag } from "@parfocal/ui/components/tag";
 import { TextLink } from "@parfocal/ui/components/text-link";
-import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { now } from "../../clock.ts";
@@ -109,15 +108,15 @@ export function TasksTab({
       replace: true,
       resetScroll: false,
     });
-  const states = useQueries({
-    queries: tasks.map((task) => getGetReviewTaskStatesQueryOptions(task.id)),
-  });
+  const statesQuery = useListReviewTaskStates(project.id, { query: { staleTime: 0 } });
+  const statesOf = new Map(okData(statesQuery.data)?.map((states) => [states.task_id, states]));
+  const reading = (task: ReviewTask) => statesQuery.isFetching && !statesOf.has(task.id);
   const looks: TaskLookup = new Map(
-    tasks.map((task, index) => {
-      const data = okData(states[index]?.data);
+    tasks.map((task) => {
+      const data = statesOf.get(task.id);
       const progress = reviewerProgress(data, me?.user_id, task.kind);
       const counted = progress.filter((row) => row.counted);
-      const status = states[index]?.isPending
+      const status = reading(task)
         ? ""
         : taskStatus(data, progress, task.kind, task.count?.started).label;
       const mine = progress.find((row) => row.userId === me?.user_id);
@@ -162,8 +161,7 @@ export function TasksTab({
       filters.waiting,
   );
   const stillReading =
-    loading ||
-    ((filtered || filters.sort === "finished") && states.some((state) => state.isPending));
+    loading || ((filtered || filters.sort === "finished") && tasks.some(reading));
   const clear = () => {
     setQuery("");
     keep({
@@ -203,8 +201,10 @@ export function TasksTab({
     filters.reviewer && !choices.reviewers.some((person) => person.id === filters.reviewer)
       ? [...choices.reviewers, { id: filters.reviewer, name: people.byId(filters.reviewer).name }]
       : choices.reviewers;
-  if (states.some(failedToLoad)) {
-    return <LoadFailed title={<Trans>Review tasks could not load</Trans>} queries={states} />;
+  if (failedToLoad(statesQuery)) {
+    return (
+      <LoadFailed title={<Trans>Review tasks could not load</Trans>} queries={[statesQuery]} />
+    );
   }
   return (
     <>
@@ -393,6 +393,8 @@ export function TasksTab({
                 key={task.id}
                 project={project}
                 task={task}
+                states={statesOf.get(task.id)}
+                reading={reading(task)}
                 team={team}
                 notify={toast}
                 mayManage={mayStart}
@@ -432,6 +434,8 @@ export function TasksTab({
 function TaskRow({
   project,
   task,
+  states,
+  reading,
   team,
   notify,
   onDetails,
@@ -442,6 +446,8 @@ function TaskRow({
   onDelete: () => void;
   project: Project;
   task: ReviewTask;
+  states: ListedTaskStates | undefined;
+  reading: boolean;
   team: TeamWorkload | undefined;
   notify: (message: ReactNode) => void;
   onDetails: () => void;
@@ -450,9 +456,6 @@ function TaskRow({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const statesRead = useGetReviewTaskStates(task.id);
-  const states = okData(statesRead.data);
-  const detail = okData(useGetReviewTask(task.id).data);
   const sets = okData(useListProjectResultSets(project.id).data) ?? [];
   const restoring = useRestoreReviewTask();
   const restore = async () => {
@@ -468,8 +471,8 @@ function TaskRow({
   const me = okData(useGetMe().data)?.user_id;
   const progress = reviewerProgress(states, me, task.kind);
   const status = taskStatus(states, progress, task.kind, task.count?.started);
-  const firstSlide = detail?.slides[0]?.slide_id;
-  const set = sets.find((candidate) => candidate.id === detail?.slides[0]?.result_set_id);
+  const firstSlide = states?.first_slide_id ?? undefined;
+  const set = sets.find((candidate) => candidate.id === states?.first_result_set_id);
   const facts = [
     task.kind === "count" ? t`Counting` : null,
     set ? resultSetName(set.name.split(" ")[0] ?? set.name, set.model_version) : null,
@@ -589,7 +592,7 @@ function TaskRow({
       <TableCell className="whitespace-nowrap!">{dueText(task.due_on)}</TableCell>
       <TableCell>
         <span className="grid justify-items-start gap-0.5">
-          {statesRead.isPending ? (
+          {reading ? (
             <Skeleton className="h-5 w-20" />
           ) : (
             <StatusTag tone={status.tone}>{status.label}</StatusTag>
@@ -630,7 +633,7 @@ function TaskRow({
                 : undefined
             }
             onDuplicate={
-              mayManage && !detail?.withdrawn_at
+              mayManage && !task.withdrawn_at
                 ? () =>
                     void navigate({
                       to: "/projects/$projectId/tasks/new",
@@ -640,7 +643,7 @@ function TaskRow({
                 : undefined
             }
             onDelete={mayManage ? onDelete : undefined}
-            onRestore={mayManage && detail?.withdrawn_at ? () => void restore() : undefined}
+            onRestore={mayManage && task.withdrawn_at ? () => void restore() : undefined}
           />
         </span>
       </TableCell>

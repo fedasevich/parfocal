@@ -6,9 +6,8 @@ import { reviewTasks } from "./scenario.ts";
 import { annotateStubTaskId } from "./scenario-review.ts";
 import { slidePageOf } from "./slide-pages.ts";
 import { fakeViewerIssue } from "./viewer-scene.ts";
+import { fakeWithdrawnAt, restoredTasks } from "./withdrawn-scene.ts";
 import { reviewTaskDetailOf, toTaskStates } from "./work-handlers.ts";
-
-export const fakeWithdrawnAt = "2026-10-16T09:30:00Z";
 
 const taskWithdrawn = () =>
   HttpResponse.json(
@@ -28,8 +27,6 @@ const refusedDecision = () => {
   if (issue === "withdrawn") return taskWithdrawn();
   return issue === "connlost" ? HttpResponse.error() : undefined;
 };
-
-const restoredTasks = new Set<string>();
 
 const fakeReadyInSeconds = 20;
 

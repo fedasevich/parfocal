@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
 from parfocal_api.auth import SignedInAt, require_fresh_sign_in
-from parfocal_api.blinding import first_read_open, reviewer_sight
+from parfocal_api.blinding import ReviewerSight, first_read_open, reviewer_sight
 from parfocal_api.check_options import requires_all_checked
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.count_work import counting_work
@@ -597,8 +597,12 @@ async def states_shown(
     async with shared_reads(connection) as reads:
         found = reads.start(states_of(reads.connection, task))
         sight = reads.start(reviewer_sight(reads.connection, principal, task.project_id, task.id))
-    states, sees = found.result(), sight.result()
-    me = user_of(principal)
+    return states_for(user_of(principal), task, found.result(), sight.result())
+
+
+def states_for(
+    me: uuid.UUID | None, task: Any, states: TaskStates, sees: ReviewerSight
+) -> TaskStates:
     mine: list[SlideState] = []
     for slide in states.slides:
         own = next((r for r in slide.reviewers if r.user_id == me), None)

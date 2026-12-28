@@ -963,10 +963,9 @@ async def create_review_task(
     return await detail_of(connection, principal, await task_row(connection, task_id), True)
 
 
-@project_router.get("", operation_id="listReviewTasks", **require(Permission.SEE_SLIDES))
-async def list_review_tasks(
-    project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
-) -> list[ReviewTask]:
+async def listed_tasks(
+    connection: AsyncConnection, principal: Principal, project_id: uuid.UUID
+) -> tuple[Sequence[Any], bool]:
     async with shared_reads(connection) as reads:
         reads.start(visible(reads.connection, principal, project_id))
         grant = reads.start(
@@ -985,6 +984,14 @@ async def list_review_tasks(
         )
         statement = statement.where(or_(review_tasks.c.id.in_(mine), judged))
     rows = (await connection.execute(statement.order_by(review_tasks.c.number))).all()
+    return rows, whole
+
+
+@project_router.get("", operation_id="listReviewTasks", **require(Permission.SEE_SLIDES))
+async def list_review_tasks(
+    project_id: uuid.UUID, principal: CurrentPrincipal, connection: TenantConnection
+) -> list[ReviewTask]:
+    rows, whole = await listed_tasks(connection, principal, project_id)
     task_ids = [row.id for row in rows]
     async with shared_reads(connection) as reads:
         counted = reads.start(list_counts(reads.connection, task_ids))
