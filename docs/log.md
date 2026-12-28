@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-28
 
+- TEST-065 Lead: the full CI run of v0.150.1 is green with no second try. The run of v0.150.0 before it was red on four tests, all caused by the change and fixed, so the count of clean runs in a row is 1 of 5.
 - PILOT-174 Lead: while one cell is selected the outlines of the others fade to under half, because in the live pictures the current cell was hard to find beside a touching neighbour.
 - PILOT-172 Lead: v0.150.1 is live (production touch: deploy, two test tasks made and deleted). Second live walk: a task made from the viewer starts with its maker, five undefined cells were decided in 1.8 s by keyboard, the submit dialog gives the range, and with own counts the server refused the numbers, marks, table and agreement of the other person while one was still counting. PILOT-172 to PILOT-178 (counting as its own task and its tools) are ticked, PILOT-179 (the tool rail) waits for the owner's look.
 - PILOT-179 Lead: the magnification bar marks a step only within about 10 percent of it, so two UI baselines (magnification-bars-narrow, light and dark) were taken again on CI, looked at and stored in R2 (production touch, two new files).
