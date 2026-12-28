@@ -2,6 +2,35 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.150.12 (2026-12-28)
+
+### Fixes
+
+- PILOT-199: Use an early answer only for the opening that asked for it
+- PILOT-195: Choose the open slide again on every arrival at a task
+
+### Performance
+
+- PILOT-199: Ask for a slide in a task as soon as each address is known
+- PILOT-200: Save many objects in a fixed number of statements
+- PILOT-200: Index the newest work of a person and the result set of a job
+- PILOT-200: Build the indexes at once and write final layers in parts
+
+### Refactoring
+
+- PILOT-200: Split the batch write and the run launch into their own modules
+
+### Docs
+
+- PILOT-198: Log the repaired outline drawing on the deployed app
+- TEST-065: Log the slow CI machine behind the press time limit
+- PILOT-200: Record the measurements of the saves and their indexes
+
+### Tests
+
+- TEST-065: Ignore an address that most browser tests open
+- PILOT-200: Allow for the maintenance check in the statement counts
+
 ## v0.150.11 (2026-12-28)
 
 ### Fixes
