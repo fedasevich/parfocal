@@ -413,7 +413,7 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
   if (adjudication === undefined || task === undefined)
     return <Loader label={t`Opening the objects to decide`} size="page" />;
   return (
-    <main className="grid h-dvh grid-rows-[auto_minmax(0,1fr)] bg-page">
+    <div className="grid h-dvh grid-rows-[auto_minmax(0,1fr)] bg-page">
       {toast.node}
       {saveStatus.failed > 0 ? (
         <div className="fixed inset-x-0 top-16 z-60 flex justify-center px-4">
@@ -467,7 +467,7 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
         renderLink={renderLink}
         accountSlot={<AccountMenu me={me} person={personOf(me)} />}
       />
-      <div className="grid min-h-0 grid-cols-[minmax(0,1fr)_470px]">
+      <main className="grid min-h-0 grid-cols-[minmax(0,1fr)_470px]">
         <div className="relative flex min-h-0 overflow-hidden bg-canvas">
           {shown && task ? (
             <Link
@@ -522,7 +522,7 @@ export function AdjudicatorView({ taskId }: { taskId: string }) {
             },
           ]}
         />
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

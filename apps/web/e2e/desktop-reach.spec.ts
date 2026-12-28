@@ -146,7 +146,7 @@ test("the preview of a report template shows its frame at once", async ({ page }
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.context().route(/\/assets\/pdf-overlay-[^/]*\.js$/, async (route) => {
+  await page.context().route(/\/assets\/pdf-overlay-(?!lazy)[^/]*\.js$/, async (route) => {
     await held;
     await route.continue();
   });
