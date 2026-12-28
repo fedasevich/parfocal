@@ -256,6 +256,9 @@ export function SharedReportScreen({ token }: { token: string }) {
   if (!refused && failedToLoad(query)) {
     return (
       <Shell>
+        <PageTitle>
+          <Trans>Shared report</Trans>
+        </PageTitle>
         <LoadFailed title={t(unknownRefusal.title)} queries={[query]} />
       </Shell>
     );
@@ -271,6 +274,9 @@ export function SharedReportScreen({ token }: { token: string }) {
   const refusal = refusals[status] ?? unknownRefusal;
   return (
     <Shell>
+      <PageTitle>
+        <Trans>Shared report</Trans>
+      </PageTitle>
       <Banner tone="warn">
         <span className="grid gap-1">
           <b>{t(refusal.title)}</b>

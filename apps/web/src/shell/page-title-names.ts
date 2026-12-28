@@ -13,6 +13,7 @@ export const routeTitleMessages: Readonly<Record<string, MessageDescriptor>> = {
   "/kpi": msg`Task timing`,
   "/study/": msg`Study`,
   "/study/console": msg`Study console`,
+  "/study/join": msg`Study`,
   "/sign-in": msg`Sign in`,
   "/sign-up": msg`Create an account`,
   "/setup": msg`Set up the workspace`,

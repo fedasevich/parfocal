@@ -340,9 +340,9 @@ function ConnectModelBody({
   ];
   if (failedToLoad(query) && !(query.error instanceof ApiError && query.error.status === 404)) {
     return (
-      <main className="p-8">
+      <div className="p-8">
         <LoadFailed title={<Trans>The model connection could not load</Trans>} queries={[query]} />
-      </main>
+      </div>
     );
   }
   if (data === undefined) {

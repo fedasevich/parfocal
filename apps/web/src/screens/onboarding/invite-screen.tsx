@@ -1,21 +1,15 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { ApiError, useAcceptInvitation, useGetInvitePreview } from "@parfocal/api-client";
-import {
-  AuthField,
-  AuthFoot,
-  AuthForm,
-  AuthHeading,
-  AuthLink,
-  DotSeparator,
-  PasswordMeter,
-} from "@parfocal/ui/components/auth";
+import { AuthField, AuthFoot, AuthForm, AuthHeading } from "@parfocal/ui/components/auth";
+import { Banner } from "@parfocal/ui/components/banner";
 import { Button } from "@parfocal/ui/components/button";
 import { Checkbox } from "@parfocal/ui/components/checkbox";
 import { Stepper } from "@parfocal/ui/components/flow-page";
 import { Icon, type IconName } from "@parfocal/ui/components/icon";
 import { Input } from "@parfocal/ui/components/input";
 import { PersonAvatar } from "@parfocal/ui/components/person";
+import { useState } from "react";
 import { now } from "../../clock.ts";
 import { destinations } from "../../shell/destinations.ts";
 import { useGoTo } from "../../shell/router-link.tsx";
@@ -24,8 +18,8 @@ import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { projectColour } from "../palette.ts";
 import { toPersonInfo } from "../people.ts";
 import { okData } from "../placeholder.tsx";
+import { handled, problemText } from "./auth-inputs.tsx";
 import { PitchLayout } from "./auth-side.tsx";
-import { useNotice } from "./notice.tsx";
 import type { InviteScene } from "./scenes.ts";
 
 type Props = {
@@ -67,9 +61,11 @@ export function InviteScreen({ token, scene, change }: Props) {
     query: { retry: false, enabled: token !== undefined },
   });
   const preview = okData(previewQuery.data);
-  const accept = useAcceptInvitation();
+  const accept = useAcceptInvitation(handled);
+  const [agreed, setAgreed] = useState(true);
+  const [unagreed, setUnagreed] = useState(false);
+  const [refused, setRefused] = useState<string | null>(null);
   const goTo = useGoTo();
-  const [notice, show] = useNotice();
   const steps = (
     <Stepper
       steps={inviteSteps(scene)}
@@ -105,7 +101,10 @@ export function InviteScreen({ token, scene, change }: Props) {
       </PitchLayout>
     );
   if (preview === undefined) return <PitchLayout>{null}</PitchLayout>;
-  const join = () =>
+  const join = () => {
+    setUnagreed(!agreed);
+    setRefused(null);
+    if (!agreed) return;
     accept.mutate(
       { data: { token } },
       {
@@ -121,8 +120,22 @@ export function InviteScreen({ token, scene, change }: Props) {
                 ),
           );
         },
+        onError: (error) => {
+          const status = error instanceof ApiError ? error.status : 0;
+          if (status === 401) {
+            const back = `/invite?token=${encodeURIComponent(token)}&scene=account`;
+            void goTo(`/sign-in?return_to=${encodeURIComponent(back)}`);
+            return;
+          }
+          setRefused(
+            status === 403
+              ? t`Sign in with ${preview.email}, the address the invite was sent to.`
+              : problemText(error, t`You could not join. Try again.`),
+          );
+        },
       },
     );
+  };
   const inviter = toPersonInfo(
     preview.invited_by ?? {
       user_id: "",
@@ -155,39 +168,25 @@ export function InviteScreen({ token, scene, change }: Props) {
               className="h-9 opacity-80"
             />
           </AuthField>
-          <AuthField label={t`Full name`}>
-            <Input aria-label={t`Full name`} defaultValue={preview.name} className="h-9" />
-          </AuthField>
-          <AuthField label={t`Password`}>
-            <Input
-              aria-label={t`Password`}
-              type="password"
-              defaultValue="correct-horse!"
-              className="h-9 font-mono"
-            />
-          </AuthField>
-          <PasswordMeter strength={3} label={t`Strong`} />
-          <AuthField label={t`Specialty`}>
-            <Input
-              aria-label={t`Specialty`}
-              defaultValue={preview.specialty ?? ""}
-              className="h-9"
-            />
-          </AuthField>
           <span className="flex items-center gap-2.25 text-body-sm text-fg-dim">
-            <Checkbox id="invite-terms" defaultChecked />
+            <Checkbox
+              id="invite-terms"
+              checked={agreed}
+              aria-invalid={unagreed || undefined}
+              onCheckedChange={(checked) => setAgreed(checked === true)}
+            />
             <label htmlFor="invite-terms">
               <Trans>I agree to the terms and the data processing agreement</Trans>
             </label>
           </span>
+          {unagreed || refused !== null ? (
+            <Banner inline tone="bad" icon="warn">
+              {refused ?? t`Agree to the terms and the data processing agreement.`}
+            </Banner>
+          ) : null}
           <Button variant="primary" size="lg" block busy={accept.isPending} onClick={join}>
             <Trans>Join and open my first slide</Trans>
           </Button>
-          <AuthFoot>
-            <AuthLink onClick={join}>
-              <Trans>Use Vltava single sign-on instead</Trans>
-            </AuthLink>
-          </AuthFoot>
         </AuthForm>
       </PitchLayout>
     );
@@ -271,20 +270,9 @@ export function InviteScreen({ token, scene, change }: Props) {
           <Trans>I already have an account, sign in</Trans>
         </Button>
         <AuthFoot>
-          <AuthLink
-            onClick={() =>
-              show(
-                t`${inviter.name.split(" ")[0]} is told you declined, with an optional note (mock)`,
-              )
-            }
-          >
-            <Trans>Decline</Trans>
-          </AuthLink>
-          <DotSeparator />
           <Trans>The invite expires on {formatDue(preview.expires_on)}</Trans>
         </AuthFoot>
       </AuthForm>
-      {notice}
     </PitchLayout>
   );
 }

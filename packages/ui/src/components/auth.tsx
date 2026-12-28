@@ -258,7 +258,7 @@ function AuthForm({ width = "normal", center = false, className, ...props }: Aut
         "grid gap-3.5",
         width === "normal" && "w-100",
         width === "wide" && "w-117.5",
-        width === "wizard" && "w-180 gap-4.5",
+        width === "wizard" && "w-full max-w-180 gap-4.5",
         center && "justify-items-center text-center [&>*]:w-full",
         className,
       )}
@@ -267,10 +267,19 @@ function AuthForm({ width = "normal", center = false, className, ...props }: Aut
   );
 }
 
-function AuthHeading({ title, children }: { title: React.ReactNode; children?: React.ReactNode }) {
+function AuthHeading({
+  title,
+  level = 2,
+  children,
+}: {
+  title: React.ReactNode;
+  level?: 1 | 2;
+  children?: React.ReactNode;
+}) {
+  const Title = level === 1 ? "h1" : "h2";
   return (
     <div data-slot="auth-heading">
-      <h2 className="m-0 text-display font-semibold tracking-[-0.01em] text-fg">{title}</h2>
+      <Title className="m-0 text-display font-semibold tracking-[-0.01em] text-fg">{title}</Title>
       {children ? (
         <p className="mt-1.5 mb-0 text-body leading-[1.45] text-fg-dim">{children}</p>
       ) : null}
@@ -356,11 +365,13 @@ function AuthField({
   label,
   aside,
   required = false,
+  error,
   children,
 }: {
   label: React.ReactNode;
   aside?: React.ReactNode;
   required?: boolean;
+  error?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -373,6 +384,11 @@ function AuthField({
         {aside ? <span className="text-body-sm font-medium">{aside}</span> : null}
       </span>
       {children}
+      {error ? (
+        <span role="alert" data-slot="auth-field-error" className="text-body-sm text-bad">
+          {error}
+        </span>
+      ) : null}
     </div>
   );
 }

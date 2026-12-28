@@ -322,7 +322,7 @@ export function SetupScreen({ step, change }: Props) {
 
   const bodies = [
     <>
-      <AuthHeading title={t`What do you do in Parfocal?`}>
+      <AuthHeading level={1} title={t`What do you do in Parfocal?`}>
         <Trans>This sets your home page and which walkthrough you see first.</Trans>
       </AuthHeading>
       <div role="radiogroup" aria-label={t`Role`} className="grid grid-cols-3 gap-2.5">
@@ -404,7 +404,7 @@ export function SetupScreen({ step, change }: Props) {
       </div>
     </>,
     <>
-      <AuthHeading title={t`Your workspace`}>
+      <AuthHeading level={1} title={t`Your workspace`}>
         <Trans>
           Projects, people and models live in a workspace. Its name and logo show next to Parfocal.
         </Trans>
@@ -501,7 +501,7 @@ export function SetupScreen({ step, change }: Props) {
       ) : null}
     </>,
     <>
-      <AuthHeading title={t`Start with a project`}>
+      <AuthHeading level={1} title={t`Start with a project`}>
         <Trans>A project holds slides, AI results and review tasks. Folders are optional.</Trans>
       </AuthHeading>
       <div role="radiogroup" aria-label={t`First project`} className="grid grid-cols-3 gap-2.5">
@@ -536,7 +536,7 @@ export function SetupScreen({ step, change }: Props) {
       ) : null}
     </>,
     <>
-      <AuthHeading title={t`How do you move around a slide?`}>
+      <AuthHeading level={1} title={t`How do you move around a slide?`}>
         <Trans>Sets the wheel, drag and key defaults. Change any of it later in Settings.</Trans>
       </AuthHeading>
       <div role="radiogroup" aria-label={t`Input device`} className="grid grid-cols-6 gap-2">
@@ -855,7 +855,7 @@ function DoneStep({
   ];
   return (
     <>
-      <AuthHeading title={t`You're set, ${firstName}`}>
+      <AuthHeading level={1} title={t`You're set, ${firstName}`}>
         <Trans>
           Your home keeps a short checklist until each part has been tried once.{" "}
           {roles[role].effect}

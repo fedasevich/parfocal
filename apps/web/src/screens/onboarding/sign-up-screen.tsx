@@ -31,7 +31,7 @@ import { PitchLayout } from "./auth-side.tsx";
 import { useNotice } from "./notice.tsx";
 import type { SignUpScene } from "./scenes.ts";
 import { checkPassword, clock, codeLength } from "./sign-in-rules.ts";
-import { signUpProblem, strengthLine } from "./sign-up-rules.ts";
+import { type SignUpField, signUpFault, strengthLine } from "./sign-up-rules.ts";
 
 type Props = { scene: SignUpScene; change: (scene: SignUpScene) => void };
 
@@ -149,10 +149,13 @@ function FormScreen({ steps, details, set, onCreated, signIn }: FormProps) {
 
   const [failure, setFailure] = useState<string | null>(null);
   const create = useCreateAccount(handled);
+  const [fault, setFault] = useState<ReturnType<typeof signUpFault>>(null);
+  const faultOf = (field: SignUpField) => (fault?.field === field ? fault.text : undefined);
   const check = checkPassword(details.password, []);
   const submit = () => {
-    const problem = signUpProblem(details);
-    setFailure(problem);
+    const problem = signUpFault(details);
+    setFault(problem);
+    setFailure(problem?.field === "terms" ? problem.text : null);
     if (problem !== null) return;
     create.mutate(
       {
@@ -178,9 +181,10 @@ function FormScreen({ steps, details, set, onCreated, signIn }: FormProps) {
       <AuthHeading title={t`Create your Parfocal account`}>
         <Trans>Free for academic research. Your workspace can invite you later.</Trans>
       </AuthHeading>
-      <AuthField label={t`Full name`} required>
+      <AuthField label={t`Full name`} required error={faultOf("name")}>
         <Input
           aria-label={t`Full name`}
+          aria-invalid={fault?.field === "name" || undefined}
           aria-required
           autoComplete="name"
           value={details.name}
@@ -188,9 +192,10 @@ function FormScreen({ steps, details, set, onCreated, signIn }: FormProps) {
           className="h-9"
         />
       </AuthField>
-      <AuthField label={t`Work email`} required>
+      <AuthField label={t`Work email`} required error={faultOf("email")}>
         <Input
           aria-label={t`Work email`}
+          aria-invalid={fault?.field === "email" || undefined}
           aria-required
           type="email"
           autoComplete="username"
@@ -199,7 +204,7 @@ function FormScreen({ steps, details, set, onCreated, signIn }: FormProps) {
           className="h-9"
         />
       </AuthField>
-      <AuthField label={t`Password`} required>
+      <AuthField label={t`Password`} required error={faultOf("password")}>
         <PasswordInput
           id="sign-up-password"
           label={t`Password`}
