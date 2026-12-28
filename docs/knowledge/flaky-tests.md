@@ -72,6 +72,10 @@ A test that passes slowed can fail at full speed. The finger test of `outline-co
 
 A test that counts long frames belongs to `@budget`, which ci runs apart from the shared run.
 
+## New demo data breaks tests that the release does not pick
+
+On 2026-12-28 three new demo tasks (PILOT-172, counting is its own type of task) changed the number of rows and tasks on pages that no changed file belongs to. `ship.sh` picks tests by changed files, so four tests failed only in the full CI run. After adding a task, slide or person to `packages/api-client/src/fake`, search `apps/web/e2e` for `toHaveCount` and for the counts in the page headers, and run those specs before the release. A changed kit component needs its UI baselines taken again too.
+
 ## A test can pass and still prove nothing
 
 - A check that something is absent passes on an empty page. After a load, first wait for something that must be there. The guard in `spec-risks.test.ts` refuses the other order.

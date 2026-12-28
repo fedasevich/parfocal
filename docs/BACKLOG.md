@@ -5895,37 +5895,37 @@ Done when a result file shows on differently stained slides how far the positive
   Done when a result file holds the measured numbers and the doctor's remarks without names or patient details, and each remark worth doing is a task.
   Depends on PILOT-163, PILOT-168, PILOT-169. Size: M.
   Needs: owner.
-- [ ] PILOT-172 · Counting stained cells is its own type of task
+- [x] PILOT-172 · Counting stained cells is its own type of task
   Owner 2026-12-27, after trying the cell counting: the whole checking should be a separate task type, so a task is created to count the cells and viewing stays for viewing. The loop belongs in it too.
   There are two kinds of task today, review and annotate. A third kind, count, names the slides, the result set, the people and the start cutoff. Its screen holds the cutoff, the corrections, the walk and the finish. The plain viewer only shows the finished count and offers to create a task. Whoever creates the task chooses whether the people count together in one shared count or each make their own (owner, 2026-12-27). With their own counts nobody sees the others before submitting, and the results show how far they agree. Decide first, in an ADR: who may move the cutoff in each of the two ways, how two people working in one shared count see and overwrite each other, whether the choice can change after the start, what submitting locks, and what happens to counts made in the viewer before.
   Done when an ADR records these choices, a person can create, do and submit a counting task in both ways, the viewer no longer changes a count, permission and isolation tests cover the new kind, and a browser test walks it from creation to numbers.
   Depends on PILOT-168. Size: L.
-- [ ] PILOT-173 · Cells can be added, merged and reshaped while counting
+- [x] PILOT-173 · Cells can be added, merged and reshaped while counting
   Owner 2026-12-27, after trying the cell counting: add new cells that were missed, and merge and edit existing cells.
   Review tasks can already add, merge and reshape, so reuse those tools. The stain is measured once per result today, so an added or changed cell needs its darkness measured again, and its number must reach the count, the table and the CSV.
   Done when tests cover adding, merging, reshaping and undoing each, the changed cell gets a measured darkness, and the panel and the CSV agree afterwards.
   Depends on PILOT-172. Size: L.
-- [ ] PILOT-174 · It shows which cells a person has decided
+- [x] PILOT-174 · It shows which cells a person has decided
   Owner 2026-12-27, after trying the cell counting: show which ones were counted or decided.
   A cell set by hand looks different on the slide from one the cutoff decided, without relying on colour alone. The panel says how many were decided and how many are left, and can show only one group.
   Done when a browser test tells the two apart on the slide, checks the progress numbers and filters by them.
   Depends on PILOT-172. Size: M.
-- [ ] PILOT-175 · Counting is guided and works from the keyboard
+- [x] PILOT-175 · Counting is guided and works from the keyboard
   Owner 2026-12-27, after trying the cell counting: some guiding and speeding up, like hotkeys, so nobody has to click the type by hand.
   Short steps lead from the cutoff over the undefined cells to the finish. One key each sets positive, negative, undefined and left out, and others go to the next and previous cell and undo. The keys show on the buttons and in the shortcuts list, clash with no viewer key and are right on Windows and Mac.
   Done when a browser test finishes a slide with the keyboard alone.
   Depends on PILOT-172. Size: M.
-- [ ] PILOT-176 · A click on a cell shows what is known about it
+- [x] PILOT-176 · A click on a cell shows what is known about it
   Owner 2026-12-27, after trying the cell counting: display additional info about a cell on click.
   Show its state and why (cutoff or by hand, and who), its darkness and the distance to the cutoff, its size, and the class and score of the model.
   Done when a browser test clicks a cell decided by the cutoff and one decided by hand and reads the right values.
   Depends on PILOT-168. Size: S.
-- [ ] PILOT-177 · Many cells are selected with the select tool and set at once
+- [x] PILOT-177 · Many cells are selected with the select tool and set at once
   Owner 2026-12-27, after trying the cell counting: select many things with our select tool and set one type quickly, answers sent optimistically. There is a loop but the owner could not draw with it.
   The loop draws only after one of the four states is pressed, and nothing says so. The owner got it to work later the same day and found that it is not clear the tool is selected. Turn the order round: select cells by click, box or loop with the normal select tool, then press a button or key. The change shows at once, saves in the background, and goes back with a message when saving fails.
   Done when browser tests select by click, box and loop, set them by button and key, undo, and recover from a failed save, and the separate loop box is gone.
   Depends on PILOT-172, PILOT-175. Size: M.
-- [ ] PILOT-178 · What the percentage covers moves behind a question mark
+- [x] PILOT-178 · What the percentage covers moves behind a question mark
   Owner 2026-12-27, after trying the cell counting: this text can move to a question mark.
   The folded text "What the percentage covers" becomes a help button beside the percentage, using the help pattern the kit has. The warning about brown outside the cells stays visible.
   Done when the button opens the same text by mouse and keyboard and the panel is shorter.
