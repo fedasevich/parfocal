@@ -2,6 +2,32 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.150.9 (2026-12-28)
+
+### Fixes
+
+- PILOT-198: Fix onboarding, headings and landmarks found on the second desktop walk
+- PILOT-198: Keep the invitation through sign-up, drop the mock comments page, confirm revoke
+
+### Performance
+
+- PILOT-195: Ask for each thing once while a slide or a task opens
+- PILOT-197: Ask once for the status of all slides of an annotate task
+
+### Docs
+
+- PILOT-194: Record the deployed viewer and measure until the tools start
+- PILOT-195: Write down the duplicate viewer requests and the slow slide access
+- PILOT-196: Record why slide access is slow and ask about the label areas
+- PILOT-194: Close the finished speed tasks after a green CI
+- PILOT-195: Log the requests that are no longer sent twice
+- PILOT-198: Write down the unwalked screens and the annotate status requests
+- PILOT-198: Log the walk findings and ask about the two annotate forms
+- PILOT-198: Record the second desktop walk and its open choices
+- PILOT-198: Update the second walk findings
+- PILOT-198: Log the merged walk fixes and what the second form can do
+- PILOT-197: Log the one status request of an annotate task
+
 ## v0.150.8 (2026-12-28)
 
 ### Fixes
