@@ -11,7 +11,7 @@ from parfocal_api.principals import MemberPrincipal
 from parfocal_api.projects import ProjectDraft, create_project
 from parfocal_api.realtime import NoRealtime
 from parfocal_api.result_sets import ResultSetDraft, insert_result_set
-from parfocal_api.review_tasks import SlideSet, TaskDraft, create_review_task
+from parfocal_api.review_tasks import REVIEWING_ROLES, SlideSet, TaskDraft, create_review_task
 from parfocal_api.sample_files import stored_facts
 from parfocal_api.seed_request import seed_request
 from parfocal_api.showcase_accounts import seat_on_project
@@ -28,6 +28,7 @@ from parfocal_api.tables import (
     TaskSplit,
     memberships,
     project_classes,
+    project_members,
     projects,
     result_sets,
     review_tasks,
@@ -84,6 +85,18 @@ async def add_counting_task(
         await seat_on_project(
             connection, principal.tenant_id, user_id, ProjectRole.REVIEWER, project_id
         )
+    allowed = set(
+        await connection.scalars(
+            select(project_members.c.user_id).where(
+                project_members.c.project_id == project_id,
+                project_members.c.user_id.in_(counting),
+                project_members.c.role.in_(REVIEWING_ROLES),
+            )
+        )
+    )
+    counting = [user_id for user_id in counting if user_id in allowed]
+    if not counting:
+        return None
     await ask_for_stain(connection, principal, nuclei)
     task = await create_review_task(
         project_id,

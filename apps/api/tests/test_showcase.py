@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 from db_support import OWNER_URL, migrated_database, run_sql, with_database
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 
 from parfocal_api.auth import sign_in_user
 from parfocal_api.disagreement_queue import lock_of
@@ -223,6 +223,15 @@ async def counts(url: str) -> dict[str, int]:
         table: int(str((await run_sql(url, f"SELECT count(*) FROM {table}"))[0][0]))
         for table in COUNTED
     }
+
+
+async def write(url: str, statement: str) -> None:
+    engine = create_engine(url)
+    try:
+        async with engine.begin() as connection:
+            await connection.execute(text(statement))
+    finally:
+        await engine.dispose()
 
 
 async def values(url: str, statement: str) -> set[str]:
@@ -1010,3 +1019,29 @@ def test_the_stain_example_is_added_once_and_only_when_its_slide_is_stored() -> 
         tasks_named = "SELECT count(*) FROM review_tasks WHERE kind = 'count'"
         assert asyncio.run(values(url, tasks_named)) == {str(len(WORKSPACES))}
         assert "owner@example.test" in owners
+
+
+def test_the_example_count_leaves_out_people_who_may_only_view() -> None:
+    with migrated_database() as name:
+        url = with_database(OWNER_URL, name)
+        store = EmptyStore()
+        store.facts[f"{fixture_folder(STAINED_SLIDE.file)}{SAMPLE_FACTS_NAME}"] = stored_fixture(
+            STAINED_SLIDE.file
+        )
+        asyncio.run(run_seed(url, store=store))
+        for change in (
+            "UPDATE project_members SET role = 'viewer' FROM projects "
+            "WHERE projects.id = project_members.project_id "
+            f"AND projects.name = '{STAIN_PROJECT}' AND project_members.role = 'reviewer'",
+            "UPDATE review_tasks SET name = 'Before' WHERE kind = 'count'",
+        ):
+            asyncio.run(write(url, change))
+        asyncio.run(run_seed(url, store=store))
+        people = asyncio.run(
+            values(
+                url,
+                "SELECT count(*) FROM review_assignments a JOIN review_tasks t ON t.id = a.task_id "
+                f"WHERE t.name = '{COUNTING_TASK}' GROUP BY t.id",
+            )
+        )
+        assert people == {"1"}
