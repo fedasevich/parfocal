@@ -4,6 +4,9 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-28
 
+- PILOT-185 (no page asks for the same thing twice) Agent: Home sends 30 requests instead of 35, My work 18 instead of 23, the viewer 38 instead of 39. The first live connection refetches only answers over 5 s old, and AI cells and the review order load 4 pages side by side.
+- PILOT-184 (every list of slides shows all of them) Agent: every slide list reads all pages through apps/web/src/every-slide.ts and shows the first page at once. The fake API pages like the server. Typing in the filter of 600 slides still takes about 90 ms per key.
+- PILOT-187 (two people at once cannot break a review) Agent on Opus: sending and declining an adjudication lock the task, a new task takes a number lock before its first audit entry, and workers, the event sweep and GPU pools wake only after the commit (run_after_commit). Lead: the audit had called admin rights over integrations a gap, but it is the recorded rule of PILOT-131, so nothing changed there and the owner is asked in decisions.md.
 - PILOT-181 (little time on the way to the database) Owner request 2026-12-28: keep improving the app until told to stop. Improve the code, refactor, improve performance, check UI and UX and solve what is found, and find the tenfold improvement a friend says is there. Work in parallel with Sonnet agents and agy, and use the frontend-design skill when needed. PILOT-182 (a desktop walk) and PILOT-183 (simpler code) hold the other two parts.
 - TEST-065 Lead: the full CI run of v0.150.1 is green with no second try. The run of v0.150.0 before it was red on four tests, all caused by the change and fixed, so the count of clean runs in a row is 1 of 5.
 - PILOT-174 Lead: while one cell is selected the outlines of the others fade to under half, because in the live pictures the current cell was hard to find beside a touching neighbour.
