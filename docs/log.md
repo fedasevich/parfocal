@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-28
 
+- Released and deployed v0.150.5 (deploy run 52322932191, cost TODO): the evaluation page asks a few questions (PILOT-189) and reads answer before their commits (PILOT-190). On the deployed app the database share of the evaluation fell from 579 to 167 ms and of the review task from 899 to 476 ms. No warning in the API log since the release.
 - Released and deployed v0.150.4 (deploy run 52318514538, cost TODO): slide first on slow computers (PILOT-186), every slide of a large project and fewer repeated requests (PILOT-184, PILOT-185), adjudication and task number races (PILOT-187), desktop walk fixes (PILOT-182).
 - PILOT-190 (a request that only reads answers before its commits): 2 of the 7 round trips of a small request no longer hold up its answer, and thumbnails and the tissue mask give their connection back before they read storage.
 - PILOT-189 (the evaluation page asks a few questions instead of a hundred): evaluation, report and disagreement queue send 7, 6 and 7 statements instead of 34, 37 and 29 (local median) through shared_reads.py, which sends reads that wait at the same moment as one statement. 927 stored answers are byte for byte the same. One read-only pg_settings query on Neon main, no cost.

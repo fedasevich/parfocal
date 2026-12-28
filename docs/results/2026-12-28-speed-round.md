@@ -29,6 +29,18 @@ Medians in ms. The servers of the morning run happened to be near the database.
 | Review task | 2207 | 1699 | 1954 |
 | Evaluation | 1289 | 546 | 1045 |
 
+The next two releases the same day, 7 warm rounds each. The v0.150.5 run shared the Mac with two agents, which more than doubled the browser's share of the viewer and the task, so its ready times are too high there. The database column does not depend on the Mac.
+
+| Page | v0.150.4, ready | Of that, database | v0.150.5, ready | Of that, database |
+|---|---|---|---|---|
+| Home | 425 | 186 | 439 | 158 |
+| Project | 622 | 177 | 595 | 149 |
+| Viewer | 1297 | 426 | 1770 | 290 |
+| Review task | 1636 | 899 | 2064 | 476 |
+| Evaluation | 866 | 579 | 584 | 167 |
+
+v0.150.5 sends 7, 6 and 7 statements for the evaluation, its report and its queue instead of 34, 37 and 29 (PILOT-189), and no longer lets a commit that saved nothing hold up an answer (PILOT-190).
+
 ### The evaluation
 
 All 2,795 numbers are the same to 1.7e-15.
@@ -78,4 +90,5 @@ One clean sample on v0.150.3 at 13:53 UTC: Home ready after 6.4 s, `/api/me` ans
 ## Follow-ups
 
 - PILOT-189 (the evaluation page asks fewer questions) and PILOT-190 (a request that only reads answers before its commits).
-- TODO: two more first opens after a pause, and the deployed pages after the next release.
+- PILOT-191 (the other busy pages send few statements too).
+- TODO: first opens after a pause, and the viewer and the task of v0.150.5 on a quiet Mac.
