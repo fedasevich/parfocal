@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-28
 
+- The app parsed every English text again on each draw, 7.8 against 2.2 microseconds with a cache, and shipped a full message parser for it. A small cached compiler replaces it (apps/web/src/i18n/compile-message.ts), and a test holds it equal to the original on every text of the three catalogues.
+- CI of v0.150.4 failed on four things. Fixed: the first page was 271 bytes over its limit on the CI runner, flow pages jumped from heading level 1 to 3, and Escape did not close a PDF preview that was still loading. The decision press budget was a slow runner, the same web code passed in the run of v0.150.5.
 - Released and deployed v0.150.5 (deploy run 52322932191, cost TODO): the evaluation page asks a few questions (PILOT-189) and reads answer before their commits (PILOT-190). On the deployed app the database share of the evaluation fell from 579 to 167 ms and of the review task from 899 to 476 ms. No warning in the API log since the release.
 - Released and deployed v0.150.4 (deploy run 52318514538, cost TODO): slide first on slow computers (PILOT-186), every slide of a large project and fewer repeated requests (PILOT-184, PILOT-185), adjudication and task number races (PILOT-187), desktop walk fixes (PILOT-182).
 - PILOT-190 (a request that only reads answers before its commits): 2 of the 7 round trips of a small request no longer hold up its answer, and thumbnails and the tissue mask give their connection back before they read storage.

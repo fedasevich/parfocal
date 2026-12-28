@@ -79,7 +79,7 @@ Median of 7 with lowest and highest, ms. Other tests ran on the Mac at the same 
 
 ### First opens after a pause
 
-One clean sample on v0.150.3 at 13:53 UTC: Home ready after 6.4 s, `/api/me` answered after 4.9 s. Two more tries were spoiled because a server was already awake.
+Home was ready after 6.4 s on v0.150.3 at 13:53 UTC and after 4.6 s on v0.150.5 at 15:42 UTC, with `/api/me` answered after 4.9 and 3.4 s. Other tries were spoiled because a server was already awake. Before the move near Frankfurt it was 5.1 and 5.2 s, read by another script. Two samples show no loss and are too few to show a gain, so the placement stays.
 
 ## Interpretation
 
