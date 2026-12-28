@@ -6,11 +6,14 @@ from collections.abc import Iterable
 from pathlib import Path
 
 SPEC_LIMIT = 25
+ADDRESS_WEIGHT = 3
 DATABASE_LIMIT = 25
 DATABASE_TESTS = ("apps/api/tests/test_*.py", "workers/*/tests/test_*.py")
 TEST_ID = re.compile(
     r"""(?:data-testid|testId|getByTestId\()["'=:{\s(]*([a-z][a-z0-9]*(?:-[a-z0-9]+)+)"""
 )
+SLOT = re.compile(r"""data-slot=["'{\s]*([a-z][a-z0-9-]*)""")
+ROUTES = "apps/web/src/routes/"
 MODULE = re.compile(r"(?:from|import) (?:\w+\.)*?(parfocal_\w+(?:\.\w+)+|test_\w+|\w+_support)")
 SOURCES = (
     "apps/web/src/",
@@ -48,21 +51,39 @@ def ranked(first: Iterable[str], scores: dict[str, float], limit: int) -> list[s
     return chosen + rest[:limit]
 
 
+def last_part(route: str) -> str | None:
+    parts = Path(route).name.removesuffix(".tsx").split(".")
+    named = [part for part in parts if part.isidentifier() or "-" in part]
+    named = [part for part in named if not part.startswith(("$", "_")) and part != "index"]
+    return named[-1] if named else None
+
+
+def wanted_in_specs(root: Path, changed: list[str]) -> dict[str, int]:
+    addresses: set[str] = set()
+    wanted: set[str] = set()
+    for file in changed:
+        if file.startswith(ROUTES) and (part := last_part(file)):
+            addresses.add(rf"/{re.escape(part)}\b")
+        if not file.startswith(SOURCES) or not file.endswith((".ts", ".tsx")):
+            continue
+        text = (root / file).read_text()
+        wanted |= {rf'"{re.escape(name)}"' for name in TEST_ID.findall(text)}
+        if file.startswith("packages/ui/src/"):
+            wanted |= {rf"""data-slot=["']{re.escape(name)}["']""" for name in SLOT.findall(text)}
+    return dict.fromkeys(sorted(wanted), 1) | dict.fromkeys(sorted(addresses), ADDRESS_WEIGHT)
+
+
 def specs_for(root: Path, changed: list[str], limit: int = SPEC_LIMIT) -> list[str]:
     folder = root / "apps/web/e2e"
     texts = {f"e2e/{path.name}": path.read_text() for path in sorted(folder.glob("*.spec.ts"))}
     own = [name for name in texts if f"apps/web/{name}" in changed]
     if any(file.startswith(BOOT_SOURCES) for file in changed):
         own += [name for name in BOOT_SPECS if name in texts]
-    names: set[str] = set()
-    for file in changed:
-        if file.startswith(SOURCES) and file.endswith((".ts", ".tsx")):
-            names |= set(TEST_ID.findall((root / file).read_text()))
     scores: dict[str, float] = {}
-    for name in names:
-        users = [spec for spec, text in texts.items() if f'"{name}"' in text]
+    for pattern, weight in wanted_in_specs(root, changed).items():
+        users = [spec for spec, text in texts.items() if re.search(pattern, text)]
         for spec in users:
-            scores[spec] = scores.get(spec, 0) + math.log(1 + len(texts) / len(users))
+            scores[spec] = scores.get(spec, 0) + weight * math.log(1 + len(texts) / len(users))
     return ranked(own, scores, limit)
 
 
