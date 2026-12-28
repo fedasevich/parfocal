@@ -4,6 +4,8 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-28
 
+- PILOT-179 Lead: the magnification bar marks a step only within about 10 percent of it, so two UI baselines (magnification-bars-narrow, light and dark) were taken again on CI, looked at and stored in R2 (production touch, two new files).
+- PILOT-172 Lead: v0.150.0 is live with counting tasks (production touch: deploy, migration 0194, one-off seed runs on Modal environment main for the example task, cost TODO, two test tasks made and deleted). A live walk created, counted, submitted and read a task and the added cell was measured. Its ci run was red on four tests the affected-test choice had missed. Fixed: the adjudicate, dataset and sign-off pages load along with the task again, My work tells tasks to count from tasks to review, a task made from the viewer starts with its maker, outlines are lighter on small nuclei, the example count leaves out people who may only view.
 - PILOT-179 Lead: with 300,000 test cells the longest block of the page was 61 ms (loop), 59 ms (box), 55 ms (one state), 51 ms (cutoff), measured with e2e/count-speed.spec.ts on the dev server. Keys that clashed were changed: D adds a cell, R reshapes, H held hides the outlines.
 - PILOT-177 Lead: a change of many cells is saved in parts of 5,000. When one part fails the saved parts are put back, so the message that nothing changed is true.
 - PILOT-173 Lead: a cell can be added, merged and reshaped while counting, each undone. The darkness of a new cell is measured by the existing job after submitting.

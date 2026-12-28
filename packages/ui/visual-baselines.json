@@ -5502,13 +5502,13 @@
     },
     {
       "file": "patterns-app-patterns--magnification-bars-narrow--dark--comfortable.png",
-      "sha256": "b0655fa1d7475a970931657eeb1d1c40a3d572d89bbbd8d8b65b82c9dcb95c75",
-      "bytes": 49984
+      "sha256": "d1f12bc1a4fffc410061c7dd4cb18af69109e9867935cba25ada148e4b3e700b",
+      "bytes": 49293
     },
     {
       "file": "patterns-app-patterns--magnification-bars-narrow--light--comfortable.png",
-      "sha256": "d110bf2957d64f7feba8541263d6784d1d179bfa8017fc860c5df039e2c6e559",
-      "bytes": 65561
+      "sha256": "9e483d09ca7e80a362209f2d3336e4ccc102db6e4a23ca3d0afc779893d2f2fd",
+      "bytes": 64481
     },
     {
       "file": "patterns-app-patterns--objects-side-panel--dark--comfortable.png",
