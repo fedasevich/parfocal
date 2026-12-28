@@ -46,7 +46,7 @@ import {
 } from "@parfocal/ui/components/team";
 import type { TokenItem } from "@parfocal/ui/components/token-field";
 import { UndoToast } from "@parfocal/ui/components/undo-toast";
-import { Zones } from "@parfocal/ui/components/zone";
+import { Zones, ZoneTitleTag } from "@parfocal/ui/components/zone";
 import { useBusy } from "@parfocal/ui/hooks/use-busy";
 import { useQueryClient } from "@tanstack/react-query";
 import { Navigate, useNavigate } from "@tanstack/react-router";
@@ -401,7 +401,9 @@ export function TeamScreen({
       </Tabs>
       {state.tab === "timing" ? (
         <div className="min-h-0 flex-1 overflow-auto pb-2">
-          <TaskTimingPanel />
+          <ZoneTitleTag value="h2">
+            <TaskTimingPanel />
+          </ZoneTitleTag>
         </div>
       ) : (
         <>

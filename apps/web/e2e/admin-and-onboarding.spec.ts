@@ -111,6 +111,7 @@ test("the invite joins in one step and opens the first slide", async ({ page }) 
   await expect(page.getByText("This project is de-identified")).toHaveCount(0);
   await page.getByRole("button", { name: "Accept and create my account" }).click();
   await expect(page.getByRole("textbox", { name: "Email" })).toHaveValue("simona@fnvltava.example");
+  await page.getByRole("checkbox", { name: /I agree/ }).check();
   await page.getByRole("button", { name: "Join and open my first slide" }).click();
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]+\/slides\/[0-9a-f-]+\?task=/);
 });

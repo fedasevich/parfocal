@@ -27,9 +27,10 @@ import {
 } from "@parfocal/ui/components/table";
 import { TableCard } from "@parfocal/ui/components/table-card";
 import { StatusTag } from "@parfocal/ui/components/tag";
+import { ConfirmInButton } from "@parfocal/ui/components/team";
 import { cn } from "@parfocal/ui/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { now } from "../../clock.ts";
 import { formatDue } from "../format.ts";
 import { okData } from "../placeholder.tsx";
@@ -165,12 +166,13 @@ function TokensZone({ notify }: { notify: Notify }) {
   const accounts = accountList ?? [];
   const revoke = useRevokeApiToken();
   const [creating, setCreating] = useState(false);
+  const newToken = useRef<HTMLButtonElement>(null);
   const rows = liveTokens(accounts, now());
   return (
     <TableCard
       title={t`Tokens`}
       end={
-        <Button size="sm" onClick={() => setCreating(true)}>
+        <Button ref={newToken} size="sm" onClick={() => setCreating(true)}>
           <Trans>New token</Trans>
         </Button>
       }
@@ -210,13 +212,18 @@ function TokensZone({ notify }: { notify: Notify }) {
               </TableCell>
               <TableCell>
                 <span className="flex justify-end">
-                  <Button
+                  <ConfirmInButton
                     size="sm"
                     variant="ghost"
-                    aria-label={t`Revoke the token for ${account.name}`}
+                    icon={null}
+                    name={t`Revoke the token for ${account.name}`}
+                    label={t`Revoke`}
+                    question={t`Revoke it?`}
+                    confirm={t`Yes, revoke`}
                     disabled={revoke.isPending && revoke.variables?.tokenId !== token.id}
                     busy={revoke.isPending && revoke.variables?.tokenId === token.id}
-                    onClick={() =>
+                    onConfirm={() => {
+                      newToken.current?.focus();
                       revoke.mutate(
                         { accountId: account.id, tokenId: token.id },
                         {
@@ -228,11 +235,9 @@ function TokensZone({ notify }: { notify: Notify }) {
                           },
                           onError: (problem) => notify(failure(problem)),
                         },
-                      )
-                    }
-                  >
-                    <Trans>Revoke</Trans>
-                  </Button>
+                      );
+                    }}
+                  />
                 </span>
               </TableCell>
             </TableRow>

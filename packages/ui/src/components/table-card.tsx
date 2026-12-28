@@ -1,5 +1,6 @@
+import { ZoneTitleTag } from "@parfocal/ui/components/zone";
 import { cn } from "@parfocal/ui/lib/utils";
-import type * as React from "react";
+import * as React from "react";
 
 type TableCardProps = Omit<React.ComponentProps<"section">, "title"> & {
   title?: React.ReactNode;
@@ -27,6 +28,7 @@ function TableCard({
   children,
   ...props
 }: TableCardProps) {
+  const Title = React.useContext(ZoneTitleTag);
   return (
     <section
       data-slot="table-card"
@@ -47,7 +49,7 @@ function TableCard({
           )}
         >
           <div className="grid gap-0.5">
-            {title ? <h3 className="m-0 text-body font-semibold text-fg">{title}</h3> : null}
+            {title ? <Title className="m-0 text-body font-semibold text-fg">{title}</Title> : null}
             {sub ? <p className="m-0 text-body-sm text-fg-dim">{sub}</p> : null}
           </div>
           {end}

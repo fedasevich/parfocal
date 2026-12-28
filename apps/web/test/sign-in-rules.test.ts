@@ -8,6 +8,7 @@ import {
   organisationDomain,
   organisationSignInUrl,
   safeReturnPath,
+  withReturn,
 } from "../src/screens/onboarding/sign-in-rules.ts";
 
 test("the organisation sign-in takes a domain or a whole work email", () => {
@@ -67,4 +68,12 @@ test("the password check reads length live and keeps reuse and leaks until the s
     [true, false, true],
   );
   assert.equal(checkPassword("a-very-long-passphrase-here", []).strength, 4);
+});
+
+test("a return address travels to the next auth page", () => {
+  assert.equal(withReturn("/sign-up", null), "/sign-up");
+  assert.equal(
+    withReturn("/sign-up", "/invite?token=a&scene=account"),
+    "/sign-up?return_to=%2Finvite%3Ftoken%3Da%26scene%3Daccount",
+  );
 });

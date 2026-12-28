@@ -234,6 +234,7 @@ export const signOffSearch = lenientSearch({
 
 export const signUpSearch = lenientSearch({
   scene: sceneField(onboardingScenes.signup, ["form", "verify"]),
+  return_to: z.string().optional(),
 });
 
 export const signInSearch = lenientSearch({

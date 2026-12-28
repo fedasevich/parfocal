@@ -29,7 +29,13 @@ import {
 import { useGoTo } from "../../shell/router-link.tsx";
 import { handled, PasswordInput, problemText } from "./auth-inputs.tsx";
 import type { SignInScene } from "./scenes.ts";
-import { emailDomain, organisationDomain, organisationSignInUrl } from "./sign-in-rules.ts";
+import {
+  emailDomain,
+  organisationDomain,
+  organisationSignInUrl,
+  withReturn,
+} from "./sign-in-rules.ts";
+import { looksLikeEmail } from "./sign-up-rules.ts";
 
 export type Flow = {
   email: string;
@@ -40,13 +46,14 @@ export type Flow = {
   ssoUnknown: boolean;
 };
 
-function EmailField({ flow }: { flow: Flow }) {
+function EmailField({ flow, error }: { flow: Flow; error?: string | undefined }) {
   const { t } = useLingui();
 
   return (
-    <AuthField label={t`Work email`}>
+    <AuthField label={t`Work email`} error={error}>
       <Input
         aria-label={t`Work email`}
+        aria-invalid={error !== undefined || undefined}
         type="email"
         autoComplete="username webauthn"
         value={flow.email}
@@ -64,6 +71,7 @@ export function EmailForm({ flow }: { flow: Flow }) {
   const [password, setPassword] = useState("");
   const [keep, setKeep] = useState(true);
   const [failure, setFailure] = useState<string | null>(null);
+  const [missing, setMissing] = useState<"email" | "password" | null>(null);
   const [offer, setOffer] = useState<SignInLanding | null>(null);
   const [autofill, setAutofill] = useState<AbortController | null>(null);
   const [passkeyBusy, runPasskey] = useBusy();
@@ -128,6 +136,9 @@ export function EmailForm({ flow }: { flow: Flow }) {
   };
   const submit = () => {
     setFailure(null);
+    const lacking = !looksLikeEmail(email) ? "email" : password === "" ? "password" : null;
+    setMissing(lacking);
+    if (lacking !== null) return;
     signIn.mutate(
       { data: { email, password, keep_signed_in: keep, return_to: flow.returnTo } },
       {
@@ -142,8 +153,16 @@ export function EmailForm({ flow }: { flow: Flow }) {
   return (
     <AuthForm>
       <AuthHeading title={t`Sign in to Parfocal`} />
-      <EmailField flow={flow} />
-      <AuthField label={t`Password`}>
+      <EmailField
+        flow={flow}
+        error={
+          missing === "email" ? t`Enter your work email, like name@institution.org.` : undefined
+        }
+      />
+      <AuthField
+        label={t`Password`}
+        error={missing === "password" ? t`Enter your password.` : undefined}
+      >
         <PasswordInput
           id="sign-in-password"
           label={t`Password`}
@@ -184,7 +203,7 @@ export function EmailForm({ flow }: { flow: Flow }) {
         <Trans>Sign in with your organisation</Trans>
       </Button>
       <AuthFoot>
-        <Trans>New to Parfocal?</Trans> <SignUpLink />
+        <Trans>New to Parfocal?</Trans> <SignUpLink returnTo={flow.returnTo} />
         <DotSeparator />
         <Trans>Invited? Open the link in your email</Trans>
       </AuthFoot>
@@ -291,10 +310,10 @@ export function SsoForm({ flow }: { flow: Flow }) {
   );
 }
 
-function SignUpLink() {
+function SignUpLink({ returnTo }: { returnTo: string | null }) {
   const goTo = useGoTo();
   return (
-    <AuthLink onClick={() => void goTo("/sign-up")}>
+    <AuthLink onClick={() => void goTo(withReturn("/sign-up", returnTo))}>
       <Trans>Create an account</Trans>
     </AuthLink>
   );

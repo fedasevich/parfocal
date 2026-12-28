@@ -1,0 +1,222 @@
+import { expect, type Page, test } from "./a11y.ts";
+
+type Refusal = { status: number; code?: string; title: string };
+
+async function refuseAccept(page: Page, refusal: Refusal) {
+  await page.addInitScript((answer) => {
+    const real = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (!url.includes("/api/invitations/accept")) return real(input, init);
+      return Promise.resolve(
+        new Response(JSON.stringify({ type: "about:blank", ...answer }), {
+          status: answer.status,
+          headers: { "content-type": "application/problem+json" },
+        }),
+      );
+    };
+  }, refusal);
+}
+
+async function signedOutUntilTheCodeIsConfirmed(page: Page) {
+  await page.addInitScript(() => {
+    const real = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      const joined = window.sessionStorage.getItem("e2e.confirmed") !== null;
+      if (!joined && /\/api\/(me|invitations\/accept)(\?|$)/.test(url)) {
+        return new Response(JSON.stringify({ title: "Sign in to continue", status: 401 }), {
+          status: 401,
+          headers: { "content-type": "application/problem+json" },
+        });
+      }
+      const answer = await real(input, init);
+      if (url.includes("/api/auth/sign-up/confirm") && answer.ok) {
+        window.sessionStorage.setItem("e2e.confirmed", "yes");
+      }
+      return answer;
+    };
+  });
+}
+
+const invitation = "/invite?token=rt14-simona&scene=account";
+
+const join = (page: Page) => page.getByRole("button", { name: "Join and open my first slide" });
+
+const agree = (page: Page) => page.getByRole("checkbox", { name: /I agree/ }).check();
+
+test("setup keeps every button on screen at 1280 by 720", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/setup");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "What do you do in Parfocal?" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next: Workspace" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("radio", { name: /Both/ })).toBeInViewport({ ratio: 1 });
+});
+
+test("sign in says which field is missing instead of calling it a wrong password", async ({
+  page,
+}) => {
+  await page.goto("/sign-in?ended=30");
+  const signIn = page.getByRole("button", { name: "Sign in", exact: true });
+  await signIn.click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "Enter your work email, like name@institution.org.",
+  );
+  const email = page.getByRole("textbox", { name: "Work email" });
+  await expect(email).toHaveAttribute("aria-invalid", "true");
+  await email.fill("lenka@fnvltava.example");
+  await signIn.click();
+  await expect(page.getByRole("alert")).toHaveText("Enter your password.");
+  await expect(email).toHaveValue("lenka@fnvltava.example");
+});
+
+test("sign up puts what is wrong beside its field and keeps what was typed", async ({ page }) => {
+  await page.goto("/sign-up");
+  await page.getByRole("textbox", { name: "Full name" }).fill("Jana Nová");
+  await page.getByRole("button", { name: "Create account" }).click();
+  const email = page.getByRole("textbox", { name: "Work email" });
+  await expect(email).toHaveAttribute("aria-invalid", "true");
+  await expect(email.locator("..").getByRole("alert")).toHaveText(
+    "Enter your work email, like name@institution.org.",
+  );
+  await expect(page.getByRole("textbox", { name: "Full name" })).toHaveValue("Jana Nová");
+});
+
+test("an invitation asks for nothing it cannot save and holds back without consent", async ({
+  page,
+}) => {
+  await page.goto("/invite?token=rt14-simona");
+  const accept = page.getByRole("button", { name: "Accept and create my account" });
+  await expect(accept).toBeVisible();
+  await expect(page.getByRole("button", { name: "Decline" })).toHaveCount(0);
+  await accept.click();
+  await expect(page.getByRole("textbox", { name: "Email" })).toBeVisible();
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await expect(page.getByRole("textbox")).toHaveCount(1);
+  await expect(page.getByRole("checkbox", { name: /I agree/ })).not.toBeChecked();
+  await page.getByRole("button", { name: "Join and open my first slide" }).click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "Agree to the terms and the data processing agreement.",
+  );
+  await expect(page).toHaveURL(/\/invite\?/);
+});
+
+const refusals: [string, Refusal, string][] = [
+  [
+    "another address",
+    { status: 403, code: "invitation-for-someone-else", title: "Sent to another address" },
+    "Sign in with simona@fnvltava.example, the address the invite was sent to.",
+  ],
+  [
+    "a suspended workspace",
+    { status: 403, code: "tenant-suspended", title: "This workspace is suspended" },
+    "This workspace is suspended",
+  ],
+  [
+    "a used invitation",
+    { status: 409, code: "invitation-used", title: "This invitation has already been accepted" },
+    "This invitation has already been accepted",
+  ],
+  [
+    "a member",
+    {
+      status: 409,
+      code: "already-a-member",
+      title: "This person is already a member of this workspace",
+    },
+    "This person is already a member of this workspace",
+  ],
+];
+
+for (const [who, refusal, shown] of refusals) {
+  test(`joining with ${who} says what happened and stays on the page`, async ({ page }) => {
+    await refuseAccept(page, refusal);
+    await page.goto(invitation);
+    await agree(page);
+    await join(page).click();
+    await expect(page.getByRole("alert")).toHaveText(shown);
+    await expect(page).toHaveURL(/\/invite\?/);
+  });
+}
+
+test("a new person keeps the invitation through sign-up and the email code", async ({ page }) => {
+  await signedOutUntilTheCodeIsConfirmed(page);
+  await page.goto("/invite?token=rt14-simona");
+  const accept = page.getByRole("button", { name: "Accept and create my account" });
+  await expect(accept).toBeEnabled();
+  await accept.click();
+  await expect(page).toHaveURL(/\/sign-up\?return_to=/);
+  await page.getByRole("textbox", { name: "Full name" }).fill("Simona Dvořáková");
+  await page.getByRole("textbox", { name: "Work email" }).fill("simona@clinic.example");
+  await page.getByLabel("Password", { exact: true }).fill("a-fresh-long-passphrase");
+  await agree(page);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("textbox", { name: "Confirmation code" }).fill("481726");
+  await page.getByRole("button", { name: "Confirm and set up" }).click();
+  await expect(page).toHaveURL(/\/invite\?token=rt14-simona&scene=account$/);
+  await agree(page);
+  await join(page).click();
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]+\/slides\/[0-9a-f-]+\?task=/);
+});
+
+test("an invited person with an account signs in and lands back on the invitation", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    window.localStorage.setItem("parfocal.passkey-offer-declined", "yes"),
+  );
+  await page.goto("/invite?token=rt14-simona");
+  await page.getByRole("button", { name: "I already have an account, sign in" }).click();
+  await expect(page).toHaveURL(/\/sign-in\?return_to=/);
+  await page.getByRole("button", { name: "Create an account" }).click();
+  await expect(page).toHaveURL(/\/sign-up\?return_to=%2Finvite/);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("textbox", { name: "Work email" }).fill("simona@fnvltava.example");
+  await page.getByLabel("Password", { exact: true }).fill("correct-horse-staple");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/invite\?token=rt14-simona&scene=account$/);
+});
+
+test("the old comments address opens the slide with its Comments tab", async ({ page }) => {
+  await page.goto("/tasks/00000000-0000-4000-8007-000000000014/comments?thread=T2");
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]+\/slides\/[0-9a-f-]+\?.*tab=comments/);
+  await expect(page.getByTestId("stage-comments")).toBeVisible({ timeout: 30_000 });
+});
+
+test("a shared report link that leads nowhere still has a heading", async ({ page }) => {
+  await page.goto("/shared-reports/nosuchtoken");
+  await expect(page.getByRole("heading", { level: 1, name: "Shared report" })).toBeVisible();
+});
+
+test("the study join page names itself in the tab", async ({ page }) => {
+  await page.goto("/study/join");
+  await expect(page).toHaveTitle("Study · Parfocal");
+});
+
+for (const [name, path] of [
+  ["Connect a model", "/admin?section=models&scene=addmodel"],
+  ["The template editor", "/admin?section=templates&scene=tpledit"],
+] as const) {
+  test(`${name} has one main landmark`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("main")).toHaveCount(1);
+  });
+}
+
+for (const [path, card] of [
+  ["/admin?section=projects", "New projects"],
+  ["/admin?section=storage", "Sources"],
+  ["/admin?section=api", "Tokens"],
+  ["/team?tab=timing", "How long the work takes"],
+] as const) {
+  test(`headings on ${path} go from the page title to the cards without a gap`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 2, name: card, exact: true })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("heading", { level: 3 })).toHaveCount(0);
+  });
+}

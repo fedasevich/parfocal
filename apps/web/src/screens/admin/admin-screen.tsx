@@ -7,6 +7,7 @@ import { PageTitle } from "@parfocal/ui/components/page-header";
 import { SkeletonLine } from "@parfocal/ui/components/skeleton";
 import { SkeletonZones } from "@parfocal/ui/components/skeleton-layouts";
 import { textLinkClass } from "@parfocal/ui/components/text-link";
+import { ZoneTitleTag } from "@parfocal/ui/components/zone";
 import { useState } from "react";
 import { destinations } from "../../shell/destinations.ts";
 import { IssuePage } from "../../shell/issue-pages.tsx";
@@ -89,14 +90,16 @@ export function AdminScreen({ section, scene, modal, request, change }: Props) {
   if (isConnectModelScene(scene)) {
     return (
       <AdminShell section="models" folded>
-        <ConnectModelScreen
-          scene={scene}
-          onScene={(next) => change({ section: "models", scene: next, modal: undefined })}
-          contract={modal === "contract"}
-          onContract={(open) => change({ modal: open ? "contract" : undefined })}
-          onDone={() => change({ section: "models", scene: undefined, modal: undefined })}
-          notify={notify}
-        />
+        <main className="h-full min-h-0">
+          <ConnectModelScreen
+            scene={scene}
+            onScene={(next) => change({ section: "models", scene: next, modal: undefined })}
+            contract={modal === "contract"}
+            onContract={(open) => change({ modal: open ? "contract" : undefined })}
+            onDone={() => change({ section: "models", scene: undefined, modal: undefined })}
+            notify={notify}
+          />
+        </main>
         {notice}
       </AdminShell>
     );
@@ -108,7 +111,7 @@ export function AdminScreen({ section, scene, modal, request, change }: Props) {
     );
     return (
       <AdminShell section="templates" folded>
-        <div className="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)] bg-surf-panel">
+        <main className="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)] bg-surf-panel">
           <header className="grid gap-1 border-b border-line px-6 pt-4 pb-3">
             <Breadcrumbs
               items={[
@@ -130,7 +133,7 @@ export function AdminScreen({ section, scene, modal, request, change }: Props) {
               change({ section: "templates", scene: undefined });
             }}
           />
-        </div>
+        </main>
         {notice}
       </AdminShell>
     );
@@ -206,7 +209,9 @@ export function AdminScreen({ section, scene, modal, request, change }: Props) {
           </div>
           {actions[section] ? <div className="flex flex-none gap-2">{actions[section]}</div> : null}
         </header>
-        <SectionGate filter={auditFilter}>{body[section]}</SectionGate>
+        <ZoneTitleTag value="h2">
+          <SectionGate filter={auditFilter}>{body[section]}</SectionGate>
+        </ZoneTitleTag>
       </main>
       {notice}
     </AdminShell>

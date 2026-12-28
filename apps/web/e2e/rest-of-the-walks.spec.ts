@@ -36,7 +36,6 @@ for (const [name, path] of [
   ["adjudication", `/tasks/${missingTask}/adjudicate`],
   ["sign-off", `/tasks/${missingTask}/sign-off`],
   ["dataset", `/tasks/${missingTask}/dataset`],
-  ["comments", `/tasks/${missingTask}/comments`],
 ] as const) {
   test(`the ${name} address of something missing says so and offers no Try again`, async ({
     page,

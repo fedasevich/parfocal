@@ -30,10 +30,14 @@ import { CodeInput, handled, PasswordInput, problemText, useCountdown } from "./
 import { PitchLayout } from "./auth-side.tsx";
 import { useNotice } from "./notice.tsx";
 import type { SignUpScene } from "./scenes.ts";
-import { checkPassword, clock, codeLength } from "./sign-in-rules.ts";
-import { signUpProblem, strengthLine } from "./sign-up-rules.ts";
+import { checkPassword, clock, codeLength, withReturn } from "./sign-in-rules.ts";
+import { type SignUpField, signUpFault, strengthLine } from "./sign-up-rules.ts";
 
-type Props = { scene: SignUpScene; change: (scene: SignUpScene) => void };
+type Props = {
+  scene: SignUpScene;
+  returnTo: string | null;
+  change: (scene: SignUpScene) => void;
+};
 
 type Mostly = "run" | "review";
 
@@ -58,19 +62,19 @@ const Failure = ({ children }: { children: ReactNode }) =>
     </Banner>
   );
 
-export function SignUpScreen({ scene, change }: Props) {
+export function SignUpScreen({ scene, returnTo, change }: Props) {
   const goTo = useGoTo();
   const queryClient = useQueryClient();
   const land = (path: string) => {
     void queryClient.invalidateQueries();
-    void goTo(path);
+    void goTo(returnTo ?? path);
   };
   const [notice, show] = useNotice();
   const [name, setName] = useState("");
   const [typedEmail, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [mostly, setMostly] = useState<Mostly>("review");
-  const [acceptedTerms, setAcceptedTerms] = useState(true);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [secondsLeft, setSecondsLeft] = useCountdown(0);
   const verifiedEmail = sentTo ?? typedEmail.trim();
@@ -118,7 +122,7 @@ export function SignUpScreen({ scene, change }: Props) {
           setSecondsLeft(resendSeconds);
           change("verify");
         }}
-        signIn={() => void goTo("/sign-in")}
+        signIn={() => void goTo(withReturn("/sign-in", returnTo))}
       />
     </PitchLayout>
   );
@@ -149,10 +153,13 @@ function FormScreen({ steps, details, set, onCreated, signIn }: FormProps) {
 
   const [failure, setFailure] = useState<string | null>(null);
   const create = useCreateAccount(handled);
+  const [fault, setFault] = useState<ReturnType<typeof signUpFault>>(null);
+  const faultOf = (field: SignUpField) => (fault?.field === field ? fault.text : undefined);
   const check = checkPassword(details.password, []);
   const submit = () => {
-    const problem = signUpProblem(details);
-    setFailure(problem);
+    const problem = signUpFault(details);
+    setFault(problem);
+    setFailure(null);
     if (problem !== null) return;
     create.mutate(
       {
@@ -178,9 +185,10 @@ function FormScreen({ steps, details, set, onCreated, signIn }: FormProps) {
       <AuthHeading title={t`Create your Parfocal account`}>
         <Trans>Free for academic research. Your workspace can invite you later.</Trans>
       </AuthHeading>
-      <AuthField label={t`Full name`} required>
+      <AuthField label={t`Full name`} required error={faultOf("name")}>
         <Input
           aria-label={t`Full name`}
+          aria-invalid={fault?.field === "name" || undefined}
           aria-required
           autoComplete="name"
           value={details.name}
@@ -188,9 +196,10 @@ function FormScreen({ steps, details, set, onCreated, signIn }: FormProps) {
           className="h-9"
         />
       </AuthField>
-      <AuthField label={t`Work email`} required>
+      <AuthField label={t`Work email`} required error={faultOf("email")}>
         <Input
           aria-label={t`Work email`}
+          aria-invalid={fault?.field === "email" || undefined}
           aria-required
           type="email"
           autoComplete="username"
@@ -199,7 +208,7 @@ function FormScreen({ steps, details, set, onCreated, signIn }: FormProps) {
           className="h-9"
         />
       </AuthField>
-      <AuthField label={t`Password`} required>
+      <AuthField label={t`Password`} required error={faultOf("password")}>
         <PasswordInput
           id="sign-up-password"
           label={t`Password`}
@@ -232,18 +241,26 @@ function FormScreen({ steps, details, set, onCreated, signIn }: FormProps) {
           />
         </div>
       </AuthField>
-      <span className="flex items-center gap-2.25 text-body-sm text-fg-dim">
-        <Checkbox
-          id="sign-up-terms"
-          aria-required
-          checked={details.acceptedTerms}
-          onCheckedChange={(checked) => set.setAcceptedTerms(checked === true)}
-        />
-        <label htmlFor="sign-up-terms">
-          <Trans>I agree to the terms and the data processing agreement</Trans>
-          <RequiredMark />
-        </label>
-      </span>
+      <div className="grid gap-1.5">
+        <span className="flex items-center gap-2.25 text-body-sm text-fg-dim">
+          <Checkbox
+            id="sign-up-terms"
+            aria-required
+            checked={details.acceptedTerms}
+            aria-invalid={fault?.field === "terms" || undefined}
+            onCheckedChange={(checked) => set.setAcceptedTerms(checked === true)}
+          />
+          <label htmlFor="sign-up-terms">
+            <Trans>I agree to the terms and the data processing agreement</Trans>
+            <RequiredMark />
+          </label>
+        </span>
+        {faultOf("terms") ? (
+          <span role="alert" className="text-body-sm text-bad">
+            {faultOf("terms")}
+          </span>
+        ) : null}
+      </div>
       <Failure>{failure}</Failure>
       <Button variant="primary" size="lg" block onClick={submit} busy={create.isPending}>
         <Trans>Create account</Trans>

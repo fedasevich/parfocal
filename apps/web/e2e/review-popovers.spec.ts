@@ -36,7 +36,8 @@ test("the More menu in the annotate top bar opens settings from an item", async 
     .getByRole("link", { name: "Annotate workspace · Auto region", exact: true })
     .click();
   await page.getByRole("button", { name: "More" }).click();
-  await expect(page.getByRole("menuitem", { name: /Ask for a second opinion/ })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: /Keyboard shortcuts/ })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: /second opinion/ })).toHaveCount(0);
   await page.getByRole("menuitem", { name: /Keyboard shortcuts/ }).click();
   await expect(page).toHaveURL(/settings=shortcuts/);
 });

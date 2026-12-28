@@ -21,7 +21,14 @@ test("an admin creates a token, sees it once and revokes it", async ({ page }) =
   const row = page.getByRole("row", { name: /Nightly scanner export/ });
   await expect(row).toContainText("See slides, Upload slides and results");
   await expect(row).toContainText("Never");
-  await page.getByRole("button", { name: "Revoke the token for Nightly scanner export" }).click();
+  const revoke = page.getByRole("button", { name: "Revoke the token for Nightly scanner export" });
+  await revoke.click();
+  await expect(page.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(revoke).toBeFocused();
+  await revoke.click();
+  await page.getByRole("button", { name: "Yes, revoke" }).click();
+  await expect(page.getByRole("button", { name: "New token" }).first()).toBeFocused();
   await expect(page.getByText("Token revoked. Pipelines using it stop at once.")).toBeVisible();
   await expect(page.getByRole("row", { name: /Nightly scanner export/ })).toHaveCount(0);
 });

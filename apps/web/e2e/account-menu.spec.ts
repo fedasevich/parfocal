@@ -16,7 +16,7 @@ test("log out ends the session and a comment draft is still there after logging 
   );
   await page.goto(commentsTab);
   const composer = page
-    .getByRole("region", { name: "Thread on T2" })
+    .getByRole("complementary", { name: "Side panel" })
     .getByRole("textbox", { name: "Comment on T2" });
   await expect(composer).toBeEditable({ timeout: 20_000 });
   await composer.fill("The margin looks closer than 1 mm");

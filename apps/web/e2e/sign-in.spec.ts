@@ -11,6 +11,7 @@ const slideUrl = /\/projects\/[0-9a-f-]+\/slides\/[0-9a-f-]+\?task=[0-9a-f-]+/;
 
 test("a password signs in and lands on the demo slide, a wrong one says so", async ({ page }) => {
   await page.goto("/sign-in");
+  await page.getByLabel("Work email").fill("lenka@fnvltava.example");
   await page.getByLabel("Password", { exact: true }).fill("not-the-password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("The email or password is wrong");
@@ -54,10 +55,12 @@ test("a return target that is not a slide still lands, and one outside the site 
   page,
 }) => {
   await page.goto("/sign-in?return_to=%2Fmy-work");
+  await page.getByLabel("Work email").fill("lenka@fnvltava.example");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/my-work$/);
   await page.goto("/sign-in?return_to=%2F%2Fevil.example");
+  await page.getByLabel("Work email").fill("lenka@fnvltava.example");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(slideUrl);

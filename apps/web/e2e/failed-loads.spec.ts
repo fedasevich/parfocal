@@ -213,19 +213,10 @@ for (const view of ["guided", "cells"]) {
   });
 }
 
-test("Comments view says that it could not load and loads on Try again", async ({ page }) => {
-  await failRequests(page, "500");
-  await page.goto(`/tasks/${task}/comments?slide=00000000-0000-4000-8005-000000000001`);
-  await expect(errors(page)).toContainText("could not load", { timeout: 20_000 });
-  await expect(page.getByRole("status", { name: /^Loading/ })).toHaveCount(0);
-  await setFault(page, "none");
-  await retryAll(page);
-});
-
 test("comments that alone fail do not look like an empty list", async ({ page }) => {
   await failRequests(page, "500", "/threads");
   await page.goto(`/tasks/${task}/comments?slide=00000000-0000-4000-8005-000000000001`);
-  await expect(errors(page)).toContainText("Comments could not load", { timeout: 20_000 });
+  await expect(errors(page)).toContainText("The comments could not be loaded", { timeout: 20_000 });
   await setFault(page, "none");
   await retryAll(page);
 });

@@ -313,3 +313,4 @@ One file per measured run, named `YYYY-MM-DD-short-topic.md`. Copy [_template.md
 | 2026-12-27 | [Recounting stained cells in the browser](2026-12-27-stain-recount-speed.md) | PILOT-165 | speed |
 | 2026-12-27 | [Picking the stain colors from two cells](2026-12-27-picked-stain-colours.md) | PILOT-169 | evaluation |
 | 2026-12-28 | [The first speed round: a cheaper evaluation, and a viewer that shows the slide first on slow computers too](2026-12-28-speed-round.md) | PILOT-181, PILOT-186, PILOT-188 | production measurement |
+| 2026-12-28 | [The second desktop walk: onboarding, study, admin and settings screens](2026-12-28-second-desktop-walk.md) | PILOT-198 | user study |
