@@ -3,6 +3,7 @@ import { test } from "node:test";
 import type { LayerObject } from "@parfocal/api-client";
 import type { AiState } from "../src/annotations/ai-edit.ts";
 import { type AiServer, createAiSaves } from "../src/annotations/ai-saves.ts";
+import { warnWhileUnsaved } from "../src/annotations/unsaved-warning.ts";
 
 const ring = [
   [0, 0],
@@ -220,4 +221,18 @@ test("an error in the reload or in the drawn shapes never blocks later saves", a
   await next();
   assert.equal(await check(), "done");
   assert.deepEqual(calls, ["C1:b", "C1:c", "check"]);
+});
+
+test("leaving asks first while a cell edit is still being saved", async () => {
+  const { saves, next } = setUp();
+  const page = new EventTarget();
+  const asks = () => !page.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+  const stop = warnWhileUnsaved(saves, page);
+  assert.equal(asks(), false);
+  saves.edit(retype("C1", "a", "b"));
+  assert.equal(asks(), true);
+  stop();
+  assert.equal(asks(), true);
+  await next();
+  assert.equal(asks(), false);
 });
