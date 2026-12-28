@@ -22,10 +22,11 @@ def one_by_one(api: ApiAs, s: Study | Review, who: str) -> dict[str, dict[str, A
     for item in caller.get(f"/api/projects/{s.project}/review-tasks").json():
         base = f"/api/review-tasks/{item['id']}"
         states, detail = caller.get(f"{base}/states").json(), caller.get(base).json()
-        first: dict[str, Any] = next(iter(detail["slides"]), {})
+        slides: list[dict[str, Any]] = detail["slides"]
+        first = slides[0] if slides else {"slide_id": None, "result_set_id": None}
         found[item["id"]] = states | {
-            "first_slide_id": first.get("slide_id"),
-            "first_result_set_id": first.get("result_set_id"),
+            "first_slide_id": first["slide_id"],
+            "first_result_set_id": first["result_set_id"],
         }
     return found
 
