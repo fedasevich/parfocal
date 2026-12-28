@@ -17,7 +17,11 @@ A script opened each address at both sizes and both themes and measured landmark
 
 Walked: sign-in (every scene), sign-up, invitation (landing, account, unknown and missing token), setup step one, study home, study join, study console, Team timing (the KPI page), a shared report link that does not exist, Admin projects, storage and API access, all nine settings sections, the comments page of a task.
 
-Not reached or only partly reached: a shared report that does open was not walked by script (the report-links browser test covers it). Setup steps two to five, the study task window and replay, the sign-in passkey and lock flows on a real identity provider, and the dark theme keyboard pass were not walked by hand. Loading and error states were checked through the existing failed-loads browser tests and code, not by eye. Nothing was walked on the real API or the deployed app.
+Second round, after v0.150.9: setup steps two to five, a shared report that opens, the study task window and the replay, and a keyboard pass in the dark theme for every screen of this walk.
+
+Not reached: the sign-in passkey and lock flows on a real identity provider. Loading and error states were checked through the failed-loads browser tests and code, not by eye. Nothing was walked on the real API or the deployed app.
+
+What still says "(mock)" in `apps/web/src` is reachable only with the prototype tools: the two lock scene messages in the sign-in screen, the CSV template button of the formats drawer in the draft upload flow (the real upload wizard does not show it), the error report button of the draft check step and the draft "add a result set" flow. The draft flows have no server action behind them.
 
 ## Results
 
@@ -40,13 +44,21 @@ Severity is high (a person is blocked or misled), medium (slower or confusing) o
 | 13 | Study join | The tab title was only "Parfocal" | low | fixed |
 | 14 | Admin projects, storage, API and Team timing | Card titles jumped from `h1` to `h3` | low | fixed in the shared table card and zone title |
 | 15 | Two annotate wizards | The wizard behind "Annotate these slides" after an upload differs from the main new task wizard | medium | open, product choice |
-| 16 | Admin AI models, upload error report, formats drawer, viewer flow | Messages that end in "(mock)" are still in the code of these real screens, seen in code and not walked here | medium | open, outside this walk |
-| 17 | Admin pages with actions | Table columns that hold buttons have an empty header | low | open |
-| 18 | Every page inside the app shell | The `main` landmark sits inside the "Page content" region | low | open |
-| 19 | Admin API, study console, settings | Small layout shifts while loading (0.11, 0.10 and 0.05 cumulative) | low | open |
-| 20 | Settings | The dialog has an `h2` title and no `main` of its own, which is usual for a modal over an inert page. Its search field showed no ring to the script | low | open |
+| 16 | Admin AI models, Test on a lab model | It only showed a "(mock)" message with made-up cell numbers | high | fixed, it calls the server's test and says what came back |
+| 17 | Pages with action columns | Table columns that hold buttons had an empty header | low | fixed in the shared table head |
+| 18 | Every page inside the app shell | The `main` landmark sat inside the "Page content" region | low | fixed, the scroll area is a named group. The axe best-practice rule "region" now names that focusable group instead |
+| 19 | Admin API and projects, study console, Home behind Settings | Layout shifted while loading (0.11, 0.04, 0.10 and 0.05 cumulative) | low | fixed, now at most 0.03 |
+| 20 | Settings | The dialog has an `h2` title and no `main` of its own, which is usual for a modal. The search field shows focus through its border, which the script did not count | low | no change |
 | 21 | Invitation landing | "Accept and create my account" opened the join step even for a signed out person | medium | fixed, a signed out person goes to sign-up |
-| 22 | Sign-in lock, expired and no access scenes | Draft scenes with "(mock)" texts, reachable only by typing the address. The real lock is a separate part | low | open |
+| 22 | Sign-in lock scenes | Draft scenes with "(mock)" texts were reachable by typing the address | low | fixed, only the prototype tools reach them now |
+| 23 | Shared report that opens, 1280 by 720 | The numbers table was wider than the page column and cut its last value | medium | fixed, the column is wider |
+| 24 | Shared report that opens | Card titles jumped from `h1` to `h3` | low | fixed |
+| 25 | Study replay | The keyboard went into the recorded picture of the screen | medium | fixed, the picture is inert |
+| 26 | Study console, participant replay | Focus was lost on opening and closing a replay | medium | fixed |
+| 27 | Home | The side column jumped while activity and project members loaded | low | fixed. The app tour offer still pushes the page down once (0.03) |
+| 28 | Study console | Two sections share the name "Uploaded results" | low | open |
+| 29 | Slide viewer after the old comments address, side panel | The canvas and the resize handle show no focus ring to the script | low | open, the viewer is being changed by another task |
+| 30 | Home | The app tour offer arrives late and moves the content | low | open |
 
 ## Interpretation
 
