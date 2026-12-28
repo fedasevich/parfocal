@@ -54,3 +54,10 @@ export function resultSetOnScreen(
   if (shown.length === 1) return shown[0]?.id;
   return (ready.find((set) => set.region_count > 0) ?? ready[0])?.id;
 }
+
+export function drawableSets(sets: readonly ResultSet[], inTask: boolean) {
+  return sets.filter(
+    (set) =>
+      set.status === "ready" && ((set.cell_count ?? 0) > 0 || (!inTask && set.region_count > 0)),
+  );
+}

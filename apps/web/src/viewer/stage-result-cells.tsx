@@ -56,7 +56,7 @@ import {
   pickSlopScreenPixels,
   regionAt,
 } from "./result-cell-pick.ts";
-import { chosenAmong, shownByDefault } from "./result-set-state.ts";
+import { chosenAmong, drawableSets, shownByDefault } from "./result-set-state.ts";
 import { ClassLegend, SetOpacity } from "./set-legend.tsx";
 import { SetMaps, useHiddenIndexes, useSetPaints } from "./set-maps.tsx";
 import { useDrawnSetOpacity } from "./set-opacity.ts";
@@ -913,13 +913,6 @@ function SetToggles({
         )}
       </section>
     </DockCard>
-  );
-}
-
-function drawableSets(sets: readonly ResultSet[], inTask: boolean) {
-  return sets.filter(
-    (set) =>
-      set.status === "ready" && ((set.cell_count ?? 0) > 0 || (!inTask && set.region_count > 0)),
   );
 }
 

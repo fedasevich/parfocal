@@ -131,7 +131,6 @@ import { railHasTool, type SlideWorkspace, setupOf, showsCountPanel } from "./wo
 
 type Phase =
   | { readonly state: "loading" }
-  | { readonly state: "open" }
   | { readonly state: "ready"; readonly fittedMs: number }
   | { readonly state: "failed"; readonly failure: OpenFailure };
 
@@ -360,7 +359,7 @@ function OpenedSlide({
   const focusedArea = useRef<SelectionArea | null>(null);
   const saved = useSavedAnnotations(
     slideId,
-    session !== null && layerKnown,
+    layerKnown,
     sharedTaskId,
     liveGuard,
     sharedTaskId === null ? reviewLayerTaskId : null,
@@ -589,7 +588,8 @@ function OpenedSlide({
             },
           });
           followRoute();
-          return picker.settled;
+          const picked = picker;
+          return picked.settled.then(() => settleShown(viewport, picked));
         })
         .then(() => {
           if (disposed) return;
@@ -602,11 +602,6 @@ function OpenedSlide({
             shownRoute: viewport.shownRoute(),
             live: viewport.liveRoute,
           });
-          setPhase({ state: "open" });
-          return picker === null ? undefined : settleShown(viewport, picker);
-        })
-        .then(() => {
-          if (disposed) return;
           setPhase({ state: "ready", fittedMs: performance.now() - startedAt });
         })
         .catch(fail);
@@ -1118,7 +1113,7 @@ function OpenedSlide({
                         labelAs={magnificationLabel}
                       />
                     ) : null}
-                    {phase.state === "loading" || phase.state === "open" ? (
+                    {phase.state === "loading" ? (
                       <StageOpening route={opened?.route ?? null} />
                     ) : null}
                     {session ? (

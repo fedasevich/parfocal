@@ -237,8 +237,11 @@ test("annotations that did not load are asked for again and it is said", async (
   await answer(page, [
     { method: "GET", part: `/slides/${tumor044}/annotations`, status: 503, times: 1, delay: 0 },
   ]);
-  await openSlide(page);
+  await page.goto(`/projects/${p07}/slides/${tumor044}`);
   await expect(page.getByText("The annotations of this slide did not load.")).toBeVisible();
+  await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-annotations", "loaded", {
+    timeout: 15_000,
+  });
 });
 
 test("two quick layer edits in a shared task are both saved", async ({ page }) => {

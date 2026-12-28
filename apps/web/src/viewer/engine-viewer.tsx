@@ -37,6 +37,7 @@ import { ReviewCommentObjects, SlideReferences } from "./comment-reach.tsx";
 import { CompareHost, useStageCompare } from "./compare-host.tsx";
 import type { CompareInput } from "./compare-panes.tsx";
 import { CountScreen } from "./count/count-screen.tsx";
+import { useEarlyResultSets } from "./early-result-sets.ts";
 import { FirstReadGuard } from "./first-read-guard.tsx";
 import { LiveTopBar } from "./live-top-bar.tsx";
 import { useModeCorrection } from "./mode-correction.ts";
@@ -233,6 +234,10 @@ function GuardedViewer({
   const projectRole = okData(projectQuery.data)?.my_role ?? undefined;
   const owner = projectRole === "owner";
   const annotating = task !== undefined && taskDetail?.kind === "annotate";
+  useEarlyResultSets(slideId, task === undefined ? setId : undefined, {
+    enabled: task === undefined || annotating,
+    inTask: task !== undefined,
+  });
   const annotateStatus = okData(
     useQuery({ ...slideStatusQuery(task ?? "", slideId), enabled: annotating }).data,
   );

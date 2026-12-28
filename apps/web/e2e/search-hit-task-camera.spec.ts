@@ -185,8 +185,9 @@ async function pickFromPalette(page: Page, typed: string) {
 test("a cell hit lands on the cell when the AI layer arrives after the stage is ready", async ({
   page,
 }) => {
+  test.setTimeout(60_000);
   const fitZoom = await fitZoomOf(page, annotateSlideUrl);
-  await page.goto(`${annotateSlideUrl}&object=${cellId}&aiDelay=4000`);
+  await page.goto(`${annotateSlideUrl}&object=${cellId}&aiDelay=12000`);
   await stageReady(page);
   await expect(page.locator(cellSelector)).toHaveCount(0);
   await expectLanded(page, fitZoom);
