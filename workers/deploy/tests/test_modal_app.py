@@ -1,3 +1,4 @@
+import annotationlib
 import asyncio
 import importlib
 import inspect
@@ -53,6 +54,7 @@ from parfocal_deploy.modal_app import (
     WEB_ENDPOINT,
     WEB_FUNCTION,
     WEB_OPTIONS,
+    WEB_PLACEMENT,
     WEB_PRELOAD,
     WEB_REGION,
     WEB_ROUTING_REGION,
@@ -101,8 +103,9 @@ def test_nothing_is_kept_warm_and_every_function_is_bounded() -> None:
     assert all(pool.min_containers == 0 for pool in POOLS)
 
 
-def test_only_the_web_function_is_pinned_narrow_and_enters_at_dublin() -> None:
-    assert (WEB_REGION, WEB_ROUTING_REGION) == ("eu-west", "eu-west")
+def test_only_the_web_function_is_placed_near_the_database_and_enters_at_dublin() -> None:
+    assert (WEB_REGION, WEB_ROUTING_REGION) == ("eu", "eu-west")
+    assert WEB_PLACEMENT == {"target_location": "frankfurt", "preferred_distance": "short"}
     assert WEB_OPTIONS["region"] == WEB_REGION
     assert WEB_OPTIONS["routing_region"] == WEB_ROUTING_REGION
     assert "cloud" not in WEB_OPTIONS
@@ -132,7 +135,12 @@ def test_every_function_the_app_registers_is_pinned_to_an_eu_region() -> None:
 def test_the_backfills_and_the_parse_sandbox_run_in_the_worker_region() -> None:
     assert PARSE_SANDBOX_REGION == WORKER_REGION
     assert PARSE_SANDBOX_OPTIONS["region"] == WORKER_REGION
-    assert "region" in inspect.signature(modal.Sandbox.create).parameters
+    assert (
+        "region"
+        in inspect.signature(
+            modal.Sandbox.create, annotation_format=annotationlib.Format.STRING
+        ).parameters
+    )
     source = Path(modal_app.__file__).read_text()
     assert source.count("region=WORKER_REGION") == 3
 
@@ -226,7 +234,9 @@ def test_other_containers_and_local_runs_skip_the_api_preload() -> None:
 
 
 def test_the_parse_sandbox_blocks_the_network_and_carries_no_secret() -> None:
-    accepted = inspect.signature(modal.Sandbox.create).parameters
+    accepted = inspect.signature(
+        modal.Sandbox.create, annotation_format=annotationlib.Format.STRING
+    ).parameters
     assert set(PARSE_SANDBOX_OPTIONS) <= set(accepted)
     assert PARSE_SANDBOX_OPTIONS["block_network"] is True
     assert "secrets" not in PARSE_SANDBOX_OPTIONS
@@ -402,6 +412,25 @@ def test_one_web_container_serves_parallel_requests_within_its_database_pool(
     assert WEB_CONCURRENCY["max_inputs"] > 1
     assert 2 * WEB_CONCURRENCY["max_inputs"] <= POOL_SIZE + POOL_OVERFLOW
     assert WEB_OPTIONS["max_containers"] * (POOL_SIZE + POOL_OVERFLOW) <= DATABASE_CONNECTION_BUDGET
+
+
+def test_the_web_function_asks_modal_for_a_place_near_the_database(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    asked: list[dict[str, str]] = []
+    real_localized = modal.experimental.localized
+
+    def recording_localized(**options: str) -> object:
+        asked.append(options)
+        return real_localized(**options)
+
+    monkeypatch.setattr(modal.experimental, "localized", recording_localized)
+    try:
+        importlib.reload(modal_app)
+    finally:
+        monkeypatch.undo()
+        importlib.reload(modal_app)
+    assert asked == [WEB_PLACEMENT]
 
 
 def test_the_app_module_loads_from_the_shallow_path_modal_copies_it_to(

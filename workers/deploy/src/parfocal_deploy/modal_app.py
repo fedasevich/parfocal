@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import modal
+import modal.experimental
 
 from parfocal_common.jobs import WAKE_AFTER_COMMIT
 from parfocal_common.repository import ROOT_VARIABLE, repository_root
@@ -19,7 +20,8 @@ from parfocal_ingest.settings import INGEST_MEMORY_LIMIT_MIB, INGEST_MEMORY_MIB
 
 APP_NAME = "parfocal-api"
 WEB_FUNCTION = "web-eu"
-WEB_REGION = "eu-west"
+WEB_REGION = "eu"
+WEB_PLACEMENT: dict[str, str] = {"target_location": "frankfurt", "preferred_distance": "short"}
 WORKER_REGION = "eu"
 WEB_ROUTING_REGION = "eu-west"
 INGEST_FUNCTION = "ingest"
@@ -493,7 +495,9 @@ PREPARED = preload()
 IMAGE = app_image()
 app = modal.App(APP_NAME, image=IMAGE)
 web = app.function(**WEB_OPTIONS, image=web_image(IMAGE), secrets=secrets_of(WEB_FUNCTION))(
-    modal.concurrent(**WEB_CONCURRENCY)(modal.asgi_app(**WEB_ENDPOINT)(serve))
+    modal.experimental.localized(**WEB_PLACEMENT)(
+        modal.concurrent(**WEB_CONCURRENCY)(modal.asgi_app(**WEB_ENDPOINT)(serve))
+    )
 )
 ingest = app.function(**INGEST_OPTIONS, secrets=secrets_of(INGEST_FUNCTION))(run_ingest)
 events = app.function(**EVENTS_OPTIONS, secrets=secrets_of(EVENTS_FUNCTION))(run_events)
