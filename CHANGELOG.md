@@ -2,6 +2,18 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.150.6 (2026-12-28)
+
+### Fixes
+
+- PILOT-182: Keep heading levels in order and let Escape close a loading PDF preview
+
+### Docs
+
+- PILOT-191: Write down the next speed task and the next desktop task
+- PILOT-189: Record v0.150.4 and v0.150.5 on the deployed app
+- PILOT-182: Log the CI fixes, the text compiler and the first opens
+
 ## v0.150.5 (2026-12-28)
 
 ### Performance
