@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-28
 
+- PILOT-191 (the other busy pages send few statements too): ten busy reads send 5 to 8 statements (local median) through shared_reads.py, and the task list of a project 5 instead of up to 502. 17,982 of 17,988 stored answers are byte for byte the same. The other 6 come from tasks that tie on created_at, now ordered by task number, so one seeded workspace shows 12 slides that need review instead of 11, as its twins do.
 - Released and deployed v0.150.6 (deploy run 52332969187, cost TODO): CI fixes and the small cached text compiler. ship.sh now also runs the browser tests of packages/ui when that package changed, because its axe checks caught a heading slip only in CI after two releases.
 - The app parsed every English text again on each draw, 7.8 against 2.2 microseconds with a cache, and shipped a full message parser for it. A small cached compiler replaces it (apps/web/src/i18n/compile-message.ts), and a test holds it equal to the original on every text of the three catalogues.
 - CI of v0.150.4 failed on four things. Fixed: the first page was 271 bytes over its limit on the CI runner, flow pages jumped from heading level 1 to 3, and Escape did not close a PDF preview that was still loading. The decision press budget was a slow runner, the same web code passed in the run of v0.150.5.
