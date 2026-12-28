@@ -1,11 +1,13 @@
 import asyncio
+import logging
 import time
 import uuid
-from collections.abc import AsyncGenerator, Callable
+from collections.abc import AsyncGenerator, Awaitable, Callable, Hashable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager, suppress
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
+from weakref import WeakKeyDictionary
 
 from sqlalchemy import (
     DateTime,
@@ -23,6 +25,8 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from parfocal_common.data_classes import OPERATIONAL
 from parfocal_common.db_timing import time_queries, timed_statement, timed_transaction
+
+logger = logging.getLogger("parfocal.db")
 
 TENANT_SETTING = "app.tenant_id"
 PLATFORM_SETTING = "app.platform"
@@ -217,15 +221,41 @@ async def driver_statement(connection: AsyncConnection, statement: str) -> None:
         raise
 
 
+type AfterCommit = Callable[[], Awaitable[object]]
+
+WAITING_FOR_COMMIT: WeakKeyDictionary[AsyncConnection, dict[Hashable, AfterCommit]] = (
+    WeakKeyDictionary()
+)
+
+
+async def run_after_commit(
+    connection: AsyncConnection, name: Hashable, action: AfterCommit
+) -> None:
+    waiting = WAITING_FOR_COMMIT.get(connection)
+    if waiting is None:
+        await action()
+        return
+    waiting.setdefault(name, action)
+
+
+async def run_committed(action: AfterCommit) -> None:
+    try:
+        await action()
+    except Exception:
+        logger.warning("a step after a saved transaction failed", exc_info=True)
+
+
 @asynccontextmanager
 async def scoped_transaction(
     engine: AsyncEngine, scope: DatabaseScope
 ) -> AsyncGenerator[AsyncConnection]:
+    waiting: dict[Hashable, AfterCommit] = {}
     with timed_transaction():
         async with engine.connect() as connection:
             await connection.execution_options(isolation_level="AUTOCOMMIT")
             with timed_statement():
                 await driver_statement(connection, begin_in_scope(scope))
+            WAITING_FOR_COMMIT[connection] = waiting
             try:
                 yield connection
             except BaseException:
@@ -233,7 +263,11 @@ async def scoped_transaction(
                     with suppress(DBAPIError):
                         await driver_statement(connection, "ROLLBACK")
                 raise
+            finally:
+                WAITING_FOR_COMMIT.pop(connection, None)
             await driver_statement(connection, "COMMIT")
+    for action in waiting.values():
+        await run_committed(action)
 
 
 def tenant_transaction(

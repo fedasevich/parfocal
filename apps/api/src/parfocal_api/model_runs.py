@@ -88,6 +88,7 @@ from parfocal_api.tables import (
     stage_throughput,
 )
 from parfocal_api.worker_serving import Serving, WorkerProbe, probe_of, serving_of
+from parfocal_common.db import run_after_commit
 from parfocal_common.gpu_rates import SECONDS_PER_HOUR
 from parfocal_common.ingest import folder_of
 from parfocal_common.jobs import ALLOWED_FROM, JobControl, JobStatus, StepStatus, move
@@ -696,6 +697,11 @@ def wake_pool_for(detector: str) -> Callable[[Pools], bool]:
     return wake_nuclei_pool if latest_version(detector) is not None else wake_lab_model_pool
 
 
+async def wake_pool_after_commit(connection: AsyncConnection, detector: str, pools: Pools) -> None:
+    wake = wake_pool_for(detector)
+    await run_after_commit(connection, wake, lambda: run_in_threadpool(wake, pools))
+
+
 async def runs_by_jobs(connection: AsyncConnection, job_ids: list[uuid.UUID]) -> list[ModelRun]:
     rows = (
         await connection.execute(
@@ -823,7 +829,7 @@ async def start_model_runs(
         )
     if draft.name is not None:
         await save_name(connection, principal, project.tenant_id, project_id, batch_id, draft.name)
-    await run_in_threadpool(wake_pool_for(parameters.detector.name), pools)
+    await wake_pool_after_commit(connection, parameters.detector.name, pools)
     return await runs_by_jobs(connection, job_ids)
 
 
@@ -976,7 +982,7 @@ async def control_run(
         },
     )
     if pools is not None:
-        await run_in_threadpool(wake_pool_for(row.detector), pools)
+        await wake_pool_after_commit(connection, row.detector, pools)
     fresh = (await connection.execute(run_query().where(model_runs.c.job_id == run_id))).one()
     return (await runs_of(connection, [fresh], True))[0]
 

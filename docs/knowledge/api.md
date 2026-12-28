@@ -44,6 +44,14 @@ A project has no privacy mode and no emergency access ([ADR 0450](../adr/0450-ca
 
 `TenantConnection` and `PlatformConnection` use `Depends(..., scope="function")`, so the transaction commits or rolls back before FastAPI sends the response. With the default scope the commit runs after the response is sent, and a failed commit would follow a 200. Source: IAM-004 log entry.
 
+## Wake a worker with run_after_commit
+
+`parfocal_common.db.run_after_commit(connection, name, action)` runs a step once the `scoped_transaction` of that connection is saved, once per name, and never after a rollback. `enqueue`, `emit` and the GPU pool wakes use it, because a warm worker woken earlier looks, sees no job and leaves it to the next sweep. A step that fails is logged and never fails the saved request. On a connection that no `scoped_transaction` opened, the step runs at once.
+
+## Take the lock before the first audit entry
+
+`record` holds the audit chain of the workspace until the commit, so a request that waits for another lock after it can deadlock. Lock first, then read, change and record: `claim_task` or `hold_task` for a review task, and the advisory lock `task-number:PROJECT` for a new task number, which `createReviewTask` takes before the drawn sets are saved and audited. `test_two_at_once.py` holds the audit chain from outside until both calls wait, so a race test does not depend on luck.
+
 ## Project routes go through project_access
 
 A route that touches a project's folders or slides reads the effective grant from `parfocal_api.project_access.project_grant`, which combines the workspace grant with the person's project role through `permissions.in_project`. Reads call `require_reading`, which answers 404 to anyone without read access to the project, with or without admin rights. Lists filter with `readable`. Service accounts skip project roles and keep their workspace scopes. Never check `project_members` by hand in a route ([ADR 0065](../adr/0065-project-role-enforcement.md)).

@@ -780,6 +780,9 @@ async def create_review_task(
     project = await owned(connection, principal, project_id)
     if project.archived_at is not None:
         raise ProjectArchivedError
+    await connection.execute(
+        select(func.pg_advisory_xact_lock(func.hashtextextended(f"task-number:{project_id}", 0)))
+    )
     task_slides = await slides_named(connection, project_id, draft)
     drawn = await drawn_sets(
         connection, project, [slide.id for slide in task_slides], draft.drawn_slide_ids, principal

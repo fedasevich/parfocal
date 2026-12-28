@@ -7,6 +7,7 @@ from sqlalchemy import ColumnElement, exists, insert, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.tables import EventKind, EventStatus, event_outbox, event_targets
+from parfocal_common.db import run_after_commit
 
 logger = logging.getLogger("parfocal.events")
 
@@ -71,5 +72,5 @@ async def emit(
         )
     live = sum(target.paused_at is None for target in targets)
     if live:
-        await wake()
+        await run_after_commit(connection, wake, wake)
     return live
