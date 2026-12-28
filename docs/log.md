@@ -2,6 +2,10 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-29
+
+- The wider check before the release of batch 10 found a fault of PILOT-195 (each request once), live since v0.150.9. Who came back to a task's address before the slide page had loaded got the slide chosen for the visit before. Hardly reachable by hand, now every arrival asks again, 96 of 96 repeated runs pass.
+
 ## 2026-12-28
 
 - Released and deployed v0.150.11 (deploy run 52401273424, cost TODO), which repairs drawing a new outline in the disagreement queue. Tried on the deployed app at 22:50 UTC with every save blocked: four clicks drew four points. The fault was live from 21:59 to about 22:45 UTC.

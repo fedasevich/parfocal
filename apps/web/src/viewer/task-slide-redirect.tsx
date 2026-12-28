@@ -42,11 +42,13 @@ export function TaskSlideRedirect({
   const given = useLocation({ select: (location) => location.search }) as Record<string, unknown>;
   const query = useGetReviewTask(taskId);
   const task = okData(query.data);
-  const arrived = useLocation({ select: (location) => location.state.__TSR_key ?? "" });
-  const [held, setHeld] = useState<string | null>(null);
-  if (slideId === undefined && held === null) setHeld(arrived);
-  if (slideId !== undefined && held !== null) setHeld(null);
-  const visit = held ?? arrived;
+  const arrived = useLocation({
+    select: ({ pathname, state }) =>
+      pathname.startsWith("/tasks/") ? (state.__TSR_key ?? "") : null,
+  });
+  const [held, setHeld] = useState(arrived);
+  if (arrived !== null && arrived !== held) setHeld(arrived);
+  const visit = arrived ?? held;
   const client = useQueryClient();
   const mine = useQuery({
     queryKey: [...getListMyReviewTasksQueryKey(), "open-slide", taskId, visit],
