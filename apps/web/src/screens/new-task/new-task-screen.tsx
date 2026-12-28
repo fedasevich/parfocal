@@ -320,7 +320,7 @@ function NewTaskFlow({
 
   useEffect(() => {
     if (prefill === undefined || owner === undefined) return;
-    setDraft((current) => prefilledDraft(current, data, prefill));
+    setDraft((current) => prefilledDraft(current, data, prefill, owner));
   }, [prefill, owner, data, setDraft]);
 
   useEffect(() => {

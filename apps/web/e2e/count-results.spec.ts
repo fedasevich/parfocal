@@ -16,6 +16,14 @@ async function createTask(page: Page, way: "together" | "own") {
     `/projects/${p07}/tasks/new?kind=count&slide=${a1}&resultSet=${pathoSam}&step=reviewers&as=DH`,
   );
   const flow = page.getByTestId("new-task");
+  await expect(flow.getByRole("button", { name: /^Remove / })).toHaveCount(1);
+  const people = flow.getByRole("combobox", { name: "Who counts" });
+  for (const name of ["Lenka Malá", "Simona Marková"]) {
+    await people.fill(name);
+    await page.getByRole("option", { name: new RegExp(name) }).click();
+  }
+  await page.keyboard.press("Escape");
+  await flow.getByRole("button", { name: "Remove Daniel Hruška" }).click();
   await flow
     .getByRole("radio", { name: way === "own" ? /Each on their own/ : /Together in one count/ })
     .click();

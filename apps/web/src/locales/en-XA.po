@@ -14643,6 +14643,10 @@ msgstr ""
 msgid "One person"
 msgstr ""
 
+#: src/screens/count-results/count-results-screen.tsx
+msgid "One person counts each slide."
+msgstr ""
+
 #: src/screens/admin/decision-preset.tsx
 msgid "One question for every object. The AI's claim stays hidden."
 msgstr ""

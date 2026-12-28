@@ -320,6 +320,7 @@ export function CountResultsScreen({
       mayReopen,
     })) ?? [];
   const people = plural(task?.reviewer_count ?? 0, { one: "# person", other: "# people" });
+  const alone = task?.reviewer_count === 1;
   const inside = task?.only_inside ?? [];
   return (
     <main
@@ -342,9 +343,11 @@ export function CountResultsScreen({
         <PageTitle>{task?.name ?? t`Results`}</PageTitle>
         {task ? (
           <PageLead>
-            {task.count?.way === "own"
-              ? t`${people} each make their own count.`
-              : t`${people} share one count on each slide.`}{" "}
+            {alone
+              ? t`One person counts each slide.`
+              : task.count?.way === "own"
+                ? t`${people} each make their own count.`
+                : t`${people} share one count on each slide.`}{" "}
             {inside.length > 0 ? t`Only cells inside ${andJoin(inside)} are counted.` : null}
           </PageLead>
         ) : null}

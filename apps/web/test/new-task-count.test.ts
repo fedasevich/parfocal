@@ -153,6 +153,16 @@ test("the address fills in the kind, the slide and the result set", () => {
   assert.equal(prefillApplied(draft, data, prefill), true);
 });
 
+test("whoever counts the slide they look at is the one person picked to begin with", () => {
+  const prefill = taskPrefillOf({ kind: "count", slide: "s2", resultSet: "m2" });
+  assert.ok(prefill !== undefined);
+  const before = initialDraft(data);
+  assert.deepEqual(prefilledDraft(before, data, prefill, "B").reviewers, ["B"]);
+  assert.deepEqual(prefilledDraft(before, data, prefill, "stranger").reviewers, ["A"]);
+  const chosen = { ...before, reviewers: ["A", "B"], touched: { ...before.touched, revs: true } };
+  assert.deepEqual(prefilledDraft(chosen, data, prefill, "B").reviewers, ["A", "B"]);
+});
+
 test("the kind alone in the address keeps the slides that can be counted", () => {
   const prefill = taskPrefillOf({ kind: "count" });
   assert.ok(prefill !== undefined);

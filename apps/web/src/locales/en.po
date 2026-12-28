@@ -14648,6 +14648,10 @@ msgstr "One object at a time with big buttons. They can still zoom and pan."
 msgid "One person"
 msgstr "One person"
 
+#: src/screens/count-results/count-results-screen.tsx
+msgid "One person counts each slide."
+msgstr "One person counts each slide."
+
 #: src/screens/admin/decision-preset.tsx
 msgid "One question for every object. The AI's claim stays hidden."
 msgstr "One question for every object. The AI's claim stays hidden."

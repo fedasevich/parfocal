@@ -50,7 +50,17 @@ export function prefillApplied(draft: Draft, data: TaskData, prefill: TaskPrefil
   );
 }
 
-export function prefilledDraft(draft: Draft, data: TaskData, prefill: TaskPrefill): Draft {
+const countedBy = (draft: Draft, data: TaskData, maker: string | undefined): Draft =>
+  maker === undefined || draft.touched.revs || !data.people.some((person) => person.id === maker)
+    ? draft
+    : { ...draft, reviewers: [maker] };
+
+export function prefilledDraft(
+  draft: Draft,
+  data: TaskData,
+  prefill: TaskPrefill,
+  maker?: string,
+): Draft {
   const slideIds = knownSlideIds(data, prefill);
   if (slideIds.length === 0) {
     return prefill.kind === undefined ? draft : withKind(draft, data, prefill.kind);
@@ -64,7 +74,7 @@ export function prefilledDraft(draft: Draft, data: TaskData, prefill: TaskPrefil
       ? asked
       : { ...asked, name: data.names[asked.resultSetId] ?? asked.name };
     const counted = withKind(named, data, "count");
-    return { ...counted, slideIds: askedToCount(counted, data, slideIds) };
+    return countedBy({ ...counted, slideIds: askedToCount(counted, data, slideIds) }, data, maker);
   }
   if (set === undefined) return picked;
   const fitting =

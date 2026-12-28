@@ -54,7 +54,7 @@ async def add_counting_task(
 ) -> uuid.UUID | None:
     seeded = await connection.scalar(
         select(review_tasks.c.id)
-        .where(review_tasks.c.project_id == project_id, review_tasks.c.kind == TaskKind.COUNT)
+        .where(review_tasks.c.project_id == project_id, review_tasks.c.name == COUNTING_TASK)
         .limit(1)
     )
     nuclei = (
