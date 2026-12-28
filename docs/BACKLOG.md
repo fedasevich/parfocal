@@ -5960,6 +5960,14 @@ Done when a result file shows on differently stained slides how far the positive
   Found on 2026-12-28 by timing the live viewer. The slide is open after about 0.55 s and its first tiles show at about 0.7 s, but the tools, AI results and annotations start only when the picture is completely still, at about 1.3 s.
   Done when they start once the slide is open, the word Loading goes when the slide can be seen, a failing renderer still falls back, and the time to the first AI outline is measured before and after.
   Depends on PILOT-151. Size: M.
+- [ ] PILOT-187 · Webhooks and watched folders belong to the people of a project, and two people at once cannot break a review
+  Found on 2026-12-28 by the API audit of PILOT-183 (simpler code, same behaviour). A person with admin rights who is not in a project can read and set its event targets, its webhook and its watched folder, while every project is private to its members. Two people who send the same object to an adjudicator at the same moment make it twice, two review tasks made at the same moment can answer 500, and a worker can be woken before its job is saved.
+  Done when a person outside the project gets 404 on each of these routes, tests run each pair of calls at the same moment, and a job is announced only after it is saved.
+  Depends on nothing. Size: M.
+- [ ] PILOT-188 · The numbers of an evaluation are worked out ten times faster and never hold up other people
+  Found on 2026-12-28 by the same audit. The confidence intervals are drawn 2,000 times in plain Python, about 250 ms for 44 slides and 1.1 s for 200 on the Mac, three times per page, and the server answers nobody else meanwhile. The PDF and the preview pages hold it up the same way.
+  Done when the same numbers come out as before, checked against the old code, the time is measured before and after, and a test shows that another request is answered while an evaluation or a PDF is made.
+  Depends on nothing. Size: M.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
