@@ -214,6 +214,7 @@ class Route:
     linked: bool = False
     counts_only: bool = False
     counted: str = "people"
+    answers: dict[str, object] | None = None
 
 
 def count_path(a: Seeded, tail: str = "", task: str = "count_task") -> str:
@@ -2623,7 +2624,10 @@ GET_ROUTES = {
         Exposure.TENANT, lambda a: count_path(a, f"/cells/{a.stained_cell[0]}")
     ),
     "listCellsInside": Route(
-        Exposure.TENANT, lambda a: count_path(a, "/inside"), counts_only=True, counted="cells"
+        Exposure.TENANT,
+        lambda a: count_path(a, "/inside"),
+        counts_only=True,
+        answers={"cells": None},
     ),
     "listCountEdits": Route(Exposure.TENANT, lambda a: count_path(a, "/edits")),
     "getTaskCountTable": Route(
@@ -2877,7 +2881,9 @@ def test_tenant_routes_show_a_member_their_own_data(
     route = GET_ROUTES[operation]
     response = prepared(api, route, monkeypatch)(a.member(route.admin_rights)).get(route.path(a))
     assert response.status_code == 200, response.text
-    if route.counts_only:
+    if route.answers is not None:
+        assert response.json() == route.answers
+    elif route.counts_only:
         assert response.json()[route.counted] >= 1
     else:
         assert any(marker in text_of(response) for marker in a.markers)
@@ -3413,7 +3419,7 @@ def test_a_row_cannot_name_a_parent_pair_in_another_workspace(
     scope = DatabaseScope(tenant_id=b.tenant_id, user_id=b.ids["user"])
     assert asyncio.run(seen_as_the_app(owner, scope, a.tenant_id)) == ("parfocal_app", 0)
     keys = composite_keys(owner)
-    assert len(keys) == 47
+    assert len(keys) == 48
     accepted: list[str] = []
     for key in keys:
         refusal = asyncio.run(

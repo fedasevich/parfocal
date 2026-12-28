@@ -1,8 +1,9 @@
-# ADR 0463: Counting stained cells is its own kind of task
+# 0463. Counting stained cells is its own kind of task
 
-- Status: accepted
 - Date: 2026-12-27
-- Tasks: PILOT-172 (counting stained cells is its own type of task) to PILOT-179 (counting has its own tool rail)
+- Status: Accepted
+- Deciders: The owner for the kind of task and the two ways of counting, Claude for the rest after a second opinion from Gemini 4 Carbon
+- Backlog: PILOT-172 (counting stained cells is its own type of task) to PILOT-179 (counting has its own tool rail)
 
 ## Context
 

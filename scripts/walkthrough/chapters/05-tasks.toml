@@ -84,3 +84,21 @@ click = "From a task's row menu press Edit task. Change the name, description, d
 expect = "Edit task with five parts: details, slides, reviewers, rules and type. The type is locked once a decision exists."
 why = "A sent task often needs a new due date or one more reviewer, and editing it keeps the answers already given."
 api = ["/api/review-tasks/{task:Disagreement queue example}"]
+
+[[chapter.step]]
+role = "owner"
+title = "Count stained cells"
+url = "/projects/{task_project:Count Ki-67 positive nuclei}/slides/{task_slide:Count Ki-67 positive nuclei|1}?task={task:Count Ki-67 positive nuclei}&mode=count"
+click = "Move the cutoff, press J to go to an undefined cell, then P, N, U or X. Select more cells with a click, a box or L for the loop. Press D to add a cell, and Submit the count at the end."
+expect = "The rail names the active tool, the line on the slide says how to stop, and the share stands with its number of counted cells. Each change says it is saved."
+why = "Counting positive nuclei is how Ki-67 is scored."
+api = ["/api/review-tasks/{task:Count Ki-67 positive nuclei}/slides/{task_slide:Count Ki-67 positive nuclei|1}/count"]
+
+[[chapter.step]]
+role = "owner"
+title = "The results of a counting task"
+url = "/tasks/{task:Count Ki-67 positive nuclei}/results"
+click = "Open the results from the row of the task."
+expect = "Per slide the positive share, the counted cells and the range the undefined cells could change it by. When people count on their own, no number shows before everyone has submitted."
+why = "This is the number the task was made for."
+api = ["/api/review-tasks/{task:Count Ki-67 positive nuclei}"]
