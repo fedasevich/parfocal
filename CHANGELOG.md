@@ -2,6 +2,23 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.150.15 (2026-12-29)
+
+### Fixes
+
+- PILOT-208: Mark the first read test for the database and close the round
+
+### Performance
+
+- PILOT-208: Build the objects of a very full slide beside the main loop
+
+### Docs
+
+- PILOT-208: Write down the full slides that hold up the server
+- PILOT-205: Log the release of v0.150.14
+- PILOT-205: Remove the conflict marks from the log
+- PILOT-208: Log the end of the improvement round and close its tasks
+
 ## v0.150.14 (2026-12-29)
 
 ### Fixes
