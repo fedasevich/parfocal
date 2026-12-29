@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod/mini";
 
 type HarnessEnv =
   | {
@@ -33,11 +33,12 @@ export function sceneField<const Values extends readonly [string, ...string[]]>(
   harness: boolean = sceneHarnessOn(),
 ) {
   const meta: SceneFieldMeta = { scenes: values, live };
-  return z
-    .enum(values)
-    .optional()
-    .transform((value) =>
+  const field = z.pipe(
+    z.optional(z.enum(values)),
+    z.transform((value) =>
       value === undefined || harness || live.includes(value) ? value : undefined,
-    )
-    .meta(meta);
+    ),
+  );
+  z.globalRegistry.add(field, meta);
+  return field;
 }

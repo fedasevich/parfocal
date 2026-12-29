@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { test } from "node:test";
-import type { z } from "zod";
+import * as z from "zod/mini";
 import * as routeSearches from "../src/search/route-searches.ts";
 import { type SceneFieldMeta, sceneField, sceneHarnessOn } from "../src/search/scene-harness.ts";
 import { overlaySearch } from "../src/shell/overlays.ts";
@@ -91,7 +91,7 @@ const ungatedSceneRead = [
   /\bscene\s*=\s*[^=]*\b(location|searchParams|URLSearchParams)\b/,
 ];
 
-type Searches = Record<string, { shape?: Record<string, z.ZodType> }>;
+type Searches = Record<string, { shape?: Record<string, z.ZodMiniType> }>;
 const searches: Searches = { ...routeSearches, overlaySearch };
 
 function sourceFiles(dir: string): string[] {
@@ -113,7 +113,7 @@ function searchOf(name: string): string | undefined {
 function sceneMeta(searchName: string): SceneFieldMeta | undefined {
   const field = searches[searchName]?.shape?.["scene"];
   if (field === undefined) return undefined;
-  const meta = field.meta() as Partial<SceneFieldMeta> | undefined;
+  const meta = z.globalRegistry.get(field) as Partial<SceneFieldMeta> | undefined;
   assert.ok(meta?.scenes && meta.live, `${searchName} reads a scene without the gated scene field`);
   return { scenes: meta.scenes, live: meta.live };
 }

@@ -1,6 +1,6 @@
 import { useGetMyHome } from "@parfocal/api-client";
 import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
-import { z } from "zod";
+import * as z from "zod/mini";
 import { HomeScreen } from "../screens/home/home-screen.tsx";
 import { okData } from "../screens/placeholder.tsx";
 import { settingsSectionKeys } from "../screens/settings/section-keys.ts";

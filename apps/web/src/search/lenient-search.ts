@@ -1,10 +1,10 @@
-import { z } from "zod";
+import * as z from "zod/mini";
 
 export type PassesOn = (key: string, value: unknown) => boolean;
 
 const passesNothing: PassesOn = () => false;
 
-export function lenientSearch<Shape extends z.ZodRawShape>(
+export function lenientSearch<Shape extends z.core.$ZodShape>(
   shape: Shape,
   passesOn: PassesOn = passesNothing,
 ) {
@@ -14,7 +14,7 @@ export function lenientSearch<Shape extends z.ZodRawShape>(
     if (typeof input !== "object" || input === null) return { kept: {}, refused: [] };
     const kept: Record<string, unknown> = { ...input };
     const refused = keys.filter((key) => {
-      const field = shape[key] as z.ZodType | undefined;
+      const field = shape[key] as z.ZodMiniType | undefined;
       return field !== undefined && key in kept && !field.safeParse(kept[key]).success;
     });
     for (const key of refused) delete kept[key];

@@ -1,5 +1,5 @@
 import type { SlideStorage, State } from "@parfocal/api-client";
-import { z } from "zod";
+import * as z from "zod/mini";
 import { taskScenes } from "../screens/annotate-task/scene-list.ts";
 import { annotateStepKeys, presetKeys } from "../screens/annotate-task/step-keys.ts";
 import { developerSectionKeys, rendererKeys } from "../screens/developer/developer-keys.ts";
@@ -38,12 +38,12 @@ const oldWorkspaces = ["review", "annotate"] as const;
 const armTools = [...stayTools, "smart"] as const;
 
 export const inviteSearch = lenientSearch({
-  token: z.string().min(1).optional(),
+  token: z.optional(z.string().check(z.minLength(1))),
   scene: sceneField(onboardingScenes.invite, ["landing", "account"]),
 });
 
 export const adminSearch = lenientSearch({
-  section: z.enum(adminSections).optional(),
+  section: z.optional(z.enum(adminSections)),
   scene: sceneField(onboardingScenes.admin, [
     "tplnew",
     "tpledit",
@@ -52,27 +52,27 @@ export const adminSearch = lenientSearch({
     "addfail",
     "addmap",
   ]),
-  modal: z.enum(adminModals).optional(),
-  request: z.string().max(64).optional(),
+  modal: z.optional(z.enum(adminModals)),
+  request: z.optional(z.string().check(z.maxLength(64))),
 });
 
 export const developerSearch = lenientSearch({
   scene: sceneField(mockScenes.developer),
-  section: z.enum(developerSectionKeys).optional(),
-  renderer: z.enum(rendererKeys).optional(),
+  section: z.optional(z.enum(developerSectionKeys)),
+  renderer: z.optional(z.enum(rendererKeys)),
 });
 
 export const myWorkSearch = lenientSearch({
-  tab: z.enum(["review", "assigned", "all"]).optional(),
-  sel: z.string().optional(),
-  q: z.string().optional(),
-  project: z.string().optional(),
-  status: z.enum(statusChoices.map((choice) => choice.value) as [State, ...State[]]).optional(),
-  set: z.string().optional(),
-  reviewer: z.string().optional(),
-  storage: z
-    .enum(storageChoices.map((choice) => choice.value) as [SlideStorage, ...SlideStorage[]])
-    .optional(),
+  tab: z.optional(z.enum(["review", "assigned", "all"])),
+  sel: z.optional(z.string()),
+  q: z.optional(z.string()),
+  project: z.optional(z.string()),
+  status: z.optional(z.enum(statusChoices.map((choice) => choice.value) as [State, ...State[]])),
+  set: z.optional(z.string()),
+  reviewer: z.optional(z.string()),
+  storage: z.optional(
+    z.enum(storageChoices.map((choice) => choice.value) as [SlideStorage, ...SlideStorage[]]),
+  ),
   scene: sceneField(["review", "preview", "anna", "all", "allpreview"]),
 });
 
@@ -81,151 +81,151 @@ export const homeSearch = lenientSearch({
 });
 
 export const popoutSearch = lenientSearch({
-  mode: z.enum(viewerModes).optional(),
-  kind: z.enum(["minimap", "inspector"]).optional(),
-  project: z.string().optional(),
-  slide: z.string().optional(),
-  task: z.string().optional(),
-  tab: z.enum(viewerTabs).optional(),
-  object: z.string().optional(),
+  mode: z.optional(z.enum(viewerModes)),
+  kind: z.optional(z.enum(["minimap", "inspector"])),
+  project: z.optional(z.string()),
+  slide: z.optional(z.string()),
+  task: z.optional(z.string()),
+  tab: z.optional(z.enum(viewerTabs)),
+  object: z.optional(z.string()),
 });
 
 export const runModelSearch = lenientSearch({
   scene: sceneField(mockScenes.runmodel),
-  slides: z.array(z.string()).optional(),
-  model: z.string().optional(),
+  slides: z.optional(z.array(z.string())),
+  model: z.optional(z.string()),
 });
 
 export const aiRunsSearch = lenientSearch({
-  run: z.string().optional(),
+  run: z.optional(z.string()),
 });
 
 export const slideSearch = lenientSearch({
-  task: z.string().optional(),
-  x: z.number().min(0).max(1).optional(),
-  y: z.number().min(0).max(1).optional(),
-  z: z.number().min(0).max(100_000).optional(),
-  object: z.string().optional(),
-  with: z.string().optional(),
-  set: z.string().optional(),
-  withSet: z.string().optional(),
-  tool: z.enum(armTools).optional(),
-  layout: z.enum(viewerLayouts).optional(),
-  tab: z.enum(viewerTabs).optional(),
-  mode: z.enum(viewerModes).optional(),
-  workspace: z.enum(oldWorkspaces).optional(),
+  task: z.optional(z.string()),
+  x: z.optional(z.number().check(z.gte(0), z.lte(1))),
+  y: z.optional(z.number().check(z.gte(0), z.lte(1))),
+  z: z.optional(z.number().check(z.gte(0), z.lte(100_000))),
+  object: z.optional(z.string()),
+  with: z.optional(z.string()),
+  set: z.optional(z.string()),
+  withSet: z.optional(z.string()),
+  tool: z.optional(z.enum(armTools)),
+  layout: z.optional(z.enum(viewerLayouts)),
+  tab: z.optional(z.enum(viewerTabs)),
+  mode: z.optional(z.enum(viewerModes)),
+  workspace: z.optional(z.enum(oldWorkspaces)),
 });
 
 export type SlideSearch = ReturnType<typeof slideSearch.read>;
 
 export const projectSearch = lenientSearch({
-  tab: z.enum(["slides", "results", "tasks", "report", "settings", "people"]).default("slides"),
-  status: z.string().optional(),
-  q: z.string().optional(),
-  sets: z.string().optional(),
-  folder: z.string().optional(),
-  modal: z.enum(["addcls"]).optional(),
-  add: z.string().optional(),
-  taskq: z.string().optional(),
-  state: z.enum(taskStatusKeys).optional(),
-  kind: z.enum(taskKinds).optional(),
-  reviewer: z.string().optional(),
-  due: z.enum(taskDueChoices).optional(),
-  changed: z.enum(taskChangedChoices).optional(),
-  waiting: z.boolean().optional(),
-  sort: z.enum(taskSorts).optional(),
+  tab: z._default(z.enum(["slides", "results", "tasks", "report", "settings", "people"]), "slides"),
+  status: z.optional(z.string()),
+  q: z.optional(z.string()),
+  sets: z.optional(z.string()),
+  folder: z.optional(z.string()),
+  modal: z.optional(z.enum(["addcls"])),
+  add: z.optional(z.string()),
+  taskq: z.optional(z.string()),
+  state: z.optional(z.enum(taskStatusKeys)),
+  kind: z.optional(z.enum(taskKinds)),
+  reviewer: z.optional(z.string()),
+  due: z.optional(z.enum(taskDueChoices)),
+  changed: z.optional(z.enum(taskChangedChoices)),
+  waiting: z.optional(z.boolean()),
+  sort: z.optional(z.enum(taskSorts)),
   scene: sceneField(mockScenes.project),
 });
 
 export const newAnnotateSearch = lenientSearch({
-  step: z.enum(annotateStepKeys).optional(),
-  preset: z.enum(presetKeys).optional(),
-  slides: z.array(z.string()).optional(),
+  step: z.optional(z.enum(annotateStepKeys)),
+  preset: z.optional(z.enum(presetKeys)),
+  slides: z.optional(z.array(z.string())),
 });
 
 export const annotateSearch = lenientSearch(
   {
-    task: z.string().optional(),
+    task: z.optional(z.string()),
     scene: sceneField(mockScenes.annotate),
-    tool: z.enum(["smart"]).optional(),
+    tool: z.optional(z.enum(["smart"])),
   },
   forwardsAll,
 );
 
 export const liveSearch = lenientSearch(
   {
-    task: z.string().optional(),
-    workspace: z.enum(oldWorkspaces).optional(),
-    tab: z.enum(viewerTabs).optional(),
+    task: z.optional(z.string()),
+    workspace: z.optional(z.enum(oldWorkspaces)),
+    tab: z.optional(z.enum(viewerTabs)),
   },
   forwardsAll,
 );
 
 export const annotateTaskSearch = lenientSearch(
   {
-    task: z.string().optional(),
+    task: z.optional(z.string()),
     scene: sceneField(annotateTaskSceneKeys),
-    tab: z.enum(viewerTabs).optional(),
+    tab: z.optional(z.enum(viewerTabs)),
   },
   forwardsAll,
 );
 
 export const newTaskSearch = lenientSearch({
   scene: sceneField(mockScenes.task),
-  step: z.enum(["kind", "slides", "reviewers", "check", "how", "send", "sent"]).optional(),
-  modal: z.enum(["addslides", "dpreview"]).optional(),
-  task: z.string().optional(),
-  slide: z.string().optional(),
-  slides: z.array(z.string()).optional(),
-  resultSet: z.string().optional(),
-  copy: z.string().optional(),
-  kind: z.enum(["count"]).optional(),
+  step: z.optional(z.enum(["kind", "slides", "reviewers", "check", "how", "send", "sent"])),
+  modal: z.optional(z.enum(["addslides", "dpreview"])),
+  task: z.optional(z.string()),
+  slide: z.optional(z.string()),
+  slides: z.optional(z.array(z.string())),
+  resultSet: z.optional(z.string()),
+  copy: z.optional(z.string()),
+  kind: z.optional(z.enum(["count"])),
 });
 
 export const countResultsSearch = lenientSearch({
-  slide: z.string().optional(),
+  slide: z.optional(z.string()),
 });
 
 export const uploadSearch = lenientSearch({
   scene: sceneField(mockScenes.upload, ["empty", "files", "check", "progress", "done"]),
-  flow: z.string().optional(),
-  formats: z.enum(mockScenes.formats).optional(),
-  source: z.enum(["link"]).optional(),
+  flow: z.optional(z.string()),
+  formats: z.optional(z.enum(mockScenes.formats)),
+  source: z.optional(z.enum(["link"])),
 });
 
 export const setupSearch = lenientSearch({
-  step: z.enum(onboardingScenes.setup).optional(),
+  step: z.optional(z.enum(onboardingScenes.setup)),
   scene: sceneField(onboardingScenes.setup),
 });
 
 export const settingsSearch = lenientSearch({
   scene: sceneField(mockScenes.settings),
-  q: z.string().optional(),
+  q: z.optional(z.string()),
 });
 
 export const searchPageSearch = lenientSearch({
-  scope: z.enum(searchScopeValues).optional(),
-  q: z.string().optional(),
+  scope: z.optional(z.enum(searchScopeValues)),
+  q: z.optional(z.string()),
 });
 
 export const cellsSearch = lenientSearch({
-  slide: z.string().optional(),
+  slide: z.optional(z.string()),
 });
 
 export const commentsSearch = lenientSearch({
-  slide: z.string().optional(),
-  thread: z.string().optional(),
+  slide: z.optional(z.string()),
+  thread: z.optional(z.string()),
 });
 
 export const guidedSearch = lenientSearch({
-  slide: z.string().optional(),
-  object: z.string().optional(),
-  x: z.number().optional(),
-  y: z.number().optional(),
-  z: z.number().positive().max(100).optional(),
+  slide: z.optional(z.string()),
+  object: z.optional(z.string()),
+  x: z.optional(z.number()),
+  y: z.optional(z.number()),
+  z: z.optional(z.number().check(z.positive(), z.lte(100))),
   scene: sceneField(mockScenes.guided),
-  submitted: z.boolean().optional(),
-  tab: z.enum(["review", "comments", "display"]).optional(),
+  submitted: z.optional(z.boolean()),
+  tab: z.optional(z.enum(["review", "comments", "display"])),
 });
 
 export const signOffSearch = lenientSearch({
@@ -234,7 +234,7 @@ export const signOffSearch = lenientSearch({
 
 export const signUpSearch = lenientSearch({
   scene: sceneField(onboardingScenes.signup, ["form", "verify"]),
-  return_to: z.string().optional(),
+  return_to: z.optional(z.string()),
 });
 
 export const signInSearch = lenientSearch({
@@ -246,43 +246,43 @@ export const signInSearch = lenientSearch({
     "forgot",
     "reset",
   ]),
-  return_to: z.string().optional(),
-  sso: z.literal("none").optional(),
-  ended: z.coerce.number().int().min(1).max(24).optional(),
-  code: z.unknown().optional(),
-  user_id: z.unknown().optional(),
+  return_to: z.optional(z.string()),
+  sso: z.optional(z.literal("none")),
+  ended: z.optional(z.pipe(z.coerce.number(), z.int().check(z.gte(1), z.lte(24)))),
+  code: z.optional(z.unknown()),
+  user_id: z.optional(z.unknown()),
 });
 
 export const notificationsSearch = lenientSearch({
-  size: z.coerce.number().int().min(1).max(200).optional(),
+  size: z.optional(z.pipe(z.coerce.number(), z.int().check(z.gte(1), z.lte(200)))),
 });
 
 export const teamSearch = lenientSearch(
   {
     scene: sceneField(mockScenes.team, ["reassign", "nudge", "signoff"]),
-    tab: z.enum(["people", "timing"]).optional(),
-    project: z.string().optional(),
-    reviewer: z.string().optional(),
-    status: z.enum(["behind", "not-started", "on-track", "away", "done"]).optional(),
-    sort: z.enum(["attention", "left", "name"]).optional(),
-    task: z.string().optional(),
-    focus: z.string().optional(),
+    tab: z.optional(z.enum(["people", "timing"])),
+    project: z.optional(z.string()),
+    reviewer: z.optional(z.string()),
+    status: z.optional(z.enum(["behind", "not-started", "on-track", "away", "done"])),
+    sort: z.optional(z.enum(["attention", "left", "name"])),
+    task: z.optional(z.string()),
+    focus: z.optional(z.string()),
   },
   (key, value) => key === "tab" && value === "done",
 );
 
 export const worklistSearch = lenientSearch({
-  rows: z.number().int().min(0).max(50_000).optional(),
-  mode: z.enum(["virtual", "plain"]).optional(),
+  rows: z.optional(z.int().check(z.gte(0), z.lte(50_000))),
+  mode: z.optional(z.enum(["virtual", "plain"])),
 });
 
 export const evaluationSearch = lenientSearch({
   scene: sceneField(mockScenes.evaluation, ["report", "arrange"]),
-  view: z.enum(["pdf"]).optional(),
-  versions: z.number().optional(),
+  view: z.optional(z.enum(["pdf"])),
+  versions: z.optional(z.number()),
 });
 
 export const submittedSearch = lenientSearch({
-  slide: z.string().optional(),
+  slide: z.optional(z.string()),
 });
 export type ProjectSearch = ReturnType<typeof projectSearch.read>;
