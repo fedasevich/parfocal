@@ -33,6 +33,7 @@ type Drawn = {
   shape: PolygonDraft;
   geometry: ReturnType<typeof polygonToGeoJson>;
   state: "saving" | "saved" | "failed";
+  again?: boolean;
 };
 
 type Stopped = "answers" | "changed" | "objects" | "required" | "failed";
@@ -60,7 +61,10 @@ export function FirstReadStep({ session }: { session: ReviewSession }) {
   const recorder = useSubmitFirstRead({
     mutation: { onSuccess: () => void queryClient.invalidateQueries() },
   });
-  const notAdded = drawn.filter((item) => item.state === "failed");
+  const notAdded = drawn.filter(
+    (item) => item.state === "failed" || (item.again && item.state === "saving"),
+  );
+  const addingAgain = notAdded.some((item) => item.state === "saving");
   const notAddedCount = notAdded.length;
   const unsentObjects = drawn.some((item) => item.state !== "saved");
   useEffect(() => {
@@ -117,11 +121,14 @@ export function FirstReadStep({ session }: { session: ReviewSession }) {
     adding.current.set(id, sent);
   };
   const addAgain = () => {
+    setDrawn((now) =>
+      now.map((item) => (item.state === "failed" ? { ...item, again: true } : item)),
+    );
     for (const item of notAdded) send(item.id, item.geometry);
   };
   const removeNotAdded = () => {
     for (const item of notAdded) adding.current.delete(item.id);
-    setDrawn((now) => now.filter((item) => item.state !== "failed"));
+    setDrawn((now) => now.filter((item) => !notAdded.some((gone) => gone.id === item.id)));
   };
   const pickPoint = (point: Point) => {
     if (draft === null) return;
@@ -244,10 +251,10 @@ export function FirstReadStep({ session }: { session: ReviewSession }) {
           data-testid="objects-not-saved"
           actions={
             <>
-              <Button size="sm" onClick={addAgain}>
+              <Button size="sm" busy={addingAgain} onClick={addAgain}>
                 <Trans>Try again</Trans>
               </Button>
-              <Button size="sm" variant="ghost" onClick={removeNotAdded}>
+              <Button size="sm" variant="ghost" disabled={addingAgain} onClick={removeNotAdded}>
                 <Trans>Remove</Trans>
               </Button>
             </>

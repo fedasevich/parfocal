@@ -40,6 +40,16 @@ const get = async (path: string, page: string = taskPage(rt17.id)) => {
 const objectsOf = (slideId: string) =>
   get(`/api/review-tasks/${rt17.id}/slides/${slideId}/objects`);
 
+const recordFirstRead = async (slideId: string) => {
+  const slide = `/api/review-tasks/${rt17.id}/slides/${slideId}`;
+  await fetch(`${slide}/opinion`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ answers: { findings: "No tumor" } }),
+  });
+  return fetch(`${slide}/first-read`, { method: "POST" });
+};
+
 test("the result set routes answer 403 ai-hidden while the first read is open", async () => {
   const detail = await get(`/api/result-sets/${resultSetId}`);
   assert.equal(detail.status, 403);
@@ -75,9 +85,7 @@ test("another viewer who does not read this task still sees the result set", asy
 });
 
 test("after the first read of one slide only that slide shows its objects", async () => {
-  const recorded = await fetch(`/api/review-tasks/${rt17.id}/slides/${firstSlide}/first-read`, {
-    method: "POST",
-  });
+  const recorded = await recordFirstRead(firstSlide);
   assert.equal(recorded.status, 200);
   const opened = await objectsOf(firstSlide);
   assert.ok((opened.body["objects"] as unknown[]).length > 0);
@@ -87,7 +95,7 @@ test("after the first read of one slide only that slide shows its objects", asyn
 
 test("after every first read the result set routes answer", async () => {
   for (const slideId of readerSlides) {
-    await fetch(`/api/review-tasks/${rt17.id}/slides/${slideId}/first-read`, { method: "POST" });
+    await recordFirstRead(slideId);
   }
   const detail = await get(`/api/result-sets/${resultSetId}`);
   assert.notEqual(detail.status, 403);
