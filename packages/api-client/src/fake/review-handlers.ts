@@ -604,7 +604,7 @@ const problem = (status: number, code: string, title: string, extra: object = {}
 
 const unansweredInFirstRead = (taskId: string, slideId: string) => {
   const { answers } = toOpinion(taskId, slideId);
-  return formOf(taskId, false)
+  return (formOf(taskId, false) as Opinion["questions"])
     .filter((question) => question.required && question.asked !== "aided")
     .filter((question) => (answers[question.key] ?? "") === "")
     .map((question) => question.key);
