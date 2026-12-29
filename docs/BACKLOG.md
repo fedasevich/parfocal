@@ -5935,36 +5935,36 @@ Done when a result file shows on differently stained slides how far the positive
   One rail in the counting task holds every counting tool: select, loop, the four states with their keys, add, merge and reshape a cell, next undefined cell, undo. The active tool and the state it sets are plain on the rail, in the pointer and in a short line on the slide, with how to stop. The rail also says whether the count is saving, saved, failed or locked. Outside a counting task the rail is not there. Start with a design the owner sees, using the kit's existing rail.
   Done when the owner has seen the design, and a browser test finds the active tool, the state it sets and the saving state named on screen for every tool, and leaves each tool with Escape.
   Depends on PILOT-172. Size: M.
-- [ ] PILOT-181 · Every request spends as little time as possible on the way to the database
+- [x] PILOT-181 · Every request spends as little time as possible on the way to the database
   Owner 2026-12-28: improve performance and find the tenfold improvement a friend says is in the app. PILOT-151 (the deployed app answers fast where people wait) measured the same request at 18 ms and at 160 ms in the database, only because of where Modal had put the server, and 5 extra round trips around each request of a page that sends 25 to 49 of them.
   Cut the round trips each request pays before and after its own reads, and the statements of the slowest routes, without weakening row-level security, sessions or the audit trail. Then place the server near Frankfurt if the owner's open question in decisions.md allows it.
   Done when the round trips per request are counted before and after by a test, the isolation and permission tests pass, and the warm pages are measured on the deployed app before and after in a result file.
   Depends on PILOT-151. Size: M.
-- [ ] PILOT-182 · A desktop walk of the whole app finds what is confusing, broken or ugly, and it is fixed
+- [x] PILOT-182 · A desktop walk of the whole app finds what is confusing, broken or ugly, and it is fixed
   Owner 2026-12-28: check the UI and UX and solve the issues found. Walk every main screen on a desktop size as researcher, reviewer, annotator and admin, in the light and the dark theme, and write each finding down with its place in the code and how bad it is.
   Done when the findings are in a result file, the serious ones are fixed with a test each, and what was left is named with the reason.
   Depends on PILOT-152. Size: L.
-- [ ] PILOT-183 · The code people change most is simpler, with the same behaviour
+- [x] PILOT-183 · The code people change most is simpler, with the same behaviour
   Owner 2026-12-28: keep improving the code and refactor. Look for real bugs, wasted work and duplicated logic in the web app, the viewer and the API. Refactor only where it removes a bug, wasted work or a real duplicate, never only to move code.
   Done when the confirmed findings are fixed with tests, and the ones that were wrong or not worth it are named in the log.
   Depends on nothing. Size: L.
-- [ ] PILOT-184 · Every list of slides shows all of them, not only the first 50
+- [x] PILOT-184 · Every list of slides shows all of them, not only the first 50
   Found on 2026-12-28 by the code audit of PILOT-183 (simpler code, same behaviour). The server answers 50 slides and a cursor for the next page, and four places in the app read only the first page: the Slides tab of a project, All slides in My work, the slide list in the review top bar and the form of a new annotate task. In a project with more than 50 slides the older ones are missing without a word, a folder can say 30 slides and list none, filters and select all see only the first 50, and an older slide cannot be picked for a task.
   Done when each of the four shows every slide of a project with 230 slides, the first rows appear before the last page has arrived, counts and select all are right, and a test holds each place.
   Depends on nothing. Size: M.
-- [ ] PILOT-185 · No page asks for the same thing twice or for something it cannot use
+- [x] PILOT-185 · No page asks for the same thing twice or for something it cannot use
   Found on 2026-12-28 by the same audit. Home and My work ask for all their data again as soon as the live connection opens, each ready result set asks for a heatmap it cannot have, a viewer asks for the slide list twice, and AI cells and the review order load page after page.
   Done when tests count the requests of Home, My work and the viewer before and after, a reconnect still brings fresh data, and later pages of cells load side by side.
   Depends on PILOT-184. Size: M.
-- [ ] PILOT-186 · The tools and the AI results of a slide start as soon as the slide is open
+- [x] PILOT-186 · The tools and the AI results of a slide start as soon as the slide is open
   Found on 2026-12-28 by timing the live viewer. The slide is open after about 0.55 s and its first tiles show at about 0.7 s, but the tools, AI results and annotations start only when the picture is completely still, at about 1.3 s.
   Done when they start once the slide is open, the word Loading goes when the slide can be seen, a failing renderer still falls back, and the time to the first AI outline is measured before and after.
   Depends on PILOT-151. Size: M.
-- [ ] PILOT-187 · Two people at once cannot break a review
+- [x] PILOT-187 · Two people at once cannot break a review
   Found on 2026-12-28 by the API audit of PILOT-183 (simpler code, same behaviour). Two people who send the same object to an adjudicator at the same moment make it twice, two review tasks made at the same moment can answer 500, and a worker can be woken before its job is saved. The audit also named the rights of admins in projects they are not in. That is a recorded rule from PILOT-131 (who may see and change what is reread), so it is a question in decisions.md and not part of this task.
   Done when tests run each pair of calls at the same moment, and a job is announced only after it is saved.
   Depends on nothing. Size: M.
-- [ ] PILOT-188 · The numbers of an evaluation are worked out ten times faster and never hold up other people
+- [x] PILOT-188 · The numbers of an evaluation are worked out ten times faster and never hold up other people
   Found on 2026-12-28 by the same audit. The confidence intervals are drawn 2,000 times in plain Python, about 250 ms for 44 slides and 1.1 s for 200 on the Mac, three times per page, and the server answers nobody else meanwhile. The PDF and the preview pages hold it up the same way.
   Done when the same numbers come out as before, checked against the old code, the time is measured before and after, and a test shows that another request is answered while an evaluation or a PDF is made.
   Depends on nothing. Size: M.
@@ -6044,7 +6044,7 @@ Done when a result file shows on differently stained slides how far the positive
   Found on 2026-12-29 by recomputing the evaluation by hand. Score another model compared the original model counted by decisions with the new model matched by position, so the same result set could show 90% in one column and 100% in the other. Matching 4,000 cells took 58 seconds and held up the server. Home showed 0% agreement when there was nothing to measure, and the Team page took today from the UTC date.
   Done when the original result set scored again gives the same numbers in both columns, 10,000 cells match in under a second with the same pairs as before, Home shows n/a without a share, and the Team page uses the local day, each with a test.
   Depends on PILOT-206. Size: S.
-- [ ] PILOT-208 · A very full slide never holds up the server for everyone
+- [x] PILOT-208 · A very full slide never holds up the server for everyone
   Found on 2026-12-29 by timing the API with invented slides of real sizes. Building the object list of a slide with 2,000 regions of 500 points takes 1.5 s, the objects of an evaluation with 50,000 cells 1.7 s and a training file of such a slide 2.5 s, all on the thread that answers every request. Reading 100 chosen cells of a slide builds all 50,000 first, which takes 1.1 s.
   Done when each of the four gives exactly the same result as the old code on random slides, another request is answered while they run, held by a test, the chosen cells are read without building the others, and the times before and after are in a result file.
   Depends on PILOT-207. Size: M.
