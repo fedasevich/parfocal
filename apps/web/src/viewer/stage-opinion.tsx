@@ -22,6 +22,7 @@ import {
 import { Zone } from "@parfocal/ui/components/zone";
 import { useQueryClient } from "@tanstack/react-query";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { AnswersNotSaved } from "../screens/review/answers-not-saved.tsx";
 import { addToSplit, type Count, countOf, emptySplit } from "../screens/review/decision-style.ts";
 import { opinionQuestions, unsureBlockers } from "../screens/review/guided-blockers.ts";
 import type { ReviewSession } from "../screens/review/review-data.ts";
@@ -52,6 +53,7 @@ export type SlideSubmit = {
   dialogOpen: boolean;
   sending: boolean;
   failed: boolean;
+  changed: boolean;
   submitted: boolean;
   dismiss: () => void;
 };
@@ -81,6 +83,8 @@ export function useSlideSubmit(
   if (failedSlide !== null && failedSlide !== slideId) setFailedSlide(null);
   const submitted = submittedSlide === slideId;
   const dialogOpen = dialogSlide === slideId;
+  const [changedSlide, setChangedSlide] = useState<string | null>(null);
+  if (changedSlide !== null && changedSlide !== slideId) setChangedSlide(null);
   const failed = failedSlide === slideId;
   const sending = sendingSlides.has(slideId);
   const notSent = () => {
@@ -94,9 +98,13 @@ export function useSlideSubmit(
     if (taskId === null || sending || submitted) return;
     setSendingSlides((now) => new Set(now).add(slideId));
     setFailedSlide(null);
+    setChangedSlide(null);
     try {
       const decisionsSaved = await decisionQueueFor(queryClient, taskId, slideId).whenDrained();
-      const opinionSaved = await opinionQueueFor(queryClient, taskId, slideId).flush();
+      const opinion = opinionQueueFor(queryClient, taskId, slideId);
+      const { reloads } = opinion.status();
+      const opinionSaved = await opinion.flush();
+      if (opinion.status().reloads !== reloads) setChangedSlide(slideId);
       if (!decisionsSaved || !opinionSaved) {
         notSent();
         return;
@@ -131,6 +139,7 @@ export function useSlideSubmit(
     dialogOpen,
     sending,
     failed,
+    changed: changedSlide === slideId,
     submitted,
     dismiss: () => setSubmittedSlide(null),
   };
@@ -166,6 +175,8 @@ export type SlideSubmitDialogProps = {
   warning?: string | undefined;
   busy: boolean;
   failed: boolean;
+  changed?: boolean;
+  unsaved?: { saving: boolean; onRetry: () => void } | undefined;
   onSubmit: () => void;
   onClose: () => void;
   returnFocus?: boolean;
@@ -182,6 +193,8 @@ export function SlideSubmitDialog({
   warning,
   busy,
   failed,
+  changed = false,
+  unsaved,
   onSubmit,
   onClose,
   returnFocus = true,
@@ -316,6 +329,7 @@ export function SlideSubmitDialog({
             </div>
           ))}
         </div>
+        {unsaved ? <AnswersNotSaved saving={unsaved.saving} onRetry={unsaved.onRetry} /> : null}
         {unsure.length > 0 ? (
           <BeforeYouList
             data-slot="unsure-list"
@@ -332,7 +346,14 @@ export function SlideSubmitDialog({
         ) : null}
         {failed && !busy ? (
           <InlineError data-testid="submit-dialog-error">
-            <Trans>The slide was not submitted. Nothing was lost.</Trans>
+            {changed ? (
+              <Trans>
+                The slide was not submitted. Your answers changed somewhere else. Check them, then
+                submit again.
+              </Trans>
+            ) : (
+              <Trans>The slide was not submitted. Nothing was lost.</Trans>
+            )}
           </InlineError>
         ) : null}
         <DialogFooter>
@@ -373,7 +394,7 @@ export function LiveSubmitDialog({
   const unsure = session.objects
     .map((item) => item.object)
     .filter((id) => session.decisions.get(id)?.value === "unsure");
-  const { answers, change } = useOpinionDraft(session);
+  const { answers, change, saving, failed, retry } = useOpinionDraft(session);
   const questions = opinionQuestions(session, answers, []);
   const counts = slideDoneCounts(session);
   const warning = useOpenThreadsWarning(session.taskId, session.slideId);
@@ -392,6 +413,8 @@ export function LiveSubmitDialog({
       })}
       busy={submit.sending}
       failed={submit.failed}
+      changed={submit.changed}
+      unsaved={failed ? { saving, onRetry: retry } : undefined}
       onSubmit={submit.confirm}
       onClose={submit.close}
       returnFocus={!submit.submitted}

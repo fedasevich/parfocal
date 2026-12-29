@@ -2522,6 +2522,10 @@ msgstr "{names} were assigned"
 msgid "{names} were nudged"
 msgstr "{names} were nudged"
 
+#: src/screens/review/first-read.tsx
+msgid "{notAddedCount, plural, one {# object is not saved. Its outline stays on the slide.} other {# objects are not saved. Their outlines stay on the slide.}}"
+msgstr "{notAddedCount, plural, one {# object is not saved. Its outline stays on the slide.} other {# objects are not saved. Their outlines stay on the slide.}}"
+
 #: ../../packages/ui/src/components/gallery-tile.tsx
 msgid "{objectId} may not be a nucleus, disagree"
 msgstr "{objectId} may not be a nucleus, disagree"
@@ -16872,6 +16876,7 @@ msgstr "remote"
 #: ../../packages/ui/src/components/report-editor-pages.tsx
 #: src/measure/measurement-list.tsx
 #: src/screens/admin/workspace-settings.tsx
+#: src/screens/review/first-read.tsx
 #: src/screens/settings/settings-screen.tsx
 msgid "Remove"
 msgstr "Remove"
@@ -20032,6 +20037,10 @@ msgstr "So far"
 msgid "Soft lock"
 msgstr "Soft lock"
 
+#: src/screens/review/answers-not-saved.tsx
+msgid "Some answers are not saved. They stay in this tab."
+msgstr "Some answers are not saved. They stay in this tab."
+
 #: ../../packages/ui/src/components/viewer-notices.tsx
 msgid "Some edits were not saved"
 msgstr "Some edits were not saved"
@@ -22406,6 +22415,10 @@ msgid "The slide was not submitted. Nothing was lost."
 msgstr "The slide was not submitted. Nothing was lost."
 
 #: src/viewer/stage-opinion.tsx
+msgid "The slide was not submitted. Your answers changed somewhere else. Check them, then submit again."
+msgstr "The slide was not submitted. Your answers changed somewhere else. Check them, then submit again."
+
+#: src/viewer/stage-opinion.tsx
 msgid "The slide you left was not submitted. Nothing was lost. Open it and submit it again."
 msgstr "The slide you left was not submitted. Nothing was lost. Open it and submit it again."
 
@@ -23583,6 +23596,8 @@ msgstr "True positives"
 #: src/screens/disagreements/optimistic-saves.tsx
 #: src/screens/evaluation/evaluation-screen.tsx
 #: src/screens/home/announcements.tsx
+#: src/screens/review/answers-not-saved.tsx
+#: src/screens/review/first-read.tsx
 #: src/screens/review/guided-gate.tsx
 #: src/screens/review/review-order-state.tsx
 #: src/screens/small-modals.tsx
@@ -25523,6 +25538,22 @@ msgstr "Your first read could not be checked"
 #: src/screens/review/first-read.tsx
 msgid "Your first read could not be recorded. Nothing was lost. Try again."
 msgstr "Your first read could not be recorded. Nothing was lost. Try again."
+
+#: src/screens/review/first-read.tsx
+msgid "Your first read was not recorded because a required question has no saved answer. Check your answers, then record again."
+msgstr "Your first read was not recorded because a required question has no saved answer. Check your answers, then record again."
+
+#: src/screens/review/first-read.tsx
+msgid "Your first read was not recorded because an object is not saved."
+msgstr "Your first read was not recorded because an object is not saved."
+
+#: src/screens/review/first-read.tsx
+msgid "Your first read was not recorded because some answers are not saved."
+msgstr "Your first read was not recorded because some answers are not saved."
+
+#: src/screens/review/first-read.tsx
+msgid "Your first read was not recorded because your answers changed somewhere else. Check them, then record again."
+msgstr "Your first read was not recorded because your answers changed somewhere else. Check them, then record again."
 
 #: src/screens/home/home-screen.tsx
 msgid "Your home could not load"

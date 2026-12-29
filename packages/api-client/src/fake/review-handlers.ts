@@ -596,8 +596,19 @@ const customQuestions: Opinion["questions"] = [
 const formOf = (taskId: string, custom: boolean) =>
   custom ? customQuestions : taskId === rt17.id ? firstReadQuestions : opinionQuestions;
 
-const problem = (status: number, code: string, title: string) =>
-  HttpResponse.json({ type: "about:blank", title, status, code }, { status });
+const problem = (status: number, code: string, title: string, extra: object = {}) =>
+  HttpResponse.json(
+    { type: "about:blank", title, status, code, ...extra },
+    { status, headers: { "content-type": "application/problem+json" } },
+  );
+
+const unansweredInFirstRead = (taskId: string, slideId: string) => {
+  const { answers } = toOpinion(taskId, slideId);
+  return formOf(taskId, false)
+    .filter((question) => question.required && question.asked !== "aided")
+    .filter((question) => (answers[question.key] ?? "") === "")
+    .map((question) => question.key);
+};
 
 type EditPath = { taskId: string; slideId: string; objectId: string };
 
@@ -888,6 +899,18 @@ export function reviewHandlers(): RequestHandler[] {
         return recorded === undefined
           ? problem(404, "first-read-missing", "No first read is recorded")
           : HttpResponse.json(recorded);
+      },
+    ),
+    http.post<{ taskId: string; slideId: string }>(
+      "*/api/review-tasks/:taskId/slides/:slideId/first-read",
+      ({ params }) => {
+        if (firstReadOf(params.taskId, params.slideId) !== undefined) return undefined;
+        const unanswered = unansweredInFirstRead(params.taskId, params.slideId);
+        return unanswered.length === 0
+          ? undefined
+          : problem(409, "review-not-done", "Answer the required questions first", {
+              current: { open_objects: [], unanswered_questions: unanswered },
+            });
       },
     ),
     getSubmitFirstReadMockHandler(({ params }) => {
