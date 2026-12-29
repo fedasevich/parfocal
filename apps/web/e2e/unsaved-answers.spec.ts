@@ -201,3 +201,15 @@ test("the fake API refuses a first read without its required answers", async ({ 
   expect(refused.status).toBe(409);
   expect(refused.body.code).toBe("review-not-done");
 });
+
+test("typing a comment keeps the cursor while answers come back", async ({ page }) => {
+  test.setTimeout(90_000);
+  const dialog = await openDialog(page);
+  const comment = dialog.getByRole("textbox", { name: "Comment" });
+  await comment.pressSequentially("abcd", { delay: 120 });
+  await comment.press("ArrowLeft");
+  await comment.press("ArrowLeft");
+  await comment.pressSequentially("XYZ", { delay: 250 });
+  await expect(comment).toHaveValue("abXYZcd");
+  await expect(comment).toBeFocused();
+});

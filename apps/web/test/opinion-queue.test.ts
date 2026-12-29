@@ -144,6 +144,17 @@ describe("the opinion queue", () => {
     assert.deepEqual(h.queue.status().edits, { grade: "4" });
   });
 
+  test("keeps the edit of a save that started right after the last one finished", async () => {
+    const h = harness();
+    h.queue.save("note", "a", "a");
+    const flushed = h.queue.flush();
+    h.call(0).resolve(opinion({ note: "a" }, "1"));
+    await flushed;
+    h.queue.save("note", "ab", "ab");
+    await settle();
+    assert.deepEqual(h.queue.status().edits, { note: "ab" });
+  });
+
   test("after a change elsewhere drops every edit, shows the server answers and fails the flush", async () => {
     const h = harness();
     let told = 0;

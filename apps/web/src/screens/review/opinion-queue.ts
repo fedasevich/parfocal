@@ -91,6 +91,7 @@ export function createOpinionQueue({
 
   const dropSavedEdits = () =>
     notifyManager.schedule(() => {
+      if (inFlight) return;
       const kept = Object.entries(edits).filter(([key]) => pending.has(key) || failed.has(key));
       if (kept.length === Object.keys(edits).length) return;
       edits = Object.fromEntries(kept);
