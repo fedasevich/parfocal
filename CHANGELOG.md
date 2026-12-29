@@ -2,6 +2,30 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.150.13 (2026-12-29)
+
+### Fixes
+
+- PILOT-202: Draw the tour offer with Home, ring the canvas and handle, name the two tables
+- PILOT-202: Finish saving layer groups when a slide is left and keep a card's height
+- PILOT-206: Refuse groups and classes saved from an old copy and tell about lost changes
+
+### Performance
+
+- PILOT-201: Ask first for what opens the slide and then for the panels
+- PILOT-203: Read address values with zod/mini and hold the first page size
+
+### Docs
+
+- PILOT-201: Record v0.150.12 and write down the next three tasks
+- PILOT-204: Log the lighter first visit and write down the slow first slide
+- PILOT-205: Write down eight ways to lose work as two tasks
+- PILOT-205: Add the two tasks about lost work to the backlog
+
+### Tests
+
+- PILOT-200: Count the second part of a large final layer
+
 ## v0.150.12 (2026-12-28)
 
 ### Fixes
