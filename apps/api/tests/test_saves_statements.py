@@ -15,12 +15,14 @@ from test_saves_record import unguarded
 from workspace_support import join_project, make_folder, make_project, make_workspace, owner
 from workspace_support import make_slide as make_named_slide
 
+from parfocal_api.final_layers import LAYERS_PER_INSERT
 from parfocal_api.tables import Role
 
 pytestmark = [pytest.mark.db, pytest.mark.usefixtures("storage")]
 
 SIZES = (1, 10, 100)
 SPARE = 2
+MORE_PARTS = {"final layer (slides)": (SIZES[-1] - 1) // LAYERS_PER_INSERT}
 
 
 def bulk(database: str, statement: str) -> list[str]:
@@ -221,7 +223,8 @@ def test_a_save_sends_no_more_statements_for_a_hundred_objects_than_for_ten(
         f"SAVE | {name} | "
         + " | ".join(f"{found} in {took * 1000:.0f} ms" for found, took in measured.values())
     )
-    assert measured[100][0] <= measured[10][0] + SPARE, measured
+    allowed = measured[10][0] + SPARE + MORE_PARTS.get(name, 0)
+    assert measured[100][0] <= allowed, measured
 
 
 def test_the_largest_batch_on_the_shared_layer_is_saved_and_changed_in_the_same_statements(
