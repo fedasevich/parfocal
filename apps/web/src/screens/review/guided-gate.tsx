@@ -41,7 +41,7 @@ export function GuidedGate({
   }
   if (hidesAi && firstRead.isError) {
     const notRecorded = firstRead.error instanceof ApiError && firstRead.error.status === 404;
-    if (notRecorded) return <FirstReadStep session={session} />;
+    if (notRecorded) return <FirstReadStep key={session.slideId} session={session} />;
     return (
       <main
         className="grid h-dvh place-items-center bg-page p-6 text-fg"

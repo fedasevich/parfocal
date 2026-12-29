@@ -18,6 +18,7 @@ from parfocal_api.opinions import opinion_of
 from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
 from parfocal_api.reviewed_layer import assigned_slide, review_slide
+from parfocal_api.submit_gate import ReviewNotDoneError, unanswered_questions
 from parfocal_api.tables import (
     AnnotationKind,
     annotations,
@@ -56,6 +57,10 @@ class AlreadySubmittedError(ConflictError):
 class FirstReadMissingError(NotFoundError):
     code = "first-read-missing"
     title = "No first read is recorded for this reviewer on this slide"
+
+
+class FirstReadNotDoneError(ReviewNotDoneError):
+    title = "Answer the required questions before you record your first read"
 
 
 router = APIRouter(
@@ -143,6 +148,9 @@ async def submit_first_read(
         raise FirstReadRecordedError
     if assignment.submitted_at is not None:
         raise AlreadySubmittedError
+    unanswered = await unanswered_questions(connection, task_id, slide_id, me)
+    if unanswered:
+        raise FirstReadNotDoneError([], unanswered)
     opinion = await opinion_of(connection, task_id, slide_id, me)
     added = await added_by(connection, task_id, slide_id, me)
     answers = {
