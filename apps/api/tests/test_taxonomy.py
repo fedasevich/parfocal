@@ -276,3 +276,22 @@ def test_members_read_the_taxonomy_and_only_owners_change_it(api: ApiAs, databas
     api(people["owner"]).post(f"{PROJECTS}/{project}/archive")
     archived = put_classes(api, people["owner"], project, [])
     assert (archived.status_code, archived.json()["code"]) == (409, "project-archived")
+
+
+@pytest.mark.db
+def test_classes_saved_from_an_older_list_are_refused(api: ApiAs, database: str) -> None:
+    people = team(database)
+    project = project_for(api, database, people, taxonomy="sentinel-node")
+    before = classes(api, people["owner"], project).json()
+    path = f"{PROJECTS}/{project}/classes"
+    mine = [before[0] | {"name": "Tumor bed"}, *before[1:]]
+    added = api(people["owner"]).put(path, json={"classes": mine, "before": before})
+    assert added.status_code == 200, added.text
+    theirs = [*before[:-1], before[-1] | {"name": "Nerve"}]
+    stale = api(people["owner"]).put(path, json={"classes": theirs, "before": before})
+    assert stale.status_code == 409
+    assert stale.json()["code"] == "classes-changed"
+    assert classes(api, people["owner"], project).json() == added.json()
+    turned = list(reversed(added.json()))
+    kept = api(people["owner"]).put(path, json={"classes": before, "before": turned})
+    assert kept.status_code == 200, kept.text

@@ -161,10 +161,10 @@ export function SettingsTab({
   const queryClient = useQueryClient();
   const setClasses = useSetProjectClasses();
   const [classError, setClassError] = useState<string | null>(null);
-  const saveClasses = async (next: ClassDraft[]) => {
+  const saveClasses = async (next: ClassDraft[], before: ProjectClass[]) => {
     const response = await setClasses.mutateAsync({
       projectId: project.id,
-      data: { classes: next },
+      data: { classes: next, before },
     });
     if (response.status !== 200) throw new Error("The classes were not saved");
     queryClient.setQueryData(getListProjectClassesQueryKey(project.id), response);
@@ -174,18 +174,26 @@ export function SettingsTab({
     setClassError(null);
     const before = classes;
     try {
-      const saved = await saveClasses([...before, item]);
+      const saved = await saveClasses([...before, item], before);
       closeModal();
       toast(t`${item.name} is a class in ${project.code}, on key ${item.key}`, () => {
         const kept = saved.filter((other) => before.some((old) => old.id === other.id));
-        void saveClasses(kept).catch(() => toast(t`The class was not removed. Try again.`));
+        void saveClasses(kept, saved).catch(() => toast(t`The class was not removed. Try again.`));
       });
       return true;
     } catch (error) {
+      const code = error instanceof ApiError ? error.problem?.code : undefined;
+      if (code === "classes-changed") {
+        await queryClient.invalidateQueries({
+          queryKey: getListProjectClassesQueryKey(project.id),
+        });
+      }
       setClassError(
-        error instanceof ApiError && error.problem?.code === "colours-too-close"
+        code === "colours-too-close"
           ? t`This color is hard to tell apart from another class or a mark. Pick another color.`
-          : t`The class was not saved. Try again.`,
+          : code === "classes-changed"
+            ? t`Someone else changed the classes. The list is loaded again, so check the key and save once more.`
+            : t`The class was not saved. Try again.`,
       );
       return false;
     }

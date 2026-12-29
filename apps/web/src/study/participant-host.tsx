@@ -5,8 +5,10 @@ import { RadioGroup, RadioRow } from "@parfocal/ui/components/radio-group";
 import { SmallModal } from "@parfocal/ui/components/small-modal";
 import { Zone } from "@parfocal/ui/components/zone";
 import { useRouter, useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { warnOnLeave } from "../annotations/unsaved-warning.ts";
+import { showUndoToast } from "../shell/undo-toasts.tsx";
 import { type ParticipantRun, useParticipantRun, writeRun } from "./participant-run.ts";
 import { useStudyContext } from "./study-context.ts";
 import {
@@ -32,6 +34,8 @@ import {
   clearBlockLog,
   readBlockLog,
   readStudy,
+  studyFitsDevice,
+  subscribeStudy,
   updateStudy,
   writeGuard,
 } from "./study-storage.ts";
@@ -99,6 +103,16 @@ export default function ParticipantHost() {
   const recorder = useRef<Recorder | null>(null);
 
   useEffect(() => startStudyUpload(), []);
+
+  const { t } = useLingui();
+  const fits = useSyncExternalStore(subscribeStudy, () => studyFitsDevice());
+  useEffect(() => {
+    if (fits) return;
+    showUndoToast({
+      message: t`This browser has no space left for your answers. Keep this page open until the study ends.`,
+    });
+    return warnOnLeave();
+  }, [fits, t]);
 
   useEffect(() => {
     if (sessionId === undefined) return;

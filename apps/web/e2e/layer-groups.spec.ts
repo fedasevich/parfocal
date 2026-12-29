@@ -166,6 +166,28 @@ test("a group made just before leaving the slide is there on the way back", asyn
   await expect(rowOf(page, "Group 1")).toContainText("2");
 });
 
+test("a group someone else made on the slide is not overwritten", async ({ page }) => {
+  await openSlide(page);
+  await page.getByRole("button", { name: "Add a layer" }).click();
+  await expect(rowOf(page, "Layer 1")).toHaveCount(1);
+  await expect.poll(() => savedGroups(page)).toContain("Layer 1");
+  await page.evaluate((key) => {
+    const saved = JSON.parse(sessionStorage.getItem(key) ?? "{}") as Record<
+      string,
+      { groups: { id: number; name: string }[] }
+    >;
+    for (const slide of Object.values(saved)) {
+      slide.groups = [...slide.groups, { ...slide.groups[0], id: 7, name: "Theirs" }];
+    }
+    sessionStorage.setItem(key, JSON.stringify(saved));
+  }, groupsKey);
+  await page.getByRole("button", { name: "Add a layer" }).click();
+  await expect(page.getByText("Someone else changed the groups")).toBeVisible();
+  await expect(rowOf(page, "Theirs")).toHaveCount(1);
+  await expect(rowOf(page, "Layer 1")).toHaveCount(1);
+  expect(await savedGroups(page)).toContain("Theirs");
+});
+
 test("an empty layer is removed and a locked target says where the shape went", async ({
   page,
 }) => {

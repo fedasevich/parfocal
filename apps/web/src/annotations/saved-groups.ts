@@ -1,12 +1,14 @@
 import {
   getLayerGroups,
   getSharedLayerGroups,
-  type LayerGroups,
   setLayerGroups,
   setSharedLayerGroups,
+  type VersionedLayerGroups,
 } from "@parfocal/api-client";
 import type { AnnotationDocument, Group, LayerItem } from "./document.ts";
 import type { GroupId, ShapeId } from "./shapes.ts";
+
+export type LayerGroups = Omit<VersionedLayerGroups, "version">;
 
 export type SavedRemotes = ReadonlyMap<ShapeId, { readonly id: string | null }>;
 
@@ -27,7 +29,7 @@ export const writeLayerGroups = (
   version: string | null,
 ) =>
   taskId === null
-    ? setLayerGroups(slideId, body)
+    ? setLayerGroups(slideId, { ...body, version })
     : setSharedLayerGroups(taskId, slideId, { ...body, version });
 
 export const versionOfGroups = (data: LayerGroups): string | null =>

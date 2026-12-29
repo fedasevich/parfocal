@@ -14,13 +14,14 @@ const browserStorage = (): DeviceStorage | undefined => {
   }
 };
 
+const unkept = new WeakMap<DeviceStorage, string>();
+
 export function readStudy(storage = browserStorage()): StudyState {
-  try {
-    return parseState(storage?.getItem(studyKey) ?? null);
-  } catch {
-    return parseState(null);
-  }
+  return parseState(readStudyRaw(storage));
 }
+
+export const studyFitsDevice = (storage = browserStorage()): boolean =>
+  storage === undefined || !unkept.has(storage);
 
 const studyListeners = new Set<() => void>();
 
@@ -33,17 +34,22 @@ export function subscribeStudy(listener: () => void): () => void {
 
 export function readStudyRaw(storage = browserStorage()): string | null {
   try {
-    return storage?.getItem(studyKey) ?? null;
+    if (storage === undefined) return null;
+    return unkept.get(storage) ?? storage.getItem(studyKey);
   } catch {
     return null;
   }
 }
 
 export function writeStudy(state: StudyState, storage = browserStorage()): void {
-  try {
-    storage?.setItem(studyKey, JSON.stringify(state));
-  } catch {
-    storage?.removeItem(studyKey);
+  const text = JSON.stringify(state);
+  if (storage !== undefined) {
+    try {
+      storage.setItem(studyKey, text);
+      unkept.delete(storage);
+    } catch {
+      unkept.set(storage, text);
+    }
   }
   for (const listener of studyListeners) listener();
 }

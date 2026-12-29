@@ -77,3 +77,31 @@ test("a failed save says so, adds nothing and shows no success", async ({ page }
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(page.getByTestId("project-classes")).not.toContainText("Necrosis");
 });
+
+test("a class someone else added meanwhile is kept, and the second save adds mine", async ({
+  page,
+}) => {
+  await page.goto(`/projects/${p07}?tab=settings&modal=addcls&as=DH`);
+  const dialog = page.getByRole("dialog", { name: "Add a class" });
+  await dialog.getByLabel("Name").fill("Necrosis", { timeout: 20_000 });
+  await dialog.getByLabel("Key").fill("5");
+  const theirs = await page.evaluate(async (path) => {
+    const classes = (await (await fetch(path)).json()) as unknown[];
+    const answer = await fetch(path, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        classes: [...classes, { key: 6, name: "Vessel", colour: "#111827" }],
+      }),
+    });
+    return answer.status;
+  }, `/api/projects/${p07}/classes`);
+  expect(theirs).toBe(200);
+  await dialog.getByRole("button", { name: "Add class" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Someone else changed the classes");
+  await expect(dialog.getByLabel("Name")).toHaveValue("Necrosis");
+  await dialog.getByRole("button", { name: "Add class" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId("project-classes")).toContainText("Vessel");
+  await expect(page.getByTestId("project-classes")).toContainText("Necrosis");
+});

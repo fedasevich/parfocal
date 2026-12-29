@@ -26,7 +26,6 @@ import type {
   SlideArea,
   SourceListing,
   SourceWatchDraft,
-  TaxonomyChange,
   Template,
   UploadBatch,
   WatchedFolder,
@@ -44,7 +43,7 @@ import {
   liveSlides,
   orderProjectFolders,
 } from "./folder-handlers.ts";
-import { keepClasses, keptClasses } from "./kept-classes.ts";
+import { keptClasses } from "./kept-classes.ts";
 import { withEdits } from "./result-set-edit-log.ts";
 import { hidesRt17Sets, rt17SetId } from "./review-decisions.ts";
 import {
@@ -617,18 +616,6 @@ export function projectHandlers(): RequestHandler[] {
     }),
     getListSlideAreasMockHandler(({ params }) => toSlideAreas(String(params.slideId))),
     getListProjectClassesMockHandler(({ params }) => toProjectClasses(String(params.projectId))),
-    http.put<{ projectId: string }>(
-      "*/api/projects/:projectId/classes",
-      async ({ params, request }) => {
-        const { classes } = (await request.json()) as TaxonomyChange;
-        const saved = classes.map((item) => ({
-          ...item,
-          id: item.id ?? `${params.projectId}-class-${item.key}`,
-        }));
-        keepClasses(params.projectId, saved);
-        return HttpResponse.json(saved);
-      },
-    ),
     getListClassMappingsMockHandler(({ params }) => toClassMappings(String(params.projectId))),
     getListTaxonomyTemplatesMockHandler(() => toTaxonomyTemplates()),
   ];

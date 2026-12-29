@@ -80,7 +80,7 @@ import {
 } from "./saved-groups.ts";
 import { draftOf, inDrawnOrder, sameBody, shapeOf } from "./saved-shapes.ts";
 import type { GroupId, Shape, ShapeId } from "./shapes.ts";
-import { warnWhileUnsaved } from "./unsaved-warning.ts";
+import { tellAfterLeaving, warnWhileUnsaved } from "./unsaved-warning.ts";
 
 export type SaveState = QueuePhase;
 
@@ -354,6 +354,14 @@ export function useSavedAnnotations(
   }, [queue]);
 
   useEffect(() => warnWhileUnsaved(queue), [queue]);
+  const lostOnLeave = useRef("");
+  lostOnLeave.current = t`A change on the slide you left was not saved, because someone else changed it first or it was refused.`;
+  const lostGroups = useRef("");
+  lostGroups.current = t`The groups of the slide you left were changed by someone else, so your last group edit was not saved.`;
+  useEffect(
+    () => tellAfterLeaving(queue, () => showUndoToast({ message: lostOnLeave.current })),
+    [queue],
+  );
   useEffect(() => warnWhileUnsaved(groupSaves), [groupSaves]);
 
   const setDocument = useCallback((next: AnnotationDocument) => {
@@ -580,7 +588,9 @@ export function useSavedAnnotations(
   useEffect(() => {
     if (!enabled || !loaded) return;
     return () => {
-      void groupSaves.finish(queue, current.current, new Map(remotes.current));
+      void groupSaves
+        .finish(queue, current.current, new Map(remotes.current))
+        .then((kept) => kept || showUndoToast({ message: lostGroups.current }));
     };
   }, [enabled, groupSaves, loaded, queue]);
 

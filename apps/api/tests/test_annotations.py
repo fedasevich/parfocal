@@ -398,7 +398,12 @@ def test_layer_groups_are_saved_with_the_slide_and_checked(api: ApiAs, database:
     s = studio(database)
     client = api(s.people["owner"])
     path = f"/api/slides/{s.slide}/layer-groups"
-    assert client.get(path).json() == {"groups": [], "members": [], "items": []}
+    empty = client.get(path).json()
+    assert {name: empty[name] for name in ("groups", "members", "items")} == {
+        "groups": [],
+        "members": [],
+        "items": [],
+    }
     shape = client.post(s.path, json={"kind": "roi", "geometry": square(0, 0)}).json()["id"]
     saved = {
         "groups": [
@@ -426,8 +431,9 @@ def test_layer_groups_are_saved_with_the_slide_and_checked(api: ApiAs, database:
             {"annotation_id": shape, "name": "Edge", "hidden": True, "locked": True, "rank": 0.5}
         ],
     }
-    assert client.put(path, json=saved).json() == saved
-    assert client.get(path).json() == saved
+    stored = client.put(path, json=saved | {"version": empty["version"]}).json()
+    assert stored == saved | {"version": stored["version"]}
+    assert client.get(path).json() == stored
     orphan = {"groups": [], "members": [{"annotation_id": shape, "group_id": 9}]}
     assert client.put(path, json=orphan).status_code == 422
     loop = {"groups": [{"id": 1, "name": "A", "parent_id": 7}], "members": []}
@@ -436,6 +442,26 @@ def test_layer_groups_are_saved_with_the_slide_and_checked(api: ApiAs, database:
     assert client.put(path, json=twice).status_code == 422
     blank = {"items": [{"annotation_id": shape, "name": "  "}]}
     assert client.put(path, json=blank).status_code == 422
-    assert client.get(path).json() == saved
-    assert api(s.people["viewer"]).get(path).json() == saved
+    assert client.get(path).json() == stored
+    assert api(s.people["viewer"]).get(path).json() == stored
+
     assert api(s.people["viewer"]).put(path, json=saved).status_code == 403
+
+
+def test_groups_saved_from_an_older_copy_are_refused(api: ApiAs, database: str) -> None:
+    s = studio(database)
+    client = api(s.people["owner"])
+    path = f"/api/slides/{s.slide}/layer-groups"
+    seen = client.get(path).json()["version"]
+    first = {"groups": [{"id": 1, "name": "Margin"}], "version": seen}
+    stored = client.put(path, json=first)
+    assert stored.status_code == 200, stored.text
+    stale = client.put(path, json={"groups": [{"id": 1, "name": "Necrosis"}], "version": seen})
+    assert stale.status_code == 409
+    assert stale.json()["code"] == "layer-groups-changed"
+    assert [group["name"] for group in client.get(path).json()["groups"]] == ["Margin"]
+    second = {
+        "groups": [{"id": 1, "name": "Margin"}, {"id": 2, "name": "Necrosis"}],
+        "version": stored.json()["version"],
+    }
+    assert client.put(path, json=second).status_code == 200

@@ -8,14 +8,13 @@ import type {
   CheckDraft,
   CheckProgress,
   CheckState,
-  LayerGroups,
   LayerObject,
   OrderedObject,
   ProjectClass,
   SharedAiObject,
   SharedAiObjects,
   SharedLayer,
-  SharedLayerGroups,
+  VersionedLayerGroups,
 } from "../generated/api.ts";
 import { fakeRefusal } from "./refusal-scene.ts";
 import { type FakeRunCell, fakeRunCells } from "./run-stream-handlers.ts";
@@ -23,6 +22,8 @@ import { people, resultSets } from "./scenario.ts";
 import { annotateStubTaskId } from "./scenario-review.ts";
 import { resetFakeSentShapes, storedOnce } from "./sent-shapes.ts";
 import { fakeView } from "./view.ts";
+
+type LayerGroups = Omit<VersionedLayerGroups, "version">;
 
 const storageKey = "parfocal.fake.shared-layer";
 
@@ -242,7 +243,7 @@ const refusedWrite = () => {
   return refused === null ? null : problem(refused.status, refused.code, refused.title);
 };
 
-const sharedGroupsOf = (store: Store, params: Params): SharedLayerGroups => {
+const sharedGroupsOf = (store: Store, params: Params): VersionedLayerGroups => {
   const groups = store.groups[keyOf(params.taskId, params.slideId)] ?? {
     groups: [],
     members: [],
@@ -490,7 +491,7 @@ const layerHandlers = (): RequestHandler[] => [
   ),
   http.put<Params>(`${base}/shared-layer/groups`, async ({ params, request }) => {
     if (isSignedOff(params)) return signedOff();
-    const body = (await request.json()) as SharedLayerGroups;
+    const body = (await request.json()) as VersionedLayerGroups;
     const store = readStore();
     if (body.version != null && body.version !== sharedGroupsOf(store, params).version) {
       return problem(

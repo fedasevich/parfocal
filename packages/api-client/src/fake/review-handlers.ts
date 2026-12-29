@@ -73,6 +73,7 @@ import type {
 } from "../generated/api.ts";
 import { addedOn, addObject } from "./added-objects.ts";
 import { annotateBlindFirst } from "./annotate-task-listing.ts";
+import { setClassesHandler } from "./class-handlers.ts";
 import { countedAs, decisionSettingsFor } from "./decision-settings.ts";
 import { displayChoiceHandlers, presetInForce } from "./display-choices.ts";
 import { cellBytes, fakeSetCells } from "./fake-set-cells.ts";
@@ -955,6 +956,7 @@ export function reviewHandlers(): RequestHandler[] {
       detailOf(String(params["taskId"]), String(params["slideId"]), String(params["threadId"])),
     ),
     getListProjectClassesMockHandler(({ params }) => toProjectClasses(String(params["projectId"]))),
+    setClassesHandler(toProjectClasses),
     getGetSlideNeighboursMockHandler(({ params }) => toNeighbours(String(params["slideId"]))),
     http.put<{ taskId: string; slideId: string; objectId: string }>(
       "*/api/review-tasks/:taskId/slides/:slideId/decisions/:objectId",

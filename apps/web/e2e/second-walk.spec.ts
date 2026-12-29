@@ -366,6 +366,25 @@ test("the keyboard stays out of the screen a replay shows", async ({ page }) => 
   await expect(page.getByTestId("replay-screen")).toHaveAttribute("inert", "");
 });
 
+test("a cost per slide that was not saved goes back and says so", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      const request = new Request(input, init);
+      return request.method !== "GET" && /estimate/.test(request.url)
+        ? Promise.resolve(new Response(null, { status: 500 }))
+        : real(request);
+    };
+  });
+  await page.goto("/admin?section=models");
+  const field = page.getByRole("textbox", { name: /Estimated cost per slide/ }).first();
+  const saved = await field.inputValue();
+  await field.fill("7.25");
+  await field.press("Enter");
+  await expect(page.getByText(/The estimate for .* was not saved/)).toBeVisible();
+  await expect(field).toHaveValue(saved);
+});
+
 test("the cost per slide box shows its whole hint at 1280 wide", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/admin?section=models");

@@ -35,7 +35,13 @@ export function LabEstimateField({
       return;
     }
     if (value === (saved ?? null)) return;
-    await setLabModelEstimate(modelId, { usd_per_slide: value });
+    try {
+      await setLabModelEstimate(modelId, { usd_per_slide: value });
+    } catch {
+      setText(start);
+      notify(t`The estimate for ${name} was not saved. Try again.`);
+      return;
+    }
     await queryClient.invalidateQueries({ queryKey: getListAiModelsQueryKey() });
     notify(
       value === null

@@ -1,7 +1,11 @@
-import type { LayerGroups } from "@parfocal/api-client";
 import type { AnnotationDocument } from "./document.ts";
 import type { SaveQueue } from "./save-queue.ts";
-import { layerGroupsOf, type SavedRemotes, versionOfGroups } from "./saved-groups.ts";
+import {
+  type LayerGroups,
+  layerGroupsOf,
+  type SavedRemotes,
+  versionOfGroups,
+} from "./saved-groups.ts";
 
 type Answer = { readonly status: number; readonly data: unknown };
 
@@ -23,7 +27,7 @@ export type GroupSaves = {
     shapes: ShapeQueue,
     document: AnnotationDocument,
     remotes: SavedRemotes,
-  ) => Promise<void>;
+  ) => Promise<boolean>;
 };
 
 const nothingWaits = { waiting: 0 };
@@ -102,18 +106,26 @@ export function createGroupSaves(
     finish: async (shapes, document, remotes) => {
       await allSaved(shapes);
       await writing;
+      let kept = true;
       while (saves.known) {
         const body = layerGroupsOf(document, remotes);
         if (!saves.unsaved(body)) break;
         try {
           const answer = await saves.write(body);
-          if (answer === null || answer.status < 500) break;
+          if (answer === null || answer.status < 500) {
+            kept = answer?.status === 200;
+            break;
+          }
         } catch (error) {
-          if (refusedStatus(error) !== null) break;
+          if (refusedStatus(error) !== null) {
+            kept = false;
+            break;
+          }
         }
         await pause(retryMs);
       }
       expect(false);
+      return kept;
     },
   };
   return saves;

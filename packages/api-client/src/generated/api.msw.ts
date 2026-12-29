@@ -105,7 +105,6 @@ import type {
   LabModelConnection,
   LabModelTest,
   LabSettings,
-  LayerGroups,
   LayerImportResult,
   LayerObject,
   LegalHold,
@@ -220,7 +219,6 @@ import type {
   SetRegions,
   SharedAiObjects,
   SharedLayer,
-  SharedLayerGroups,
   SharedReport,
   SignedPart,
   SignInLanding,
@@ -298,6 +296,7 @@ import type {
   UploadedPart,
   UploadState,
   Validation,
+  VersionedLayerGroups,
   ViewScope,
   Webhook,
   WebhookAnswer,
@@ -4585,8 +4584,8 @@ export const getListAnnotationHistoryResponseMock = (): AnnotationVersion[] =>
   }));
 
 export const getGetLayerGroupsResponseMock = (
-  overrideResponse: Partial<Extract<LayerGroups, object>> = {},
-): LayerGroups => ({
+  overrideResponse: Partial<Extract<VersionedLayerGroups, object>> = {},
+): VersionedLayerGroups => ({
   groups: Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(
     () => ({
       id: faker.number.int({ min: 1 }),
@@ -4615,12 +4614,13 @@ export const getGetLayerGroupsResponseMock = (
       rank: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
     }),
   ),
+  version: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 64 } }), null]),
   ...overrideResponse,
 });
 
 export const getSetLayerGroupsResponseMock = (
-  overrideResponse: Partial<Extract<LayerGroups, object>> = {},
-): LayerGroups => ({
+  overrideResponse: Partial<Extract<VersionedLayerGroups, object>> = {},
+): VersionedLayerGroups => ({
   groups: Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(
     () => ({
       id: faker.number.int({ min: 1 }),
@@ -4649,12 +4649,13 @@ export const getSetLayerGroupsResponseMock = (
       rank: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
     }),
   ),
+  version: faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 64 } }), null]),
   ...overrideResponse,
 });
 
 export const getGetSharedLayerGroupsResponseMock = (
-  overrideResponse: Partial<Extract<SharedLayerGroups, object>> = {},
-): SharedLayerGroups => ({
+  overrideResponse: Partial<Extract<VersionedLayerGroups, object>> = {},
+): VersionedLayerGroups => ({
   groups: Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(
     () => ({
       id: faker.number.int({ min: 1 }),
@@ -4688,8 +4689,8 @@ export const getGetSharedLayerGroupsResponseMock = (
 });
 
 export const getSetSharedLayerGroupsResponseMock = (
-  overrideResponse: Partial<Extract<SharedLayerGroups, object>> = {},
-): SharedLayerGroups => ({
+  overrideResponse: Partial<Extract<VersionedLayerGroups, object>> = {},
+): VersionedLayerGroups => ({
   groups: Array.from({ length: faker.number.int({ min: 1, max: 500 }) }, (_, i) => i + 1).map(
     () => ({
       id: faker.number.int({ min: 1 }),
@@ -26900,8 +26901,10 @@ export const getListAnnotationHistoryMockHandler = (
 
 export const getGetLayerGroupsMockHandler = (
   overrideResponse?:
-    | LayerGroups
-    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<LayerGroups> | LayerGroups),
+    | VersionedLayerGroups
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<VersionedLayerGroups> | VersionedLayerGroups),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
@@ -26922,8 +26925,10 @@ export const getGetLayerGroupsMockHandler = (
 
 export const getSetLayerGroupsMockHandler = (
   overrideResponse?:
-    | LayerGroups
-    | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<LayerGroups> | LayerGroups),
+    | VersionedLayerGroups
+    | ((
+        info: Parameters<Parameters<typeof http.put>[1]>[0],
+      ) => Promise<VersionedLayerGroups> | VersionedLayerGroups),
   options?: RequestHandlerOptions,
 ) => {
   return http.put(
@@ -26944,10 +26949,10 @@ export const getSetLayerGroupsMockHandler = (
 
 export const getGetSharedLayerGroupsMockHandler = (
   overrideResponse?:
-    | SharedLayerGroups
+    | VersionedLayerGroups
     | ((
         info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<SharedLayerGroups> | SharedLayerGroups),
+      ) => Promise<VersionedLayerGroups> | VersionedLayerGroups),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
@@ -26968,10 +26973,10 @@ export const getGetSharedLayerGroupsMockHandler = (
 
 export const getSetSharedLayerGroupsMockHandler = (
   overrideResponse?:
-    | SharedLayerGroups
+    | VersionedLayerGroups
     | ((
         info: Parameters<Parameters<typeof http.put>[1]>[0],
-      ) => Promise<SharedLayerGroups> | SharedLayerGroups),
+      ) => Promise<VersionedLayerGroups> | VersionedLayerGroups),
   options?: RequestHandlerOptions,
 ) => {
   return http.put(

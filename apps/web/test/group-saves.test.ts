@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { LayerGroups } from "@parfocal/api-client";
 import { addGroup, addShape, createDocument } from "../src/annotations/document.ts";
 import { createGroupSaves } from "../src/annotations/group-saves.ts";
 import { createSaveQueue, type Outcome, type Remote } from "../src/annotations/save-queue.ts";
-import { layerGroupsOf } from "../src/annotations/saved-groups.ts";
+import { type LayerGroups, layerGroupsOf } from "../src/annotations/saved-groups.ts";
 import { warnWhileUnsaved } from "../src/annotations/unsaved-warning.ts";
 
 const square = new Float32Array([0, 0, 10, 0, 10, 10, 0, 10]);

@@ -32,7 +32,7 @@ from parfocal_api.evaluation import class_names
 from parfocal_api.layer_groups import (
     LayerGroup,
     LayerMember,
-    SharedLayerGroups,
+    VersionedLayerGroups,
     set_shared_layer_groups,
 )
 from parfocal_api.layer_objects import LayerObject
@@ -277,7 +277,7 @@ async def work_ai_cells(layer: Layer, classes: Sequence[uuid.UUID], drawn: Drawn
 
 
 async def save_groups(layer: Layer, drawn: Drawn) -> None:
-    body = SharedLayerGroups(
+    body = VersionedLayerGroups(
         groups=[
             LayerGroup(id=1, name=OUTLINES_GROUP, color=[230, 120, 40]),
             LayerGroup(id=2, name=CELLS_GROUP, color=[60, 140, 220]),

@@ -16,7 +16,7 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
 from parfocal_api.problems import BadRequestError, ConflictError
 from parfocal_api.projects import ProjectArchivedError, owned, visible
-from parfocal_api.tables import class_mappings, project_classes
+from parfocal_api.tables import class_mappings, project_classes, projects
 
 MIN_BETWEEN_CLASSES = 15.0
 RESERVED = (
@@ -48,8 +48,16 @@ class ClassDraft(BaseModel):
     colour: Colour
 
 
+class ProjectClass(BaseModel):
+    id: uuid.UUID
+    key: int
+    name: str
+    colour: str
+
+
 class TaxonomyChange(BaseModel):
     classes: Annotated[list[ClassDraft], Field(max_length=9)]
+    before: Annotated[list[ProjectClass] | None, Field(max_length=100)] = None
 
     @model_validator(mode="after")
     def distinct(self) -> TaxonomyChange:
@@ -65,11 +73,9 @@ class TaxonomyChange(BaseModel):
         return self
 
 
-class ProjectClass(BaseModel):
-    id: uuid.UUID
-    key: int
-    name: str
-    colour: str
+class ClassesChangedError(ConflictError):
+    code = "classes-changed"
+    title = "The classes changed since you loaded them. Reload to see the latest"
 
 
 class TemplateClass(BaseModel):
@@ -157,6 +163,10 @@ def class_uses() -> tuple[Column[Any], ...]:
 CLASS_USES = class_uses()
 
 
+def in_order(classes: list[ProjectClass]) -> list[ProjectClass]:
+    return sorted(classes, key=lambda item: item.id)
+
+
 async def refuse_used(connection: AsyncConnection, removed: set[uuid.UUID]) -> None:
     if not removed:
         return
@@ -227,7 +237,13 @@ async def set_project_classes(
     problem = too_close(change.classes)
     if problem is not None:
         raise ColoursTooCloseError(problem)
-    existing = {item.id for item in await classes_of(connection, project_id)}
+    await connection.execute(
+        select(projects.c.id).where(projects.c.id == project_id).with_for_update(key_share=True)
+    )
+    saved = await classes_of(connection, project_id)
+    if change.before is not None and in_order(change.before) != in_order(saved):
+        raise ClassesChangedError
+    existing = {item.id for item in saved}
     kept = {draft.id for draft in change.classes if draft.id is not None}
     if not kept <= existing:
         raise UnknownClassError

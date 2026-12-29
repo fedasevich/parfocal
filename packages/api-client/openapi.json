@@ -15907,7 +15907,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LayerGroups"
+                  "$ref": "#/components/schemas/VersionedLayerGroups"
                 }
               }
             }
@@ -16026,7 +16026,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LayerGroups"
+                "$ref": "#/components/schemas/VersionedLayerGroups"
               }
             }
           }
@@ -16037,7 +16037,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LayerGroups"
+                  "$ref": "#/components/schemas/VersionedLayerGroups"
                 }
               }
             }
@@ -16170,7 +16170,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SharedLayerGroups"
+                  "$ref": "#/components/schemas/VersionedLayerGroups"
                 }
               }
             }
@@ -16316,7 +16316,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SharedLayerGroups"
+                "$ref": "#/components/schemas/VersionedLayerGroups"
               }
             }
           }
@@ -16327,7 +16327,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SharedLayerGroups"
+                  "$ref": "#/components/schemas/VersionedLayerGroups"
                 }
               }
             }
@@ -80378,39 +80378,6 @@
         ],
         "title": "LayerGroup"
       },
-      "LayerGroups": {
-        "properties": {
-          "groups": {
-            "items": {
-              "$ref": "#/components/schemas/LayerGroup"
-            },
-            "type": "array",
-            "maxItems": 500,
-            "title": "Groups",
-            "default": []
-          },
-          "members": {
-            "items": {
-              "$ref": "#/components/schemas/LayerMember"
-            },
-            "type": "array",
-            "maxItems": 20000,
-            "title": "Members",
-            "default": []
-          },
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/LayerItem"
-            },
-            "type": "array",
-            "maxItems": 20000,
-            "title": "Items",
-            "default": []
-          }
-        },
-        "type": "object",
-        "title": "LayerGroups"
-      },
       "LayerImport": {
         "properties": {
           "file_name": {
@@ -94323,51 +94290,6 @@
         ],
         "title": "SharedLayer"
       },
-      "SharedLayerGroups": {
-        "properties": {
-          "groups": {
-            "items": {
-              "$ref": "#/components/schemas/LayerGroup"
-            },
-            "type": "array",
-            "maxItems": 500,
-            "title": "Groups",
-            "default": []
-          },
-          "members": {
-            "items": {
-              "$ref": "#/components/schemas/LayerMember"
-            },
-            "type": "array",
-            "maxItems": 20000,
-            "title": "Members",
-            "default": []
-          },
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/LayerItem"
-            },
-            "type": "array",
-            "maxItems": 20000,
-            "title": "Items",
-            "default": []
-          },
-          "version": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Version"
-          }
-        },
-        "type": "object",
-        "title": "SharedLayerGroups"
-      },
       "SharedOpinion": {
         "properties": {
           "key": {
@@ -100346,6 +100268,21 @@
             "type": "array",
             "maxItems": 9,
             "title": "Classes"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ProjectClass"
+                },
+                "type": "array",
+                "maxItems": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
           }
         },
         "type": "object",
@@ -102820,6 +102757,51 @@
         "type": "string",
         "maxLength": 500,
         "minLength": 10
+      },
+      "VersionedLayerGroups": {
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/LayerGroup"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Groups",
+            "default": []
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/LayerMember"
+            },
+            "type": "array",
+            "maxItems": 20000,
+            "title": "Members",
+            "default": []
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LayerItem"
+            },
+            "type": "array",
+            "maxItems": 20000,
+            "title": "Items",
+            "default": []
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "title": "VersionedLayerGroups"
       },
       "ViewScope": {
         "properties": {

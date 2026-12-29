@@ -3298,6 +3298,10 @@ msgstr ""
 msgid "A cell that one person kept undefined lowers Same state but is not in kappa, so kappa can be higher."
 msgstr ""
 
+#: src/annotations/use-saved-annotations.ts
+msgid "A change on the slide you left was not saved, because someone else changed it first or it was refused."
+msgstr ""
+
 #: src/annotations/conflict-preview.tsx
 msgid "A colleague already deleted this shape"
 msgstr ""
@@ -20065,6 +20069,10 @@ msgstr ""
 msgid "Someone else"
 msgstr ""
 
+#: src/screens/project/settings-tab.tsx
+msgid "Someone else changed the classes. The list is loaded again, so check the key and save once more."
+msgstr ""
+
 #: src/annotations/use-saved-annotations.ts
 msgid "Someone else changed the groups, so they were reloaded. Your last group edit was not saved."
 msgstr ""
@@ -21600,6 +21608,10 @@ msgstr ""
 msgid "The eight chapters from upload to the signed evaluation report"
 msgstr ""
 
+#: src/screens/admin/lab-estimate-field.tsx
+msgid "The estimate for {name} was not saved. Try again."
+msgstr ""
+
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "The evaluation could not load"
 msgstr ""
@@ -21672,6 +21684,10 @@ msgstr ""
 
 #: src/study/participant-screen.tsx
 msgid "The goal stays at the bottom of the screen while you work."
+msgstr ""
+
+#: src/annotations/use-saved-annotations.ts
+msgid "The groups of the slide you left were changed by someone else, so your last group edit was not saved."
 msgstr ""
 
 #: src/results/result-set-download.tsx
@@ -22841,6 +22857,10 @@ msgstr ""
 
 #: src/feedback/feedback-dialog.tsx
 msgid "This browser could not take a screenshot, so only your text is sent."
+msgstr ""
+
+#: src/study/participant-host.tsx
+msgid "This browser has no space left for your answers. Keep this page open until the study ends."
 msgstr ""
 
 #. placeholder {0}: round5Tasks.length

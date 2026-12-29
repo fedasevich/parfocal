@@ -1,5 +1,10 @@
 import { HttpResponse, http, type RequestHandler } from "msw";
-import type { Annotation, AnnotationDraft, AnnotationEdit, LayerGroups } from "../generated/api.ts";
+import type {
+  Annotation,
+  AnnotationDraft,
+  AnnotationEdit,
+  VersionedLayerGroups,
+} from "../generated/api.ts";
 import {
   type AddedChange,
   addedObject,
@@ -9,6 +14,9 @@ import {
   removeAddedObject,
 } from "./added-objects.ts";
 import { resetFakeSentShapes, storedOnce } from "./sent-shapes.ts";
+import { problem } from "./slide-delete-handlers.ts";
+
+type LayerGroups = Omit<VersionedLayerGroups, "version">;
 
 const storageKey = "parfocal.fake.annotations";
 const groupsKey = "parfocal.fake.layer-groups";
@@ -34,6 +42,15 @@ function readGroups(): Record<string, LayerGroups> {
   return stored === null || stored === undefined
     ? memoryGroups
     : (JSON.parse(stored) as Record<string, LayerGroups>);
+}
+
+function seenGroups(saved: LayerGroups, hidden: ReadonlySet<string>): VersionedLayerGroups {
+  const seen = {
+    groups: saved.groups ?? [],
+    members: (saved.members ?? []).filter((member) => !hidden.has(member.annotation_id)),
+    items: (saved.items ?? []).filter((item) => !hidden.has(item.annotation_id)),
+  };
+  return { ...seen, version: JSON.stringify(seen) };
 }
 
 function writeGroups(groups: Record<string, LayerGroups>): void {
@@ -166,17 +183,21 @@ export const annotationHandlers = (): RequestHandler[] => [
   http.get<{ slideId: string }>("*/api/slides/:slideId/layer-groups", ({ params }) => {
     const saved = readGroups()[params.slideId] ?? { groups: [], members: [], items: [] };
     const hidden = hiddenAddedIds(params.slideId);
-    return HttpResponse.json({
-      groups: saved.groups ?? [],
-      members: (saved.members ?? []).filter((member) => !hidden.has(member.annotation_id)),
-      items: (saved.items ?? []).filter((item) => !hidden.has(item.annotation_id)),
-    });
+    return HttpResponse.json(seenGroups(saved, hidden));
   }),
   http.put<{ slideId: string }>(
     "*/api/slides/:slideId/layer-groups",
     async ({ params, request }) => {
-      const body = (await request.json()) as LayerGroups;
+      const { version, ...body } = (await request.json()) as VersionedLayerGroups;
       const hidden = hiddenAddedIds(params.slideId);
+      const saved = readGroups()[params.slideId] ?? {};
+      if (version != null && version !== seenGroups(saved, hidden).version) {
+        return problem(
+          409,
+          "layer-groups-changed",
+          "The groups changed since you loaded them. Reload to see the latest",
+        );
+      }
       const kept = new Set((body.groups ?? []).map((group) => group.id));
       const theirs = (readGroups()[params.slideId]?.members ?? []).filter(
         (member) => hidden.has(member.annotation_id) && kept.has(member.group_id),
@@ -194,7 +215,7 @@ export const annotationHandlers = (): RequestHandler[] => [
           items: [...myItems, ...theirItems],
         },
       });
-      return HttpResponse.json({ groups: body.groups ?? [], members: mine, items: myItems });
+      return HttpResponse.json(seenGroups(readGroups()[params.slideId] ?? {}, hidden));
     },
   ),
   http.get<{ slideId: string }>("*/api/slides/:slideId/annotations", ({ params, request }) => {

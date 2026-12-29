@@ -4929,29 +4929,6 @@ export interface LayerGroup {
   rank?: number | null;
 }
 
-export interface LayerMember {
-  annotation_id: string;
-  /** @minimum 1 */
-  group_id: number;
-}
-
-export interface LayerItem {
-  annotation_id: string;
-  name?: GroupName | null;
-  hidden?: boolean;
-  locked?: boolean;
-  rank?: number | null;
-}
-
-export interface LayerGroups {
-  /** @maxItems 500 */
-  groups?: LayerGroup[];
-  /** @maxItems 20000 */
-  members?: LayerMember[];
-  /** @maxItems 20000 */
-  items?: LayerItem[];
-}
-
 export type LayerImportContent = { [key: string]: unknown } | unknown[];
 
 export interface LayerImport {
@@ -4973,6 +4950,20 @@ export interface LayerImportResult {
   objects: LayerObject[];
   skipped: SkippedFeature[];
   unknown_classes: string[];
+}
+
+export interface LayerItem {
+  annotation_id: string;
+  name?: GroupName | null;
+  hidden?: boolean;
+  locked?: boolean;
+  rank?: number | null;
+}
+
+export interface LayerMember {
+  annotation_id: string;
+  /** @minimum 1 */
+  group_id: number;
 }
 
 export interface LayerSummary {
@@ -7904,16 +7895,6 @@ export interface SharedLayer {
   objects: LayerObject[];
 }
 
-export interface SharedLayerGroups {
-  /** @maxItems 500 */
-  groups?: LayerGroup[];
-  /** @maxItems 20000 */
-  members?: LayerMember[];
-  /** @maxItems 20000 */
-  items?: LayerItem[];
-  version?: string | null;
-}
-
 export interface SharedReport {
   project_name: string;
   task_name: string;
@@ -8980,6 +8961,7 @@ export interface TaskTiming {
 export interface TaxonomyChange {
   /** @maxItems 9 */
   classes: ClassDraft[];
+  before?: ProjectClass[] | null;
 }
 
 export interface TeamProject {
@@ -9443,6 +9425,16 @@ export const VersionExportKind = {
   reportdocx: "report.docx",
   reporthtml: "report.html",
 } as const;
+
+export interface VersionedLayerGroups {
+  /** @maxItems 500 */
+  groups?: LayerGroup[];
+  /** @maxItems 20000 */
+  members?: LayerMember[];
+  /** @maxItems 20000 */
+  items?: LayerItem[];
+  version?: string | null;
+}
 
 export interface ViewToEmbed {
   /**
@@ -31825,7 +31817,7 @@ export function useListAnnotationHistory<
 }
 
 export type getLayerGroupsResponse200 = {
-  data: LayerGroups;
+  data: VersionedLayerGroups;
   status: 200;
 };
 
@@ -32012,7 +32004,7 @@ export function useGetLayerGroups<
 }
 
 export type setLayerGroupsResponse200 = {
-  data: LayerGroups;
+  data: VersionedLayerGroups;
   status: 200;
 };
 
@@ -32083,7 +32075,7 @@ export const getSetLayerGroupsUrl = (slideId: string) => {
  */
 export const setLayerGroups = async (
   slideId: string,
-  layerGroups: LayerGroups,
+  versionedLayerGroups: VersionedLayerGroups,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<setLayerGroupsResponse> => {
   const getHeaders = (
@@ -32109,7 +32101,7 @@ export const setLayerGroups = async (
     ...options,
     method: "PUT",
     headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-    body: JSON.stringify(layerGroups),
+    body: JSON.stringify(versionedLayerGroups),
   });
 };
 
@@ -32149,9 +32141,9 @@ export const getSetLayerGroupsMutationOptions = <TError = Problem, TContext = un
 };
 
 export type SetLayerGroupsMutationResult = NonNullable<Awaited<ReturnType<typeof setLayerGroups>>>;
-export type SetLayerGroupsMutationBody = LayerGroups;
+export type SetLayerGroupsMutationBody = VersionedLayerGroups;
 export type SetLayerGroupsMutationError = Problem;
-export type SetLayerGroupsMutationVariables = { slideId: string; data: LayerGroups };
+export type SetLayerGroupsMutationVariables = { slideId: string; data: VersionedLayerGroups };
 
 /**
  * @summary Set Layer Groups
@@ -32177,7 +32169,7 @@ export const useSetLayerGroups = <TError = Problem, TContext = unknown>(
 };
 
 export type getSharedLayerGroupsResponse200 = {
-  data: SharedLayerGroups;
+  data: VersionedLayerGroups;
   status: 200;
 };
 
@@ -32384,7 +32376,7 @@ export function useGetSharedLayerGroups<
 }
 
 export type setSharedLayerGroupsResponse200 = {
-  data: SharedLayerGroups;
+  data: VersionedLayerGroups;
   status: 200;
 };
 
@@ -32474,7 +32466,7 @@ export const getSetSharedLayerGroupsUrl = (
 export const setSharedLayerGroups = async (
   taskId: string,
   slideId: string,
-  sharedLayerGroups: SharedLayerGroups,
+  versionedLayerGroups: VersionedLayerGroups,
   params?: SetSharedLayerGroupsParams,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<setSharedLayerGroupsResponse> => {
@@ -32503,7 +32495,7 @@ export const setSharedLayerGroups = async (
       ...options,
       method: "PUT",
       headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
-      body: JSON.stringify(sharedLayerGroups),
+      body: JSON.stringify(versionedLayerGroups),
     },
   );
 };
@@ -32549,12 +32541,12 @@ export const getSetSharedLayerGroupsMutationOptions = <
 export type SetSharedLayerGroupsMutationResult = NonNullable<
   Awaited<ReturnType<typeof setSharedLayerGroups>>
 >;
-export type SetSharedLayerGroupsMutationBody = SharedLayerGroups;
+export type SetSharedLayerGroupsMutationBody = VersionedLayerGroups;
 export type SetSharedLayerGroupsMutationError = Problem;
 export type SetSharedLayerGroupsMutationVariables = {
   taskId: string;
   slideId: string;
-  data: SharedLayerGroups;
+  data: VersionedLayerGroups;
   params?: SetSharedLayerGroupsParams;
 };
 
