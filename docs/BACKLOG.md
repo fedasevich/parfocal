@@ -6016,7 +6016,7 @@ Done when a result file shows on differently stained slides how far the positive
   Found on 2026-12-28 in the audit of the API. Several saves write row by row, so their time grows with the number of objects: the shared layer of an annotate task, the decisions of a review, the final layers, the details of slides, folders and model runs. The indexes for the newest decisions and edits of a person are missing too.
   Done when each of these saves sends a number of statements that does not grow with the objects, locks, conflicts, audit entries and live events stay the same, tests hold both, an index is added only where a query plan on a large table shows a gain, and the time of a large save is measured before and after.
   Depends on PILOT-191. Size: M.
-- [ ] PILOT-201 · A direct link to a task is not slower than before PILOT-199
+- [x] PILOT-201 · A direct link to a task is not slower than before PILOT-199
   Found on 2026-12-29 after the release of v0.150.12. PILOT-199 (a slide in a task asks for its data without waiting in line) made the way from a list 0.3 s faster, but a direct link to a task measured 1276 against 1221 ms before the release and 1244 against 1112 ms after it. More requests now start together, so the ones that decide when the outlines appear may wait for the others.
   Done when the cause is measured on the deployed API, a direct link is at least as fast as on v0.150.11 with 10 rounds or more, and the way from a list stays at its 0.88 s.
   Depends on PILOT-199. Size: S.

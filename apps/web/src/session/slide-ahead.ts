@@ -45,8 +45,8 @@ export type SlidePlace = {
 const askedAhead = { askedAhead: true } as const;
 const reviewModes = new Set(["guided", "review", "cells"]);
 
-function ask(client: QueryClient, options: Askable): void {
-  client
+function ask(client: QueryClient, options: Askable): Promise<unknown> {
+  return client
     .query({ ...options, meta: askedAhead } as Parameters<QueryClient["query"]>[0])
     .catch(() => {});
 }
@@ -56,38 +56,50 @@ const kindOfMode = (mode: string | undefined): Kind | undefined => {
   return mode !== undefined && reviewModes.has(mode) ? "review" : undefined;
 };
 
+function whatOpensTheSlide(
+  client: QueryClient,
+  { slideId, taskId }: SlidePlace,
+  kind: Kind | undefined,
+): Promise<unknown> {
+  if (taskId === undefined || (kind !== undefined && kind !== "review")) return Promise.resolve();
+  const objects = ask(client, getListReviewObjectsQueryOptions(taskId, slideId));
+  if (kind === undefined) return objects;
+  return Promise.all([
+    objects,
+    ask(client, getListDecisionsQueryOptions(taskId, slideId)),
+    ask(client, getGetOpinionQueryOptions(taskId, slideId)),
+  ]);
+}
+
 function fromAddress(
   client: QueryClient,
   { slideId, projectId, taskId }: SlidePlace,
   kind: Kind | undefined,
 ): void {
   if (taskId !== undefined) {
-    ask(client, getGetReviewTaskQueryOptions(taskId));
-    if (kind === undefined || kind === "review") {
-      ask(client, getListReviewObjectsQueryOptions(taskId, slideId));
-    }
-    ask(client, getListThreadsQueryOptions(taskId, slideId));
+    void ask(client, getListThreadsQueryOptions(taskId, slideId));
     if (kind === "review") {
-      ask(client, getListDecisionsQueryOptions(taskId, slideId));
-      ask(client, getGetOpinionQueryOptions(taskId, slideId));
-      ask(client, getGetSlideNeighboursQueryOptions(slideId, { from: "task", task_id: taskId }));
+      void ask(
+        client,
+        getGetSlideNeighboursQueryOptions(slideId, { from: "task", task_id: taskId }),
+      );
     }
   }
   if (projectId === undefined) return;
-  ask(client, getGetProjectQueryOptions(projectId));
-  ask(client, getListProjectSlidesQueryOptions(projectId));
-  if (kind === "review") ask(client, getListProjectsQueryOptions());
+  void ask(client, getGetProjectQueryOptions(projectId));
+  void ask(client, getListProjectSlidesQueryOptions(projectId));
+  if (kind === "review") void ask(client, getListProjectsQueryOptions());
   client
     .infiniteQuery({ ...everySlideOptions({ project_id: projectId }), meta: askedAhead })
     .catch(() => {});
   if (taskId === undefined) {
-    ask(
+    void ask(
       client,
       getGetSlideNeighboursQueryOptions(slideId, { from: "all-slides", project_id: projectId }),
     );
   }
   if (taskId === undefined || kind === "review" || kind === "count") {
-    ask(client, getListProjectClassesQueryOptions(projectId));
+    void ask(client, getListProjectClassesQueryOptions(projectId));
   }
 }
 
@@ -100,7 +112,7 @@ async function ownReviewOf(
   const answer = await client.query(getGetMeQueryOptions());
   if (answer.status !== 200) return;
   const me = answer.data.user_id;
-  if (reviewsTask(task, me)) ask(client, getGetMyDisplayQueryOptions(task.id));
+  if (reviewsTask(task, me)) void ask(client, getGetMyDisplayQueryOptions(task.id));
   if (resultMissingOf(task.slides, slideId) || !assignedTo(task.slides, slideId, me)) return;
   readEarly(
     earlyKeys.reviewed(task.id, slideId),
@@ -121,10 +133,11 @@ function fromStage(
   openedAt: number,
 ): void {
   if (task?.kind === "review" && task.ai_hidden_first_read) return;
-  if (projectId !== undefined) ask(client, getListThreadsOnSlideQueryOptions(projectId, slideId));
-  ask(client, getListSlideResultSetsQueryOptions(slideId));
+  if (projectId !== undefined)
+    void ask(client, getListThreadsOnSlideQueryOptions(projectId, slideId));
+  void ask(client, getListSlideResultSetsQueryOptions(slideId));
   if (task?.kind === "annotate") {
-    ask(client, taskStatusQuery(task.id));
+    void ask(client, taskStatusQuery(task.id));
     readEarly(
       earlyKeys.groups(slideId, task.id),
       () => readLayerGroups(slideId, task.id),
@@ -135,7 +148,7 @@ function fromStage(
   readEarly(earlyKeys.annotations(slideId), () => listAnnotations(slideId), openedAt);
   readEarly(earlyKeys.groups(slideId, null), () => readLayerGroups(slideId, null), openedAt);
   if (task?.kind !== "review") return;
-  ask(client, getGetReviewTaskStatesQueryOptions(task.id));
+  void ask(client, getGetReviewTaskStatesQueryOptions(task.id));
   ownReviewOf(client, task, slideId, openedAt).catch(() => {});
 }
 
@@ -151,17 +164,18 @@ export function askSlideAhead(client: QueryClient, place: SlidePlace, openedAt =
   const detail = cached?.status === 200 ? cached.data : undefined;
   const mine =
     listed?.status === 200 ? listed.data.find((candidate) => candidate.id === taskId) : undefined;
-  fromAddress(
+  const opening = whatOpensTheSlide(
     client,
-    { ...place, projectId: place.projectId ?? detail?.project_id ?? mine?.project.id },
+    place,
     detail?.kind ?? mine?.kind ?? kindOfMode(place.mode),
   );
   client
     .query({ ...getGetReviewTaskQueryOptions(taskId), meta: askedAhead })
-    .then((answer) => {
+    .then(async (answer) => {
       if (answer.status !== 200 || slideOutsideTask(answer.data, slideId)) return;
       const task = answer.data;
       const known = { ...place, projectId: place.projectId ?? task.project_id };
+      await Promise.all([opening, whatOpensTheSlide(client, known, task.kind)]);
       fromAddress(client, known, task.kind);
       fromStage(client, known, task, openedAt);
     })

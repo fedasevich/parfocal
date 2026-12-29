@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-29
 
+- PILOT-201 (a direct link to a task is not slower than before): with 12 rounds the slowdown is not confirmed, 1630 ms on v0.150.11, 1645 on v0.150.12 and 1616 with the new order, which asks first for what opens the slide and then for the panels. It is kept as the simpler one and waits in batch 12 for the next release.
 - CI of v0.150.12 failed on one count of statements. Writing final layers 50 slides at a time costs one statement more for 100 slides, and a maintenance check on CI used up the rest of the allowance (29 where 28 were allowed). The test now names the extra part. Saving is not affected.
 - Released and deployed v0.150.12 (deploy run 52410872776, cost TODO) with PILOT-199 (requests of a task sent at once), PILOT-200 (saves in few statements, migration 0195 with four indexes) and the choice of the open slide on every arrival. CI of v0.150.11 is green after one job was restarted.
 - PILOT-200 (saving many things at once takes one statement) is merged into batch 11. Saves of 100 objects send 6 to 27 statements in place of 105 to 609, with the same rows, answers, audit entries and events, and two people who save in opposite order no longer block each other. Migration 0195 adds four indexes. The review changed two things: the indexes are built in one transaction, and final layers are written 50 slides at a time.

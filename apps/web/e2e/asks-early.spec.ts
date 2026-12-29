@@ -49,10 +49,6 @@ test("a slide address sends what it knows while the task is still unanswered", a
     `${slideOfTask}/objects`,
     `${slideOfTask}/decisions`,
     `${slideOfTask}/opinion`,
-    `${slideOfTask}/threads`,
-    `/api/projects/${p07}`,
-    `/api/projects/${p07}/slides`,
-    `/api/projects/${p07}/classes`,
   ]) {
     await expect.poll(() => askedOf(page), { message: path }).toContain(path);
   }
@@ -70,26 +66,32 @@ test("a slide address sends what it knows while the task is still unanswered", a
   expect(after.filter((path) => path === `/api/slides/${a1}/annotations`)).toHaveLength(1);
 });
 
-test("a task address asks for the stage beside the task answers, not after them", async ({
-  page,
-}) => {
+test("a task address asks for the panels only after what opens the slide", async ({ page }) => {
+  const panels = [
+    `/api/slides/${a1}/annotations`,
+    `/api/slides/${a1}/layer-groups`,
+    `/api/slides/${a1}/result-sets`,
+    `/api/review-tasks/${rt14}/states`,
+  ];
   await signedInBefore(page);
   await holdAnswer(page, `${slideOfTask}/objects`);
   await page.goto(`/tasks/${rt14}`);
   for (const path of [
     `/api/slides/${a1}/tile-access`,
-    `/api/slides/${a1}/annotations`,
-    `/api/slides/${a1}/layer-groups`,
-    `/api/slides/${a1}/result-sets`,
-    `/api/review-tasks/${rt14}/states`,
+    `${slideOfTask}/objects`,
+    `${slideOfTask}/decisions`,
   ]) {
     await expect.poll(() => askedOf(page), { message: path }).toContain(path);
   }
-  await expect(page.getByTestId("slide-stage")).toHaveCount(0);
+  await page.waitForTimeout(500);
+  const early = await askedOf(page);
+  expect(panels.filter((path) => early.includes(path))).toEqual([]);
   await release(page);
   await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
     timeout: 25_000,
   });
+  const after = await askedOf(page);
+  for (const path of panels) expect(after.filter((asked) => asked === path)).toHaveLength(1);
 });
 
 test("a task that hides the AI asks for no result before the first read", async ({ page }) => {

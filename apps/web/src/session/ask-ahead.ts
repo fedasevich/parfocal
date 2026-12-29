@@ -2,14 +2,12 @@ import {
   getGetDisagreementQueueQueryOptions,
   getGetEvaluationReportQueryOptions,
   getGetMeQueryOptions,
-  getGetMyAvailabilityQueryOptions,
   getGetMyChecklistQueryOptions,
   getGetMyHomeQueryOptions,
   getGetMySettingLayersQueryOptions,
   getGetProjectOverviewQueryOptions,
   getGetProjectQueryOptions,
   getGetReviewTaskQueryOptions,
-  getGetSessionPolicyQueryOptions,
   getGetTaskEvaluationQueryOptions,
   getGetTaskReportLayoutQueryOptions,
   getListEvaluationChangesQueryOptions,
@@ -17,7 +15,6 @@ import {
   getListMyReviewTasksQueryOptions,
   getListProjectSlidesQueryOptions,
   getListProjectsQueryOptions,
-  getListTenantMembersQueryOptions,
   listMyReviewTasks,
 } from "@parfocal/api-client";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
@@ -60,13 +57,6 @@ const viewing =
     askSlideAhead(client, place);
     return Promise.resolve();
   };
-
-const aroundTheViewer: readonly Ask[] = [
-  asking(getGetMySettingLayersQueryOptions()),
-  asking(getGetSessionPolicyQueryOptions()),
-  asking(getGetMyAvailabilityQueryOptions()),
-  asking(getListTenantMembersQueryOptions()),
-];
 
 let myTasks: { readonly at: number; readonly answer: MyTasks } | null = null;
 
@@ -125,7 +115,6 @@ export function questionsOf({ pathname, search }: Place, pages: readonly string[
         : []),
       asking(getGetReviewTaskQueryOptions(reviewed)),
       askMyTasks(),
-      ...aroundTheViewer,
     ];
   }
   const evaluated = evaluationPath.exec(pathname)?.[1];
@@ -152,7 +141,6 @@ export function questionsOf({ pathname, search }: Place, pages: readonly string[
       taskId: task ?? undefined,
       mode: query.get("mode") ?? undefined,
     }),
-    ...aroundTheViewer,
   ];
 }
 

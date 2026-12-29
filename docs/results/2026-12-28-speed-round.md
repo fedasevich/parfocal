@@ -138,3 +138,14 @@ Only the way from a list is faster. The two direct links stay within the spread.
 ## The deployed pages on v0.150.12
 
 At 23:55 UTC on 2026-12-28, until the outlines and tools start. A slide of a task opened from a list takes 881 ms (845 to 1144, 7 rounds), against 1177 ms for the code before it. Median of 5 opens by address: home 395, project 421, viewer 910, review task 1244 and evaluation 520 ms. The review task by address was 1112 ms on v0.150.9, so it may have become slower by about 0.1 s, which PILOT-201 looks into. The saves of PILOT-200 were not timed on the deployed app.
+
+## What opens the slide goes first (PILOT-201)
+
+Three production builds against the deployed API, 12 rounds each in turns on 2026-12-29, on a Mac busy with other tests (load 20), so all times are higher than above. Median until the outlines and tools start, in ms.
+
+| Way in | v0.150.11 | v0.150.12 | What opens the slide first |
+|---|---|---|---|
+| A slide of a task from a list | 1385 (1129 to 1503) | 1200 (1117 to 1293) | 1160 (942 to 1302) |
+| Direct link to a task | 1630 (1270 to 1869) | 1645 (1369 to 2102) | 1616 (1399 to 1731) |
+
+The slower direct link that 5 rounds suggested is not confirmed, the three versions lie within 30 ms. The new order asks for the task, the slide access, the objects, the decisions and the opinion first, and for the panels after them. It is kept because it is at least as fast and simpler.

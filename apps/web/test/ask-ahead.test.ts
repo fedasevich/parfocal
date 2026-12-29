@@ -82,12 +82,8 @@ test("a page asks for its own data beside the question who is signed in", () => 
   ]);
   assert.deepEqual(askedAt(`/tasks/${task}`), [
     "/api/me",
-    "/api/me/availability",
     "/api/me/review-tasks",
-    "/api/me/setting-layers",
     `/api/review-tasks/${task}`,
-    "/api/tenant/members",
-    "/api/tenant/session-policy",
   ]);
   assert.deepEqual(askedAt(`/tasks/${task}/evaluation`), [
     "/api/me",
@@ -101,16 +97,13 @@ test("a page asks for its own data beside the question who is signed in", () => 
   ]);
 });
 
-test("a slide address asks at once for what every kind of task shows", () => {
-  const paths = askedAt(`/projects/${project}/slides/${slide}`, `?task=${task}`);
-  assert.ok(paths.includes(`/api/review-tasks/${task}`));
-  assert.ok(paths.includes(`/api/review-tasks/${task}/slides/${slide}/objects`));
-  assert.ok(paths.includes(`/api/projects/${project}`));
-  assert.ok(paths.includes(`/api/slides/${slide}/tile-access`));
-  assert.deepEqual(
-    paths.filter((path) => /decisions|opinion|result-sets|annotations|layer-groups/.test(path)),
-    [],
-  );
+test("a slide address asks first only for what opens the slide", () => {
+  assert.deepEqual(askedAt(`/projects/${project}/slides/${slide}`, `?task=${task}`), [
+    "/api/me",
+    `/api/review-tasks/${task}`,
+    `/api/review-tasks/${task}/slides/${slide}/objects`,
+    `/api/slides/${slide}/tile-access`,
+  ]);
 });
 
 test("a review mode in the address asks for the answers beside the task", () => {
