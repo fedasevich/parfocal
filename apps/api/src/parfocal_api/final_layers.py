@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.ai_run_names import among
 from parfocal_api.audit import AuditAction, AuditTarget, actor_of, record
+from parfocal_api.beside_the_loop import with_objects
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.disagreements import signed_version
 from parfocal_api.drawn_sources import Drawer, drawers_by_set
@@ -295,6 +296,28 @@ def ai_entries(
     return found
 
 
+def settled_entries(
+    task_id: uuid.UUID,
+    slide_id: uuid.UUID,
+    consensus: dict[Key, engine.Consensus],
+    facts: Facts,
+    versions: Counter[tuple[str, int, str]],
+    drawers: Mapping[int, Drawer],
+) -> list[dict[str, Any]]:
+    outcomes = {key: outcome_of(found, key, facts) for key, found in sorted(consensus.items())}
+    return ai_entries(task_id, slide_id, outcomes, facts.merges, versions, drawers)
+
+
+def consensus_by_slide(
+    objects: Sequence[engine.AiObject],
+) -> dict[uuid.UUID, dict[Key, engine.Consensus]]:
+    found: dict[uuid.UUID, dict[Key, engine.Consensus]] = {}
+    for item in objects:
+        on_slide = found.setdefault(uuid.UUID(item.slide), {})
+        on_slide[(item.kind, item.number)] = engine.consensus(item)
+    return found
+
+
 async def added_by_slide(
     connection: AsyncConnection,
     task_id: uuid.UUID,
@@ -357,10 +380,8 @@ async def added_by_slide(
 async def build_final_layer(connection: AsyncConnection, task: Any, principal: Principal) -> int:
     names = await class_names(connection, task.project_id)
     rulings = await rulings_in_force(connection, task.id)
-    consensus: dict[uuid.UUID, dict[Key, engine.Consensus]] = {}
-    for item in await ai_objects(connection, task.id, names, rulings=rulings):
-        on_slide = consensus.setdefault(uuid.UUID(item.slide), {})
-        on_slide[(item.kind, item.number)] = engine.consensus(item)
+    judged = await ai_objects(connection, task.id, names, rulings=rulings)
+    consensus = await with_objects(len(judged), consensus_by_slide, judged)
     added = (
         await connection.execute(
             select(annotations.c.id)
@@ -404,14 +425,14 @@ async def build_final_layer(connection: AsyncConnection, task: Any, principal: P
     layers: list[dict[str, Any]] = []
     for slide_id, set_id in task_slides:
         facts = on_slides[slide_id]
-        objects = ai_entries(
+        on_slide = consensus.get(slide_id, {})
+        objects = await with_objects(
+            len(on_slide),
+            settled_entries,
             task.id,
             slide_id,
-            {
-                key: outcome_of(found, key, facts)
-                for key, found in sorted(consensus.get(slide_id, {}).items())
-            },
-            facts.merges,
+            on_slide,
+            facts,
             versions[slide_id],
             drawers.get(set_id, {}),
         )

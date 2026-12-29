@@ -1,9 +1,11 @@
+import asyncio
 import hashlib
 import io
 import json
 import uuid
 import zipfile
 from collections import Counter
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -18,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from parfocal_api.adjudications import letter_at, reviewers_of
 from parfocal_api.annotation_exports import chunk_rows, path_of
 from parfocal_api.annotations import LETTERS, PERSON_MADE_AI_KINDS
+from parfocal_api.beside_the_loop import with_chunk, with_objects
 from parfocal_api.check_options import CheckOptions, UncheckedExport, check_of
 from parfocal_api.class_colours import fallback_colour, rgb_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
@@ -56,7 +59,7 @@ from parfocal_api.validation_split import (
     side_of,
     split_groups,
 )
-from parfocal_common.chunk_store import read_chunk
+from parfocal_common.chunk_store import cells_in, chunk_of
 from parfocal_common.model_runs import model_runs
 from parfocal_common.object_ids import Letter, ObjectId
 from parfocal_common.result_store import ResultStore
@@ -355,8 +358,7 @@ async def ai_shapes(
     connection: AsyncConnection, store: ResultStore, set_id: uuid.UUID
 ) -> dict[tuple[AnnotationKind, int], AiShape]:
     classes = await ai_classes(connection, set_id)
-    found: dict[tuple[AnnotationKind, int], AiShape] = {}
-    rows = await connection.execute(
+    regions = await connection.execute(
         select(
             result_objects.c.number,
             result_objects.c.class_index,
@@ -365,6 +367,20 @@ async def ai_shapes(
         .where(result_objects.c.result_set_id == set_id, result_objects.c.kind == "region")
         .order_by(result_objects.c.number)
     )
+    listed = regions.all()
+    found = await with_objects(len(listed), region_shapes, listed, classes)
+    for chunk in await chunk_rows(connection, set_id):
+        data = await store.get(chunk.object_key)
+        found |= await with_chunk(data, lambda packed: cell_shapes(packed, classes))
+    return found
+
+
+type AiClasses = Mapping[int, tuple[uuid.UUID | None, str]]
+type AiShapes = dict[tuple[AnnotationKind, int], AiShape]
+
+
+def region_shapes(rows: Sequence[Any], classes: AiClasses) -> AiShapes:
+    found: AiShapes = {}
     for row in rows:
         class_id, name = classes.get(row.class_index, (None, None))
         found[(AnnotationKind.REGION, row.number)] = AiShape(
@@ -374,16 +390,20 @@ async def ai_shapes(
             class_id,
             name,
         )
-    for chunk in await chunk_rows(connection, set_id):
-        for cell in await read_chunk(store, chunk.object_key):
-            class_id, name = classes.get(cell.class_index, (None, None))
-            found[(AnnotationKind.CELL, cell.number)] = AiShape(
-                AnnotationKind.CELL,
-                ObjectId(Letter.CELL, cell.number, region=cell.region or None),
-                cell_shape(cell.ring),
-                class_id,
-                name,
-            )
+    return found
+
+
+def cell_shapes(data: bytes, classes: AiClasses) -> AiShapes:
+    found: AiShapes = {}
+    for cell in cells_in(*chunk_of(data)):
+        class_id, name = classes.get(cell.class_index, (None, None))
+        found[(AnnotationKind.CELL, cell.number)] = AiShape(
+            AnnotationKind.CELL,
+            ObjectId(Letter.CELL, cell.number, region=cell.region or None),
+            cell_shape(cell.ring),
+            class_id,
+            name,
+        )
     return found
 
 
@@ -487,12 +507,35 @@ async def slide_objects(
     if final is None:
         rows = await annotate_rows(connection, slide)
     else:
-        rows, undecided = layer_rows(final.objects)
+        rows, undecided = await with_objects(len(final.objects), layer_rows, final.objects)
     ai = (
         {}
         if slide.result_set_id is None
         else await ai_shapes(connection, store, slide.result_set_id)
     )
+    zones = await zone_count(connection, slide.result_set_id)
+    return await with_objects(
+        len(rows) + len(ai),
+        placed_objects,
+        slide.slide_id,
+        rows,
+        undecided,
+        ai,
+        letters,
+        unchecked,
+        zones,
+    )
+
+
+def placed_objects(
+    slide_id: uuid.UUID,
+    rows: Sequence[LayerRow],
+    undecided: Mapping[tuple[str, int], str],
+    ai: AiShapes,
+    letters: Letters,
+    unchecked: UncheckedExport,
+    zones: int,
+) -> SlideObjects:
     shapes: list[Shape] = []
     covered: set[tuple[AnnotationKind, int]] = set()
     marks = 0
@@ -548,7 +591,7 @@ async def slide_objects(
             continue
         shapes.append(
             Shape(
-                str(uuid.uuid5(FEATURE_NAMESPACE, f"{slide.slide_id}/{item.object_id.text()}")),
+                str(uuid.uuid5(FEATURE_NAMESPACE, f"{slide_id}/{item.object_id.text()}")),
                 item.kind,
                 item.object_id,
                 item.geometry,
@@ -562,7 +605,6 @@ async def slide_objects(
                 None,
             )
         )
-    zones = await zone_count(connection, slide.result_set_id)
     return SlideObjects(shapes, left_out, marks, Counter(undecided.values()), skipped, zones)
 
 
@@ -625,12 +667,25 @@ async def signed_off_slides(connection: AsyncConnection, task: Any) -> list[Any]
     return list(rows)
 
 
+COMPACT = json.JSONEncoder(ensure_ascii=False, separators=(",", ":"))
+
+
 def encoded(value: Any) -> bytes:
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()
+    return COMPACT.encode(value).encode()
+
+
+def collection_of(features: Iterable[dict[str, Any]]) -> bytes:
+    return (
+        b'{"type":"FeatureCollection","features":['
+        + b",".join(encoded(feature) for feature in features)
+        + b"]}"
+    )
 
 
 @dataclass(frozen=True)
 class CutSlide:
+    sha256: str
+    bytes: int
     objects: Counter[DatasetOrigin]
     classes: Counter[str]
     class_ids: set[uuid.UUID]
@@ -647,16 +702,18 @@ def cut_slide(
     applied: AppliedFilters,
     where: tuple[str, str | None, str],
     classes: dict[uuid.UUID, ProjectClass],
+    with_file: bool = True,
 ) -> tuple[bytes, CutSlide]:
     shapes = [shape for shape in found.shapes if kept(shape, applied)]
-    content = encoded(
-        {
-            "type": "FeatureCollection",
-            "features": [qupath_feature(shape, where, classes) for shape in shapes],
-        }
+    content = (
+        collection_of(qupath_feature(shape, where, classes) for shape in shapes)
+        if with_file
+        else b""
     )
     named = {shape.author for shape in shapes} | {shape.changed_by for shape in shapes}
     return content, CutSlide(
+        sha256=hashlib.sha256(content).hexdigest(),
+        bytes=len(content),
         objects=Counter(shape.origin for shape in shapes),
         classes=Counter(class_key(shape.class_id) for shape in shapes),
         class_ids={shape.class_id for shape in shapes if shape.class_id is not None},
@@ -666,6 +723,18 @@ def cut_slide(
         filtered_out=len(found.shapes) - len(shapes),
         marks=found.marks,
         zones=found.zones,
+    )
+
+
+async def cut_beside(
+    found: SlideObjects,
+    applied: AppliedFilters,
+    where: tuple[str, str | None, str],
+    classes: dict[uuid.UUID, ProjectClass],
+    with_file: bool,
+) -> tuple[bytes, CutSlide]:
+    return await with_objects(
+        len(found.shapes), cut_slide, found, applied, where, classes, with_file
     )
 
 
@@ -685,6 +754,7 @@ async def dataset(
     store: ResultStore,
     filters: DatasetFilters | None = None,
     split: SplitChoice = SplitChoice.NONE,
+    with_files: bool = True,
 ) -> tuple[Manifest, dict[str, bytes]]:
     signed = await signed_off_slides(connection, task)
     if not signed:
@@ -714,13 +784,14 @@ async def dataset(
         if task.kind == TaskKind.REVIEW and slide.slide_id not in finals:
             continue
         path = f"slides/{slide.slide_id}.geojson"
-        files[path], facts = cut_slide(
+        files[path], facts = await cut_beside(
             await slide_objects(
                 connection, store, slide, letters, unchecked, finals.get(slide.slide_id)
             ),
             applied,
             await path_parts(connection, slide.slide_id),
             classes,
+            with_files,
         )
         cut.append((slide, facts))
     if task.kind != TaskKind.REVIEW:
@@ -734,8 +805,8 @@ async def dataset(
                 slide_id=slide.slide_id,
                 file=ManifestFile(
                     path=path,
-                    sha256=hashlib.sha256(files[path]).hexdigest(),
-                    bytes=len(files[path]),
+                    sha256=facts.sha256,
+                    bytes=facts.bytes,
                 ),
                 mpp_x=slide.mpp_x,
                 mpp_y=slide.mpp_y,
@@ -821,7 +892,7 @@ async def export_training_dataset(
         raise DatasetHiddenError
     manifest, files = await dataset(connection, task, results, split=split)
     return Response(
-        zipped(manifest, files),
+        await asyncio.to_thread(zipped, manifest, files),
         media_type="application/zip",
         headers={
             "Content-Disposition": (

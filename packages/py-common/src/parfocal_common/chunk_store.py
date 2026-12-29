@@ -3,7 +3,7 @@ import gzip
 import math
 import uuid
 from array import array
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -366,7 +366,9 @@ def ring_of(offsets: memoryview, points: memoryview, index: int) -> list[float]:
     return list(points[2 * offsets[index] : 2 * offsets[index + 1]])
 
 
-def cells_in(header: Mapping[str, Any], arrays: Arrays) -> list[Cell]:
+def cells_in(
+    header: Mapping[str, Any], arrays: Arrays, only: Collection[int] | None = None
+) -> list[Cell]:
     classes = int(header.get("classes") or 0)
     probs = arrays.get("probs")
     alt = arrays.get("alt_class")
@@ -374,6 +376,8 @@ def cells_in(header: Mapping[str, Any], arrays: Arrays) -> list[Cell]:
     nucleus_points = arrays.get("nucleus_points")
     found: list[Cell] = []
     for index, number in enumerate(arrays["number"]):
+        if only is not None and number not in only:
+            continue
         nucleus = (
             ring_of(nucleus_offsets, nucleus_points, index)
             if nucleus_offsets is not None and nucleus_points is not None

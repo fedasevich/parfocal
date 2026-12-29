@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import io
 import uuid
@@ -167,8 +168,9 @@ async def built(
     results: Results,
     filters: DatasetFilters,
     split: SplitChoice,
+    with_files: bool = True,
 ) -> tuple[Manifest, dict[str, bytes], DatasetSummary]:
-    manifest, files = await dataset(connection, task, results, filters, split)
+    manifest, files = await dataset(connection, task, results, filters, split, with_files)
     signed = len(await signed_off_slides(connection, task))
     return manifest, files, await summary_of(connection, manifest, signed, task)
 
@@ -189,7 +191,7 @@ async def get_task_dataset(
     filters = DatasetFilters(
         origins=origin, class_ids=class_id, slide_ids=slide_id, include_unchecked=include_unchecked
     )
-    _, _, summary = await built(connection, task, results, filters, split)
+    _, _, summary = await built(connection, task, results, filters, split, with_files=False)
     return summary
 
 
@@ -269,7 +271,7 @@ async def freeze_dataset_version(
         or 0
     )
     number = latest + 1
-    content = frozen_zip(manifest, files, number)
+    content = await asyncio.to_thread(frozen_zip, manifest, files, number)
     version_id = uuid.uuid4()
     key = dataset_version_key(task.tenant_id, task_id, version_id)
     await store.put_new_object(key, content, "application/zip")

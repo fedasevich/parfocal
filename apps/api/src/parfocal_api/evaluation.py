@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import Float, Uuid, func, select, text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from parfocal_api.beside_the_loop import with_objects
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.disagreements import choice_value
 from parfocal_api.display_settings import TaskDisplaySettings, display_of
@@ -348,11 +349,33 @@ async def ai_objects(
             calls = await cell_calls(shared, store, await cell_classes, names, cells)
         region_found: Sequence[Any] = await ready(found)
         in_force: Rulings = await ready(ruled)
+    return await with_objects(
+        len(every_key),
+        judged_objects,
+        answers,
+        every_key,
+        names,
+        calls,
+        region_found,
+        in_force,
+        store is not None,
+    )
+
+
+def judged_objects(
+    answers: Sequence[Any],
+    every_key: set[tuple[uuid.UUID, str, int]],
+    names: dict[uuid.UUID, str],
+    calls: dict[tuple[uuid.UUID, str, int], CellCall],
+    region_found: Sequence[Any],
+    in_force: Rulings,
+    with_scores: bool,
+) -> list[engine.AiObject]:
     classes = {
         (slide_id, "region", number): name
         for (slide_id, number), name in classes_of_regions(region_found, names).items()
     }
-    scores = scores_of_regions(region_found) if store is not None else {}
+    scores = scores_of_regions(region_found) if with_scores else {}
     decisions = {key: choice_value(row) for key, row in in_force.items()}
     decided_classes = {
         key: names.get(class_id)
@@ -838,6 +861,14 @@ async def evaluate(connection: AsyncConnection, task: Any, store: ResultStore | 
     )
     slide_ids = [str(slide_id) for slide_id in placed.result()]
     numbers = await asyncio.to_thread(worked_out, objects, added, areas, slide_ids)
+    scores = await with_objects(
+        len(objects) + len(added),
+        score_quality,
+        totals.result(),
+        found_by_hand.result(),
+        objects,
+        added,
+    )
     return Evaluation(
         task_id=task_id,
         sample=bool(sample.result()),
@@ -848,5 +879,5 @@ async def evaluate(connection: AsyncConnection, task: Any, store: ResultStore | 
         opinions=summaries.result(),
         display=display_of(task.display),
         presets=presets.result(),
-        scores=score_quality(totals.result(), found_by_hand.result(), objects, added),
+        scores=scores,
     )
