@@ -151,7 +151,7 @@ export function InspectorDock({
         onPointerCancel={() => setDragWidth(null)}
         onKeyDown={press}
         onDoubleClick={() => onLayout({ width: 340 })}
-        className="absolute inset-y-0 -left-1 z-10 m-0 h-auto w-2 cursor-col-resize border-0 touch-none hover:bg-accent/30 focus-visible:bg-accent/40 focus-visible:outline-none"
+        className="absolute inset-y-0 -left-1 z-10 m-0 h-auto w-2 cursor-col-resize border-0 touch-none hover:bg-accent/30 focus-visible:bg-accent/40 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-accent"
       />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <div className="flex min-h-0 flex-1 overflow-hidden [&>aside]:w-full!">{children}</div>

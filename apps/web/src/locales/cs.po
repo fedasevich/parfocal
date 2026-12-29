@@ -1076,11 +1076,6 @@ msgstr ""
 msgid "{0} is the default for new projects. Pick another default first."
 msgstr ""
 
-#. placeholder {0}: inviter.name.split(" ")[0]
-#: src/screens/onboarding/invite-screen.tsx
-msgid "{0} is told you declined, with an optional note (mock)"
-msgstr ""
-
 #. placeholder {0}: presetName(presetNames[index] ?? "task")
 #: src/screens/settings/settings-screen.tsx
 msgid "{0} is your default preset. Settings a task locks still follow the task."
@@ -1627,7 +1622,7 @@ msgid "{0} the processing steps"
 msgstr ""
 
 #. placeholder {0}: expanded ? "Hide" : "Show"
-#: src/screens/project/slides-tab.tsx
+#: src/screens/project/slide-row.tsx
 msgid "{0} the result sets of this slide"
 msgstr ""
 
@@ -2417,6 +2412,19 @@ msgstr ""
 msgid "{name} added"
 msgstr ""
 
+#. placeholder {0}: result.answered_ms
+#: src/screens/admin/sections.tsx
+msgid "{name} answered in {0} ms with {cells} cells on the sample tiles."
+msgstr ""
+
+#: src/screens/admin/sections.tsx
+msgid "{name} answered, but not in the Parfocal format. Check the model server."
+msgstr ""
+
+#: src/screens/admin/sections.tsx
+msgid "{name} could not be tested. Try again."
+msgstr ""
+
 #: src/screens/admin/lab-estimate-field.tsx
 msgid "{name} has no cost estimate"
 msgstr ""
@@ -3121,10 +3129,6 @@ msgstr ""
 msgid "<0>The source of this slide is not answering.</0> The slide opens from the 7-day tile cache. Places never viewed stay empty until the source is back."
 msgstr ""
 
-#: src/screens/review/comments-on-ids.tsx
-msgid "<0>Whole slide</0> · {openThreads} threads"
-msgstr ""
-
 #: src/viewer/stage-submitted.tsx
 msgid "<0>You submitted this slide.</0> Your answers are locked until you reopen your review. After a change, submit the slide again."
 msgstr ""
@@ -3224,12 +3228,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "1.5px solid #e5484d"
-msgstr ""
-
-#. placeholder {0}: counts.decided
-#. placeholder {1}: counts.total
-#: src/screens/review/comments-on-ids.tsx
-msgid "10× · {0} of {1} decided"
 msgstr ""
 
 #: src/screens/evaluation/evaluation-screen.tsx
@@ -3573,7 +3571,7 @@ msgstr ""
 msgid "A short note everyone in the workspace sees on Home until it ends."
 msgstr ""
 
-#: src/help/help-host.tsx
+#: src/help/tour-offer.tsx
 msgid "A short tour opens the pages you use and rings the control to press on each."
 msgstr ""
 
@@ -3801,6 +3799,7 @@ msgid "Action"
 msgstr ""
 
 #: ../../packages/ui/src/components/command-palette.tsx
+#: ../../packages/ui/src/components/table.tsx
 #: src/screens/ai-runs/launch-rows.tsx
 #: src/screens/search/search-screen.tsx
 #: src/study/console-participants.tsx
@@ -4246,6 +4245,10 @@ msgstr ""
 msgid "Agree starts at"
 msgstr ""
 
+#: src/screens/onboarding/invite-screen.tsx
+msgid "Agree to the terms and the data processing agreement."
+msgstr ""
+
 #: ../../packages/ui/src/components/cells-panel.tsx
 msgid "Agree with {confirmRest} <0/>"
 msgstr ""
@@ -4479,10 +4482,6 @@ msgstr ""
 
 #: src/flow-map/walk-bar.tsx
 msgid "All chapters"
-msgstr ""
-
-#: src/screens/review/threads-tab.tsx
-msgid "All comments"
 msgstr ""
 
 #: src/screens/review/object-comments.tsx
@@ -6519,7 +6518,7 @@ msgstr ""
 #: src/screens/upload/overlays.tsx
 #: src/screens/upload/upload-page.tsx
 #: src/screens/viewer/objects-panel.tsx
-#: src/shell/shell-new-project.tsx
+#: src/shell/global-shell.tsx
 #: src/viewer/stain/stain-panel.tsx
 msgid "Close"
 msgstr ""
@@ -6569,10 +6568,6 @@ msgstr ""
 
 #: src/study/console-participants.tsx
 msgid "Close the replay"
-msgstr ""
-
-#: src/screens/review/comments-on-ids.tsx
-msgid "Close the thread"
 msgstr ""
 
 #: src/viewer/stage-rail.tsx
@@ -6762,14 +6757,9 @@ msgstr ""
 msgid "Commenting on {object}"
 msgstr ""
 
-#: src/shell/page-title-names.ts
 #: src/viewer/live-top-bar.tsx
 #: src/viewer/stage-inspector.tsx
 msgid "Comments"
-msgstr ""
-
-#: src/screens/review/threads-tab.tsx
-msgid "Comments could not load"
 msgstr ""
 
 #: src/screens/review/object-comments.tsx
@@ -7619,7 +7609,6 @@ msgid "deck.gl backend"
 msgstr ""
 
 #: src/screens/admin/join-requests.tsx
-#: src/screens/onboarding/invite-screen.tsx
 msgid "Decline"
 msgstr ""
 
@@ -8722,10 +8711,15 @@ msgstr ""
 msgid "Enter the {codeLength}-character code we sent to <0>{email}</0>, then a new password."
 msgstr ""
 
+#: src/screens/onboarding/sign-in-forms.tsx
 #: src/screens/small-modals.tsx
 #: src/session/fresh-sign-in-modal.tsx
 #: src/session/lock-screen.tsx
 msgid "Enter your password."
+msgstr ""
+
+#: src/screens/onboarding/sign-in-forms.tsx
+msgid "Enter your work email, like name@institution.org."
 msgstr ""
 
 #: src/screens/onboarding/password-reset-forms.tsx
@@ -9506,6 +9500,7 @@ msgid "Fix the outline"
 msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
+#: src/screens/admin/audit.tsx
 msgid "Flag"
 msgstr ""
 
@@ -9845,7 +9840,6 @@ msgstr ""
 msgid "Full"
 msgstr ""
 
-#: src/screens/onboarding/invite-screen.tsx
 #: src/screens/onboarding/sign-up-screen.tsx
 msgid "Full name"
 msgstr ""
@@ -9904,7 +9898,7 @@ msgid "Get ready: {0}"
 msgstr ""
 
 #: ../../packages/ui/src/components/new-forms.tsx
-#: src/shell/shell-new-project.tsx
+#: src/shell/global-shell.tsx
 msgid "Gets its number when created"
 msgstr ""
 
@@ -10699,7 +10693,7 @@ msgid "Imported file"
 msgstr ""
 
 #. placeholder {0}: set.source_file ?? "a file"
-#: src/screens/project/slides-tab.tsx
+#: src/screens/project/slide-row.tsx
 msgid "imported from {0}"
 msgstr ""
 
@@ -11776,6 +11770,10 @@ msgstr ""
 msgid "Loading {productName}"
 msgstr ""
 
+#: src/screens/home/activity-card.tsx
+msgid "Loading activity"
+msgstr ""
+
 #: src/screens/ai-runs/ai-runs-screen.tsx
 msgid "Loading AI runs"
 msgstr ""
@@ -11916,8 +11914,6 @@ msgstr ""
 msgid "Loading the settings"
 msgstr ""
 
-#: src/routes/tasks.$taskId.comments.tsx
-#: src/screens/review/comments-on-ids.tsx
 #: src/screens/viewer-tools/tool-session.tsx
 #: src/viewer/stage-opening.tsx
 msgid "Loading the slide"
@@ -12973,7 +12969,7 @@ msgstr ""
 msgid "New from {0}"
 msgstr ""
 
-#: src/help/help-host.tsx
+#: src/help/tour-offer.tsx
 msgid "New here?"
 msgstr ""
 
@@ -13014,7 +13010,6 @@ msgstr ""
 #: src/shell/global-shell.tsx
 #: src/shell/page-title-names.ts
 #: src/shell/palette-labels.tsx
-#: src/shell/shell-new-project.tsx
 msgid "New project"
 msgstr ""
 
@@ -13515,7 +13510,7 @@ msgid "No results to show"
 msgstr ""
 
 #: src/screens/ai-runs/launch-rows.tsx
-#: src/screens/project/slides-tab.tsx
+#: src/screens/project/slide-row.tsx
 msgid "No results yet"
 msgstr ""
 
@@ -13727,7 +13722,7 @@ msgid "Nobody sees another count, and no numbers show, until everyone on the sli
 msgstr ""
 
 #: src/screens/count-results/count-results-screen.tsx
-#: src/screens/project/slides-tab.tsx
+#: src/screens/project/slide-row.tsx
 msgid "Nobody yet"
 msgstr ""
 
@@ -13884,7 +13879,7 @@ msgstr ""
 msgid "Not measured: {0}"
 msgstr ""
 
-#: src/help/help-host.tsx
+#: src/help/tour-offer.tsx
 #: src/screens/onboarding/sign-in-forms.tsx
 #: src/shell/survey-prompt.tsx
 msgid "Not now"
@@ -14822,6 +14817,7 @@ msgstr ""
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/my-work/to-review-tab.tsx
 #: src/screens/new-task/send-step.tsx
+#: src/screens/project/slide-row.tsx
 #: src/screens/project/slides-tab.tsx
 #: src/shell/shell-jobs.tsx
 msgid "Open"
@@ -15057,7 +15053,7 @@ msgstr ""
 msgid "Opening"
 msgstr ""
 
-#: src/shell/shell-new-project.tsx
+#: src/shell/global-shell.tsx
 msgid "Opening the form"
 msgstr ""
 
@@ -15615,7 +15611,7 @@ msgid "Participant code"
 msgstr ""
 
 #: src/study/console-participants.tsx
-msgid "participants"
+msgid "participant list"
 msgstr ""
 
 #: src/study/study-screen.tsx
@@ -15639,7 +15635,6 @@ msgid "Passkeys do not work in this browser. Enter your password."
 msgstr ""
 
 #: ../../packages/ui/src/components/auth.tsx
-#: src/screens/onboarding/invite-screen.tsx
 #: src/screens/onboarding/sign-in-forms.tsx
 #: src/screens/onboarding/sign-up-screen.tsx
 msgid "Password"
@@ -16587,7 +16582,7 @@ msgid "Read in place"
 msgstr ""
 
 #. placeholder {0}: slide.remote
-#: src/screens/project/slides-tab.tsx
+#: src/screens/project/slide-row.tsx
 msgid "Read in place from {0}. Nothing copied."
 msgstr ""
 
@@ -16859,7 +16854,7 @@ msgstr ""
 msgid "Reminders"
 msgstr ""
 
-#: src/screens/project/slides-tab.tsx
+#: src/screens/project/slide-row.tsx
 #: src/viewer/remote-slide-notice.tsx
 msgid "remote"
 msgstr ""
@@ -17372,6 +17367,14 @@ msgstr ""
 msgid "results next to their slide"
 msgstr ""
 
+#: src/study/study-results-panel.tsx
+msgid "Results per participant"
+msgstr ""
+
+#: src/study/study-results-panel.tsx
+msgid "Results per task"
+msgstr ""
+
 #: src/study/study-screen.tsx
 msgid "Results sent"
 msgstr ""
@@ -17799,6 +17802,10 @@ msgstr ""
 msgid "Revoke invite"
 msgstr ""
 
+#: src/screens/admin/api-section.tsx
+msgid "Revoke it?"
+msgstr ""
+
 #: src/screens/admin/people-menu.tsx
 msgid "Revoke the invite"
 msgstr ""
@@ -17981,6 +17988,7 @@ msgstr ""
 #: src/screens/home/home-screen.tsx
 #: src/screens/jobs/run-model-window.tsx
 #: src/screens/project/project-page.tsx
+#: src/screens/project/slide-row.tsx
 #: src/screens/project/slides-tab.tsx
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/progress-step.tsx
@@ -18645,7 +18653,7 @@ msgid "Select"
 msgstr ""
 
 #. placeholder {0}: slideTitle(slide)
-#: src/screens/project/slides-tab.tsx
+#: src/screens/project/slide-row.tsx
 msgid "Select {0}"
 msgstr ""
 
@@ -18788,11 +18796,6 @@ msgstr ""
 
 #: ../../packages/ui/src/components/team.tsx
 msgid "Sent by email and shown at the top of My work."
-msgstr ""
-
-#. placeholder {0}: model.latency_ms ?? 0
-#: src/screens/admin/sections.tsx
-msgid "Sent one sample tile: answered in {0} ms, 38 cells (mock)"
 msgstr ""
 
 #. placeholder {0}: draft.invites.length
@@ -19026,6 +19029,7 @@ msgstr ""
 msgid "Shared pages"
 msgstr ""
 
+#: src/screens/shared-report/shared-report-screen.tsx
 #: src/shell/page-title-names.ts
 msgid "Shared report"
 msgstr ""
@@ -19439,6 +19443,11 @@ msgstr ""
 
 #: src/screens/onboarding/sign-in-forms.tsx
 msgid "Sign in to Parfocal"
+msgstr ""
+
+#. placeholder {0}: preview.email
+#: src/screens/onboarding/invite-screen.tsx
+msgid "Sign in with {0}, the address the invite was sent to."
 msgstr ""
 
 #: src/screens/onboarding/sign-in-forms.tsx
@@ -20177,10 +20186,6 @@ msgstr ""
 msgid "Specialties"
 msgstr ""
 
-#: src/screens/onboarding/invite-screen.tsx
-msgid "Specialty"
-msgstr ""
-
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "speed"
 msgstr ""
@@ -20587,7 +20592,6 @@ msgstr ""
 msgid "Stored, of {0}"
 msgstr ""
 
-#: src/screens/onboarding/invite-screen.tsx
 #: src/viewer/stain/state-names.ts
 msgid "Strong"
 msgstr ""
@@ -20888,7 +20892,7 @@ msgid "Take a filter off to see more slides."
 msgstr ""
 
 #: src/help/help-dialog.tsx
-#: src/help/help-host.tsx
+#: src/help/tour-offer.tsx
 msgid "Take the tour"
 msgstr ""
 
@@ -23228,10 +23232,6 @@ msgstr ""
 msgid "thread"
 msgstr ""
 
-#: src/screens/review/comments-on-ids.tsx
-msgid "Thread on {anchor}"
-msgstr ""
-
 #: ../../packages/ui/src/components/thread-popover.tsx
 msgid "Thread: {title}"
 msgstr ""
@@ -23528,7 +23528,7 @@ msgstr ""
 msgid "Tour of the app"
 msgstr ""
 
-#: src/help/help-host.tsx
+#: src/help/tour-offer.tsx
 msgid "Tour offer"
 msgstr ""
 
@@ -24257,10 +24257,6 @@ msgstr ""
 
 #: src/screens/disagreements/outline-settle.tsx
 msgid "Use this outline"
-msgstr ""
-
-#: src/screens/onboarding/invite-screen.tsx
-msgid "Use Vltava single sign-on instead"
 msgstr ""
 
 #: ../../packages/ui/src/components/auth.tsx
@@ -25203,6 +25199,10 @@ msgstr ""
 msgid "Yes or no"
 msgstr ""
 
+#: src/screens/admin/api-section.tsx
+msgid "Yes, revoke"
+msgstr ""
+
 #: src/screens/project/task-details-drawer.tsx
 msgid "Yesterday"
 msgstr ""
@@ -25341,6 +25341,10 @@ msgstr ""
 msgid "You checked this slide"
 msgstr ""
 
+#: src/screens/onboarding/invite-screen.tsx
+msgid "You could not join. Try again."
+msgstr ""
+
 #. placeholder {0}: ask.display_name
 #: src/screens/admin/join-requests.tsx
 msgid "You declined {0}'s ask to join."
@@ -25477,7 +25481,6 @@ msgid "Your decision"
 msgstr ""
 
 #: ../../packages/ui/src/components/comments-tab.tsx
-#: src/screens/review/comments-on-ids.tsx
 msgid "Your decision notes"
 msgstr ""
 

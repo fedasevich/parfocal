@@ -55,10 +55,10 @@ Severity is high (a person is blocked or misled), medium (slower or confusing) o
 | 24 | Shared report that opens | Card titles jumped from `h1` to `h3` | low | fixed |
 | 25 | Study replay | The keyboard went into the recorded picture of the screen | medium | fixed, the picture is inert |
 | 26 | Study console, participant replay | Focus was lost on opening and closing a replay | medium | fixed |
-| 27 | Home | The side column jumped while activity and project members loaded | low | fixed. The app tour offer still pushes the page down once (0.03) |
-| 28 | Study console | Two sections share the name "Uploaded results" | low | open |
-| 29 | Slide viewer after the old comments address, side panel | The canvas and the resize handle show no focus ring to the script | low | open, the viewer is being changed by another task |
-| 30 | Home | The app tour offer arrives late and moves the content | low | open |
+| 27 | Home | The side column jumped while activity and project members loaded | low | fixed. The app tour offer was fixed by PILOT-202 (the last small faults of the walk), see 30 |
+| 28 | Study console | Two sections share the name "Uploaded results" | low | fixed, the two tables are named Results per task and Results per participant and only the whole section keeps Uploaded results |
+| 29 | Slide viewer after the old comments address, side panel | The canvas and the resize handle show no focus ring to the script | low | fixed, both show an inside accent outline for the keyboard only |
+| 30 | Home | The app tour offer arrives late and moves the content | low | fixed, Home draws the offer itself in the same frame as the rest. Home with the offer shifted 0.041 before and under 0.02 now, without it 0.005 |
 | 31 | Admin AI models, 1280 by 720 | The hint in the cost per slide box was cut to "$ per sli" | low | fixed |
 
 ## Interpretation

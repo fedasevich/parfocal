@@ -173,6 +173,9 @@ test("a session recorded in one browser uploads and replays with camera moves in
   await expect(moderator.getByTestId("study-results-tasks-row")).toHaveCount(2);
   await expect(moderator.getByTestId("study-results-participants-row")).toContainText(code);
   await expect(moderator.getByTestId("study-results-sus-mean")).toHaveText("Mean 100.0");
+  for (const name of ["Uploaded results", "Results per task", "Results per participant"]) {
+    await expect(moderator.getByRole("region", { name, exact: true })).toHaveCount(1);
+  }
   await expect(moderator.getByTestId("notes-open")).toContainText("the list was clear");
   await expect(moderator.getByTestId("study-results-final")).toContainText("the zoom");
   await expect(moderator.getByTestId("compare-completed").getByTestId("round-four")).toHaveText(
