@@ -2,6 +2,25 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.150.14 (2026-12-29)
+
+### Fixes
+
+- PILOT-207: Count both models of a comparison by one rule and match cells quickly
+- PILOT-205: Save every answer before it counts as given
+- PILOT-205: Keep a newer edit when the last save clears its edits
+- PILOT-205: Type the questions the fake API checks before a first read
+- PILOT-205: Show the object retry as busy and answer before first reads in tests
+- PILOT-205: Send an object again under the same id and close a recorded first read
+
+### Docs
+
+- PILOT-207: List the three new results
+
+### Tests
+
+- TEST-065: Allow for a loaded Mac in the Admin projects layout test
+
 ## v0.150.13 (2026-12-29)
 
 ### Fixes
