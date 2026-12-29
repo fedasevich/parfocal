@@ -1,6 +1,6 @@
 import asyncio
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from typing import Any
 
 from sqlalchemy import select
@@ -10,18 +10,27 @@ from parfocal_api.review_order import ResultFilesMissingError, ResultFilesUnread
 from parfocal_api.reviewed_layer import UnknownObjectError, check_exists
 from parfocal_api.tables import result_chunks, result_objects
 from parfocal_common.cell_chunks import ChunkError
-from parfocal_common.chunk_store import Cell, read_chunk
+from parfocal_common.chunk_store import Cell, cells_in, chunk_of
 from parfocal_common.object_ids import Letter, ObjectId
 from parfocal_common.result_store import MissingObjectError, ResultStore
 
 
-async def stored_cells(store: ResultStore, object_key: str) -> list[Cell]:
+async def stored_chunk(store: ResultStore, object_key: str) -> bytes:
     try:
-        return await read_chunk(store, object_key)
+        return await store.get(object_key)
     except MissingObjectError as error:
         raise ResultFilesMissingError from error
+
+
+def cells_of(data: bytes, only: Collection[int] | None = None) -> list[Cell]:
+    try:
+        return cells_in(*chunk_of(data), only)
     except ChunkError as error:
         raise ResultFilesUnreadableError from error
+
+
+async def stored_cells(store: ResultStore, object_key: str) -> list[Cell]:
+    return cells_of(await stored_chunk(store, object_key))
 
 
 PARALLEL_CHUNK_READS = 16

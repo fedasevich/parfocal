@@ -10,15 +10,16 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.annotate_layer import TOP_SCORE
 from parfocal_api.annotations import code_of as added_code
-from parfocal_api.blinding import ai_hidden_on, ai_shown_on, sees_reviewer, user_of
+from parfocal_api.beside_the_loop import with_chunk, with_objects
+from parfocal_api.blinding import AiShown, ai_hidden_on, ai_shown_on, sees_reviewer, user_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.display import reviewed_task, usable_on
 from parfocal_api.display_settings import FIELD_OF, display_of
-from parfocal_api.drawn_sources import drawers_of
-from parfocal_api.outlines import cell_shape, outline_of, whole_of
+from parfocal_api.drawn_sources import Drawer, drawers_of
+from parfocal_api.outlines import cell_shape, outline_in, parsed, whole_in
 from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal
-from parfocal_api.result_membership import stored_cells
+from parfocal_api.result_membership import cells_of, stored_chunk
 from parfocal_api.review_order import Results, order_wait, temperatures_of
 from parfocal_api.review_tasks import code_of
 from parfocal_api.reviewed_layer import absorbed_regions, review_slide, task_slide
@@ -38,6 +39,7 @@ from parfocal_api.tables import (
     review_order,
     slides,
 )
+from parfocal_common.chunk_store import Cell
 from parfocal_common.object_ids import Letter, ObjectId
 from parfocal_common.result_store import ResultStore
 from parfocal_common.review_order import (
@@ -273,13 +275,14 @@ def region_claims(
         mm = scales.get(slide_id)
         temperature = temperatures.get(row.result_set_id, UNCALIBRATED)
         other = runner_up(row.probabilities, row.class_index)
+        geometry = parsed(row.shape)
         claims.setdefault(slide_id, {})[(Letter.REGION, row.number)] = AiClaim(
             class_name=named.get(row.class_index, "") if row.class_index is not None else "",
             score=share(certainty_of(row.class_index, row.score, row.probabilities, temperature)),
             size_mm=None if mm is None else round(float(row.across) * mm, 3),
             other_class=None if other is None else named.get(other),
-            outline=outline_of(row.shape),
-            whole=whole_of(row.shape),
+            outline=outline_in(geometry),
+            whole=whole_in(geometry),
             probabilities=class_shares(row.probabilities, named, temperature),
         )
     return claims
@@ -300,6 +303,25 @@ async def chunks_of(
     return keys
 
 
+def claims_of_cells(
+    cells: Iterable[Cell], names: Mapping[int, str], temperature: float
+) -> dict[ObjectKey, AiClaim]:
+    claims: dict[ObjectKey, AiClaim] = {}
+    for cell in cells:
+        other = cell.alt_class
+        if other is None:
+            other = runner_up(cell.probs, cell.class_index)
+        claims[(Letter.CELL, cell.number)] = AiClaim(
+            class_name=names.get(cell.class_index, ""),
+            score=share(certainty_of(cell.class_index, cell.score, cell.probs, temperature)),
+            other_class=None if other is None else names.get(other),
+            outline=list(cell.ring if len(cell.ring) >= 6 else cell.ring[:2]),
+            probabilities=class_shares(cell.probs, names, temperature),
+            place=cell_shape(cell.ring),
+        )
+    return claims
+
+
 async def cell_claims(
     store: ResultStore,
     chunks: Sequence[str],
@@ -312,20 +334,10 @@ async def cell_claims(
         return {}
     claims: dict[ObjectKey, AiClaim] = {}
     for object_key in chunks:
-        for cell in await stored_cells(store, object_key):
-            if cell.number not in wanted:
-                continue
-            other = cell.alt_class
-            if other is None:
-                other = runner_up(cell.probs, cell.class_index)
-            claims[(Letter.CELL, cell.number)] = AiClaim(
-                class_name=names.get(cell.class_index, ""),
-                score=share(certainty_of(cell.class_index, cell.score, cell.probs, temperature)),
-                other_class=None if other is None else names.get(other),
-                outline=list(cell.ring if len(cell.ring) >= 6 else cell.ring[:2]),
-                probabilities=class_shares(cell.probs, names, temperature),
-                place=cell_shape(cell.ring),
-            )
+        data = await stored_chunk(store, object_key)
+        claims |= await with_chunk(
+            data, lambda packed: claims_of_cells(cells_of(packed, wanted), names, temperature)
+        )
         if len(claims) == len(wanted):
             break
     return claims
@@ -361,7 +373,10 @@ async def ai_claims_of_slides(
             chunks_of(shared, [each.set_id for each in asked if each.numbers(Letter.CELL)])
         )
     names, temperatures, chunks = named.result(), warmed.result(), listed.result()
-    claims = region_claims(regions.result(), asked, names, scaled.result(), temperatures)
+    rows = regions.result()
+    claims = await with_objects(
+        len(rows), region_claims, rows, asked, names, scaled.result(), temperatures
+    )
     for each in asked:
         cells = await cell_claims(
             store,
@@ -432,7 +447,7 @@ async def added_objects(
     me = user_of(principal)
     if me is None:
         return []
-    rows = await connection.execute(
+    found = await connection.execute(
         select(
             annotations.c.kind,
             annotations.c.number,
@@ -448,15 +463,54 @@ async def added_objects(
         )
         .order_by(annotations.c.kind, annotations.c.number)
     )
+    rows = found.all()
+    return await with_objects(len(rows), listed_added, rows)
+
+
+def listed_added(rows: Sequence[Any]) -> list[AddedObject]:
     return [
         AddedObject(
             object=added_code(AnnotationKind(row.kind), row.number),
             note=row.text or None,
-            outline=outline_of(row.shape),
-            whole=whole_of(row.shape),
+            outline=outline_in(geometry),
+            whole=whole_in(geometry),
         )
         for row in rows
+        for geometry in [parsed(row.shape)]
     ]
+
+
+def listed_objects(
+    keys: Sequence[ObjectKey],
+    claims: Mapping[ObjectKey, AiClaim],
+    shown: AiShown,
+    drawers: Mapping[int, Drawer],
+    absorbed: Mapping[int, int],
+) -> list[ReviewObject]:
+    objects: list[ReviewObject] = []
+    for letter, number in keys:
+        claim = claims.get((letter, number), UNKNOWN)
+        drawer = drawers.get(number) if letter is Letter.REGION else None
+        keeper = absorbed.get(number) if letter is Letter.REGION else None
+        objects.append(
+            ReviewObject(
+                object=ObjectId(letter, number).text(ascii=True),
+                kind=kind_of(letter),
+                number=number,
+                class_name=claim.class_name if shown.claim else "",
+                score=claim.score if shown.confidence else None,
+                size_mm=claim.size_mm,
+                other_class=claim.other_class if shown.claim else None,
+                probabilities=claim.probabilities if shown.confidence else None,
+                outline=claim.outline,
+                whole=claim.whole,
+                drawn=drawer is not None,
+                drawn_by_user_id=None if drawer is None else drawer.user_id,
+                tool=None if drawer is None or drawer.tool is None else DrawingTool(drawer.tool),
+                merged_into=None if keeper is None else ObjectId(letter, keeper).text(ascii=True),
+            )
+        )
+    return objects
 
 
 @router.get(
@@ -500,29 +554,7 @@ async def list_review_objects(
     keys = ordered.keys
     claims = await ai_claims(connection, results, row.result_set_id, slide_id, keys)
     shown, drawers, absorbed = locks.result(), drawn.result(), merged.result()
-    objects: list[ReviewObject] = []
-    for letter, number in keys:
-        claim = claims.get((letter, number), UNKNOWN)
-        drawer = drawers.get(number) if letter is Letter.REGION else None
-        keeper = absorbed.get(number) if letter is Letter.REGION else None
-        objects.append(
-            ReviewObject(
-                object=ObjectId(letter, number).text(ascii=True),
-                kind=kind_of(letter),
-                number=number,
-                class_name=claim.class_name if shown.claim else "",
-                score=claim.score if shown.confidence else None,
-                size_mm=claim.size_mm,
-                other_class=claim.other_class if shown.claim else None,
-                probabilities=claim.probabilities if shown.confidence else None,
-                outline=claim.outline,
-                whole=claim.whole,
-                drawn=drawer is not None,
-                drawn_by_user_id=None if drawer is None else drawer.user_id,
-                tool=None if drawer is None or drawer.tool is None else DrawingTool(drawer.tool),
-                merged_into=None if keeper is None else ObjectId(letter, keeper).text(ascii=True),
-            )
-        )
+    objects = await with_objects(len(keys), listed_objects, keys, claims, shown, drawers, absorbed)
     return ReviewObjects(
         task_id=task_id,
         slide_id=slide_id,

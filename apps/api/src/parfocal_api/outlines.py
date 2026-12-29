@@ -3,10 +3,17 @@ from collections.abc import Iterable, Sequence
 from typing import Any
 
 
+def parsed(shape: str | None) -> dict[str, Any] | None:
+    return json.loads(shape) if shape else None
+
+
 def outline_of(shape: str | None) -> list[float] | None:
-    if not shape:
+    return outline_in(parsed(shape))
+
+
+def outline_in(geometry: dict[str, Any] | None) -> list[float] | None:
+    if geometry is None:
         return None
-    geometry: dict[str, Any] = json.loads(shape)
     rings: list[Any] = geometry.get("coordinates") or []
     if geometry.get("type") == "MultiPolygon":
         rings = rings[0] if rings else []
@@ -34,9 +41,12 @@ def cell_shape(ring: Sequence[float]) -> dict[str, Any]:
 
 
 def whole_of(shape: str | None) -> dict[str, Any] | None:
-    if not shape:
+    return whole_in(parsed(shape))
+
+
+def whole_in(geometry: dict[str, Any] | None) -> dict[str, Any] | None:
+    if geometry is None:
         return None
-    geometry: dict[str, Any] = json.loads(shape)
     parts: list[Any] = geometry.get("coordinates") or []
     if geometry.get("type") == "Polygon":
         parts = [parts]

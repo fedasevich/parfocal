@@ -87,6 +87,15 @@ def test_every_field_round_trips_through_the_chunks() -> None:
     assert [item.data[:2] for item in built.chunks] == [b"\x1f\x8b"] * 3
 
 
+def test_chosen_cells_come_in_stored_order_and_a_missing_number_is_left_out() -> None:
+    built = build_cells(TENANT, SLIDE, SET, FULL, 3)
+    header, arrays = chunk_of(built.chunks[0].data)
+    stored = cells_in(header, arrays)
+    assert cells_in(header, arrays, {42, 19, 999, -1, 2**40}) == stored
+    assert cells_in(header, arrays, {42}) == [cell for cell in stored if cell.number == 42]
+    assert cells_in(header, arrays, set()) == []
+
+
 def test_a_set_without_the_optional_fields_round_trips_and_leaves_them_out() -> None:
     built = build_cells(TENANT, SLIDE, SET, PLAIN, 2)
     assert every_cell(built) == by_number(PLAIN)

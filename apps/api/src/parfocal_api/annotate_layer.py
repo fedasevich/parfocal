@@ -1,6 +1,6 @@
 import json
 import uuid
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from types import SimpleNamespace
 from typing import Annotated, Any, Literal
 
@@ -46,8 +46,9 @@ from parfocal_api.annotations import (
     words_for,
 )
 from parfocal_api.audit import AuditAction, AuditTarget
+from parfocal_api.beside_the_loop import with_chunk, with_objects
 from parfocal_api.blind_first import held_by, holders_of, seen_by
-from parfocal_api.blinding import ai_shown_on, require_ai_shown
+from parfocal_api.blinding import AiShown, ai_shown_on, require_ai_shown
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.layer_objects import (
     COLUMNS,
@@ -65,7 +66,7 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.principals import Principal, database_scope
 from parfocal_api.problems import BadRequestError, ConflictError, NotFoundError
 from parfocal_api.realtime import Realtime, RealtimeClient, RoomEvent
-from parfocal_api.result_membership import require_in_set, stored_cells
+from parfocal_api.result_membership import cells_of, require_in_set, stored_chunk
 from parfocal_api.review_locks import hold_task
 from parfocal_api.review_order import (
     CheckState,
@@ -908,7 +909,7 @@ async def ai_cells(
         if skip >= chunk.cell_count:
             skip -= chunk.cell_count
             continue
-        cells = await stored_cells(store, chunk.object_key)
+        cells = await with_chunk(await stored_chunk(store, chunk.object_key), cells_of)
         found.extend(cells[skip : skip + limit - len(found)])
         skip = 0
     return found
@@ -927,6 +928,49 @@ def class_probabilities(
 
 def cell_outline(ring: Sequence[float]) -> AiOutline:
     return AI_OUTLINE.validate_python(cell_shape(ring))
+
+
+def shared_objects(
+    regions: Sequence[Any],
+    cells: Sequence[Cell],
+    classes: dict[int, uuid.UUID],
+    temperature: float,
+    shown: AiShown,
+    checks: Mapping[tuple[Letter, int], CheckState],
+) -> list[SharedAiObject]:
+    def check(letter: Letter, number: int) -> CheckState:
+        return checks.get((letter, number), CheckState.UNCHECKED)
+
+    return [
+        *(
+            SharedAiObject(
+                object=ObjectId(Letter.REGION, item.number).text(ascii=True),
+                kind="region",
+                number=item.number,
+                class_id=None if item.class_index is None else classes.get(item.class_index),
+                score=fraction(item.score) if shown.confidence else None,
+                probabilities=None,
+                geometry=json.loads(item.geojson),
+                check=check(Letter.REGION, item.number),
+            )
+            for item in regions
+        ),
+        *(
+            SharedAiObject(
+                object=ObjectId(Letter.CELL, cell.number).text(ascii=True),
+                kind="cell",
+                number=cell.number,
+                class_id=classes.get(cell.class_index),
+                score=fraction(cell.score) if shown.confidence else None,
+                probabilities=class_probabilities(cell, classes, temperature)
+                if shown.confidence
+                else None,
+                geometry=cell_outline(cell.ring),
+                check=check(Letter.CELL, cell.number),
+            )
+            for cell in cells
+        ),
+    ]
 
 
 async def ai_counts(connection: AsyncConnection, set_id: uuid.UUID) -> tuple[int, int]:
@@ -976,42 +1020,27 @@ async def list_shared_ai_objects(
     shown = await ai_shown_on(connection, principal, row.project_id, slide_id)
     classes = await class_ids(connection, set_id) if shown.claim else {}
 
-    def check(letter: Letter, number: int) -> CheckState:
-        return states.get((slide_id, letter, number), CheckState.UNCHECKED)
-
-    objects = [
-        SharedAiObject(
-            object=ObjectId(Letter.REGION, item.number).text(ascii=True),
-            kind="region",
-            number=item.number,
-            class_id=None if item.class_index is None else classes.get(item.class_index),
-            score=fraction(item.score) if shown.confidence else None,
-            probabilities=None,
-            geometry=json.loads(item.geojson),
-            check=check(Letter.REGION, item.number),
-        )
-        for item in await ai_regions(connection, set_id, offset, limit)
-    ]
-    if len(objects) < limit:
-        cells = await ai_cells(
-            connection, results, set_id, max(offset - region_total, 0), limit - len(objects)
-        )
-        temperature = await temperature_of(connection, set_id) if cells else UNCALIBRATED
-        objects.extend(
-            SharedAiObject(
-                object=ObjectId(Letter.CELL, cell.number).text(ascii=True),
-                kind="cell",
-                number=cell.number,
-                class_id=classes.get(cell.class_index),
-                score=fraction(cell.score) if shown.confidence else None,
-                probabilities=class_probabilities(cell, classes, temperature)
-                if shown.confidence
-                else None,
-                geometry=cell_outline(cell.ring),
-                check=check(Letter.CELL, cell.number),
-            )
-            for cell in cells
-        )
+    checks = {
+        (letter, number): state for (on, letter, number), state in states.items() if on == slide_id
+    }
+    regions = await ai_regions(connection, set_id, offset, limit)
+    left = limit - len(regions)
+    cells = (
+        await ai_cells(connection, results, set_id, max(offset - region_total, 0), left)
+        if left
+        else []
+    )
+    temperature = await temperature_of(connection, set_id) if cells else UNCALIBRATED
+    objects = await with_objects(
+        len(regions) + len(cells),
+        shared_objects,
+        regions,
+        cells,
+        classes,
+        temperature,
+        shown,
+        checks,
+    )
     return SharedAiObjects(
         task_id=task_id,
         slide_id=slide_id,
