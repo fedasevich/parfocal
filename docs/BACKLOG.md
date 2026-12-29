@@ -6024,10 +6024,14 @@ Done when a result file shows on differently stained slides how far the positive
   Left open by PILOT-198 (the screens nobody has walked). The offer of the app tour comes late and moves Home, the slide canvas and the handle that resizes the panel show no focus ring, and two sections are both called Uploaded results.
   Done when each is fixed with a test that fails without it.
   Depends on PILOT-198. Size: S.
-- [ ] PILOT-203 · The first visit loads less
+- [x] PILOT-203 · The first visit loads less
   Found on 2026-12-28 in the web audit. The first page brings about 84 KB of validation code before compression, and nobody has measured a first visit with an empty cache on a slower line.
   Done when a first visit to sign-in, Home and a slide is measured with an empty cache on a fast and a slow line, the largest things that are not needed for the first screen load later or are replaced, a size limit holds the result in CI, and nothing appears later than today on a warm visit.
   Depends on PILOT-195. Size: M.
+- [ ] PILOT-204 · The first slide opens faster on a slow line
+  Found on 2026-12-29 in PILOT-203 (the first visit loads less). A first visit to a slide brings about 1.8 MB and takes 11 seconds on a line of 1.6 Mbit/s, while sign-in takes 3.5. The viewer engine, the AI code and 109 to 172 KB of fonts are the largest parts.
+  Done when each file loaded before the slide can be used is listed with its size and reason, the code of AI tools loads after the picture or on the first use of a tool, the slide is usable at least 2 seconds sooner on the slow line, and a warm visit and the first use of each tool are not slower than today.
+  Depends on PILOT-203. Size: M.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
