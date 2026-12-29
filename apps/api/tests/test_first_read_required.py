@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import pytest
 from db_support import ApiAs
 from test_blinding import ok, study, task_on_form
+
+pytestmark = pytest.mark.db
 
 FORM = {
     "questions": [
