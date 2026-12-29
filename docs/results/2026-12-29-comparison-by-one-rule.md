@@ -4,7 +4,7 @@
 - Backlog: PILOT-207
 - Kind: benchmark
 - Commit: the commit that adds this file
-- Environment: macOS on Apple silicon, Python 3.14 of the repository, other tests running (load 13 to 25)
+- Environment: macOS on Apple silicon, Python 3.14.11, other tests running (load 13 to 25)
 - Data: invented cells and regions with fixed random seeds, and the test database
 
 ## Question
