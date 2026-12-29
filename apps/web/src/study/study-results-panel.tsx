@@ -46,12 +46,12 @@ function MetricTable(props: {
   rows: (MetricRow & { sus?: number | null })[];
   testId: string;
   first: ReactNode;
+  label: string;
   sus?: boolean;
 }) {
-  const { t } = useLingui();
-  const { rows, testId, first } = props;
+  const { rows, testId, first, label } = props;
   return (
-    <Table scrollLabel={t`Uploaded results`} data-testid={testId}>
+    <Table scrollLabel={label} data-testid={testId}>
       <TableHeader>
         <TableRow>
           <TableHead>{first}</TableHead>
@@ -309,7 +309,12 @@ export function StudyResultsPanel() {
         <h3 className="font-semibold text-fg">
           <Trans>Per task</Trans>
         </h3>
-        <MetricTable rows={taskTable(sessions)} testId="study-results-tasks" first={t`Task`} />
+        <MetricTable
+          rows={taskTable(sessions)}
+          testId="study-results-tasks"
+          first={t`Task`}
+          label={t`Results per task`}
+        />
 
         <h3 className="font-semibold text-fg">
           <Trans>Per participant</Trans>
@@ -318,6 +323,7 @@ export function StudyResultsPanel() {
           rows={participantTable(sessions)}
           testId="study-results-participants"
           first={t`Participant`}
+          label={t`Results per participant`}
           sus
         />
 

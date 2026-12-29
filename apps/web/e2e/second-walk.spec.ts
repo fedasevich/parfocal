@@ -246,6 +246,20 @@ test("the main landmark sits inside no other landmark", async ({ page }) => {
 const shiftOf = (page: Page) =>
   page.evaluate(() => (window as unknown as { shifted: number }).shifted);
 
+const countShifts = (page: Page) =>
+  page.addInitScript(() => {
+    const state = window as unknown as { shifted: number };
+    state.shifted = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as unknown as {
+        value: number;
+        hadRecentInput: boolean;
+      }[]) {
+        if (!entry.hadRecentInput) state.shifted += entry.value;
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+
 for (const [path, ready, most] of [
   ["/settings/display", "Display", 0.02],
   ["/admin?section=api", "P07 incoming", 0.05],
@@ -254,23 +268,27 @@ for (const [path, ready, most] of [
 ] as const) {
   test(`${path} keeps its layout while it loads`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.addInitScript(() => {
-      const state = window as unknown as { shifted: number };
-      state.shifted = 0;
-      new PerformanceObserver((list) => {
-        for (const entry of list.getEntries() as unknown as {
-          value: number;
-          hadRecentInput: boolean;
-        }[]) {
-          if (!entry.hadRecentInput) state.shifted += entry.value;
-        }
-      }).observe({ type: "layout-shift", buffered: true });
-    });
+    await countShifts(page);
     await page.goto(path, { waitUntil: "networkidle" });
     await expect(page.getByText(ready).first()).toBeVisible();
     expect(await shiftOf(page)).toBeLessThan(most);
   });
 }
+
+test("Home keeps its layout with the tour offer and without it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await countShifts(page);
+  const offer = page.getByRole("region", { name: "Tour offer" });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await expect(offer).toBeVisible();
+  expect(await shiftOf(page)).toBeLessThan(0.02);
+  await offer.getByRole("button", { name: "Not now" }).click();
+  await expect(offer).toHaveCount(0);
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.getByRole("region", { name: "Activity" })).toBeVisible();
+  await expect(offer).toHaveCount(0);
+  expect(await shiftOf(page)).toBeLessThan(0.02);
+});
 
 test("a shared report shows its whole tables at 1280 wide, under second level headings", async ({
   page,
