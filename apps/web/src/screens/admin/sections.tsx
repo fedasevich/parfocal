@@ -247,9 +247,11 @@ export function ProjectsSection({ notify }: { notify: Notify }) {
             <Trans>Class lists</Trans>
           </span>
           <div className="grid justify-items-start gap-1.5">
-            {lab ? (
-              <ClassListChoice lab={lab} notify={notify} label={t`Class list of new projects`} />
-            ) : null}
+            <div className="min-h-7" data-testid="new-project-classes">
+              {lab ? (
+                <ClassListChoice lab={lab} notify={notify} label={t`Class list of new projects`} />
+              ) : null}
+            </div>
             <small className="text-caption text-fg-dim">
               <Trans>
                 Built-in lists: {classListNames(taxonomies)}. Each project can change its own

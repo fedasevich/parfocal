@@ -6020,7 +6020,7 @@ Done when a result file shows on differently stained slides how far the positive
   Found on 2026-12-29 after the release of v0.150.12. PILOT-199 (a slide in a task asks for its data without waiting in line) made the way from a list 0.3 s faster, but a direct link to a task measured 1276 against 1221 ms before the release and 1244 against 1112 ms after it. More requests now start together, so the ones that decide when the outlines appear may wait for the others.
   Done when the cause is measured on the deployed API, a direct link is at least as fast as on v0.150.11 with 10 rounds or more, and the way from a list stays at its 0.88 s.
   Depends on PILOT-199. Size: S.
-- [ ] PILOT-202 · The last small faults of the desktop walk are gone
+- [x] PILOT-202 · The last small faults of the desktop walk are gone
   Left open by PILOT-198 (the screens nobody has walked). The offer of the app tour comes late and moves Home, the slide canvas and the handle that resizes the panel show no focus ring, and two sections are both called Uploaded results.
   Done when each is fixed with a test that fails without it.
   Depends on PILOT-198. Size: S.

@@ -34,6 +34,7 @@ import {
 } from "./document.ts";
 import type { SavedCodes } from "./drawn-object-ids.ts";
 import { earlyKeys, takeEarly } from "./early-reads.ts";
+import { createGroupSaves } from "./group-saves.ts";
 import {
   canRedo,
   canUndo,
@@ -105,6 +106,8 @@ const refusedStatus = (error: unknown): number | null =>
   error instanceof ApiError && error.status >= 400 && error.status < 500 ? error.status : null;
 
 export const groupSaveDelayMs = 400;
+
+const restingPhases: readonly QueuePhase[] = ["idle", "saved"];
 
 export type SavedAnnotations = {
   readonly document: AnnotationDocument;
@@ -240,10 +243,16 @@ export function useSavedAnnotations(
   const { t } = useLingui();
   const loadFailed = useRef("");
   loadFailed.current = t`The annotations of this slide did not load. Trying again.`;
-  const groupsKnown = useRef(true);
-  const savedGroups = useRef<string | null>(null);
-  const groupsVersion = useRef<string | null>(null);
-  const groupWrite = useRef<Promise<unknown>>(Promise.resolve());
+  const groupSaves = useMemo(
+    () =>
+      createGroupSaves(
+        (body, version) => writeLayerGroups(slideId, sharedTaskId, body, version),
+        refusedStatus,
+        groupRetryMs,
+      ),
+    [slideId, sharedTaskId],
+  );
+  const groupsWaiting = useSyncExternalStore(groupSaves.subscribe, groupSaves.status).waiting;
   const [history, setHistoryState] = useState(createHistory);
   const current = useRef(document);
   const log = useRef(history);
@@ -345,6 +354,7 @@ export function useSavedAnnotations(
   }, [queue]);
 
   useEffect(() => warnWhileUnsaved(queue), [queue]);
+  useEffect(() => warnWhileUnsaved(groupSaves), [groupSaves]);
 
   const setDocument = useCallback((next: AnnotationDocument) => {
     const kept = withoutUnseen(next);
@@ -406,8 +416,7 @@ export function useSavedAnnotations(
     let cancelled = false;
     remotes.current.clear();
     deletedHere.current.clear();
-    savedGroups.current = null;
-    groupsKnown.current = true;
+    groupSaves.reset();
     setDocument(createDocument());
     setHistory(createHistory());
     setLoaded(false);
@@ -451,7 +460,7 @@ export function useSavedAnnotations(
           return added.document;
         };
         const finish = (grouped: AnnotationDocument, remembered: string | null) => {
-          savedGroups.current = remembered;
+          groupSaves.saved = remembered;
           setDocument(grouped);
           setLoaded(true);
         };
@@ -460,13 +469,13 @@ export function useSavedAnnotations(
             if (cancelled) return;
             const next = mergeRecords();
             if (response.status !== 200) return finish(next, null);
-            groupsVersion.current = versionOfGroups(response.data);
+            groupSaves.version = versionOfGroups(response.data);
             const grouped = withSavedGroups(next, response.data, remotes.current);
             finish(grouped, JSON.stringify(layerGroupsOf(grouped, remotes.current)));
           },
           () => {
             if (cancelled) return;
-            groupsKnown.current = false;
+            groupSaves.known = false;
             finish(mergeRecords(), null);
           },
         );
@@ -477,57 +486,66 @@ export function useSavedAnnotations(
       cancelled = true;
       window.clearTimeout(retry);
     };
-  }, [slideId, sharedTaskId, reviewTaskId, enabled, setDocument, setHistory, queryClient]);
+  }, [
+    slideId,
+    sharedTaskId,
+    reviewTaskId,
+    enabled,
+    setDocument,
+    setHistory,
+    queryClient,
+    groupSaves,
+  ]);
 
   useEffect(() => {
-    if (!enabled || !loaded || status.waiting > 0) return;
+    if (!enabled || !loaded) return;
+    if (status.waiting > 0) {
+      if (document.groups.size > 0 || (document.items?.size ?? 0) > 0) groupSaves.expect(true);
+      return;
+    }
     const body = layerGroupsOf(document, remotes.current);
+    const waits = groupSaves.unsaved(body);
+    groupSaves.expect(waits);
+    if (!waits) return;
     const text = JSON.stringify(body);
     const empty = body.groups?.length === 0 && body.items?.length === 0;
-    if (groupsKnown.current && savedGroups.current === null && empty) return;
-    if (text === savedGroups.current) return;
     let stale = false;
     let timer: number | undefined;
-    const write = async () => {
-      await groupWrite.current;
-      if (stale) return null;
-      const response = await writeLayerGroups(slideId, sharedTaskId, body, groupsVersion.current);
-      if (response.status === 200) {
-        savedGroups.current = text;
-        groupsVersion.current = versionOfGroups(response.data);
-      }
-      return response;
+    const refuse = () => {
+      groupSaves.saved = text;
+      groupSaves.expect(false);
     };
     const push = () => {
-      const writing = write();
-      groupWrite.current = writing.catch(() => undefined);
-      void writing.then(
-        (response) => {
-          if (stale || response === null) return;
-          if (response.status === 409) {
-            reloadGroups();
-            return;
-          }
-          if (response.status < 500) savedGroups.current = text;
-          else timer = window.setTimeout(push, groupRetryMs);
-        },
-        (error: unknown) => {
-          if (stale) return;
-          const refused = refusedStatus(error);
-          if (refused === 409) reloadGroups();
-          else if (refused !== null) savedGroups.current = text;
-          else timer = window.setTimeout(push, groupRetryMs);
-        },
-      );
+      void groupSaves
+        .write(body, () => stale)
+        .then(
+          (response) => {
+            if (stale || response === null) return;
+            if (response.status === 409) {
+              reloadGroups();
+              return;
+            }
+            if (response.status < 500) refuse();
+            else timer = window.setTimeout(push, groupRetryMs);
+          },
+          (error: unknown) => {
+            if (stale) return;
+            const refused = refusedStatus(error);
+            if (refused === 409) reloadGroups();
+            else if (refused !== null) refuse();
+            else timer = window.setTimeout(push, groupRetryMs);
+          },
+        );
     };
     const reloadGroups = () => {
       void readLayerGroups(slideId, sharedTaskId).then((fresh) => {
         if (stale || fresh.status !== 200) return;
-        const conflicted = groupsKnown.current;
-        groupsKnown.current = true;
-        groupsVersion.current = versionOfGroups(fresh.data);
+        const conflicted = groupSaves.known;
+        groupSaves.known = true;
+        groupSaves.version = versionOfGroups(fresh.data);
         const grouped = withSavedGroups(current.current, fresh.data, remotes.current);
-        savedGroups.current = JSON.stringify(layerGroupsOf(grouped, remotes.current));
+        groupSaves.saved = JSON.stringify(layerGroupsOf(grouped, remotes.current));
+        groupSaves.expect(false);
         setDocument(grouped);
         if (!conflicted && empty) return;
         showUndoToast({
@@ -540,14 +558,31 @@ export function useSavedAnnotations(
     const retryReload = () => {
       if (!stale) timer = window.setTimeout(reloadGroups, groupRetryMs);
     };
-    timer = groupsKnown.current
+    timer = groupSaves.known
       ? window.setTimeout(push, groupSaveDelayMs)
       : window.setTimeout(reloadGroups, groupRetryMs);
     return () => {
       stale = true;
       window.clearTimeout(timer);
     };
-  }, [document, enabled, loaded, setDocument, sharedTaskId, slideId, status.waiting, t]);
+  }, [
+    document,
+    enabled,
+    groupSaves,
+    loaded,
+    setDocument,
+    sharedTaskId,
+    slideId,
+    status.waiting,
+    t,
+  ]);
+
+  useEffect(() => {
+    if (!enabled || !loaded) return;
+    return () => {
+      void groupSaves.finish(queue, current.current, new Map(remotes.current));
+    };
+  }, [enabled, groupSaves, loaded, queue]);
 
   const recordEdit = useCallback(
     (before: AnnotationDocument, after: AnnotationDocument, label: string) => {
@@ -711,8 +746,8 @@ export function useSavedAnnotations(
     canUndo: canUndo(history),
     canRedo: canRedo(history),
     loaded,
-    saveState: status.phase,
-    unsaved: status.waiting,
+    saveState: groupsWaiting > 0 && restingPhases.includes(status.phase) ? "saving" : status.phase,
+    unsaved: status.waiting + groupsWaiting,
     saveAttempt: status.attempt,
     refusedSaves: status.refused,
     retrySave: queue.flushNow,

@@ -275,6 +275,31 @@ for (const [path, ready, most] of [
   });
 }
 
+test("the New projects card keeps its height when its class list arrives", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window);
+    let release: () => void = () => undefined;
+    const waiting = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    Object.assign(window, { releaseAnswer: () => release() });
+    window.fetch = async (input, init) => {
+      const url = new URL(input instanceof Request ? input.url : String(input), location.href);
+      if (url.pathname.endsWith("/me/setting-layers")) await waiting;
+      return original(input, init);
+    };
+  });
+  await page.goto("/admin?section=projects");
+  const card = page.locator("section").filter({ hasText: "Class lists" }).last();
+  const choice = page.getByRole("combobox", { name: "Class list of new projects" });
+  await expect(card).toContainText("Built-in lists");
+  await expect(choice).toHaveCount(0);
+  const before = (await card.boundingBox())?.height;
+  await page.evaluate(() => (window as unknown as { releaseAnswer: () => void }).releaseAnswer());
+  await expect(choice).toBeVisible();
+  expect((await card.boundingBox())?.height).toBe(before);
+});
+
 test("Home keeps its layout with the tour offer and without it", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await countShifts(page);

@@ -47,6 +47,9 @@ async function savedMembers(page: Page) {
 }
 
 async function reloaded(page: Page) {
+  const stage = page.getByTestId("slide-stage");
+  await expect(stage).toHaveAttribute("data-save-state", "saved");
+  await expect(stage).toHaveAttribute("data-unsaved", "0");
   await page.reload();
   await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-annotations", "loaded", {
     timeout: 15_000,
@@ -141,6 +144,26 @@ test("groups are saved, renamed, recoloured, filled, ungrouped, deleted and rest
   await reloaded(page);
   await expect(rowOf(page, "Margin cells")).toContainText("3");
   await expect(page.getByTestId("polygon-shape")).toHaveCount(3);
+});
+
+test("a group made just before leaving the slide is there on the way back", async ({ page }) => {
+  const { box } = await openSlide(page);
+  await drawRectangle(page, box, [200, 200], [400, 260]);
+  await drawRectangle(page, box, [500, 200], [700, 260]);
+  await expect(page.getByTestId("polygon-shape")).toHaveCount(2);
+  await page.keyboard.press("v");
+  await page.mouse.click(box.x + 300, box.y + 230);
+  await page.keyboard.down("Shift");
+  await page.mouse.click(box.x + 600, box.y + 230);
+  await page.keyboard.up("Shift");
+  await expect(selected(page)).toHaveAttribute("data-selected", /^\d+,\d+$/);
+  await page.keyboard.press("Control+g");
+  await expect(rowOf(page, "Group 1")).toContainText("2");
+  await page.goBack();
+  await expect(page.getByTestId("slide-stage")).toHaveCount(0);
+  await expect.poll(() => savedMembers(page)).toBe(2);
+  await openSlide(page);
+  await expect(rowOf(page, "Group 1")).toContainText("2");
 });
 
 test("an empty layer is removed and a locked target says where the shape went", async ({
