@@ -105,7 +105,7 @@ export function FirstReadStep({ session }: { session: ReviewSession }) {
       .mutateAsync({
         taskId: session.taskId,
         slideId: session.slideId,
-        data: { kind: "region", geometry },
+        data: { kind: "region", geometry, client_id: id },
       })
       .then(
         () => {
@@ -157,8 +157,9 @@ export function FirstReadStep({ session }: { session: ReviewSession }) {
       }
       setStopped(reason);
     } catch (error) {
-      const required = error instanceof ApiError && error.problem?.code === "review-not-done";
-      if (required) void queryClient.invalidateQueries();
+      const code = error instanceof ApiError ? error.problem?.code : undefined;
+      const required = code === "review-not-done";
+      if (required || code === "first-read-recorded") void queryClient.invalidateQueries();
       setStopped(required ? "required" : "failed");
     } finally {
       recordingNow.current = false;

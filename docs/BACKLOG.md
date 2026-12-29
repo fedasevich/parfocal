@@ -6032,7 +6032,7 @@ Done when a result file shows on differently stained slides how far the positive
   Found on 2026-12-29 in PILOT-203 (the first visit loads less). A first visit to a slide brings about 1.8 MB and takes 11 seconds on a line of 1.6 Mbit/s, while sign-in takes 3.5. The viewer engine, the AI code and 109 to 172 KB of fonts are the largest parts.
   Done when each file loaded before the slide can be used is listed with its size and reason, the code of AI tools loads after the picture or on the first use of a tool, the slide is usable at least 2 seconds sooner on the slow line, and a warm visit and the first use of each tool are not slower than today.
   Depends on PILOT-203. Size: M.
-- [ ] PILOT-205 · An answer the screen shows as given is an answer that is saved
+- [x] PILOT-205 · An answer the screen shows as given is an answer that is saved
   Found on 2026-12-29 by reading every save path. A first read is recorded without waiting for answers whose save failed, and it can never be changed. A failed opinion answer is never reported and is lost on reload, although the form says answers save as you go. After a change in another tab the form goes on showing the discarded answers, and a submit then sends others than those shown.
   Done when recording a first read waits for every answer and stops with a message if one is not saved, the API refuses a first read without its required answers, a failed answer shows that it is not saved with a way to try again and a warning before the page closes, the form shows the loaded answers after a conflict, and each has a test that fails on the old code.
   Depends on PILOT-202. Size: M.

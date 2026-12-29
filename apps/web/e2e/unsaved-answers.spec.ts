@@ -125,7 +125,12 @@ test("a first read is not recorded while an added object is not saved", async ({
   expect((await firstReadOf(page)).status).toBe(404);
 
   await fail(page, "failAdded", false);
+  const repeated = page.waitForRequest(
+    (request) =>
+      request.method() === "POST" && (request.postData() ?? "").includes('"kind":"region"'),
+  );
   await panel.getByTestId("objects-not-saved").getByRole("button", { name: "Try again" }).click();
+  expect((await repeated).postDataJSON()).toHaveProperty("client_id", expect.any(String));
   await expect(panel.getByTestId("objects-not-saved")).toHaveCount(0);
   await page.getByRole("button", { name: "Record my first read" }).click();
   await expect(panel).toHaveCount(0);
