@@ -421,7 +421,7 @@ const emptyWorkspaceHome = (home: Home): Home => ({
     ...home.week,
     objects_checked: 0,
     agreed: 0,
-    agree_share: 0,
+    agree_share: null,
     open_disagreements: 0,
     checked_task_id: null,
     disagreements_task_id: null,

@@ -24,6 +24,7 @@ test("viewer pages keep the page the person came from", () => {
   assert.equal(isViewerPage("/projects/p1/slides/s1"), true);
   assert.equal(isViewerPage("/tasks/t1/guided"), true);
   assert.equal(isViewerPage("/tasks/t1/submitted"), true);
+  assert.equal(isViewerPage("/tasks/t1/comments"), true);
   assert.equal(isViewerPage("/projects/p1"), false);
   const project = { href: "/projects/p1", kind: "project" } as const;
   assert.deepEqual(

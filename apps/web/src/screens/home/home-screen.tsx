@@ -403,7 +403,11 @@ function ThisWeek({ week }: { week: Home["week"] }) {
         </div>
         <div>
           <b className="block font-mono text-page-title leading-[1.1] font-semibold text-ok">
-            {Math.round((week.agree_share ?? 0) * 100)}%
+            {typeof week.agree_share === "number" ? (
+              `${Math.round(week.agree_share * 100)}%`
+            ) : (
+              <Trans>n/a</Trans>
+            )}
           </b>
           <small className="mt-1 block text-caption leading-[1.3] text-fg-dim">
             <Trans>agree with the AI</Trans>

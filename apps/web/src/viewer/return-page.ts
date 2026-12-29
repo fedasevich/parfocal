@@ -5,7 +5,6 @@ export type ReturnKind =
   | "adjudication"
   | "evaluation"
   | "sign-off"
-  | "task-comments"
   | "search"
   | "notifications"
   | "home";
@@ -21,7 +20,6 @@ const pages: readonly (readonly [RegExp, ReturnKind])[] = [
   [/^\/tasks\/[^/]+\/adjudicate\/?$/, "adjudication"],
   [/^\/tasks\/[^/]+\/evaluation\/?$/, "evaluation"],
   [/^\/tasks\/[^/]+\/sign-off\/?$/, "sign-off"],
-  [/^\/tasks\/[^/]+\/comments\/?$/, "task-comments"],
   [/^\/search\/?$/, "search"],
   [/^\/notifications\/?$/, "notifications"],
   [/^\/$/, "home"],
@@ -29,7 +27,7 @@ const pages: readonly (readonly [RegExp, ReturnKind])[] = [
 
 const viewerPages: readonly RegExp[] = [
   /^\/projects\/[^/]+\/slides\//,
-  /^\/tasks\/[^/]+\/(guided|cells|submitted)\/?$/,
+  /^\/tasks\/[^/]+\/(guided|cells|submitted|comments)\/?$/,
   /^\/popout\/?$/,
 ];
 

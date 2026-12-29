@@ -409,3 +409,20 @@ test("the last column of the audit log is named after the flag it shows", async 
   await expect(page.getByRole("columnheader", { name: "Flag" })).toBeAttached();
   await expect(page.getByRole("columnheader", { name: "Actions" })).toHaveCount(0);
 });
+
+test("Home shows no share of agreement when there is nothing to measure", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const response = await real(input, init);
+      if (!new URL(response.url || location.href).pathname.endsWith("/api/me/home"))
+        return response;
+      const home = (await response.json()) as { week: Record<string, unknown> };
+      return Response.json({ ...home, week: { ...home.week, agree_share: null } });
+    };
+  });
+  await page.goto("/");
+  const share = page.getByText("agree with the AI").locator("..");
+  await expect(share).toContainText("n/a");
+  await expect(share).not.toContainText("%");
+});

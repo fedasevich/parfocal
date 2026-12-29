@@ -1,6 +1,8 @@
 import itertools
 import math
-from collections.abc import Mapping, Sequence
+from bisect import bisect_left, bisect_right
+from collections import defaultdict
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -12,6 +14,7 @@ CELL = "cell"
 
 type Point = tuple[float, float]
 type Ring = list[Point]
+type Edge = tuple[Point, Point]
 
 
 @dataclass(frozen=True)
@@ -69,8 +72,8 @@ def rings_of(geometry: Mapping[str, Any]) -> list[Ring]:
     return [[(float(x), float(y)) for x, y, *_ in ring] for polygon in polygons for ring in polygon]
 
 
-def edges_of(rings: Sequence[Ring]) -> list[tuple[Point, Point]]:
-    found: list[tuple[Point, Point]] = []
+def edges_of(rings: Sequence[Ring]) -> list[Edge]:
+    found: list[Edge] = []
     for ring in rings:
         for first, second in itertools.pairwise(ring):
             if first[0] != second[0]:
@@ -78,12 +81,12 @@ def edges_of(rings: Sequence[Ring]) -> list[tuple[Point, Point]]:
     return found
 
 
-def height_at(edge: tuple[Point, Point], x: float) -> float:
+def height_at(edge: Edge, x: float) -> float:
     (x1, y1), (x2, y2) = edge
     return y1 + (y2 - y1) * (x - x1) / (x2 - x1)
 
 
-def crossing(first: tuple[Point, Point], second: tuple[Point, Point]) -> float | None:
+def crossing(first: Edge, second: Edge) -> float | None:
     (x1, y1), (x2, y2) = first
     (x3, y3), (x4, y4) = second
     slope_a = (y2 - y1) / (x2 - x1)
@@ -96,15 +99,19 @@ def crossing(first: tuple[Point, Point], second: tuple[Point, Point]) -> float |
     return x if low < x < high else None
 
 
-def spans(edges: Sequence[tuple[Point, Point]], left: float, right: float) -> list[tuple[Any, Any]]:
+def spans(edges: Sequence[Edge], left: float, right: float) -> list[tuple[Any, Any]]:
     middle = (left + right) / 2
-    live = [
-        edge
-        for edge in edges
-        if min(edge[0][0], edge[1][0]) <= middle <= max(edge[0][0], edge[1][0])
-    ]
-    live.sort(key=lambda edge: height_at(edge, middle))
+    live = sorted(edges, key=lambda edge: height_at(edge, middle))
     return list(zip(live[0::2], live[1::2], strict=False))
+
+
+def by_strip(edges: Sequence[Edge], xs: Sequence[float]) -> list[list[Edge]]:
+    strips: list[list[Edge]] = [[] for _ in xs[1:]]
+    for edge in edges:
+        first, last = sorted((edge[0][0], edge[1][0]))
+        for index in range(bisect_left(xs, first), bisect_left(xs, last)):
+            strips[index].append(edge)
+    return strips
 
 
 def ring_area(ring: Ring) -> float:
@@ -115,8 +122,8 @@ def area_of(geometry: Mapping[str, Any]) -> float:
     edges = edges_of(rings_of(geometry))
     xs = sorted({point[0] for edge in edges for point in edge})
     total = 0.0
-    for left, right in itertools.pairwise(xs):
-        for lower, upper in spans(edges, left, right):
+    for (left, right), live in zip(itertools.pairwise(xs), by_strip(edges, xs), strict=True):
+        for lower, upper in spans(live, left, right):
             total += (
                 (right - left)
                 * (
@@ -133,19 +140,25 @@ def intersection_area(first: Mapping[str, Any], second: Mapping[str, Any]) -> fl
     edges_b = edges_of(rings_of(second))
     if not edges_a or not edges_b:
         return 0.0
-    xs = {point[0] for edge in (*edges_a, *edges_b) for point in edge}
-    for edge_a in edges_a:
-        for edge_b in edges_b:
-            found = crossing(edge_a, edge_b)
-            if found is not None:
-                xs.add(found)
-    ordered = sorted(xs)
+    ends = sorted({point[0] for edge in (*edges_a, *edges_b) for point in edge})
+    pairs = {
+        pair
+        for live_a, live_b in zip(by_strip(edges_a, ends), by_strip(edges_b, ends), strict=True)
+        for pair in itertools.product(live_a, live_b)
+    }
+    crossings = {found for pair in pairs if (found := crossing(*pair)) is not None}
+    ordered = sorted(crossings.union(ends))
     total = 0.0
-    for left, right in itertools.pairwise(ordered):
+    for (left, right), live_a, live_b in zip(
+        itertools.pairwise(ordered),
+        by_strip(edges_a, ordered),
+        by_strip(edges_b, ordered),
+        strict=True,
+    ):
         if right - left < 1e-12:
             continue
-        for lower_a, upper_a in spans(edges_a, left, right):
-            for lower_b, upper_b in spans(edges_b, left, right):
+        for lower_a, upper_a in spans(live_a, left, right):
+            for lower_b, upper_b in spans(live_b, left, right):
                 heights = [
                     min(height_at(upper_a, x), height_at(upper_b, x))
                     - max(height_at(lower_a, x), height_at(lower_b, x))
@@ -173,6 +186,8 @@ def overlaps(first: Mapping[str, Any], second: Mapping[str, Any]) -> bool:
 def intersection_over_union(first: Mapping[str, Any], second: Mapping[str, Any]) -> float:
     if not rings_of(first) or not rings_of(second) or not overlaps(first, second):
         return 0.0
+    if first == second:
+        return 1.0 if area_of(first) > 0 else 0.0
     shared = intersection_area(first, second)
     union = area_of(first) + area_of(second) - shared
     return shared / union if union > 0 else 0.0
@@ -191,14 +206,45 @@ def centre_of(geometry: Mapping[str, Any]) -> Point:
     )
 
 
-def closeness(item: Item, other: Item, thresholds: Thresholds, pixels: float) -> float | None:
-    if item.kind == REGION:
-        found = intersection_over_union(item.geometry, other.geometry)
-        return found if found >= thresholds.iou else None
-    first = centre_of(item.geometry)
-    second = centre_of(other.geometry)
-    distance = math.dist(first, second)
-    return -distance if distance <= pixels else None
+def near_points(
+    reference: Sequence[tuple[int, Point]], scored: Sequence[tuple[int, Point]], pixels: float
+) -> Iterator[tuple[float, int, int]]:
+    side = pixels if pixels > 0 else 1.0
+    tiles: defaultdict[tuple[int, int], list[tuple[int, Point]]] = defaultdict(list)
+    for j, point in scored:
+        tiles[math.floor(point[0] / side), math.floor(point[1] / side)].append((j, point))
+    for i, point in reference:
+        column, row = math.floor(point[0] / side), math.floor(point[1] / side)
+        for x, y in itertools.product(range(column - 1, column + 2), range(row - 1, row + 2)):
+            for j, other in tiles.get((x, y), ()):
+                distance = math.dist(point, other)
+                if distance <= pixels:
+                    yield -distance, i, j
+
+
+def close_regions(
+    reference: Sequence[tuple[int, Item]], scored: Sequence[tuple[int, Item]], iou: float
+) -> Iterator[tuple[float, int, int]]:
+    boxes = [(j, item, bounds_of(item.geometry)) for j, item in scored if rings_of(item.geometry)]
+    boxes.sort(key=lambda entry: entry[2][0])
+    lefts = [box[0] for _, _, box in boxes]
+    for i, truth in reference:
+        if not rings_of(truth.geometry):
+            continue
+        _, low, right, high = bounds = bounds_of(truth.geometry)
+        for j, drawn, box in boxes[: bisect_right(lefts, right)]:
+            if box[2] < bounds[0] or box[3] < low or box[1] > high:
+                continue
+            found = intersection_over_union(truth.geometry, drawn.geometry)
+            if found >= iou:
+                yield found, i, j
+
+
+def grouped(items: Sequence[Item], same_class: bool) -> dict[tuple[str, str], list[int]]:
+    groups: defaultdict[tuple[str, str], list[int]] = defaultdict(list)
+    for index, item in enumerate(items):
+        groups[item.kind, item.class_name if same_class else ""].append(index)
+    return groups
 
 
 def pairs_of(
@@ -209,13 +255,25 @@ def pairs_of(
     same_class: bool,
 ) -> list[tuple[int, int]]:
     found: list[tuple[float, int, int]] = []
-    for i, truth in enumerate(reference):
-        for j, drawn in enumerate(scored):
-            if truth.kind != drawn.kind or (same_class and truth.class_name != drawn.class_name):
-                continue
-            score = closeness(truth, drawn, thresholds, pixels)
-            if score is not None:
-                found.append((score, i, j))
+    others = grouped(scored, same_class)
+    for key, truths in grouped(reference, same_class).items():
+        drawn = others.get(key, [])
+        if key[0] == REGION:
+            found.extend(
+                close_regions(
+                    [(i, reference[i]) for i in truths],
+                    [(j, scored[j]) for j in drawn],
+                    thresholds.iou,
+                )
+            )
+        else:
+            found.extend(
+                near_points(
+                    [(i, centre_of(reference[i].geometry)) for i in truths],
+                    [(j, centre_of(scored[j].geometry)) for j in drawn],
+                    pixels,
+                )
+            )
     found.sort(key=lambda entry: (-entry[0], entry[1], entry[2]))
     used_reference: set[int] = set()
     used_scored: set[int] = set()

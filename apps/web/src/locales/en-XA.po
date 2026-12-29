@@ -6761,7 +6761,6 @@ msgstr ""
 msgid "Commenting on {object}"
 msgstr ""
 
-#: src/viewer/live-top-bar.tsx
 #: src/viewer/stage-inspector.tsx
 msgid "Comments"
 msgstr ""
@@ -12825,6 +12824,10 @@ msgstr ""
 msgid "My work · To review"
 msgstr ""
 
+#: src/screens/home/home-screen.tsx
+msgid "n/a"
+msgstr ""
+
 #: src/screens/new-task/task-edit-screen.tsx
 msgid "name"
 msgstr ""
@@ -18425,7 +18428,7 @@ msgid "Score another model"
 msgstr ""
 
 #: src/screens/evaluation/rescore-panel.tsx
-msgid "Score another model against the signed final layer, with this project's match thresholds. No new review is needed."
+msgid "Score another model against the signed final layer, with this project's match thresholds. Both models are matched by position in the same way, so these numbers can differ from the evaluation above, which counts decisions. No new review is needed."
 msgstr ""
 
 #: ../../packages/ui/src/components/display-panel.tsx

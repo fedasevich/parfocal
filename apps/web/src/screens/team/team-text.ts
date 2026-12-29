@@ -10,7 +10,7 @@ import {
 } from "../format.ts";
 import { minutesLeft } from "../my-work/review-progress.ts";
 
-const dayOf = (at: string) => parseDay(at.slice(0, 10));
+const dayOf = (at: string) => new Date(at);
 
 export const dayWord = (count: number) => plural(count, "day");
 

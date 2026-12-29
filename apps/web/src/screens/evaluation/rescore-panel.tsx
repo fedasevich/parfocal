@@ -38,7 +38,11 @@ function SideBySide({ rescore }: { rescore: Rescore }) {
   const originals = new Map<string, ClassMetrics>(
     rescore.original.map((item) => [keyOf(item), item]),
   );
-  const rows: RescoreClass[] = rescore.scores;
+  const scores = new Map<string, RescoreClass>(rescore.scores.map((item) => [keyOf(item), item]));
+  const rows = [
+    ...rescore.scores,
+    ...rescore.original.filter((item) => !scores.has(keyOf(item))),
+  ].map(({ kind, class_name }) => ({ kind, class_name }));
   return (
     <Table scrollLabel={t`Re-score ${rescore.number}`} aria-label={t`Re-score ${rescore.number}`}>
       <TableHeader>
@@ -77,6 +81,7 @@ function SideBySide({ rescore }: { rescore: Rescore }) {
       <TableBody>
         {rows.map((row) => {
           const before = originals.get(keyOf(row));
+          const after = scores.get(keyOf(row));
           return (
             <TableRow key={keyOf(row)} data-testid="rescore-row">
               <TableHead scope="row" className="text-body-sm font-medium text-fg">
@@ -85,9 +90,9 @@ function SideBySide({ rescore }: { rescore: Rescore }) {
               <TableCell kind="number">{percent(before?.precision.value)}</TableCell>
               <TableCell kind="number">{percent(before?.sensitivity.value)}</TableCell>
               <TableCell kind="number">{percent(before?.f1)}</TableCell>
-              <TableCell kind="number">{percent(row.precision.value)}</TableCell>
-              <TableCell kind="number">{percent(row.recall.value)}</TableCell>
-              <TableCell kind="number">{percent(row.f1)}</TableCell>
+              <TableCell kind="number">{percent(after?.precision.value)}</TableCell>
+              <TableCell kind="number">{percent(after?.recall.value)}</TableCell>
+              <TableCell kind="number">{percent(after?.f1)}</TableCell>
             </TableRow>
           );
         })}
@@ -129,7 +134,8 @@ export function RescorePanel({ taskId, projectId }: { taskId: string; projectId:
       <p className="m-0 text-body-sm text-fg-dim">
         <Trans>
           Score another model against the signed final layer, with this project's match thresholds.
-          No new review is needed.
+          Both models are matched by position in the same way, so these numbers can differ from the
+          evaluation above, which counts decisions. No new review is needed.
         </Trans>
       </p>
       <div className="flex flex-wrap items-center gap-2">

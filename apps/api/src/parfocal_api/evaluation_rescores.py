@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 from datetime import datetime
 from types import SimpleNamespace
@@ -15,19 +16,14 @@ from parfocal_api.evaluation import (
     UNCLASSIFIED,
     ClassMetrics,
     EvaluationHiddenError,
-    added_objects,
-    ai_objects,
     class_names,
     metrics,
 )
 from parfocal_api.evaluation_rates import IntervalOut, RateOut, interval_out, rate
 from parfocal_api.evaluation_versions import (
-    last_signed,
     result_set_of,
     reviewers_of,
-    stored_evaluation,
     user_of,
-    versions_of,
 )
 from parfocal_api.final_layers import (
     NotABuildableTaskError,
@@ -127,6 +123,15 @@ def as_class(score: engine.ClassScore) -> RescoreClass:
     )
 
 
+def as_original(score: engine.ClassScore) -> ClassMetrics:
+    counts = counting.Counts(
+        true_positives=score.true_positives,
+        false_positives=score.false_positives,
+        false_negatives=score.false_negatives,
+    )
+    return metrics(score.kind, score.class_name, counts, score.f1_interval)
+
+
 def as_rescore(row: Any) -> Rescore:
     return Rescore(
         number=row.number,
@@ -180,7 +185,7 @@ async def slide_sides(
     finals: dict[uuid.UUID, Any],
     by_slide: dict[uuid.UUID, Any],
     names: dict[uuid.UUID, str],
-) -> list[engine.SlideSides]:
+) -> tuple[list[engine.SlideSides], list[engine.SlideSides]]:
     originals = {
         row.slide_id: row.result_set_id
         for row in await connection.execute(
@@ -196,7 +201,8 @@ async def slide_sides(
         )
     }
     letters = Letters(await reviewers_of(connection, task.id))
-    sides: list[engine.SlideSides] = []
+    before: list[engine.SlideSides] = []
+    after: list[engine.SlideSides] = []
     for slide_id, new_set in sorted(by_slide.items(), key=lambda pair: str(pair[0])):
         if scales.get(slide_id) is None or slide_id not in finals:
             raise SlideScaleMissingError
@@ -208,34 +214,20 @@ async def slide_sides(
             UncheckedExport.LEAVE_OUT,
             finals[slide_id],
         )
-        scored = await ai_shapes(connection, results, new_set.id)
-        sides.append(
-            engine.SlideSides(
-                slide=str(slide_id),
-                reference=[item_of(shape, names) for shape in found.shapes],
-                scored=[item_of(shape, names) for shape in scored.values()],
-                ignored=[item_of(shape, names) for shape in found.skipped],
-                microns_per_pixel=scales[slide_id],
+        reference = [item_of(shape, names) for shape in found.shapes]
+        ignored = [item_of(shape, names) for shape in found.skipped]
+        for sides, set_id in ((before, originals[slide_id]), (after, new_set.id)):
+            scored = await ai_shapes(connection, results, set_id)
+            sides.append(
+                engine.SlideSides(
+                    slide=str(slide_id),
+                    reference=reference,
+                    scored=[item_of(shape, names) for shape in scored.values()],
+                    ignored=ignored,
+                    microns_per_pixel=scales[slide_id],
+                )
             )
-        )
-    return sides
-
-
-async def classes_on(
-    connection: AsyncConnection,
-    results: Results,
-    task_id: uuid.UUID,
-    names: dict[uuid.UUID, str],
-    slide_ids: set[uuid.UUID],
-) -> list[ClassMetrics]:
-    wanted = {str(slide_id) for slide_id in slide_ids}
-    objects = await ai_objects(connection, task_id, names, results)
-    added, _ = await added_objects(connection, task_id, names)
-    table = counting.confusion(
-        [item for item in objects if item.slide in wanted],
-        [item for item in added if item.slide in wanted],
-    )
-    return [metrics(kind, name, counts) for (kind, name), counts in sorted(table.items())]
+    return before, after
 
 
 @router.post(
@@ -268,18 +260,10 @@ async def rescore_against_final_layer(
         await build_final_layer(connection, task, principal)
     finals = await current_layers(connection, task)
     names = await class_names(connection, task.project_id)
-    sides = await slide_sides(connection, results, task, finals, by_slide, names)
-    scores = engine.rescore(
-        sides, engine.Thresholds(iou=project.match_iou, distance_um=project.match_distance_um)
-    )
-    versions = await versions_of(connection, task_id)
-    signed = last_signed(versions)
-    original = [] if signed is None else stored_evaluation(signed).classes
-    slides = await connection.scalar(
-        select(func.count()).where(review_task_slides.c.task_id == task_id)
-    )
-    if len(by_slide) != slides:
-        original = await classes_on(connection, results, task_id, names, set(by_slide))
+    before, after = await slide_sides(connection, results, task, finals, by_slide, names)
+    limits = engine.Thresholds(iou=project.match_iou, distance_um=project.match_distance_um)
+    original = await asyncio.to_thread(engine.rescore, before, limits)
+    scores = await asyncio.to_thread(engine.rescore, after, limits)
     number = 1 + (
         await connection.scalar(
             select(func.coalesce(func.max(evaluation_rescores.c.number), 0)).where(
@@ -311,7 +295,7 @@ async def rescore_against_final_layer(
                 final_build=next(iter(finals.values())).build,
                 slides=len(chosen),
                 scores=[as_class(score).model_dump(mode="json") for score in scores],
-                original=[item.model_dump(mode="json") for item in original],
+                original=[as_original(score).model_dump(mode="json") for score in original],
                 created_by_user_id=user_of(principal),
             )
             .returning(evaluation_rescores)

@@ -301,7 +301,6 @@ function TopBar({
     adjudication: t`Adjudication`,
     evaluation: t`Evaluation`,
     "sign-off": t`Sign-off`,
-    "task-comments": t`Comments`,
     search: t`Search`,
     notifications: t`Notifications`,
     home: t`Home`,

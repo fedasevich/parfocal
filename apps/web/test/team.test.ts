@@ -153,3 +153,15 @@ test("one slide reads as one slide in the task line and the nudge", () => {
     "Hi Simona, RT-14 has 1 slide left. Could you fit some in this week?",
   );
 });
+
+test("just after midnight a task due yesterday is overdue where the person is", () => {
+  const zone = process.env["TZ"];
+  process.env["TZ"] = "Europe/Prague";
+  try {
+    const found = dueText(task({ due_on: "2026-10-15" }), "2026-10-15T22:30:00Z");
+    assert.equal(found.dueIn, "overdue by 1 day");
+  } finally {
+    if (zone === undefined) delete process.env["TZ"];
+    else process.env["TZ"] = zone;
+  }
+});

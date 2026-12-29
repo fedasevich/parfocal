@@ -145,3 +145,25 @@ def test_a_stricter_threshold_on_the_project_changes_the_matches(api: ApiAs, dat
     ).json()
     assert (found["match_iou"], found["match_distance_um"]) == (0.99, 1.0)
     assert by_kind(found["scores"])["region"] == (2, 2, 1)
+
+
+def test_the_original_result_set_scored_again_gets_the_same_numbers_on_both_sides(
+    api: ApiAs, database: str
+) -> None:
+    r = worked_review(api, database)
+    owner(database, f"UPDATE slides SET mpp_x = 1, mpp_y = 1 WHERE id = '{r.slide}'")
+    task = f"/api/review-tasks/{r.task}"
+    ok(api(r.people["owner"]).post(f"{task}/sign-off"))
+    first = owner(
+        database, f"SELECT result_set_id FROM review_task_slides WHERE task_id = '{r.task}'"
+    )[0][0]
+    found = ok(
+        api(r.people["owner"]).post(f"{task}/rescores", json={"result_set_ids": [str(first)]}), 201
+    ).json()
+    assert by_kind(found["original"]) == by_kind(found["scores"])
+    assert [item["precision"] for item in found["original"]] == [
+        item["precision"] for item in found["scores"]
+    ]
+    assert [item["sensitivity"] for item in found["original"]] == [
+        item["recall"] for item in found["scores"]
+    ]

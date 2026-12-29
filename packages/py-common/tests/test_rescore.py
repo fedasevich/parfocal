@@ -1,4 +1,5 @@
 import math
+import time
 from typing import Any
 
 from parfocal_common.rescore import (
@@ -95,3 +96,22 @@ def test_scores_sum_over_slides_with_intervals() -> None:
     assert score.recall.value == 1.0
     assert math.isclose(score.f1 or 0, 2 / 3)
     assert score.f1_interval is not None
+
+
+def test_thousands_of_cells_are_matched_without_comparing_every_pair() -> None:
+    spots = [(column * 20.0, row * 20.0) for column in range(100) for row in range(100)]
+    sides = SlideSides(
+        slide="many",
+        reference=[cell(x, y) for x, y in spots],
+        scored=[cell(x + 3, y) for x, y in spots],
+        microns_per_pixel=1.0,
+    )
+    started = time.perf_counter()
+    counts = match_slide(sides, Thresholds(iou=0.5, distance_um=4)).counts[CELL, "Tumor"]
+    assert (counts.true_positives, counts.false_positives, counts.false_negatives) == (10000, 0, 0)
+    assert time.perf_counter() - started < 5
+
+
+def test_a_shape_that_crosses_itself_overlaps_itself_fully() -> None:
+    bow = {"type": "Polygon", "coordinates": [[[0, 0], [10, 10], [10, 0], [0, 12], [0, 0]]]}
+    assert intersection_over_union(bow, bow) == 1.0
