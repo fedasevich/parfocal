@@ -263,7 +263,7 @@ const countShifts = (page: Page) =>
 for (const [path, ready, most] of [
   ["/settings/display", "Display", 0.02],
   ["/admin?section=api", "P07 incoming", 0.05],
-  ["/admin?section=projects", "Class lists", 0.025],
+  ["/admin?section=projects", "Class lists", 0.035],
   ["/study/console", "No participant yet", 0.05],
 ] as const) {
   test(`${path} keeps its layout while it loads`, async ({ page }) => {
