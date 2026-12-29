@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { z } from "zod";
+import type * as z from "zod/mini";
 import * as routeSearches from "../src/search/route-searches.ts";
 import { overlaySearch } from "../src/shell/overlays.ts";
 
 type Lenient = {
-  shape: Record<string, z.ZodType>;
+  shape: Record<string, z.ZodMiniType>;
   passesOn: (key: string, value: unknown) => boolean;
   read: (input: never) => unknown;
 };
@@ -28,7 +28,7 @@ test("an unknown or malformed value for any key falls back to what the key is wi
     const fallback = search.read({} as never) as Record<string, unknown>;
     for (const key of Object.keys(search.shape)) {
       for (const value of unknownValues) {
-        const shape = search.shape[key] as z.ZodType;
+        const shape = search.shape[key] as z.ZodMiniType;
         if (shape.safeParse(value).success) continue;
         const parsed = search.read({ [key]: value } as never) as Record<string, unknown>;
         assert.deepEqual(
@@ -68,7 +68,7 @@ test("no route builds its own strict search schema", () => {
 test("a refused value stays hidden when the router lays the result over the raw address", async () => {
   for (const [name, search] of searches) {
     for (const key of Object.keys(search.shape)) {
-      if ((search.shape[key] as z.ZodType).safeParse("zz-unknown").success) continue;
+      if ((search.shape[key] as z.ZodMiniType).safeParse("zz-unknown").success) continue;
       if (search.passesOn(key, "zz-unknown")) continue;
       const raw = { [key]: "zz-unknown" };
       const validator = search as unknown as {

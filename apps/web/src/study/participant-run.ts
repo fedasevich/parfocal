@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { z } from "zod";
+import * as z from "zod/mini";
 import type { DeviceStorage } from "../shell/device-settings.ts";
 
 const runKey = "parfocal.study.run";
@@ -11,11 +11,11 @@ export type RunPhase = (typeof runPhases)[number];
 const runSchema = z.object({
   code: z.string(),
   phase: z.enum(runPhases),
-  sessionId: z.string().optional(),
-  index: z.number().int().nonnegative(),
-  taskStartedAt: z.number().optional(),
-  finalStep: z.number().int().nonnegative(),
-  byLink: z.boolean().optional(),
+  sessionId: z.optional(z.string()),
+  index: z.int().check(z.nonnegative()),
+  taskStartedAt: z.optional(z.number()),
+  finalStep: z.int().check(z.nonnegative()),
+  byLink: z.optional(z.boolean()),
 });
 
 export type ParticipantRun = z.infer<typeof runSchema>;

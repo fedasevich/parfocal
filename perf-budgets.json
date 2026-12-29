@@ -6,26 +6,26 @@
       "measures": "JavaScript and CSS the home page loads before any route chunk, gzip",
       "kind": "bytes",
       "unit": "bytes",
-      "baseline": 379123,
-      "limit": 381000,
-      "headroomReason": "Raised by 2,000 bytes on 2026-12-28 with PILOT-172 (counting is its own type of task): the client functions of the counting routes and the texts of the task lists sit in the shared first bundle. The baseline is measured on a Mac plus the 200 bytes the CI runner adds, and the limit is half a percent above it",
+      "baseline": 356677,
+      "limit": 358500,
+      "headroomReason": "Lowered on 2026-12-29 with PILOT-203 (the first visit loads less): the search address values are read with zod/mini. The baseline is measured on a Mac plus the 200 bytes the CI runner adds, and the limit is half a percent above it",
       "environment": "Production Vite build of apps/web, default gzip level of node:zlib",
       "check": "apps/web/test/route-chunks.test.ts",
       "adr": "docs/adr/0048-routing.md",
-      "result": "docs/results/2026-11-02-performance-budgets.md"
+      "result": "docs/results/2026-12-29-first-visit.md"
     },
     {
       "id": "web.project-page-gzip-bytes",
       "measures": "Every JavaScript chunk the project page loads before it can draw, first page included, gzip",
       "kind": "bytes",
       "unit": "bytes",
-      "baseline": 487918,
-      "limit": 492800,
-      "headroomReason": "Added on 2026-12-26 with PILOT-146: the project page no longer loads the viewer engine. The limit is about 1 percent above the local measure, so growth is seen early.",
+      "baseline": 456740,
+      "limit": 461300,
+      "headroomReason": "Lowered on 2026-12-29 with PILOT-203. The limit is about 1 percent above the local measure, so growth is seen early.",
       "environment": "Production Vite build of apps/web, default gzip level of node:zlib",
       "check": "apps/web/test/route-chunks.test.ts",
       "adr": "docs/adr/0048-routing.md",
-      "result": "docs/results/2026-12-26-page-speed.md"
+      "result": "docs/results/2026-12-29-first-visit.md"
     },
     {
       "id": "web.viewer-engine-gzip-bytes",
@@ -45,13 +45,13 @@
       "measures": "Every JavaScript and CSS asset of the build, gzip, so a new heavy dependency in any lazy chunk shows",
       "kind": "bytes",
       "unit": "bytes",
-      "baseline": 3858472,
-      "limit": 3897000,
-      "headroomReason": "Raised on 2026-12-27: fluorescence channels, the outline editor, the edit history and counting stained cells added 37,668 bytes between 2026-12-26 and 2026-12-27, and the counting task (PILOT-172 to PILOT-179) and small fixes another 37,462 bytes by 2026-12-28, no new dependency. The limit is about 1 percent above the local measure",
+      "baseline": 3834733,
+      "limit": 3873000,
+      "headroomReason": "Lowered on 2026-12-29 with PILOT-203. The limit is about 1 percent above the local measure, so growth is seen early.",
       "environment": "Production Vite build of apps/web, default gzip level of node:zlib",
       "check": "apps/web/test/route-chunks.test.ts",
       "adr": "docs/adr/0048-routing.md",
-      "result": "docs/results/2026-11-02-performance-budgets.md"
+      "result": "docs/results/2026-12-29-first-visit.md"
     },
     {
       "id": "viewer.fitted-requests",
