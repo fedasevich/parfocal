@@ -6079,8 +6079,8 @@ Done when a result file shows on differently stained slides how far the positive
   Depends on PILOT-210. Size: L.
 - [ ] PILOT-215 · The panel shows the shape of the chosen cell, not a circle
   Owner 2026-12-31, with a screenshot of a cell and the panel beside it: show the cell's shape nicely and not just a circle, perhaps with two borders. Today count/cell-ring.tsx draws one circle, or two when the cell was set by hand.
-  Read as: the mark beside the state in the panel takes the real outline of the cell in the colour of its state, with a double border when set by hand. The owner may also have meant the outline on the slide, which has three lines when a cell is chosen and set by hand, so show a picture of both before building.
-  Done when the owner has seen the picture, the panel draws the outline of the chosen cell, a reshaped or merged cell shows its new shape, set by hand is still clear without colour, and it reads well in both themes.
+  The mark beside the state in the panel takes the real outline of the cell in the colour of its state, with a double border when set by hand. The owner confirmed on 2026-12-31 that this is about the panel, so the outline on the slide stays as it is.
+  Done when the panel draws the outline of the chosen cell, a reshaped or merged cell shows its new shape, set by hand is still clear without colour, and it reads well in both themes.
   Depends on PILOT-174. Size: S.
 - [ ] PILOT-216 · Cells that almost touch can be merged
   Bug, owner 2026-12-31, with a screenshot of two cells side by side and the message "These cells do not touch. Only cells that touch can be merged.": merging is broken when cells are that close. Perhaps move their points together when they are really close. mergeRings in apps/web/src/annotations/split-merge.ts only joins the outlines as they are and closes no gap, so a small gap refuses the merge.

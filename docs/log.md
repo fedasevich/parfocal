@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-31
 
+- PILOT-215 (the shape of the cell in the panel): the owner confirmed it is about the circle in the side panel, not the outline on the slide.
 - Owner walked the counting task and nine tasks are written down, nothing built: PILOT-210 (a counting task looks like every other task), PILOT-211 (the hand tool is back), PILOT-212 (the states are buttons at the cell), PILOT-213 (no steps, undefined cells as a list of pictures), PILOT-214 (a count reaches reports and datasets), PILOT-215 (the shape of the cell in the panel), PILOT-216 (cells that almost touch can be merged), PILOT-217 (a missed cell is added with one click), PILOT-218 (no saved and undo on the rail). The owner has now used the rail that PILOT-179 (counting has its own tool rail) waited on and wants these changes.
 
 ## 2026-12-30
