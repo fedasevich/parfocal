@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-30
 
+- PILOT-209 (the reason Submit waits is a tooltip on the button) written down from the owner's screenshot of 2026-12-30. The owner is collecting tasks and bugs in this session and asked to record each one as a task and not to solve any yet.
 - Owner asked how many lines of code there are and then for a dead code and duplication check, as a follow-up to TEST-066 (the old review screens go). About 722,000 lines, copies are under 1% of app code, about 550 lines are safely dead, about 1,560 lines of UI components are used only by stories, and 122 of 513 API operations have no caller found. Nothing deleted. See docs/results/2026-12-30-dead-code-and-duplication.md.
 
 ## 2026-12-29
