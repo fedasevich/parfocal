@@ -6052,6 +6052,50 @@ Done when a result file shows on differently stained slides how far the positive
   Owner 2026-12-30, with a screenshot of the top bar: "5 objects are still open." stands as text beside Submit and should instead show as a tooltip when the pointer is over the button. This changes PILOT-192, which put the text beside the button in apps/web/src/viewer/live-top-bar.tsx. Use the tooltip of packages/ui in place of the browser's own title. Submit is disabled while it waits, so the tooltip has to work on a disabled button.
   Done when no reason text stands beside Submit at any width, hovering the waiting Submit shows the reason in the tooltip, the keyboard and a screen reader still reach the reason, only one tooltip appears, and apps/web/e2e/live-top-bar.spec.ts holds it.
   Depends on PILOT-192. Size: S.
+- [ ] PILOT-210 · A counting task looks and works like every other task
+  Owner 2026-12-31, after using the counting task: it does not feel like a task, its UX is severely different from the others, and the app has to be consistent everywhere. Submit should be a button as in other tasks, with the modal and the progress ring.
+  The review task is the pattern. Its top bar has Submit and the ring in apps/web/src/viewer/live-top-bar.tsx, and after a submit comes the slide submitted dialog with the next slide. Counting has its own submit button inside a panel (count/count-guide.tsx) and its own dialog (count/submit-count-dialog.tsx). Keep what only counting needs: how many cells stay undefined, the share, and "Cannot be counted" with its reason, which needs a quiet place near Submit. Say what the ring measures, such as the undefined cells that are decided. Compare the screens of review, annotate and count side by side and list every other difference that has no reason.
+  Done when Submit, the ring, the submit modal, the submitted state and the way to the next slide are the shared parts in the shared places, the list of differences is fixed or has a reason for each, and a browser test submits a slide and one that cannot be counted from the top bar.
+  Depends on PILOT-172, PILOT-209. Size: L.
+- [ ] PILOT-211 · The hand tool is back in counting
+  Owner 2026-12-31: the hand tool is lost, the pointer shows a hand but a drag selects cells, which is weird and wrong. The rails of review and annotate have both Select and Pan, the counting rail has only Select, and a drag with it draws a selection box (count/count-pointer.tsx).
+  Add Pan with the same icon, key and place as in the other rails. Choose what a plain drag does with Select by what the other tasks do, and keep the box selection of PILOT-177 (select cells first, then set their state) reachable.
+  Done when Pan moves the slide and never selects, the pointer always shows what a drag will do, and a browser test checks the drag and the pointer of both tools.
+  Depends on PILOT-177. Size: S.
+- [ ] PILOT-212 · The cell states are buttons at the cell, apart from the tool line
+  Owner 2026-12-31, with a screenshot of the bar "Select, 1 cell selected, Positive P, Negative N, Undefined U, Left out X, Esc clears": the states in it are not even buttons, and they should be separate from the description of the tool, at the bottom or at the cell, as everywhere else in the app. In count/count-line.tsx the four states are plain text with a key.
+  Reuse the bar that review shows at a cell (stage-cell-type-bar.tsx and screens/review/type-bar.tsx). Find a place for a selection of many cells, such as the bottom of the slide. The line on top keeps only the tool and how to stop.
+  Done when the four states are real buttons with their keys at one cell and for many cells, the top line holds no states, and a browser test sets each state by mouse and by key.
+  Depends on PILOT-177. Size: M.
+- [ ] PILOT-213 · The counting panel has no steps: the cutoff always shows and undefined cells are a list of pictures
+  Owner 2026-12-31: no structure of three tabs (1. Cutoff, 2. Undefined, 3. Finish). The cutoff more or less always shows. A button opens the undefined cells as the list of cell previews the app already has, where a click on a preview moves to the cell. Reuse it all from there. The Finish step is weird and becomes the Submit button of PILOT-210 (a counting task looks like every other task).
+  The list is CellsGrid in apps/web/src/screens/review/cells-grid.tsx with viewer/stage-cells-grid.tsx. This replaces the steps of PILOT-175 (counting is guided and works from the keyboard), but its keys stay.
+  Done when the tabs are gone, the cutoff shows without a click, the button names how many cells are undefined and opens the shared list, a click on a preview moves to the cell, a decided cell leaves the list, thousands of undefined cells do not slow it, and a browser test still finishes a slide with the keyboard alone.
+  Depends on PILOT-210. Size: M.
+- [ ] PILOT-214 · A finished count reaches the reports, the datasets and everything else a task feeds
+  Owner 2026-12-31: counting should be tied and integrated into the reports, the datasets and all that normal tasks have. Today a count has its own results page and CSV. The API refuses report links and review states for it (not_counting in apps/api/src/parfocal_api/task_kinds.py), and the task menu hides the dataset for it.
+  First list everything a review and an annotate task feed, such as the evaluation, report, shared link, PDF, sign-off, dataset versions, patch exports, activity and team pages, and say for each what a count gives there. Decide in an ADR what enters a training dataset: the positive and negative cells with their corrected outlines, what happens to undefined and left out cells, and whose count is used when everyone counts alone. Split the work into tasks if the list is long.
+  Done when the list and the ADR exist, a submitted count can be frozen as a dataset version and shown in a report with a shared link, blinded counts stay hidden until all have submitted, and tests cover each with numbers equal to the results page.
+  Depends on PILOT-210. Size: L.
+- [ ] PILOT-215 · The panel shows the shape of the chosen cell, not a circle
+  Owner 2026-12-31, with a screenshot of a cell and the panel beside it: show the cell's shape nicely and not just a circle, perhaps with two borders. Today count/cell-ring.tsx draws one circle, or two when the cell was set by hand.
+  Read as: the mark beside the state in the panel takes the real outline of the cell in the colour of its state, with a double border when set by hand. The owner may also have meant the outline on the slide, which has three lines when a cell is chosen and set by hand, so show a picture of both before building.
+  Done when the owner has seen the picture, the panel draws the outline of the chosen cell, a reshaped or merged cell shows its new shape, set by hand is still clear without colour, and it reads well in both themes.
+  Depends on PILOT-174. Size: S.
+- [ ] PILOT-216 · Cells that almost touch can be merged
+  Bug, owner 2026-12-31, with a screenshot of two cells side by side and the message "These cells do not touch. Only cells that touch can be merged.": merging is broken when cells are that close. Perhaps move their points together when they are really close. mergeRings in apps/web/src/annotations/split-merge.ts only joins the outlines as they are and closes no gap, so a small gap refuses the merge.
+  Close a small gap before joining, with a limit in micrometres and a fallback in pixels, and keep the outer shape of the cells unchanged away from the gap. Check whether merging in review and annotate, which uses the same file, should get the same rule.
+  Done when the two cells of a case like the screenshot merge into one outline, cells further apart than the limit are still refused with a message that says so, the limit is recorded with its reason, and unit tests cover an overlap, a small gap, a corner that touches and a gap over the limit.
+  Depends on PILOT-173. Size: S.
+- [ ] PILOT-217 · A missed cell is added with one click while counting
+  Owner 2026-12-31: add our one click AI tools to counting, so adding new cells is faster than drawing them by hand. Annotate has them as Smart select (apps/web/src/aiseg), and PROTO-160 (a review task takes drawn and one click objects) brought them to review. Counting can only draw.
+  Done when one click on a missed cell gives an outline the person makes positive or negative with one key, a wrong outline is dropped or corrected, drawing by hand stays, the new cell is measured and counted like a drawn one, a click on a cell that is already counted adds no second one, and a browser test covers it.
+  Depends on PILOT-173. Size: M.
+- [ ] PILOT-218 · The counting rail no longer talks about saving and undo
+  Owner 2026-12-31: Command Z and the word Saved make no sense there, because undo is part of the app already and everything saves by itself everywhere. This takes back a part of PILOT-179 (counting has its own tool rail).
+  Remove the undo button and the saving, saved and view only words from count/count-rail.tsx. The undo key goes on working. A change that was not saved is still told, and a locked count still says it is locked, in the way other tasks do it.
+  Done when neither is on the rail, Command Z or Ctrl Z still undoes, and tests hold the message for a failed save and the locked state.
+  Depends on PILOT-177. Size: S.
 - [ ] PILOT-032 · The owner goes over the deployed app as each role
   Owner 2026-12-08: a task for the owner to go over app.parfocal.eu from the different roles: researcher, reviewer, adjudicator, annotator, viewer, workspace admin and study participant. Use the role accounts of TEST-059 (every role has a seeded sign-in test account) and the numbered walkthrough of PILOT-011 (a walkthrough page of the whole deployed app, per role) as the route. Collect findings first and fix later, each finding becoming its own PILOT task as the owner asked on 2026-12-07.
   Done when the owner has walked every role and each finding is written down as a task.
