@@ -18,6 +18,7 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import ConflictError, NotFoundError
 from parfocal_api.review_tasks import code_of, readable_task
 from parfocal_api.tables import TaskKind, users
+from parfocal_api.task_kinds import not_counting
 from parfocal_api.training_exports import (
     DatasetHiddenError,
     NothingSignedOffError,
@@ -113,6 +114,7 @@ async def start_patch_export(
     task, whole = await readable_task(connection, principal, task_id)
     if not whole:
         raise DatasetHiddenError
+    not_counting(task.kind)
     if not await signed_off_slides(connection, task):
         raise NothingSignedOffError
     if task.kind == TaskKind.REVIEW:

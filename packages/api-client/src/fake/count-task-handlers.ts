@@ -445,10 +445,17 @@ export const countTasksGivenBy = (viewer: PersonKey): AssignedTask[] =>
       };
     });
 
-const finishedCounts = (setId: string): Promise<FinishedCount[]> => {
+type CountedSlide = ReviewTaskDetail["slides"][number];
+
+const finishedCounts = (setId: string): Promise<FinishedCount[]> =>
+  finishedWhere((_task, slide) => slide.result_set_id === setId);
+
+const finishedWhere = (
+  wanted: (task: ReviewTaskDetail, slide: CountedSlide) => boolean,
+): Promise<FinishedCount[]> => {
   const found = countTasks().flatMap((task) =>
     task.slides
-      .filter((slide) => slide.result_set_id === setId)
+      .filter((slide) => wanted(task, slide))
       .flatMap((slide) => {
         const own = task.count?.way === "own";
         const open = slide.reviewer_ids.some(
@@ -480,6 +487,18 @@ const finishedCounts = (setId: string): Promise<FinishedCount[]> => {
       }),
   );
   return Promise.all(found);
+};
+
+export const finishedSlidesOf = async (taskId: string) => {
+  const task = countTaskOf(taskId);
+  return Promise.all(
+    (task?.slides ?? []).map(async (slide) => ({
+      slideId: slide.slide_id,
+      counts: await finishedWhere(
+        (item, placed) => item.id === taskId && placed.slide_id === slide.slide_id,
+      ),
+    })),
+  );
 };
 
 const holdsOwnOpen = (setId: string) =>

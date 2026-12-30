@@ -513,6 +513,12 @@ msgstr "{0} · asked {1}"
 msgid "{0} · asked by {asker} · {1} on {2}"
 msgstr "{0} · asked by {asker} · {1} on {2}"
 
+#. placeholder {0}: shared.project_name
+#. placeholder {1}: longDay(shared.expires_at)
+#: src/screens/shared-report/shared-report-screen.tsx
+msgid "{0} · count of stained cells · this link works until {1}"
+msgstr "{0} · count of stained cells · this link works until {1}"
+
 #. placeholder {0}: task.name
 #. placeholder {1}: dueText(task.due_on)
 #: src/screens/disagreements/adjudicator-view.tsx
@@ -1640,8 +1646,11 @@ msgid "{0} thing{1} to finish first."
 msgstr "{0} thing{1} to finish first."
 
 #. placeholder {0}: move.count
+#. placeholder {0}: shareText(row.share_low ?? null)
 #. placeholder {1}: move.to
+#. placeholder {1}: shareText(row.share_high ?? null)
 #: src/screens/evaluation/report-pages.tsx
+#: src/screens/shared-report/shared-count.tsx
 msgid "{0} to {1}"
 msgstr "{0} to {1}"
 
@@ -2363,6 +2372,11 @@ msgstr "{label} options"
 #: src/screens/upload/check-step.tsx
 msgid "{left} file{0} left out. The other {1} read cleanly and upload."
 msgstr "{left} file{0} left out. The other {1} read cleanly and upload."
+
+#. placeholder {0}: count.slides
+#: src/screens/shared-report/shared-count.tsx
+msgid "{left} of {0} slides are not finished and not shown."
+msgstr "{left} of {0} slides are not finished and not shown."
 
 #. placeholder {0}: left > 1 ? "s are" : " is"
 #. placeholder {1}: left > 1 ? "them" : "it"
@@ -5741,6 +5755,7 @@ msgstr "Cancelling, keeping the finished tiles"
 msgid "Cannot be computed"
 msgstr "Cannot be computed"
 
+#: src/screens/shared-report/shared-count.tsx
 #: src/viewer/count/count-screen.tsx
 #: src/viewer/count/submit-count-dialog.tsx
 msgid "Cannot be counted"
@@ -7207,6 +7222,7 @@ msgstr "Counted as 1.0"
 
 #: src/screens/count-results/count-results-screen.tsx
 #: src/screens/count-results/slide-agreement.tsx
+#: src/screens/shared-report/shared-count.tsx
 #: src/viewer/stain/share-parts.tsx
 msgid "Counted cells"
 msgstr "Counted cells"
@@ -7232,10 +7248,6 @@ msgstr "Counting options"
 #: src/viewer/count/count-submitted.tsx
 msgid "Counting stained cells"
 msgstr "Counting stained cells"
-
-#: src/shell/review-task-only.tsx
-msgid "Counting tasks have no dataset"
-msgstr "Counting tasks have no dataset"
 
 #: src/shell/review-task-only.tsx
 msgid "Counting tasks have no disagreements"
@@ -8131,6 +8143,10 @@ msgstr "Download {0}"
 msgid "Download a version as GeoJSON with its manifest, or cut it into image patches with masks for training. Cutting runs in the background and its files are listed here."
 msgstr "Download a version as GeoJSON with its manifest, or cut it into image patches with masks for training. Cutting runs in the background and its files are listed here."
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Download a version as GeoJSON with its manifest."
+msgstr "Download a version as GeoJSON with its manifest."
+
 #: src/screens/evaluation/task-outputs.tsx
 #: src/screens/project/task-row-menu.tsx
 msgid "Download all {count} files"
@@ -8525,6 +8541,10 @@ msgstr "Each object needs a polygon in level 0 pixels. The contract has an examp
 #: src/screens/new-task/count-steps.tsx
 msgid "Each on their own"
 msgstr "Each on their own"
+
+#: src/screens/shared-report/shared-count.tsx
+msgid "Each person counted alone. People are named by letters."
+msgstr "Each person counted alone. People are named by letters."
 
 #: src/screens/new-task/new-task-screen.tsx
 msgid "Each person gets one email, and the task shows at the top of their My work."
@@ -9817,6 +9837,10 @@ msgstr "Freeze a version"
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Freeze one above to download it or cut patches."
 msgstr "Freeze one above to download it or cut patches."
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Freeze one above to download it."
+msgstr "Freeze one above to download it."
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Frequency"
@@ -13286,6 +13310,7 @@ msgid "No area visits recorded yet."
 msgstr "No area visits recorded yet."
 
 #: src/screens/count-results/slide-agreement.tsx
+#: src/screens/shared-report/shared-count.tsx
 #: src/viewer/stain/share-parts.tsx
 msgid "No cells"
 msgstr "No cells"
@@ -13602,6 +13627,10 @@ msgstr "No slide has results from {0}"
 #: src/screens/evaluation/report-pages.tsx
 msgid "No slide in this task has objects to review."
 msgstr "No slide in this task has objects to review."
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "No slide is ready yet. A slide goes into the dataset once everyone on it has submitted a count."
+msgstr "No slide is ready yet. A slide goes into the dataset once everyone on it has submitted a count."
 
 #. placeholder {0}: match.query
 #: src/screens/project/slides-empty.tsx
@@ -15898,6 +15927,7 @@ msgstr "Period"
 #: src/screens/admin/join-requests.tsx
 #: src/screens/admin/people.tsx
 #: src/screens/count-results/slide-agreement.tsx
+#: src/screens/shared-report/shared-count.tsx
 #: src/screens/team/team-screen.tsx
 msgid "Person"
 msgstr "Person"
@@ -16148,9 +16178,14 @@ msgstr "positive of {0} counted cells"
 
 #: src/screens/count-results/count-results-screen.tsx
 #: src/screens/count-results/slide-agreement.tsx
+#: src/screens/shared-report/shared-count.tsx
 #: src/viewer/stain/share-parts.tsx
 msgid "Positive share"
 msgstr "Positive share"
+
+#: src/screens/shared-report/shared-count.tsx
+msgid "Possible range"
+msgstr "Possible range"
 
 #: src/screens/admin/workspace-settings.tsx
 #: src/screens/home/announcements.tsx
@@ -18636,6 +18671,7 @@ msgstr "See projects, folders and slides"
 msgid "See the fix"
 msgstr "See the fix"
 
+#: src/screens/dataset/dataset-screen.tsx
 #: src/shell/review-task-only.tsx
 #: src/viewer/count/count-screen.tsx
 msgid "See the results"
@@ -19731,6 +19767,7 @@ msgstr "Skipped, already in this project."
 #: src/screens/my-work/all-slides-tab.tsx
 #: src/screens/new-task/reviewers-step.tsx
 #: src/screens/project/slides-tab.tsx
+#: src/screens/shared-report/shared-count.tsx
 #: src/shell/page-title-names.ts
 #: src/study/trace/slide-map.tsx
 #: src/viewer/live-progress.tsx
@@ -19746,6 +19783,8 @@ msgid "Slide · {0} {1}"
 msgstr "Slide · {0} {1}"
 
 #. placeholder {0}: place + 1
+#. placeholder {0}: row.slide
+#: src/screens/shared-report/shared-count.tsx
 #: src/viewer/count/count-submitted.tsx
 msgid "Slide {0}"
 msgstr "Slide {0}"
@@ -20283,6 +20322,7 @@ msgstr "Stain colors"
 msgid "Stain of slide {0}"
 msgstr "Stain of slide {0}"
 
+#: src/screens/shared-report/shared-count.tsx
 #: src/viewer/count/count-screen.tsx
 #: src/viewer/count/count-share.tsx
 #: src/viewer/stain/stain-panel.tsx
@@ -20777,6 +20817,10 @@ msgstr "Submitted by {0}"
 #: src/viewer/count/count-screen.tsx
 msgid "Submitted by {who}."
 msgstr "Submitted by {who}."
+
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Submitted slides"
+msgstr "Submitted slides"
 
 #: src/viewer/stage-opinion.tsx
 #: src/viewer/top-submit.tsx
@@ -22059,6 +22103,10 @@ msgstr "The PDF could not be made"
 #: src/screens/evaluation/evaluation-screen.tsx
 msgid "The PDF could not be made. Try again, or download the CSV files now."
 msgstr "The PDF could not be made. Try again, or download the CSV files now."
+
+#: src/screens/shared-report/shared-count.tsx
+msgid "The people of each slide shared one count."
+msgstr "The people of each slide shared one count."
 
 #: ../../packages/ui/src/components/auth.tsx
 msgid "The phone answered"
@@ -23618,6 +23666,7 @@ msgstr "Track record block"
 msgid "Trackpad"
 msgstr "Trackpad"
 
+#: src/screens/count-results/count-results-screen.tsx
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Training dataset"
 msgstr "Training dataset"
@@ -23789,6 +23838,10 @@ msgstr "Turns the checked annotations of this task's signed off slides into trai
 msgid "Turns the checked answers of this task into training data. Choose which objects go in, freeze a numbered version, then download it or cut it into image patches."
 msgstr "Turns the checked answers of this task into training data. Choose which objects go in, freeze a numbered version, then download it or cut it into image patches."
 
+#: src/screens/dataset/dataset-screen.tsx
+msgid "Turns the submitted counts of this task into training data. Every cell counted as positive or negative goes in with its outline, and undefined cells stay out. When people count alone, a cell goes in with the state most of them gave it."
+msgstr "Turns the submitted counts of this task into training data. Every cell counted as positive or negative goes in with its outline, and undefined cells stay out. When people count alone, a cell goes in with the state most of them gave it."
+
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Two fingers"
 msgstr "Two fingers"
@@ -23955,6 +24008,7 @@ msgstr "Undefined cell {0} of {1}"
 
 #: src/screens/count-results/count-results-screen.tsx
 #: src/screens/count-results/slide-agreement.tsx
+#: src/screens/shared-report/shared-count.tsx
 #: src/viewer/count/count-cells-grid.tsx
 msgid "Undefined cells"
 msgstr "Undefined cells"

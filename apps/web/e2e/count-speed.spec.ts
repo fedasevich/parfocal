@@ -84,12 +84,14 @@ for (const { drawn, scale } of views)
     });
     await step("whole slide again", () => page.keyboard.press("0"));
     await step("leave", () => page.keyboard.press("Escape"));
-    await step("box", () =>
-      drag(page, [
+    await step("box", async () => {
+      await page.keyboard.down("Shift");
+      await drag(page, [
         { x: box.x + 60, y: box.y + 120 },
         { x: box.x + box.width - 200, y: box.y + box.height - 160 },
-      ]),
-    );
+      ]);
+      await page.keyboard.up("Shift");
+    });
     const boxed = await selected();
     await step("clear", () => page.keyboard.press("Escape"));
     await step("loop", async () => {
@@ -112,7 +114,6 @@ for (const { drawn, scale } of views)
       await expect(save(page)).toHaveAttribute("data-save", "saved");
     });
     const slider = page.getByRole("slider", { name: "Positive from this darkness" });
-    await page.getByTestId("count-guide").getByText("1. Cutoff").click();
     const handle = await slider.boundingBox();
     if (handle === null) throw new Error("The cutoff is not on screen");
     await step("cutoff by mouse", () =>
@@ -121,6 +122,15 @@ for (const { drawn, scale } of views)
         { x: handle.x + 60, y: handle.y + 30 },
       ]),
     );
+    const list = page.getByTestId("count-cells-grid");
+    await step("open the undefined list", async () => {
+      await page.getByTestId("count-undefined-list").click();
+      await expect(list).toBeVisible();
+    });
+    await step("scroll the undefined list", async () => {
+      await list.hover();
+      for (let at = 0; at < 8; at += 1) await page.mouse.wheel(0, 1200);
+    });
     console.log(
       JSON.stringify({
         boxed,

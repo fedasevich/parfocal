@@ -11,7 +11,7 @@ export function CellRing({
 }: {
   state: CellState | null;
   byHand?: boolean;
-  className?: string;
+  className?: string | undefined;
 }) {
   const color = state === null ? "currentColor" : stateHex[state];
   const ring = (radius: number) => (

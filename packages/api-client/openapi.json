@@ -94047,6 +94047,117 @@
         ],
         "title": "SharedAiObjects"
       },
+      "SharedCount": {
+        "properties": {
+          "way": {
+            "$ref": "#/components/schemas/CountWay"
+          },
+          "slides": {
+            "type": "integer",
+            "title": "Slides"
+          },
+          "slides_ready": {
+            "type": "integer",
+            "title": "Slides Ready"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/SharedCountRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "way",
+          "slides",
+          "slides_ready",
+          "rows"
+        ],
+        "title": "SharedCount"
+      },
+      "SharedCountRow": {
+        "properties": {
+          "slide": {
+            "type": "integer",
+            "title": "Slide"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person"
+          },
+          "not_countable": {
+            "type": "boolean",
+            "title": "Not Countable"
+          },
+          "positive": {
+            "type": "integer",
+            "title": "Positive"
+          },
+          "negative": {
+            "type": "integer",
+            "title": "Negative"
+          },
+          "undefined": {
+            "type": "integer",
+            "title": "Undefined"
+          },
+          "positive_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Positive Share"
+          },
+          "share_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Low"
+          },
+          "share_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slide",
+          "person",
+          "not_countable",
+          "positive",
+          "negative",
+          "undefined",
+          "positive_share",
+          "share_low",
+          "share_high"
+        ],
+        "title": "SharedCountRow"
+      },
       "SharedEvaluation": {
         "properties": {
           "sample": {
@@ -94405,15 +94516,31 @@
             "title": "Signed At"
           },
           "evaluation": {
-            "$ref": "#/components/schemas/SharedEvaluation"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SharedEvaluation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "count": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SharedCount"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
         "required": [
           "project_name",
           "task_name",
-          "expires_at",
-          "evaluation"
+          "expires_at"
         ],
         "title": "SharedReport"
       },

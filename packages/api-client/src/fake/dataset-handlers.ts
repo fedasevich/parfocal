@@ -10,6 +10,8 @@ import type {
   SplitChoice,
   SplitCounts,
 } from "../generated/api.ts";
+import { countTaskOf } from "./count-store.ts";
+import { finishedSlidesOf } from "./count-task-handlers.ts";
 import { slides } from "./scenario.ts";
 import { annotateStubTaskId } from "./scenario-review.ts";
 import { annotateTaskClasses, signedOffSlidesOf } from "./shared-layer-handlers.ts";
@@ -103,6 +105,86 @@ function slideCounts(slideId: string, chosen: AppliedFilters, split: SplitChoice
   };
 }
 
+const countClasses = [
+  {
+    id: "58f0ef0d-0a3c-5d36-8b55-3c0b9f0a7a01",
+    key: 1,
+    name: "Positive",
+    colour: "#ff3d9a",
+  },
+  {
+    id: "58f0ef0d-0a3c-5d36-8b55-3c0b9f0a7a02",
+    key: 2,
+    name: "Negative",
+    colour: "#1fae6b",
+  },
+];
+
+async function countSummaryOf(
+  taskId: string,
+  filters: DatasetFilters,
+  split: SplitChoice,
+): Promise<DatasetSummary> {
+  const chosen = applied(filters);
+  const ready = (await finishedSlidesOf(taskId)).flatMap(({ slideId, counts }) => {
+    const count = counts.find((item) => item.not_countable == null);
+    return count === undefined ? [] : [{ slideId, count }];
+  });
+  const originKept = chosen.origins.includes("ai-confirmed");
+  const perSlide = ready
+    .filter(({ slideId }) => chosen.slide_ids === null || chosen.slide_ids.includes(slideId))
+    .map(({ slideId, count }): SlideCounts => {
+      const classes: Record<string, number> = {};
+      countClasses.forEach((item, at) => {
+        if (originKept && (chosen.class_ids === null || chosen.class_ids.includes(item.id)))
+          classes[item.id] = at === 0 ? count.positive : count.negative;
+      });
+      const kept = Object.values(classes).reduce((sum, amount) => sum + amount, 0);
+      return {
+        slide_id: slideId,
+        label: slides.find((slide) => slide.id === slideId)?.label ?? "",
+        objects: { ...zeroOrigins(), "ai-confirmed": kept },
+        classes,
+        unchecked_left_out: 0,
+        filtered_out: count.positive + count.negative - kept,
+        unsure_left_out: count.undefined,
+        split: split === "folder" ? splitOf(slideId) : null,
+      };
+    });
+  const total = (of: (entry: SlideCounts) => number) =>
+    perSlide.reduce((sum, entry) => sum + of(entry), 0);
+  const kept = countClasses.filter((item) => perSlide.some((entry) => entry.classes?.[item.id]));
+  return {
+    filters: chosen,
+    signed_off_slides: ready.length,
+    objects: {
+      ...zeroOrigins(),
+      "ai-confirmed": total((entry) => entry.objects["ai-confirmed"] ?? 0),
+    },
+    classes: Object.fromEntries(
+      kept.map((item) => [item.id, total((entry) => entry.classes?.[item.id] ?? 0)]),
+    ),
+    class_names: countClasses,
+    unchecked_left_out: 0,
+    unsure_left_out: total((entry) => entry.unsure_left_out ?? 0),
+    filtered_out: total((entry) => entry.filtered_out ?? 0),
+    slides: perSlide,
+    split: split === "folder" ? splitCounts(perSlide) : null,
+  };
+}
+
+const datasetOf = async (
+  taskId: string,
+  filters: DatasetFilters,
+  split: SplitChoice,
+): Promise<DatasetSummary | null> => {
+  const summary =
+    countTaskOf(taskId) == null
+      ? summaryOf(taskId, filters, split)
+      : await countSummaryOf(taskId, filters, split);
+  return summary.signed_off_slides === 0 ? null : summary;
+};
+
 function summaryOf(taskId: string, filters: DatasetFilters, split: SplitChoice): DatasetSummary {
   const chosen = applied(filters);
   const signed = signedSlidesOf(taskId);
@@ -161,12 +243,15 @@ async function sha256Of(bytes: Uint8Array): Promise<string> {
 }
 
 export const datasetHandlers = (): RequestHandler[] => [
-  http.get<{ taskId: string }>("*/api/review-tasks/:taskId/dataset", ({ params, request }) => {
-    if (signedSlidesOf(params.taskId).length === 0) return nothingSignedOff();
-    const url = new URL(request.url);
-    const split = url.searchParams.get("split") === "folder" ? "folder" : "none";
-    return HttpResponse.json(summaryOf(params.taskId, filtersOf(url), split));
-  }),
+  http.get<{ taskId: string }>(
+    "*/api/review-tasks/:taskId/dataset",
+    async ({ params, request }) => {
+      const url = new URL(request.url);
+      const split = url.searchParams.get("split") === "folder" ? "folder" : "none";
+      const summary = await datasetOf(params.taskId, filtersOf(url), split);
+      return summary === null ? nothingSignedOff() : HttpResponse.json(summary);
+    },
+  ),
   http.get<{ taskId: string }>("*/api/review-tasks/:taskId/dataset-versions", ({ params }) =>
     HttpResponse.json(
       [...(versionsByTask.get(params.taskId) ?? [])].reverse().map((item) => item.version),
@@ -175,9 +260,9 @@ export const datasetHandlers = (): RequestHandler[] => [
   http.post<{ taskId: string }>(
     "*/api/review-tasks/:taskId/dataset-versions",
     async ({ params, request }) => {
-      if (signedSlidesOf(params.taskId).length === 0) return nothingSignedOff();
       const body = (await request.json()) as FreezeRequest;
-      const counts = summaryOf(params.taskId, body.filters ?? {}, body.split ?? "none");
+      const counts = await datasetOf(params.taskId, body.filters ?? {}, body.split ?? "none");
+      if (counts === null) return nothingSignedOff();
       const total = Object.values(counts.objects).reduce((sum, count) => sum + (count ?? 0), 0);
       if (counts.slides.length === 0 || total === 0) {
         return refused(

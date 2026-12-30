@@ -319,3 +319,4 @@ One file per measured run, named `YYYY-MM-DD-short-topic.md`. Copy [_template.md
 | 2026-12-29 | [Both models of a comparison are counted by one rule, and cells match in 0.03 s instead of 58 s](2026-12-29-comparison-by-one-rule.md) | PILOT-207 | benchmark |
 | 2026-12-29 | [A very full slide holds up the server for at most 0.1 s while its objects are built, instead of 0.9 s](2026-12-29-full-slides.md) | PILOT-208 | benchmark |
 | 2026-12-30 | [Almost no copied code, and little of it is dead](2026-12-30-dead-code-and-duplication.md) | TEST-066 | code review |
+| 2026-12-31 | [Counting beside the other tasks](2026-12-31-counting-beside-other-tasks.md) | PILOT-210 | speed |

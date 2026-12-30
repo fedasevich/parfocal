@@ -455,7 +455,9 @@ function Filters({
   setFilters,
   classes,
   base,
+  counting,
 }: {
+  counting: boolean;
   filters: PageFilters;
   setFilters: (next: PageFilters) => void;
   classes: ProjectClass[];
@@ -518,7 +520,9 @@ function Filters({
           </small>
         </FilterGroup>
       )}
-      <FilterGroup title={<Trans>Signed off slides</Trans>}>
+      <FilterGroup
+        title={counting ? <Trans>Submitted slides</Trans> : <Trans>Signed off slides</Trans>}
+      >
         <div className="grid gap-0.5">
           {base.slides.map((slide) => (
             <Choice
@@ -551,7 +555,7 @@ function VersionRow({
   review: boolean;
   downloading: boolean;
   onDownload: () => void;
-  onPatches: () => void;
+  onPatches?: (() => void) | undefined;
 }) {
   const { t } = useLingui();
   const when = whenText(version.created_at);
@@ -615,14 +619,16 @@ function VersionRow({
           <Icon name="download" />
           <Trans>Download</Trans>
         </Button>
-        <Button
-          size="sm"
-          data-testid={`dataset-version-${version.number}-patches`}
-          onClick={onPatches}
-        >
-          <Icon name="frame" />
-          <Trans>Cut patches</Trans>
-        </Button>
+        {onPatches === undefined ? null : (
+          <Button
+            size="sm"
+            data-testid={`dataset-version-${version.number}-patches`}
+            onClick={onPatches}
+          >
+            <Icon name="frame" />
+            <Trans>Cut patches</Trans>
+          </Button>
+        )}
       </span>
     </li>
   );
@@ -759,7 +765,8 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
   const freeze = useFreezeDatasetVersion();
   const rebuild = useBuildFinalLayer();
   const review = task?.kind === "review";
-  const classes = task?.classes ?? base?.class_names ?? [];
+  const counting = task?.kind === "count";
+  const classes = (counting ? undefined : task?.classes) ?? base?.class_names ?? [];
   const code = task?.code ?? "";
   usePageTitleDetail(code || null);
 
@@ -828,18 +835,24 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
       state: review && !finalBuilt ? "waiting" : versions.length > 0 ? "done" : "current",
     },
     { label: t`Freeze a version`, state: versions.length > 0 ? "done" : "current" },
-    { label: t`Download or cut patches`, state: versions.length > 0 ? "current" : "waiting" },
+    {
+      label: counting ? t`Download` : t`Download or cut patches`,
+      state: versions.length > 0 ? "current" : "waiting",
+    },
   ];
 
   const refusedCode = baseQuery.isError ? problemCode(baseQuery.error) : null;
   const unsignedReview =
     notSignedOff ||
     (review && (refusedCode === "nothing-signed-off" || refusedCode === "task-not-signed-off"));
-  const refusal = unsignedReview
-    ? refusalText("task-not-signed-off")
-    : baseQuery.isError
-      ? refusalText(refusedCode)
-      : null;
+  const uncounted = counting && refusedCode === "nothing-signed-off";
+  const refusal = uncounted
+    ? t`No slide is ready yet. A slide goes into the dataset once everyone on it has submitted a count.`
+    : unsignedReview
+      ? refusalText("task-not-signed-off")
+      : baseQuery.isError
+        ? refusalText(refusedCode)
+        : null;
 
   const refused =
     baseQuery.error instanceof ApiError &&
@@ -895,6 +908,12 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
                 Turns the checked answers of this task into training data. Choose which objects go
                 in, freeze a numbered version, then download it or cut it into image patches.
               </Trans>
+            ) : counting ? (
+              <Trans>
+                Turns the submitted counts of this task into training data. Every cell counted as
+                positive or negative goes in with its outline, and undefined cells stay out. When
+                people count alone, a cell goes in with the state most of them gave it.
+              </Trans>
             ) : (
               <Trans>
                 Turns the checked annotations of this task's signed off slides into training data.
@@ -913,7 +932,11 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
           inline
           data-testid="dataset-refusal"
           actions={
-            unsignedReview || refusedCode === "nothing-signed-off" ? (
+            uncounted ? (
+              <Button variant="primary" onClick={() => void goTo(`/tasks/${taskId}/results`)}>
+                <Trans>See the results</Trans>
+              </Button>
+            ) : unsignedReview || refusedCode === "nothing-signed-off" ? (
               <Button variant="primary" onClick={() => void goTo(destinations.signOff(taskId))}>
                 <Icon name="check" />
                 <Trans>Go to sign-off</Trans>
@@ -944,7 +967,13 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
             }
           >
             <div className="overflow-hidden rounded-lg border border-line bg-surf-panel">
-              <Filters filters={filters} setFilters={setFilters} classes={classes} base={base} />
+              <Filters
+                filters={filters}
+                setFilters={setFilters}
+                classes={classes}
+                base={base}
+                counting={counting}
+              />
               <div className="border-t border-line bg-surf-panel">
                 <Preview summary={summary} classes={classes} />
               </div>
@@ -1041,10 +1070,14 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
             icon="download"
             title={<Trans>Use a version</Trans>}
             lead={
-              <Trans>
-                Download a version as GeoJSON with its manifest, or cut it into image patches with
-                masks for training. Cutting runs in the background and its files are listed here.
-              </Trans>
+              counting ? (
+                <Trans>Download a version as GeoJSON with its manifest.</Trans>
+              ) : (
+                <Trans>
+                  Download a version as GeoJSON with its manifest, or cut it into image patches with
+                  masks for training. Cutting runs in the background and its files are listed here.
+                </Trans>
+              )
             }
           >
             <div className="grid gap-2">
@@ -1053,7 +1086,9 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
               </h3>
               {versions.length === 0 ? (
                 <InlineState title={t`No version is frozen yet`} data-testid="dataset-no-versions">
-                  {mayFreeze ? (
+                  {mayFreeze && counting ? (
+                    <Trans>Freeze one above to download it.</Trans>
+                  ) : mayFreeze ? (
                     <Trans>Freeze one above to download it or cut patches.</Trans>
                   ) : (
                     <Trans>A version an owner freezes is listed here to download.</Trans>
@@ -1071,39 +1106,41 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
                       review={review}
                       downloading={downloading === `version-${version.number}`}
                       onDownload={() => void download(version.number)}
-                      onPatches={() => setPatchesOf(version.number)}
+                      onPatches={counting ? undefined : () => setPatchesOf(version.number)}
                     />
                   ))}
                 </ul>
               )}
             </div>
-            <div className="grid gap-2">
-              <h3 className="m-0 text-body-sm font-semibold text-fg">
-                <Trans>Patch exports</Trans>
-              </h3>
-              {patchExports.length === 0 ? (
-                <p
-                  className="m-0 rounded-lg border border-dashed border-line p-4 text-body-sm text-fg-dim"
-                  data-testid="dataset-no-patch-exports"
-                >
-                  <Trans>No patches are cut yet.</Trans>
-                </p>
-              ) : (
-                <ul
-                  className="m-0 list-none rounded-lg border border-line bg-surf-panel p-0"
-                  data-testid="dataset-patch-exports"
-                >
-                  {patchExports.map((entry) => (
-                    <PatchExportRow
-                      key={entry.job_id}
-                      entry={entry}
-                      downloading={downloading === `patches-${entry.job_id}`}
-                      onDownload={() => void downloadPatches(entry.job_id)}
-                    />
-                  ))}
-                </ul>
-              )}
-            </div>
+            {counting ? null : (
+              <div className="grid gap-2">
+                <h3 className="m-0 text-body-sm font-semibold text-fg">
+                  <Trans>Patch exports</Trans>
+                </h3>
+                {patchExports.length === 0 ? (
+                  <p
+                    className="m-0 rounded-lg border border-dashed border-line p-4 text-body-sm text-fg-dim"
+                    data-testid="dataset-no-patch-exports"
+                  >
+                    <Trans>No patches are cut yet.</Trans>
+                  </p>
+                ) : (
+                  <ul
+                    className="m-0 list-none rounded-lg border border-line bg-surf-panel p-0"
+                    data-testid="dataset-patch-exports"
+                  >
+                    {patchExports.map((entry) => (
+                      <PatchExportRow
+                        key={entry.job_id}
+                        entry={entry}
+                        downloading={downloading === `patches-${entry.job_id}`}
+                        onDownload={() => void downloadPatches(entry.job_id)}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
           </Step>
         </>
       )}

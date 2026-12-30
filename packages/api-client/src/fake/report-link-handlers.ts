@@ -3,11 +3,14 @@ import type {
   CreatedReportLink,
   ReportLink,
   ReportLinkDraft,
+  SharedCount,
   SharedReport,
 } from "../generated/api.ts";
 import { toTaskEvaluation } from "./adjudication-handlers.ts";
+import { countTaskOf } from "./count-store.ts";
+import { finishedSlidesOf } from "./count-task-handlers.ts";
 import { signedAtOf, storedEvaluation, versionsOf } from "./evaluation-version-handlers.ts";
-import { people, projectByCode, reviewTasks } from "./scenario.ts";
+import { people, projectByCode, projects, reviewTasks } from "./scenario.ts";
 import { showcaseReportToken } from "./scenario-case-overlays.ts";
 
 type StoredLink = ReportLink & { token: string };
@@ -51,6 +54,38 @@ const listed = ({ token: _token, ...link }: StoredLink): ReportLink => ({
   expired: isExpired(link),
 });
 
+async function sharedCountOf(taskId: string): Promise<SharedReport | null> {
+  const task = countTaskOf(taskId);
+  if (task == null) return null;
+  const slides = await finishedSlidesOf(taskId);
+  const seated = [...new Set(task.slides.flatMap((slide) => slide.reviewer_ids))];
+  const count: SharedCount = {
+    way: task.count?.way ?? "together",
+    slides: slides.length,
+    slides_ready: slides.filter((slide) => slide.counts.length > 0).length,
+    rows: slides.flatMap((slide, at) =>
+      slide.counts.map((item) => ({
+        slide: at + 1,
+        person:
+          item.user_id == null ? null : String.fromCharCode(65 + seated.indexOf(item.user_id)),
+        not_countable: item.not_countable != null,
+        positive: item.positive,
+        negative: item.negative,
+        undefined: item.undefined,
+        positive_share: item.positive_share ?? null,
+        share_low: item.share_low ?? null,
+        share_high: item.share_high ?? null,
+      })),
+    ),
+  };
+  return {
+    project_name: Object.values(projects).find((item) => item.id === task.project_id)?.name ?? "",
+    task_name: task.name,
+    expires_at: new Date().toISOString(),
+    count,
+  };
+}
+
 export function sharedReportOf(taskId: string, version: number | null = null): SharedReport | null {
   const task = reviewTasks.find((candidate) => candidate.id === taskId);
   if (task === undefined) return null;
@@ -88,7 +123,8 @@ export function reportLinkHandlers(): RequestHandler[] {
   return [
     http.post("*/api/review-tasks/:taskId/evaluation/links", async ({ params, request }) => {
       const taskId = String(params.taskId);
-      if (!reviewTasks.some((candidate) => candidate.id === taskId)) return notFound();
+      if (countTaskOf(taskId) == null && !reviewTasks.some((item) => item.id === taskId))
+        return notFound();
       const draft = (await request.json().catch(() => null)) as ReportLinkDraft | null;
       const signed = versionsOf(taskId).filter((entry) => entry.signed);
       const asked = draft?.version ?? null;
@@ -132,7 +168,7 @@ export function reportLinkHandlers(): RequestHandler[] {
       writeLinks(links);
       return new HttpResponse(null, { status: 204 });
     }),
-    http.get("*/api/shared-reports/:token", ({ params }) => {
+    http.get("*/api/shared-reports/:token", async ({ params }) => {
       if (params.token === showcaseReportToken) {
         const report = sharedReportOf(reviewTasks[0]?.id ?? "");
         return report === null ? notFound() : HttpResponse.json(report);
@@ -142,7 +178,8 @@ export function reportLinkHandlers(): RequestHandler[] {
       if (link === undefined) return notFound();
       if (link.revoked_at !== null || isExpired(link))
         return problem(410, "report-link-gone", "This report link was revoked or has expired");
-      const report = sharedReportOf(link.task_id, link.version ?? null);
+      const report =
+        (await sharedCountOf(link.task_id)) ?? sharedReportOf(link.task_id, link.version ?? null);
       if (report === null) return notFound();
       link.opened_count += 1;
       link.last_opened_at = new Date().toISOString();

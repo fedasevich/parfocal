@@ -69,7 +69,7 @@ export function TaskRowMenu({
   };
   const review = kind === "review";
   const outputs = review && signedOff;
-  const hasDataset = kind === "annotate" || (signedOff && kind !== "count");
+  const hasDataset = kind === "annotate" || kind === "count" || signedOff;
   const count = dataFiles.length;
   const hasTeamActions = onNudge !== undefined || onReassign !== undefined;
   return (

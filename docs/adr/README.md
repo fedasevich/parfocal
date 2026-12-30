@@ -416,3 +416,4 @@ Status is one of `Proposed`, `Accepted`, `Rejected` or `Superseded by NNNN`.
 | [0461](0461-a-split-region-is-its-parts.md) | A split region is its parts | Accepted | 2026-12-25 |
 | [0462](0462-stain-darkness-is-a-side-file-of-mean-optical-density.md) | Stain darkness is a side file of mean optical density per cell | Accepted | 2026-12-27 |
 | [0463](0463-counting-is-its-own-kind-of-task.md) | Counting stained cells is its own kind of task | Accepted | 2026-12-27 |
+| [0464](0464-a-submitted-count-feeds-datasets-and-shared-reports.md) | A submitted count feeds datasets and shared reports | Accepted | 2026-12-31 |

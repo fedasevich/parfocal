@@ -32,11 +32,10 @@ export function ReviewTaskOnly({
     );
   }
   if (query.isPending) return <Loader label={t`Opening the task`} size="page" />;
-  if (task?.kind === "count") {
+  if (task?.kind === "count" && what !== "dataset") {
     const titles = {
       evaluation: t`Counting tasks have no evaluation`,
       disagreements: t`Counting tasks have no disagreements`,
-      dataset: t`Counting tasks have no dataset`,
       "sign-off": t`Counting tasks have no sign-off`,
     };
     return (

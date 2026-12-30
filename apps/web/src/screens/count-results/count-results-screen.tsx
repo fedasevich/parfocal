@@ -11,6 +11,7 @@ import {
   useListProjectSlides,
 } from "@parfocal/api-client";
 import { Banner, InlineState } from "@parfocal/ui/components/banner";
+import { Button } from "@parfocal/ui/components/button";
 import { Breadcrumbs } from "@parfocal/ui/components/flow-page";
 import { Loader } from "@parfocal/ui/components/loader";
 import { PageLead, PageTitle } from "@parfocal/ui/components/page-header";
@@ -25,7 +26,7 @@ import {
 import { TableCard } from "@parfocal/ui/components/table-card";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { TextLink } from "@parfocal/ui/components/text-link";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { destinations } from "../../shell/destinations.ts";
 import { usePageTitleDetail } from "../../shell/page-title.ts";
 import { useRouterLink } from "../../shell/router-link.tsx";
@@ -33,6 +34,7 @@ import { SidebarToggle } from "../../shell/sidebar-toggle.tsx";
 import { slideLink } from "../../shell/slide-link.ts";
 import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
 import { startingModeOf } from "../../viewer/viewer-mode.ts";
+import { ShareLinks } from "../evaluation/share-links.tsx";
 import { andJoin } from "../format.ts";
 import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { DownloadRegions } from "../measurements/download-regions.tsx";
@@ -301,6 +303,7 @@ export function CountResultsScreen({
 }) {
   const { t } = useLingui();
   const renderLink = useRouterLink();
+  const navigate = useNavigate();
   const taskQuery = useGetReviewTask(taskId);
   const statesQuery = useGetReviewTaskStates(taskId);
   const task = okData(taskQuery.data);
@@ -340,7 +343,23 @@ export function CountResultsScreen({
             { label: t`Results` },
           ]}
         />
-        <PageTitle>{task?.name ?? t`Results`}</PageTitle>
+        <div className="flex flex-wrap items-center gap-2">
+          <PageTitle>{task?.name ?? t`Results`}</PageTitle>
+          {task?.kind === "count" && !withdrawn ? (
+            <span className="ml-auto flex flex-wrap gap-2">
+              <Button
+                variant="secondary"
+                data-testid="count-dataset"
+                onClick={() => void navigate({ to: "/tasks/$taskId/dataset", params: { taskId } })}
+              >
+                <Trans>Training dataset</Trans>
+              </Button>
+              {mayReopen ? (
+                <ShareLinks taskId={taskId} taskCode={task.code} version={null} />
+              ) : null}
+            </span>
+          ) : null}
+        </div>
         {task ? (
           <PageLead>
             {alone

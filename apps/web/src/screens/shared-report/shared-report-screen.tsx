@@ -1,7 +1,13 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ApiError, type SharedReport, useGetSharedReport } from "@parfocal/api-client";
+import {
+  ApiError,
+  type SharedCount,
+  type SharedEvaluation,
+  type SharedReport,
+  useGetSharedReport,
+} from "@parfocal/api-client";
 import { Banner } from "@parfocal/ui/components/banner";
 import { CountBars, MetricTiles } from "@parfocal/ui/components/evaluation-report";
 import { PageTitle } from "@parfocal/ui/components/page-header";
@@ -28,6 +34,7 @@ import {
 } from "../evaluation/numbers.ts";
 import { failedToLoad, LoadFailed } from "../load-failed.tsx";
 import { okData } from "../placeholder.tsx";
+import { SharedCountTable } from "./shared-count.tsx";
 
 const longDay = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -97,10 +104,46 @@ function NumberTable({
   );
 }
 
-function Report({ shared }: { shared: SharedReport }) {
-  const { t } = useLingui();
+function CountReport({ shared, count }: { shared: SharedReport; count: SharedCount }) {
+  return (
+    <Shell>
+      <header className="grid gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusTag tone="research">
+            <Trans>Research output</Trans>
+          </StatusTag>
+          <StatusTag>
+            <Trans>Read-only</Trans>
+          </StatusTag>
+        </div>
+        <PageTitle>{shared.task_name}</PageTitle>
+        <p className="m-0 text-body-sm text-fg-dim">
+          <Trans>
+            {shared.project_name} · count of stained cells · this link works until{" "}
+            {longDay(shared.expires_at)}
+          </Trans>
+        </p>
+      </header>
+      <SharedCountTable count={count} />
+    </Shell>
+  );
+}
 
-  const evaluation = shared.evaluation;
+function Report({ shared }: { shared: SharedReport }) {
+  if (shared.count != null) return <CountReport shared={shared} count={shared.count} />;
+  return shared.evaluation == null ? null : (
+    <EvaluationReport shared={shared} evaluation={shared.evaluation} />
+  );
+}
+
+function EvaluationReport({
+  shared,
+  evaluation,
+}: {
+  shared: SharedReport;
+  evaluation: SharedEvaluation;
+}) {
+  const { t } = useLingui();
   const drawn = evaluation.ai_result === false;
   const reasons = reasonRows(evaluation);
   const opinions = opinionRows(evaluation);

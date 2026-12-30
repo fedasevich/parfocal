@@ -42,7 +42,7 @@ test("a report link opens the report without people or slides until it is revoke
   assert.equal(shared.status, 200);
   if (shared.status !== 200) return;
   assert.equal(shared.data.task_name, "Round 2 · CAMELYON v1.0");
-  assert.ok(shared.data.evaluation.kappa.every((pair) => pair.first.startsWith("Reviewer ")));
+  assert.ok(shared.data.evaluation?.kappa.every((pair) => pair.first.startsWith("Reviewer ")));
   assert.ok(!JSON.stringify(shared.data).includes(rt14));
   const listed = await listReportLinks(rt14);
   assert.deepEqual(

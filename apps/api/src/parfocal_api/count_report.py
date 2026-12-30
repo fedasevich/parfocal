@@ -6,8 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.adjudications import letter_at
-from parfocal_api.count_settings import CountWay
-from parfocal_api.tables import review_assignments, review_task_slides, stain_counts
+from parfocal_api.tables import CountWay, review_assignments, review_task_slides, stain_counts
 
 
 class SharedCountRow(BaseModel):

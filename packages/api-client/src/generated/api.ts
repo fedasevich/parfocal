@@ -7840,6 +7840,25 @@ export interface SharedAiObjects {
   objects: SharedAiObject[];
 }
 
+export interface SharedCountRow {
+  slide: number;
+  person: string | null;
+  not_countable: boolean;
+  positive: number;
+  negative: number;
+  undefined: number;
+  positive_share: number | null;
+  share_low: number | null;
+  share_high: number | null;
+}
+
+export interface SharedCount {
+  way: CountWay;
+  slides: number;
+  slides_ready: number;
+  rows: SharedCountRow[];
+}
+
 export type SharedEvaluationDice = { [key: string]: RateOut };
 
 export interface SharedKappa {
@@ -7902,7 +7921,8 @@ export interface SharedReport {
   pinned?: boolean;
   version?: number | null;
   signed_at?: string | null;
-  evaluation: SharedEvaluation;
+  evaluation?: SharedEvaluation | null;
+  count?: SharedCount | null;
 }
 
 export interface SignInLanding {

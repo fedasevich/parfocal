@@ -18135,215 +18135,245 @@ export const getGetSharedReportResponseMock = (
   pinned: faker.datatype.boolean(),
   version: faker.helpers.arrayElement([faker.number.int(), null]),
   signed_at: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + "Z", null]),
-  evaluation: {
-    sample: faker.datatype.boolean(),
-    rules: faker.number.int(),
-    ai_result: faker.datatype.boolean(),
-    decisions: {
-      style: faker.helpers.arrayElement(Object.values(DecisionStyle)),
-      counts_as: faker.helpers.arrayElements(Object.values(DecisionValue)),
-      counted: {
-        [faker.string.alphanumeric(5)]: faker.number.int(),
-      },
-      answers: {
-        [faker.string.alphanumeric(5)]: faker.number.int(),
-      },
-    },
-    classes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-      () => ({
-        kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
-        class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-        true_positives: faker.number.int(),
-        false_positives: faker.number.int(),
-        false_negatives: faker.number.int(),
-        unsure: faker.number.int(),
-        undecided: faker.number.int(),
-        precision: {
-          value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-          numerator: faker.number.int(),
-          denominator: faker.number.int(),
-          interval: faker.helpers.arrayElement([
-            {
-              low: faker.number.float({ fractionDigits: 2 }),
-              high: faker.number.float({ fractionDigits: 2 }),
-            },
-            null,
-          ]),
-        },
-        sensitivity: {
-          value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-          numerator: faker.number.int(),
-          denominator: faker.number.int(),
-          interval: faker.helpers.arrayElement([
-            {
-              low: faker.number.float({ fractionDigits: 2 }),
-              high: faker.number.float({ fractionDigits: 2 }),
-            },
-            null,
-          ]),
-        },
-        f1: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-        f1_interval: faker.helpers.arrayElement([
-          {
-            low: faker.number.float({ fractionDigits: 2 }),
-            high: faker.number.float({ fractionDigits: 2 }),
-          },
-          null,
-        ]),
-      }),
-    ),
-    overall: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-      () => ({
-        kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
-        class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-        true_positives: faker.number.int(),
-        false_positives: faker.number.int(),
-        false_negatives: faker.number.int(),
-        unsure: faker.number.int(),
-        undecided: faker.number.int(),
-        precision: {
-          value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-          numerator: faker.number.int(),
-          denominator: faker.number.int(),
-          interval: faker.helpers.arrayElement([
-            {
-              low: faker.number.float({ fractionDigits: 2 }),
-              high: faker.number.float({ fractionDigits: 2 }),
-            },
-            null,
-          ]),
-        },
-        sensitivity: {
-          value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-          numerator: faker.number.int(),
-          denominator: faker.number.int(),
-          interval: faker.helpers.arrayElement([
-            {
-              low: faker.number.float({ fractionDigits: 2 }),
-              high: faker.number.float({ fractionDigits: 2 }),
-            },
-            null,
-          ]),
-        },
-        f1: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-        f1_interval: faker.helpers.arrayElement([
-          {
-            low: faker.number.float({ fractionDigits: 2 }),
-            high: faker.number.float({ fractionDigits: 2 }),
-          },
-          null,
-        ]),
-      }),
-    ),
-    dice: {
-      [faker.string.alphanumeric(5)]: {
-        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-        numerator: faker.number.int(),
-        denominator: faker.number.int(),
-        interval: faker.helpers.arrayElement([
-          {
-            low: faker.number.float({ fractionDigits: 2 }),
-            high: faker.number.float({ fractionDigits: 2 }),
-          },
-          null,
-        ]),
-      },
-    },
-    overall_dice: faker.helpers.arrayElement([
-      {
-        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-        numerator: faker.number.int(),
-        denominator: faker.number.int(),
-        interval: faker.helpers.arrayElement([
-          {
-            low: faker.number.float({ fractionDigits: 2 }),
-            high: faker.number.float({ fractionDigits: 2 }),
-          },
-          null,
-        ]),
-      },
-      null,
-    ]),
-    kappa: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-      () => ({
-        first: faker.string.alpha({ length: { min: 10, max: 20 } }),
-        second: faker.string.alpha({ length: { min: 10, max: 20 } }),
-        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-        objects: faker.number.int(),
-        interval: faker.helpers.arrayElement([
-          {
-            low: faker.number.float({ fractionDigits: 2 }),
-            high: faker.number.float({ fractionDigits: 2 }),
-          },
-          null,
-        ]),
-      }),
-    ),
-    mean_kappa: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-    mean_kappa_interval: faker.helpers.arrayElement([
-      {
-        low: faker.number.float({ fractionDigits: 2 }),
-        high: faker.number.float({ fractionDigits: 2 }),
-      },
-      null,
-    ]),
-    fleiss_kappa: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-    fleiss_kappa_interval: faker.helpers.arrayElement([
-      {
-        low: faker.number.float({ fractionDigits: 2 }),
-        high: faker.number.float({ fractionDigits: 2 }),
-      },
-      null,
-    ]),
-    bootstrap_seed: faker.number.int(),
-    bootstrap_resamples: faker.number.int(),
-    cell_agreement_with_ai: {
-      value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-      numerator: faker.number.int(),
-      denominator: faker.number.int(),
-      interval: faker.helpers.arrayElement([
-        {
-          low: faker.number.float({ fractionDigits: 2 }),
-          high: faker.number.float({ fractionDigits: 2 }),
-        },
-        null,
-      ]),
-    },
-    cell_agreement_between_reviewers: {
-      value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-      numerator: faker.number.int(),
-      denominator: faker.number.int(),
-      interval: faker.helpers.arrayElement([
-        {
-          low: faker.number.float({ fractionDigits: 2 }),
-          high: faker.number.float({ fractionDigits: 2 }),
-        },
-        null,
-      ]),
-    },
-    reasons: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-      () => [faker.string.alpha({ length: { min: 10, max: 20 } }), faker.number.int()],
-    ),
-    opinions: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-      () => ({
-        key: faker.string.alpha({ length: { min: 10, max: 20 } }),
-        count: faker.number.int(),
-        mean: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-        spread: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-        counts: {
+  evaluation: faker.helpers.arrayElement([
+    {
+      sample: faker.datatype.boolean(),
+      rules: faker.number.int(),
+      ai_result: faker.datatype.boolean(),
+      decisions: {
+        style: faker.helpers.arrayElement(Object.values(DecisionStyle)),
+        counts_as: faker.helpers.arrayElements(Object.values(DecisionValue)),
+        counted: {
           [faker.string.alphanumeric(5)]: faker.number.int(),
         },
-        alpha: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
-        alpha_interval: faker.helpers.arrayElement([
+        answers: {
+          [faker.string.alphanumeric(5)]: faker.number.int(),
+        },
+      },
+      classes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          true_positives: faker.number.int(),
+          false_positives: faker.number.int(),
+          false_negatives: faker.number.int(),
+          unsure: faker.number.int(),
+          undecided: faker.number.int(),
+          precision: {
+            value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+            numerator: faker.number.int(),
+            denominator: faker.number.int(),
+            interval: faker.helpers.arrayElement([
+              {
+                low: faker.number.float({ fractionDigits: 2 }),
+                high: faker.number.float({ fractionDigits: 2 }),
+              },
+              null,
+            ]),
+          },
+          sensitivity: {
+            value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+            numerator: faker.number.int(),
+            denominator: faker.number.int(),
+            interval: faker.helpers.arrayElement([
+              {
+                low: faker.number.float({ fractionDigits: 2 }),
+                high: faker.number.float({ fractionDigits: 2 }),
+              },
+              null,
+            ]),
+          },
+          f1: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          f1_interval: faker.helpers.arrayElement([
+            {
+              low: faker.number.float({ fractionDigits: 2 }),
+              high: faker.number.float({ fractionDigits: 2 }),
+            },
+            null,
+          ]),
+        }),
+      ),
+      overall: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          kind: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          class_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          true_positives: faker.number.int(),
+          false_positives: faker.number.int(),
+          false_negatives: faker.number.int(),
+          unsure: faker.number.int(),
+          undecided: faker.number.int(),
+          precision: {
+            value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+            numerator: faker.number.int(),
+            denominator: faker.number.int(),
+            interval: faker.helpers.arrayElement([
+              {
+                low: faker.number.float({ fractionDigits: 2 }),
+                high: faker.number.float({ fractionDigits: 2 }),
+              },
+              null,
+            ]),
+          },
+          sensitivity: {
+            value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+            numerator: faker.number.int(),
+            denominator: faker.number.int(),
+            interval: faker.helpers.arrayElement([
+              {
+                low: faker.number.float({ fractionDigits: 2 }),
+                high: faker.number.float({ fractionDigits: 2 }),
+              },
+              null,
+            ]),
+          },
+          f1: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          f1_interval: faker.helpers.arrayElement([
+            {
+              low: faker.number.float({ fractionDigits: 2 }),
+              high: faker.number.float({ fractionDigits: 2 }),
+            },
+            null,
+          ]),
+        }),
+      ),
+      dice: {
+        [faker.string.alphanumeric(5)]: {
+          value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          numerator: faker.number.int(),
+          denominator: faker.number.int(),
+          interval: faker.helpers.arrayElement([
+            {
+              low: faker.number.float({ fractionDigits: 2 }),
+              high: faker.number.float({ fractionDigits: 2 }),
+            },
+            null,
+          ]),
+        },
+      },
+      overall_dice: faker.helpers.arrayElement([
+        {
+          value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          numerator: faker.number.int(),
+          denominator: faker.number.int(),
+          interval: faker.helpers.arrayElement([
+            {
+              low: faker.number.float({ fractionDigits: 2 }),
+              high: faker.number.float({ fractionDigits: 2 }),
+            },
+            null,
+          ]),
+        },
+        null,
+      ]),
+      kappa: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          first: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          second: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          objects: faker.number.int(),
+          interval: faker.helpers.arrayElement([
+            {
+              low: faker.number.float({ fractionDigits: 2 }),
+              high: faker.number.float({ fractionDigits: 2 }),
+            },
+            null,
+          ]),
+        }),
+      ),
+      mean_kappa: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      mean_kappa_interval: faker.helpers.arrayElement([
+        {
+          low: faker.number.float({ fractionDigits: 2 }),
+          high: faker.number.float({ fractionDigits: 2 }),
+        },
+        null,
+      ]),
+      fleiss_kappa: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      fleiss_kappa_interval: faker.helpers.arrayElement([
+        {
+          low: faker.number.float({ fractionDigits: 2 }),
+          high: faker.number.float({ fractionDigits: 2 }),
+        },
+        null,
+      ]),
+      bootstrap_seed: faker.number.int(),
+      bootstrap_resamples: faker.number.int(),
+      cell_agreement_with_ai: {
+        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        numerator: faker.number.int(),
+        denominator: faker.number.int(),
+        interval: faker.helpers.arrayElement([
           {
             low: faker.number.float({ fractionDigits: 2 }),
             high: faker.number.float({ fractionDigits: 2 }),
           },
           null,
         ]),
-      }),
-    ),
-  },
+      },
+      cell_agreement_between_reviewers: {
+        value: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        numerator: faker.number.int(),
+        denominator: faker.number.int(),
+        interval: faker.helpers.arrayElement([
+          {
+            low: faker.number.float({ fractionDigits: 2 }),
+            high: faker.number.float({ fractionDigits: 2 }),
+          },
+          null,
+        ]),
+      },
+      reasons: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => [faker.string.alpha({ length: { min: 10, max: 20 } }), faker.number.int()],
+      ),
+      opinions: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          key: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          count: faker.number.int(),
+          mean: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          spread: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          counts: {
+            [faker.string.alphanumeric(5)]: faker.number.int(),
+          },
+          alpha: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          alpha_interval: faker.helpers.arrayElement([
+            {
+              low: faker.number.float({ fractionDigits: 2 }),
+              high: faker.number.float({ fractionDigits: 2 }),
+            },
+            null,
+          ]),
+        }),
+      ),
+    },
+    null,
+  ]),
+  count: faker.helpers.arrayElement([
+    {
+      way: faker.helpers.arrayElement(Object.values(CountWay)),
+      slides: faker.number.int(),
+      slides_ready: faker.number.int(),
+      rows: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+        () => ({
+          slide: faker.number.int(),
+          person: faker.helpers.arrayElement([
+            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            null,
+          ]),
+          not_countable: faker.datatype.boolean(),
+          positive: faker.number.int(),
+          negative: faker.number.int(),
+          undefined: faker.number.int(),
+          positive_share: faker.helpers.arrayElement([
+            faker.number.float({ fractionDigits: 2 }),
+            null,
+          ]),
+          share_low: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          share_high: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+        }),
+      ),
+    },
+    null,
+  ]),
   ...overrideResponse,
 });
 

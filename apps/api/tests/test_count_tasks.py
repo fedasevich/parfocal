@@ -647,6 +647,8 @@ def test_a_submitted_count_becomes_a_dataset_with_the_same_numbers(
     assert sum(summary["classes"].values()) == whole["positive"] + whole["negative"]
     frozen = good(c.at("owner", "POST", f"{task}/dataset-versions", json={}), 201).json()
     assert frozen["counts"]["classes"] == summary["classes"]
+    patches = c.at("owner", "POST", f"{task}/patch-exports", json={})
+    assert refused(patches) == (409, "counting-task")
     good(c.reopen("owner", "ann"))
     assert refused(dataset_of(c))[0] == 409
 

@@ -155,7 +155,8 @@ test("the task list names the kind, shows who is done and offers no review pages
   const done = rows.filter({ hasText: "RT-33" });
   await expect(done).toContainText("Counted");
   await expect(done.getByRole("link", { name: "Sign off" })).toHaveCount(0);
-  for (const item of ["Evaluation", "Disagreements", "Dataset"]) {
+  expect(await menuHas(page, done, "Dataset")).toBe(true);
+  for (const item of ["Evaluation", "Disagreements"]) {
     expect(await menuHas(page, done, item)).toBe(false);
   }
   await chooseFromMenu(page, done, "Results");
@@ -163,7 +164,7 @@ test("the task list names the kind, shows who is done and offers no review pages
 });
 
 test("review pages of a counting task point to its results", async ({ page }) => {
-  for (const path of ["evaluation", "sign-off", "dataset", "disagreements"]) {
+  for (const path of ["evaluation", "sign-off", "disagreements"]) {
     await page.goto(`/tasks/${together}/${path}?as=DH`);
     await expect(page.getByTestId("issue-count-task-has-none")).toBeVisible();
   }
@@ -196,4 +197,42 @@ test("My work names counting and speaks of no review", async ({ page }) => {
   await card.first().locator("[data-list-row]").click();
   await expect(page.getByRole("button", { name: /^(Start|Continue) counting/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /guided review/ })).toHaveCount(0);
+});
+
+test("a submitted count is frozen as a dataset with the numbers of the results page", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const task = await createTask(page, "together");
+  await page.goto(`/tasks/${task.id}/dataset?as=DH`);
+  await expect(page.getByTestId("dataset-refusal")).toContainText("No slide is ready yet");
+  await submitAs(page, "LM", task.id);
+  await page.goto(`/tasks/${task.id}/results?as=DH`);
+  const row = page.getByTestId("count-slide");
+  await expect(row.getByTestId("count-share")).toContainText("%");
+  const counted = ((await row.getByRole("cell").nth(2).textContent()) ?? "").replace(/\D/g, "");
+  await page.getByTestId("count-dataset").click();
+  const screen = page.getByTestId("dataset-screen");
+  await expect(screen).toContainText("Submitted slides");
+  await expect(screen.getByTestId("dataset-count-ai-confirmed")).toContainText(counted);
+  await expect(screen).toContainText("Positive");
+  await expect(screen.getByRole("heading", { name: "Patch exports" })).toHaveCount(0);
+  await screen.getByTestId("dataset-freeze").click();
+  await expect(screen.getByTestId("dataset-versions")).toContainText("1");
+});
+
+test("a read-only link shows a count with letters in place of names", async ({ page, context }) => {
+  await page.goto(`/tasks/${ownDone}/results?as=DH`);
+  await expect(page.getByTestId("count-person").first()).toBeVisible();
+  await page.getByRole("button", { name: "Read-only link" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: /Make a link/ }).click();
+  const field = dialog.getByRole("textbox", { name: "New link" });
+  await expect(field).toHaveValue(/\/shared-reports\/\w+$/);
+  const reader = await context.newPage();
+  await reader.goto(new URL(await field.inputValue()).pathname);
+  const table = reader.getByRole("table", { name: "Stained cells" });
+  await expect(table).toContainText("%");
+  await expect(table.getByRole("cell", { name: "A", exact: true })).toBeVisible();
+  await expect(reader.locator("main")).not.toContainText(/Mal\u00e1|Markov\u00e1/);
 });
