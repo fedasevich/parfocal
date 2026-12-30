@@ -325,6 +325,7 @@ export function CountOutlines({
       data-hidden={hiding || undefined}
       data-group={group}
       data-selected={selected.size}
+      data-looks-at={[left, top, width].map(Math.round).join()}
       data-picked={only ?? ""}
       data-picked-at={
         centre === null || width <= 0

@@ -53,6 +53,40 @@ describe("split and merge geometry", () => {
     assert.equal(mergeRings([box(0, 0, 10, 10)]), null);
   });
 
+  test("cells with a small gap merge, keep their outer edges, and a wider gap is refused", () => {
+    const cells = [box(0, 0, 40, 40), box(43, 0, 80, 40)];
+    assert.equal(mergeRings(cells), null);
+    assert.equal(mergeRings(cells, 2), null);
+    const merged = mergeRings(cells, 4);
+    assert.ok(merged !== null);
+    assert.deepEqual([Math.min(...xs(merged)), Math.max(...xs(merged))], [0, 80]);
+    for (const corner of [
+      [0, 0],
+      [80, 0],
+      [80, 40],
+      [0, 40],
+    ])
+      assert.ok(merged.some(([x, y]) => x === corner[0] && y === corner[1]));
+  });
+
+  test("a notch away from the gap stays, and corners that meet are joined", () => {
+    const notched: Ring = [
+      [0, 0],
+      [40, 0],
+      [40, 40],
+      [22, 40],
+      [21, 20],
+      [19, 20],
+      [18, 40],
+      [0, 40],
+    ];
+    const merged = mergeRings([notched, box(42, 0, 80, 40)], 4);
+    assert.ok(merged !== null);
+    assert.ok(merged.some(([x, y]) => x === 21 && y === 20));
+    assert.ok(mergeRings([box(0, 0, 20, 20), box(20, 20, 40, 40)], 4) !== null);
+    assert.equal(mergeRings([box(0, 0, 20, 20), box(21, 0, 40, 20), box(60, 0, 80, 20)], 4), null);
+  });
+
   test("the parts of a painted map are its outer rings without holes", () => {
     const hole = [...box(2, 2, 4, 4)].reverse();
     assert.equal(partsOf([box(0, 0, 10, 10), hole]).length, 1);

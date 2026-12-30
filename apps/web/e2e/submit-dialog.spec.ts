@@ -98,7 +98,7 @@ test("marking the last object enables Submit at once with a one-shot halo, opens
   const submit = page.getByTestId("top-submit");
   await expect(submit).toBeVisible();
   await expect(submit).toBeDisabled();
-  await expect(submit).toHaveAttribute("title", "3 objects are still open.");
+  await expect(submit).toHaveAccessibleDescription("3 objects are still open.");
 
   await page.evaluate(() => {
     (window as unknown as { __submitLog: { holdWrites: boolean } }).__submitLog.holdWrites = true;

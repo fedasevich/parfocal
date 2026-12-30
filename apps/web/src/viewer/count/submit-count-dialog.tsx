@@ -19,19 +19,23 @@ const longestReason = 500;
 
 export function SubmitCountDialog({
   kind,
+  slideNumber,
   numbers,
   shared,
   sending,
   failed,
   onClose,
+  onCannot,
   onSubmit,
 }: {
   kind: SubmitKind | null;
+  slideNumber: number;
   numbers: CountNumbers | null;
   shared: boolean;
   sending: boolean;
   failed: boolean;
   onClose: () => void;
+  onCannot: () => void;
   onSubmit: (reason: string | null) => void;
 }) {
   const { t } = useLingui();
@@ -60,7 +64,7 @@ export function SubmitCountDialog({
             {cannot ? (
               <Trans>This slide cannot be counted</Trans>
             ) : (
-              <Trans>Submit this count</Trans>
+              <Trans>Submit slide {slideNumber}</Trans>
             )}
           </DialogTitle>
           <DialogDescription>
@@ -122,17 +126,28 @@ export function SubmitCountDialog({
           </p>
         ) : null}
         <DialogFooter>
-          <Button variant="secondary" onClick={onClose}>
-            <Trans>Go on counting</Trans>
+          {cannot ? null : (
+            <Button variant="ghost" className="sm:mr-auto" disabled={sending} onClick={onCannot}>
+              <Trans>Cannot be counted</Trans>
+            </Button>
+          )}
+          <Button
+            variant="secondary"
+            data-testid="dialog-cancel"
+            disabled={sending}
+            onClick={onClose}
+          >
+            <Trans>Cancel</Trans>
           </Button>
           <Button
             ref={main}
+            data-testid="dialog-submit"
             variant="primary"
             busy={sending}
             disabled={cannot && told === ""}
             onClick={() => onSubmit(cannot ? told : null)}
           >
-            {cannot ? <Trans>Submit as not countable</Trans> : <Trans>Submit the count</Trans>}
+            {cannot ? <Trans>Submit as not countable</Trans> : <Trans>Submit</Trans>}
           </Button>
         </DialogFooter>
       </DialogContent>

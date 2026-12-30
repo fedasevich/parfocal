@@ -20,7 +20,7 @@ type SlideSubmittedDialogProps = {
   primaryLabel: string;
   status: string;
   onPrimary: () => void;
-  onDiffer: () => void;
+  onDiffer?: (() => void) | undefined;
   onBreak: () => void;
   onClose?: (() => void) | undefined;
 };
@@ -99,9 +99,11 @@ function SlideSubmittedDialog({
             {primaryLabel}
             <Keycap keys="↵" />
           </Button>
-          <Button size="lg" onClick={onDiffer}>
-            <Trans>See where we differ</Trans>
-          </Button>
+          {onDiffer === undefined ? null : (
+            <Button size="lg" onClick={onDiffer}>
+              <Trans>See where we differ</Trans>
+            </Button>
+          )}
           <Button size="lg" onClick={onBreak}>
             <Trans>Take a break</Trans>
           </Button>

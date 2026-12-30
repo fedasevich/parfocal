@@ -3,6 +3,7 @@ import { Icon } from "@parfocal/ui/components/icon";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { type BlockRect, type Point, placeBar } from "./cell-jump.ts";
 import { type TypeId, type TypeOption, typeOptions } from "./type-bar.ts";
+import { cellBarButton, cellBarFrame } from "./type-bar-look.ts";
 
 const ringRadius = 24;
 const barHeight = 48;
@@ -58,7 +59,7 @@ export function TypeBar({
       data-chosen={chosen ?? ""}
       title={disabledReason}
       data-theme="dark"
-      className="pointer-events-auto absolute z-4 flex items-center gap-1 rounded-zone border border-line bg-chrome p-1 text-fg shadow-pop"
+      className={cellBarFrame}
       style={{ left: box.left, top: box.top, width: box.width, height: box.height }}
     >
       {typeOptions.map((option) => (
@@ -69,7 +70,7 @@ export function TypeBar({
           disabled={disabledReason !== undefined}
           aria-pressed={chosen === option.id}
           onClick={() => onChoose(option)}
-          className="flex h-full min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-ctl border-0 bg-transparent px-2 text-body-sm font-medium whitespace-nowrap text-fg hover:bg-chrome-2 aria-pressed:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-60"
+          className={cellBarButton}
         >
           <Keycap action={option.action} keys={option.key} size="sm" />
           {option.label}

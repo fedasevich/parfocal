@@ -54,7 +54,7 @@ test("the top bar of RT-14 shows the task, the slide chip, the decision ring and
 
   const submit = bar(page).getByTestId("top-submit");
   await expect(submit).toBeDisabled();
-  await expect(submit).toHaveAttribute("title", "7 objects are still open.");
+  await expect(submit).toHaveAccessibleDescription("7 objects are still open.");
 
   await bar(page).getByTestId("progress-trigger").click();
   const popover = page.getByRole("dialog", { name: "Review progress" });
@@ -87,7 +87,7 @@ test("the top bar of RT-14 shows the task, the slide chip, the decision ring and
   }
   await expect(progress.getByTestId("decision-ring")).toHaveAttribute("aria-label", /^100% done/);
   await expect(submit).toBeEnabled();
-  await expect(submit).toHaveAttribute("title", "Send your decisions and answers on this slide");
+  await expect(submit).toHaveAccessibleDescription("Send your decisions and answers on this slide");
 
   await bar(page).getByTestId("progress-trigger").click();
   await expect(popover).toContainText("55 of 55");
@@ -136,22 +136,26 @@ test("a plain slide opened on the Opinion tab falls back to Objects", async ({ p
   await expect(page.getByText("No opinion asked")).toHaveCount(0);
 });
 
-test("the reason Submit waits stands beside it and the bar never overflows", async ({ page }) => {
+test("the reason Submit waits is a tooltip on the button at every width", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto(`/projects/${p07}/slides/${a1}?task=${rt14}&mode=review`);
   await ready(page);
   const submit = bar(page).getByTestId("top-submit");
-  const reason = bar(page).getByTestId("top-submit-reason");
-  await expect(reason).toHaveText("7 objects are still open.");
-  await expect(reason).toBeVisible();
+  const tip = page.getByTestId("top-submit-tip");
   await expect(submit).toHaveAccessibleDescription("7 objects are still open.");
+  await expect(submit).not.toHaveAttribute("title");
   const overflow = () => bar(page).evaluate((node) => node.scrollWidth - node.clientWidth);
-  await expect.poll(overflow).toBe(0);
-  for (const width of [1280, 1024]) {
+  for (const width of [1720, 1280, 1024]) {
     await page.setViewportSize({ width, height: 720 });
-    await expect(reason).toBeHidden();
-    await expect(submit).toHaveAccessibleDescription("7 objects are still open.");
+    await expect(tip).toHaveCount(0);
+    await submit.hover({ force: true });
+    await expect(tip).toHaveText("7 objects are still open.");
+    await page.mouse.move(400, 500);
+    await expect(tip).toHaveCount(0);
   }
+  await submit.focus();
+  await expect(submit).toBeFocused();
+  await expect(tip).toHaveText("7 objects are still open.");
   await page.setViewportSize({ width: 1280, height: 720 });
   await expect.poll(overflow).toBe(0);
 });

@@ -22,6 +22,10 @@ type CellsPanelProps = Omit<React.ComponentProps<"section">, "title"> & {
   onFoldChange?: ((folded: boolean) => void) | undefined;
   onClose?: (() => void) | undefined;
   columns?: number;
+  heading?: string | undefined;
+  amount?: string | undefined;
+  listLabel?: string | undefined;
+  stepKeys?: { readonly next: string; readonly previous: string } | undefined;
 };
 
 function keyList(keys: string[], orWord: string) {
@@ -47,6 +51,10 @@ function CellsPanel({
   onFoldChange,
   onClose,
   columns = 13,
+  heading,
+  amount,
+  listLabel,
+  stepKeys,
   className,
   children,
   ...props
@@ -62,7 +70,7 @@ function CellsPanel({
       data-slot="cells-panel"
       data-theme="dark"
       data-folded={fold || undefined}
-      aria-label={t`Cells in your sample`}
+      aria-label={heading ?? t`Cells in your sample`}
       className={cn(
         "flex min-h-0 flex-col gap-2.5 rounded-zone border border-line bg-chrome p-3 text-fg shadow-pop",
         fold && "py-2",
@@ -97,12 +105,14 @@ function CellsPanel({
         <div className="flex shrink-0 items-center gap-2" title={t`Drag to move the panel`}>
           <Icon name="target" className="text-fg-dim" />
           <b className="text-body-sm font-semibold">
-            <Trans>Cells in your sample</Trans>
+            {heading ?? <Trans>Cells in your sample</Trans>}
           </b>
           <span className="font-mono text-caption text-fg-dim">
-            <Trans>
-              {decided} of {total}
-            </Trans>
+            {amount ?? (
+              <Trans>
+                {decided} of {total}
+              </Trans>
+            )}
           </span>
           <span className="flex-1" />
           {rest && !fold ? (
@@ -140,7 +150,7 @@ function CellsPanel({
           <div
             {...cellStop}
             role="group"
-            aria-label={t`Sampled cells`}
+            aria-label={listLabel ?? t`Sampled cells`}
             data-slot="cells-panel-grid"
             className="-m-2.5 grid min-h-0 gap-1.5 overflow-x-hidden overflow-y-auto p-2.5"
             style={{ gridTemplateColumns: `repeat(${columns}, 40px)` }}
@@ -148,12 +158,19 @@ function CellsPanel({
             {children}
           </div>
           <span className="flex shrink-0 flex-wrap items-center gap-1 text-caption text-fg-dim">
-            <Trans>
-              <Keycap keys="←" size="sm" />
-              <Keycap keys="→" size="sm" />
-              <Keycap keys="↑" size="sm" />
-              <Keycap keys="↓" size="sm" /> pick a cell
-            </Trans>
+            {stepKeys === undefined ? (
+              <Trans>
+                <Keycap keys="←" size="sm" />
+                <Keycap keys="→" size="sm" />
+                <Keycap keys="↑" size="sm" />
+                <Keycap keys="↓" size="sm" /> pick a cell
+              </Trans>
+            ) : (
+              <Trans>
+                <Keycap action={stepKeys.next} size="sm" /> next cell ·{" "}
+                <Keycap action={stepKeys.previous} size="sm" /> previous cell
+              </Trans>
+            )}
             {answerKeys.length > 0 ? (
               <>
                 {" "}
@@ -173,8 +190,12 @@ function CellsPanel({
                 </Trans>
               </>
             ) : null}{" "}
-            · <Keycap keys="Esc" size="sm" />{" "}
-            {confirming ? t`cancel` : escUnselects ? t`unselect` : t`close`}
+            {stepKeys === undefined ? (
+              <>
+                · <Keycap keys="Esc" size="sm" />{" "}
+                {confirming ? t`cancel` : escUnselects ? t`unselect` : t`close`}
+              </>
+            ) : null}
           </span>
         </>
       )}

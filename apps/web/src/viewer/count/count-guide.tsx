@@ -2,7 +2,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@parfocal/ui/components/button";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { NumberStepper } from "@parfocal/ui/components/number-stepper";
-import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
 import type { ClassPaint } from "../class-paint.ts";
 import { DockCard } from "../inspector-slots.tsx";
@@ -10,12 +9,9 @@ import { StainHistogram } from "../stain/stain-histogram.tsx";
 import { StainOptions } from "../stain/stain-options.tsx";
 import { cutoffStep, gradeNames, isGraded, widestBand, withBand } from "../stain/stain-rules.ts";
 import { useStateNames } from "../stain/state-names.ts";
-import { steps } from "./count-tools.ts";
-import type { SubmitKind } from "./submit-count-dialog.tsx";
 import type { CountSession } from "./use-count-session.ts";
-import type { CountToolset } from "./use-count-tools.ts";
 
-function CutoffStep({
+function CutoffControls({
   session,
   classes,
   picked,
@@ -99,107 +95,42 @@ function CutoffStep({
   );
 }
 
-function UndefinedStep({ open, tools }: { open: number; tools: CountToolset }) {
-  if (open === 0)
-    return (
-      <Hint>
-        <Trans>No undefined cells are left.</Trans>
-      </Hint>
-    );
-  return (
-    <>
-      <Hint>
-        <Trans>
-          These cells lie close to the cutoff. Setting a state goes on to the next one. You can also
-          leave some undefined.
-        </Trans>
-      </Hint>
-      <div className="grid grid-cols-2 gap-1.5">
-        <Button onClick={() => tools.walk(-1)}>
-          <Trans>Previous</Trans>
-          <Keycap size="sm" action="kprev" />
-        </Button>
-        <Button onClick={() => tools.walk(1)}>
-          <Trans>Next</Trans>
-          <Keycap size="sm" action="knext" />
-        </Button>
-      </div>
-    </>
-  );
-}
-
 export function CountGuide({
   session,
-  tools,
   classes,
-  onForward,
-  onSubmit,
+  picked,
+  listOpen,
+  onList,
 }: {
   session: CountSession;
-  tools: CountToolset;
   classes: readonly ClassPaint[];
-  onForward: () => void;
-  onSubmit: (kind: SubmitKind) => void;
+  picked: number | null;
+  listOpen: boolean;
+  onList: () => void;
 }) {
   const { t } = useLingui();
   const { counted, canChange } = session;
   if (counted === null || !canChange) return null;
-  const { step } = tools;
   const open = counted.open.length;
-  const labels = { cutoff: t`1. Cutoff`, undefined: t`2. Undefined`, finish: t`3. Finish` };
   return (
     <DockCard section="objects" order={-5}>
-      <Zone aria-label={t`Steps of the count`} data-testid="count-guide" data-step={step}>
-        <SegmentedControl
-          fill
-          aria-label={t`Steps of the count`}
-          value={step}
-          onValueChange={(next) => {
-            const wanted = steps.find((item) => item === next);
-            if (wanted !== undefined) tools.setStep(wanted);
-          }}
-          options={steps.map((value) => ({ value, label: labels[value] }))}
-        />
-        {step === "cutoff" ? (
-          <CutoffStep
-            session={session}
-            classes={classes}
-            picked={typeof tools.only === "number" ? tools.only : null}
-          />
-        ) : null}
-        {step === "undefined" ? <UndefinedStep open={open} tools={tools} /> : null}
-        {step === "finish" ? (
-          <Hint>
-            {open === 0 ? (
-              <Trans>Every counted cell is decided. Submitting locks the count.</Trans>
-            ) : (
-              <Trans>
-                {open.toLocaleString("en-GB")} cells are still undefined. You can submit with them.
-              </Trans>
-            )}
-          </Hint>
-        ) : null}
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="primary" onClick={onForward} data-testid="count-forward">
-            {step === "cutoff" ? (
-              open > 0 ? (
-                <Trans>Go to the undefined cells</Trans>
-              ) : (
-                <Trans>Go to the finish</Trans>
-              )
-            ) : step === "undefined" ? (
-              <Trans>Go to the finish</Trans>
-            ) : (
-              <Trans>Submit the count</Trans>
-            )}
-            <Keycap size="sm" action="kstep" />
-          </Button>
-          {step === "finish" ? (
-            <Button variant="ghost" onClick={() => onSubmit("not-countable")}>
-              <Trans>Cannot be counted</Trans>
-            </Button>
-          ) : null}
-        </div>
+      <Zone title={<Trans>Cutoff</Trans>} aria-label={t`Cutoff`} data-testid="count-guide">
+        <CutoffControls session={session} classes={classes} picked={picked} />
+        <Button
+          className="justify-self-start"
+          aria-expanded={listOpen}
+          disabled={open === 0 && !listOpen}
+          onClick={onList}
+          data-testid="count-undefined-list"
+        >
+          {open === 0 ? (
+            <Trans>No undefined cells</Trans>
+          ) : listOpen ? (
+            <Trans>Hide the undefined cells</Trans>
+          ) : (
+            <Trans>Look at {open.toLocaleString("en-GB")} undefined cells</Trans>
+          )}
+        </Button>
       </Zone>
     </DockCard>
   );

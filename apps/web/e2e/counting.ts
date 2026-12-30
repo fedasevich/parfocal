@@ -12,7 +12,12 @@ export const rail = (page: Page) => page.getByTestId("count-rail");
 export const guide = (page: Page) => page.getByTestId("count-guide");
 export const card = (page: Page) => page.getByTestId("count-cell");
 export const drawnCells = (page: Page) => page.getByTestId("count-cells");
-export const save = (page: Page) => page.getByTestId("count-save");
+export const save = (page: Page) => page.getByTestId("count-rail");
+export const stateBar = (page: Page) => page.getByTestId("count-state-bar");
+export const stateButton = (page: Page, name: string) =>
+  stateBar(page).getByRole("button", { name: new RegExp(`^${name}`) });
+export const undefinedList = (page: Page) => page.getByTestId("count-cells-grid");
+export const topSubmit = (page: Page) => page.getByTestId("top-submit");
 export const share = (page: Page) => page.getByTestId("count-share");
 export const railButton = (page: Page, name: string) =>
   rail(page).getByRole("button", { name: new RegExp(`^${name} \\(`) });

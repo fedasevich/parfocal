@@ -3,7 +3,9 @@ import type { CountTool } from "./count-tools.ts";
 
 const icons: Readonly<Record<Exclude<CountTool, "count-merge" | "count-reshape">, IconName>> = {
   "count-select": "select",
+  "count-hand": "hand",
   "count-loop": "free",
+  "count-click": "smart",
   "count-add": "plus",
 };
 

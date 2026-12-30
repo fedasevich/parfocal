@@ -36,7 +36,7 @@ import { useChromeSampling, useTaskRun } from "../telemetry/use-task-timing.ts";
 import { ReviewCommentObjects, SlideReferences } from "./comment-reach.tsx";
 import { CompareHost, useStageCompare } from "./compare-host.tsx";
 import type { CompareInput } from "./compare-panes.tsx";
-import { CountScreen } from "./count/count-screen.tsx";
+import { type CountProgress, CountScreen } from "./count/count-screen.tsx";
 import { useEarlyResultSets } from "./early-result-sets.ts";
 import { FirstReadGuard } from "./first-read-guard.tsx";
 import { LiveTopBar } from "./live-top-bar.tsx";
@@ -206,6 +206,7 @@ function GuardedViewer({
   const onTab = onRouteTab ?? setOwnTab;
   const loaded = useSlideLoad(projectId, slideId, task);
   const [percent, setPercent] = useState<number | null>(null);
+  const [countProgress, setCountProgress] = useState<CountProgress | undefined>(undefined);
   const [peek, setPeek] = useState(false);
   const [shownSetIds, setShownSetIds] = useState<readonly string[]>([]);
   const [openFailed, setOpenFailed] = useState(false);
@@ -509,6 +510,8 @@ function GuardedViewer({
           taskId={countTask}
           slideId={slideId}
           onNext={openNext}
+          slideNumber={taskSlideIds.indexOf(slideId) + 1}
+          onProgress={setCountProgress}
         />
       ) : null}
       {modeRule.mode === "count" ? null : (
@@ -748,6 +751,7 @@ function GuardedViewer({
           }}
           onCompare={onLayout === undefined ? undefined : () => openCompare()}
           percent={percent}
+          countProgress={countProgress}
           progressNote={panel.openFailed ? t`Could not open` : undefined}
           objectTotal={areas.length}
           onPeek={() => setPeek(true)}

@@ -27,7 +27,7 @@ type Drag = {
   readonly start: Point;
   readonly from: { readonly x: number; readonly y: number };
   readonly adds: boolean;
-  readonly kind: "press" | "path" | "corner";
+  readonly kind: "press" | "box" | "path" | "corner";
   readonly corner: number;
   points: Point[];
   last: { x: number; y: number };
@@ -75,12 +75,21 @@ function Surface({
     const down = (event: PointerEvent) => {
       if (fingerPans(event) || event.button !== 0 || pan.held() || onControl(event.target)) return;
       if (event.target instanceof Element && event.target.closest(overTheSlide)) return;
-      event.stopPropagation();
-      event.preventDefault();
-      dropFocus(stage.ownerDocument);
       const { engine: view, tools: now } = latest.current;
-      interruptMotion(view);
-      capturePointer(stage, event.pointerId);
+      if (now.tool === "count-hand" || now.tool === "count-click") return;
+      const onHandle =
+        event.target instanceof Element &&
+        event.target.closest("[data-corner], [data-between]") !== null;
+      const draws = now.tool === "count-loop" || now.tool === "count-add";
+      const boxes = event.shiftKey && now.tool !== "count-reshape";
+      const holds = onHandle || draws || boxes;
+      dropFocus(stage.ownerDocument);
+      if (holds) {
+        event.stopPropagation();
+        event.preventDefault();
+        interruptMotion(view);
+        capturePointer(stage, event.pointerId);
+      }
       const start = slideAt(view, stage, event);
       let corner = cornerAt(event);
       const between =
@@ -94,14 +103,13 @@ function Surface({
         });
         corner = from + 1;
       }
-      const draws = now.tool === "count-loop" || now.tool === "count-add";
       drag = {
         id: event.pointerId,
         start,
         from: { x: event.clientX, y: event.clientY },
         last: { x: event.clientX, y: event.clientY },
         adds: event.shiftKey || event.metaKey || event.ctrlKey,
-        kind: corner >= 0 ? "corner" : draws ? "path" : "press",
+        kind: corner >= 0 ? "corner" : draws ? "path" : boxes ? "box" : "press",
         corner,
         points: [start],
         moved: false,
@@ -113,11 +121,12 @@ function Surface({
         return;
       }
       if (event.pointerId !== drag.id) return;
+      const away = Math.hypot(event.clientX - drag.from.x, event.clientY - drag.from.y);
+      if (away > clickSlopScreenPixels) drag.moved = true;
+      if (drag.kind === "press") return;
       event.stopPropagation();
       if (pan.steer(event)) return;
       const { engine: view, tools: now } = latest.current;
-      const away = Math.hypot(event.clientX - drag.from.x, event.clientY - drag.from.y);
-      if (away > clickSlopScreenPixels) drag.moved = true;
       if (!drag.moved) return;
       const at = slideAt(view, stage, event);
       if (drag.kind === "corner") {
@@ -129,8 +138,8 @@ function Surface({
           });
         return;
       }
-      if (drag.kind === "press") {
-        if (now.tool !== "count-reshape") setDraft({ kind: "box", a: drag.start, b: at });
+      if (drag.kind === "box") {
+        setDraft({ kind: "box", a: drag.start, b: at });
         return;
       }
       for (const sample of strokeSamples(event)) {
@@ -143,17 +152,21 @@ function Surface({
     };
     const up = (event: PointerEvent) => {
       if (drag === null || event.pointerId !== drag.id) return;
-      event.stopPropagation();
       const done = drag;
       const { engine: view, tools: now } = latest.current;
+      if (done.kind === "press") {
+        drop();
+        if (!done.moved) now.pickAt(done.start, done.adds);
+        return;
+      }
+      event.stopPropagation();
       const at = slideAt(view, stage, event);
       releasePointer(stage, event.pointerId);
       drop();
       if (done.kind === "corner") return;
-      if (done.kind === "press") {
-        if (!done.moved) now.pickAt(at, done.adds);
-        else if (now.tool !== "count-reshape")
-          now.pickBox(done.start, at, done.adds || now.tool === "count-merge");
+      if (done.kind === "box") {
+        if (done.moved) now.pickBox(done.start, at, done.adds);
+        else now.pickAt(at, done.adds);
         return;
       }
       if (!done.moved) {
@@ -189,6 +202,23 @@ function Surface({
       pan.dispose();
     };
   }, [stage]);
+
+  const canBox = tools.tool === "count-select" || tools.tool === "count-merge";
+  useEffect(() => {
+    if (!canBox) return;
+    const view = stage.ownerDocument.defaultView ?? window;
+    const look = (event: KeyboardEvent) => stage.toggleAttribute("data-boxing", event.shiftKey);
+    const stop = () => stage.removeAttribute("data-boxing");
+    view.addEventListener("keydown", look);
+    view.addEventListener("keyup", look);
+    view.addEventListener("blur", stop);
+    return () => {
+      view.removeEventListener("keydown", look);
+      view.removeEventListener("keyup", look);
+      view.removeEventListener("blur", stop);
+      stop();
+    };
+  }, [stage, canBox]);
 
   const screen = (point: Point) => slideToScreen(camera, rect, point);
   const pathOf = (points: readonly Point[]) =>

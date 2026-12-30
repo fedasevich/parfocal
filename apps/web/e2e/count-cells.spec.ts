@@ -16,6 +16,8 @@ import {
   save,
   share,
   stageBox,
+  stateBar,
+  stateButton,
   walkToCell,
 } from "./counting.ts";
 
@@ -39,7 +41,9 @@ test("cells are selected by a click, a box and a loop, set by button and key, an
     await amount(page, "negative"),
     await amount(page, "undefined"),
   ];
-  await railButton(page, "Positive").click();
+  await expect(stateBar(page)).toHaveAttribute("data-place", "cell");
+  await stateButton(page, "Positive").click();
+  await expect(stateButton(page, "Positive")).toHaveAttribute("aria-pressed", "true");
   await expectAmount(page, "positive", positive + 1);
   await expectAmount(page, "undefined", open - 1);
   await expect(drawnCells(page)).toHaveAttribute("data-picked", String(cell));
@@ -50,10 +54,14 @@ test("cells are selected by a click, a box and a loop, set by button and key, an
 
   await page.keyboard.press("Escape");
   const box = await stageBox(page);
-  await drag(page, [
+  const corners = [
     { x: box.x + 200, y: box.y + 160 },
     { x: box.x + box.width - 260, y: box.y + box.height - 220 },
-  ]);
+  ];
+  await page.keyboard.down("Shift");
+  await drag(page, corners);
+  await page.keyboard.up("Shift");
+  await expect(stateBar(page)).toHaveAttribute("data-place", "bottom");
   await expect(page.getByTestId("count-selected")).toHaveText(/^\d+ cells selected$/);
   const boxed = Number(await drawnCells(page).getAttribute("data-selected"));
   expect(boxed).toBeGreaterThan(2);
@@ -98,11 +106,6 @@ test("a change that was not saved goes back with a message, and a newer cutoff n
   await expect(
     page.getByText("Simona Marková changed the cutoff to 0.30. Your cutoff was not saved."),
   ).toBeVisible();
-  await page
-    .getByRole("tab", { name: "1. Cutoff" })
-    .or(page.getByText("1. Cutoff"))
-    .first()
-    .click();
   await expect(page.getByTestId("count-cutoff")).toHaveText("0.30");
 });
 
@@ -121,7 +124,7 @@ test("cells are added, merged and reshaped, each is undone, and the table agrees
   const beside = { x: spot.x + 34, y: spot.y };
   await drag(page, around(beside, 30, 24));
   await expect(line(page)).toContainText("Is this cell positive or negative?");
-  await line(page).getByRole("button", { name: "Positive" }).click();
+  await stateButton(page, "Positive").click();
   await expectAmount(page, "positive", positive + 1);
   await expectAmount(page, "by-hand", byHand + 1);
   await saved(page);
@@ -290,7 +293,7 @@ test("a click on a cell tells its state, who decided it and what was measured", 
   await expect(details.getByTestId("cell-score")).toHaveText(/^0\.\d\d$/);
 
   await expect(details.getByRole("button", { name: "Negative" })).toHaveCount(0);
-  await railButton(page, "Negative").click();
+  await stateButton(page, "Negative").click();
   await expect(details.getByTestId("cell-state")).toHaveText("Negative");
   await expect(details.getByTestId("cell-why")).toContainText("Set by hand, Lenka Malá");
   await expect(details.getByTestId("cell-darkness")).toHaveText(darkness.toFixed(2));

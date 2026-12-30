@@ -736,8 +736,8 @@ msgstr "{0} can change the count again. The numbers are hidden until it is submi
 msgid "{0} cells"
 msgstr "{0} cells"
 
-#. placeholder {0}: open.toLocaleString("en-GB")
-#: src/viewer/count/count-guide.tsx
+#. placeholder {0}: openCount.toLocaleString("en-GB")
+#: src/viewer/count/count-screen.tsx
 msgid "{0} cells are still undefined. You can submit with them."
 msgstr "{0} cells are still undefined. You can submit with them."
 
@@ -3013,6 +3013,10 @@ msgstr "<0/> cancel"
 msgid "<0/> cancel <1/> remove this key"
 msgstr "<0/> cancel <1/> remove this key"
 
+#: ../../packages/ui/src/components/cells-panel.tsx
+msgid "<0/> next cell · <1/> previous cell"
+msgstr "<0/> next cell · <1/> previous cell"
+
 #: ../../packages/ui/src/components/command-palette.tsx
 msgid "<0/> run"
 msgstr "<0/> run"
@@ -3228,10 +3232,6 @@ msgstr "1 to 5"
 msgid "1 webhook connected"
 msgstr "1 webhook connected"
 
-#: src/viewer/count/count-guide.tsx
-msgid "1. Cutoff"
-msgstr "1. Cutoff"
-
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "1.5px solid #e5484d"
 msgstr "1.5px solid #e5484d"
@@ -3252,10 +3252,6 @@ msgstr "2 px"
 msgid "2 raised, 1 lowered"
 msgstr "2 raised, 1 lowered"
 
-#: src/viewer/count/count-guide.tsx
-msgid "2. Undefined"
-msgstr "2. Undefined"
-
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "2.5px solid #2563eb"
 msgstr "2.5px solid #2563eb"
@@ -3275,10 +3271,6 @@ msgstr "3 of 3"
 #: ../../packages/ui/src/components/display-panel.tsx
 msgid "3 px"
 msgstr "3 px"
-
-#: src/viewer/count/count-guide.tsx
-msgid "3. Finish"
-msgstr "3. Finish"
 
 #: ../../packages/ui/src/components/icon.tsx
 msgid "3D mouse"
@@ -3851,11 +3843,6 @@ msgstr "Add {0} to {1}?"
 #: src/screens/new-task/modals.tsx
 msgid "Add {count} slide{0}"
 msgstr "Add {count} slide{0}"
-
-#: src/viewer/count/count-line.tsx
-#: src/viewer/count/count-rail.tsx
-msgid "Add a cell"
-msgstr "Add a cell"
 
 #: src/screens/review/object-card.tsx
 msgid "Add a cell the AI missed"
@@ -4597,10 +4584,6 @@ msgstr "Also writes annotations.json in COCO form, one polygon per object clippe
 msgid "Always"
 msgstr "Always"
 
-#: src/viewer/count/count-rail.tsx
-msgid "An added cell is positive or negative."
-msgstr "An added cell is positive or negative."
-
 #: src/app-tour/tour-chapters.ts
 msgid "An annotate task gives an expert a slide to draw on. The task panel shows what is asked and how many objects are checked."
 msgstr "An annotate task gives an expert a slide to draw on. The task panel shows what is asked and how many objects are checked."
@@ -5187,6 +5170,7 @@ msgstr "Back to my work"
 #: src/screens/disagreements/adjudicator-view.tsx
 #: src/screens/disagreements/queue-screen.tsx
 #: src/screens/review/next-slide-card.tsx
+#: src/viewer/count/count-submitted.tsx
 #: src/viewer/narrow-screen-gate.tsx
 #: src/viewer/stage-issue-cards.tsx
 msgid "Back to My work"
@@ -5691,6 +5675,7 @@ msgstr "cancel"
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/upload-page.tsx
 #: src/screens/upload/viewer-flow.tsx
+#: src/viewer/count/submit-count-dialog.tsx
 #: src/viewer/stage-opinion.tsx
 #: src/viewer/stage-outline-tools.tsx
 #: src/viewer/stage-shape-edit.tsx
@@ -5756,8 +5741,8 @@ msgstr "Cancelling, keeping the finished tiles"
 msgid "Cannot be computed"
 msgstr "Cannot be computed"
 
-#: src/viewer/count/count-guide.tsx
 #: src/viewer/count/count-screen.tsx
+#: src/viewer/count/submit-count-dialog.tsx
 msgid "Cannot be counted"
 msgstr "Cannot be counted"
 
@@ -5782,6 +5767,10 @@ msgstr "Cell"
 #: src/viewer/stage-result-cells.tsx
 msgid "Cell {0}"
 msgstr "Cell {0}"
+
+#: src/viewer/count/count-cells-grid.tsx
+msgid "Cell {cell}"
+msgstr "Cell {cell}"
 
 #: src/screens/evaluation/report-pages.tsx
 msgid "Cell agreement between reviewers"
@@ -6421,6 +6410,10 @@ msgstr "Clear the key"
 msgid "Clear the search"
 msgstr "Clear the search"
 
+#: src/viewer/count/count-state-bar.tsx
+msgid "Clear the selection"
+msgstr "Clear the selection"
+
 #: src/viewer/count/count-line.tsx
 msgid "clears"
 msgstr "clears"
@@ -6434,16 +6427,20 @@ msgid "Click a block on the page to set its title, width and fields."
 msgstr "Click a block on the page to set its title, width and fields."
 
 #: src/viewer/count/count-line.tsx
-msgid "Click a cell or drag a box"
-msgstr "Click a cell or drag a box"
-
-#: src/viewer/count/count-rail.tsx
-msgid "Click a cell or drag a box. Shift adds to the selection."
-msgstr "Click a cell or drag a box. Shift adds to the selection."
-
-#: src/viewer/count/count-line.tsx
 msgid "Click a cell to see its details"
 msgstr "Click a cell to see its details"
+
+#: src/viewer/count/count-line.tsx
+msgid "Click a cell, or hold Shift and drag a box"
+msgstr "Click a cell, or hold Shift and drag a box"
+
+#: src/viewer/count/count-rail.tsx
+msgid "Click a cell, or hold Shift to add cells and to drag a box."
+msgstr "Click a cell, or hold Shift to add cells and to drag a box."
+
+#: src/viewer/count/count-rail.tsx
+msgid "Click a missed cell and the AI outlines it."
+msgstr "Click a missed cell and the AI outlines it."
 
 #: ../../packages/ui/src/components/smart-minimap.tsx
 msgid "Click a place to go there ·"
@@ -6472,6 +6469,10 @@ msgstr "Click keeps only this type. Shift and click drops it."
 #: src/viewer/count/count-line.tsx
 msgid "Click the cell to reshape"
 msgstr "Click the cell to reshape"
+
+#: src/viewer/count/count-line.tsx
+msgid "Click the middle of a missed cell"
+msgstr "Click the middle of a missed cell"
 
 #: src/viewer/count/count-line.tsx
 msgid "Click the parts of one cell"
@@ -7228,6 +7229,10 @@ msgstr "Counting"
 msgid "Counting options"
 msgstr "Counting options"
 
+#: src/viewer/count/count-submitted.tsx
+msgid "Counting stained cells"
+msgstr "Counting stained cells"
+
 #: src/shell/review-task-only.tsx
 msgid "Counting tasks have no dataset"
 msgstr "Counting tasks have no dataset"
@@ -7432,6 +7437,7 @@ msgid "Cut the patches"
 msgstr "Cut the patches"
 
 #: src/screens/admin/workspace-settings.tsx
+#: src/viewer/count/count-guide.tsx
 msgid "Cutoff"
 msgstr "Cutoff"
 
@@ -8235,6 +8241,14 @@ msgstr "Drag to another corner. Double-click to place it automatically"
 msgid "Drag to move the panel"
 msgstr "Drag to move the panel"
 
+#: src/viewer/count/count-line.tsx
+msgid "Drag to move the slide"
+msgstr "Drag to move the slide"
+
+#: src/viewer/count/count-rail.tsx
+msgid "Drag to move the slide."
+msgstr "Drag to move the slide."
+
 #: src/screens/review/slide-still.tsx
 msgid "Drag to move, scroll to zoom"
 msgstr "Drag to move, scroll to zoom"
@@ -8250,6 +8264,11 @@ msgstr "Drag to swipe between the two sets"
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Drag, or middle-drag"
 msgstr "Drag, or middle-drag"
+
+#: src/viewer/count/count-line.tsx
+#: src/viewer/count/count-rail.tsx
+msgid "Draw a cell"
+msgstr "Draw a cell"
 
 #: src/viewer/stage-shape-edit.tsx
 msgid "Draw a line across {object} to split it into parts."
@@ -8415,6 +8434,10 @@ msgstr "Drop slides, results or a whole folder"
 #: src/screens/project/slides-empty.tsx
 msgid "Drop slides, results or a whole folder here"
 msgstr "Drop slides, results or a whole folder here"
+
+#: src/viewer/count/count-state-bar.tsx
+msgid "Drop this cell"
+msgstr "Drop this cell"
 
 #: ../../packages/ui/src/components/drop-overlay.tsx
 msgid "Drop to upload into {projectCode}"
@@ -8886,10 +8909,6 @@ msgstr "Every change you make now is listed with the evaluation."
 #: src/screens/admin/connect-model.tsx
 msgid "Every class has a match."
 msgstr "Every class has a match."
-
-#: src/viewer/count/count-guide.tsx
-msgid "Every counted cell is decided. Submitting locks the count."
-msgstr "Every counted cell is decided. Submitting locks the count."
 
 #: src/annotations/slide-export.ts
 msgid "Every drawn shape with its type and layer, readable by QuPath and most map tools"
@@ -9972,10 +9991,6 @@ msgstr "Go home"
 msgid "Go on as myself"
 msgstr "Go on as myself"
 
-#: src/viewer/count/submit-count-dialog.tsx
-msgid "Go on counting"
-msgstr "Go on counting"
-
 #: src/viewer/stage-shape-edit.tsx
 msgid "Go on drawing"
 msgstr "Go on drawing"
@@ -10053,10 +10068,6 @@ msgstr "Go to the email"
 msgid "Go to the field"
 msgstr "Go to the field"
 
-#: src/viewer/count/count-guide.tsx
-msgid "Go to the finish"
-msgstr "Go to the finish"
-
 #: src/screens/admin/api-section.tsx
 #: src/screens/admin/templates.tsx
 msgid "Go to the name"
@@ -10070,10 +10081,6 @@ msgstr "Go to the slide"
 #: src/screens/home/announcements.tsx
 msgid "Go to the text"
 msgstr "Go to the text"
-
-#: src/viewer/count/count-guide.tsx
-msgid "Go to the undefined cells"
-msgstr "Go to the undefined cells"
 
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Goes into the dataset"
@@ -10345,6 +10352,10 @@ msgstr "Hide the steps"
 #: src/screens/review/type-bar.tsx
 msgid "Hide the type bar"
 msgstr "Hide the type bar"
+
+#: src/viewer/count/count-guide.tsx
+msgid "Hide the undefined cells"
+msgstr "Hide the undefined cells"
 
 #: src/screens/admin/connect-model.tsx
 #: src/screens/onboarding/auth-inputs.tsx
@@ -10952,6 +10963,7 @@ msgid "Is the slide already in the project? Open it there, choose Annotate and p
 msgstr "Is the slide already in the project? Open it there, choose Annotate and press Add a result set in the Display tab."
 
 #: src/viewer/count/count-line.tsx
+#: src/viewer/count/count-state-bar.tsx
 msgid "Is this cell positive or negative?"
 msgstr "Is this cell positive or negative?"
 
@@ -12021,7 +12033,6 @@ msgstr "Lock times, model tiers, what new work starts with and announcements"
 #: ../../packages/ui/src/components/lockable-row.tsx
 #: ../../packages/ui/src/components/viewer-tools.tsx
 #: src/screens/settings/settings-screen.tsx
-#: src/viewer/count/count-rail.tsx
 msgid "Locked"
 msgstr "Locked"
 
@@ -12068,6 +12079,11 @@ msgstr "Logo letters"
 #: src/viewer/slide-notice-list.tsx
 msgid "Look"
 msgstr "Look"
+
+#. placeholder {0}: open.toLocaleString("en-GB")
+#: src/viewer/count/count-guide.tsx
+msgid "Look at {0} undefined cells"
+msgstr "Look at {0} undefined cells"
 
 #: src/viewer/stage-learner.tsx
 msgid "Look at the first one"
@@ -12343,6 +12359,10 @@ msgstr "Measure it"
 #: src/viewer/count/count-screen.tsx
 msgid "Measure the stain"
 msgstr "Measure the stain"
+
+#: src/viewer/count/count-screen.tsx
+msgid "Measure the stain first"
+msgstr "Measure the stain first"
 
 #: ../../packages/ui/src/components/viewer-tools.tsx
 msgid "Measured {label}"
@@ -13109,7 +13129,6 @@ msgstr "Newest first"
 #: src/screens/upload/upload-page.tsx
 #: src/screens/upload/viewer-flow.tsx
 #: src/study/participant-screen.tsx
-#: src/viewer/count/count-guide.tsx
 #: src/viewer/stage-guided-card.tsx
 msgid "Next"
 msgstr "Next"
@@ -13157,10 +13176,6 @@ msgstr "Next step"
 msgid "Next task"
 msgstr "Next task"
 
-#: src/viewer/count/count-rail.tsx
-msgid "Next undefined cell"
-msgstr "Next undefined cell"
-
 #: src/screens/sign-off/sign-off-screen.tsx
 msgid "Next version"
 msgstr "Next version"
@@ -13168,6 +13183,11 @@ msgstr "Next version"
 #: src/screens/onboarding/setup-screen.tsx
 msgid "next, after this"
 msgstr "next, after this"
+
+#. placeholder {0}: place + 1
+#: src/viewer/count/count-submitted.tsx
+msgid "Next, slide {0} of {total}"
+msgstr "Next, slide {0} of {total}"
 
 #. placeholder {0}: segment.after.title
 #. placeholder {0}: target.object
@@ -13693,13 +13713,13 @@ msgstr "No two actions share a key."
 msgid "No type"
 msgstr "No type"
 
+#: src/viewer/count/count-guide.tsx
+msgid "No undefined cells"
+msgstr "No undefined cells"
+
 #: src/viewer/count/use-count-tools.ts
 msgid "No undefined cells are left"
 msgstr "No undefined cells are left"
-
-#: src/viewer/count/count-guide.tsx
-msgid "No undefined cells are left."
-msgstr "No undefined cells are left."
 
 #: src/viewer/count/submit-count-dialog.tsx
 msgid "No undefined cells remain."
@@ -13962,10 +13982,6 @@ msgstr "Not recorded"
 #: src/screens/ai-runs/launch-rows.tsx
 msgid "Not run here"
 msgstr "Not run here"
-
-#: src/viewer/count/count-rail.tsx
-msgid "Not saved"
-msgstr "Not saved"
 
 #: src/screens/review/object-card.tsx
 msgid "Not saved yet. It saves when the connection is back."
@@ -14614,6 +14630,11 @@ msgstr "One change takes at most 5,000 cells. Keys 1 to 9 retype them, X deletes
 msgid "One class mask per tile."
 msgstr "One class mask per tile."
 
+#: src/viewer/count/count-line.tsx
+#: src/viewer/count/count-rail.tsx
+msgid "One click"
+msgstr "One click"
+
 #: src/results/add-result-set.tsx
 msgid "One file at a time: .geojson, .json, .csv, .tsv, .png, .tif or .tiff. Parfocal checks it after Save."
 msgstr "One file at a time: .geojson, .json, .csv, .tsv, .png, .tif or .tiff. Parfocal checks it after Save."
@@ -14929,8 +14950,10 @@ msgstr "Open results"
 msgid "Open Settings"
 msgstr "Open Settings"
 
+#. placeholder {0}: place + 1
 #. placeholder {0}: position + 1
 #: src/screens/review/next-slide-card.tsx
+#: src/viewer/count/count-submitted.tsx
 msgid "Open slide {0}"
 msgstr "Open slide {0}"
 
@@ -15481,6 +15504,8 @@ msgid "Pair results by"
 msgstr "Pair results by"
 
 #: ../../packages/ui/src/components/icon.tsx
+#: src/viewer/count/count-line.tsx
+#: src/viewer/count/count-rail.tsx
 #: src/viewer/stage-rail.tsx
 msgid "Pan"
 msgstr "Pan"
@@ -16281,7 +16306,6 @@ msgid "Preview the report"
 msgstr "Preview the report"
 
 #: src/screens/disagreements/adjudicator-view.tsx
-#: src/viewer/count/count-guide.tsx
 #: src/viewer/stage-guided-card.tsx
 msgid "Previous"
 msgstr "Previous"
@@ -18310,10 +18334,6 @@ msgstr "Save tasks"
 msgid "Save template"
 msgstr "Save template"
 
-#: src/viewer/count/count-rail.tsx
-msgid "Saved"
-msgstr "Saved"
-
 #. placeholder {0}: outcome.name
 #. placeholder {0}: phase.name
 #. placeholder {0}: result.name
@@ -18379,7 +18399,6 @@ msgstr "Saves exactly these objects once, with a number and a checksum, so you c
 
 #: ../../packages/ui/src/components/viewer-notices.tsx
 #: src/screens/input-traces/input-traces.tsx
-#: src/viewer/count/count-rail.tsx
 msgid "Saving"
 msgstr "Saving"
 
@@ -18698,10 +18717,6 @@ msgstr "Select and show it"
 msgid "Select cells first, then set a state"
 msgstr "Select cells first, then set a state"
 
-#: src/viewer/count/count-rail.tsx
-msgid "Select cells first."
-msgstr "Select cells first."
-
 #. placeholder {0}: typeof title === "string" ? title : ""
 #: ../../packages/ui/src/components/evaluation-report.tsx
 msgid "Select the block {0}"
@@ -18782,6 +18797,10 @@ msgstr "Send to experts"
 #: src/screens/disagreements/queue-screen.tsx
 msgid "Send to someone else"
 msgstr "Send to someone else"
+
+#: src/viewer/count/count-screen.tsx
+msgid "Send your count of this slide"
+msgstr "Send your count of this slide"
 
 #: src/viewer/live-top-bar.tsx
 msgid "Send your decisions and answers on this slide"
@@ -18930,10 +18949,6 @@ msgstr "Set up the workspace"
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Sets the category"
 msgstr "Sets the category"
-
-#: src/viewer/count/count-rail.tsx
-msgid "Sets the selected cells."
-msgstr "Sets the selected cells."
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Sets the wheel, drag and key defaults. Change any of it later in Settings."
@@ -19730,6 +19745,11 @@ msgstr "Slide"
 msgid "Slide · {0} {1}"
 msgstr "Slide · {0} {1}"
 
+#. placeholder {0}: place + 1
+#: src/viewer/count/count-submitted.tsx
+msgid "Slide {0}"
+msgstr "Slide {0}"
+
 #. placeholder {0}: slidePosition(resume.position, resume.slides_assigned)
 #. placeholder {0}: slidePosition(resume.position, task.slides_assigned)
 #. placeholder {1}: resume.slides_assigned
@@ -19745,6 +19765,10 @@ msgstr "Slide {0} of {1}"
 #: src/screens/my-work/to-review-tab.tsx
 msgid "Slide {0} of {1}, folder {2}"
 msgstr "Slide {0} of {1}, folder {2}"
+
+#: src/viewer/count/count-submitted.tsx
+msgid "Slide {place} submitted"
+msgstr "Slide {place} submitted"
 
 #. placeholder {0}: list.total
 #: src/viewer/live-progress.tsx
@@ -20456,6 +20480,11 @@ msgstr "Starts in"
 msgid "State"
 msgstr "State"
 
+#. placeholder {0}: count.toLocaleString("en-GB")
+#: src/viewer/count/count-state-bar.tsx
+msgid "State of {0} selected cells"
+msgstr "State of {0} selected cells"
+
 #: src/screens/admin/people.tsx
 #: src/screens/admin/sections.tsx
 #: src/screens/ai-runs/ai-runs-screen.tsx
@@ -20483,6 +20512,10 @@ msgstr "stays after an answer"
 msgid "Stays for"
 msgstr "Stays for"
 
+#: src/viewer/count/count-submitted.tsx
+msgid "Stays open until you pick. A project owner can open the count again."
+msgstr "Stays open until you pick. A project owner can open the count again."
+
 #: src/screens/review/next-slide-card.tsx
 msgid "Stays open until you pick. Your review can be changed until sign-off."
 msgstr "Stays open until you pick. Your review can be changed until sign-off."
@@ -20509,10 +20542,6 @@ msgstr "Steps"
 #: ../../packages/ui/src/components/findings-panel.tsx
 msgid "Steps for area {number}"
 msgstr "Steps for area {number}"
-
-#: src/viewer/count/count-guide.tsx
-msgid "Steps of the count"
-msgstr "Steps of the count"
 
 #: ../../packages/ui/src/components/analysis-cards.tsx
 msgid "Steps to settle"
@@ -20695,8 +20724,9 @@ msgstr "Style"
 #: ../../packages/ui/src/components/analysis-cards.tsx
 #: ../../packages/ui/src/components/review-top-bar.tsx
 #: ../../packages/ui/src/components/systematic-scan.tsx
-#: src/viewer/live-top-bar.tsx
+#: src/viewer/count/submit-count-dialog.tsx
 #: src/viewer/stage-opinion.tsx
+#: src/viewer/top-submit.tsx
 msgid "Submit"
 msgstr "Submit"
 
@@ -20717,18 +20747,10 @@ msgstr "Submit opens the next slide"
 msgid "Submit slide"
 msgstr "Submit slide"
 
+#: src/viewer/count/submit-count-dialog.tsx
 #: src/viewer/stage-opinion.tsx
 msgid "Submit slide {slideNumber}"
 msgstr "Submit slide {slideNumber}"
-
-#: src/viewer/count/count-guide.tsx
-#: src/viewer/count/submit-count-dialog.tsx
-msgid "Submit the count"
-msgstr "Submit the count"
-
-#: src/viewer/count/submit-count-dialog.tsx
-msgid "Submit this count"
-msgstr "Submit this count"
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Submit your opinion form"
@@ -20756,8 +20778,8 @@ msgstr "Submitted by {0}"
 msgid "Submitted by {who}."
 msgstr "Submitted by {who}."
 
-#: src/viewer/live-top-bar.tsx
 #: src/viewer/stage-opinion.tsx
+#: src/viewer/top-submit.tsx
 msgid "Submitting"
 msgstr "Submitting"
 
@@ -21237,6 +21259,10 @@ msgstr "that layer is hidden or locked"
 #: src/screens/refusals.ts
 msgid "That object is no longer in this result, so nothing was changed. Reload the slide and try again."
 msgstr "That object is no longer in this result, so nothing was changed. Reload the slide and try again."
+
+#: src/viewer/count/use-count-tools.ts
+msgid "That outline is too large for one cell. Click closer to its middle."
+msgstr "That outline is too large for one cell. Click closer to its middle."
 
 #: src/viewer/count/use-count-tools.ts
 msgid "That outline is too large for one cell. Zoom in and draw it again."
@@ -22768,12 +22794,8 @@ msgid "These apply in guided review."
 msgstr "These apply in guided review."
 
 #: src/viewer/count/use-count-tools.ts
-msgid "These cells do not touch. Only cells that touch can be merged."
-msgstr "These cells do not touch. Only cells that touch can be merged."
-
-#: src/viewer/count/count-guide.tsx
-msgid "These cells lie close to the cutoff. Setting a state goes on to the next one. You can also leave some undefined."
-msgstr "These cells lie close to the cutoff. Setting a state goes on to the next one. You can also leave some undefined."
+msgid "These cells are too far apart. Only cells that touch or almost touch can be merged."
+msgstr "These cells are too far apart. Only cells that touch or almost touch can be merged."
 
 #: src/annotations/task-export.ts
 msgid "These filters leave no object. Choose more slides, classes or origins, then freeze again."
@@ -22897,6 +22919,10 @@ msgstr "This browser holds an older task set, not the {0} round 5 tasks. A parti
 msgid "This browser kept your last change. Go on editing it, or discard it."
 msgstr "This browser kept your last change. Go on editing it, or discard it."
 
+#: src/viewer/count/use-count-tools.ts
+msgid "This cell is already counted"
+msgstr "This cell is already counted"
+
 #: src/screens/project/settings-tab.tsx
 msgid "This color is hard to tell apart from another class or a mark. Pick another color."
 msgstr "This color is hard to tell apart from another class or a mark. Pick another color."
@@ -22908,10 +22934,6 @@ msgstr "This computer"
 #: src/app-tour/tour-host.tsx
 msgid "This control is not on the page now, so the tour cannot point at it. Press Next."
 msgstr "This control is not on the page now, so the tour cannot point at it. Press Next."
-
-#: src/viewer/count/count-rail.tsx
-msgid "This count cannot be changed."
-msgstr "This count cannot be changed."
 
 #: src/viewer/count/count-line.tsx
 msgid "This count is locked. Click a cell to see its details"
@@ -23155,6 +23177,10 @@ msgstr "This slide is signed off"
 #: src/viewer/annotate-task-panel.tsx
 msgid "This slide is signed off and its layer is locked."
 msgstr "This slide is signed off and its layer is locked."
+
+#: src/viewer/top-submit.tsx
+msgid "This slide is submitted"
+msgstr "This slide is submitted"
 
 #: ../../packages/ui/src/components/annotate-task.tsx
 msgid "This slide locks for everyone once you sign it off."
@@ -23626,10 +23652,10 @@ msgstr "True positives"
 #: src/screens/small-modals.tsx
 #: src/shell/issue-pages.tsx
 #: src/viewer/count/count-screen.tsx
-#: src/viewer/live-top-bar.tsx
 #: src/viewer/open-failure-alert.tsx
 #: src/viewer/picked-cell-retype.tsx
 #: src/viewer/stage-opinion.tsx
+#: src/viewer/top-submit.tsx
 msgid "Try again"
 msgstr "Try again"
 
@@ -23916,6 +23942,7 @@ msgstr "unchecked AI cells are left out of the export"
 msgid "Unchecked AI cells in the export"
 msgstr "Unchecked AI cells in the export"
 
+#: src/viewer/count/count-cells-grid.tsx
 #: src/viewer/stain/state-names.ts
 msgid "Undefined"
 msgstr "Undefined"
@@ -23928,6 +23955,7 @@ msgstr "Undefined cell {0} of {1}"
 
 #: src/screens/count-results/count-results-screen.tsx
 #: src/screens/count-results/slide-agreement.tsx
+#: src/viewer/count/count-cells-grid.tsx
 msgid "Undefined cells"
 msgstr "Undefined cells"
 
@@ -23958,7 +23986,6 @@ msgstr "Under the slide"
 #: src/screens/upload/live-wizard.tsx
 #: src/screens/upload/progress-step.tsx
 #: src/viewer/annotate-task-panel.tsx
-#: src/viewer/count/count-rail.tsx
 #: src/viewer/stage-outline-tools.tsx
 msgid "Undo"
 msgstr "Undo"
@@ -24402,7 +24429,6 @@ msgid "View center"
 msgstr "View center"
 
 #: src/screens/admin/role-permissions.tsx
-#: src/viewer/count/count-rail.tsx
 msgid "View only"
 msgstr "View only"
 

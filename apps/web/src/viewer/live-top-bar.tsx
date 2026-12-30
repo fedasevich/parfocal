@@ -13,7 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@parfocal/ui/components
 import { PinnedSlideStrip } from "@parfocal/ui/components/review-popovers";
 import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useEverySlide } from "../every-slide.ts";
 import { ViewingNow } from "../presence/viewing-now.tsx";
 import { formatDue } from "../screens/format.ts";
@@ -24,6 +24,7 @@ import { slideThumbUrl } from "../screens/slide-thumb-url.ts";
 import { AccountMenu } from "../shell/account-menu.tsx";
 import { personOf } from "../shell/global-shell.tsx";
 import { usePinnedStrip } from "../shell/pinned-strip.ts";
+import type { CountProgress } from "./count/count-screen.tsx";
 import { LiveProgress } from "./live-progress.tsx";
 import { type LiveReview, liveReview } from "./live-review.ts";
 import {
@@ -42,6 +43,7 @@ import { SlideExportMenu } from "./slide-export-menu.tsx";
 import type { SlideLoad } from "./slide-load.ts";
 import { useSlidePlace } from "./slide-steps.ts";
 import { StartTaskWithSlide } from "./start-task-with-slide.tsx";
+import { TopSubmit } from "./top-submit.tsx";
 import { useReturnPage } from "./use-return-page.ts";
 import type { ModeChoice } from "./viewer-mode.ts";
 
@@ -162,6 +164,7 @@ type LiveTopBarProps = {
   onCompare?: (() => void) | undefined;
   percent: number | null;
   progressNote?: string | undefined;
+  countProgress?: CountProgress | undefined;
   objectTotal: number;
   onPeek: () => void;
   statusRef: (node: HTMLElement | null) => void;
@@ -262,6 +265,7 @@ function TopBar({
   onCompare,
   percent,
   progressNote,
+  countProgress,
   objectTotal,
   onPeek,
   statusRef,
@@ -286,7 +290,6 @@ function TopBar({
     annotate: t`Annotate`,
     count: t`Count`,
   };
-  const submitReasonId = useId();
   const me = okData(useGetMe().data);
   const reviewTask = task?.kind === "review";
   const showsExport =
@@ -463,6 +466,7 @@ function TopBar({
             load={load}
             task={task}
             review={review}
+            counting={countProgress}
             percent={percent}
             note={progressNote}
             objectTotal={objectTotal}
@@ -499,46 +503,22 @@ function TopBar({
             <Trans>The slide was not submitted. Nothing was lost.</Trans>
           </InlineError>
         ) : null}
-        {onSubmit && reviewTask && review?.submitReason !== undefined ? (
-          <span
-            id={submitReasonId}
-            data-testid="top-submit-reason"
-            className="hidden shrink-0 whitespace-nowrap text-caption text-fg-dim min-[1440px]:inline"
-          >
-            {review.submitReason}
-          </span>
-        ) : null}
         {onSubmit && reviewTask ? (
-          <Button
-            variant="primary"
-            aria-describedby={review?.submitReason === undefined ? undefined : submitReasonId}
-            data-testid="top-submit"
-            data-submitted={submitState?.submitted === true}
-            className={halo ? "pf-submit-halo" : undefined}
-            onAnimationEnd={() => setHalo(false)}
-            {...(guided ? { size: "lg" as const } : {})}
-            disabled={
-              review === undefined ||
-              !opinionReady ||
-              review.submitReason !== undefined ||
-              submitState?.submitted
-            }
-            busy={directSending}
-            title={
+          <TopSubmit
+            hint={
               review === undefined || !opinionReady
                 ? t`Opening the objects of this slide`
                 : (review.submitReason ?? t`Send your decisions and answers on this slide`)
             }
-            onClick={onSubmit}
-          >
-            {directSending ? (
-              <Trans>Submitting</Trans>
-            ) : directFailed && !submitState?.submitted ? (
-              <Trans>Try again</Trans>
-            ) : (
-              <Trans>Submit</Trans>
-            )}
-          </Button>
+            waiting={review === undefined || !opinionReady || review.submitReason !== undefined}
+            submitted={submitState?.submitted === true}
+            sending={directSending}
+            failed={directFailed}
+            large={guided}
+            halo={halo}
+            onHaloEnd={() => setHalo(false)}
+            onSubmit={onSubmit}
+          />
         ) : null}
         {task !== undefined && !reviewTask && finishRef !== undefined ? (
           <span ref={finishRef} data-slot="top-finish" className="flex shrink-0 empty:hidden" />

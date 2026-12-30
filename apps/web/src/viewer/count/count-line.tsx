@@ -3,9 +3,8 @@ import { Button } from "@parfocal/ui/components/button";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { IntoTopStack } from "@parfocal/ui/components/top-stack";
 import type { ReactNode } from "react";
-import { useStateNames } from "../stain/state-names.ts";
-import { CellRing } from "./cell-ring.tsx";
-import { type CountTool, keyOfMark, markNames } from "./count-tools.ts";
+import { ContextExtrasSlot } from "../../annotations/context-extras.tsx";
+import type { CountTool } from "./count-tools.ts";
 import { ToolGlyph } from "./tool-glyph.tsx";
 import type { CountToolset } from "./use-count-tools.ts";
 
@@ -14,21 +13,6 @@ function Stop({ children }: { children: ReactNode }) {
     <span className="inline-flex items-center gap-1.5 text-fg-dim">
       <Keycap size="sm" action="esc" keys="Esc" />
       {children}
-    </span>
-  );
-}
-
-function Setting() {
-  const names = useStateNames();
-  return (
-    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-      {markNames.map((mark) => (
-        <span key={mark} className="inline-flex items-center gap-1">
-          <CellRing state={mark} className="size-3.5" />
-          {names[mark]}
-          <Keycap size="sm" action={keyOfMark[mark]} />
-        </span>
-      ))}
     </span>
   );
 }
@@ -45,12 +29,13 @@ export function CountLine({
   place: { readonly at: number; readonly of: number } | null;
 }) {
   const { t } = useLingui();
-  const names = useStateNames();
   const { tool, selected, asked, reshaping, note, hiding } = tools;
   const toolNames: Readonly<Record<CountTool, string>> = {
     "count-select": t`Select`,
+    "count-hand": t`Pan`,
     "count-loop": t`Loop`,
-    "count-add": t`Add a cell`,
+    "count-click": t`One click`,
+    "count-add": t`Draw a cell`,
     "count-merge": t`Merge`,
     "count-reshape": t`Reshape`,
   };
@@ -63,15 +48,17 @@ export function CountLine({
           <span>
             <Trans>Is this cell positive or negative?</Trans>
           </span>
-          {(["positive", "negative"] as const).map((state) => (
-            <Button key={state} size="xs" onClick={() => tools.commit(asked, state)}>
-              <CellRing state={state} byHand className="size-4" />
-              {names[state]}
-              <Keycap size="sm" action={keyOfMark[state]} />
-            </Button>
-          ))}
           <Stop>
             <Trans>drops it</Trans>
+          </Stop>
+        </>
+      );
+    if (tool === "count-hand")
+      return (
+        <>
+          <Trans>Drag to move the slide</Trans>
+          <Stop>
+            <Trans>stops</Trans>
           </Stop>
         </>
       );
@@ -82,6 +69,16 @@ export function CountLine({
           <Stop>
             <Trans>stops</Trans>
           </Stop>
+        </>
+      );
+    if (tool === "count-click")
+      return (
+        <>
+          <Trans>Click the middle of a missed cell</Trans>
+          <Stop>
+            <Trans>stops</Trans>
+          </Stop>
+          <ContextExtrasSlot />
         </>
       );
     if (tool === "count-add")
@@ -133,7 +130,7 @@ export function CountLine({
       return locked ? (
         <Trans>This count is locked. Click a cell to see its details</Trans>
       ) : canChange ? (
-        <Trans>Click a cell or drag a box</Trans>
+        <Trans>Click a cell, or hold Shift and drag a box</Trans>
       ) : (
         <Trans>Click a cell to see its details</Trans>
       );
@@ -150,7 +147,6 @@ export function CountLine({
             <Trans>{count.toLocaleString("en-GB")} cells selected</Trans>
           )}
         </span>
-        {canChange ? <Setting /> : null}
         <Stop>{tool === "count-loop" ? <Trans>stops</Trans> : <Trans>clears</Trans>}</Stop>
       </>
     );

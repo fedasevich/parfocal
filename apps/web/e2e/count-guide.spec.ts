@@ -11,11 +11,16 @@ import {
   openCount,
   openStage,
   ownTask,
+  rail,
   railButton,
   save,
   setId,
   share,
+  stageBox,
+  stateBar,
   togetherTask,
+  topSubmit,
+  undefinedList,
   walkToCell,
 } from "./counting.ts";
 import { onSystem } from "./on-system.ts";
@@ -34,7 +39,6 @@ test("a slide is finished with the keyboard alone", async ({ page }) => {
   const positive = await amount(page, "positive");
   expect(open).toBeGreaterThan(5);
   await page.keyboard.press("j");
-  await expect(guide(page)).toHaveAttribute("data-step", "undefined");
   for (let left = open; left > 2; left -= 1) {
     await expect(line(page)).toContainText(`Undefined cell 1 of ${left}`);
     await page.keyboard.press(left % 2 === 0 ? "p" : "n");
@@ -42,16 +46,18 @@ test("a slide is finished with the keyboard alone", async ({ page }) => {
   }
   expect(await amount(page, "positive")).toBeGreaterThan(positive);
   await page.keyboard.press("Enter");
-  await expect(guide(page)).toHaveAttribute("data-step", "finish");
-  await page.keyboard.press("Enter");
   const dialog = page.getByTestId("submit-count");
   await expect(dialog.getByTestId("submit-undefined")).toHaveText(
     /^2 undefined cells remain\. They could move the share to between \d+\.\d% and \d+\.\d%\.$/,
   );
-  await expect(dialog.getByRole("button", { name: "Submit the count" })).toBeFocused();
+  await expect(dialog.getByRole("button", { name: "Submit", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(dialog).toBeHidden();
+  await expect(page.getByRole("dialog", { name: /^Slide \d+ submitted$/ })).toBeVisible();
+  await page.keyboard.press("Escape");
   await expect(save(page)).toHaveAttribute("data-save", "locked");
+  await expect(topSubmit(page)).toBeDisabled();
+  await expect(topSubmit(page)).toHaveAttribute("data-submitted", "true");
   await expect(page.getByTestId("count-status")).toContainText("Submitted by Lenka Malá");
   await expect(railButton(page, "Loop")).toBeDisabled();
 
@@ -63,13 +69,14 @@ test("a slide is finished with the keyboard alone", async ({ page }) => {
 
 test("a slide that cannot be counted is submitted with the reason", async ({ page }) => {
   await openCount(page);
-  await guide(page).getByText("3. Finish").click();
-  await guide(page).getByRole("button", { name: "Cannot be counted" }).click();
+  await topSubmit(page).click();
   const dialog = page.getByTestId("submit-count");
+  await dialog.getByRole("button", { name: "Cannot be counted" }).click();
   const submit = dialog.getByRole("button", { name: "Submit as not countable" });
   await expect(submit).toBeDisabled();
   await dialog.getByText("The stain failed").click();
   await submit.click();
+  await page.keyboard.press("Escape");
   await expect(page.getByTestId("count-status")).toContainText(
     "The slide could not be counted. The stain failed.",
   );
@@ -118,7 +125,7 @@ test("every tool is named on the rail, on the slide and by the pointer, and Esca
   await noFocus(page);
   const tools = [
     { key: "l", name: "Loop", tool: "count-loop", says: "Draw around cells to select them" },
-    { key: "d", name: "Add a cell", tool: "count-add", says: "Draw around a missed cell" },
+    { key: "d", name: "Draw a cell", tool: "count-add", says: "Draw around a missed cell" },
     { key: "m", name: "Merge cells", tool: "count-merge", says: "Click the parts of one cell" },
     { key: "r", name: "Reshape a cell", tool: "count-reshape", says: "Click the cell to reshape" },
   ];
@@ -148,11 +155,21 @@ test("every tool is named on the rail, on the slide and by the pointer, and Esca
   await page.keyboard.press("Escape");
   await page.mouse.click(spot.x, spot.y);
   await expect(line(page)).toContainText("1 cell selected");
-  await expect(line(page)).toContainText("Positive");
-  await expect(save(page)).toHaveText("Saved");
-  await page.keyboard.down("h");
+  await expect(line(page)).not.toContainText("Positive");
+  await expect(stateBar(page).getByRole("button")).toHaveText([
+    /Positive/,
+    /Negative/,
+    /Undefined/,
+    /Left out/,
+    "",
+  ]);
+  await expect(page.getByTestId("cell-shape")).toBeVisible();
+  await expect(save(page)).toHaveAttribute("data-save", "saved");
+  await expect(rail(page)).not.toContainText("Saved");
+  await expect(railButton(page, "Undo")).toHaveCount(0);
+  await page.keyboard.down("o");
   await expect(drawnCells(page)).toHaveAttribute("data-hidden", "true");
-  await page.keyboard.up("h");
+  await page.keyboard.up("o");
   await expect(drawnCells(page)).not.toHaveAttribute("data-hidden", "true");
 });
 
@@ -178,29 +195,93 @@ test("the header counts the slides of the task and says which number is the resu
   const progress = page.getByTestId("slide-progress");
   await expect(progress).toContainText(/Slide 1 of \d+/);
   await expect(progress).not.toContainText("Slide 8 of 12");
-  await expect(progress).not.toContainText("left");
+  await expect(progress.getByTestId("decision-ring")).toBeVisible();
   await expect(page.getByTestId("count-scope")).toHaveText(/^Result of this task, /);
-  await noFocus(page);
-  const positive = railButton(page, "Positive");
-  await expect(positive).toHaveAttribute("aria-disabled", "true");
-  await positive.hover();
-  await expect(page.getByText("Select cells first.")).toBeVisible();
-  await guide(page).getByText("1. Cutoff").click();
   await expect(page.getByTestId("stain-axis")).toHaveText("0.00.20.40.60.81.01.2");
+  await expect(page.getByRole("tab", { name: /Cutoff|Undefined|Finish/ })).toHaveCount(0);
 });
 
 test("on Windows every key is written the Windows way and works", async ({ page }) => {
   await onSystem(page, "Win32");
   await openCount(page);
   await noFocus(page);
-  const rail = page.getByTestId("count-rail");
-  await expect(rail.getByRole("button", { name: "Undo (Ctrl+Z)" })).toBeVisible();
   const positive = await amount(page, "positive");
   await page.keyboard.press("j");
-  await expect(guide(page)).toContainText("Shift+J");
+  await page.getByTestId("count-undefined-list").click();
+  await expect(undefinedList(page)).toContainText("Shift+J");
   await expect(page.locator("body")).not.toContainText(/[⌘⇧⌥⌃⌫]/);
   await page.keyboard.press("p");
   await expectAmount(page, "positive", positive + 1);
   await page.keyboard.press("Control+z");
+  await expectAmount(page, "positive", positive);
+});
+
+test("Pan and a plain drag move the slide and never select, Shift draws a box", async ({
+  page,
+}) => {
+  await openCount(page);
+  const { spot } = await walkToCell(page);
+  await page.keyboard.press("Escape");
+  const box = await stageBox(page);
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const path = [middle, { x: middle.x + 120, y: middle.y + 60 }];
+  const cursor = () =>
+    page.evaluate(
+      ({ x, y }) => getComputedStyle(document.elementFromPoint(x, y) ?? document.body).cursor,
+      spot,
+    );
+  const where = () => drawnCells(page).getAttribute("data-looks-at");
+  for (const key of ["v", "h"]) {
+    await page.keyboard.press(key);
+    const before = await where();
+    await drag(page, path);
+    await expect.poll(where).not.toBe(before);
+    await expect(drawnCells(page)).toHaveAttribute("data-selected", "0");
+    await expect(page.getByTestId("count-box")).toHaveCount(0);
+    expect(await cursor()).not.toContain("crosshair");
+  }
+  await expect(railButton(page, "Pan")).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("v");
+  await page.keyboard.down("Shift");
+  await expect.poll(cursor).toBe("crosshair");
+  await page.keyboard.up("Shift");
+});
+
+test("undefined cells open as a list of pictures that leads to each cell", async ({ page }) => {
+  await openCount(page);
+  const open = await amount(page, "undefined");
+  await page.getByTestId("count-undefined-list").click();
+  const list = undefinedList(page);
+  await expect(list).toHaveAttribute("data-cells", String(open));
+  const tiles = list.locator('[data-slot="gallery-tile"]');
+  await expect(tiles.first()).toHaveAttribute("data-picture", "ready", { timeout: 20_000 });
+  const cell = await tiles.nth(2).getAttribute("data-cell");
+  await tiles.nth(2).click();
+  await expect(drawnCells(page)).toHaveAttribute("data-picked", cell ?? "");
+  await noFocus(page);
+  await page.keyboard.press("n");
+  await expect(list).toHaveAttribute("data-cells", String(open - 1));
+  await expect(list.locator(`[data-cell="${cell}"]`)).toHaveCount(0);
+});
+
+test("one click on a missed cell outlines it and one key counts it", async ({ page }) => {
+  await openCount(page);
+  const { spot } = await walkToCell(page);
+  await page.keyboard.press("Escape");
+  await noFocus(page);
+  const positive = await amount(page, "positive");
+  await page.keyboard.press("s");
+  await expect(line(page)).toContainText("Click the middle of a missed cell");
+  await page.mouse.click(spot.x, spot.y);
+  await expect(page.getByTestId("count-note")).toHaveText("This cell is already counted", {
+    timeout: 20_000,
+  });
+  await expectAmount(page, "positive", positive);
+  const empty = { x: spot.x + 24, y: spot.y + 168 };
+  await page.mouse.click(empty.x, empty.y);
+  await expect(page.getByTestId("count-asked")).toBeVisible({ timeout: 20_000 });
+  await page.keyboard.press("p");
+  await expectAmount(page, "positive", positive + 1);
+  await page.keyboard.press("ControlOrMeta+z");
   await expectAmount(page, "positive", positive);
 });

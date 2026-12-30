@@ -12,6 +12,8 @@ import { SegmentedControl } from "@parfocal/ui/components/segmented-control";
 import { Hint, Zone } from "@parfocal/ui/components/zone";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { ContextExtrasHost } from "../../annotations/context-extras.tsx";
 import { useEscRegistry } from "../../keys/esc-owner.tsx";
 import { useBindings } from "../../keys/personal-keys.ts";
 import { useHotkeys } from "../../keys/use-hotkeys.ts";
@@ -21,20 +23,27 @@ import { okData } from "../../screens/placeholder.tsx";
 import { showUndoToast } from "../../shell/undo-toasts.tsx";
 import { ClassKeys } from "../hidden-classes.ts";
 import { DockCard } from "../inspector-slots.tsx";
+import type { LiveDecisionSplit } from "../live-slides.ts";
 import { useSetPaints } from "../set-maps.tsx";
 import { useDrawnSetOpacity } from "../set-opacity.ts";
 import type { StageSession } from "../stage-inspector.tsx";
+import { useFinishSlot } from "../stage-notices.tsx";
 import { OnlyNuclei, RegionShares } from "../stain/share-parts.tsx";
+import { TopSubmit } from "../top-submit.tsx";
 import { usePagedCells, useStageSize } from "../use-paged-cells.ts";
 import { buildCellIndex } from "./cell-index.ts";
 import { CountCellCard } from "./count-cell-card.tsx";
+import { CountCellsGrid } from "./count-cells-grid.tsx";
 import { CountGuide } from "./count-guide.tsx";
 import { CountLine } from "./count-line.tsx";
+import { CountOneClick } from "./count-one-click.tsx";
 import { CountOutlines } from "./count-outlines.tsx";
 import { CountPointer } from "./count-pointer.tsx";
 import { CountRail, type SaveState } from "./count-rail.tsx";
 import { CountShare } from "./count-share.tsx";
+import { CountStateBar } from "./count-state-bar.tsx";
 import type { Change, SaveProblem } from "./count-store.ts";
+import { CountSubmitted } from "./count-submitted.tsx";
 import { changeKeys, countTools, lookKeys, markOfKey, toolOfKey } from "./count-tools.ts";
 import { SubmitCountDialog, type SubmitKind } from "./submit-count-dialog.tsx";
 import { type CountSession, useCountSession } from "./use-count-session.ts";
@@ -275,15 +284,30 @@ function RegionsCard({
   );
 }
 
+export type CountProgress = LiveDecisionSplit & {
+  readonly decided: number;
+  readonly total: number;
+};
+
 export type CountScreenProps = {
   stage: StageSession;
   set: ResultSet;
   taskId: string;
   slideId: string;
   onNext: (() => void) | null;
+  slideNumber: number;
+  onProgress: (split: CountProgress | undefined) => void;
 };
 
-export function CountScreen({ stage, set, taskId, slideId, onNext }: CountScreenProps) {
+export function CountScreen({
+  stage,
+  set,
+  taskId,
+  slideId,
+  onNext,
+  slideNumber,
+  onProgress,
+}: CountScreenProps) {
   const { t } = useLingui();
   const { engine, module, armTool } = stage;
   const { paged, version } = usePagedCells(set.id, () =>
@@ -303,23 +327,23 @@ export function CountScreen({ stage, set, taskId, slideId, onNext }: CountScreen
   const tools = useCountTools({ engine, paged, index, session, tool: stage.tool, armTool, size });
   const [submitting, setSubmitting] = useState<SubmitKind | null>(null);
   const [submitFailed, setSubmitFailed] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+  const [justSubmitted, setJustSubmitted] = useState(false);
+  const finishSlot = useFinishSlot();
   const { state, view, counted, canChange } = session;
   const locked = state !== undefined && state.submitted_at !== null;
   const open = counted?.open ?? [];
   const micronsPerPixel = engine.getSlide()?.micronsPerPixel ?? null;
 
-  const forward = () => {
-    if (tools.step === "finish") {
-      setSubmitFailed(false);
-      setSubmitting("count");
-    } else if (tools.step === "cutoff" && open.length > 0) tools.walk(1);
-    else tools.setStep("finish");
+  const openSubmit = () => {
+    setSubmitFailed(false);
+    setSubmitting("count");
   };
   const onStepKey = () => {
     if (tools.asked !== null) return;
     if (tools.reshaping !== null) tools.keepReshaped();
     else if (tools.tool === "count-merge") tools.merge();
-    else forward();
+    else openSubmit();
   };
 
   const live = counted !== null && submitting === null;
@@ -394,6 +418,39 @@ export function CountScreen({ stage, set, taskId, slideId, onNext }: CountScreen
     }
     return found;
   }, [view, counted, session.rowOf]);
+  const openCount = open.length;
+  const known = counted !== null;
+  const countedCells = counted?.numbers.counted ?? 0;
+  useEffect(() => {
+    if (!known) return;
+    const decided = byHand + openCount === 0 ? countedCells : byHand;
+    onProgress({
+      agree: 0,
+      disagree: 0,
+      unsure: 0,
+      answered: decided,
+      open: openCount,
+      decided,
+      total: decided + openCount,
+    });
+  }, [known, byHand, openCount, countedCells, onProgress]);
+  useEffect(() => () => onProgress(undefined), [onProgress]);
+  const topSubmit =
+    state === undefined || (!state.can_change && !locked) ? null : (
+      <TopSubmit
+        hint={
+          counted === null
+            ? t`Measure the stain first`
+            : openCount === 0
+              ? t`Send your count of this slide`
+              : t`${openCount.toLocaleString("en-GB")} cells are still undefined. You can submit with them.`
+        }
+        waiting={counted === null}
+        submitted={locked}
+        sending={session.sending === "submit" && submitting === null}
+        onSubmit={openSubmit}
+      />
+    );
   const showsCells = counted !== null && view !== null && state?.not_countable == null;
   return (
     <>
@@ -415,21 +472,41 @@ export function CountScreen({ stage, set, taskId, slideId, onNext }: CountScreen
         />
       ) : null}
       {showsCells ? <CountPointer engine={engine} tools={tools} /> : null}
-      {showsCells ? (
-        <CountLine
+      {finishSlot === null || topSubmit === null ? null : createPortal(topSubmit, finishSlot)}
+      {showsCells && canChange ? (
+        <CountStateBar engine={engine} tools={tools} session={session} paged={paged} size={size} />
+      ) : null}
+      {showsCells && canChange && listOpen && paged !== null && openCount > 0 ? (
+        <CountCellsGrid
+          engine={engine}
+          slideId={slideId}
+          open={stage.open}
           tools={tools}
-          canChange={canChange}
-          locked={locked}
-          place={at < 0 ? null : { at: at + 1, of: open.length }}
+          session={session}
+          paged={paged}
+          onClose={() => setListOpen(false)}
         />
       ) : null}
-      <CountRail
-        tools={tools}
-        canChange={canChange && counted !== null}
-        undoable={(view?.undoable ?? 0) > 0}
-        open={open.length}
-        save={save}
-      />
+      <ContextExtrasHost>
+        {showsCells && canChange && stage.stage !== null ? (
+          <CountOneClick
+            engine={engine}
+            stage={stage.stage}
+            slideId={slideId}
+            open={stage.open}
+            tools={tools}
+          />
+        ) : null}
+        {showsCells ? (
+          <CountLine
+            tools={tools}
+            canChange={canChange}
+            locked={locked}
+            place={at < 0 ? null : { at: at + 1, of: open.length }}
+          />
+        ) : null}
+      </ContextExtrasHost>
+      <CountRail tools={tools} canChange={canChange && counted !== null} save={save} />
       <StatusCard session={session} taskId={taskId} onNext={onNext} />
       {session.failedToLoad ? (
         <DockCard section="objects" order={-6}>
@@ -470,13 +547,10 @@ export function CountScreen({ stage, set, taskId, slideId, onNext }: CountScreen
           />
           <CountGuide
             session={session}
-            tools={tools}
             classes={paints}
-            onForward={forward}
-            onSubmit={(kind) => {
-              setSubmitFailed(false);
-              setSubmitting(kind);
-            }}
+            picked={typeof tools.only === "number" ? tools.only : null}
+            listOpen={listOpen}
+            onList={() => setListOpen((now) => !now)}
           />
           {paged === null ? null : (
             <CountCellCard
@@ -495,6 +569,8 @@ export function CountScreen({ stage, set, taskId, slideId, onNext }: CountScreen
       )}
       <SubmitCountDialog
         kind={submitting}
+        slideNumber={slideNumber}
+        onCannot={() => setSubmitting("not-countable")}
         numbers={counted?.numbers ?? null}
         shared={state?.way === "together"}
         sending={session.sending === "submit"}
@@ -505,12 +581,22 @@ export function CountScreen({ stage, set, taskId, slideId, onNext }: CountScreen
           session.submit(reason).then(
             () => {
               setSubmitting(null);
+              setListOpen(false);
+              setJustSubmitted(true);
               tools.leave();
             },
             () => setSubmitFailed(true),
           );
         }}
       />
+      {justSubmitted && locked ? (
+        <CountSubmitted
+          taskId={taskId}
+          slideId={slideId}
+          onNext={onNext}
+          onClose={() => setJustSubmitted(false)}
+        />
+      ) : null}
     </>
   );
 }

@@ -81,5 +81,5 @@ test("there is no Opinion tab and the one Submit names what is still open", asyn
   ).toHaveCount(0);
   const submit = page.getByTestId("top-submit");
   await expect(submit).toBeDisabled();
-  await expect(submit).toHaveAttribute("title", /open/);
+  await expect(submit).toHaveAccessibleDescription(/open/);
 });

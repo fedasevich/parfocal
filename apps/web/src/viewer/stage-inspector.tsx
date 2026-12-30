@@ -3,6 +3,7 @@ import { Button } from "@parfocal/ui/components/button";
 import { Icon } from "@parfocal/ui/components/icon";
 import { SidePanel } from "@parfocal/ui/components/side-panel";
 import { type ReactNode, useCallback } from "react";
+import type { SmartOpenRequest } from "../aiseg/smart-services.ts";
 import { InspectorDock } from "../screens/review/inspector-dock.tsx";
 import {
   type InspectorLayout,
@@ -55,6 +56,7 @@ export type StageSession = {
   readonly tool: string;
   readonly route: VivRoute | null;
   readonly stage: HTMLElement | null;
+  readonly open: () => Promise<SmartOpenRequest>;
 };
 
 const slotClass = "flex flex-col gap-3";

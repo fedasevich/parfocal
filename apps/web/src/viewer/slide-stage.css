@@ -59,6 +59,12 @@
   border-left-width: 0;
 }
 
+[data-tool="count-click"] canvas,
+[data-tool="count-merge"][data-boxing] canvas,
+[data-tool="count-select"][data-boxing] canvas {
+  cursor: crosshair !important;
+}
+
 [data-tool="count-loop"]
   :not(
     [data-count-control],

@@ -8,6 +8,7 @@ import { ViewedRing } from "@parfocal/ui/components/viewed-ring";
 import { useState } from "react";
 import { formatDue } from "../screens/format.ts";
 import { okData } from "../screens/placeholder.tsx";
+import type { CountProgress } from "./count/count-screen.tsx";
 import type { LiveReview } from "./live-review.ts";
 import {
   type LiveSlideList,
@@ -26,6 +27,7 @@ type LiveProgressProps = {
   load: SlideLoad | null;
   task: ReviewTaskDetail | undefined;
   review: LiveReview | undefined;
+  counting?: CountProgress | undefined;
   percent: number | null;
   note?: string | undefined;
   objectTotal: number;
@@ -41,6 +43,7 @@ export function LiveProgress({
   load,
   task,
   review,
+  counting,
   percent,
   note,
   objectTotal,
@@ -52,8 +55,8 @@ export function LiveProgress({
   const me = okData(useGetMe().data)?.user_id;
   const position = list.position;
   const timeLeft = timeLeftText(position, list.total);
-  const counts = task?.kind === "count";
-  const inTask = !counts && task !== undefined && load?.task != null && position > 0;
+  const split = task?.kind === "count" ? counting : review?.split;
+  const inTask = task !== undefined && load?.task != null && position > 0;
   const showsTimeLeft = review !== undefined || inTask;
   const heading = (
     <span className="grid leading-tight text-left max-[960px]:sr-only">
@@ -78,7 +81,7 @@ export function LiveProgress({
     </span>
   );
   const ring =
-    task?.kind === "review" || percent === null ? null : (
+    task?.kind === "review" || task?.kind === "count" || percent === null ? null : (
       <ViewedRing data-testid="viewed-ring" percent={percent} size={34} onClick={onPeek} />
     );
   if (!inTask || task === undefined || load?.task == null) {
@@ -101,8 +104,8 @@ export function LiveProgress({
           title={t`Progress on this slide and in the whole task`}
           className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-ctl border-0 bg-transparent p-1 text-fg outline-none hover:bg-[color-mix(in_srgb,var(--fg)_8%,transparent)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent aria-expanded:bg-[color-mix(in_srgb,var(--fg)_8%,transparent)]"
         >
-          {review === undefined ? null : (
-            <ProgressRing data-testid="decision-ring" split={review.split} size={34} />
+          {split === undefined ? null : (
+            <ProgressRing data-testid="decision-ring" split={split} size={34} />
           )}
           {heading}
           <Icon name="down" className="text-fg-faint" />
@@ -113,7 +116,7 @@ export function LiveProgress({
             taskName={load.task.name}
             taskSub={load.project.name}
             slideName={slideLabel}
-            slide={review?.split ?? liveDecisionSplit(load.decisions, objectTotal)}
+            slide={split ?? liveDecisionSplit(load.decisions, objectTotal)}
             added={review?.added}
             seenPercent={percent ?? undefined}
             onWholeSlide={() => {

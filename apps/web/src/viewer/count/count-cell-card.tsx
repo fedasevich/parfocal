@@ -3,7 +3,6 @@ import { useGetCountedCell } from "@parfocal/api-client";
 import { Button } from "@parfocal/ui/components/button";
 import { Keycap } from "@parfocal/ui/components/keycap";
 import { Zone } from "@parfocal/ui/components/zone";
-import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { usePeople } from "../../screens/people.ts";
 import { okData } from "../../screens/placeholder.tsx";
@@ -12,8 +11,9 @@ import { DockCard } from "../inspector-slots.tsx";
 import { useStateNames } from "../stain/state-names.ts";
 import { useScoreHidden } from "../use-score-hidden.ts";
 import { cellStates, type PagedCells } from "../viewer-engine.ts";
-import { CellRing } from "./cell-ring.tsx";
+import { CellShape } from "./cell-shape.tsx";
 import { type CellRef, cutoffAt, ringArea } from "./count-model.ts";
+import { useCellOutline } from "./use-cell-outline.ts";
 import type { CountSession } from "./use-count-session.ts";
 import type { CountToolset } from "./use-count-tools.ts";
 
@@ -57,17 +57,7 @@ function OneCell({
   const edit = view?.edits.find((item) => item.key === cell);
   const number = typeof cell === "number" ? cell : 0;
   const mark = view?.marks.get(number);
-  const loaded = useQuery({
-    queryKey: ["counted-outline", session.state?.result_set_id, number],
-    enabled: number > 0,
-    staleTime: Number.POSITIVE_INFINITY,
-    queryFn: async () => {
-      const found = await paged.cell(number);
-      return found === null
-        ? null
-        : { ring: Array.from(found.ring), classIndex: found.classIndex, score: found.score / 255 };
-    },
-  }).data;
+  const { loaded, ring } = useCellOutline(cell, session, paged);
   const told = okData(
     useGetCountedCell(taskId, slideId, number, session.params, {
       query: { enabled: number > 0 && mark !== undefined && view?.saving === false },
@@ -78,7 +68,7 @@ function OneCell({
   const darkness = edit === undefined ? counted.darkness[session.rowOf(number)] : edit.darkness;
   const measured = darkness !== undefined && darkness !== null && !Number.isNaN(darkness);
   const away = measured ? darkness - cutoffAt(rules) : 0;
-  const area = ringArea(edit?.outline ?? loaded?.ring ?? []);
+  const area = ringArea(ring ?? []);
   const by = edit === undefined ? told?.marked_by : edit.by;
   const at = edit === undefined ? told?.marked_at : edit.at;
   const who = person(by)?.name;
@@ -100,8 +90,8 @@ function OneCell({
   const byHand = edit !== undefined || mark !== undefined;
   return (
     <>
-      <div className="flex items-start gap-2.5">
-        <CellRing state={state} byHand={byHand} className="mt-0.5 size-6" />
+      <div className="flex items-center gap-3">
+        <CellShape ring={ring} state={state} byHand={byHand} className="size-12" />
         <div className="grid min-w-0 flex-1 gap-0.5">
           <strong className="text-body font-semibold text-fg" data-testid="cell-state">
             {names[state]}
@@ -156,7 +146,7 @@ function OneCell({
             ? t`${Math.round(area).toLocaleString("en-GB")} px²`
             : t`${(area * micronsPerPixel ** 2).toFixed(1)} µm²`}
         </Fact>
-        {loaded === null || loaded === undefined ? null : (
+        {loaded === null ? null : (
           <>
             <Fact id="class" name={<Trans>Class from the model</Trans>}>
               {classes[loaded.classIndex]?.name ?? <Trans>No class</Trans>}

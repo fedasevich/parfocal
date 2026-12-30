@@ -29,10 +29,9 @@ import {
 } from "./count-model.ts";
 import type { Change } from "./count-store.ts";
 import {
-  type CountStep,
   type CountTool,
+  closeGap,
   countToolOf,
-  firstStep,
   mostCorners,
   mostMerged,
   widestOutline,
@@ -106,26 +105,16 @@ export function useCountTools({
   const [group, setGroup] = useState<CellGroup>("all");
   const [hiding, setHiding] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const [chosenStep, setStep] = useState<CountStep | null>(null);
   const flight = useRef(0);
   const stageSize = useRef(size);
   stageSize.current = size;
   const open = counted?.open ?? [];
-  const settled = useRef<CountStep | null>(null);
-  if (settled.current === null && view !== null && counted !== null)
-    settled.current = firstStep({
-      revision: view.revision,
-      byHand: view.marks.size + view.edits.length,
-      open: open.length,
-    });
-  const step = chosenStep ?? settled.current ?? "cutoff";
-
   useEffect(() => {
     void loadClipper();
   }, []);
 
-  const now = useRef({ selected, walking, asked, reshaping, open, tool, view, counted, step });
-  now.current = { selected, walking, asked, reshaping, open, tool, view, counted, step };
+  const now = useRef({ selected, walking, asked, reshaping, open, tool, view, counted });
+  now.current = { selected, walking, asked, reshaping, open, tool, view, counted };
 
   const choose = useCallback((cells: ReadonlySet<CellRef>, walks = false) => {
     now.current = { ...now.current, selected: cells, walking: walks };
@@ -195,19 +184,29 @@ export function useCountTools({
       const next = stepUndefined(cells, from, by) ?? cells[0] ?? null;
       if (next === null) {
         clear();
-        setStep("finish");
         setNote(t`No undefined cells are left`);
         return;
       }
       setAsked(null);
       setReshaping(null);
       setNote(null);
-      setStep("undefined");
       armTool("count-select");
       choose(new Set([next]), true);
       flyTo(next);
     },
     [clear, armTool, choose, flyTo, t],
+  );
+
+  const goTo = useCallback(
+    (cell: number) => {
+      setAsked(null);
+      setReshaping(null);
+      setNote(null);
+      armTool("count-select");
+      choose(new Set([cell]), true);
+      flyTo(cell);
+    },
+    [armTool, choose, flyTo],
   );
 
   const apply = useCallback(
@@ -241,7 +240,7 @@ export function useCountTools({
       });
       setAsked(null);
       setReshaping(null);
-      if (now.current.tool === "count-add") {
+      if (now.current.tool === "count-add" || now.current.tool === "count-click") {
         choose(noCells);
         setNote(t`Added a cell as ${names[state]}`);
       } else choose(new Set([key]));
@@ -320,9 +319,14 @@ export function useCountTools({
       const refs = [...cells];
       const rings = await Promise.all(refs.map(ringOf));
       await loadClipper();
-      const merged = mergeRings(rings.flatMap((ring) => (ring === null ? [] : [pairsOf(ring)])));
+      const merged = mergeRings(
+        rings.flatMap((ring) => (ring === null ? [] : [pairsOf(ring)])),
+        closeGap(engine.getSlide()?.micronsPerPixel),
+      );
       if (merged === null || rings.includes(null)) {
-        setNote(t`These cells do not touch. Only cells that touch can be merged.`);
+        setNote(
+          t`These cells are too far apart. Only cells that touch or almost touch can be merged.`,
+        );
         return;
       }
       const edits = now.current.view?.edits.filter((edit) => cells.has(edit.key)) ?? [];
@@ -338,7 +342,7 @@ export function useCountTools({
       if (state === null) setAsked(cell);
       else commit(cell, state);
     },
-    [ringOf, stateOf, commit, t],
+    [engine, ringOf, stateOf, commit, t],
   );
 
   const startReshape = useCallback(
@@ -382,16 +386,16 @@ export function useCountTools({
       setNote(null);
       setAsked(null);
       setReshaping(null);
-      if (next !== "count-select" && !canChange) return;
+      if (next !== "count-select" && next !== "count-hand" && !canChange) return;
       if (next === "count-merge" && held.size >= 2) {
         void merge(held);
         return;
       }
-      if (next === before && next !== "count-select") {
+      if (next === before && next !== "count-select" && next !== "count-hand") {
         armTool("count-select");
         return;
       }
-      if (next === "count-add") choose(noCells);
+      if (next === "count-add" || next === "count-click") choose(noCells);
       if (next === "count-reshape") {
         const [only] = held;
         if (held.size === 1 && only !== undefined) void startReshape(only);
@@ -485,6 +489,45 @@ export function useCountTools({
     [paged, index, engine, shown, choose, keepReshaped, startReshape],
   );
 
+  const offer = useCallback(
+    (outline: readonly number[]): boolean => {
+      const area = outlineArea(outline);
+      if (area === null || now.current.tool !== "count-click") return false;
+      if (area.width / 2 > widestOutline) {
+        setNote(t`That outline is too large for one cell. Click closer to its middle.`);
+        return false;
+      }
+      const middle = { x: area.x + area.width / 2, y: area.y + area.height / 2 };
+      const [onEdit] = editsAt(now.current.view?.edits ?? [], middle);
+      const row =
+        onEdit !== undefined || paged === null || index === null
+          ? null
+          : rowAt(index, middle, 0, paged.detail().size * 2, (candidate) => {
+              if (now.current.counted?.hidden[candidate] === 1) return null;
+              const chunk = paged.cache.get(paged.summary.chunk[candidate] ?? 0);
+              if (chunk === undefined || chunk === null) return null;
+              const local = paged.summary.index[candidate] ?? 0;
+              return chunk.points.subarray(
+                (chunk.offsets[local] ?? 0) * 2,
+                (chunk.offsets[local + 1] ?? 0) * 2,
+              );
+            });
+      const known =
+        onEdit ?? (row === null || paged === null ? null : numberOfRow(paged.summary, row));
+      if (known !== null) {
+        setAsked(null);
+        choose(new Set([known]));
+        setNote(t`This cell is already counted`);
+        return false;
+      }
+      setNote(null);
+      choose(noCells);
+      setAsked({ outline, hides: [], drop: [] });
+      return true;
+    },
+    [paged, index, choose, t],
+  );
+
   const undo = useCallback(() => {
     setAsked(null);
     setReshaping(null);
@@ -551,8 +594,8 @@ export function useCountTools({
     hiding,
     setHiding,
     note,
-    step,
-    setStep,
+    goTo,
+    offer,
     walk,
     setState,
     letCutoffDecide,

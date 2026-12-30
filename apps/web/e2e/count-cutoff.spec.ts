@@ -1,21 +1,11 @@
 import { expect, type Page, test } from "./a11y.ts";
-import {
-  amount,
-  expectAmount,
-  guide,
-  openCount,
-  ownTask,
-  railButton,
-  save,
-  walkToCell,
-} from "./counting.ts";
+import { amount, expectAmount, guide, openCount, ownTask, save, walkToCell } from "./counting.ts";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 test.describe.configure({ timeout: 90_000 });
 
 async function openCutoff(page: Page) {
   await openCount(page, ownTask);
-  await guide(page).getByText("1. Cutoff").click();
   await expect(guide(page).getByTestId("stain-histogram")).toBeVisible();
   return guide(page);
 }
@@ -40,7 +30,7 @@ test("the cutoff recounts the cells at once, follows the mouse and is kept", asy
   await page.mouse.move(middle.x - 60, middle.y, { steps: 6 });
   await expect(value).not.toHaveText("0.45");
   await page.mouse.up();
-  await railButton(page, "Undo").click();
+  await page.keyboard.press("ControlOrMeta+z");
   await expect(value).toHaveText("0.45");
   await expect(save(page)).toHaveAttribute("data-save", "saved");
   const after = await amount(page, "positive");
@@ -49,7 +39,6 @@ test("the cutoff recounts the cells at once, follows the mouse and is kept", asy
   await expectAmount(page, "positive", after);
 
   await page.keyboard.press(",");
-  await guide(page).getByText("1. Cutoff").click();
   await expect(value).toHaveText("0.44");
   await panel.getByRole("button", { name: "Raise Width of the undefined band" }).click();
   await expect(panel.getByRole("textbox", { name: "Width of the undefined band" })).toHaveValue(
@@ -73,8 +62,6 @@ test("a class can be left out and a cell can give the brown of the slide", async
   await expectAmount(page, "positive", positive);
 
   await walkToCell(page);
-  await panel.getByText("1. Cutoff").click();
-  await panel.getByText("Counting options").click();
   await options.getByRole("button", { name: "Use as brown" }).click();
   await options.getByRole("button", { name: "Use the standard colors" }).click();
   await expectAmount(page, "positive", positive);

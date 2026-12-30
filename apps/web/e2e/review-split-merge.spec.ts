@@ -150,7 +150,11 @@ for (const [way, key] of [
 }
 
 const openNow = async (submit: Locator) =>
-  Number(/(\d+) objects are still open/.exec((await submit.getAttribute("title")) ?? "")?.[1]);
+  Number(
+    /(\d+) objects are still open/.exec(
+      (await submit.locator("xpath=preceding-sibling::span[1]").textContent()) ?? "",
+    )?.[1],
+  );
 
 async function readyToMerge(page: Page) {
   const panel = await openOn(page, "T4");
