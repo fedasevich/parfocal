@@ -2,6 +2,10 @@
 
 Newest entries on top. One line per piece of work, naming the backlog ID where there is one and linking the result. This file is append-only.
 
+## 2026-12-30
+
+- Owner asked how many lines of code there are and then for a dead code and duplication check, as a follow-up to TEST-066 (the old review screens go). About 722,000 lines, copies are under 1% of app code, about 550 lines are safely dead, about 1,560 lines of UI components are used only by stories, and 122 of 513 API operations have no caller found. Nothing deleted. See docs/results/2026-12-30-dead-code-and-duplication.md.
+
 ## 2026-12-29
 
 - Released v0.150.15 on 2026-12-29 at 05:39 local time, deploy run 52449434164, with PILOT-208 (a very full slide never holds up the server for everyone). It ends the improvement round the owner limited to 09:00. Five rounds on the deployed app: home 453, project 424, viewer 882, review task 1110 and evaluation 490 ms. Cost TODO.
