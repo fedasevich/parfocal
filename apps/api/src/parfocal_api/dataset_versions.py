@@ -34,6 +34,7 @@ from parfocal_api.training_exports import (
     Manifest,
     ManifestClass,
     dataset,
+    require_count_shown,
     signed_off_slides,
     zipped,
 )
@@ -188,6 +189,7 @@ async def get_task_dataset(
     split: SplitChoice = SplitChoice.NONE,
 ) -> DatasetSummary:
     task = await whole_task(connection, principal, task_id)
+    await require_count_shown(connection, principal, task)
     filters = DatasetFilters(
         origins=origin, class_ids=class_id, slide_ids=slide_id, include_unchecked=include_unchecked
     )
@@ -253,6 +255,7 @@ async def freeze_dataset_version(
     await claim_task(connection, task_id)
     task, _ = await readable_task(connection, principal, task_id)
     await owned(connection, principal, task.project_id)
+    await require_count_shown(connection, principal, task)
     if task.withdrawn_at is not None:
         raise TaskWithdrawnError
     if task.kind == TaskKind.REVIEW and task.signed_off_at is not None:

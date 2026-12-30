@@ -14,7 +14,7 @@ from typing import Any, Literal, cast
 from fastapi import APIRouter
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import DateTime, Uuid, func, literal, select
+from sqlalchemy import DateTime, Uuid, func, literal, null, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from parfocal_api.adjudications import letter_at, reviewers_of
@@ -24,6 +24,12 @@ from parfocal_api.beside_the_loop import with_chunk, with_objects
 from parfocal_api.check_options import CheckOptions, UncheckedExport, check_of
 from parfocal_api.class_colours import fallback_colour, rgb_of
 from parfocal_api.context import CurrentPrincipal, TenantConnection
+from parfocal_api.count_dataset import (
+    COUNT_CLASSES,
+    CountedCells,
+    counted_cells,
+    ready_slides,
+)
 from parfocal_api.final_layers import (
     FinalState,
     LayerRow,
@@ -37,6 +43,7 @@ from parfocal_api.problems import ConflictError, ForbiddenError
 from parfocal_api.review_order import CheckState, Results, state_of
 from parfocal_api.review_tasks import code_of, readable_task
 from parfocal_api.reviewed_export import path_parts
+from parfocal_api.stain_counts import require_counts_shown
 from parfocal_api.tables import (
     AnnotationKind,
     ResultSource,
@@ -621,27 +628,109 @@ async def last_changers(
     return {row.annotation_id: row.changed_by_user_id for row in rows if row.changed_by_user_id}
 
 
+@dataclass(frozen=True)
+class CountedSlide:
+    row: Any
+    signed_off_at: datetime
+    signed_off_by_user_id: uuid.UUID | None
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.row, name)
+
+
+async def counted_slides(connection: AsyncConnection, task: Any) -> list[Any]:
+    ready = await ready_slides(connection, task.id)
+    rows = await connection.execute(slides_query(task, null(), null()))
+    return [
+        CountedSlide(
+            row,
+            ready[row.slide_id].signed_off_at,
+            ready[row.slide_id].people[0] if len(ready[row.slide_id].people) == 1 else None,
+        )
+        for row in rows
+        if row.slide_id in ready
+    ]
+
+
+async def count_objects(
+    connection: AsyncConnection, store: ResultStore, task: Any, slide: Any
+) -> SlideObjects:
+    result_set = (
+        await connection.execute(select(result_sets).where(result_sets.c.id == slide.result_set_id))
+    ).one()
+    found = await counted_cells(connection, store, task, result_set)
+    ai = await ai_shapes(connection, store, slide.result_set_id)
+    return await with_objects(len(ai), placed_counts, slide.slide_id, found, ai)
+
+
+def placed_counts(slide_id: uuid.UUID, found: CountedCells, ai: AiShapes) -> SlideObjects:
+    def shape(
+        object_id: ObjectId, geometry: dict[str, Any], of: ProjectClass, origin: DatasetOrigin
+    ) -> Shape:
+        return Shape(
+            str(uuid.uuid5(FEATURE_NAMESPACE, f"{slide_id}/count/{object_id.text()}")),
+            AnnotationKind.CELL,
+            object_id,
+            geometry,
+            of.id,
+            None,
+            origin,
+            None,
+            None,
+            None,
+            1,
+            None,
+        )
+
+    shapes = [
+        shape(item.object_id, item.geometry, found.classes[number], DatasetOrigin.AI_CONFIRMED)
+        for (kind, number), item in ai.items()
+        if kind is AnnotationKind.CELL and number in found.classes
+    ]
+    shapes += [
+        shape(
+            ObjectId(Letter.CELL, at, person=True),
+            cell_shape(edit.outline),
+            of,
+            DatasetOrigin.AI_EDITED if edit.hides else DatasetOrigin.HUMAN,
+        )
+        for at, (edit, of) in enumerate(found.drawn, start=1)
+    ]
+    return SlideObjects(
+        shapes, found.left_out, 0, Counter({FinalState.UNSURE.value: found.undefined})
+    )
+
+
 async def signed_off_slides(connection: AsyncConnection, task: Any) -> list[Any]:
+    if task.kind == TaskKind.COUNT:
+        return await counted_slides(connection, task)
     review = task.kind == TaskKind.REVIEW
     if review and task.signed_off_at is None:
         return []
     signed_at = (
-        literal(task.signed_off_at, DateTime(timezone=True)).label("signed_off_at")
+        literal(task.signed_off_at, DateTime(timezone=True))
         if review
         else review_task_slides.c.signed_off_at
     )
     signed_by = (
-        literal(task.signed_off_by_user_id, Uuid()).label("signed_off_by_user_id")
+        literal(task.signed_off_by_user_id, Uuid())
         if review
         else review_task_slides.c.signed_off_by_user_id
     )
-    rows = await connection.execute(
+    query = slides_query(task, signed_at, signed_by)
+    if not review:
+        query = query.where(review_task_slides.c.signed_off_at.is_not(None))
+    return list(await connection.execute(query))
+
+
+def slides_query(task: Any, signed_at: Any, signed_by: Any) -> Any:
+    return (
         select(
             review_task_slides.c.task_id,
             review_task_slides.c.slide_id,
             review_task_slides.c.result_set_id,
-            signed_at,
-            signed_by,
+            signed_at.label("signed_off_at"),
+            signed_by.label("signed_off_by_user_id"),
             slides.c.mpp_x,
             slides.c.mpp_y,
             slides.c.width,
@@ -658,13 +747,9 @@ async def signed_off_slides(connection: AsyncConnection, task: Any) -> list[Any]
         .join(slides, slides.c.id == review_task_slides.c.slide_id)
         .outerjoin(result_sets, result_sets.c.id == review_task_slides.c.result_set_id)
         .outerjoin(model_runs, model_runs.c.job_id == result_sets.c.job_id)
-        .where(
-            review_task_slides.c.task_id == task.id,
-            *(() if review else (review_task_slides.c.signed_off_at.is_not(None),)),
-        )
+        .where(review_task_slides.c.task_id == task.id)
         .order_by(review_task_slides.c.position)
     )
-    return list(rows)
 
 
 COMPACT = json.JSONEncoder(ensure_ascii=False, separators=(",", ":"))
@@ -775,7 +860,10 @@ async def dataset(
         else [ProjectClass.model_validate(item) for item in stored]
     )
     letters = Letters(await reviewers_of(connection, task.id))
-    live = [] if task.kind == TaskKind.REVIEW else await classes_of(connection, task.project_id)
+    counting = task.kind == TaskKind.COUNT
+    if counting:
+        snapshot = COUNT_CLASSES
+    live = [] if task.kind != TaskKind.ANNOTATE else await classes_of(connection, task.project_id)
     classes = {item.id: item for item in [*live, *snapshot]}
     sides = await folder_sides(connection, task) if split is SplitChoice.FOLDER else {}
     files: dict[str, bytes] = {}
@@ -785,7 +873,9 @@ async def dataset(
             continue
         path = f"slides/{slide.slide_id}.geojson"
         files[path], facts = await cut_beside(
-            await slide_objects(
+            await count_objects(connection, store, task, slide)
+            if counting
+            else await slide_objects(
                 connection, store, slide, letters, unchecked, finals.get(slide.slide_id)
             ),
             applied,
@@ -794,7 +884,7 @@ async def dataset(
             with_files,
         )
         cut.append((slide, facts))
-    if task.kind != TaskKind.REVIEW:
+    if task.kind == TaskKind.ANNOTATE:
         used = {class_id for _, facts in cut for class_id in facts.class_ids}
         snapshot = with_classes_in_use(snapshot, live, used)
     entries: list[ManifestSlide] = []
@@ -859,6 +949,13 @@ async def dataset(
     return manifest, files
 
 
+async def require_count_shown(connection: AsyncConnection, principal: Any, task: Any) -> None:
+    if task.kind != TaskKind.COUNT:
+        return
+    for slide_id in await ready_slides(connection, task.id):
+        await require_counts_shown(connection, principal, slide_id)
+
+
 def zipped(manifest: Manifest, files: dict[str, bytes]) -> bytes:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -890,6 +987,7 @@ async def export_training_dataset(
     task, whole = await readable_task(connection, principal, task_id)
     if not whole:
         raise DatasetHiddenError
+    await require_count_shown(connection, principal, task)
     manifest, files = await dataset(connection, task, results, split=split)
     return Response(
         await asyncio.to_thread(zipped, manifest, files),

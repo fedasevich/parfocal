@@ -12,6 +12,7 @@ from parfocal_api.adjudications import letter_at, letters_of
 from parfocal_api.audit import Actor, AuditAction, AuditTarget, actor_of, record
 from parfocal_api.auth import AUTH_SCOPE, auth_state, digest
 from parfocal_api.context import CurrentPrincipal, TenantConnection, engine_of
+from parfocal_api.count_report import SharedCount, shared_count
 from parfocal_api.evaluation import (
     ClassMetrics,
     DecisionCounts,
@@ -35,6 +36,7 @@ from parfocal_api.review_order import result_store
 from parfocal_api.review_tasks import readable_task
 from parfocal_api.tables import (
     ActorKind,
+    TaskKind,
     TenantStatus,
     memberships,
     projects,
@@ -42,7 +44,7 @@ from parfocal_api.tables import (
     review_tasks,
     tenants,
 )
-from parfocal_api.task_kinds import TaskWithdrawnError, not_counting
+from parfocal_api.task_kinds import TaskWithdrawnError
 from parfocal_common.agreement import BOOTSTRAP_RESAMPLES, BOOTSTRAP_SEED
 from parfocal_common.db import DatabaseScope, scoped_transaction
 from parfocal_common.result_store import ResultStore
@@ -121,7 +123,8 @@ class SharedReport(BaseModel):
     pinned: bool = False
     version: int | None = None
     signed_at: datetime | None = None
-    evaluation: SharedEvaluation
+    evaluation: SharedEvaluation | None = None
+    count: SharedCount | None = None
 
 
 class ReportLinkGoneError(ProblemError):
@@ -194,7 +197,6 @@ async def create_report_link(
     draft: ReportLinkDraft | None = None,
 ) -> CreatedReportLink:
     task = await owned_task(connection, principal, task_id)
-    not_counting(task.kind)
     if task.withdrawn_at is not None:
         raise TaskWithdrawnError
     pinned = await pinned_version(connection, task.id, draft.version if draft else None)
@@ -405,6 +407,14 @@ async def get_shared_report(token: str, request: Request) -> SharedReport:
     return shared
 
 
+async def count_opening(connection: AsyncConnection, link: Any) -> None:
+    await connection.execute(
+        update(report_links)
+        .where(report_links.c.id == link.id)
+        .values(opened_count=report_links.c.opened_count + 1, last_opened_at=func.now())
+    )
+
+
 async def shared_report(
     connection: AsyncConnection, link: Any, store: ResultStore | None
 ) -> SharedReport:
@@ -414,17 +424,22 @@ async def shared_report(
     project_name = await connection.scalar(
         select(projects.c.name).where(projects.c.id == task.project_id)
     )
+    if task.kind == TaskKind.COUNT:
+        count = await shared_count(connection, task)
+        await count_opening(connection, link)
+        return SharedReport(
+            project_name=str(project_name),
+            task_name=task.name,
+            expires_at=link.expires_at,
+            count=count,
+        )
     pinned = None if link.version is None else await version_row(connection, task.id, link.version)
     evaluation = (
         await evaluation_shown(connection, task, store)
         if pinned is None
         else stored_evaluation(pinned)
     )
-    await connection.execute(
-        update(report_links)
-        .where(report_links.c.id == link.id)
-        .values(opened_count=report_links.c.opened_count + 1, last_opened_at=func.now())
-    )
+    await count_opening(connection, link)
     return SharedReport(
         project_name=str(project_name),
         task_name=task.name,

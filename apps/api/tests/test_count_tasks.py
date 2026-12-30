@@ -1,15 +1,20 @@
 import csv
 import io
+import json
 import uuid
+import zipfile
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import pytest
+from chunk_support import cells_of
 from db_support import ApiAs
 from hand_case_support import good
 from order_support import run_orders
 from storage_support import TEST_STORAGE, with_store
+from test_hidden_claim import quietly
 from test_region_measurements import Made, add_layer
 from test_stain_counts import (
     AREA,
@@ -25,6 +30,7 @@ from workspace_support import join_project, make_project, make_workspace, owner
 
 from parfocal_api.showcase_stains import STAIN_EXAMPLE
 from parfocal_api.tables import Role
+from parfocal_common.chunk_store import build_cells
 from parfocal_common.ingest import slide_prefix
 from parfocal_ingest.cell_stain_job import cell_stain_workflow
 from parfocal_ingest.workflow import Resources
@@ -591,3 +597,98 @@ def test_an_unknown_slide_or_a_review_task_has_no_count(api: ApiAs, database: st
     review = good(c.at("owner", "POST", path, json=body), 201).json()["id"]
     answer = c.at("owner", "GET", f"/api/review-tasks/{review}/slides/{c.made.slide}/count")
     assert refused(answer) == (409, "not-a-count-task")
+
+
+def with_chunks(database: str, m: Made) -> None:
+    tenant = m.workspace.tenant_id
+    built = build_cells(tenant, m.slide, m.layer, cells_of(CELLS, None, 2), 2)
+    values = ",".join(
+        f"('{tenant}', '{m.layer}', {entry.chunk}, {entry.x}, {entry.y}, {entry.width}, "
+        f"{entry.height}, {entry.cell_count}, {entry.vertex_count}, '{entry.object_key}')"
+        for entry in built.entries
+    )
+    quietly(
+        database,
+        "INSERT INTO result_chunks (tenant_id, result_set_id, chunk, x, y, width, height, "
+        f"cell_count, vertex_count, object_key) VALUES {values}",
+    )
+
+
+def dataset_of(c: Counting, who: str = "owner") -> Any:
+    return c.at(who, "GET", f"/api/review-tasks/{c.task}/dataset")
+
+
+def files_of(answer: Any) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    with zipfile.ZipFile(io.BytesIO(good(answer).content)) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        [slide] = manifest["slides"]
+        return manifest, json.loads(archive.read(slide["file"]["path"]))["features"]
+
+
+def test_a_submitted_count_becomes_a_dataset_with_the_same_numbers(
+    api: ApiAs, database: str
+) -> None:
+    c = counting(api, database, "together")
+    with_chunks(database, c.made)
+    assert refused(dataset_of(c))[0] == 409
+    good(c.edit("ann"), 201)
+    good(c.edit("ben", kind="merge", hides=[1, 2], state="negative"), 201)
+    whole = good(c.get("ann", "/table")).json()["whole"]
+    good(c.submit("ann"))
+    task = f"/api/review-tasks/{c.task}"
+    manifest, features = files_of(c.at("owner", "GET", f"{task}/training-dataset"))
+    named = Counter(item["properties"]["classification"]["name"] for item in features)
+    assert named == {"Positive": whole["positive"], "Negative": whole["negative"]}
+    assert manifest["unsure_left_out"] == whole["undefined"]
+    assert {item["name"] for item in manifest["classes"]} == {"Positive", "Negative"}
+    origins = Counter(item["properties"]["parfocal"]["origin"] for item in features)
+    assert (origins["human"], origins["ai-edited"]) == (1, 1)
+    summary = good(dataset_of(c)).json()
+    assert sum(summary["classes"].values()) == whole["positive"] + whole["negative"]
+    frozen = good(c.at("owner", "POST", f"{task}/dataset-versions", json={}), 201).json()
+    assert frozen["counts"]["classes"] == summary["classes"]
+    good(c.reopen("owner", "ann"))
+    assert refused(dataset_of(c))[0] == 409
+
+
+def test_own_counts_enter_a_dataset_only_together_and_a_tie_is_left_out(
+    api: ApiAs, database: str
+) -> None:
+    c = counting(api, database, "own")
+    with_chunks(database, c.made)
+    good(c.mark("ann", {1: "positive", 2: "positive"}))
+    good(c.mark("ben", {1: "positive", 2: "negative"}))
+    good(c.submit("ann"))
+    assert refused(dataset_of(c))[0] == 409
+    good(c.submit("ben"))
+    task = f"/api/review-tasks/{c.task}"
+    _, features = files_of(c.at("owner", "GET", f"{task}/training-dataset"))
+    names = {
+        item["properties"]["name"].split("-")[-1]: item["properties"]["classification"]["name"]
+        for item in features
+    }
+    assert names.get("C1") == "Positive", sorted(names)
+    assert "C2" not in names
+
+
+def test_a_shared_link_shows_a_count_without_names_once_all_have_submitted(
+    api: ApiAs, database: str
+) -> None:
+    c = counting(api, database, "own")
+    made = good(c.at("owner", "POST", f"/api/review-tasks/{c.task}/evaluation/links"), 201).json()
+
+    def shown() -> dict[str, Any]:
+        answer = good(c.at("stranger", "GET", f"/api/shared-reports/{made['token']}")).json()
+        assert answer["evaluation"] is None
+        return answer["count"]
+
+    good(c.submit("ann"))
+    assert (shown()["slides_ready"], shown()["rows"]) == (0, [])
+    good(c.submit("ben"))
+    found = shown()
+    whole = good(c.get("ann", "/table")).json()["whole"]
+    assert [row["person"] for row in found["rows"]] == ["A", "B"]
+    assert {(row["positive"], row["negative"], row["undefined"]) for row in found["rows"]} == {
+        (whole["positive"], whole["negative"], whole["undefined"])
+    }
+    assert c.id_of("ann") not in str(found)
