@@ -4,6 +4,7 @@ Newest entries on top. One line per piece of work, naming the backlog ID where t
 
 ## 2026-12-31
 
+- SEC-015 (vulnerability management): the owner agreed to extend the accepted zod advisory GHSA-mrhx-c7xc-m3w5. It now ends on 2027-01-30, the 30 days ADR 0281 (vulnerability SLAs) allows a high advisory. @vivjs/loaders 0.23.0 is still the newest and still needs zod 3.
 - The dependency scan of v0.152.0 failed on advisories published the same day, four for glob and one for js-yaml, both used only by developer tools. glob moved to 15.0.20 and js-yaml to 4.3.3 through the overrides. pnpm audit then finds only the accepted zod advisory, whose acceptance in osv-scanner.toml ends on 2027-01-08. Storybook, orval and commitlint were run with the new versions.
 - v0.152.0 is deployed in run 52946928470, with no migration. It holds PILOT-219 (a count has a PDF report) and PILOT-220 (patches can be cut from a count). Checked on app.parfocal.eu as role-researcher with one throwaway counting task on a real Ki-67 slide, deleted afterwards: the PDF, the dataset and the COCO patches all hold 386 positive and 1,559 negative cells, 48 are undefined, and the cut gave 16 tiles. The own counts of several people were checked in tests only. Cost of the one patch job on Modal: TODO.
 - The dependency scan failed in CI on 2026-12-31 because of new advisories, four for ws and one for minimatch. The tests of that run had passed. ws moved to 8.23.4 and minimatch to 11.0.31 through the overrides in pnpm-workspace.yaml.
