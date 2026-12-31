@@ -2,6 +2,20 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.152.0 (2026-12-31)
+
+### Features
+
+- PILOT-219: Give a count a PDF report and image patches
+
+### Fixes
+
+- PILOT-219: Update ws and minimatch past their new advisories
+
+### Docs
+
+- PILOT-214: Log the release and the live check of counting
+
 ## v0.151.0 (2026-12-31)
 
 ### Features
