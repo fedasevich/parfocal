@@ -2,6 +2,22 @@
 
 Every release of Parfocal, generated from Conventional Commits by git-cliff. Run `pnpm release` to cut one.
 
+## v0.151.0 (2026-12-31)
+
+### Features
+
+- PILOT-210: Make a counting task look and work like every other task
+- PILOT-214: Let a submitted count feed datasets and shared links
+- PILOT-214: Open datasets and shared links of a count in the app
+
+### Docs
+
+- PILOT-208: Log the release of v0.150.15
+- TEST-066: Record the dead code and duplication check
+- PILOT-209: Write down the Submit reason tooltip as a task
+- PILOT-210: Write down nine counting tasks from the owner's walk
+- PILOT-215: Record that the cell shape is for the panel
+
 ## v0.150.15 (2026-12-29)
 
 ### Fixes
