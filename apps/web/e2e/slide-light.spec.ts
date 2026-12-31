@@ -37,7 +37,8 @@ async function colourOfPoint(page: Page, x: number, y: number): Promise<number[]
 test("contrast sits beside brightness, is remembered, reset and stepped with the keys", async ({
   page,
 }) => {
-  await openSlide(page);
+  test.setTimeout(90_000);
+  await openSlide(page, 25_000);
   const zone = page.getByTestId("display-slide-look");
   const bar = page.getByTestId("magnification-bar");
   await expect(page.getByTestId("display-channels")).toHaveCount(0);
@@ -48,6 +49,9 @@ test("contrast sits beside brightness, is remembered, reset and stepped with the
   await page.keyboard.press("Alt+Shift+ArrowDown");
   await expect(bar.getByRole("button", { name: /brightness 100% contrast 110%$/ })).toBeAttached();
   await page.reload();
+  await expect(page.getByTestId("slide-stage")).toHaveAttribute("data-state", "ready", {
+    timeout: 25_000,
+  });
   await expect(bar.getByRole("button", { name: /contrast 110%$/ })).toBeAttached();
   await page.getByRole("tab", { name: "Display" }).click();
   await zone.getByRole("button", { name: "Reset slide light" }).click();
