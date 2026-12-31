@@ -8143,10 +8143,6 @@ msgstr "Download {0}"
 msgid "Download a version as GeoJSON with its manifest, or cut it into image patches with masks for training. Cutting runs in the background and its files are listed here."
 msgstr "Download a version as GeoJSON with its manifest, or cut it into image patches with masks for training. Cutting runs in the background and its files are listed here."
 
-#: src/screens/dataset/dataset-screen.tsx
-msgid "Download a version as GeoJSON with its manifest."
-msgstr "Download a version as GeoJSON with its manifest."
-
 #: src/screens/evaluation/task-outputs.tsx
 #: src/screens/project/task-row-menu.tsx
 msgid "Download all {count} files"
@@ -9837,10 +9833,6 @@ msgstr "Freeze a version"
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Freeze one above to download it or cut patches."
 msgstr "Freeze one above to download it or cut patches."
-
-#: src/screens/dataset/dataset-screen.tsx
-msgid "Freeze one above to download it."
-msgstr "Freeze one above to download it."
 
 #: src/screens/developer/developer-screen.tsx
 msgid "Frequency"
@@ -15798,6 +15790,10 @@ msgstr "Paused at {filePercent}%"
 #: src/screens/evaluation/pdf-overlay.tsx
 msgid "PDF preview"
 msgstr "PDF preview"
+
+#: src/screens/count-results/count-results-screen.tsx
+msgid "PDF report"
+msgstr "PDF report"
 
 #: ../../packages/ui/src/components/icon.tsx
 msgid "Pen"
@@ -23839,8 +23835,8 @@ msgid "Turns the checked answers of this task into training data. Choose which o
 msgstr "Turns the checked answers of this task into training data. Choose which objects go in, freeze a numbered version, then download it or cut it into image patches."
 
 #: src/screens/dataset/dataset-screen.tsx
-msgid "Turns the submitted counts of this task into training data. Every cell counted as positive or negative goes in with its outline, and undefined cells stay out. When people count alone, a cell goes in with the state most of them gave it."
-msgstr "Turns the submitted counts of this task into training data. Every cell counted as positive or negative goes in with its outline, and undefined cells stay out. When people count alone, a cell goes in with the state most of them gave it."
+msgid "Turns the submitted counts of this task into training data. Every cell counted as positive or negative goes in with its outline, and undefined cells stay out. When people count alone, a cell goes in with the state most of them gave it. Freeze a numbered version, then download it or cut it into image patches."
+msgstr "Turns the submitted counts of this task into training data. Every cell counted as positive or negative goes in with its outline, and undefined cells stay out. When people count alone, a cell goes in with the state most of them gave it. Freeze a numbered version, then download it or cut it into image patches."
 
 #: src/screens/onboarding/setup-screen.tsx
 msgid "Two fingers"

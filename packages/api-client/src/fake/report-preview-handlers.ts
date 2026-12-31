@@ -1,6 +1,8 @@
 import { HttpResponse, http, type RequestHandler } from "msw";
 import { type LayoutBlock, type LayoutFormat, reportPages } from "../draft/report-layout.ts";
 import { toEvaluationReport } from "./adjudication-handlers.ts";
+import { countTaskOf } from "./count-store.ts";
+import { finishedSlidesOf } from "./count-task-handlers.ts";
 import { toProjectReviewTasks } from "./project-handlers.ts";
 import { listedStudyTemplates } from "./task-handlers.ts";
 
@@ -64,6 +66,23 @@ const previewOf = (
   };
 };
 
+const countPreview = async (taskId: string) => {
+  const task = countTaskOf(taskId);
+  if (task === undefined) return undefined;
+  const slides = await finishedSlidesOf(taskId);
+  const lines = slides.flatMap(({ counts }, at) =>
+    counts.length === 0
+      ? [`Slide ${at + 1}: not submitted yet`]
+      : counts.map((item) =>
+          item.positive_share == null
+            ? `Slide ${at + 1}: not countable`
+            : `Slide ${at + 1}: ${(100 * item.positive_share).toFixed(1)}%`,
+        ),
+  );
+  const title = `${task.code} counting report`;
+  return { ...previewOf(`${task.code}_count_report.pdf`, title, [], {}, lines), offset: 0 };
+};
+
 const safeStem = (name: string) =>
   name
     .replace(/[^A-Za-z0-9]+/g, "_")
@@ -94,7 +113,9 @@ export function reportPreviewHandlers(): RequestHandler[] {
     ),
     http.get<{ taskId: string }>(
       "*/api/review-tasks/:taskId/evaluation/preview",
-      ({ params, request }) => {
+      async ({ params, request }) => {
+        const counted = await countPreview(params.taskId);
+        if (counted) return HttpResponse.json(counted);
         const report = toEvaluationReport(params.taskId);
         const search = new URL(request.url).searchParams;
         const offset = Number(search.get("offset") ?? 0);

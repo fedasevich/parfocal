@@ -555,7 +555,7 @@ function VersionRow({
   review: boolean;
   downloading: boolean;
   onDownload: () => void;
-  onPatches?: (() => void) | undefined;
+  onPatches: () => void;
 }) {
   const { t } = useLingui();
   const when = whenText(version.created_at);
@@ -619,16 +619,14 @@ function VersionRow({
           <Icon name="download" />
           <Trans>Download</Trans>
         </Button>
-        {onPatches === undefined ? null : (
-          <Button
-            size="sm"
-            data-testid={`dataset-version-${version.number}-patches`}
-            onClick={onPatches}
-          >
-            <Icon name="frame" />
-            <Trans>Cut patches</Trans>
-          </Button>
-        )}
+        <Button
+          size="sm"
+          data-testid={`dataset-version-${version.number}-patches`}
+          onClick={onPatches}
+        >
+          <Icon name="frame" />
+          <Trans>Cut patches</Trans>
+        </Button>
       </span>
     </li>
   );
@@ -836,7 +834,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
     },
     { label: t`Freeze a version`, state: versions.length > 0 ? "done" : "current" },
     {
-      label: counting ? t`Download` : t`Download or cut patches`,
+      label: t`Download or cut patches`,
       state: versions.length > 0 ? "current" : "waiting",
     },
   ];
@@ -912,7 +910,8 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
               <Trans>
                 Turns the submitted counts of this task into training data. Every cell counted as
                 positive or negative goes in with its outline, and undefined cells stay out. When
-                people count alone, a cell goes in with the state most of them gave it.
+                people count alone, a cell goes in with the state most of them gave it. Freeze a
+                numbered version, then download it or cut it into image patches.
               </Trans>
             ) : (
               <Trans>
@@ -1070,14 +1069,10 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
             icon="download"
             title={<Trans>Use a version</Trans>}
             lead={
-              counting ? (
-                <Trans>Download a version as GeoJSON with its manifest.</Trans>
-              ) : (
-                <Trans>
-                  Download a version as GeoJSON with its manifest, or cut it into image patches with
-                  masks for training. Cutting runs in the background and its files are listed here.
-                </Trans>
-              )
+              <Trans>
+                Download a version as GeoJSON with its manifest, or cut it into image patches with
+                masks for training. Cutting runs in the background and its files are listed here.
+              </Trans>
             }
           >
             <div className="grid gap-2">
@@ -1086,9 +1081,7 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
               </h3>
               {versions.length === 0 ? (
                 <InlineState title={t`No version is frozen yet`} data-testid="dataset-no-versions">
-                  {mayFreeze && counting ? (
-                    <Trans>Freeze one above to download it.</Trans>
-                  ) : mayFreeze ? (
+                  {mayFreeze ? (
                     <Trans>Freeze one above to download it or cut patches.</Trans>
                   ) : (
                     <Trans>A version an owner freezes is listed here to download.</Trans>
@@ -1106,41 +1099,39 @@ export function DatasetScreen({ taskId }: { taskId: string }) {
                       review={review}
                       downloading={downloading === `version-${version.number}`}
                       onDownload={() => void download(version.number)}
-                      onPatches={counting ? undefined : () => setPatchesOf(version.number)}
+                      onPatches={() => setPatchesOf(version.number)}
                     />
                   ))}
                 </ul>
               )}
             </div>
-            {counting ? null : (
-              <div className="grid gap-2">
-                <h3 className="m-0 text-body-sm font-semibold text-fg">
-                  <Trans>Patch exports</Trans>
-                </h3>
-                {patchExports.length === 0 ? (
-                  <p
-                    className="m-0 rounded-lg border border-dashed border-line p-4 text-body-sm text-fg-dim"
-                    data-testid="dataset-no-patch-exports"
-                  >
-                    <Trans>No patches are cut yet.</Trans>
-                  </p>
-                ) : (
-                  <ul
-                    className="m-0 list-none rounded-lg border border-line bg-surf-panel p-0"
-                    data-testid="dataset-patch-exports"
-                  >
-                    {patchExports.map((entry) => (
-                      <PatchExportRow
-                        key={entry.job_id}
-                        entry={entry}
-                        downloading={downloading === `patches-${entry.job_id}`}
-                        onDownload={() => void downloadPatches(entry.job_id)}
-                      />
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
+            <div className="grid gap-2">
+              <h3 className="m-0 text-body-sm font-semibold text-fg">
+                <Trans>Patch exports</Trans>
+              </h3>
+              {patchExports.length === 0 ? (
+                <p
+                  className="m-0 rounded-lg border border-dashed border-line p-4 text-body-sm text-fg-dim"
+                  data-testid="dataset-no-patch-exports"
+                >
+                  <Trans>No patches are cut yet.</Trans>
+                </p>
+              ) : (
+                <ul
+                  className="m-0 list-none rounded-lg border border-line bg-surf-panel p-0"
+                  data-testid="dataset-patch-exports"
+                >
+                  {patchExports.map((entry) => (
+                    <PatchExportRow
+                      key={entry.job_id}
+                      entry={entry}
+                      downloading={downloading === `patches-${entry.job_id}`}
+                      onDownload={() => void downloadPatches(entry.job_id)}
+                    />
+                  ))}
+                </ul>
+              )}
+            </div>
           </Step>
         </>
       )}

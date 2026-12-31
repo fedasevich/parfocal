@@ -49,7 +49,7 @@ from parfocal_api.report_template import (
 )
 from parfocal_api.review_locks import answers_in_force, drawn_in_force
 from parfocal_api.review_order import Results
-from parfocal_api.review_tasks import readable_task
+from parfocal_api.review_tasks import code_of, readable_task
 from parfocal_api.reviewed_export import (
     LETTERS,
     as_geojson,
@@ -563,6 +563,10 @@ async def task_report(
 ) -> tuple[RenderedReport, Version]:
     if task.kind == TaskKind.ANNOTATE:
         return await annotate_report(connection, principal, task, results, locale, zone)
+    if task.kind == TaskKind.COUNT:
+        from parfocal_api.count_paper import count_paper
+
+        return await count_paper(connection, principal, task, results, locale, zone)
     from parfocal_api.evaluation_paper_inputs import paper_inputs
 
     evaluation = await evaluation_shown(connection, task, results)
@@ -675,7 +679,7 @@ async def export_task_evaluation(
 ) -> Response:
     reader_zone = zone_of(zone)
     task, whole = await readable_task(connection, principal, task_id)
-    if task.kind != TaskKind.ANNOTATE or kind is not ExportKind.PDF:
+    if kind is not ExportKind.PDF:
         review_only(task.kind)
     if not whole:
         raise EvaluationHiddenError
@@ -683,7 +687,12 @@ async def export_task_evaluation(
         report, version = await task_report(
             connection, principal, task, results, locale, reader_zone
         )
-        return attachment(kind, await task_pdf(principal, task, report, version), version)
+        return attachment(
+            kind,
+            await task_pdf(principal, task, report, version),
+            version,
+            report_file_name(task, version),
+        )
     evaluation = await evaluation_shown(connection, task, results)
     version = await version_of(connection, task, evaluation)
     content: str | bytes
@@ -720,8 +729,16 @@ async def export_task_evaluation(
     return attachment(kind, content, version)
 
 
-def attachment(kind: ExportKind, content: str | bytes, version: Version) -> Response:
-    file_name = f"evaluation_v{version.number}_{kind.value}"
+def report_file_name(task: Any, version: Version) -> str:
+    if task.kind == TaskKind.COUNT:
+        return f"{code_of(task.number)}_count_{ExportKind.PDF.value}"
+    return f"evaluation_v{version.number}_{ExportKind.PDF.value}"
+
+
+def attachment(
+    kind: ExportKind, content: str | bytes, version: Version, name: str | None = None
+) -> Response:
+    file_name = name or f"evaluation_v{version.number}_{kind.value}"
     return Response(
         content=content,
         media_type=MEDIA_TYPES[kind],

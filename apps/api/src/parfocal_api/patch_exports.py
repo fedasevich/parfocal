@@ -18,10 +18,10 @@ from parfocal_api.permissions import Permission, require
 from parfocal_api.problems import ConflictError, NotFoundError
 from parfocal_api.review_tasks import code_of, readable_task
 from parfocal_api.tables import TaskKind, users
-from parfocal_api.task_kinds import not_counting
 from parfocal_api.training_exports import (
     DatasetHiddenError,
     NothingSignedOffError,
+    require_count_shown,
     signed_off_slides,
 )
 from parfocal_common.jobs import JobStatus, Step, StepRun, Workflow, enqueue, jobs
@@ -114,7 +114,7 @@ async def start_patch_export(
     task, whole = await readable_task(connection, principal, task_id)
     if not whole:
         raise DatasetHiddenError
-    not_counting(task.kind)
+    await require_count_shown(connection, principal, task)
     if not await signed_off_slides(connection, task):
         raise NothingSignedOffError
     if task.kind == TaskKind.REVIEW:
@@ -273,6 +273,7 @@ async def download_patch_export(
     task, whole = await readable_task(connection, principal, task_id)
     if not whole:
         raise DatasetHiddenError
+    await require_count_shown(connection, principal, task)
     state = state_of(await job_status(connection, task_id, job_id))
     if state is PatchExportState.FAILED:
         raise PatchExportFailedError

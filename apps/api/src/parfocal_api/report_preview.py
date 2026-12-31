@@ -9,9 +9,9 @@ from pydantic import BaseModel, ConfigDict
 from parfocal_api.context import CurrentPrincipal, TenantConnection
 from parfocal_api.evaluation import EvaluationHiddenError
 from parfocal_api.evaluation_exports import (
-    ExportKind,
     Version,
     pdf_of,
+    report_file_name,
     svg_pages_of,
     task_report,
     task_svg_pages,
@@ -23,8 +23,6 @@ from parfocal_api.report_template import RenderedReport
 from parfocal_api.review_order import Results
 from parfocal_api.review_tasks import readable_task
 from parfocal_api.study_templates import template_at
-from parfocal_api.tables import TaskKind
-from parfocal_api.task_kinds import review_only
 from parfocal_api.template_sample import sample_report
 from parfocal_common.report_blocks import ReportBlocks, ReportFormat
 
@@ -92,12 +90,10 @@ async def preview_task_evaluation(
 ) -> ReportPreview:
     reader_zone = zone_of(zone)
     task, whole = await readable_task(connection, principal, task_id)
-    if task.kind != TaskKind.ANNOTATE:
-        review_only(task.kind)
     if not whole:
         raise EvaluationHiddenError
     report, version = await task_report(connection, principal, task, results, locale, reader_zone)
-    file_name = f"evaluation_v{version.number}_{ExportKind.PDF.value}"
+    file_name = report_file_name(task, version)
     pages = await task_svg_pages(principal, task, report, version)
     window = slice(offset, offset + limit)
     return preview_of(report, pages, str(task.name), file_name, False, window)

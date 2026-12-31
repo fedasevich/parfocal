@@ -1,5 +1,6 @@
 import type { ReviewTaskDetail } from "@parfocal/api-client";
 import { expect, type Page, test } from "./a11y.ts";
+import { pageSvg, pdfViewer } from "./pdf-preview-steps.ts";
 import { chooseFromMenu, menuHas } from "./task-menu.ts";
 
 const p07 = "00000000-0000-4000-8003-000000000007";
@@ -216,9 +217,14 @@ test("a submitted count is frozen as a dataset with the numbers of the results p
   await expect(screen).toContainText("Submitted slides");
   await expect(screen.getByTestId("dataset-count-ai-confirmed")).toContainText(counted);
   await expect(screen).toContainText("Positive");
-  await expect(screen.getByRole("heading", { name: "Patch exports" })).toHaveCount(0);
   await screen.getByTestId("dataset-freeze").click();
   await expect(screen.getByTestId("dataset-versions")).toContainText("1");
+  await screen.getByTestId("dataset-version-1-patches").click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Cut the patches" }).click();
+  expect((await download).suggestedFilename()).toMatch(/patches\.zip$/);
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(screen.getByTestId("dataset-patch-exports")).toContainText("Of version 1");
 });
 
 test("a read-only link shows a count with letters in place of names", async ({ page, context }) => {
@@ -235,4 +241,21 @@ test("a read-only link shows a count with letters in place of names", async ({ p
   await expect(table).toContainText("%");
   await expect(table.getByRole("cell", { name: "A", exact: true })).toBeVisible();
   await expect(reader.locator("main")).not.toContainText(/Mal\u00e1|Markov\u00e1/);
+});
+
+test("the PDF report of a count opens over its results and downloads", async ({ page }) => {
+  await page.goto(`/tasks/${ownDone}/results?as=DH`);
+  const share = page.getByTestId("count-person").first().getByTestId("count-share").locator("b");
+  await expect(share).toContainText("%");
+  await page.getByTestId("count-pdf").click();
+  const viewer = pdfViewer(page);
+  const first = viewer.getByRole("img", { name: "Page 1 of the report" });
+  await expect(first).toBeVisible();
+  expect(await pageSvg(first)).toContain((await share.textContent()) ?? "missing");
+  const download = page.waitForEvent("download");
+  await viewer.getByRole("button", { name: /Download/ }).click();
+  expect((await download).suggestedFilename()).toBe("RT-33_count_report.pdf");
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  await expect(page.getByTestId("count-results")).toBeVisible();
 });

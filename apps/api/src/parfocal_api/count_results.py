@@ -44,6 +44,7 @@ from parfocal_api.task_count_models import (
 )
 from parfocal_api.task_counts import READS, Whose
 from parfocal_common.count_agreement import agreement
+from parfocal_common.result_store import ResultStore
 from parfocal_common.stain_counting import CellState
 
 router = APIRouter(
@@ -215,6 +216,41 @@ async def person_counted(
     )
 
 
+async def first_counts(connection: AsyncConnection, seat: CountSeat) -> dict[uuid.UUID, CountBody]:
+    bodies: dict[uuid.UUID, CountBody] = {}
+    for user in seat.people:
+        row = await count_row(connection, seat, user)
+        if row is not None and row.first_submitted is not None:
+            bodies[user] = body_from(row.first_submitted)
+    return bodies
+
+
+async def agreement_from(
+    connection: AsyncConnection,
+    results: ResultStore,
+    seat: CountSeat,
+    bodies: dict[uuid.UUID, CountBody],
+) -> CountAgreement:
+    countable = any(body.not_countable is None for body in bodies.values())
+    cells = await model_cells_of(results, seat.result_set) if countable else None
+    people = [
+        await person_counted(connection, cells, seat, user, body) for user, body in bodies.items()
+    ]
+    inside = (
+        None
+        if cells is None or seat.inside is None
+        else await places_inside(connection, seat.task.slide_id, seat.inside, cells.xs, cells.ys)
+    )
+    shares = [item.positive_share for item in people if item.positive_share is not None]
+    return CountAgreement(
+        people=people,
+        mean_share=sum(shares) / len(shares) if shares else None,
+        lowest_share=min(shares, default=None),
+        highest_share=max(shares, default=None),
+        pairs=[] if cells is None else await asyncio.to_thread(pairs_of, cells, bodies, inside),
+    )
+
+
 @router.get("/agreement", operation_id="getCountAgreement", **READS)
 async def get_count_agreement(
     task_id: uuid.UUID,
@@ -229,26 +265,4 @@ async def get_count_agreement(
     if seat.waiting:
         raise CountsStillOpenError
     await require_counts_shown(connection, principal, slide_id)
-    bodies: dict[uuid.UUID, CountBody] = {}
-    for user in seat.people:
-        row = await count_row(connection, seat, user)
-        if row is not None and row.first_submitted is not None:
-            bodies[user] = body_from(row.first_submitted)
-    countable = any(body.not_countable is None for body in bodies.values())
-    cells = await model_cells_of(results, seat.result_set) if countable else None
-    people = [
-        await person_counted(connection, cells, seat, user, body) for user, body in bodies.items()
-    ]
-    inside = (
-        None
-        if cells is None or seat.inside is None
-        else await places_inside(connection, slide_id, seat.inside, cells.xs, cells.ys)
-    )
-    shares = [item.positive_share for item in people if item.positive_share is not None]
-    return CountAgreement(
-        people=people,
-        mean_share=sum(shares) / len(shares) if shares else None,
-        lowest_share=min(shares, default=None),
-        highest_share=max(shares, default=None),
-        pairs=[] if cells is None else await asyncio.to_thread(pairs_of, cells, bodies, inside),
-    )
+    return await agreement_from(connection, results, seat, await first_counts(connection, seat))

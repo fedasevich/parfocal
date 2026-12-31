@@ -13,6 +13,7 @@ from chunk_support import cells_of
 from db_support import ApiAs
 from hand_case_support import good
 from order_support import run_orders
+from pypdf import PdfReader
 from storage_support import TEST_STORAGE, with_store
 from test_hidden_claim import quietly
 from test_region_measurements import Made, add_layer
@@ -33,6 +34,7 @@ from parfocal_api.tables import Role
 from parfocal_common.chunk_store import build_cells
 from parfocal_common.ingest import slide_prefix
 from parfocal_ingest.cell_stain_job import cell_stain_workflow
+from parfocal_ingest.patch_export import patch_export_workflow
 from parfocal_ingest.workflow import Resources
 
 pytestmark = [pytest.mark.db, pytest.mark.usefixtures("storage")]
@@ -449,14 +451,18 @@ def test_submitting_asks_once_for_the_darkness_of_new_cells(api: ApiAs, database
     assert told["at"] == made["at"]
 
 
+def with_original(database: str, m: Made) -> None:
+    key = f"{slide_prefix(m.workspace.tenant_id, m.slide)}Ki67-fields.tiff"
+    content = (STAIN_EXAMPLE / "Ki67-fields.tiff").read_bytes()
+    with_store(lambda store: store.put_object(key, content, "image/tiff"))
+    owner(database, f"UPDATE slides SET original_key = '{key}' WHERE id = '{m.slide}'")
+
+
 def test_the_worker_measures_the_new_cells_of_a_submitted_count(
     api: ApiAs, database: str, tmp_path: Path
 ) -> None:
     c = counting(api, database, "together")
-    key = f"{slide_prefix(c.made.workspace.tenant_id, c.made.slide)}Ki67-fields.tiff"
-    content = (STAIN_EXAMPLE / "Ki67-fields.tiff").read_bytes()
-    with_store(lambda store: store.put_object(key, content, "image/tiff"))
-    owner(database, f"UPDATE slides SET original_key = '{key}' WHERE id = '{c.made.slide}'")
+    with_original(database, c.made)
     good(c.edit("ann", outline=[100.0, 40.0, 900.0, 40.0, 900.0, 160.0, 100.0, 160.0]), 201)
     good(c.submit("ann"))
     stain = cell_stain_workflow(lambda: Resources(storage=TEST_STORAGE, work_dir=tmp_path))
@@ -647,8 +653,6 @@ def test_a_submitted_count_becomes_a_dataset_with_the_same_numbers(
     assert sum(summary["classes"].values()) == whole["positive"] + whole["negative"]
     frozen = good(c.at("owner", "POST", f"{task}/dataset-versions", json={}), 201).json()
     assert frozen["counts"]["classes"] == summary["classes"]
-    patches = c.at("owner", "POST", f"{task}/patch-exports", json={})
-    assert refused(patches) == (409, "counting-task")
     good(c.reopen("owner", "ann"))
     assert refused(dataset_of(c))[0] == 409
 
@@ -694,3 +698,123 @@ def test_a_shared_link_shows_a_count_without_names_once_all_have_submitted(
         (whole["positive"], whole["negative"], whole["undefined"])
     }
     assert c.id_of("ann") not in str(found)
+
+
+def test_patches_of_a_count_hold_the_cells_and_classes_of_its_dataset(
+    api: ApiAs, database: str, tmp_path: Path
+) -> None:
+    c = counting(api, database, "together")
+    with_chunks(database, c.made)
+    with_original(database, c.made)
+    task = f"/api/review-tasks/{c.task}"
+    wanted = {"format": "coco", "tile_size": 2048}
+    assert refused(c.at("owner", "POST", f"{task}/patch-exports", json=wanted)) == (
+        409,
+        "nothing-signed-off",
+    )
+    good(c.edit("ann"), 201)
+    good(c.edit("ben", kind="merge", hides=[1, 2], state="negative"), 201)
+    good(c.submit("ann"))
+    manifest, features = files_of(c.at("owner", "GET", f"{task}/training-dataset"))
+    started = good(c.at("owner", "POST", f"{task}/patch-exports", json=wanted), 202).json()
+    cutting = patch_export_workflow(lambda: Resources(storage=TEST_STORAGE, work_dir=tmp_path))
+    run_orders(database, c.made.workspace.tenant_id, cutting)
+    answer = good(c.at("owner", "GET", f"{task}/patch-exports/{started['job_id']}"))
+    with zipfile.ZipFile(io.BytesIO(answer.content)) as archive:
+        cut = json.loads(archive.read("manifest.json"))
+        coco = json.loads(archive.read("annotations.json"))
+    assert (cut["skipped"], cut["classes"]) == ([], manifest["classes"])
+    names = {item["id"]: item["name"] for item in coco["categories"]}
+    expected = {
+        item["properties"]["parfocal"]["id"]: item["properties"]["classification"]["name"]
+        for item in features
+    }
+    assert {item["parfocal_id"]: names[item["category_id"]] for item in coco["annotations"]} == (
+        expected
+    )
+    assert set(expected.values()) == {"Positive", "Negative"}
+
+
+def test_an_open_own_count_keeps_the_patches_of_the_slide_hidden(api: ApiAs, database: str) -> None:
+    c = counting(api, database, "together")
+    good(c.submit("ann"))
+    me = str(c.made.workspace.people["owner"].user_id)
+    add_task(api, c.made, "own", reviewer_ids=[me, c.id_of("ann")])
+    task = f"/api/review-tasks/{c.task}"
+    assert refused(c.at("owner", "POST", f"{task}/patch-exports", json={})) == HIDDEN
+    text = paper_text(c)
+    assert "once you have submitted your own count" in text
+    assert "%" not in text
+
+
+def paper_text(c: Counting) -> str:
+    pdf = good(c.at("owner", "GET", f"/api/review-tasks/{c.task}/evaluation/exports/report.pdf"))
+    assert pdf.headers["content-disposition"].endswith('_count_report.pdf"')
+    pages = PdfReader(io.BytesIO(pdf.content)).pages
+    return " ".join(" ".join((page.extract_text() or "").split()) for page in pages)
+
+
+def shown(share: float) -> str:
+    return f"{100 * share:.1f}%"
+
+
+def test_the_pdf_of_a_shared_count_has_the_numbers_of_the_results_page(
+    api: ApiAs, database: str
+) -> None:
+    c = counting(api, database, "together")
+    assert "Not submitted yet" in paper_text(c)
+    good(c.submit("ann"))
+    table = good(c.get("ann", "/table")).json()
+    whole = table["whole"]
+    text = paper_text(c)
+    row = (
+        f"{shown(whole['positive_share'])} (few cells) "
+        f"{shown(whole['share_low'])} to {shown(whole['share_high'])} "
+        f"{whole['positive']} {whole['negative']} {whole['undefined']} "
+        f"{table['rules']['cutoffs'][0]:.2f} ± {table['rules']['undefined']:.2f} Submitted"
+    )
+    assert row in text, text
+    assert "All slides submitted" in text
+    preview = good(c.at("owner", "GET", f"/api/review-tasks/{c.task}/evaluation/preview")).json()
+    assert preview["file_name"].endswith("_count_report.pdf")
+    assert preview["pages"][0].startswith("<svg")
+    good(c.reopen("owner", "ann"))
+    good(c.submit("ann", "The stain failed"))
+    assert "Not countable. The stain failed" in paper_text(c)
+
+
+def test_the_pdf_of_own_counts_has_the_agreement_and_waits_for_everyone(
+    api: ApiAs, database: str
+) -> None:
+    c = counting(api, database, "own")
+    good(c.submit("ann"))
+    text = paper_text(c)
+    assert "once everyone on the slide has submitted" in text
+    assert "%" not in text
+    good(c.mark("ben", {3: "positive", 5: "negative", 12: "left-out"}))
+    good(c.submit("ben"))
+    found = good(c.get("owner", "/agreement")).json()
+    text = paper_text(c)
+    for person in found["people"]:
+        numbers = f"{person['positive']} {person['negative']} {person['undefined']} 0.20 ±"
+        assert numbers in text, text
+        assert shown(person["positive_share"]) in text
+    assert f"Mean share: {shown(found['mean_share'])}" in text
+    [pair] = found["pairs"]
+    for part in (pair["doubtful"], pair["all"]):
+        row = f"{part['cells']} {shown(part['same_share'])} {part['kappa']:.2f} "
+        assert f"{row}{part['kappa_cells']}" in text, text
+
+
+def test_only_people_who_see_the_whole_task_get_the_pdf_of_a_count(
+    api: ApiAs, database: str
+) -> None:
+    c = counting(api, database, "own")
+    path = f"/api/review-tasks/{c.task}/evaluation"
+    for end in ("exports/report.pdf", "preview"):
+        assert c.at("ann", "GET", f"{path}/{end}").status_code == 403
+        assert c.at("stranger", "GET", f"{path}/{end}").status_code in (403, 404)
+    assert refused(c.at("owner", "GET", f"{path}/exports/objects.csv")) == (
+        409,
+        "not-a-review-task",
+    )

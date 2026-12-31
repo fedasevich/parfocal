@@ -8138,10 +8138,6 @@ msgstr ""
 msgid "Download a version as GeoJSON with its manifest, or cut it into image patches with masks for training. Cutting runs in the background and its files are listed here."
 msgstr ""
 
-#: src/screens/dataset/dataset-screen.tsx
-msgid "Download a version as GeoJSON with its manifest."
-msgstr ""
-
 #: src/screens/evaluation/task-outputs.tsx
 #: src/screens/project/task-row-menu.tsx
 msgid "Download all {count} files"
@@ -9831,10 +9827,6 @@ msgstr ""
 
 #: src/screens/dataset/dataset-screen.tsx
 msgid "Freeze one above to download it or cut patches."
-msgstr ""
-
-#: src/screens/dataset/dataset-screen.tsx
-msgid "Freeze one above to download it."
 msgstr ""
 
 #: src/screens/developer/developer-screen.tsx
@@ -15792,6 +15784,10 @@ msgstr ""
 #: src/screens/evaluation/pdf-overlay-lazy.tsx
 #: src/screens/evaluation/pdf-overlay.tsx
 msgid "PDF preview"
+msgstr ""
+
+#: src/screens/count-results/count-results-screen.tsx
+msgid "PDF report"
 msgstr ""
 
 #: ../../packages/ui/src/components/icon.tsx
@@ -23830,7 +23826,7 @@ msgid "Turns the checked answers of this task into training data. Choose which o
 msgstr ""
 
 #: src/screens/dataset/dataset-screen.tsx
-msgid "Turns the submitted counts of this task into training data. Every cell counted as positive or negative goes in with its outline, and undefined cells stay out. When people count alone, a cell goes in with the state most of them gave it."
+msgid "Turns the submitted counts of this task into training data. Every cell counted as positive or negative goes in with its outline, and undefined cells stay out. When people count alone, a cell goes in with the state most of them gave it. Freeze a numbered version, then download it or cut it into image patches."
 msgstr ""
 
 #: src/screens/onboarding/setup-screen.tsx

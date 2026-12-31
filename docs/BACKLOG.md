@@ -6096,11 +6096,11 @@ Done when a result file shows on differently stained slides how far the positive
   Remove the undo button and the saving, saved and view only words from count/count-rail.tsx. The undo key goes on working. A change that was not saved is still told, and a locked count still says it is locked, in the way other tasks do it.
   Done when neither is on the rail, Command Z or Ctrl Z still undoes, and tests hold the message for a failed save and the locked state.
   Depends on PILOT-177. Size: S.
-- [ ] PILOT-219 · A count has a PDF report
+- [x] PILOT-219 · A count has a PDF report
   Left open by PILOT-214 (a finished count reaches the reports and the datasets) on 2026-12-31. Reviews and annotate tasks have a PDF report and a preview, a count has its results page, CSV and a shared link.
   Done when a counting task gives a PDF with the share, its range, the counted and undefined cells and the cutoff of each slide, and the agreement when people counted alone, with the numbers of the results page, and a test compares them.
   Depends on PILOT-214. Size: M.
-- [ ] PILOT-220 · Patches can be cut from a count
+- [x] PILOT-220 · Patches can be cut from a count
   Left open by PILOT-214 (a finished count reaches the reports and the datasets) on 2026-12-31. Patch exports cut around the reviewed or annotated objects of a task, and a count has positive and negative cells that would make a training set for a cell classifier.
   Done when a patch export of a counting task holds the same cells and classes as its dataset, with a test.
   Depends on PILOT-214. Size: M.

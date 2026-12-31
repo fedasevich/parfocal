@@ -27,6 +27,7 @@ import { TableCard } from "@parfocal/ui/components/table-card";
 import { StatusTag } from "@parfocal/ui/components/tag";
 import { TextLink } from "@parfocal/ui/components/text-link";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { destinations } from "../../shell/destinations.ts";
 import { usePageTitleDetail } from "../../shell/page-title.ts";
 import { useRouterLink } from "../../shell/router-link.tsx";
@@ -34,6 +35,7 @@ import { SidebarToggle } from "../../shell/sidebar-toggle.tsx";
 import { slideLink } from "../../shell/slide-link.ts";
 import { useCanStartTask } from "../../viewer/start-task-with-slide.tsx";
 import { startingModeOf } from "../../viewer/viewer-mode.ts";
+import { LazyTaskPdf, preloadPdfOverlay } from "../evaluation/pdf-overlay-lazy.tsx";
 import { ShareLinks } from "../evaluation/share-links.tsx";
 import { andJoin } from "../format.ts";
 import { failedToLoad, LoadFailed } from "../load-failed.tsx";
@@ -304,6 +306,7 @@ export function CountResultsScreen({
   const { t } = useLingui();
   const renderLink = useRouterLink();
   const navigate = useNavigate();
+  const [reading, setReading] = useState(false);
   const taskQuery = useGetReviewTask(taskId);
   const statesQuery = useGetReviewTaskStates(taskId);
   const task = okData(taskQuery.data);
@@ -349,6 +352,15 @@ export function CountResultsScreen({
             <span className="ml-auto flex flex-wrap gap-2">
               <Button
                 variant="secondary"
+                data-testid="count-pdf"
+                onPointerEnter={preloadPdfOverlay}
+                onFocus={preloadPdfOverlay}
+                onClick={() => setReading(true)}
+              >
+                <Trans>PDF report</Trans>
+              </Button>
+              <Button
+                variant="secondary"
                 data-testid="count-dataset"
                 onClick={() => void navigate({ to: "/tasks/$taskId/dataset", params: { taskId } })}
               >
@@ -392,6 +404,7 @@ export function CountResultsScreen({
       ) : (
         <SharedResults rows={rows} />
       )}
+      {reading ? <LazyTaskPdf taskId={taskId} onClose={() => setReading(false)} /> : null}
     </main>
   );
 }

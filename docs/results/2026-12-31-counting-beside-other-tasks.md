@@ -29,7 +29,7 @@ These are the same in all three now: Submit in the top bar with its tooltip, the
 | O held hides the outlines | H is Pan, as in the other tasks |
 | No sign-off, evaluation or disagreements | A count has no decisions about objects, and submitting locks it |
 | A results page in place of the evaluation | It holds the share and the agreement of people |
-| No image patches from its dataset and no PDF report yet | PILOT-220 (patches can be cut from a count) and PILOT-219 (a count has a PDF report) |
+| The PDF has the shares and the agreement in place of the evaluation blocks | A count has no decisions, so report templates do not apply |
 
 The longest block of the page in milliseconds, with the cells drawn as dots and as outlines:
 
@@ -48,4 +48,4 @@ Every step stays under the budget. The list shows 104 previews at first and adds
 
 ## Follow-ups
 
-PILOT-219 (a count has a PDF report) and PILOT-220 (patches can be cut from a count) are in the backlog.
+None. The PDF report and the image patches were missing when this was first written and were built the same day.
